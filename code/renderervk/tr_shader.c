@@ -23,7 +23,7 @@ Foundation, Inc., 51 Franklin St, Fifth Floor, Boston, MA  02110-1301  USA
 
 static char *s_shaderText;
 
-static const char *s_extensionOffset;
+static char *s_extensionOffset;
 static int s_extendedShader;
 
 static	shaderStage_t	stages[MAX_SHADER_STAGES];
@@ -34,7 +34,7 @@ static	texModInfo_t	texMods[MAX_SHADER_STAGES][TR_MAX_TEXMODS+1];
 static	shader_t*		hashTable[FILE_HASH_SIZE];
 
 #define MAX_SHADERTEXT_HASH		2048
-static const char **shaderTextHashTable[MAX_SHADERTEXT_HASH];
+static char **shaderTextHashTable[MAX_SHADERTEXT_HASH];
 
 #ifdef __GNUCC__
   #warning TODO: check if long is ok here
@@ -88,8 +88,8 @@ void RE_RemapShader(const char *shaderName, const char *newShaderName, const cha
 	}
 }
 
-static qboolean ParseVector( const char **text, int count, float *v ) {
-	const char	*token;
+static qboolean ParseVector( char **text, int count, float *v ) {
+	char	*token;
 	int		i;
 
 	token = COM_ParseExt( text, qfalse );
@@ -248,9 +248,9 @@ static genFunc_t NameToGenFunc( const char *funcname )
 	return GF_SIN;
 }
 
-static void ParseWaveForm( const char **text, waveForm_t *wave )
+static void ParseWaveForm( char **text, waveForm_t *wave )
 {
-	const char *token;
+	char *token;
 
 	token = COM_ParseExt( text, qfalse );
 	if ( token[0] == 0 )
@@ -293,10 +293,10 @@ static void ParseWaveForm( const char **text, waveForm_t *wave )
 	wave->frequency = Q_atof( token );
 }
 
-static void ParseTexMod( const char *_text, shaderStage_t *stage )
+static void ParseTexMod( char *_text, shaderStage_t *stage )
 {
-	const char *token;
-	const char **text = &_text;
+	char *token;
+	char **text = &_text;
 	texModInfo_t *tmi;
 
 	if ( stage->bundle[0].numTexMods == TR_MAX_TEXMODS ) {
@@ -496,9 +496,9 @@ static void ParseTexMod( const char *_text, shaderStage_t *stage )
 	}
 }
 
-static qboolean ParseStage( shaderStage_t *stage, const char **text )
+static qboolean ParseStage( shaderStage_t *stage, char **text )
 {
-	const char *token;
+	char *token;
 	int i, depthMaskBits = GLS_DEPTHMASK_TRUE, blendSrcBits = 0, blendDstBits = 0, atestBits = 0, depthFuncBits = 0;
 	qboolean depthMaskExplicit = qfalse;
 
@@ -897,7 +897,7 @@ static qboolean ParseStage( shaderStage_t *stage, const char **text )
 
 			if ( !Q_stricmp( token, "environment" ) )
 			{
-				const char *t = *text;
+				char *t = *text;
 				stage->bundle[0].tcGen = TCGEN_ENVIRONMENT_MAPPED;
 				token = COM_ParseExt( text, qfalse );
 				if ( Q_stricmp( token, "firstPerson" ) == 0 )
@@ -1043,8 +1043,8 @@ static qboolean ParseStage( shaderStage_t *stage, const char **text )
 	return qtrue;
 }
 
-static void ParseDeform( const char **text ) {
-	const char	*token;
+static void ParseDeform( char **text ) {
+	char	*token;
 	deformStage_t	*ds;
 
 	token = COM_ParseExt( text, qfalse );
@@ -1185,8 +1185,8 @@ static void ParseDeform( const char **text ) {
 	ri.Printf( PRINT_WARNING, "WARNING: unknown deformVertexes subtype '%s' found in shader '%s'\n", token, shader.name );
 }
 
-static void ParseSkyParms( const char **text ) {
-	const char		*token;
+static void ParseSkyParms( char **text ) {
+	char		*token;
 	static const char	*suf[6] = {"rt", "bk", "lf", "ft", "up", "dn"};
 	char		pathname[MAX_QPATH];
 	int			i;
@@ -1243,8 +1243,8 @@ static void ParseSkyParms( const char **text ) {
 	shader.isSky = qtrue;
 }
 
-static void ParseSort( const char **text ) {
-	const char	*token;
+static void ParseSort( char **text ) {
+	char	*token;
 
 	token = COM_ParseExt( text, qfalse );
 	if ( token[0] == 0 ) {
@@ -1322,8 +1322,8 @@ static const infoParm_t infoParms[] = {
 	{"woodsteps",	0,	SURF_WOODSTEPS, 0}
 };
 
-static void ParseSurfaceParm( const char **text ) {
-	const char	*token;
+static void ParseSurfaceParm( char **text ) {
+	char	*token;
 	int		numInfoParms = ARRAY_LEN( infoParms );
 	int		i;
 
@@ -1411,9 +1411,9 @@ static void FinishStage( shaderStage_t *stage )
 	}
 }
 
-static qboolean ParseShader( const char **text )
+static qboolean ParseShader( char **text )
 {
-	const char *token;
+	char *token;
 	int numStages;
 	qboolean noDefault = qfalse;
 
@@ -3079,9 +3079,9 @@ static shader_t *FinishShader( void ) {
 	return GeneratePermanentShader();
 }
 
-static const char *FindShaderInShaderText( const char *shadername ) {
+static char *FindShaderInShaderText( const char *shadername ) {
 
-	const char *token, *p;
+	char *token, *p;
 
 	int i, hash;
 
@@ -3175,8 +3175,8 @@ static shader_t *R_FindShaderInner( const char *name, int lightmapIndex, qboolea
 
 int R_ShaderImageNames( const char *name, char images[][MAX_QPATH], int max ) {
 	char		strippedName[MAX_QPATH];
-	const char	*text;
-	const char	*token;
+	char	*text;
+	char	*token;
 	int			count = 0;
 	int			depth = 0;
 
@@ -3246,7 +3246,7 @@ shader_t *R_FindShader( const char *name, int lightmapIndex, qboolean mipRawImag
 static shader_t *R_FindShaderInner( const char *name, int lightmapIndex, qboolean mipRawImage ) {
 	char		strippedName[MAX_QPATH];
 	unsigned long hash;
-	const char	*shaderText;
+	char	*shaderText;
 	image_t		*image;
 	shader_t	*sh;
 
@@ -3482,11 +3482,11 @@ static int loadShaderBuffers( char **shaderFiles, const int numShaderFiles, char
 {
 	char filename[MAX_QPATH+8];
 	char shaderName[MAX_QPATH];
-	const char *p, *token;
+	char *p, *token;
 	long summand, sum = 0;
 	int shaderLine;
 	int i;
-	const char *shaderStart;
+	char *shaderStart;
 	qboolean denyErrors;
 
 	for ( i = 0; i < numShaderFiles; i++ )
@@ -3589,9 +3589,9 @@ static void ScanAndLoadShaderFiles( void )
 	char *xbuffers[MAX_SHADER_FILES];
 	int numShaderFiles, numShaderxFiles;
 	int i;
-	const char *token, *hashMem;
+	char *token, *hashMem;
 	char *textEnd;
-	const char *p, *oldp;
+	char *p, *oldp;
 	int shaderTextHashTableSizes[MAX_SHADERTEXT_HASH], hash, size, pass;
 
 	long sum = 0;
@@ -3669,7 +3669,7 @@ static void ScanAndLoadShaderFiles( void )
 	hashMem = ri.Hunk_Alloc( size * sizeof(char *), h_low );
 
 	for (i = 0; i < MAX_SHADERTEXT_HASH; i++) {
-		shaderTextHashTable[i] = (const char **) hashMem;
+		shaderTextHashTable[i] = (char **) hashMem;
 		hashMem = ((char *) hashMem) + ((shaderTextHashTableSizes[i] + 1) * sizeof(char *));
 	}
 
