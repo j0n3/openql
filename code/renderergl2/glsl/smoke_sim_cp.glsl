@@ -630,6 +630,7 @@ uniform vec4 u_MarchParams;          // y: extinction per density per unit
 uniform int  u_NumDlights;
 uniform vec4 u_Dlights[MAX_SMOKE_DLIGHTS];        // xyz origin, w radius
 uniform vec4 u_DlightColors[MAX_SMOKE_DLIGHTS];   // rgb, w unused
+uniform vec4 u_DlightSpots[MAX_SMOKE_DLIGHTS];    // a spot light (a light beam of the map): xyz axis, w cos of its outer angle; w -2 a point light
 
 #define MAX_SMOKE_HEADS 16
 uniform int  u_NumHeads;
@@ -769,6 +770,11 @@ void main()
 		float r = u_Dlights[i].w;
 		float atten = 2.0 * r * r / max(dist * dist, 48.0 * 48.0) / 255.0;
 		atten *= 1.0 - smoothstep(r * 0.6, r * 1.2, dist);
+		if (u_DlightSpots[i].w > -1.5)
+		{
+			float c = dot(-delta / max(dist, 0.001), u_DlightSpots[i].xyz);
+			atten *= smoothstep(u_DlightSpots[i].w, mix(u_DlightSpots[i].w, 1.0, 0.4), c);
+		}
 		if (atten > 0.002)
 		{
 			vec3 l = delta / max(dist, 0.001);
