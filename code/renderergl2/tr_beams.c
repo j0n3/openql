@@ -140,8 +140,10 @@ static const char* beamWords[] = {"beam", "lightray", "light_ray", "godray", "go
                                   "lightshaft", "light_shaft", "volumetric"};
 static const char* lampWords[] = {"flare", "corona", "halo", "glow", "bulb", "lamp", "light"};
 // additive effects that are no light: fire, water and air, markers and pads
-static const char* notWords[] = {"flame", "fire", "smoke", "steam", "mist", "bubble", "rain", "snow", "dust", "lava", "spark", "tele", "jump",
-                                 "accel", "pad", "spawn", "arrow", "target", "item", "screen", "cobweb", "portal", "swirl", "zap", "tesla"};
+// (substrings: none of them may hide in a light's name, as dust does in beam_dusty2
+// and arrow in beam_narrow)
+static const char* notWords[] = {"flame", "fire", "smoke", "steam", "mist", "bubble", "rain", "snow", "lava", "spark", "tele", "jump",
+                                 "accel", "pad", "spawn", "target", "item", "screen", "cobweb", "portal", "swirl", "zap", "tesla"};
 
 #define BEAM_NAMES(sh, st, words) \
     (Beam_NameHas((sh)->name, words, ARRAY_LEN(words)) || ((st)->bundle[0].image[0] && Beam_NameHas((st)->bundle[0].image[0]->imgName, words, ARRAY_LEN(words))))
