@@ -1481,6 +1481,7 @@ void R_Register(void) {
     r_ssao = ri.Cvar_Get("r_ssao", "0", CVAR_LATCH | CVAR_ARCHIVE);
     R_AoInit();
     R_SoftSpritesInit();
+    R_BeamsInit();
     R_EdgeChipInit();
 
     r_normalMapping = ri.Cvar_Get("r_normalMapping", "0", CVAR_ARCHIVE | CVAR_LATCH);
@@ -1807,6 +1808,7 @@ void RE_Shutdown(qboolean destroyWindow) {
     ri.Cmd_RemoveCommand("gfxmeminfo");
     ri.Cmd_RemoveCommand("exportCubemaps");
     ri.Cmd_RemoveCommand("r_effectsStatus");
+    ri.Cmd_RemoveCommand("beamList");
     ri.Cmd_RemoveCommand("filmLutReload");
 
     if (tr.registered) {

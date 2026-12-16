@@ -14,9 +14,92 @@ uniform sampler2D u_SoftDepthMap;
 uniform vec4      u_SoftParams;  // x 1 / fade distance (0 off), y 0 fade alpha, 1 colour and alpha, 2 colour to white, 3 debug
 uniform vec4      u_ViewInfo;    // x zFar / zNear, y zFar, zw 1 / depth texture size
 
+// light beams (tr_beams.c): the cone under a lamp, drawn as a hollow mesh
+// with an additive shader, fades out towards its silhouette, along its length
+// and (with the soft params above) where it meets the walls and the floor
+uniform vec4      u_BeamApex;    // xyz centre of the narrow end, w 1 / length (0 off)
+uniform vec4      u_BeamAxis;    // xyz axis towards the wide end (a sheet: its normal), w 1 a volume, 2 a sheet
+uniform vec4      u_BeamShape;   // x radius at the apex, y at the wide end (beamList), z silhouette fade width, w fade along the length
+uniform vec4      u_BeamParams;  // x dust, y time, z 1 debug (r_softBeams 3)
+uniform vec3      u_ViewOrigin;
+varying vec3      var_Position;
+
 varying vec2      var_DiffuseTex;
 
 varying vec4      var_Color;
+
+float BeamHash(vec3 p)
+{
+	p = fract(p * 0.3183099 + vec3(0.71, 0.113, 0.419));
+	p *= 17.0;
+	return fract(p.x * p.y * p.z * (p.x + p.y + p.z));
+}
+
+float BeamNoise(vec3 x)
+{
+	vec3 i = floor(x);
+	vec3 f = fract(x);
+	f = f * f * (3.0 - 2.0 * f);
+	return mix(mix(mix(BeamHash(i),                   BeamHash(i + vec3(1.0, 0.0, 0.0)), f.x),
+	               mix(BeamHash(i + vec3(0.0, 1.0, 0.0)), BeamHash(i + vec3(1.0, 1.0, 0.0)), f.x), f.y),
+	           mix(mix(BeamHash(i + vec3(0.0, 0.0, 1.0)), BeamHash(i + vec3(1.0, 0.0, 1.0)), f.x),
+	               mix(BeamHash(i + vec3(0.0, 1.0, 1.0)), BeamHash(i + vec3(1.0, 1.0, 1.0)), f.x), f.y), f.z);
+}
+
+/*
+How much of a beam fragment is kept.  A volume of light looks brightest
+through its middle and thins out to nothing at its edge, where the eye ray
+only grazes it; the mesh has a hard edge there instead.  The eye ray of this
+fragment passes the axis at some distance d, never more than the
+fragment's own distance r from it: through a round beam the ray would cross
+a chord of sqrt(1 - (d/r)^2) of its diameter, 1 through the middle and 0 at
+the edge, whatever the number of sides and however the cone is seen.  The
+fragment fades over the last part of that.  Looking along the axis there is
+no edge to fade.  The middle keeps all of its brightness.
+*/
+float BeamFade()
+{
+	vec3 rel = var_Position - u_BeamApex.xyz;
+	vec3 toFrag = var_Position - u_ViewOrigin;
+	vec3 D = toFrag / max(length(toFrag), 0.001);
+	float keep, along = 0.0;
+
+	if (u_BeamAxis.w < 1.5)
+	{
+		vec3 ax = u_BeamAxis.xyz;
+		vec3 w0 = u_ViewOrigin - u_BeamApex.xyz;
+		float b = dot(D, ax);
+		float s2 = max(1.0 - b * b, 1e-5);
+		// the closest points of the eye ray and of the axis
+		float t = (dot(ax, w0) - b * dot(D, w0)) / s2;
+		float u = (b * dot(ax, w0) - dot(D, w0)) / s2;
+		float d = length(w0 + u * D - t * ax);
+		float r = length(rel - dot(rel, ax) * ax);
+		float x = clamp(d / max(r, 1.0), 0.0, 1.0);
+		float edge = sqrt(1.0 - x * x);
+
+		keep = smoothstep(0.0, u_BeamShape.z, edge);
+		keep = mix(1.0, keep, smoothstep(0.08, 0.3, sqrt(s2)));
+		along = clamp(dot(rel, ax) * u_BeamApex.w, 0.0, 1.0);
+	}
+	else
+	{
+		// a flat sheet: faded as it turns edge on
+		keep = smoothstep(0.0, u_BeamShape.z, abs(dot(u_BeamAxis.xyz, D)));
+	}
+
+	// the light thins out away from the lamp
+	keep *= 1.0 - u_BeamShape.w * smoothstep(0.3, 1.0, along);
+
+	// dust drifting through it, slowly: as much brighter as darker
+	if (u_BeamParams.x > 0.0)
+	{
+		vec3 q = var_Position * (1.0 / 22.0) + vec3(0.0, 0.0, u_BeamParams.y * 0.06);
+		float n = BeamNoise(q) * 0.65 + BeamNoise(q * 2.3 + vec3(7.1, 3.3, 1.7)) * 0.35;
+		keep *= 1.0 + u_BeamParams.x * (n * 2.0 - 1.0);
+	}
+	return keep;
+}
 
 void main()
 {
@@ -52,6 +135,7 @@ void main()
 		gl_FragColor.rgb *= v;
 	}
 #endif
+	float depthSoft = 1.0;
 	if (u_SoftParams.x > 0.0)
 	{
 		float fragZ  = u_ViewInfo.y / mix(u_ViewInfo.x, 1.0, gl_FragCoord.z);
@@ -60,6 +144,7 @@ void main()
 		float soft = clamp((sceneZ - fragZ) * u_SoftParams.x, 0.0, 1.0)
 		           * clamp((fragZ - u_ViewInfo.y / u_ViewInfo.x) * u_SoftParams.x, 0.0, 1.0);
 		soft = soft * soft * (3.0 - 2.0 * soft);
+		depthSoft = soft;
 		if (u_SoftParams.y < 0.5)
 			alpha *= soft;
 		else if (u_SoftParams.y < 1.5)
@@ -75,6 +160,15 @@ void main()
 			gl_FragColor.rgb = vec3(1.0 - soft, soft, 0.0);
 			alpha = 1.0;
 		}
+	}
+	if (u_BeamApex.w > 0.0)
+	{
+		float keep = BeamFade();
+		gl_FragColor.rgb *= keep;
+		alpha *= keep;
+		// r_softBeams 3: green what is kept, red what the beam fade takes, blue what the depth fade takes
+		if (u_BeamParams.z > 0.5)
+			gl_FragColor = vec4(0.25 * (1.0 - keep), 0.25 * keep * depthSoft, 0.25 * (1.0 - depthSoft), 1.0);
 	}
 	gl_FragColor.a = alpha;
 }

@@ -73,6 +73,46 @@ typedef struct cubemap_s {
     image_t* image;
 } cubemap_t;
 
+/*
+A light beam of the map (tr_beams.c): the cone or shaft of world surfaces an
+additive, unlightmapped "beam" shader draws under a lamp.  Found when the map
+loads, softened when drawn, and a cone may also light models and smoke.
+*/
+#define MAX_BEAM_LIGHTS 32
+
+typedef enum {
+    BEAM_CONE,   // widens from the lamp: softened, and a spot light
+    BEAM_SHAFT,  // as wide at both ends: softened
+    BEAM_SHEET,  // flat: softened by its own facing
+    BEAM_THIN,   // a laser or a wire, under 6 units: left as it is
+    BEAM_KINDS
+} beamKind_t;
+
+typedef struct beam_s {
+    struct shader_s* shader;
+    beamKind_t kind;
+    int numSurfaces;
+    vec3_t apex;   // the centre of the narrow end
+    vec3_t axis;   // unit, from the narrow end to the wide end
+    float length, r0, r1;  // along the axis, the radii at the narrow and at the wide end
+    float halfAngle;       // degrees, 0 for a shaft
+    vec3_t mins, maxs;
+    vec3_t color;          // of the shader, the brightest channel 1
+    float brightness;      // 0 to 1: the bright part of its image, as drawn
+    // the spot light of a cone
+    qboolean light;
+    vec3_t lightOrigin;    // the tip of the cone the surfaces make, behind the apex
+    float cosOuter, cosInner;
+    float lightRadius;     // from the apex
+    float intensity;       // on models, light grid units
+    int cluster;           // of a point just out of the lamp, -1 in the void
+    // front end state
+    float fade;            // 0 to 1 towards the target below, so a light never pops
+    qboolean seen;         // line of sight from the view (cg_occludedFx)
+    vec3_t seenFrom;
+    int seenTime;
+} beam_t;
+
 typedef struct dlight_s {
     vec3_t origin;
     vec3_t color;
@@ -454,6 +494,7 @@ typedef struct shader_s {
     cullType_t cullType;
     qboolean polygonOffset;
     qboolean softSprite; /* blended, no depth writes, not a decal: may fade into the scene (tr_softsprites.c) */
+    qboolean beam;       /* a map light beam shader: additive, no lightmap, a beam name (tr_beams.c) */
     qboolean noMipMaps;
     qboolean noPicMip;
 
@@ -710,6 +751,11 @@ typedef enum {
     UNIFORM_SOFTDEPTHMAP,
     UNIFORM_SOFTPARAMS,
 
+    UNIFORM_BEAMAPEX,
+    UNIFORM_BEAMAXIS,
+    UNIFORM_BEAMSHAPE,
+    UNIFORM_BEAMPARAMS,
+
     UNIFORM_COUNT
 } uniform_t;
 
@@ -751,6 +797,11 @@ typedef struct {
 
     int num_dlights;
     struct dlight_s* dlights;
+
+    // the light beams of the map that light models and smoke this scene (tr_beams.c)
+    int numBeamLights;
+    short beamLights[MAX_BEAM_LIGHTS];
+    float beamLightFade[MAX_BEAM_LIGHTS];
 
     int numPolys;
     struct srfPoly_s* polys;
@@ -927,6 +978,8 @@ typedef struct srfBspSurface_s {
     int width, height;
     float* widthLodError;
     float* heightLodError;
+
+    int beam;  // 1 + the index of the light beam (tr_beams.c) this surface belongs to, 0 for none
 } srfBspSurface_t;
 
 // r_edgeChip: a chipped world surface, a range of the static edge chip VAO (tr_edgechip.c)
@@ -1152,6 +1205,9 @@ typedef struct {
 
     int numAdSurfaces;
     adSurface_t adSurfaces[MAX_MAP_ADVERTISEMENTS];
+
+    int numBeams;  // light beams of the map (tr_beams.c)
+    struct beam_s* beams;
 } world_t;
 
 typedef struct {
@@ -1400,6 +1456,7 @@ typedef struct {
     qboolean waterMaskDrawn; /* and it found some */
     qboolean ssrFill;        /* the depth fill in progress is the material pass of the screen space reflections */
     qboolean softSprites;    /* tr.softDepthImage holds this view's opaque depth: sprites fade into it */
+    qboolean softBeams;      /* and the light beams of the map fade too (tr_beams.c) */
 
     GLsync frameFences[MAX_FRAME_FENCES];
     int fenceIndex;
@@ -2030,6 +2087,7 @@ typedef struct shaderCommands_s {
     shaderStage_t** xstages;
 
     float softSize; /* > 0: the batch is soft sprites of about this half size (tr_softsprites.c) */
+    int beam;       /* 1 + the light beam this batch draws, soft (tr_beams.c); 0 for none */
 } shaderCommands_t;
 
 extern shaderCommands_t tess;
@@ -2441,6 +2499,23 @@ void R_EdgeChipEndView(void);
 extern cvar_t* r_edgeChipDebug;
 qboolean R_EdgeChipSweepView(const refdef_t* fd, refdef_t* out, qboolean* worldOnly);
 void RB_EdgeChipCapture(void);
+
+/* light beams of the maps (tr_beams.c) */
+extern cvar_t* r_softBeams;
+extern cvar_t* r_beamLights;
+extern cvar_t* r_beamLightsScale;
+void R_BeamsInit(void);
+void R_BeamsDetect(world_t* world);
+void R_BeamsSceneLights(trRefdef_t* refdef);
+void R_BeamLightsEntity(const trRefdef_t* refdef, const vec3_t origin, const vec3_t gridDir, vec3_t ambient, vec3_t directed);
+float R_BeamLightAt(const beam_t* beam, float fade, const vec3_t point, vec3_t toLight);
+qboolean R_SoftBeamsActive(void);
+int RB_BeamOfSurface(const drawSurf_t* drawSurf, int entityNum, const shader_t* shader);
+int RB_BeamsOpaqueSurfs(const drawSurf_t* drawSurfs, int numDrawSurfs);
+qboolean RB_SetBeamSoftParams(vec4_t params, unsigned int stateBits);
+void RB_SetBeamParams(shaderProgram_t* sp);
+int R_BeamsCount(int* lights);
+qboolean R_BeamsOcclusionCulls(void);
 
 /* soft sprites (tr_softsprites.c) */
 #define SOFT_TMU 12 /* the opaque depth soft sprites read, bound again before each soft draw */

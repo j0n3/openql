@@ -189,6 +189,11 @@ static uniformInfo_t uniformsInfo[] =
 
         {"u_SoftDepthMap", GLSL_INT},
         {"u_SoftParams", GLSL_VEC4},
+
+        {"u_BeamApex", GLSL_VEC4},
+        {"u_BeamAxis", GLSL_VEC4},
+        {"u_BeamShape", GLSL_VEC4},
+        {"u_BeamParams", GLSL_VEC4},
 };
 
 typedef enum {

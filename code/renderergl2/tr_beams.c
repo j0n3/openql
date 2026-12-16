@@ -1,0 +1,1064 @@
+/*
+===========================================================================
+Copyright (C) 2026 OpenQL contributors
+
+This file is part of OpenQL source code.
+
+OpenQL source code is free software; you can redistribute it
+and/or modify it under the terms of the GNU General Public License as
+published by the Free Software Foundation; either version 2 of the License,
+or (at your option) any later version.
+
+OpenQL source code is distributed in the hope that it will be
+useful, but WITHOUT ANY WARRANTY; without even the implied warranty of
+MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+GNU General Public License for more details.
+
+You should have received a copy of the GNU General Public License
+along with OpenQL source code; if not, write to the Free Software
+Foundation, Inc., 51 Franklin St, Fifth Floor, Boston, MA  02110-1301  USA
+===========================================================================
+*/
+// tr_beams.c -- the light beams of the maps
+//
+// Under many lamps the maps draw a cone of light: brushes or patches shaped
+// as a cone (or a misc_model of one) with an additive, unlightmapped shader
+// whose name says beam (textures/sfx/beam, beam_dusty2, lightbeam_01_1k,
+// models/mapobjects/spotlamp/beam...).  Drawn as they are they are hollow
+// shells with a hard outline, a hard line where they go into the floor, and
+// no light at all: whatever stands in them is lit by the light grid only.
+//
+// When the map loads, the surfaces of such shaders are joined into pieces by
+// their shared vertices, and a cone is fitted to each piece: its axis, its
+// length and its radius at both ends.  Then:
+//
+// - r_softBeams (0 off, 1 always, 2 demos only): the generic program fades a
+//   beam out towards its silhouette (how far from the axis its eye ray
+//   passes, as a part of the radius there), along its length away from the
+//   lamp, and where it meets the scene (the soft sprites' depth copy), with
+//   an optional slow dust in it.  The middle keeps its brightness.
+//
+// - r_beamLights (0 off, 1 always, 2 demos only): each cone also gets a spot
+//   light at its tip, along its axis, with the angle, the reach and the colour
+//   of the cone and its image.  It lights models (folded into their light grid
+//   light, as the dynamic lights are) and the smoke, never the world: the
+//   lightmap already holds the lamp.  With cg_occludedFx culling (live play
+//   by default) a lamp the viewer cannot see lights nothing.
+//
+// beamList lists the beams of the loaded map.
+
+#include "tr_local.h"
+
+void R_LoadImage(const char* name, byte** pic, int* width, int* height, GLenum* picFormat, int* numMips);
+
+cvar_t* r_softBeams;
+cvar_t* r_beamLights;
+static cvar_t* r_softBeamsEdge;
+static cvar_t* r_softBeamsFalloff;
+static cvar_t* r_softBeamsDepth;
+static cvar_t* r_softBeamsDust;
+cvar_t* r_beamLightsScale;
+
+static const char* beamKindNames[BEAM_KINDS] = {"cone", "shaft", "sheet", "thin"};
+
+// the lights of the last world scene, for beamList active
+static struct {
+    int num;
+    short beams[MAX_BEAM_LIGHTS];
+    float fade[MAX_BEAM_LIGHTS];
+    vec3_t vieworg;
+    qboolean culls;
+} lastScene;
+
+static void R_BeamList_f(void);
+
+void R_BeamsInit(void) {
+    r_softBeams = ri.Cvar_Get("r_softBeams", "1", CVAR_ARCHIVE);
+    ri.Cvar_SetDescription(r_softBeams, "Light beams of the maps (the cones under lamps): fade them out towards their outline, along their length and where they meet the walls and the floor, instead of hard edged shells. 0 off, 1 always, 2 only while a demo plays, 3 debug: green what is kept, red what the outline and length fade take, blue what the depth fade takes.");
+    ri.Cvar_CheckRange(r_softBeams, 0, 3, qtrue);
+
+    r_softBeamsEdge = ri.Cvar_Get("r_softBeamsEdge", "0.7", CVAR_ARCHIVE);
+    ri.Cvar_SetDescription(r_softBeamsEdge, "Soft beams: how far in from its outline a beam fades, as the part of its thickness an eye ray crosses there, 0.05 (a thin rim) to 1 (all of it but the middle).");
+    ri.Cvar_CheckRange(r_softBeamsEdge, 0.05f, 1.0f, qfalse);
+
+    r_softBeamsFalloff = ri.Cvar_Get("r_softBeamsFalloff", "0.4", CVAR_ARCHIVE);
+    ri.Cvar_SetDescription(r_softBeamsFalloff, "Soft beams: how much a beam thins out towards its far end, 0 (not at all) to 1 (to nothing).");
+    ri.Cvar_CheckRange(r_softBeamsFalloff, 0.0f, 1.0f, qfalse);
+
+    r_softBeamsDepth = ri.Cvar_Get("r_softBeamsDepth", "24", CVAR_ARCHIVE);
+    ri.Cvar_SetDescription(r_softBeamsDepth, "Soft beams: the depth in units over which a beam fades where it meets the walls and the floor, 2 to 128.");
+    ri.Cvar_CheckRange(r_softBeamsDepth, 2.0f, 128.0f, qfalse);
+
+    r_softBeamsDust = ri.Cvar_Get("r_softBeamsDust", "0.12", CVAR_ARCHIVE);
+    ri.Cvar_SetDescription(r_softBeamsDust, "Soft beams: slow dust drifting through the beams, as a part of their brightness, 0 (none) to 0.5.");
+    ri.Cvar_CheckRange(r_softBeamsDust, 0.0f, 0.5f, qfalse);
+
+    r_beamLights = ri.Cvar_Get("r_beamLights", "2", CVAR_ARCHIVE);
+    ri.Cvar_SetDescription(r_beamLights, "Light beams of the maps light the players, the models and the smoke in them, as a spot light at the lamp (the world already has it in its lightmap). 0 off, 1 always, 2 only while a demo plays. A lamp the viewer cannot see lights nothing where cg_occludedFx culls.");
+    ri.Cvar_CheckRange(r_beamLights, 0, 2, qtrue);
+
+    r_beamLightsScale = ri.Cvar_Get("r_beamLightsScale", "1", CVAR_ARCHIVE);
+    ri.Cvar_SetDescription(r_beamLightsScale, "Beam lights: their strength, 0 to 2.");
+    ri.Cvar_CheckRange(r_beamLightsScale, 0.0f, 2.0f, qfalse);
+
+    ri.Cmd_AddCommand("beamList", R_BeamList_f);
+}
+
+/*
+===============================================================================
+Detection
+===============================================================================
+*/
+
+static qboolean Beam_NameLooksLikeBeam(const char* name) {
+    static const char* words[] = {"beam", "lightray", "godray", "light_ray", "lightcone", "light_cone", "spotlight", "lightshaft", "light_shaft", "volumetric"};
+    char lower[MAX_QPATH];
+    int i;
+
+    Q_strncpyz(lower, name, sizeof(lower));
+    Q_strlwr(lower);
+    for (i = 0; i < ARRAY_LEN(words); i++) {
+        if (strstr(lower, words[i]))
+            return qtrue;
+    }
+    return qfalse;
+}
+
+/*
+A beam shader: drawn (not sky, portal or nodraw), every stage additive
+(one one, or src_alpha one) and writing no depth, no lightmap stage, and a
+beam word in its name or in the name of its image.  Opaque wooden beams and
+support beams fail the blend test.
+*/
+static qboolean Beam_Shader(const shader_t* sh) {
+    int i;
+    qboolean named;
+
+    if (sh->isSky || sh->isPortal || sh->numUnfoggedPasses < 1 || sh->numUnfoggedPasses > 3 || sh->defaultShader)
+        return qfalse;
+    named = Beam_NameLooksLikeBeam(sh->name);
+    for (i = 0; i < sh->numUnfoggedPasses; i++) {
+        const shaderStage_t* st = sh->stages[i];
+        unsigned int src, dst;
+
+        if (!st || !st->active)
+            return qfalse;
+        if (st->bundle[0].isLightmap || st->bundle[1].isLightmap)
+            return qfalse;
+        src = st->stateBits & GLS_SRCBLEND_BITS;
+        dst = st->stateBits & GLS_DSTBLEND_BITS;
+        if (dst != GLS_DSTBLEND_ONE || (src != GLS_SRCBLEND_ONE && src != GLS_SRCBLEND_SRC_ALPHA))
+            return qfalse;
+        if (st->stateBits & (GLS_DEPTHMASK_TRUE | GLS_ATEST_BITS))
+            return qfalse;
+        if (st->bundle[0].image[0] && Beam_NameLooksLikeBeam(st->bundle[0].image[0]->imgName))
+            named = qtrue;
+    }
+    return named;
+}
+
+/*
+The colour of a beam shader as drawn: the mean colour of its first image (the
+brightest channel scaled to 1), times a constant rgbGen, and how bright the
+bright part of it is (the mean of its brightest quarter).
+*/
+static void Beam_ShaderColor(const shader_t* sh, vec3_t color, float* brightness) {
+    const shaderStage_t* st = sh->stages[0];
+    byte* pic = NULL;
+    int width = 0, height = 0, numMips = 0, i, n;
+    GLenum format = 0;
+    double sum[3] = {0, 0, 0};
+    int hist[256];
+    float m, bright = 0.35f;
+
+    VectorSet(color, 1.0f, 1.0f, 1.0f);
+    if (st && st->bundle[0].image[0] && st->bundle[0].image[0]->imgName[0] != '*')
+        R_LoadImage(st->bundle[0].image[0]->imgName, &pic, &width, &height, &format, &numMips);
+
+    if (pic && format == GL_RGBA8 && width > 0 && height > 0) {
+        double top = 0.0;
+        int want, got = 0, l;
+
+        Com_Memset(hist, 0, sizeof(hist));
+        n = width * height;
+        for (i = 0; i < n; i++) {
+            const byte* p = pic + i * 4;
+            sum[0] += p[0];
+            sum[1] += p[1];
+            sum[2] += p[2];
+            hist[MAX(p[0], MAX(p[1], p[2]))]++;
+        }
+        // the mean of the brightest quarter of the texels
+        want = MAX(n / 4, 1);
+        for (l = 255; l >= 0 && got < want; l--) {
+            int take = MIN(hist[l], want - got);
+            top += (double)take * l;
+            got += take;
+        }
+        bright = (float)(top / got / 255.0);
+        VectorSet(color, (float)(sum[0] / n), (float)(sum[1] / n), (float)(sum[2] / n));
+    }
+    if (pic)
+        ri.Free(pic);
+
+    if (st && st->rgbGen == CGEN_CONST) {
+        for (i = 0; i < 3; i++)
+            color[i] *= st->constantColor[i] / 255.0f;
+        bright *= MAX(st->constantColor[0], MAX(st->constantColor[1], st->constantColor[2])) / 255.0f;
+    }
+    m = MAX(color[0], MAX(color[1], color[2]));
+    if (m > 0.0f)
+        VectorScale(color, 1.0f / m, color);
+    else
+        VectorSet(color, 1.0f, 1.0f, 1.0f);
+    *brightness = Com_Clamp(0.0f, 1.0f, bright);
+}
+
+/* the eigen vectors of a symmetric 3x3 matrix, Jacobi rotations; values in d, vectors in the columns of v */
+static void Beam_Eigen(double a[3][3], double d[3], double v[3][3]) {
+    int i, j, sweep;
+
+    for (i = 0; i < 3; i++)
+        for (j = 0; j < 3; j++)
+            v[i][j] = (i == j);
+    for (sweep = 0; sweep < 32; sweep++) {
+        double off = fabs(a[0][1]) + fabs(a[0][2]) + fabs(a[1][2]);
+        int p, q;
+
+        if (off < 1e-9)
+            break;
+        for (p = 0; p < 2; p++) {
+            for (q = p + 1; q < 3; q++) {
+                double theta, t, c, s;
+                int k;
+
+                if (fabs(a[p][q]) < 1e-12)
+                    continue;
+                theta = (a[q][q] - a[p][p]) / (2.0 * a[p][q]);
+                t = (theta >= 0 ? 1.0 : -1.0) / (fabs(theta) + sqrt(theta * theta + 1.0));
+                c = 1.0 / sqrt(t * t + 1.0);
+                s = t * c;
+                for (k = 0; k < 3; k++) {
+                    double akp = a[k][p], akq = a[k][q];
+                    a[k][p] = c * akp - s * akq;
+                    a[k][q] = s * akp + c * akq;
+                }
+                for (k = 0; k < 3; k++) {
+                    double apk = a[p][k], aqk = a[q][k];
+                    a[p][k] = c * apk - s * aqk;
+                    a[q][k] = s * apk + c * aqk;
+                }
+                for (k = 0; k < 3; k++) {
+                    double vkp = v[k][p], vkq = v[k][q];
+                    v[k][p] = c * vkp - s * vkq;
+                    v[k][q] = s * vkp + c * vkq;
+                }
+            }
+        }
+    }
+    for (i = 0; i < 3; i++)
+        d[i] = a[i][i];
+}
+
+typedef struct {
+    srfBspSurface_t* srf;
+    msurface_t* surf;
+    int parent;
+} beamCand_t;
+
+static int Beam_Find(beamCand_t* c, int i) {
+    while (c[i].parent != i) {
+        c[i].parent = c[c[i].parent].parent;
+        i = c[i].parent;
+    }
+    return i;
+}
+
+static unsigned int Beam_HashPoint(const int q[3], const shader_t* sh) {
+    unsigned int h = (unsigned int)(q[0] * 73856093) ^ (unsigned int)(q[1] * 19349663) ^ (unsigned int)(q[2] * 83492791);
+    return h ^ (unsigned int)(((uintptr_t)sh) >> 4) * 2654435761u;
+}
+
+static srfBspSurface_t* Beam_SurfaceData(msurface_t* surf) {
+    if (!surf->data)
+        return NULL;
+    switch (*surf->data) {
+        case SF_FACE:
+        case SF_GRID:
+        case SF_TRIANGLES:
+            return (srfBspSurface_t*)surf->data;
+        default:
+            return NULL;
+    }
+}
+
+typedef struct {
+    vec3_t axis;     // from end 0 to end 1
+    vec3_t c0, c1;   // the centres of the two ends, on the axis
+    float length, r0, r1;
+    float flat;      // how far the ends are from flat rings square to the axis: 0 for a perfect fit
+} beamFit_t;
+
+#define BEAM_FOR_VERTS(cand, members, numMembers, v)                    \
+    for (int bi_ = 0; bi_ < (numMembers); bi_++)                        \
+        for (int bj_ = 0; bj_ < (cand)[(members)[bi_]].srf->numVerts; bj_++) \
+            if (((v) = (cand)[(members)[bi_]].srf->verts[bj_].xyz), 1)
+
+/*
+A cone along one axis, refined from a first guess: the vertices of each end
+(the last fifth of the length) have a centre, and the line through the two
+centres is the next guess.  A cone whose wide end is not centred on the
+spread of its vertices (the spot lamp model's beam) still comes out along its
+true axis.
+*/
+static void Beam_RingFit(beamCand_t* cand, const int* members, int numMembers, const vec3_t center, const vec3_t seed, beamFit_t* f) {
+    const float* v;
+    vec3_t axis, s0, s1;
+    float tmin = 0.0f, tmax = 0.0f, d0, d1, var0, var1;
+    int it, n0, n1;
+
+    VectorCopy(seed, axis);
+    for (it = 0; it < 5; it++) {
+        vec3_t e, d;
+
+        tmin = 1e30f;
+        tmax = -1e30f;
+        BEAM_FOR_VERTS(cand, members, numMembers, v) {
+            float t;
+            VectorSubtract(v, center, e);
+            t = DotProduct(e, axis);
+            tmin = MIN(tmin, t);
+            tmax = MAX(tmax, t);
+        }
+        VectorClear(s0);
+        VectorClear(s1);
+        n0 = n1 = 0;
+        var0 = var1 = 0.0f;
+        BEAM_FOR_VERTS(cand, members, numMembers, v) {
+            float t;
+            VectorSubtract(v, center, e);
+            t = DotProduct(e, axis);
+            if (t < tmin + 0.2f * (tmax - tmin)) {
+                VectorAdd(s0, v, s0);
+                n0++;
+            }
+            if (t > tmax - 0.2f * (tmax - tmin)) {
+                VectorAdd(s1, v, s1);
+                n1++;
+            }
+        }
+        if (!n0 || !n1)
+            break;
+        VectorScale(s0, 1.0f / n0, s0);
+        VectorScale(s1, 1.0f / n1, s1);
+        if (it == 4)
+            break;
+        VectorSubtract(s1, s0, d);
+        if (VectorNormalize(d) < 0.001f)
+            break;
+        VectorCopy(d, axis);
+    }
+
+    VectorCopy(axis, f->axis);
+    f->length = tmax - tmin;
+    // how much the ends wander along the axis, and their radii about the axis
+    d0 = d1 = 0.0f;
+    f->r0 = f->r1 = 0.0f;
+    var0 = var1 = 0.0f;
+    n0 = n1 = 0;
+    BEAM_FOR_VERTS(cand, members, numMembers, v) {
+        vec3_t e;
+        float t;
+        VectorSubtract(v, center, e);
+        t = DotProduct(e, axis);
+        if (t < tmin + 0.2f * f->length) {
+            float a;
+            VectorSubtract(v, s0, e);
+            a = DotProduct(e, axis);
+            var0 += a * a;
+            VectorMA(e, -a, axis, e);
+            f->r0 += VectorLength(e);
+            n0++;
+        }
+        if (t > tmax - 0.2f * f->length) {
+            float a;
+            VectorSubtract(v, s1, e);
+            a = DotProduct(e, axis);
+            var1 += a * a;
+            VectorMA(e, -a, axis, e);
+            f->r1 += VectorLength(e);
+            n1++;
+        }
+    }
+    if (n0) {
+        f->r0 /= n0;
+        d0 = sqrtf(var0 / n0);
+    }
+    if (n1) {
+        f->r1 /= n1;
+        d1 = sqrtf(var1 / n1);
+    }
+    f->flat = (d0 + d1) / MAX(f->length, 0.001f);
+    // the end centres moved out to the ends
+    {
+        vec3_t e;
+        VectorSubtract(s0, center, e);
+        VectorMA(s0, tmin - DotProduct(e, axis), axis, f->c0);
+        VectorSubtract(s1, center, e);
+        VectorMA(s1, tmax - DotProduct(e, axis), axis, f->c1);
+    }
+}
+
+/*
+Fits a cone to the vertices of one piece.  Each axis of their spread is
+tried as the first guess of Beam_RingFit; the fit whose ends are the
+flattest rings wins.  A piece whose spread has no thickness is a flat sheet.
+*/
+static void Beam_Fit(beam_t* b, beamCand_t* cand, const int* members, int numMembers) {
+    double mean[3] = {0, 0, 0}, cov[3][3], d[3], v[3][3];
+    vec3_t center;
+    beamFit_t best, fit;
+    const float* p;
+    int total = 0, i, k, order[3];
+
+    ClearBounds(b->mins, b->maxs);
+    BEAM_FOR_VERTS(cand, members, numMembers, p) {
+        for (k = 0; k < 3; k++)
+            mean[k] += p[k];
+        AddPointToBounds(p, b->mins, b->maxs);
+        total++;
+    }
+    for (k = 0; k < 3; k++)
+        mean[k] /= MAX(total, 1);
+    Com_Memset(cov, 0, sizeof(cov));
+    BEAM_FOR_VERTS(cand, members, numMembers, p) {
+        double e[3];
+        int a, c;
+        for (k = 0; k < 3; k++)
+            e[k] = p[k] - mean[k];
+        for (a = 0; a < 3; a++)
+            for (c = 0; c < 3; c++)
+                cov[a][c] += e[a] * e[c];
+    }
+    Beam_Eigen(cov, d, v);
+
+    // largest first
+    order[0] = 0;
+    order[1] = 1;
+    order[2] = 2;
+    for (i = 0; i < 2; i++)
+        for (k = i + 1; k < 3; k++)
+            if (d[order[k]] > d[order[i]]) {
+                int t = order[i];
+                order[i] = order[k];
+                order[k] = t;
+            }
+    VectorSet(center, (float)mean[0], (float)mean[1], (float)mean[2]);
+
+    if (d[order[2]] < 0.02 * d[order[1]]) {
+        // a flat sheet: its normal is the axis of the fade
+        vec3_t axis;
+        float rmax = 0.0f;
+
+        b->kind = BEAM_SHEET;
+        VectorSet(axis, (float)v[0][order[0]], (float)v[1][order[0]], (float)v[2][order[0]]);
+        Beam_RingFit(cand, members, numMembers, center, axis, &best);
+        BEAM_FOR_VERTS(cand, members, numMembers, p) {
+            vec3_t e;
+            VectorSubtract(p, center, e);
+            rmax = MAX(rmax, VectorLength(e));
+        }
+        b->length = best.length;
+        b->r0 = b->r1 = rmax;
+        b->halfAngle = 0.0f;
+        VectorCopy(center, b->apex);
+        VectorSet(b->axis, (float)v[0][order[2]], (float)v[1][order[2]], (float)v[2][order[2]]);
+        VectorNormalize(b->axis);
+        return;
+    }
+
+    best.flat = 1e30f;
+    best.length = 0.0f;
+    for (i = 0; i < 3; i++) {
+        vec3_t seed;
+        VectorSet(seed, (float)v[0][order[i]], (float)v[1][order[i]], (float)v[2][order[i]]);
+        VectorNormalize(seed);
+        Beam_RingFit(cand, members, numMembers, center, seed, &fit);
+        if (fit.length >= 8.0f && fit.flat < best.flat)
+            best = fit;
+    }
+    if (best.length <= 0.0f)
+        Beam_RingFit(cand, members, numMembers, center, (vec3_t){(float)v[0][order[0]], (float)v[1][order[0]], (float)v[2][order[0]]}, &best);
+
+    // narrow end first; a shaft points down (a ray of light comes from above)
+    if (best.r0 > best.r1 + 0.5f || (fabsf(best.r0 - best.r1) <= 0.5f && best.axis[2] > 0.0f)) {
+        vec3_t t;
+        float r = best.r0;
+        best.r0 = best.r1;
+        best.r1 = r;
+        VectorCopy(best.c0, t);
+        VectorCopy(best.c1, best.c0);
+        VectorCopy(t, best.c1);
+        VectorNegate(best.axis, best.axis);
+    }
+    VectorCopy(best.axis, b->axis);
+    VectorCopy(best.c0, b->apex);
+    b->length = best.length;
+    b->r0 = best.r0;
+    b->r1 = best.r1;
+
+    b->kind = BEAM_SHAFT;
+    b->halfAngle = 0.0f;
+    if (MAX(b->r0, b->r1) < 6.0f) {
+        b->kind = BEAM_THIN;
+    } else if (b->length >= 24.0f && b->r1 >= 1.25f * b->r0 + 2.0f) {
+        b->halfAngle = RAD2DEG(atan2f(b->r1 - b->r0, b->length));
+        if (b->halfAngle >= 2.0f && b->halfAngle <= 65.0f)
+            b->kind = BEAM_CONE;
+        else
+            b->halfAngle = 0.0f;
+    }
+}
+
+static mnode_t* Beam_PointInLeaf(world_t* w, const vec3_t p) {
+    mnode_t* node = w->nodes;
+
+    while (node->contents == CONTENTS_NODE)
+        node = node->children[DotProduct(p, node->plane->normal) - node->plane->dist > 0 ? 0 : 1];
+    return node;
+}
+
+/* the point a cone's light is tested from: just out of the lamp */
+static void Beam_LightPoint(const beam_t* b, vec3_t p) {
+    VectorMA(b->apex, MIN(8.0f, 0.1f * b->length), b->axis, p);
+}
+
+static void Beam_SetupLight(world_t* w, beam_t* b) {
+    float tanHalf, back, outer;
+    vec3_t p;
+
+    b->light = qfalse;
+    if (b->kind != BEAM_CONE || b->length < 32.0f)
+        return;
+    tanHalf = tanf(DEG2RAD(b->halfAngle));
+    back = b->r0 / MAX(tanHalf, 0.01f);
+    back = MIN(back, 2.0f * b->length);
+    VectorMA(b->apex, -back, b->axis, b->lightOrigin);
+    // the light fills the cone and fades out over a few degrees past it
+    outer = MIN(b->halfAngle * 1.15f + 2.0f, 75.0f);
+    b->cosOuter = cosf(DEG2RAD(outer));
+    b->cosInner = cosf(DEG2RAD(b->halfAngle * 0.6f));
+    b->lightRadius = MIN(b->length * 1.1f, 768.0f);
+    b->intensity = 400.0f * b->brightness;
+    Beam_LightPoint(b, p);
+    b->cluster = Beam_PointInLeaf(w, p)->cluster;
+    b->light = qtrue;
+}
+
+void R_BeamsDetect(world_t* w) {
+    beamCand_t* cand;
+    int* table;
+    int* members;
+    int numCand = 0, i, j, tableSize, numVerts = 0, numBeams = 0;
+    beam_t* beams;
+    int64_t start = ri.Microseconds();
+
+    w->numBeams = 0;
+    w->beams = NULL;
+
+    for (i = 0; i < w->numWorldSurfaces; i++) {
+        msurface_t* surf = w->surfaces + i;
+        srfBspSurface_t* s = Beam_SurfaceData(surf);
+        if (s && surf->shader && s->numVerts > 0 && Beam_Shader(surf->shader)) {
+            numCand++;
+            numVerts += s->numVerts;
+        }
+    }
+    if (!numCand)
+        return;
+
+    cand = ri.Malloc(numCand * sizeof(*cand));
+    numCand = 0;
+    for (i = 0; i < w->numWorldSurfaces; i++) {
+        msurface_t* surf = w->surfaces + i;
+        srfBspSurface_t* s = Beam_SurfaceData(surf);
+        if (s && surf->shader && s->numVerts > 0 && Beam_Shader(surf->shader)) {
+            cand[numCand].srf = s;
+            cand[numCand].surf = surf;
+            cand[numCand].parent = numCand;
+            numCand++;
+        }
+    }
+
+    // join the surfaces of one shader that share a vertex (to the unit)
+    for (tableSize = 64; tableSize < numVerts * 2; tableSize <<= 1) {
+    }
+    table = ri.Malloc(tableSize * 2 * sizeof(int));  // candidate, vertex
+    for (i = 0; i < tableSize; i++)
+        table[i * 2] = -1;
+    for (i = 0; i < numCand; i++) {
+        srfBspSurface_t* s = cand[i].srf;
+        for (j = 0; j < s->numVerts; j++) {
+            int q[3], k;
+            unsigned int h;
+
+            for (k = 0; k < 3; k++)
+                q[k] = (int)floorf(s->verts[j].xyz[k] + 0.5f);
+            h = Beam_HashPoint(q, cand[i].surf->shader) & (tableSize - 1);
+            while (table[h * 2] >= 0) {
+                int oc = table[h * 2];
+                const float* o = cand[oc].srf->verts[table[h * 2 + 1]].xyz;
+                if (cand[oc].surf->shader == cand[i].surf->shader && (int)floorf(o[0] + 0.5f) == q[0] && (int)floorf(o[1] + 0.5f) == q[1] &&
+                    (int)floorf(o[2] + 0.5f) == q[2]) {
+                    int a = Beam_Find(cand, oc), b = Beam_Find(cand, i);
+                    if (a != b)
+                        cand[b].parent = a;
+                    break;
+                }
+                h = (h + 1) & (tableSize - 1);
+            }
+            if (table[h * 2] < 0) {
+                table[h * 2] = i;
+                table[h * 2 + 1] = j;
+            }
+        }
+    }
+    ri.Free(table);
+
+    // one beam per root
+    for (i = 0; i < numCand; i++)
+        if (Beam_Find(cand, i) == i)
+            numBeams++;
+    beams = ri.Hunk_Alloc(numBeams * sizeof(*beams), h_low);
+    members = ri.Malloc(numCand * sizeof(int));
+    numBeams = 0;
+    for (i = 0; i < numCand; i++) {
+        beam_t* b;
+        int numMembers = 0;
+
+        if (Beam_Find(cand, i) != i)
+            continue;
+        for (j = i; j < numCand; j++)
+            if (Beam_Find(cand, j) == i)
+                members[numMembers++] = j;
+
+        b = &beams[numBeams];
+        b->shader = cand[i].surf->shader;
+        b->numSurfaces = numMembers;
+        b->cluster = -1;
+        Beam_Fit(b, cand, members, numMembers);
+        // the colour of a shader is read from its image once
+        for (j = 0; j < numBeams; j++)
+            if (beams[j].shader == b->shader)
+                break;
+        if (j < numBeams) {
+            VectorCopy(beams[j].color, b->color);
+            b->brightness = beams[j].brightness;
+        } else {
+            Beam_ShaderColor(b->shader, b->color, &b->brightness);
+        }
+        b->shader->beam = qtrue;
+        Beam_SetupLight(w, b);
+        for (j = 0; j < numMembers; j++)
+            cand[members[j]].srf->beam = b->kind == BEAM_THIN ? 0 : numBeams + 1;
+        numBeams++;
+    }
+    ri.Free(members);
+    ri.Free(cand);
+
+    w->beams = beams;
+    w->numBeams = numBeams;
+    ri.Printf(PRINT_DEVELOPER, "...%d light beams (%.1f ms)\n", numBeams, (ri.Microseconds() - start) / 1000.0);
+}
+
+static void R_BeamList_f(void) {
+    world_t* w = tr.world;
+    int counts[BEAM_KINDS], lights = 0, shaders = 0, i, j;
+    qboolean verbose = ri.Cmd_Argc() < 2 || Q_stricmp(ri.Cmd_Argv(1), "short");
+
+    if (!w) {
+        ri.Printf(PRINT_ALL, "beamList: no map loaded\n");
+        return;
+    }
+    if (ri.Cmd_Argc() >= 5 && !Q_stricmp(ri.Cmd_Argv(1), "at")) {
+        // what the lights of the last scene give at a point (a model's lighting origin)
+        vec3_t p, toLight;
+        float sum = 0.0f;
+
+        VectorSet(p, atof(ri.Cmd_Argv(2)), atof(ri.Cmd_Argv(3)), atof(ri.Cmd_Argv(4)));
+        for (i = 0; i < lastScene.num; i++) {
+            const beam_t* b = &w->beams[lastScene.beams[i]];
+            float v = R_BeamLightAt(b, lastScene.fade[i], p, toLight);
+            if (v > 0.0f)
+                ri.Printf(PRINT_ALL, "  beam %3d gives %.1f from (%.2f %.2f %.2f)\n", lastScene.beams[i], v, toLight[0], toLight[1], toLight[2]);
+            sum += v;
+        }
+        ri.Printf(PRINT_ALL, "beamList at (%.0f %.0f %.0f): %.1f from %d lights (before the cap of %.0f)\n", p[0], p[1], p[2], sum, lastScene.num,
+                  128.0f * r_beamLightsScale->value);
+        return;
+    }
+    if (ri.Cmd_Argc() >= 2 && !Q_stricmp(ri.Cmd_Argv(1), "active")) {
+        ri.Printf(PRINT_ALL, "beamList active: %d lights from (%.0f %.0f %.0f), r_beamLights %d, %s\n", lastScene.num, lastScene.vieworg[0],
+                  lastScene.vieworg[1], lastScene.vieworg[2], r_beamLights->integer,
+                  lastScene.culls ? "lamps out of sight light nothing (cg_occludedFx)" : "no line of sight test");
+        for (i = 0; i < lastScene.num; i++) {
+            const beam_t* b = &w->beams[lastScene.beams[i]];
+            ri.Printf(PRINT_ALL, "  beam %3d fade %.2f seen %d intensity %.0f radius %.0f dist %.0f\n", lastScene.beams[i], lastScene.fade[i], b->seen,
+                      b->intensity * r_beamLightsScale->value, b->lightRadius, Distance(b->apex, lastScene.vieworg));
+        }
+        return;
+    }
+    Com_Memset(counts, 0, sizeof(counts));
+    for (i = 0; i < w->numBeams; i++) {
+        counts[w->beams[i].kind]++;
+        lights += w->beams[i].light;
+    }
+    if (verbose) {
+        ri.Printf(PRINT_ALL, "  # kind  surfs   len    r0    r1 angle  apex                  far end               axis                 colour          bright light  shader\n");
+        for (i = 0; i < w->numBeams; i++) {
+            const beam_t* b = &w->beams[i];
+            vec3_t end;
+
+            VectorMA(b->apex, b->length, b->axis, end);
+            ri.Printf(PRINT_ALL, "%3d %-5s %5d %5.0f %5.0f %5.0f %5.1f  %6.0f %6.0f %6.0f  %6.0f %6.0f %6.0f  %5.2f %5.2f %5.2f  %4.2f %4.2f %4.2f  %5.2f  %-5s %s\n", i,
+                      beamKindNames[b->kind], b->numSurfaces, b->length, b->r0, b->r1, b->halfAngle, b->apex[0], b->apex[1], b->apex[2],
+                      end[0], end[1], end[2], b->axis[0], b->axis[1], b->axis[2], b->color[0], b->color[1], b->color[2], b->brightness,
+                      b->light ? "yes" : "no", b->shader->name);
+        }
+    }
+    // per shader
+    for (i = 0; i < w->numBeams; i++) {
+        int n = 0, nl = 0, kinds[BEAM_KINDS];
+        for (j = 0; j < i; j++)
+            if (w->beams[j].shader == w->beams[i].shader)
+                break;
+        if (j < i)
+            continue;
+        shaders++;
+        Com_Memset(kinds, 0, sizeof(kinds));
+        for (j = i; j < w->numBeams; j++) {
+            if (w->beams[j].shader != w->beams[i].shader)
+                continue;
+            n++;
+            nl += w->beams[j].light;
+            kinds[w->beams[j].kind]++;
+        }
+        ri.Printf(PRINT_ALL, "beamShader %s %s: %d beams (%d cones, %d shafts, %d sheets, %d thin), %d lights\n", w->baseName, w->beams[i].shader->name, n,
+                  kinds[BEAM_CONE], kinds[BEAM_SHAFT], kinds[BEAM_SHEET], kinds[BEAM_THIN], nl);
+    }
+    ri.Printf(PRINT_ALL, "beamList %s: %d beams (%d cones, %d shafts, %d sheets, %d thin), %d lights, %d shaders\n", w->baseName, w->numBeams,
+              counts[BEAM_CONE], counts[BEAM_SHAFT], counts[BEAM_SHEET], counts[BEAM_THIN], lights, shaders);
+}
+
+/*
+===============================================================================
+Soft beams (back end)
+===============================================================================
+*/
+
+qboolean R_SoftBeamsActive(void) {
+    return tr.world && tr.world->numBeams && (R_EffectActive(r_softBeams) || r_softBeams->integer == 3);
+}
+
+/* 1 + the beam a surface of the main view belongs to when it is drawn soft, else 0 */
+int RB_BeamOfSurface(const drawSurf_t* drawSurf, int entityNum, const shader_t* shader) {
+    if (!backEnd.softBeams || !shader || !shader->beam || entityNum != REFENTITYNUM_WORLD || backEnd.depthFill)
+        return 0;
+    switch (*drawSurf->surface) {
+        case SF_FACE:
+        case SF_GRID:
+        case SF_TRIANGLES:
+            return ((const srfBspSurface_t*)drawSurf->surface)->beam;
+        default:
+            return 0;
+    }
+}
+
+/*
+Like RB_SoftSpritesOpaqueSurfs: the surfaces of this view before the first
+beam surface, -1 when no beam is drawn soft.  The beam shaders sort before
+the blended ones (sort 7 for textures/sfx/beam), so the depth copy the fade
+reads is made there.
+*/
+int RB_BeamsOpaqueSurfs(const drawSurf_t* drawSurfs, int numDrawSurfs) {
+    int i;
+
+    if (!R_SoftBeamsActive() || !tr.softDepthFbo || !tr.renderFbo || glState.currentFBO != tr.renderFbo || (backEnd.refdef.rdflags & RDF_NOWORLDMODEL) ||
+        backEnd.viewParms.isPortal || backEnd.viewParms.targetFbo || (backEnd.viewParms.flags & (VPF_SHADOWMAP | VPF_DEPTHSHADOW | VPF_ORTHOGRAPHIC))) {
+        return -1;
+    }
+    // few beam surfaces, all after the opaque ones: a scan from the first sort past opaque
+    for (i = 0; i < numDrawSurfs; i++) {
+        int entityNum, fogNum, dlighted, pshadowed;
+        shader_t* shader;
+
+        R_DecomposeSort(drawSurfs[i].sort, &entityNum, &shader, &fogNum, &dlighted, &pshadowed);
+        if (shader->sort <= SS_OPAQUE)
+            continue;
+        if (shader->beam)
+            return i;
+        if (shader->sort >= SS_BLEND0)
+            break;
+    }
+    return -1;
+}
+
+/*
+The depth fade of a soft beam stage, with the soft sprites' program inputs:
+params x 1 / fade distance, y how it fades (additive: its colour).
+*/
+qboolean RB_SetBeamSoftParams(vec4_t params, unsigned int stateBits) {
+    unsigned int dst = stateBits & GLS_DSTBLEND_BITS;
+
+    if (!tess.beam || !backEnd.softSprites || dst != GLS_DSTBLEND_ONE)
+        return qfalse;
+    params[0] = 1.0f / r_softBeamsDepth->value;
+    params[1] = 1.0f;
+    return qtrue;
+}
+
+void RB_SetBeamParams(shaderProgram_t* sp) {
+    vec4_t apex = {0.0f, 0.0f, 0.0f, 0.0f};
+
+    if (sp->uniforms[UNIFORM_BEAMAPEX] == -1)
+        return;
+    if (tess.beam && tr.world && tess.beam <= tr.world->numBeams) {
+        const beam_t* b = &tr.world->beams[tess.beam - 1];
+        vec4_t axis, shape, params;
+
+        VectorCopy(b->apex, apex);
+        apex[3] = 1.0f / MAX(b->length, 1.0f);
+        VectorCopy(b->axis, axis);
+        axis[3] = b->kind == BEAM_SHEET ? 2.0f : 1.0f;
+        VectorSet4(shape, b->r0, b->r1, r_softBeamsEdge->value, b->kind == BEAM_SHEET ? 0.0f : r_softBeamsFalloff->value);
+        VectorSet4(params, r_softBeamsDust->value, backEnd.refdef.floatTime, r_softBeams->integer == 3 ? 1.0f : 0.0f, 0.0f);
+        GLSL_SetUniformVec4(sp, UNIFORM_BEAMAXIS, axis);
+        GLSL_SetUniformVec4(sp, UNIFORM_BEAMSHAPE, shape);
+        GLSL_SetUniformVec4(sp, UNIFORM_BEAMPARAMS, params);
+    }
+    GLSL_SetUniformVec4(sp, UNIFORM_BEAMAPEX, apex);
+}
+
+/*
+===============================================================================
+Beam lights (front end)
+===============================================================================
+*/
+
+/* a segment through the world's structural solids: qfalse when one is in the way */
+static qboolean Beam_SegmentClear(mnode_t* node, const vec3_t p1, const vec3_t p2, int depth) {
+    while (node->contents == CONTENTS_NODE) {
+        float d1 = DotProduct(p1, node->plane->normal) - node->plane->dist;
+        float d2 = DotProduct(p2, node->plane->normal) - node->plane->dist;
+        vec3_t mid;
+        int side;
+
+        if (d1 >= 0.0f && d2 >= 0.0f) {
+            node = node->children[0];
+            continue;
+        }
+        if (d1 < 0.0f && d2 < 0.0f) {
+            node = node->children[1];
+            continue;
+        }
+        if (depth > 64)
+            return qtrue;
+        side = d1 < 0.0f;
+        {
+            float f = d1 / (d1 - d2);
+            mid[0] = p1[0] + f * (p2[0] - p1[0]);
+            mid[1] = p1[1] + f * (p2[1] - p1[1]);
+            mid[2] = p1[2] + f * (p2[2] - p1[2]);
+        }
+        return Beam_SegmentClear(node->children[side], p1, mid, depth + 1) && Beam_SegmentClear(node->children[!side], mid, p2, depth + 1);
+    }
+    return node->cluster >= 0;
+}
+
+/* whether hidden sources lose their lights now (cg_occludedFx: 0 never shown, 1 always, 2 in demos) */
+static qboolean Beam_OcclusionCulls(void) {
+    int mode = ri.Cvar_VariableIntegerValue("cg_occludedFx");
+
+    return mode == 0 || (mode == 2 && !ri.Cvar_VariableIntegerValue("cl_demoPlaying"));
+}
+
+/*
+Once a scene, before its views: the beams that light models and smoke, at
+most MAX_BEAM_LIGHTS, the nearest first.  A light whose lamp is out of the
+view's PVS, out of reach, or (where cg_occludedFx culls) out of the view's
+sight fades out over a quarter second, and back in the same way.
+*/
+void R_BeamsSceneLights(trRefdef_t* refdef) {
+    static int lastTime;
+    world_t* w = tr.world;
+    const byte* vis = NULL;
+    float dt, step, dist[MAX_BEAM_LIGHTS];
+    qboolean active, culls;
+    mnode_t* viewLeaf;
+    int i, j, n = 0;
+
+    refdef->numBeamLights = 0;
+    if (!w || !w->numBeams || (refdef->rdflags & RDF_NOWORLDMODEL))
+        return;
+
+    dt = (refdef->time - lastTime) * 0.001f;
+    if (dt < 0.0f || dt > 0.25f)
+        dt = 0.25f;  // a seek or a new map: straight to the target
+    lastTime = refdef->time;
+    step = dt * 4.0f;
+
+    active = R_EffectActive(r_beamLights) && r_beamLightsScale->value > 0.0f;
+    culls = active && Beam_OcclusionCulls();
+    viewLeaf = Beam_PointInLeaf(w, refdef->vieworg);
+    if (w->vis && viewLeaf->cluster >= 0 && viewLeaf->cluster < w->numClusters)
+        vis = w->vis + viewLeaf->cluster * w->clusterBytes;
+
+    for (i = 0; i < w->numBeams; i++) {
+        beam_t* b = &w->beams[i];
+        float target = 0.0f, d;
+        vec3_t p, delta;
+
+        if (!b->light)
+            continue;
+        Beam_LightPoint(b, p);
+        VectorSubtract(p, refdef->vieworg, delta);
+        d = VectorLength(delta);
+        if (active && d < b->lightRadius + 1024.0f && b->cluster >= 0 && (!vis || (vis[b->cluster >> 3] & (1 << (b->cluster & 7))))) {
+            target = 1.0f;
+            if (culls) {
+                // line of sight, again when the view moved or every 100 ms
+                if (DistanceSquared(b->seenFrom, refdef->vieworg) > 16.0f || refdef->time - b->seenTime > 100 || refdef->time < b->seenTime) {
+                    b->seen = viewLeaf->cluster < 0 || Beam_SegmentClear(w->nodes, refdef->vieworg, p, 0);
+                    VectorCopy(refdef->vieworg, b->seenFrom);
+                    b->seenTime = refdef->time;
+                }
+                if (!b->seen)
+                    target = 0.0f;
+            }
+        }
+        if (b->fade < target)
+            b->fade = MIN(target, b->fade + step);
+        else if (b->fade > target)
+            b->fade = MAX(target, b->fade - step);
+        if (b->fade <= 0.0f)
+            continue;
+
+        // the nearest MAX_BEAM_LIGHTS
+        for (j = n; j > 0 && dist[j - 1] > d; j--) {
+            if (j < MAX_BEAM_LIGHTS) {
+                dist[j] = dist[j - 1];
+                refdef->beamLights[j] = refdef->beamLights[j - 1];
+                refdef->beamLightFade[j] = refdef->beamLightFade[j - 1];
+            }
+        }
+        if (j < MAX_BEAM_LIGHTS) {
+            dist[j] = d;
+            refdef->beamLights[j] = (short)i;
+            refdef->beamLightFade[j] = b->fade;
+            if (n < MAX_BEAM_LIGHTS)
+                n++;
+        }
+    }
+    refdef->numBeamLights = n;
+    lastScene.num = n;
+    Com_Memcpy(lastScene.beams, refdef->beamLights, sizeof(lastScene.beams));
+    Com_Memcpy(lastScene.fade, refdef->beamLightFade, sizeof(lastScene.fade));
+    VectorCopy(refdef->vieworg, lastScene.vieworg);
+    lastScene.culls = culls;
+}
+
+/*
+How much of a cone's light reaches a point, in light grid units, and the
+direction towards it.  It fills the cone (soft at its edge), starts at the
+lamp and fades out over the last part of the cone's length.  The hook for
+any model lighting: per vertex here, per pixel elsewhere.
+*/
+float R_BeamLightAt(const beam_t* b, float fade, const vec3_t point, vec3_t toLight) {
+    vec3_t fromTip, fromApex;
+    float along, d, c, spot, reach;
+
+    VectorSubtract(point, b->apex, fromApex);
+    along = DotProduct(fromApex, b->axis);
+    if (along < -16.0f || along > b->lightRadius)
+        return 0.0f;
+    VectorSubtract(point, b->lightOrigin, fromTip);
+    d = VectorNormalize(fromTip);
+    if (d < 1.0f)
+        return 0.0f;
+    c = DotProduct(fromTip, b->axis);
+    if (c <= b->cosOuter)
+        return 0.0f;
+    spot = Com_Clamp(0.0f, 1.0f, (c - b->cosOuter) / MAX(b->cosInner - b->cosOuter, 0.001f));
+    spot = spot * spot * (3.0f - 2.0f * spot);
+    // full at the lamp, gone at the reach
+    reach = Com_Clamp(0.0f, 1.0f, along / b->lightRadius);
+    reach = 1.0f - reach * reach;
+    reach *= Com_Clamp(0.0f, 1.0f, (along + 16.0f) / 24.0f);
+    VectorNegate(fromTip, toLight);
+    return b->intensity * r_beamLightsScale->value * fade * spot * reach;
+}
+
+/*
+R_SetupEntityLighting: the beam lights a model stands in.  A model has one
+directed light and an ambient one; the dynamic lights turn the direction
+towards themselves, which takes light off the side that faced the old one
+(a face lit from the front darkens under a lamp).  A beam light only adds:
+its part along the light grid's direction goes to the directed light, and a
+fraction of the rest to the ambient, the light the lamp spills around (the
+top of the head gets less than a real down light would give it, the front
+a little more).  The light grid under a lamp already holds some of the
+lamp, so the sum is held under a cap, and under what is left below a ceiling
+over the model's own directed light: a model in two bright cones, or under a
+lamp the grid already finds bright, does not turn white.  With the light
+grid's ambient saturated (r_ambientScale) nothing shows; per pixel model
+lights (R_BeamLightAt) are not limited that way.
+*/
+#define BEAM_MODEL_CEILING 280.0f
+#define BEAM_MODEL_SPILL 0.35f
+
+void R_BeamLightsEntity(const trRefdef_t* refdef, const vec3_t origin, const vec3_t gridDir, vec3_t ambient, vec3_t directed) {
+    float total = 0.0f, cap = 128.0f * r_beamLightsScale->value, room, scale;
+    vec3_t along = {0.0f, 0.0f, 0.0f}, spill = {0.0f, 0.0f, 0.0f};
+    int i;
+
+    if (!tr.world || !refdef->numBeamLights)
+        return;
+    for (i = 0; i < refdef->numBeamLights; i++) {
+        const beam_t* b = &tr.world->beams[refdef->beamLights[i]];
+        vec3_t toLight;
+        float v = R_BeamLightAt(b, refdef->beamLightFade[i], origin, toLight);
+        float c;
+
+        if (v <= 0.0f)
+            continue;
+        c = Com_Clamp(0.0f, 1.0f, DotProduct(toLight, gridDir));
+        VectorMA(along, v * c, b->color, along);
+        VectorMA(spill, v * (1.0f - c) * BEAM_MODEL_SPILL, b->color, spill);
+        total += v;
+    }
+    if (total <= 0.0f)
+        return;
+    room = BEAM_MODEL_CEILING - MAX(directed[0], MAX(directed[1], directed[2]));
+    cap = MIN(cap, room);
+    if (cap <= 0.0f)
+        return;
+    scale = total > cap ? cap / total : 1.0f;
+    VectorMA(directed, scale, along, directed);
+    VectorMA(ambient, scale, spill, ambient);
+}
+
+/* r_effectsStatus: the beams of the loaded map, and how many of them are cones with a light */
+int R_BeamsCount(int* lights) {
+    int i;
+
+    *lights = 0;
+    if (!tr.world)
+        return 0;
+    for (i = 0; i < tr.world->numBeams; i++)
+        *lights += tr.world->beams[i].light;
+    return tr.world->numBeams;
+}
+
+qboolean R_BeamsOcclusionCulls(void) {
+    return Beam_OcclusionCulls();
+}

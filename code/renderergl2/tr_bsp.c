@@ -2430,6 +2430,8 @@ void RE_LoadWorldMap(const char* name) {
 
     R_EdgeChipWorld(&s_worldData, fileBase, fileLen, header);
 
+    R_BeamsDetect(&s_worldData);
+
     if (0) {
         world_t* w;
         uint8_t *primaryLightGrid, *data;
