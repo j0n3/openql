@@ -37,12 +37,13 @@ about 0.4 s between points round the lamp (an integer hash of the lamp, the
 insect and the leg).  The nearer the end of a leg is to the light, the more
 hops the leg is broken into, so the insect goes faster and more erratically
 there; now and then a leg is one straight dart across the light.  On top a
-fast jitter, stronger near the light, and the wings flicker its size.  A
-trace from the home keeps it out of the walls.
+fast jitter, stronger near the light, and the wings flicker its size.  It is
+kept in the sphere of open air round the home (traces at load), so no trace
+is made while it flies.
 
 cg_lampInsects: 0 off, 1 always, 2 only while a demo plays.  Only lamps in the
 PVS within 700 units of the view, the nearest LI_MAX_NEAR of them, are
-flown: a few dozen quads and traces a frame.
+flown: a few dozen quads a frame, in one call.
 */
 
 #include "cg_local.h"
@@ -58,6 +59,7 @@ typedef struct {
     vec3_t open;     // unit, where the open air is from it (its light's way for a cone)
     vec3_t home;     // the middle of its insects' cloud
     float roam;      // how far from the lamp they go
+    float free;      // how far from the home the air is open every way (traces at load)
     unsigned int seed;
     int count;       // 2 or 3
 } liLamp_t;
@@ -105,10 +107,11 @@ Where the air is open round a lamp: of a few directions, the mean of those a
 trace can go 48 units along, each by how far it goes.  A cone's lamp has it
 given: the way its light goes.
 */
-static void LI_OpenDir(liLamp_t* l, const vec3_t lightDir) {
-    static const float dirs[14][3] = {{1, 0, 0}, {-1, 0, 0}, {0, 1, 0}, {0, -1, 0}, {0, 0, 1}, {0, 0, -1},
+static const float liDirs[14][3] = {{1, 0, 0}, {-1, 0, 0}, {0, 1, 0}, {0, -1, 0}, {0, 0, 1}, {0, 0, -1},
                                       {0.577f, 0.577f, 0.577f}, {-0.577f, 0.577f, 0.577f}, {0.577f, -0.577f, 0.577f}, {-0.577f, -0.577f, 0.577f},
                                       {0.577f, 0.577f, -0.577f}, {-0.577f, 0.577f, -0.577f}, {0.577f, -0.577f, -0.577f}, {-0.577f, -0.577f, -0.577f}};
+
+static void LI_OpenDir(liLamp_t* l, const vec3_t lightDir) {
     vec3_t sum = {0.0f, 0.0f, 0.0f}, end;
     trace_t tr;
     int i;
@@ -118,10 +121,10 @@ static void LI_OpenDir(liLamp_t* l, const vec3_t lightDir) {
         return;
     }
     for (i = 0; i < 14; i++) {
-        VectorMA(l->origin, 48.0f, dirs[i], end);
+        VectorMA(l->origin, 48.0f, liDirs[i], end);
         trap_CM_BoxTrace(&tr, l->origin, end, NULL, NULL, 0, CONTENTS_SOLID);
         if (!tr.startsolid)
-            VectorMA(sum, tr.fraction, dirs[i], sum);
+            VectorMA(sum, tr.fraction, liDirs[i], sum);
     }
     if (VectorNormalize(sum) < 0.01f)
         VectorSet(sum, 0.0f, 0.0f, -1.0f);
@@ -155,6 +158,23 @@ static qboolean LI_OutOfSolid(vec3_t origin, const vec3_t lightDir) {
     return qfalse;
 }
 
+/* how far the air is open from a point every way, up to max: the shortest of a few traces */
+static float LI_FreeRadius(const vec3_t p, float max) {
+    float r = max;
+    vec3_t end;
+    trace_t tr;
+    int i;
+
+    for (i = 0; i < 14; i++) {
+        VectorMA(p, max, liDirs[i], end);
+        trap_CM_BoxTrace(&tr, p, end, NULL, NULL, 0, CONTENTS_SOLID);
+        if (tr.startsolid)
+            return 0.0f;
+        r = MIN(r, tr.fraction * max);
+    }
+    return r;
+}
+
 void CG_LampInsectsInit(void) {
     int n, i;
 
@@ -174,12 +194,17 @@ void CG_LampInsectsInit(void) {
             continue;
         LI_OpenDir(l, &b[4]);
         // the home: out of the fixture, where they can be (a trace keeps it in the open)
-        VectorMA(l->origin, l->size * 0.5f + 10.0f, l->open, end);
+        l->roam = Com_Clamp(16.0f, 40.0f, l->size * 1.2f + 14.0f);
+        VectorMA(l->origin, l->size * 0.5f + l->roam * 0.6f, l->open, end);
         trap_CM_BoxTrace(&tr, l->origin, end, NULL, NULL, 0, CONTENTS_SOLID);
         if (tr.startsolid)
             continue;
-        VectorCopy(tr.endpos, l->home);
-        l->roam = Com_Clamp(16.0f, 40.0f, l->size * 1.2f + 14.0f);
+        VectorMA(tr.endpos, -1.0f, l->open, l->home);
+        // the open sphere round the home: the insects are kept in it, with
+        // no trace while they fly
+        l->free = LI_FreeRadius(l->home, l->size + l->roam * 1.5f + 4.0f);
+        if (l->free < 6.0f)
+            continue;
         l->seed = LI_Hash((unsigned int)(int)floorf(l->origin[0]) * 73856093u ^ (unsigned int)(int)floorf(l->origin[1]) * 19349663u ^
                           (unsigned int)(int)floorf(l->origin[2]) * 83492791u);
         l->count = 2 + (int)(LI_Rand(l->seed, 99) * 2.0f);
@@ -301,15 +326,16 @@ void CG_AddLampInsects(void) {
 
         for (j = 0; j < l->count && numQuads < ARRAY_LEN(liVerts) / 4; j++) {
             vec3_t pos, d;
-            trace_t tr;
             float wing, size, dist, alpha, w, hgt;
             polyVert_t* v = &liVerts[numQuads * 4];
             int k;
 
             LI_Position(l, j, t, pos, &wing);
-            trap_CM_BoxTrace(&tr, l->home, pos, NULL, NULL, 0, CONTENTS_SOLID);
-            if (tr.fraction < 1.0f)
-                VectorMA(tr.endpos, 1.0f, tr.plane.normal, pos);
+            // into the open sphere round the home (the walls are out of it)
+            VectorSubtract(pos, l->home, d);
+            dist = VectorLength(d);
+            if (dist > l->free - 1.0f)
+                VectorMA(l->home, (l->free - 1.0f) / dist, d, pos);
             VectorSubtract(pos, cg.refdef.vieworg, d);
             dist = VectorLength(d);
             if (DotProduct(d, cg.refdef.viewaxis[0]) < 4.0f)
