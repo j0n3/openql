@@ -165,6 +165,10 @@ void R_SoftSpritesPolys(void) {
         // camera facing: the cgame builds its sprites on the view axes
         if (ln < 0.01f || fabsf(DotProduct(n, forward)) < 0.98f * ln)
             continue;
+        // a speck (a lamp insect, a dust mote) under a unit has no edge to
+        // soften, and would cost a depth copy on a frame that needs none
+        if (MAX(l1, l2) < 2.0f)
+            continue;
         poly->softSize = 0.5f * MAX(l1, l2);
     }
 }

@@ -42,15 +42,15 @@ kept in the sphere of open air round the home (traces at load), so no trace
 is made while it flies.
 
 cg_lampInsects: 0 off, 1 always, 2 only while a demo plays.  Only lamps in the
-PVS within 700 units of the view, the nearest LI_MAX_NEAR of them, are
+PVS within 500 units of the view, the nearest LI_MAX_NEAR (16) of them, are
 flown: a few dozen quads a frame, in one call.
 */
 
 #include "cg_local.h"
 
 #define LI_MAX_LAMPS 1024
-#define LI_MAX_NEAR 24
-#define LI_VIEW_DIST 700.0f
+#define LI_MAX_NEAR 16
+#define LI_VIEW_DIST 500.0f
 #define LI_LEG_TIME 0.42f
 
 typedef struct {
