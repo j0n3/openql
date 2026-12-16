@@ -3516,10 +3516,17 @@ static void Smoke_SetDlights(const smokeProgram_t* p, const vec3_t mins, const v
             float k = backEnd.refdef.beamLightFade[i] * b->brightness * 1.5f * r_beamLightsScale->value;
 
             VectorCopy(b->lightOrigin, cOrigin[numCand]);
-            cOrigin[numCand][3] = Distance(b->lightOrigin, b->apex) + b->lightRadius;
-            VectorScale(b->color, k, cColor[numCand]);
-            VectorCopy(b->axis, cSpot[numCand]);
-            cSpot[numCand][3] = b->cosOuter;
+            if (b->light == BL_SMOKE) {
+                // a lamp's flare or glow: a small point light, dimmer
+                cOrigin[numCand][3] = b->lightRadius;
+                VectorScale(b->color, k * 0.5f, cColor[numCand]);
+                VectorSet4(cSpot[numCand], 0.0f, 0.0f, 0.0f, -2.0f);
+            } else {
+                cOrigin[numCand][3] = Distance(b->lightOrigin, b->apex) + b->lightRadius;
+                VectorScale(b->color, k, cColor[numCand]);
+                VectorCopy(b->axis, cSpot[numCand]);
+                cSpot[numCand][3] = b->cosOuter;
+            }
             numCand++;
         }
     }

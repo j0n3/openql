@@ -14,12 +14,14 @@ uniform sampler2D u_SoftDepthMap;
 uniform vec4      u_SoftParams;  // x 1 / fade distance (0 off), y 0 fade alpha, 1 colour and alpha, 2 colour to white, 3 debug
 uniform vec4      u_ViewInfo;    // x zFar / zNear, y zFar, zw 1 / depth texture size
 
-// light beams (tr_beams.c): the cone under a lamp, drawn as a hollow mesh
-// with an additive shader, fades out towards its silhouette, along its length
-// and (with the soft params above) where it meets the walls and the floor
+// light tricks of the map (tr_beams.c): a cone or shaft of light drawn as a
+// hollow mesh with an additive shader fades out towards its silhouette and
+// along its length, a sheet, a glow card or a ray ribbon as it turns edge on,
+// a flare sprite as the eye comes into it; all (with the soft params above)
+// where they meet the walls and the floor
 uniform vec4      u_BeamApex;    // xyz centre of the narrow end, w 1 / length (0 off)
-uniform vec4      u_BeamAxis;    // xyz axis towards the wide end (a sheet: its normal), w 1 a volume, 2 a sheet
-uniform vec4      u_BeamShape;   // x radius at the apex, y at the wide end (beamList), z silhouette fade width, w fade along the length
+uniform vec4      u_BeamAxis;    // xyz axis towards the wide end (a sheet: its normal; a ribbon: down), w 1 a volume, 2 a sheet, 3 a ribbon, 4 a sprite
+uniform vec4      u_BeamShape;   // x radius at the apex (a ribbon: half its width; a sprite: its size), y at the wide end, z silhouette fade width, w fade along the length
 uniform vec4      u_BeamParams;  // x dust, y time, z 1 debug (r_softBeams 3)
 uniform vec3      u_ViewOrigin;
 varying vec3      var_Position;
@@ -82,10 +84,25 @@ float BeamFade()
 		keep = mix(1.0, keep, smoothstep(0.08, 0.3, sqrt(s2)));
 		along = clamp(dot(rel, ax) * u_BeamApex.w, 0.0, 1.0);
 	}
+	else if (u_BeamAxis.w < 2.5)
+	{
+		// a flat sheet or a glow card: faded as it turns edge on
+		keep = smoothstep(0.0, u_BeamShape.z, abs(dot(u_BeamAxis.xyz, D)));
+	}
+	else if (u_BeamAxis.w < 3.5)
+	{
+		// a ribbon turned to the eye about its axis: the chord through a
+		// round shaft that far out from the middle of its width
+		vec3 ax = u_BeamAxis.xyz;
+		float x = clamp(length(rel - dot(rel, ax) * ax) / max(u_BeamShape.x, 1.0), 0.0, 1.0);
+		keep = smoothstep(0.0, u_BeamShape.z, sqrt(1.0 - x * x));
+		along = clamp(dot(rel, ax) * u_BeamApex.w, 0.0, 1.0);
+	}
 	else
 	{
-		// a flat sheet: faded as it turns edge on
-		keep = smoothstep(0.0, u_BeamShape.z, abs(dot(u_BeamAxis.xyz, D)));
+		// a sprite: faded out as the eye comes into it, so a halo does not
+		// fill the view (the depth fade takes where it meets its lamp)
+		keep = smoothstep(0.25, 1.5, length(toFrag) / max(u_BeamShape.x, 1.0));
 	}
 
 	// the light thins out away from the lamp

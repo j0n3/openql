@@ -74,36 +74,54 @@ typedef struct cubemap_s {
 } cubemap_t;
 
 /*
-A light beam of the map (tr_beams.c): the cone or shaft of world surfaces an
-additive, unlightmapped "beam" shader draws under a lamp.  Found when the map
-loads, softened when drawn, and a cone may also light models and smoke.
+A light trick of the map (tr_beams.c): world surfaces with an additive,
+unlightmapped shader that stand for light.  Found when the map loads, by
+family (what the shader is) and shape (what its pieces are), softened when
+drawn, and some light models and smoke.
 */
 #define MAX_BEAM_LIGHTS 32
 
 typedef enum {
-    BEAM_CONE,   // widens from the lamp: softened, and a spot light
-    BEAM_SHAFT,  // as wide at both ends: softened
-    BEAM_SHEET,  // flat: softened by its own facing
-    BEAM_THIN,   // a laser or a wire, under 6 units: left as it is
+    BF_BEAM,   // a beam, light ray, god ray or light shaft shader
+    BF_FLARE,  // a flare, corona or halo sprite at a lamp (autosprite)
+    BF_GLOW,   // a glow card: a lamp's glow on a plane or a shell, its image dark at its border
+    BF_FAMILIES
+} beamFamily_t;
+
+typedef enum {
+    BEAM_CONE,    // widens from the lamp: softened as a volume
+    BEAM_SHAFT,   // as wide at both ends: softened as a volume
+    BEAM_SHEET,   // flat: softened by its own facing
+    BEAM_RIBBON,  // autosprite2, turns about its long axis to face the eye: softened across its width
+    BEAM_SPRITE,  // autosprite, faces the eye: softened where it meets the scene and near the eye
+    BEAM_THIN,    // a laser or a wire, under 6 units: left as it is
     BEAM_KINDS
 } beamKind_t;
 
+typedef enum {
+    BL_NONE,
+    BL_SPOT,   // a spot light along the axis: models and smoke
+    BL_SMOKE   // a point light at a lamp the light grid already holds: smoke only
+} beamLight_t;
+
 typedef struct beam_s {
     struct shader_s* shader;
+    beamFamily_t family;
     beamKind_t kind;
     int numSurfaces;
-    vec3_t apex;   // the centre of the narrow end
-    vec3_t axis;   // unit, from the narrow end to the wide end
+    vec3_t apex;   // the centre of the narrow end (a sheet or a sprite: its centre; a ribbon: its top)
+    vec3_t axis;   // unit, from the narrow end to the wide end (a sheet: its normal)
     float length, r0, r1;  // along the axis, the radii at the narrow and at the wide end
     float halfAngle;       // degrees, 0 for a shaft
+    float spriteSize;      // sprites: the mean radius of the sprites of the shader
     vec3_t mins, maxs;
     vec3_t color;          // of the shader, the brightest channel 1
     float brightness;      // 0 to 1: the bright part of its image, as drawn
-    // the spot light of a cone
-    qboolean light;
-    vec3_t lightOrigin;    // the tip of the cone the surfaces make, behind the apex
+    // its light
+    beamLight_t light;
+    vec3_t lightOrigin;    // a spot: the tip of the cone the surfaces make, behind the apex; a point: the lamp
     float cosOuter, cosInner;
-    float lightRadius;     // from the apex
+    float lightRadius;     // a spot: its reach from the apex; a point: its radius
     float intensity;       // on models, light grid units
     int cluster;           // of a point just out of the lamp, -1 in the void
     // front end state

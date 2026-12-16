@@ -19,33 +19,43 @@ along with OpenQL source code; if not, write to the Free Software
 Foundation, Inc., 51 Franklin St, Fifth Floor, Boston, MA  02110-1301  USA
 ===========================================================================
 */
-// tr_beams.c -- the light beams of the maps
+// tr_beams.c -- the light tricks of the maps
 //
-// Under many lamps the maps draw a cone of light: brushes or patches shaped
-// as a cone (or a misc_model of one) with an additive, unlightmapped shader
-// whose name says beam (textures/sfx/beam, beam_dusty2, lightbeam_01_1k,
-// models/mapobjects/spotlamp/beam...).  Drawn as they are they are hollow
-// shells with a hard outline, a hard line where they go into the floor, and
-// no light at all: whatever stands in them is lit by the light grid only.
+// The maps fake light with additive, unlightmapped world surfaces.  Each
+// family is found by one rule for every map (Beam_ShaderFamily):
 //
-// When the map loads, the surfaces of such shaders are joined into pieces by
-// their shared vertices, and a cone is fitted to each piece: its axis, its
-// length and its radius at both ends.  Then:
+// - beams: a cone of light under a lamp (brushes, patches or a misc_model
+//   of one: textures/sfx/beam, beam_dusty2, models/mapobjects/spotlamp/beam),
+//   a shaft, a god ray plane, an autosprite2 ray ribbon;
+// - flares: a halo, corona or bulb sprite at a lamp (autosprite: proto2/flare,
+//   gratelamp_flare, slamp3, lightbulb2);
+// - glows: a lamp's glow card (its image dark at its border: bot_flare2,
+//   glow_orange) or the glowing shell of a lamp shade (slamp2).
 //
-// - r_softBeams (0 off, 1 always, 2 demos only): the generic program fades a
-//   beam out towards its silhouette (how far from the axis its eye ray
-//   passes, as a part of the radius there), along its length away from the
-//   lamp, and where it meets the scene (the soft sprites' depth copy), with
-//   an optional slow dust in it.  The middle keeps its brightness.
+// Drawn as they are they are hard edged: a cone is a hollow shell with an
+// outline and a hard line where it goes into the floor, a card is a flat card
+// edge on, a halo cuts into its lamp and fills the view near it.  When the
+// map loads, the surfaces of such shaders are joined into pieces by their
+// shared vertices, and each piece gets a shape: a cone or a shaft (axis,
+// length, radius at both ends), a sheet, a ribbon, a sprite.  Then:
 //
-// - r_beamLights (0 off, 1 always, 2 demos only): each cone also gets a spot
-//   light at its tip, along its axis, with the angle, the reach and the colour
-//   of the cone and its image.  It lights models (folded into their light grid
-//   light, as the dynamic lights are) and the smoke, never the world: the
-//   lightmap already holds the lamp.  With cg_occludedFx culling (live play
-//   by default) a lamp the viewer cannot see lights nothing.
+// - r_softBeams (0 off, 1 always, 2 demos only): the generic program fades
+//   each by its shape (volumes towards their silhouette and along their
+//   length, sheets and cards as they turn edge on, ray ribbons across their
+//   width, flares as the eye comes into them) and all where they meet the scene
+//   (the soft sprites' depth copy).  Beams get an optional slow dust.  The
+//   middle keeps its brightness.
 //
-// beamList lists the beams of the loaded map.
+// - r_beamLights (0 off, 1 always, 2 demos only): each cone, and each shaft
+//   or ray that falls down, also gets a spot light along its axis with the
+//   angle, the reach and the colour of the beam and its image.  It lights
+//   models (folded into their light grid light, as the dynamic lights are)
+//   and the smoke, never the world: the lightmap already holds the lamp.
+//   With cg_occludedFx culling (live play by default) a lamp the viewer
+//   cannot see lights nothing.  Flares and glows light the smoke only, a
+//   little: the light grid already holds their lamp for the models.
+//
+// beamList lists them for the loaded map.
 
 #include "tr_local.h"
 
@@ -59,7 +69,9 @@ static cvar_t* r_softBeamsDepth;
 static cvar_t* r_softBeamsDust;
 cvar_t* r_beamLightsScale;
 
-static const char* beamKindNames[BEAM_KINDS] = {"cone", "shaft", "sheet", "thin"};
+static const char* beamKindNames[BEAM_KINDS] = {"cone", "shaft", "sheet", "ribbon", "sprite", "thin"};
+static const char* beamFamilyNames[BF_FAMILIES] = {"beam", "flare", "glow"};
+static const char* beamLightNames[] = {"-", "spot", "smoke"};
 
 // the lights of the last world scene, for beamList active
 static struct {
@@ -74,7 +86,7 @@ static void R_BeamList_f(void);
 
 void R_BeamsInit(void) {
     r_softBeams = ri.Cvar_Get("r_softBeams", "1", CVAR_ARCHIVE);
-    ri.Cvar_SetDescription(r_softBeams, "Light beams of the maps (the cones under lamps): fade them out towards their outline, along their length and where they meet the walls and the floor, instead of hard edged shells. 0 off, 1 always, 2 only while a demo plays, 3 debug: green what is kept, red what the outline and length fade take, blue what the depth fade takes.");
+    ri.Cvar_SetDescription(r_softBeams, "Light tricks of the maps (light cones and shafts, god ray planes, lamp flares and glow cards): fade them out by their shape (cones towards their outline and along their length, cards as they turn edge on, flares as the eye comes into them) and where they meet the walls and the floor, instead of hard edges. 0 off, 1 always, 2 only while a demo plays, 3 debug: green what is kept, red what the outline and length fade take, blue what the depth fade takes.");
     ri.Cvar_CheckRange(r_softBeams, 0, 3, qtrue);
 
     r_softBeamsEdge = ri.Cvar_Get("r_softBeamsEdge", "0.7", CVAR_ARCHIVE);
@@ -94,7 +106,7 @@ void R_BeamsInit(void) {
     ri.Cvar_CheckRange(r_softBeamsDust, 0.0f, 0.5f, qfalse);
 
     r_beamLights = ri.Cvar_Get("r_beamLights", "2", CVAR_ARCHIVE);
-    ri.Cvar_SetDescription(r_beamLights, "Light beams of the maps light the players, the models and the smoke in them, as a spot light at the lamp (the world already has it in its lightmap). 0 off, 1 always, 2 only while a demo plays. A lamp the viewer cannot see lights nothing where cg_occludedFx culls.");
+    ri.Cvar_SetDescription(r_beamLights, "Light cones and falling light shafts of the maps light the players, the models and the smoke in them, as a spot light at the lamp (the world already has it in its lightmap); lamp flares and glows light the smoke a little. 0 off, 1 always, 2 only while a demo plays. A lamp the viewer cannot see lights nothing where cg_occludedFx culls.");
     ri.Cvar_CheckRange(r_beamLights, 0, 2, qtrue);
 
     r_beamLightsScale = ri.Cvar_Get("r_beamLightsScale", "1", CVAR_ARCHIVE);
@@ -110,59 +122,91 @@ Detection
 ===============================================================================
 */
 
-static qboolean Beam_NameLooksLikeBeam(const char* name) {
-    static const char* words[] = {"beam", "lightray", "godray", "light_ray", "lightcone", "light_cone", "spotlight", "lightshaft", "light_shaft", "volumetric"};
+static qboolean Beam_NameHas(const char* name, const char** words, int numWords) {
     char lower[MAX_QPATH];
     int i;
 
     Q_strncpyz(lower, name, sizeof(lower));
     Q_strlwr(lower);
-    for (i = 0; i < ARRAY_LEN(words); i++) {
+    for (i = 0; i < numWords; i++) {
         if (strstr(lower, words[i]))
             return qtrue;
     }
     return qfalse;
 }
 
-/*
-A beam shader: drawn (not sky, portal or nodraw), every stage additive
-(one one, or src_alpha one) and writing no depth, no lightmap stage, and a
-beam word in its name or in the name of its image.  Opaque wooden beams and
-support beams fail the blend test.
-*/
-static qboolean Beam_Shader(const shader_t* sh) {
-    int i;
-    qboolean named;
+// the words of each family, in the name of the shader or of its first image
+static const char* beamWords[] = {"beam", "lightray", "light_ray", "godray", "god_ray", "sunray", "sun_ray", "lightcone", "light_cone", "spotlight",
+                                  "lightshaft", "light_shaft", "volumetric"};
+static const char* lampWords[] = {"flare", "corona", "halo", "glow", "bulb", "lamp", "light"};
+// additive effects that are no light: fire, water and air, markers and pads
+static const char* notWords[] = {"flame", "fire", "smoke", "steam", "mist", "bubble", "rain", "snow", "dust", "lava", "spark", "tele", "jump",
+                                 "accel", "pad", "spawn", "arrow", "target", "item", "screen", "cobweb", "portal", "swirl", "zap", "tesla"};
 
-    if (sh->isSky || sh->isPortal || sh->numUnfoggedPasses < 1 || sh->numUnfoggedPasses > 3 || sh->defaultShader)
-        return qfalse;
-    named = Beam_NameLooksLikeBeam(sh->name);
+#define BEAM_NAMES(sh, st, words) \
+    (Beam_NameHas((sh)->name, words, ARRAY_LEN(words)) || ((st)->bundle[0].image[0] && Beam_NameHas((st)->bundle[0].image[0]->imgName, words, ARRAY_LEN(words))))
+
+static int Beam_Deform(const shader_t* sh) {
+    int i;
+
+    for (i = 0; i < sh->numDeforms; i++)
+        if (sh->deforms[i].deformation == DEFORM_AUTOSPRITE || sh->deforms[i].deformation == DEFORM_AUTOSPRITE2)
+            return sh->deforms[i].deformation;
+    return DEFORM_NONE;
+}
+
+/*
+The family of a shader, -1 for none.  All of them are drawn (not sky, portal
+or nodraw) with every stage additive (one one, or src_alpha one), writing no
+depth, with no lightmap and no environment map first (a lamp's glass).  Then by
+name, of the shader or of its first image, with no word of fire, water or
+air, of a marker or a pad in it:
+- a beam word: a beam (cones, shafts, god ray planes and ribbons);
+- a lamp word and an autosprite: a flare;
+- a lamp word otherwise: a glow, kept for a piece that is a card with an
+  image dark at its border (Beam_ShaderImage) or a short shell round a lamp
+  (a lamp shade); a glowing panel is neither.
+Opaque wooden beams and support beams fail the blend test.
+*/
+static int Beam_ShaderFamily(const shader_t* sh) {
+    const shaderStage_t* first = sh->stages[0];
+    int i;
+
+    if (sh->isSky || sh->isPortal || sh->numUnfoggedPasses < 1 || sh->numUnfoggedPasses > 3 || sh->defaultShader || !first)
+        return -1;
     for (i = 0; i < sh->numUnfoggedPasses; i++) {
         const shaderStage_t* st = sh->stages[i];
         unsigned int src, dst;
 
         if (!st || !st->active)
-            return qfalse;
-        if (st->bundle[0].isLightmap || st->bundle[1].isLightmap)
-            return qfalse;
+            return -1;
+        // a lightmap; an environment map as the first stage is a lamp's glass (a shine over a glow is fine)
+        if (st->bundle[0].isLightmap || st->bundle[1].isLightmap || (i == 0 && st->bundle[0].tcGen == TCGEN_ENVIRONMENT_MAPPED))
+            return -1;
         src = st->stateBits & GLS_SRCBLEND_BITS;
         dst = st->stateBits & GLS_DSTBLEND_BITS;
         if (dst != GLS_DSTBLEND_ONE || (src != GLS_SRCBLEND_ONE && src != GLS_SRCBLEND_SRC_ALPHA))
-            return qfalse;
+            return -1;
         if (st->stateBits & (GLS_DEPTHMASK_TRUE | GLS_ATEST_BITS))
-            return qfalse;
-        if (st->bundle[0].image[0] && Beam_NameLooksLikeBeam(st->bundle[0].image[0]->imgName))
-            named = qtrue;
+            return -1;
     }
-    return named;
+    if (BEAM_NAMES(sh, first, notWords))
+        return -1;
+    if (BEAM_NAMES(sh, first, beamWords))
+        return BF_BEAM;
+    if (BEAM_NAMES(sh, first, lampWords))
+        return Beam_Deform(sh) != DEFORM_NONE ? BF_FLARE : BF_GLOW;
+    return -1;
 }
 
 /*
-The colour of a beam shader as drawn: the mean colour of its first image (the
-brightest channel scaled to 1), times a constant rgbGen, and how bright the
-bright part of it is (the mean of its brightest quarter).
+The colour of a shader as drawn: the mean colour of its first image (the
+brightest channel scaled to 1), times a constant rgbGen; how bright the
+bright part of it is (the mean of its brightest quarter); and whether it
+fades out to its border (the mean of its outer eighth under 0.3 of that), as
+a glow does.
 */
-static void Beam_ShaderColor(const shader_t* sh, vec3_t color, float* brightness) {
+static void Beam_ShaderImage(const shader_t* sh, vec3_t color, float* brightness, qboolean* darkBorder) {
     const shaderStage_t* st = sh->stages[0];
     byte* pic = NULL;
     int width = 0, height = 0, numMips = 0, i, n;
@@ -172,21 +216,27 @@ static void Beam_ShaderColor(const shader_t* sh, vec3_t color, float* brightness
     float m, bright = 0.35f;
 
     VectorSet(color, 1.0f, 1.0f, 1.0f);
+    *darkBorder = qfalse;
     if (st && st->bundle[0].image[0] && st->bundle[0].image[0]->imgName[0] != '*')
         R_LoadImage(st->bundle[0].image[0]->imgName, &pic, &width, &height, &format, &numMips);
 
     if (pic && format == GL_RGBA8 && width > 0 && height > 0) {
-        double top = 0.0;
-        int want, got = 0, l;
+        double top = 0.0, border = 0.0;
+        int want, got = 0, l, numBorder = 0, bw = MAX(width / 8, 1), bh = MAX(height / 8, 1);
 
         Com_Memset(hist, 0, sizeof(hist));
         n = width * height;
         for (i = 0; i < n; i++) {
             const byte* p = pic + i * 4;
+            int x = i % width, y = i / width, v = MAX(p[0], MAX(p[1], p[2]));
             sum[0] += p[0];
             sum[1] += p[1];
             sum[2] += p[2];
-            hist[MAX(p[0], MAX(p[1], p[2]))]++;
+            hist[v]++;
+            if (x < bw || x >= width - bw || y < bh || y >= height - bh) {
+                border += v;
+                numBorder++;
+            }
         }
         // the mean of the brightest quarter of the texels
         want = MAX(n / 4, 1);
@@ -196,6 +246,7 @@ static void Beam_ShaderColor(const shader_t* sh, vec3_t color, float* brightness
             got += take;
         }
         bright = (float)(top / got / 255.0);
+        *darkBorder = bright > 0.05f && border / MAX(numBorder, 1) / 255.0 < 0.3 * bright;
         VectorSet(color, (float)(sum[0] / n), (float)(sum[1] / n), (float)(sum[2] / n));
     }
     if (pic)
@@ -528,35 +579,184 @@ static mnode_t* Beam_PointInLeaf(world_t* w, const vec3_t p) {
     return node;
 }
 
-/* the point a cone's light is tested from: just out of the lamp */
+/*
+A piece of an autosprite shader is one quad, turned to face the eye when
+drawn.  A sprite (autosprite): its centre and its radius.  A ribbon
+(autosprite2, turned about its long axis): that axis, pointing down (rays
+come from above), its top as the apex and its half width.
+*/
+static void Beam_FitSprite(beam_t* b, beamCand_t* cand, const int* members, int numMembers, int deform) {
+    double mean[3] = {0, 0, 0}, cov[3][3], d[3], v[3][3];
+    vec3_t center, ax, side;
+    const float* p;
+    float tmin = 1e30f, tmax = -1e30f, smax = 0.0f, rmax = 0.0f;
+    int total = 0, k, big = 0, mid;
+
+    ClearBounds(b->mins, b->maxs);
+    BEAM_FOR_VERTS(cand, members, numMembers, p) {
+        for (k = 0; k < 3; k++)
+            mean[k] += p[k];
+        AddPointToBounds(p, b->mins, b->maxs);
+        total++;
+    }
+    for (k = 0; k < 3; k++)
+        mean[k] /= MAX(total, 1);
+    VectorSet(center, (float)mean[0], (float)mean[1], (float)mean[2]);
+    b->halfAngle = 0.0f;
+
+    if (deform == DEFORM_AUTOSPRITE) {
+        BEAM_FOR_VERTS(cand, members, numMembers, p) {
+            vec3_t e;
+            VectorSubtract(p, center, e);
+            rmax = MAX(rmax, VectorLength(e));
+        }
+        b->kind = BEAM_SPRITE;
+        VectorCopy(center, b->apex);
+        VectorSet(b->axis, 0.0f, 0.0f, -1.0f);
+        b->length = 0.0f;
+        // a square's corner is sqrt(2) its half side out
+        b->r0 = b->r1 = rmax * 0.7071f;
+        return;
+    }
+
+    Com_Memset(cov, 0, sizeof(cov));
+    BEAM_FOR_VERTS(cand, members, numMembers, p) {
+        double e[3];
+        int i, j;
+        for (k = 0; k < 3; k++)
+            e[k] = p[k] - mean[k];
+        for (i = 0; i < 3; i++)
+            for (j = 0; j < 3; j++)
+                cov[i][j] += e[i] * e[j];
+    }
+    Beam_Eigen(cov, d, v);
+    for (k = 1; k < 3; k++)
+        if (d[k] > d[big])
+            big = k;
+    mid = (big + 1) % 3;
+    if (d[(big + 2) % 3] > d[mid])
+        mid = (big + 2) % 3;
+    VectorSet(ax, (float)v[0][big], (float)v[1][big], (float)v[2][big]);
+    VectorNormalize(ax);
+    if (ax[2] > 0.0f)
+        VectorNegate(ax, ax);
+    VectorSet(side, (float)v[0][mid], (float)v[1][mid], (float)v[2][mid]);
+    VectorNormalize(side);
+    BEAM_FOR_VERTS(cand, members, numMembers, p) {
+        vec3_t e;
+        float t;
+        VectorSubtract(p, center, e);
+        t = DotProduct(e, ax);
+        tmin = MIN(tmin, t);
+        tmax = MAX(tmax, t);
+        smax = MAX(smax, fabsf(DotProduct(e, side)));
+    }
+    b->kind = BEAM_RIBBON;
+    VectorCopy(ax, b->axis);
+    VectorMA(center, tmin, ax, b->apex);
+    b->length = tmax - tmin;
+    b->r0 = b->r1 = smax;
+}
+
+/* the point a light is tested from: just out of the lamp */
 static void Beam_LightPoint(const beam_t* b, vec3_t p) {
-    VectorMA(b->apex, MIN(8.0f, 0.1f * b->length), b->axis, p);
+    if (b->light == BL_SMOKE)
+        VectorCopy(b->lightOrigin, p);
+    else
+        VectorMA(b->apex, MIN(8.0f, 0.1f * b->length), b->axis, p);
+}
+
+/*
+The light of a beam, by family and shape:
+- a beam cone: a spot light at the tip of the cone, its angle a little wider
+  than the cone's, as far as the cone reaches;
+- a beam shaft or ribbon, falling within 35 degrees of straight down, at
+  least 48 long and 8 wide: a narrow spot light from twice its length behind
+  its top, so it fills the shaft and widens by half down it;
+- a flare or a glow: a small point light at the lamp, for the smoke only.  The
+  lamp is in the light grid already, which lights the models; around a lamp
+  the smoke scatters more than one grid sample a cloud gets shows;
+- a sheet, a thin beam, a beam sprite: none.  A plane of light says which way
+  it lies, not which way its light goes.
+*/
+/* the pieces that fade by their size alone, alike for a shader: every flare, and the beam sprites */
+static qboolean Beam_BySize(const beam_t* b) {
+    return b->family == BF_FLARE || b->kind == BEAM_SPRITE;
 }
 
 static void Beam_SetupLight(world_t* w, beam_t* b) {
-    float tanHalf, back, outer;
+    float tanHalf, back, outer, r;
     vec3_t p;
 
-    b->light = qfalse;
-    if (b->kind != BEAM_CONE || b->length < 32.0f)
-        return;
-    tanHalf = tanf(DEG2RAD(b->halfAngle));
-    back = b->r0 / MAX(tanHalf, 0.01f);
-    back = MIN(back, 2.0f * b->length);
-    VectorMA(b->apex, -back, b->axis, b->lightOrigin);
-    // the light fills the cone and fades out over a few degrees past it
-    outer = MIN(b->halfAngle * 1.15f + 2.0f, 75.0f);
-    b->cosOuter = cosf(DEG2RAD(outer));
-    b->cosInner = cosf(DEG2RAD(b->halfAngle * 0.6f));
-    b->lightRadius = MIN(b->length * 1.1f, 768.0f);
-    b->intensity = 400.0f * b->brightness;
-    Beam_LightPoint(b, p);
-    b->cluster = Beam_PointInLeaf(w, p)->cluster;
-    b->light = qtrue;
+    b->light = BL_NONE;
+    if (b->family == BF_BEAM && b->kind == BEAM_CONE && b->length >= 32.0f) {
+        tanHalf = tanf(DEG2RAD(b->halfAngle));
+        back = b->r0 / MAX(tanHalf, 0.01f);
+        back = MIN(back, 2.0f * b->length);
+        VectorMA(b->apex, -back, b->axis, b->lightOrigin);
+        // the light fills the cone and fades out over a few degrees past it
+        outer = MIN(b->halfAngle * 1.15f + 2.0f, 75.0f);
+        b->cosOuter = cosf(DEG2RAD(outer));
+        b->cosInner = cosf(DEG2RAD(b->halfAngle * 0.6f));
+        b->lightRadius = MIN(b->length * 1.1f, 768.0f);
+        b->intensity = 400.0f * b->brightness;
+        b->light = BL_SPOT;
+    } else if (b->family == BF_BEAM && (b->kind == BEAM_SHAFT || b->kind == BEAM_RIBBON) && b->length >= 48.0f && MAX(b->r0, b->r1) >= 8.0f &&
+               b->axis[2] <= -0.819f) {
+        back = 2.0f * b->length;
+        VectorMA(b->apex, -back, b->axis, b->lightOrigin);
+        outer = RAD2DEG(atanf(MAX(b->r0, b->r1) * 1.15f / back));
+        b->cosOuter = cosf(DEG2RAD(outer));
+        b->cosInner = cosf(DEG2RAD(outer * 0.6f));
+        b->lightRadius = MIN(b->length * 1.1f, 768.0f);
+        b->intensity = 400.0f * b->brightness;
+        b->light = BL_SPOT;
+    } else if ((b->family == BF_FLARE || b->family == BF_GLOW) && b->kind != BEAM_THIN) {
+        r = b->kind == BEAM_SPRITE ? b->r0 : 0.5f * Distance(b->mins, b->maxs);
+        VectorAdd(b->mins, b->maxs, b->lightOrigin);
+        VectorScale(b->lightOrigin, 0.5f, b->lightOrigin);
+        b->lightRadius = Com_Clamp(64.0f, 256.0f, 6.0f * r);
+        b->cosOuter = -2.0f;
+        b->cosInner = -2.0f;
+        b->intensity = 0.0f;
+        b->light = BL_SMOKE;
+    }
+    if (b->light) {
+        Beam_LightPoint(b, p);
+        b->cluster = Beam_PointInLeaf(w, p)->cluster;
+    }
+}
+
+// what detection knows of a shader, by shader index
+typedef struct {
+    signed char family;  // -2 not looked at, -1 none
+    qboolean imaged;
+    qboolean darkBorder;
+    vec3_t color;
+    float brightness;
+} beamShaderInfo_t;
+
+static void Beam_Image(beamShaderInfo_t* info, const shader_t* sh) {
+    if (!info->imaged) {
+        Beam_ShaderImage(sh, info->color, &info->brightness, &info->darkBorder);
+        info->imaged = qtrue;
+    }
+}
+
+static int Beam_Classify(beamShaderInfo_t* infos, const shader_t* sh) {
+    beamShaderInfo_t* info = &infos[sh->index];
+
+    if (info->family == -2) {
+        info->family = (signed char)Beam_ShaderFamily(sh);
+        if (info->family == BF_GLOW)
+            Beam_Image(info, sh);
+    }
+    return info->family;
 }
 
 void R_BeamsDetect(world_t* w) {
     beamCand_t* cand;
+    beamShaderInfo_t* infos;
     int* table;
     int* members;
     int numCand = 0, i, j, tableSize, numVerts = 0, numBeams = 0;
@@ -566,23 +766,30 @@ void R_BeamsDetect(world_t* w) {
     w->numBeams = 0;
     w->beams = NULL;
 
+    infos = ri.Malloc(tr.numShaders * sizeof(*infos));
+    Com_Memset(infos, 0, tr.numShaders * sizeof(*infos));
+    for (i = 0; i < tr.numShaders; i++)
+        infos[i].family = -2;
+
     for (i = 0; i < w->numWorldSurfaces; i++) {
         msurface_t* surf = w->surfaces + i;
         srfBspSurface_t* s = Beam_SurfaceData(surf);
-        if (s && surf->shader && s->numVerts > 0 && Beam_Shader(surf->shader)) {
+        if (s && surf->shader && s->numVerts > 0 && Beam_Classify(infos, surf->shader) >= 0) {
             numCand++;
             numVerts += s->numVerts;
         }
     }
-    if (!numCand)
+    if (!numCand) {
+        ri.Free(infos);
         return;
+    }
 
     cand = ri.Malloc(numCand * sizeof(*cand));
     numCand = 0;
     for (i = 0; i < w->numWorldSurfaces; i++) {
         msurface_t* surf = w->surfaces + i;
         srfBspSurface_t* s = Beam_SurfaceData(surf);
-        if (s && surf->shader && s->numVerts > 0 && Beam_Shader(surf->shader)) {
+        if (s && surf->shader && s->numVerts > 0 && Beam_Classify(infos, surf->shader) >= 0) {
             cand[numCand].srf = s;
             cand[numCand].surf = surf;
             cand[numCand].parent = numCand;
@@ -590,7 +797,8 @@ void R_BeamsDetect(world_t* w) {
         }
     }
 
-    // join the surfaces of one shader that share a vertex (to the unit)
+    // join the surfaces of one shader that share a vertex (to the unit); an
+    // autosprite surface is a sprite of its own
     for (tableSize = 64; tableSize < numVerts * 2; tableSize <<= 1) {
     }
     table = ri.Malloc(tableSize * 2 * sizeof(int));  // candidate, vertex
@@ -598,6 +806,8 @@ void R_BeamsDetect(world_t* w) {
         table[i * 2] = -1;
     for (i = 0; i < numCand; i++) {
         srfBspSurface_t* s = cand[i].srf;
+        if (Beam_Deform(cand[i].surf->shader) != DEFORM_NONE)
+            continue;
         for (j = 0; j < s->numVerts; j++) {
             int q[3], k;
             unsigned int h;
@@ -633,8 +843,10 @@ void R_BeamsDetect(world_t* w) {
     members = ri.Malloc(numCand * sizeof(int));
     numBeams = 0;
     for (i = 0; i < numCand; i++) {
+        shader_t* sh = cand[i].surf->shader;
+        beamShaderInfo_t* info = &infos[sh->index];
         beam_t* b;
-        int numMembers = 0;
+        int numMembers = 0, deform = Beam_Deform(sh), surfBeam;
 
         if (Beam_Find(cand, i) != i)
             continue;
@@ -643,28 +855,67 @@ void R_BeamsDetect(world_t* w) {
                 members[numMembers++] = j;
 
         b = &beams[numBeams];
-        b->shader = cand[i].surf->shader;
+        Com_Memset(b, 0, sizeof(*b));
+        b->shader = sh;
+        b->family = (beamFamily_t)info->family;
         b->numSurfaces = numMembers;
         b->cluster = -1;
-        Beam_Fit(b, cand, members, numMembers);
-        // the colour of a shader is read from its image once
-        for (j = 0; j < numBeams; j++)
-            if (beams[j].shader == b->shader)
-                break;
-        if (j < numBeams) {
-            VectorCopy(beams[j].color, b->color);
-            b->brightness = beams[j].brightness;
-        } else {
-            Beam_ShaderColor(b->shader, b->color, &b->brightness);
+        if (deform != DEFORM_NONE)
+            Beam_FitSprite(b, cand, members, numMembers, deform);
+        else
+            Beam_Fit(b, cand, members, numMembers);
+        // a glow is a card with a glow image (dark at its border) or a shell
+        // round its lamp (a cone or a shaft at most 128 long: a lamp shade);
+        // a glowing panel or a wall is neither, and anything larger than a
+        // lamp's glow is not one
+        if (b->family == BF_GLOW && (Distance(b->mins, b->maxs) > 512.0f ||
+                                     (!info->darkBorder && !((b->kind == BEAM_CONE || b->kind == BEAM_SHAFT) && b->length <= 128.0f)))) {
+            ri.Printf(PRINT_DEVELOPER, "beams: not a glow: %s, a %s %.0f across, its image %s at its border\n", sh->name, beamKindNames[b->kind],
+                      Distance(b->mins, b->maxs), info->darkBorder ? "dark" : "bright");
+            continue;
         }
-        b->shader->beam = qtrue;
+        Beam_Image(info, sh);
+        VectorCopy(info->color, b->color);
+        b->brightness = info->brightness;
+        sh->beam = qtrue;
         Beam_SetupLight(w, b);
+
+        // what the surfaces draw with: the beam itself; the flares and
+        // sprites of a shader share its first one (they fade alike, by their
+        // mean size, in one batch)
+        surfBeam = numBeams + 1;
+        if (b->kind == BEAM_THIN) {
+            surfBeam = 0;
+        } else if (Beam_BySize(b)) {
+            for (j = 0; j < numBeams; j++)
+                if (beams[j].shader == sh && Beam_BySize(&beams[j]))
+                    break;
+            surfBeam = j + 1;
+        }
         for (j = 0; j < numMembers; j++)
-            cand[members[j]].srf->beam = b->kind == BEAM_THIN ? 0 : numBeams + 1;
+            cand[members[j]].srf->beam = surfBeam;
         numBeams++;
     }
     ri.Free(members);
     ri.Free(cand);
+
+    // the flares and sprites of a shader fade by their mean size
+    for (i = 0; i < numBeams; i++) {
+        float sum = 0.0f;
+        int n = 0;
+
+        if (!Beam_BySize(&beams[i]) || beams[i].spriteSize > 0.0f)
+            continue;
+        for (j = i; j < numBeams; j++)
+            if (beams[j].shader == beams[i].shader && Beam_BySize(&beams[j])) {
+                sum += beams[j].r0;
+                n++;
+            }
+        for (j = i; j < numBeams; j++)
+            if (beams[j].shader == beams[i].shader && Beam_BySize(&beams[j]))
+                beams[j].spriteSize = MAX(sum / n, 1.0f);
+    }
+    ri.Free(infos);
 
     w->beams = beams;
     w->numBeams = numBeams;
@@ -673,7 +924,7 @@ void R_BeamsDetect(world_t* w) {
 
 static void R_BeamList_f(void) {
     world_t* w = tr.world;
-    int counts[BEAM_KINDS], lights = 0, shaders = 0, i, j;
+    int counts[BEAM_KINDS], families[BF_FAMILIES], lights = 0, smokeLights = 0, shaders = 0, i, j;
     qboolean verbose = ri.Cmd_Argc() < 2 || Q_stricmp(ri.Cmd_Argv(1), "short");
 
     if (!w) {
@@ -703,32 +954,38 @@ static void R_BeamList_f(void) {
                   lastScene.culls ? "lamps out of sight light nothing (cg_occludedFx)" : "no line of sight test");
         for (i = 0; i < lastScene.num; i++) {
             const beam_t* b = &w->beams[lastScene.beams[i]];
-            ri.Printf(PRINT_ALL, "  beam %3d fade %.2f seen %d intensity %.0f radius %.0f dist %.0f\n", lastScene.beams[i], lastScene.fade[i], b->seen,
-                      b->intensity * r_beamLightsScale->value, b->lightRadius, Distance(b->apex, lastScene.vieworg));
+            ri.Printf(PRINT_ALL, "  beam %3d %-5s %-6s fade %.2f seen %d intensity %.0f radius %.0f dist %.0f\n", lastScene.beams[i], beamLightNames[b->light],
+                      beamKindNames[b->kind], lastScene.fade[i], b->seen, b->intensity * r_beamLightsScale->value, b->lightRadius,
+                      Distance(b->lightOrigin, lastScene.vieworg));
         }
         return;
     }
     Com_Memset(counts, 0, sizeof(counts));
+    Com_Memset(families, 0, sizeof(families));
     for (i = 0; i < w->numBeams; i++) {
-        counts[w->beams[i].kind]++;
-        lights += w->beams[i].light;
+        const beam_t* b = &w->beams[i];
+        if (b->family == BF_BEAM)
+            counts[b->kind]++;
+        families[b->family]++;
+        lights += b->light == BL_SPOT;
+        smokeLights += b->light == BL_SMOKE;
     }
     if (verbose) {
-        ri.Printf(PRINT_ALL, "  # kind  surfs   len    r0    r1 angle  apex                  far end               axis                 colour          bright light  shader\n");
+        ri.Printf(PRINT_ALL, "  # family kind   surfs   len    r0    r1 angle  apex                  far end               axis                 colour          bright light  shader\n");
         for (i = 0; i < w->numBeams; i++) {
             const beam_t* b = &w->beams[i];
             vec3_t end;
 
             VectorMA(b->apex, b->length, b->axis, end);
-            ri.Printf(PRINT_ALL, "%3d %-5s %5d %5.0f %5.0f %5.0f %5.1f  %6.0f %6.0f %6.0f  %6.0f %6.0f %6.0f  %5.2f %5.2f %5.2f  %4.2f %4.2f %4.2f  %5.2f  %-5s %s\n", i,
-                      beamKindNames[b->kind], b->numSurfaces, b->length, b->r0, b->r1, b->halfAngle, b->apex[0], b->apex[1], b->apex[2],
-                      end[0], end[1], end[2], b->axis[0], b->axis[1], b->axis[2], b->color[0], b->color[1], b->color[2], b->brightness,
-                      b->light ? "yes" : "no", b->shader->name);
+            ri.Printf(PRINT_ALL, "%3d %-6s %-6s %5d %5.0f %5.0f %5.0f %5.1f  %6.0f %6.0f %6.0f  %6.0f %6.0f %6.0f  %5.2f %5.2f %5.2f  %4.2f %4.2f %4.2f  %5.2f  %-5s %s\n", i,
+                      beamFamilyNames[b->family], beamKindNames[b->kind], b->numSurfaces, b->length, b->r0, b->r1, b->halfAngle, b->apex[0], b->apex[1],
+                      b->apex[2], end[0], end[1], end[2], b->axis[0], b->axis[1], b->axis[2], b->color[0], b->color[1], b->color[2], b->brightness,
+                      beamLightNames[b->light], b->shader->name);
         }
     }
     // per shader
     for (i = 0; i < w->numBeams; i++) {
-        int n = 0, nl = 0, kinds[BEAM_KINDS];
+        int n = 0, nl = 0, ns = 0, kinds[BEAM_KINDS];
         for (j = 0; j < i; j++)
             if (w->beams[j].shader == w->beams[i].shader)
                 break;
@@ -740,14 +997,18 @@ static void R_BeamList_f(void) {
             if (w->beams[j].shader != w->beams[i].shader)
                 continue;
             n++;
-            nl += w->beams[j].light;
+            nl += w->beams[j].light == BL_SPOT;
+            ns += w->beams[j].light == BL_SMOKE;
             kinds[w->beams[j].kind]++;
         }
-        ri.Printf(PRINT_ALL, "beamShader %s %s: %d beams (%d cones, %d shafts, %d sheets, %d thin), %d lights\n", w->baseName, w->beams[i].shader->name, n,
-                  kinds[BEAM_CONE], kinds[BEAM_SHAFT], kinds[BEAM_SHEET], kinds[BEAM_THIN], nl);
+        ri.Printf(PRINT_ALL, "beamShader %s %s %s: %d (%d cones, %d shafts, %d sheets, %d ribbons, %d sprites, %d thin), %d spot lights, %d smoke lights\n",
+                  w->baseName, beamFamilyNames[w->beams[i].family], w->beams[i].shader->name, n, kinds[BEAM_CONE], kinds[BEAM_SHAFT], kinds[BEAM_SHEET],
+                  kinds[BEAM_RIBBON], kinds[BEAM_SPRITE], kinds[BEAM_THIN], nl, ns);
     }
-    ri.Printf(PRINT_ALL, "beamList %s: %d beams (%d cones, %d shafts, %d sheets, %d thin), %d lights, %d shaders\n", w->baseName, w->numBeams,
-              counts[BEAM_CONE], counts[BEAM_SHAFT], counts[BEAM_SHEET], counts[BEAM_THIN], lights, shaders);
+    ri.Printf(PRINT_ALL,
+              "beamList %s: %d beams (%d cones, %d shafts, %d sheets, %d ribbons, %d sprites, %d thin), %d flares, %d glows, %d spot lights, %d smoke lights, %d shaders\n",
+              w->baseName, families[BF_BEAM], counts[BEAM_CONE], counts[BEAM_SHAFT], counts[BEAM_SHEET], counts[BEAM_RIBBON], counts[BEAM_SPRITE],
+              counts[BEAM_THIN], families[BF_FLARE], families[BF_GLOW], lights, smokeLights, shaders);
 }
 
 /*
@@ -810,9 +1071,21 @@ params x 1 / fade distance, y how it fades (additive: its colour).
 qboolean RB_SetBeamSoftParams(vec4_t params, unsigned int stateBits) {
     unsigned int dst = stateBits & GLS_DSTBLEND_BITS;
 
-    if (!tess.beam || !backEnd.softSprites || dst != GLS_DSTBLEND_ONE)
+    const beam_t* b;
+    float depth;
+
+    if (!tess.beam || !backEnd.softSprites || dst != GLS_DSTBLEND_ONE || !tr.world || tess.beam > tr.world->numBeams)
         return qfalse;
-    params[0] = 1.0f / r_softBeamsDepth->value;
+    b = &tr.world->beams[tess.beam - 1];
+    // a beam over r_softBeamsDepth; a flare or a glow over a quarter of its
+    // size, 2 to 8 units: it is set in its lamp or against its wall, and only
+    // the line where it cuts into them goes
+    depth = r_softBeamsDepth->value;
+    if (Beam_BySize(b))
+        depth = Com_Clamp(2.0f, MIN(8.0f, depth), 0.25f * b->spriteSize);
+    else if (b->family == BF_GLOW)
+        depth = Com_Clamp(2.0f, MIN(8.0f, depth), 0.125f * Distance(b->mins, b->maxs));
+    params[0] = 1.0f / depth;
     params[1] = 1.0f;
     return qtrue;
 }
@@ -826,12 +1099,18 @@ void RB_SetBeamParams(shaderProgram_t* sp) {
         const beam_t* b = &tr.world->beams[tess.beam - 1];
         vec4_t axis, shape, params;
 
+        // the fade by shape: 1 a volume, 2 a sheet, 3 a ribbon, 4 a sprite;
+        // only a beam fades along its length and has dust in it
+        float mode = Beam_BySize(b) ? 4.0f : b->kind == BEAM_SHEET ? 2.0f : b->kind == BEAM_RIBBON ? 3.0f : 1.0f;
+        qboolean beam = b->family == BF_BEAM && b->kind != BEAM_SHEET && b->kind != BEAM_SPRITE;
+
         VectorCopy(b->apex, apex);
         apex[3] = 1.0f / MAX(b->length, 1.0f);
         VectorCopy(b->axis, axis);
-        axis[3] = b->kind == BEAM_SHEET ? 2.0f : 1.0f;
-        VectorSet4(shape, b->r0, b->r1, r_softBeamsEdge->value, b->kind == BEAM_SHEET ? 0.0f : r_softBeamsFalloff->value);
-        VectorSet4(params, r_softBeamsDust->value, backEnd.refdef.floatTime, r_softBeams->integer == 3 ? 1.0f : 0.0f, 0.0f);
+        axis[3] = mode;
+        VectorSet4(shape, Beam_BySize(b) ? b->spriteSize : b->r0, b->r1, r_softBeamsEdge->value, beam ? r_softBeamsFalloff->value : 0.0f);
+        VectorSet4(params, b->family == BF_BEAM && b->kind != BEAM_SPRITE ? r_softBeamsDust->value : 0.0f, backEnd.refdef.floatTime,
+                   r_softBeams->integer == 3 ? 1.0f : 0.0f, 0.0f);
         GLSL_SetUniformVec4(sp, UNIFORM_BEAMAXIS, axis);
         GLSL_SetUniformVec4(sp, UNIFORM_BEAMSHAPE, shape);
         GLSL_SetUniformVec4(sp, UNIFORM_BEAMPARAMS, params);
@@ -925,7 +1204,7 @@ void R_BeamsSceneLights(trRefdef_t* refdef) {
         d = VectorLength(delta);
         if (active && d < b->lightRadius + 1024.0f && b->cluster >= 0 && (!vis || (vis[b->cluster >> 3] & (1 << (b->cluster & 7))))) {
             target = 1.0f;
-            if (culls) {
+            if (culls && b->light == BL_SPOT) {
                 // line of sight, again when the view moved or every 100 ms
                 if (DistanceSquared(b->seenFrom, refdef->vieworg) > 16.0f || refdef->time - b->seenTime > 100 || refdef->time < b->seenTime) {
                     b->seen = viewLeaf->cluster < 0 || Beam_SegmentClear(w->nodes, refdef->vieworg, p, 0);
@@ -943,7 +1222,9 @@ void R_BeamsSceneLights(trRefdef_t* refdef) {
         if (b->fade <= 0.0f)
             continue;
 
-        // the nearest MAX_BEAM_LIGHTS
+        // the nearest MAX_BEAM_LIGHTS; a smoke light counts twice as far
+        if (b->light == BL_SMOKE)
+            d *= 2.0f;
         for (j = n; j > 0 && dist[j - 1] > d; j--) {
             if (j < MAX_BEAM_LIGHTS) {
                 dist[j] = dist[j - 1];
@@ -977,6 +1258,8 @@ float R_BeamLightAt(const beam_t* b, float fade, const vec3_t point, vec3_t toLi
     vec3_t fromTip, fromApex;
     float along, d, c, spot, reach;
 
+    if (b->light != BL_SPOT)
+        return 0.0f;
     VectorSubtract(point, b->apex, fromApex);
     along = DotProduct(fromApex, b->axis);
     if (along < -16.0f || along > b->lightRadius)
@@ -1055,7 +1338,7 @@ int R_BeamsCount(int* lights) {
     if (!tr.world)
         return 0;
     for (i = 0; i < tr.world->numBeams; i++)
-        *lights += tr.world->beams[i].light;
+        *lights += tr.world->beams[i].light == BL_SPOT;
     return tr.world->numBeams;
 }
 
