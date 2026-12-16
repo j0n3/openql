@@ -2533,6 +2533,7 @@ int RB_BeamsOpaqueSurfs(const drawSurf_t* drawSurfs, int numDrawSurfs);
 qboolean RB_SetBeamSoftParams(vec4_t params, unsigned int stateBits);
 void RB_SetBeamParams(shaderProgram_t* sp);
 int R_BeamsCount(int* lights);
+int R_MapLamps(float* lamps, int maxLamps);
 qboolean R_BeamsOcclusionCulls(void);
 
 /* soft sprites (tr_softsprites.c) */

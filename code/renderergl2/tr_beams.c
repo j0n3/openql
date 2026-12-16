@@ -1345,3 +1345,55 @@ int R_BeamsCount(int* lights) {
 qboolean R_BeamsOcclusionCulls(void) {
     return Beam_OcclusionCulls();
 }
+
+/*
+The lamps of the map, for the cgame (cg_lampInsects): where a light cone or
+a falling shaft starts (its lamp is there), a flare, a glow.  Lamps closer
+than 48 units are one (the flare, the glow and the cone of one fixture), and
+lamps in the void (a sky flare) are none.  MAP_LAMP_FLOATS floats each:
+origin, size, the direction of its light (0 0 0 for all round), brightness.
+*/
+int R_MapLamps(float* lamps, int maxLamps) {
+    world_t* w = tr.world;
+    int i, j, n = 0;
+
+    if (!w || !lamps || maxLamps <= 0)
+        return 0;
+    for (i = 0; i < w->numBeams && n < maxLamps; i++) {
+        const beam_t* b = &w->beams[i];
+        vec3_t org, dir = {0.0f, 0.0f, 0.0f};
+        float size, *l;
+
+        if (!b->light || b->cluster < 0)
+            continue;
+        if (b->light == BL_SPOT) {
+            VectorCopy(b->apex, org);
+            VectorCopy(b->axis, dir);
+            size = MAX(b->r0, 4.0f);
+        } else {
+            VectorCopy(b->lightOrigin, org);
+            size = b->kind == BEAM_SPRITE || b->kind == BEAM_RIBBON ? b->r0 : 0.25f * Distance(b->mins, b->maxs);
+        }
+        for (j = 0; j < n; j++) {
+            l = lamps + j * MAP_LAMP_FLOATS;
+            if (DistanceSquared(l, org) < 48.0f * 48.0f)
+                break;
+        }
+        if (j < n) {
+            // one fixture: the largest size, a cone's direction, the brightest
+            l = lamps + j * MAP_LAMP_FLOATS;
+            l[3] = MAX(l[3], size);
+            if (b->light == BL_SPOT && VectorLengthSquared(&l[4]) == 0.0f)
+                VectorCopy(dir, &l[4]);
+            l[7] = MAX(l[7], b->brightness);
+            continue;
+        }
+        l = lamps + n * MAP_LAMP_FLOATS;
+        VectorCopy(org, l);
+        l[3] = Com_Clamp(2.0f, 64.0f, size);
+        VectorCopy(dir, &l[4]);
+        l[7] = b->brightness;
+        n++;
+    }
+    return n;
+}

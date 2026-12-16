@@ -1904,6 +1904,7 @@ refexport_t* GetRefAPI(int apiVersion, refimport_t* rimp) {
     re.RegisterShader = RE_RegisterShader;
     re.RegisterShaderNoMip = RE_RegisterShaderNoMip;
     re.ShaderImageSize = RE_ShaderImageSize;
+    re.MapLamps = R_MapLamps;
     re.LoadWorld = RE_LoadWorldMap;
     re.SetWorldVisData = RE_SetWorldVisData;
     re.EndRegistration = RE_EndRegistration;

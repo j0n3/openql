@@ -741,6 +741,11 @@ static intptr_t CL_CgameSystemCallsInner(intptr_t* args) {
                 re.PrefetchSkin(VMA(1));
             }
             return 0;
+        case CG_R_MAPLAMPS:
+            if (re.MapLamps && args[2] > 0) {
+                return re.MapLamps(VMA(1), args[2]);
+            }
+            return 0;
         case CG_STREAMER_PUBLISH:
             CL_StreamerPublish(VMA(1), VMA(2));
             return 0;
