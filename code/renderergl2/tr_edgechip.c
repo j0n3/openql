@@ -65,6 +65,7 @@ cvar_t* r_edgeChipDebug;
 cvar_t* r_edgeChipDebugPoint;
 cvar_t* r_edgeChipSafety;
 static cvar_t* r_edgeChipVerify;
+static cvar_t* r_edgeChipCurves;
 
 static void R_EdgeChipSweep_f(void);
 static void R_EdgeChipView_f(void);
@@ -86,6 +87,8 @@ void R_EdgeChipInit(void) {
     ri.Cvar_SetDescription(r_edgeChipSafety, "r_edgeChip: safety nets under the chips (a sunk copy of each chipped face, a V under each stretch, an inner hull in every solid brush near a chip), never seen while the chipped geometry is whole. 0 off, 1 on. Needs vid_restart.");
     r_edgeChipDebugPoint = ri.Cvar_Get("r_edgeChipDebugPoint", "", CVAR_TEMP);
     ri.Cvar_SetDescription(r_edgeChipDebugPoint, "Checking aid: \"x y z radius\": at load, writes edgechip/<map>_near.obj, the plain and the chipped triangles of the surfaces there, and prints the stretches and brushes there.");
+    r_edgeChipCurves = ri.Cvar_Get("r_edgeChipCurves", "1", CVAR_ARCHIVE | CVAR_LATCH);
+    ri.Cvar_SetDescription(r_edgeChipCurves, "r_edgeChip: also chips the sharp edge between two curves (the rim of a rounded corner or of a round pillar's top), which no brush owns. 0 off, 1 on. Needs vid_restart.");
     ri.Cmd_AddCommand("edgechip_sweep", R_EdgeChipSweep_f);
     ri.Cmd_AddCommand("edgechip_view", R_EdgeChipView_f);
 }
@@ -4101,6 +4104,1092 @@ static void EC_BuildStrip(int edge, int firstSeg[2], int numSeg[2]) {
 
 /*
 =============================================================================
+curved rims
+
+A rounded corner is made of curves: a quarter of a cylinder for the wall and
+a flat fan for the floor on top.  The edge between the two is as sharp as a
+brush edge, but it belongs to no brush, so it stayed smooth next to the
+chipped edges around it.
+
+Here every convex crease between two curves is chipped too.  The curves are
+meshes already, so nothing is clipped: the vertexes of both along the crease
+move back along their own surface by the same noisy depths a brush edge
+gets, the triangles on the crease are fanned to follow the profile between
+two mesh vertexes, and a chamfer closes the gap.  The depth goes to zero at
+both ends of the crease and wherever another surface touches it.
+=============================================================================
+*/
+
+#define EC_RIM_HASH 65536
+#define EC_RIM_WELD 16.0f
+#define EC_RIM_MAX_CHAIN 1024
+
+typedef struct {
+    int a, b;  // welded vertexes, a < b
+    int surf[2], tri[2];
+    int num;  // triangles on it
+    int isRim, visited;
+    int rim, seg;  // its crease and piece, -1 none
+    int next;
+} ecRimEdge_t;
+
+typedef struct {
+    int firstSeg, numSegs;
+    int firstSample, numSamples;
+    unsigned seed;
+} ecRim_t;
+
+// between two mesh vertexes
+typedef struct {
+    int v[2];
+    int surf[2];  // a crease can go on between the next two curves (the two halves of an arch)
+    int tri[2];
+    vec3_t n[2], in[2];
+    float h[2];  // how far each triangle goes from the crease
+    float len;
+    int base;  // its first sample, from the crease's first
+} ecRimSeg_t;
+
+typedef struct {
+    vec3_t p, in[2], n[2], bis;
+    float u, d[2], chip;
+    vec3_t pos[2];
+    int seg, ki;
+} ecRimSample_t;
+
+typedef struct {
+    vec3_t xyz, normal;
+    float depth;
+    int idx[2], idxSurf[2];
+} ecRimPt_t;
+
+static struct {
+    int (*wq)[3];
+    vec3_t* wpos;
+    int* wnext;
+    int numW, maxW, maxWp, maxWn;
+    int whead[EC_RIM_HASH];
+    ecRimEdge_t* edges;
+    int numEdges, maxEdges;
+    int ehead[EC_RIM_HASH];
+    int** widx;  // welded vertex of each vertex of each curve
+    ecRim_t* rims;
+    int numRims, maxRims;
+    ecRimSeg_t* segs;
+    int numSegs, maxSegs;
+    ecRimSample_t* samples;
+    int numSamples, maxSamples;
+    int* vRim;
+    int* vSample;
+    int* vSeg;  // the piece that starts at the vertex (the one before ends there)
+    byte* vEnd;  // an end of a crease: both curves take the welded position there
+    int numHeld, numTris;
+    float length;
+} ecr;
+
+static int EC_RimWeld(const float* p) {
+    int q[3], i;
+    unsigned h;
+
+    for (i = 0; i < 3; i++)
+        q[i] = (int)floor(p[i] * EC_RIM_WELD + 0.5f);
+    h = EC_Hash((unsigned)q[0] * 73856093U ^ (unsigned)q[1] * 19349663U ^ (unsigned)q[2] * 83492791U) & (EC_RIM_HASH - 1);
+    for (i = ecr.whead[h]; i >= 0; i = ecr.wnext[i]) {
+        if (ecr.wq[i][0] == q[0] && ecr.wq[i][1] == q[1] && ecr.wq[i][2] == q[2])
+            return i;
+    }
+    EC_GROW(ecr.wq, ecr.numW, ecr.maxW, 1);
+    EC_GROW(ecr.wpos, ecr.numW, ecr.maxWp, 1);
+    EC_GROW(ecr.wnext, ecr.numW, ecr.maxWn, 1);
+    VectorCopy(q, ecr.wq[ecr.numW]);
+    VectorCopy(p, ecr.wpos[ecr.numW]);
+    ecr.wnext[ecr.numW] = ecr.whead[h];
+    ecr.whead[h] = ecr.numW;
+    return ecr.numW++;
+}
+
+static unsigned EC_RimEdgeHash(int a, int b) {
+    return EC_Hash((unsigned)a * 2654435761U ^ EC_Hash((unsigned)b)) & (EC_RIM_HASH - 1);
+}
+
+static int EC_RimEdgeFind(int a, int b) {
+    int i;
+
+    if (a > b) {
+        int t = a;
+        a = b;
+        b = t;
+    }
+    for (i = ecr.ehead[EC_RimEdgeHash(a, b)]; i >= 0; i = ecr.edges[i].next) {
+        if (ecr.edges[i].a == a && ecr.edges[i].b == b)
+            return i;
+    }
+    return -1;
+}
+
+static void EC_RimEdgeAdd(int a, int b, int surf, int tri) {
+    ecRimEdge_t* e;
+    unsigned h;
+    int i;
+
+    if (a == b)
+        return;
+    if (a > b) {
+        int t = a;
+        a = b;
+        b = t;
+    }
+    i = EC_RimEdgeFind(a, b);
+    if (i >= 0) {
+        e = &ecr.edges[i];
+        if (e->num < 2) {
+            e->surf[e->num] = surf;
+            e->tri[e->num] = tri;
+        }
+        e->num++;
+        return;
+    }
+    EC_GROW(ecr.edges, ecr.numEdges, ecr.maxEdges, 1);
+    e = &ecr.edges[ecr.numEdges];
+    Com_Memset(e, 0, sizeof(*e));
+    e->a = a;
+    e->b = b;
+    e->surf[0] = surf;
+    e->tri[0] = tri;
+    e->num = 1;
+    e->rim = e->seg = -1;
+    h = EC_RimEdgeHash(a, b);
+    e->next = ecr.ehead[h];
+    ecr.ehead[h] = ecr.numEdges++;
+}
+
+// a triangle's outward normal (the map's front faces are clockwise); qfalse: no area
+static qboolean EC_RimTriNormal(int surf, int tri, vec3_t n) {
+    const srfBspSurface_t* cv = (const srfBspSurface_t*)ec.w->surfaces[surf].data;
+    vec3_t e1, e2;
+
+    VectorSubtract(cv->verts[cv->indexes[tri + 1]].xyz, cv->verts[cv->indexes[tri]].xyz, e1);
+    VectorSubtract(cv->verts[cv->indexes[tri + 2]].xyz, cv->verts[cv->indexes[tri]].xyz, e2);
+    CrossProduct(e2, e1, n);
+    return VectorNormalize(n) > 1e-4f;
+}
+
+// the vertex of a triangle that is not on the edge a-b
+static const float* EC_RimApex(int surf, int tri, int a, int b) {
+    const srfBspSurface_t* cv = (const srfBspSurface_t*)ec.w->surfaces[surf].data;
+    int k;
+
+    for (k = 0; k < 3; k++) {
+        int w = ecr.widx[surf][cv->indexes[tri + k]];
+        if (w != a && w != b)
+            return cv->verts[cv->indexes[tri + k]].xyz;
+    }
+    return NULL;
+}
+
+static qboolean EC_RimSurfaceOk(const msurface_t* surf) {
+    const shader_t* sh = surf->shader;
+    const srfBspSurface_t* cv = (const srfBspSurface_t*)surf->data;
+    int s;
+
+    if (!cv || cv->surfaceType != SF_GRID || cv->numIndexes < 3 || !cv->verts || !cv->indexes)
+        return qfalse;
+    if (!sh || sh->defaultShader || sh->isSky || sh->isPortal || sh->polygonOffset || sh->sort != SS_OPAQUE)
+        return qfalse;
+    if (sh->cullType == CT_TWO_SIDED || ShaderRequiresCPUDeforms(sh) || sh->numDeforms)
+        return qfalse;
+    if (sh->surfaceFlags & (SURF_NODRAW | SURF_SKY))
+        return qfalse;
+    if (!sh->stages[0])
+        return qfalse;
+    for (s = 0; s < MAX_SHADER_STAGES && sh->stages[s]; s++) {
+        if (sh->stages[s]->stateBits & GLS_ATEST_BITS)
+            return qfalse;
+    }
+    return qtrue;
+}
+
+// texture, lightmap, colour and normal of a point in the plane of one of a curve's triangles
+static void EC_RimAttr(int surf, int tri, const vec3_t p, ecVert_t* out, vec3_t normal) {
+    const srfBspSurface_t* cv = (const srfBspSurface_t*)ec.w->surfaces[surf].data;
+    const srfVert_t* v[3];
+    vec3_t e1, e2, ep;
+    float d11, d12, d22, d1p, d2p, den, b[3];
+    int k, j;
+
+    for (k = 0; k < 3; k++)
+        v[k] = &cv->verts[cv->indexes[tri + k]];
+    VectorSubtract(v[1]->xyz, v[0]->xyz, e1);
+    VectorSubtract(v[2]->xyz, v[0]->xyz, e2);
+    VectorSubtract(p, v[0]->xyz, ep);
+    d11 = DotProduct(e1, e1);
+    d12 = DotProduct(e1, e2);
+    d22 = DotProduct(e2, e2);
+    d1p = DotProduct(ep, e1);
+    d2p = DotProduct(ep, e2);
+    den = d11 * d22 - d12 * d12;
+    if (den < 1e-10f) {
+        b[1] = b[2] = 0.0f;
+    } else {
+        b[1] = Com_Clamp(-2.0f, 3.0f, (d22 * d1p - d12 * d2p) / den);
+        b[2] = Com_Clamp(-2.0f, 3.0f, (d11 * d2p - d12 * d1p) / den);
+    }
+    b[0] = 1.0f - b[1] - b[2];
+
+    Com_Memset(out, 0, sizeof(*out));
+    VectorCopy(p, out->xyz);
+    VectorClear(normal);
+    for (k = 0; k < 3; k++) {
+        vec3_t n;
+
+        for (j = 0; j < 2; j++) {
+            out->st[j] += b[k] * v[k]->st[j];
+            out->lm[j] += b[k] * v[k]->lightmap[j];
+        }
+        for (j = 0; j < 4; j++)
+            out->color[j] += b[k] * v[k]->color[j] / 65535.0f;
+        R_VaoUnpackNormal(n, (int16_t*)v[k]->normal);
+        VectorMA(normal, b[k], n, normal);
+    }
+    if (VectorNormalize(normal) < 1e-4f)
+        EC_RimTriNormal(surf, tri, normal);
+}
+
+// the samples another surface touches: chipping there would open a slit
+static void EC_RimTouch(const ecRimSeg_t* sg, int numSegs, const ecRimSample_t* sm, int n, byte* held) {
+    vec3_t mins, maxs;
+    int s, i, j, k;
+
+    ClearBounds(mins, maxs);
+    for (j = 0; j < n; j++)
+        AddPointToBounds(sm[j].p, mins, maxs);
+    for (k = 0; k < 3; k++) {
+        mins[k] -= 1.0f;
+        maxs[k] += 1.0f;
+    }
+
+    for (s = 0; s < ec.w->numsurfaces; s++) {
+        const msurface_t* surf = &ec.w->surfaces[s];
+        const srfBspSurface_t* cv = (const srfBspSurface_t*)surf->data;
+        const shader_t* sh = surf->shader;
+
+        if (!cv)
+            continue;
+        for (k = 0; k < numSegs && sg[k].surf[0] != s && sg[k].surf[1] != s; k++)
+            ;
+        if (k < numSegs)
+            continue;
+        if ((cv->surfaceType != SF_GRID && cv->surfaceType != SF_TRIANGLES && cv->surfaceType != SF_FACE) || !cv->verts || !cv->indexes)
+            continue;
+        if (!sh || sh->isSky || (sh->surfaceFlags & (SURF_NODRAW | SURF_SKY)))
+            continue;
+        if (!EC_BoxesTouch(mins, maxs, surf->cullinfo.bounds[0], surf->cullinfo.bounds[1]))
+            continue;
+        for (i = 0; i + 2 < cv->numIndexes; i += 3) {
+            const float* a;
+            const float* b;
+            const float* c;
+            vec3_t tmins, tmaxs;
+
+            if (cv->indexes[i] >= (glIndex_t)cv->numVerts || cv->indexes[i + 1] >= (glIndex_t)cv->numVerts || cv->indexes[i + 2] >= (glIndex_t)cv->numVerts)
+                continue;
+            a = cv->verts[cv->indexes[i]].xyz;
+            b = cv->verts[cv->indexes[i + 1]].xyz;
+            c = cv->verts[cv->indexes[i + 2]].xyz;
+            ClearBounds(tmins, tmaxs);
+            AddPointToBounds(a, tmins, tmaxs);
+            AddPointToBounds(b, tmins, tmaxs);
+            AddPointToBounds(c, tmins, tmaxs);
+            if (!EC_BoxesTouch(mins, maxs, tmins, tmaxs))
+                continue;
+            for (j = 0; j < n; j++) {
+                if (!held[j] && EC_PointTriDist2(sm[j].p, a, b, c) < EC_TOUCH_RADIUS * EC_TOUCH_RADIUS)
+                    held[j] = 1;
+            }
+        }
+    }
+}
+
+// the direction of a crease's mesh vertex i: between its two pieces
+static void EC_RimVertexDir(const ecRimSeg_t* sg, int numSegs, int i, int s, qboolean normal, vec3_t out) {
+    VectorClear(out);
+    if (i > 0)
+        VectorAdd(out, normal ? sg[i - 1].n[s] : sg[i - 1].in[s], out);
+    if (i < numSegs)
+        VectorAdd(out, normal ? sg[i].n[s] : sg[i].in[s], out);
+    VectorNormalize(out);
+}
+
+// one crease, from mesh vertex to mesh vertex: its depth profile
+static void EC_RimChain(const int* V, const int* E, int n) {
+    float step = (ec.level >= 2) ? 2.0f : 4.0f;
+    float cell = (ec.level >= 2) ? 20.0f : 28.0f;
+    float chipChance = (ec.level >= 2) ? 0.5f : 0.35f;
+    int k, s, j, total = 0, firstSeg = ecr.numSegs, firstSample = ecr.numSamples, numHeld = 0;
+    float len = 0.0f, u, vmax = 0.0f;
+    ecRimSeg_t* sg;
+    ecRimSample_t* sm;
+    ecRim_t* rim;
+    byte* held;
+    float* dist;
+    unsigned seed;
+
+    EC_GROW(ecr.segs, ecr.numSegs, ecr.maxSegs, n);
+    sg = ecr.segs + firstSeg;
+    for (k = 0; k < n; k++) {
+        const ecRimEdge_t* e = &ecr.edges[E[k]];
+        int sa = (e->surf[0] < e->surf[1]) ? 0 : 1;
+        vec3_t t;
+
+        if (k > 0) {
+            // the same side as in the piece before: the one facing the same way
+            vec3_t n0, n1;
+            EC_RimTriNormal(e->surf[0], e->tri[0], n0);
+            EC_RimTriNormal(e->surf[1], e->tri[1], n1);
+            sa = (DotProduct(n0, sg[k - 1].n[0]) + DotProduct(n1, sg[k - 1].n[1]) >= DotProduct(n1, sg[k - 1].n[0]) + DotProduct(n0, sg[k - 1].n[1])) ? 0 : 1;
+        }
+        sg[k].v[0] = V[k];
+        sg[k].v[1] = V[k + 1];
+        sg[k].surf[0] = e->surf[sa];
+        sg[k].surf[1] = e->surf[sa ^ 1];
+        sg[k].tri[0] = e->tri[sa];
+        sg[k].tri[1] = e->tri[sa ^ 1];
+        VectorSubtract(ecr.wpos[V[k + 1]], ecr.wpos[V[k]], t);
+        sg[k].len = VectorNormalize(t);
+        for (s = 0; s < 2; s++) {
+            const float* apex = EC_RimApex(sg[k].surf[s], sg[k].tri[s], V[k], V[k + 1]);
+            vec3_t d;
+
+            EC_RimTriNormal(sg[k].surf[s], sg[k].tri[s], sg[k].n[s]);
+            CrossProduct(sg[k].n[s], t, sg[k].in[s]);
+            VectorNormalize(sg[k].in[s]);
+            if (!apex)
+                return;
+            VectorSubtract(apex, ecr.wpos[V[k]], d);
+            if (DotProduct(d, sg[k].in[s]) < 0.0f)
+                VectorScale(sg[k].in[s], -1.0f, sg[k].in[s]);
+            sg[k].h[s] = DotProduct(d, sg[k].in[s]);
+        }
+        sg[k].base = total;
+        total += MAX(1, (int)ceil(sg[k].len / step));
+        len += sg[k].len;
+    }
+    total++;
+    if (len < 3.0f * EC_TAPER)
+        return;
+
+    EC_GROW(ecr.samples, ecr.numSamples, ecr.maxSamples, total);
+    sm = ecr.samples + firstSample;
+    held = malloc(total);
+    dist = malloc(total * sizeof(float));
+    Com_Memset(held, 0, total);
+
+    // the same noise whichever end the crease was walked from
+    {
+        const int* qa = ecr.wq[V[0]];
+        const int* qb = ecr.wq[V[n]];
+        seed = EC_Hash((unsigned)(qa[0] + qb[0]) * 73856093U ^ (unsigned)(qa[1] + qb[1]) * 19349663U ^ (unsigned)(qa[2] + qb[2]) * 83492791U);
+    }
+
+    for (k = 0, u = 0.0f; k < n; k++) {
+        int m = ((k + 1 < n) ? sg[k + 1].base : total - 1) - sg[k].base;
+        int last = (k == n - 1) ? m : m - 1;
+        vec3_t va[2][2], vn[2][2];
+
+        for (s = 0; s < 2; s++) {
+            EC_RimVertexDir(sg, n, k, s, qfalse, va[0][s]);
+            EC_RimVertexDir(sg, n, k + 1, s, qfalse, va[1][s]);
+            EC_RimVertexDir(sg, n, k, s, qtrue, vn[0][s]);
+            EC_RimVertexDir(sg, n, k + 1, s, qtrue, vn[1][s]);
+        }
+        for (j = 0; j <= last; j++) {
+            ecRimSample_t* x = &sm[sg[k].base + j];
+            float f = (float)j / (float)m;
+            float chip = 0.0f, chipSide[2] = {1.0f, 1.0f};
+            int c, c0;
+
+            Com_Memset(x, 0, sizeof(*x));
+            x->seg = k;
+            x->u = u + f * sg[k].len;
+            for (s = 0; s < 3; s++)
+                x->p[s] = ecr.wpos[V[k]][s] + f * (ecr.wpos[V[k + 1]][s] - ecr.wpos[V[k]][s]);
+            for (s = 0; s < 2; s++) {
+                int a;
+                for (a = 0; a < 3; a++) {
+                    x->in[s][a] = va[0][s][a] + f * (va[1][s][a] - va[0][s][a]);
+                    x->n[s][a] = vn[0][s][a] + f * (vn[1][s][a] - vn[0][s][a]);
+                }
+                VectorNormalize(x->in[s]);
+                VectorNormalize(x->n[s]);
+            }
+            VectorAdd(x->n[0], x->n[1], x->bis);
+            VectorNormalize(x->bis);
+            x->ki = (int)floor(x->u / step + 0.5f);
+
+            c0 = (int)floor(x->u / cell);
+            for (c = c0 - 1; c <= c0 + 1; c++) {
+                float center, halfw, depth, w;
+
+                if (EC_Rand(seed + 99, c) >= chipChance)
+                    continue;
+                center = ((float)c + 0.2f + 0.6f * EC_Rand(seed + 101, c)) * cell;
+                halfw = 3.0f + 6.0f * EC_Rand(seed + 103, c);
+                depth = 2.5f + 4.0f * EC_Rand(seed + 107, c);
+                w = fabs(x->u - center) / halfw;
+                if (w >= 1.0f)
+                    continue;
+                depth *= (1.0f - w * w) * (0.75f + 0.5f * EC_Rand(seed + 109, x->ki));
+                if (depth > chip) {
+                    chip = depth;
+                    chipSide[0] = 0.45f + 0.8f * EC_Rand(seed + 113, c);
+                    chipSide[1] = 0.45f + 0.8f * EC_Rand(seed + 127, c);
+                }
+            }
+            x->chip = chip;
+            for (s = 0; s < 2; s++) {
+                float base = 0.9f + 2.6f * EC_Noise(seed + 11 * s + 1, x->u / 9.0f) + 0.8f * (EC_Rand(seed + 17 * s + 3, x->ki) - 0.5f);
+                float dmax = sg[k].h[s];
+
+                // never past the middle of the triangles it moves in
+                if (k > 0)
+                    dmax = MIN(dmax, sg[k - 1].h[s]);
+                if (k + 1 < n)
+                    dmax = MIN(dmax, sg[k + 1].h[s]);
+                x->d[s] = MIN((MAX(base, 0.6f) + chip * chipSide[s]) * ec.depthScale, MAX(0.45f * dmax, 0.0f));
+            }
+        }
+        u += sg[k].len;
+    }
+
+    // closed at both ends and wherever something else touches the crease, and tapering towards there
+    EC_RimTouch(sg, n, sm, total, held);
+    for (j = 0; j < total; j++)
+        numHeld += held[j];
+    held[0] = held[total - 1] = 1;
+    {
+        float lastHeld = -1e9f;
+        for (j = 0; j < total; j++) {
+            if (held[j])
+                lastHeld = sm[j].u;
+            dist[j] = sm[j].u - lastHeld;
+        }
+        lastHeld = 1e9f;
+        for (j = total - 1; j >= 0; j--) {
+            if (held[j])
+                lastHeld = sm[j].u;
+            dist[j] = MIN(dist[j], lastHeld - sm[j].u);
+        }
+    }
+    for (j = 0; j < total; j++) {
+        float taper = EC_Smooth(dist[j] / EC_TAPER);
+
+        sm[j].chip *= taper;
+        for (s = 0; s < 2; s++) {
+            sm[j].d[s] *= taper;
+            vmax = MAX(vmax, sm[j].d[s]);
+            VectorMA(sm[j].p, sm[j].d[s], sm[j].in[s], sm[j].pos[s]);
+        }
+    }
+    free(held);
+    free(dist);
+    if (vmax < 0.3f)
+        return;
+
+    EC_GROW(ecr.rims, ecr.numRims, ecr.maxRims, 1);
+    rim = &ecr.rims[ecr.numRims];
+    rim->firstSeg = firstSeg;
+    rim->numSegs = n;
+    rim->firstSample = firstSample;
+    rim->numSamples = total;
+    rim->seed = seed;
+    for (k = 0; k < n; k++) {
+        ecr.edges[E[k]].rim = ecr.numRims;
+        ecr.edges[E[k]].seg = k;
+        if (k > 0) {
+            ecr.vRim[V[k]] = ecr.numRims;
+            ecr.vSample[V[k]] = firstSample + sg[k].base;
+            ecr.vSeg[V[k]] = firstSeg + k;
+        }
+    }
+    ecr.vEnd[V[0]] = ecr.vEnd[V[n]] = 1;
+    ecr.numRims++;
+    ecr.numSegs += n;
+    ecr.numSamples += total;
+    ecr.numHeld += numHeld;
+    ecr.length += len;
+    if (r_edgeChipDebug->integer & 1)
+        ri.Printf(PRINT_ALL, "edgechip: curved rim (%.1f %.1f %.1f) - (%.1f %.1f %.1f), %.0f units, %d pieces, surfaces %d %d to %d %d, normals (%.2f %.2f %.2f) (%.2f %.2f %.2f), deepest %.2f, %d samples touched\n",
+                  ecr.wpos[V[0]][0], ecr.wpos[V[0]][1], ecr.wpos[V[0]][2], ecr.wpos[V[n]][0], ecr.wpos[V[n]][1], ecr.wpos[V[n]][2], len, n, sg[0].surf[0], sg[0].surf[1], sg[n - 1].surf[0], sg[n - 1].surf[1], sg[0].n[0][0], sg[0].n[0][1],
+                  sg[0].n[0][2], sg[0].n[1][0], sg[0].n[1][1], sg[0].n[1][2], vmax, numHeld);
+}
+
+// a curve's triangles again, its vertexes on a crease moved back and the triangles on it fanned along the profile
+static void EC_RimFaces(int s) {
+    const srfBspSurface_t* cv = (const srfBspSurface_t*)ec.w->surfaces[s].data;
+    ecBuild_t* b = &ec.builds[s];
+    int i, k;
+
+    for (i = 0; i + 2 < cv->numIndexes; i += 3) {
+        int w[3], idx[3], rimEdge = -1, rk = 0;
+        qboolean moved[3];
+        vec3_t q[3];
+
+        for (k = 0; k < 3; k++) {
+            int r;
+            w[k] = ecr.widx[s][cv->indexes[i + k]];
+            r = ecr.vRim[w[k]];
+            moved[k] = qfalse;
+            VectorCopy(cv->verts[cv->indexes[i + k]].xyz, q[k]);
+            if (ecr.vEnd[w[k]])
+                VectorCopy(ecr.wpos[w[k]], q[k]);
+            if (r >= 0) {
+                const ecRimSeg_t* g = &ecr.segs[ecr.vSeg[w[k]]];
+                int side = (g[0].surf[0] == s || g[-1].surf[0] == s) ? 0 : (g[0].surf[1] == s || g[-1].surf[1] == s) ? 1 : -1;
+
+                if (side >= 0) {
+                    VectorCopy(ecr.samples[ecr.vSample[w[k]]].pos[side], q[k]);
+                    moved[k] = qtrue;
+                }
+            }
+        }
+        if (w[0] == w[1] || w[1] == w[2] || w[0] == w[2])
+            continue;
+        for (k = 0; k < 3; k++) {
+            ecVert_t v;
+            vec3_t n;
+
+            if (moved[k]) {
+                EC_RimAttr(s, i, q[k], &v, n);
+            } else {
+                EC_UnpackVert(&cv->verts[cv->indexes[i + k]], &v);
+                VectorCopy(q[k], v.xyz);
+                R_VaoUnpackNormal(n, (int16_t*)cv->verts[cv->indexes[i + k]].normal);
+            }
+            idx[k] = EC_BuildVert(b, &v, n, 1.0f);
+        }
+        for (k = 0; k < 3 && rimEdge < 0; k++) {
+            int e = EC_RimEdgeFind(w[k], w[(k + 1) % 3]);
+            if (e >= 0 && ecr.edges[e].rim >= 0) {
+                rimEdge = e;
+                rk = k;
+            }
+        }
+        if (rimEdge < 0) {
+            EC_BuildTri(b, idx[0], idx[1], idx[2]);
+            continue;
+        }
+        {
+            const ecRim_t* rim = &ecr.rims[ecr.edges[rimEdge].rim];
+            const ecRimSeg_t* sg = &ecr.segs[rim->firstSeg + ecr.edges[rimEdge].seg];
+            const ecRimSample_t* sm = &ecr.samples[rim->firstSample];
+            int side = (sg->surf[0] == s) ? 0 : 1;
+            int seg = ecr.edges[rimEdge].seg;
+            int first = sg->base, lastS = (seg + 1 < rim->numSegs) ? sg[1].base : rim->numSamples - 1;
+            int m = lastS - first, j, prev, apex = idx[(rk + 2) % 3];
+            qboolean forward = (sg->v[0] == w[rk]);
+
+            // from the triangle's own two vertexes inwards: the ends weld with its neighbours
+            prev = idx[rk];
+            for (j = 1; j <= m; j++) {
+                int cur;
+
+                if (j == m) {
+                    cur = idx[(rk + 1) % 3];
+                } else {
+                    ecVert_t v;
+                    vec3_t n;
+                    EC_RimAttr(s, i, sm[forward ? first + j : lastS - j].pos[side], &v, n);
+                    cur = EC_BuildVert(b, &v, n, 1.0f);
+                }
+                EC_BuildTri(b, apex, prev, cur);
+                prev = cur;
+            }
+        }
+    }
+}
+
+// the chamfer between the two cut lines of a crease
+static void EC_RimStrip(const ecRim_t* rim) {
+    int numRows = (ec.level >= 2) ? 4 : 3;
+    int n = rim->numSamples, r, j, s, k;
+    const ecRimSample_t* sm = &ecr.samples[rim->firstSample];
+    const ecRimSeg_t* sg = &ecr.segs[rim->firstSeg];
+    ecRimPt_t* pts = malloc(sizeof(*pts) * numRows * n);
+    double acc = 0.0;
+    float sign;
+
+    for (r = 0; r < numRows; r++) {
+        float f = (float)r / (float)(numRows - 1);
+
+        for (j = 0; j < n; j++) {
+            ecRimPt_t* pt = &pts[r * n + j];
+            const ecRimSample_t* x = &sm[j];
+
+            VectorClear(pt->normal);
+            pt->idx[0] = pt->idx[1] = -1;
+            pt->idxSurf[0] = pt->idxSurf[1] = -1;
+            pt->depth = 0.0f;
+            if (r == 0 || r == numRows - 1) {
+                VectorCopy(x->pos[r ? 1 : 0], pt->xyz);
+            } else {
+                float sink = (0.1f + 0.4f * EC_Rand(rim->seed + (r == 1 ? 131 : 137), x->ki)) * MIN(x->d[0], x->d[1]) + 0.25f * x->chip * ec.depthScale;
+                vec3_t base;
+
+                if (numRows > 3)
+                    sink *= 0.8f;
+                VectorScale(x->in[0], (1.0f - f) * x->d[0], base);
+                VectorMA(base, f * x->d[1], x->in[1], base);
+                // never under a surface past its cut line
+                for (s = 0; s < 2; s++) {
+                    float toward = -DotProduct(x->bis, x->in[s]);
+                    if (toward > 0.01f)
+                        sink = MIN(sink, MAX(0.0f, 0.9f * (x->d[s] - DotProduct(base, x->in[s])) / toward));
+                }
+                VectorAdd(x->p, base, pt->xyz);
+                VectorMA(pt->xyz, -sink, x->bis, pt->xyz);
+                pt->depth = sink / MAX(MAX(x->d[0], x->d[1]), 0.5f);
+            }
+        }
+    }
+
+    // which way the strip's triangles face, decided once: a sliver's own normal points anywhere
+    for (r = 0; r + 1 < numRows; r++) {
+        for (j = 0; j + 1 < n; j++) {
+            vec3_t e1, e2, c;
+            VectorSubtract(pts[(r + 1) * n + j].xyz, pts[r * n + j].xyz, e1);
+            VectorSubtract(pts[r * n + j + 1].xyz, pts[r * n + j].xyz, e2);
+            CrossProduct(e1, e2, c);
+            acc += DotProduct(c, sm[j].bis);
+        }
+    }
+    sign = (acc >= 0.0) ? 1.0f : -1.0f;
+
+    for (r = 0; r + 1 < numRows; r++) {
+        for (j = 0; j + 1 < n; j++) {
+            int t[2][3];
+            t[0][0] = r * n + j;
+            t[0][1] = (r + 1) * n + j;
+            t[0][2] = r * n + j + 1;
+            t[1][0] = r * n + j + 1;
+            t[1][1] = (r + 1) * n + j;
+            t[1][2] = (r + 1) * n + j + 1;
+            for (k = 0; k < 2; k++) {
+                vec3_t e1, e2, c;
+                VectorSubtract(pts[t[k][1]].xyz, pts[t[k][0]].xyz, e1);
+                VectorSubtract(pts[t[k][2]].xyz, pts[t[k][0]].xyz, e2);
+                CrossProduct(e1, e2, c);
+                for (s = 0; s < 3; s++)
+                    VectorMA(pts[t[k][s]].normal, sign, c, pts[t[k][s]].normal);
+            }
+        }
+    }
+    for (r = 0; r < numRows; r++) {
+        for (j = 0; j < n; j++) {
+            if (VectorNormalize(pts[r * n + j].normal) < 1e-8f)
+                VectorCopy(sm[j].bis, pts[r * n + j].normal);
+        }
+    }
+
+    // each half of the chamfer goes to the curve of its side
+    for (r = 0; r + 1 < numRows; r++) {
+        int side = (r < numRows / 2) ? 0 : 1;
+
+        for (j = 0; j + 1 < n; j++) {
+            const ecRimSeg_t* g = &sg[sm[j].seg];
+            int surfNum = g->surf[side];
+            ecBuild_t* b = &ec.builds[surfNum];
+            int t[2][3];
+            t[0][0] = r * n + j;
+            t[0][1] = (r + 1) * n + j;
+            t[0][2] = r * n + j + 1;
+            t[1][0] = r * n + j + 1;
+            t[1][1] = (r + 1) * n + j;
+            t[1][2] = (r + 1) * n + j + 1;
+            for (k = 0; k < 2; k++) {
+                int idx[3];
+
+                if (EC_TriArea2(pts[t[k][0]].xyz, pts[t[k][1]].xyz, pts[t[k][2]].xyz) <= 1e-8f)
+                    continue;
+                for (s = 0; s < 3; s++) {
+                    ecRimPt_t* pt = &pts[t[k][s]];
+
+                    if (pt->idxSurf[side] != surfNum) {
+                        ecVert_t v;
+                        vec3_t L, unused;
+                        float lamC, lamF, shade;
+
+                        EC_RimAttr(surfNum, g->tri[side], pt->xyz, &v, unused);
+                        VectorCopy(g->n[side], L);
+                        R_LightDirForPoint(pt->xyz, L, (float*)g->n[side], ec.w);
+                        lamC = 0.55f + 0.45f * DotProduct(pt->normal, L);
+                        lamF = 0.55f + 0.45f * DotProduct(g->n[side], L);
+                        shade = lamC / MAX(lamF, 0.1f);
+                        shade *= 0.92f * (1.0f - 0.3f * Com_Clamp(0.0f, 1.0f, pt->depth));
+                        shade = Com_Clamp(0.35f, 1.0f, shade);
+                        pt->idx[side] = EC_BuildVert(b, &v, pt->normal, shade);
+                        pt->idxSurf[side] = surfNum;
+                    }
+                    idx[s] = pt->idx[side];
+                }
+                // the map's front faces are clockwise
+                if (sign > 0.0f)
+                    EC_BuildTri(b, idx[0], idx[2], idx[1]);
+                else
+                    EC_BuildTri(b, idx[0], idx[1], idx[2]);
+                ecr.numTris++;
+            }
+        }
+    }
+    free(pts);
+
+    // every curve along the crease is a partner of the others: its chamfers close their cut too
+    {
+        int surfs[64], numSurfs = 0, a, b2;
+
+        for (k = 0; k < rim->numSegs; k++) {
+            for (s = 0; s < 2; s++) {
+                for (a = 0; a < numSurfs && surfs[a] != sg[k].surf[s]; a++)
+                    ;
+                if (a == numSurfs && numSurfs < (int)ARRAY_LEN(surfs))
+                    surfs[numSurfs++] = sg[k].surf[s];
+            }
+        }
+        EC_GROW(ec.pairs, ec.numPairs, ec.maxPairs, 2 * numSurfs * numSurfs);
+        for (a = 0; a < numSurfs; a++) {
+            for (b2 = 0; b2 < numSurfs; b2++) {
+                if (a == b2)
+                    continue;
+                ec.pairs[ec.numPairs++] = surfs[a];
+                ec.pairs[ec.numPairs++] = surfs[b2];
+            }
+        }
+    }
+}
+
+/*
+r_edgeChipDebug 1: are the rebuilt curves as closed as the plain ones?  Every
+edge of the new triangles that only one triangle has must be an edge only
+one triangle had before (the curve's own border).
+*/
+typedef struct {
+    unsigned key[6];
+    int count[2];  // plain, rebuilt
+    int used;
+} ecRimOpen_t;
+
+static void EC_RimOpenAdd(ecRimOpen_t* tab, int size, const float* a, const float* b, int which) {
+    unsigned key[6], h;
+    int qa[3], qb[3], i;
+
+    // to 1/64 unit: two curves give the same corner a hair apart
+    for (i = 0; i < 3; i++) {
+        qa[i] = (int)floor(a[i] * 64.0f + 0.5f);
+        qb[i] = (int)floor(b[i] * 64.0f + 0.5f);
+    }
+    if (!memcmp(qa, qb, sizeof(qa)))
+        return;
+    if (memcmp(qa, qb, sizeof(qa)) > 0) {
+        Com_Memcpy(key, qb, sizeof(qb));
+        Com_Memcpy(key + 3, qa, sizeof(qa));
+    } else {
+        Com_Memcpy(key, qa, sizeof(qa));
+        Com_Memcpy(key + 3, qb, sizeof(qb));
+    }
+    for (i = 0, h = 0; i < 6; i++)
+        h = EC_Hash(h ^ key[i]);
+    for (h &= size - 1; tab[h].used; h = (h + 1) & (size - 1)) {
+        if (!memcmp(tab[h].key, key, sizeof(key)))
+            break;
+    }
+    if (!tab[h].used) {
+        tab[h].used = 1;
+        Com_Memcpy(tab[h].key, key, sizeof(key));
+    }
+    tab[h].count[which]++;
+}
+
+static int EC_RimAudit(const byte* used) {
+    int s, i, k, numEdges = 0, size = 1024, open = 0;
+    ecRimOpen_t* tab;
+
+    for (s = 0; s < ec.w->numsurfaces; s++) {
+        if (used[s])
+            numEdges += ((const srfBspSurface_t*)ec.w->surfaces[s].data)->numIndexes + ec.builds[s].numIndexes;
+    }
+    while (size < numEdges * 2)
+        size *= 2;
+    tab = calloc(size, sizeof(*tab));
+    for (s = 0; s < ec.w->numsurfaces; s++) {
+        const srfBspSurface_t* cv = (const srfBspSurface_t*)ec.w->surfaces[s].data;
+        const ecBuild_t* b = &ec.builds[s];
+
+        if (!used[s])
+            continue;
+        for (i = 0; i + 2 < cv->numIndexes; i += 3) {
+            if (EC_TriArea2(cv->verts[cv->indexes[i]].xyz, cv->verts[cv->indexes[i + 1]].xyz, cv->verts[cv->indexes[i + 2]].xyz) <= 0.0f)
+                continue;
+            for (k = 0; k < 3; k++)
+                EC_RimOpenAdd(tab, size, cv->verts[cv->indexes[i + k]].xyz, cv->verts[cv->indexes[i + (k + 1) % 3]].xyz, 0);
+        }
+        for (i = 0; i + 2 < b->numIndexes; i += 3) {
+            if (EC_TriArea2(b->verts[b->indexes[i]].xyz, b->verts[b->indexes[i + 1]].xyz, b->verts[b->indexes[i + 2]].xyz) <= 0.0f)
+                continue;
+            for (k = 0; k < 3; k++)
+                EC_RimOpenAdd(tab, size, b->verts[b->indexes[i + k]].xyz, b->verts[b->indexes[i + (k + 1) % 3]].xyz, 1);
+        }
+    }
+    for (i = 0; i < size; i++) {
+        if (tab[i].used && (tab[i].count[1] & 1) && !(tab[i].count[0] & 1)) {
+            const int* f = (const int*)tab[i].key;
+            if (open < 8)
+                ri.Printf(PRINT_ALL, "edgechip: curved rim open edge (%.2f %.2f %.2f) - (%.2f %.2f %.2f)\n", f[0] / 64.0f, f[1] / 64.0f, f[2] / 64.0f, f[3] / 64.0f, f[4] / 64.0f,
+                          f[5] / 64.0f);
+            open++;
+        }
+    }
+    free(tab);
+    return open;
+}
+
+static void EC_BuildRims(void) {
+    int s, i, k, numRim = 0;
+    int* adjFirst = NULL;
+    int* adjList = NULL;
+    byte* brk = NULL;
+    byte* used = NULL;
+    int savedSafety = ec_safety;
+    static int V[EC_RIM_MAX_CHAIN + 1], E[EC_RIM_MAX_CHAIN];
+
+    Com_Memset(&ecr, 0, sizeof(ecr));
+    if (!r_edgeChipCurves->integer)
+        return;
+    ec_safety = 0;
+    for (i = 0; i < EC_RIM_HASH; i++)
+        ecr.whead[i] = ecr.ehead[i] = -1;
+    ecr.widx = calloc(ec.w->numsurfaces + 1, sizeof(*ecr.widx));
+
+    // the curves' triangles by their edges
+    for (s = 0; s < ec.w->numsurfaces; s++) {
+        const msurface_t* surf = &ec.w->surfaces[s];
+        const srfBspSurface_t* cv = (const srfBspSurface_t*)surf->data;
+        qboolean ok = qtrue;
+
+        if (ec.builds[s].numIndexes || !EC_RimSurfaceOk(surf))
+            continue;
+        for (i = 0; i < cv->numIndexes; i++)
+            ok = ok && cv->indexes[i] < (glIndex_t)cv->numVerts;
+        if (!ok)
+            continue;
+        ecr.widx[s] = malloc(sizeof(int) * cv->numVerts);
+        for (i = 0; i < cv->numVerts; i++)
+            ecr.widx[s][i] = EC_RimWeld(cv->verts[i].xyz);
+        for (i = 0; i + 2 < cv->numIndexes; i += 3) {
+            int w[3];
+            vec3_t n;
+
+            for (k = 0; k < 3; k++)
+                w[k] = ecr.widx[s][cv->indexes[i + k]];
+            if (w[0] == w[1] || w[1] == w[2] || w[0] == w[2] || !EC_RimTriNormal(s, i, n))
+                continue;
+            for (k = 0; k < 3; k++)
+                EC_RimEdgeAdd(w[k], w[(k + 1) % 3], s, i);
+        }
+    }
+
+    // the sharp convex creases between two curves
+    for (i = 0; i < ecr.numEdges; i++) {
+        ecRimEdge_t* e = &ecr.edges[i];
+        vec3_t n[2], d;
+        const float* apex[2];
+        float dot;
+
+        if (e->num != 2 || e->surf[0] == e->surf[1])
+            continue;
+        if (!EC_RimTriNormal(e->surf[0], e->tri[0], n[0]) || !EC_RimTriNormal(e->surf[1], e->tri[1], n[1]))
+            continue;
+        dot = DotProduct(n[0], n[1]);
+        if (dot > 0.8f || dot < -0.95f)
+            continue;
+        apex[0] = EC_RimApex(e->surf[0], e->tri[0], e->a, e->b);
+        apex[1] = EC_RimApex(e->surf[1], e->tri[1], e->a, e->b);
+        if (!apex[0] || !apex[1])
+            continue;
+        VectorSubtract(apex[1], ecr.wpos[e->a], d);
+        if (DotProduct(d, n[0]) > -0.01f)
+            continue;
+        VectorSubtract(apex[0], ecr.wpos[e->a], d);
+        if (DotProduct(d, n[1]) > -0.01f)
+            continue;
+        e->isRim = 1;
+    }
+    // a triangle with two of them (a corner's tip) keeps both plain: it can only be fanned along one
+    for (s = 0; s < ec.w->numsurfaces; s++) {
+        const srfBspSurface_t* cv = (const srfBspSurface_t*)ec.w->surfaces[s].data;
+
+        if (!ecr.widx[s])
+            continue;
+        for (i = 0; i + 2 < cv->numIndexes; i += 3) {
+            int ed[3], num = 0;
+            for (k = 0; k < 3; k++) {
+                ed[k] = EC_RimEdgeFind(ecr.widx[s][cv->indexes[i + k]], ecr.widx[s][cv->indexes[i + (k + 1) % 3]]);
+                if (ed[k] >= 0 && ecr.edges[ed[k]].isRim)
+                    num++;
+            }
+            if (num < 2)
+                continue;
+            for (k = 0; k < 3; k++) {
+                if (ed[k] >= 0 && ecr.edges[ed[k]].isRim)
+                    ecr.edges[ed[k]].isRim = 2;
+            }
+        }
+    }
+    for (i = 0; i < ecr.numEdges; i++) {
+        if (ecr.edges[i].isRim == 2)
+            ecr.edges[i].isRim = 0;
+        numRim += ecr.edges[i].isRim;
+    }
+
+    if (numRim) {
+        // the creases at each vertex; a crease ends where it forks, turns sharply or goes on between other curves
+        adjFirst = calloc(ecr.numW + 2, sizeof(int));
+        adjList = malloc(sizeof(int) * 2 * numRim);
+        brk = calloc(ecr.numW + 1, 1);
+        ecr.vRim = malloc(sizeof(int) * (ecr.numW + 1));
+        ecr.vSample = malloc(sizeof(int) * (ecr.numW + 1));
+        ecr.vEnd = calloc(ecr.numW + 1, 1);
+        ecr.vSeg = calloc(ecr.numW + 1, sizeof(int));
+        for (i = 0; i < ecr.numW; i++)
+            ecr.vRim[i] = ecr.vSample[i] = -1;
+        for (i = 0; i < ecr.numEdges; i++) {
+            if (ecr.edges[i].isRim) {
+                adjFirst[ecr.edges[i].a + 2]++;
+                adjFirst[ecr.edges[i].b + 2]++;
+            }
+        }
+        for (i = 2; i < ecr.numW + 2; i++)
+            adjFirst[i] += adjFirst[i - 1];
+        for (i = 0; i < ecr.numEdges; i++) {
+            if (ecr.edges[i].isRim) {
+                adjList[adjFirst[ecr.edges[i].a + 1]++] = i;
+                adjList[adjFirst[ecr.edges[i].b + 1]++] = i;
+            }
+        }
+        // adjFirst[v] .. adjFirst[v + 1]: the creases of vertex v
+        for (i = 0; i < ecr.numW; i++) {
+            int deg = adjFirst[i + 1] - adjFirst[i];
+
+            if (deg != 2) {
+                brk[i] = 1;
+            } else {
+                const ecRimEdge_t* a = &ecr.edges[adjList[adjFirst[i]]];
+                const ecRimEdge_t* b = &ecr.edges[adjList[adjFirst[i] + 1]];
+                int oa = (a->a == i) ? a->b : a->a, ob = (b->a == i) ? b->b : b->a;
+                vec3_t da, db;
+
+                VectorSubtract(ecr.wpos[i], ecr.wpos[oa], da);
+                VectorSubtract(ecr.wpos[ob], ecr.wpos[i], db);
+                VectorNormalize(da);
+                VectorNormalize(db);
+                if (DotProduct(da, db) < 0.766f) {
+                    brk[i] = 1;
+                } else if (MIN(a->surf[0], a->surf[1]) != MIN(b->surf[0], b->surf[1]) || MAX(a->surf[0], a->surf[1]) != MAX(b->surf[0], b->surf[1])) {
+                    // between other curves from here: the same crease only if both sides keep facing the same way
+                    vec3_t na[2], nb[2];
+                    float same, swapped;
+
+                    EC_RimTriNormal(a->surf[0], a->tri[0], na[0]);
+                    EC_RimTriNormal(a->surf[1], a->tri[1], na[1]);
+                    EC_RimTriNormal(b->surf[0], b->tri[0], nb[0]);
+                    EC_RimTriNormal(b->surf[1], b->tri[1], nb[1]);
+                    same = MIN(DotProduct(na[0], nb[0]), DotProduct(na[1], nb[1]));
+                    swapped = MIN(DotProduct(na[0], nb[1]), DotProduct(na[1], nb[0]));
+                    if (MAX(same, swapped) < 0.85f)
+                        brk[i] = 1;
+                }
+            }
+        }
+
+        // walk them: from every end first, then the closed ones from anywhere
+        for (k = 0; k < 2; k++) {
+            for (i = 0; i < ecr.numEdges; i++) {
+                int start, cur, e, n = 0, end;
+
+                if (!ecr.edges[i].isRim || ecr.edges[i].visited)
+                    continue;
+                for (end = 0; end < 2; end++) {
+                    if (ecr.edges[i].visited)
+                        break;
+                    start = end ? ecr.edges[i].b : ecr.edges[i].a;
+                    if (k == 0 && !brk[start])
+                        continue;
+                    n = 0;
+                    cur = start;
+                    e = i;
+                    V[0] = start;
+                    while (n < EC_RIM_MAX_CHAIN) {
+                        int nxt = (ecr.edges[e].a == cur) ? ecr.edges[e].b : ecr.edges[e].a;
+                        int e2;
+
+                        ecr.edges[e].visited = 1;
+                        E[n] = e;
+                        V[++n] = nxt;
+                        cur = nxt;
+                        if (brk[cur] || cur == start)
+                            break;
+                        e2 = adjList[adjFirst[cur]];
+                        if (e2 == e)
+                            e2 = adjList[adjFirst[cur] + 1];
+                        if (ecr.edges[e2].visited)
+                            break;
+                        e = e2;
+                    }
+                    if (n > 0)
+                        EC_RimChain(V, E, n);
+                }
+            }
+        }
+    }
+
+    // the curves again, then their chamfers
+    if (ecr.numRims) {
+        used = calloc(ec.w->numsurfaces + 1, 1);
+        for (i = 0; i < ecr.numSegs; i++)
+            used[ecr.segs[i].surf[0]] = used[ecr.segs[i].surf[1]] = 1;
+        for (s = 0; s < ec.w->numsurfaces; s++) {
+            if (!used[s])
+                continue;
+            EC_RimFaces(s);
+            ec.builds[s].numFaceIndexes = ec.builds[s].numIndexes;
+        }
+        for (i = 0; i < ecr.numRims; i++)
+            EC_RimStrip(&ecr.rims[i]);
+        if (r_edgeChipDebug->integer & 1)
+            ri.Printf(PRINT_ALL, "edgechip: curved rims: %d open edges the plain curves did not have\n", EC_RimAudit(used));
+    }
+
+    for (s = 0; s < ec.w->numsurfaces; s++)
+        EC_FREE(ecr.widx[s]);
+    EC_FREE(ecr.widx);
+    EC_FREE(ecr.wq);
+    EC_FREE(ecr.wpos);
+    EC_FREE(ecr.wnext);
+    EC_FREE(ecr.edges);
+    EC_FREE(ecr.rims);
+    EC_FREE(ecr.segs);
+    EC_FREE(ecr.samples);
+    EC_FREE(ecr.vRim);
+    EC_FREE(ecr.vSample);
+    EC_FREE(ecr.vEnd);
+    EC_FREE(ecr.vSeg);
+    EC_FREE(adjFirst);
+    EC_FREE(adjList);
+    EC_FREE(brk);
+    EC_FREE(used);
+    ec_safety = savedSafety;
+}
+
+/*
+=============================================================================
 entry
 =============================================================================
 */
@@ -6704,6 +7793,7 @@ void R_EdgeChipWorld(world_t* w, const byte* fileBase, int fileLen, const dheade
     ec_netTrisCut = 0;
     ec_bigTriSurf = -1;
     EC_SafetyNets();
+    EC_BuildRims();
     if (r_edgeChipDebug->integer & 16)
         EC_Audit();
     EC_FreeBrushGrid();
@@ -6770,6 +7860,9 @@ void R_EdgeChipWorld(world_t* w, const byte* fileBase, int fileLen, const dheade
 
     if (ect.numHeld)
         ri.Printf(PRINT_ALL, "r_edgeChip: %d edge samples left plain where a curve or a model touches the edge\n", ect.numHeld);
+    if (ecr.numRims)
+        ri.Printf(PRINT_ALL, "r_edgeChip: %d curved rims chipped (%.0f units, %d chamfer triangles, %d samples left plain where something touches the rim)\n", ecr.numRims, ecr.length,
+                  ecr.numTris, ecr.numHeld);
     if (ec_numJoined)
         ri.Printf(PRINT_ALL, "r_edgeChip: %d joints where a stretch goes on in the next brush\n", ec_numJoined);
 
