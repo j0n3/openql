@@ -3390,8 +3390,9 @@ static void CL_ReconnectFrame(void) {
     int left;
 
     if (!clReconnectActive) {
-        if (clc.state == CA_ACTIVE && cls.realtime - clc.lastPacketTime > CL_RECONNECT_SILENCE &&
-            CL_ReconnectArm("Server not responding")) {
+        // Not for our own server: a paused solo game sends nothing, and "loopback" cannot be reconnected to.
+        if (clc.state == CA_ACTIVE && clc.serverAddress.type != NA_LOOPBACK &&
+            cls.realtime - clc.lastPacketTime > CL_RECONNECT_SILENCE && CL_ReconnectArm("Server not responding")) {
             CL_Disconnect(qtrue);
         }
         if (!clReconnectActive) {
