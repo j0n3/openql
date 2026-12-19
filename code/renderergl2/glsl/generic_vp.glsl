@@ -50,6 +50,9 @@ uniform float  u_DeformParams[5];
 uniform float  u_Time;
 #endif
 
+// light beams (tr_beams.c): the fragment shader fades them by where it is
+varying vec3   var_Position;
+
 uniform mat4   u_ModelViewProjectionMatrix;
 uniform vec4   u_BaseColor;
 uniform vec4   u_VertColor;
@@ -245,6 +248,7 @@ void main()
 #endif
 
 	gl_Position = u_ModelViewProjectionMatrix * vec4(position, 1.0);
+	var_Position = position;
 
 #if defined(USE_TCGEN)
 	vec2 tex = GenTexCoords(u_TCGen0, position, normal, u_TCGen0Vector0, u_TCGen0Vector1);

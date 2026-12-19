@@ -24,7 +24,7 @@ Foundation, Inc., 51 Franklin St, Fifth Floor, Boston, MA  02110-1301  USA
 
 #include "tr_types.h"
 
-#define REF_API_VERSION 14
+#define REF_API_VERSION 15
 
 typedef struct {
     void (*Shutdown)(qboolean destroyWindow);
@@ -111,6 +111,10 @@ typedef struct {
     qhandle_t (*RegisterShaderFromRaw)(const char* name, const byte* rgba, int width, int height);
 
     void (*PrefetchSkin)(const char* name);
+
+    // the lamps of the loaded map (tr_beams.c), for the cgame (lamp insects):
+    // MAP_LAMP_FLOATS floats each, the number written; 0 without them
+    int (*MapLamps)(float* lamps, int maxLamps);
 } refexport_t;
 
 typedef struct {

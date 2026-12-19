@@ -1473,6 +1473,7 @@ Q3R2OBJ = \
   $(B)/renderergl2/tr_shadows.o \
   $(B)/renderergl2/tr_smoke.o \
   $(B)/renderergl2/tr_softsprites.o \
+  $(B)/renderergl2/tr_beams.o \
   $(B)/renderergl2/tr_fluid.o \
   $(B)/renderergl2/tr_sky.o \
   $(B)/renderergl2/tr_ssr.o \
@@ -2034,6 +2035,7 @@ Q3CGOBJ_ = \
   $(B)/$(BASEGAME)/cgame/cg_particles.o \
   $(B)/$(BASEGAME)/cgame/cg_smoke.o \
   $(B)/$(BASEGAME)/cgame/cg_ambient.o \
+  $(B)/$(BASEGAME)/cgame/cg_lampinsects.o \
   $(B)/$(BASEGAME)/cgame/cg_lavafx.o \
   $(B)/$(BASEGAME)/cgame/cg_occlusion.o \
   $(B)/$(BASEGAME)/cgame/cg_players.o \
