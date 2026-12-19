@@ -2039,8 +2039,87 @@ static void ST_DrawAction(float y, float sectionTop, const smRect_t* clip) {
     SM_Hit(x, y, bw, SM_WEB_BUTTON_H, ST_HIT_ACTION, 0, clip);
 }
 
+/* The help text of a row goes in a panel under the page, so that it never covers
+   a row or a button. */
+static float ST_HelpWidth(void) {
+    return HM_CONTAINER_W - STR_BAR - 2 * (STR_SECTION_PAD + STR_ROW_PAD);
+}
+
+/* Room for the longest help of the tab, so the page does not move with the pointer. */
+static float ST_HelpHeight(void) {
+    int starts[SM_MAX_LINES], lens[SM_MAX_LINES];
+    int lines = 0;
+    int i;
+
+    for (i = 0; i < ST_NUM_CVARS; i++) {
+        int n;
+
+        if (!ST_InTab(i) || !stCvars[i].tip) {
+            continue;
+        }
+        n = SM_Wrap(FONT_SANS, 15, stCvars[i].tip, ST_HelpWidth(), starts, lens);
+        if (n > lines) {
+            lines = n;
+        }
+    }
+    return lines ? lines * STR_TEXT_LINE + 2 * STR_ROW_PAD : 0;
+}
+
+/* The row whose help to show: the one being worked on with the mouse, else the
+   one under the pointer, else the input being typed into. */
+static int ST_HelpRow(const smRect_t* clip) {
+    int i;
+
+    if (st.model >= 0 || st.binding >= 0) {
+        return -1;
+    }
+    if (st.select >= 0) {
+        return st.select;
+    }
+    if (st.drag >= 0) {
+        return st.drag;
+    }
+    if (st.rgb >= 0) {
+        return st.rgb;
+    }
+    if (SM_In(clip, smMX, smMY)) {
+        for (i = 0; i < ST_NUM_CVARS; i++) {
+            smRect_t row;
+
+            if (!ST_InTab(i)) {
+                continue;
+            }
+            row = SM_R(stLayout[i].x, ST_RowY(i), stLayout[i].w, stLayout[i].h);
+            if (SM_In(&row, smMX, smMY)) {
+                return i;
+            }
+        }
+    }
+    return st.edit;
+}
+
+static void ST_DrawHelp(float y, float h, const smRect_t* pageClip) {
+    int starts[SM_MAX_LINES], lens[SM_MAX_LINES];
+    int row = ST_HelpRow(pageClip);
+    const char* tip;
+    int lines, k;
+
+    if (row < 0 || !ST_InTab(row) || !stCvars[row].tip) {
+        return;
+    }
+    tip = stCvars[row].tip;
+    lines = SM_Wrap(FONT_SANS, 15, tip, ST_HelpWidth(), starts, lens);
+    SM_Fill(st.left, y, HM_CONTAINER_W - STR_BAR, h, strBlack80, NULL);
+    for (k = 0; k < lines; k++) {
+        float base = SM_Baseline(FONT_SANS, 15, y + STR_ROW_PAD + k * STR_TEXT_LINE, STR_TEXT_LINE);
+
+        SM_TextRaw(st.left + STR_SECTION_PAD + STR_ROW_PAD, base, FONT_SANS, 15, smText, tip + starts[k], lens[k],
+                   qfalse);
+    }
+}
+
 static void ST_DrawPage(void) {
-    float frameTop, bottom, y, sectionTop, sectionH;
+    float frameTop, bottom, y, sectionTop, sectionH, helpH;
     smRect_t clip;
     int i;
 
@@ -2056,7 +2135,8 @@ static void ST_DrawPage(void) {
     st.left = UI_Home_Left();
     st.top = frameTop;
     bottom = UI_Home_FrameBottom() - (UI_Home_InMatch() ? 38 : 0);
-    st.view = bottom - frameTop;
+    helpH = ST_HelpHeight();
+    st.view = bottom - frameTop - (helpH > 0 ? helpH + STR_SECTION_PAD : 0);
     ST_Layout();
     st.listTop = frameTop + STR_TITLE_H + STR_NAV_H + STR_NAV_GAP + STR_SECTION_PAD;
     sectionH = st.listBottom + 2 * STR_SECTION_PAD +
@@ -2099,6 +2179,9 @@ static void ST_DrawPage(void) {
 
     if (st.content > st.view) {
         ST_DrawScrollbar(st.left + HM_CONTAINER_W - STR_BAR);
+    }
+    if (helpH > 0) {
+        ST_DrawHelp(bottom - helpH, helpH, &clip);
     }
 }
 
