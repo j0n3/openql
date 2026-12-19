@@ -483,6 +483,20 @@ static void CG_AddSpriteExplosion(localEntity_t* le) {
     re.reType = RT_SPRITE;
     re.radius = 42 * (1.0 - c) + 30;
 
+    if (re.renderfx & RF_SOFT_BALL) {
+        // how far the ball may come towards the eye: not through a wall
+        trace_t tr;
+        vec3_t dir, end;
+        float dist;
+
+        VectorSubtract(cg.refdef.vieworg, re.origin, dir);
+        dist = VectorNormalize(dir);
+        dist = MIN(dist, re.radius);
+        VectorMA(re.origin, dist, dir, end);
+        CG_Trace(&tr, re.origin, NULL, NULL, end, ENTITYNUM_NONE, MASK_SOLID);
+        re.width = tr.startsolid ? 0.0f : dist * tr.fraction;
+    }
+
     trap_R_AddRefEntityToScene(&re);
 
     if (le->light) {

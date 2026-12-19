@@ -41,7 +41,8 @@ uniform mat4      u_SsgiReproject;  // window position and depth to last frame's
 // soft sprites (tr_softsprites.c): a blended sprite fades where it meets the
 // scene behind it instead of being cut along a line
 uniform sampler2D u_SoftDepthMap;
-uniform vec4      u_SoftParams;  // x 1 / fade distance (0 off), y 0 fade alpha, 1 colour and alpha, 2 colour to white, 3 debug
+uniform vec4      u_SoftParams;  // x 1 / fade distance (0 off), y 0 fade alpha, 1 colour and alpha, 2 colour to white, 3 debug, z how far an explosion may reach before its plane
+uniform vec4      u_SoftBall;    // an explosion: xyz its centre, w its radius (0: a flat sprite)
 uniform vec4      u_ViewInfo;    // x zFar / zNear, y zFar, zw 1 / depth texture size
 
 // light tricks of the map (tr_beams.c): a cone or shaft of light drawn as a
@@ -174,6 +175,32 @@ float BeamFade()
 	return keep;
 }
 
+// how far the opaque scene is at a pixel this many pixels away
+float SoftSceneZ(vec2 offset)
+{
+	return u_ViewInfo.y / mix(u_ViewInfo.x, 1.0, texture2D(u_SoftDepthMap, (gl_FragCoord.xy + offset) * u_ViewInfo.zw).r);
+}
+
+/*
+An explosion may cover what stands a little before its plane only if that
+surface looks at its centre: the floor it burns on, not the near side of a
+wall, a pillar or a player it is behind.  The surface comes from the depth of
+the nearest neighbours on each axis, so an edge does not bend it.
+rayX, rayY: how the sprite's plane moves from a pixel to the next.
+*/
+float SoftBallFaces(float sceneZ, float fragZ, vec3 rayX, vec3 rayY)
+{
+	float r = SoftSceneZ(vec2(1.0, 0.0)), l = SoftSceneZ(vec2(-1.0, 0.0));
+	float u = SoftSceneZ(vec2(0.0, 1.0)), d = SoftSceneZ(vec2(0.0, -1.0));
+	vec3 ray = var_Position - u_ViewOrigin;
+	vec3 ex = abs(r - sceneZ) < abs(l - sceneZ) ? (ray + rayX) * r - ray * sceneZ : ray * sceneZ - (ray - rayX) * l;
+	vec3 ey = abs(u - sceneZ) < abs(d - sceneZ) ? (ray + rayY) * u - ray * sceneZ : ray * sceneZ - (ray - rayY) * d;
+	vec3 n = cross(ex, ey);
+	vec3 toBall = u_SoftBall.xyz - (u_ViewOrigin + ray * (sceneZ / fragZ));
+	float side = dot(n, toBall) / max(length(n), 1e-6);
+	return smoothstep(0.0, 8.0, dot(n, ray) < 0.0 ? side : -side);
+}
+
 void main()
 {
 	vec4 color  = texture2D(u_DiffuseMap, var_DiffuseTex);
@@ -242,9 +269,28 @@ void main()
 	if (u_SoftParams.x > 0.0)
 	{
 		float fragZ  = u_ViewInfo.y / mix(u_ViewInfo.x, 1.0, gl_FragCoord.z);
-		float sceneZ = u_ViewInfo.y / mix(u_ViewInfo.x, 1.0, texture2D(u_SoftDepthMap, gl_FragCoord.xy * u_ViewInfo.zw).r);
+		float sceneZ = SoftSceneZ(vec2(0.0));
+		float behind = sceneZ - fragZ;
+		float perUnit = u_SoftParams.x;
+		if (u_SoftBall.w > 0.0)
+		{
+			// a ball, not a card: its front is this much nearer than the
+			// sprite, 0 at the rim.  It is whole down to the sprite's plane,
+			// then fades out up to the front, where it sinks into the floor.
+			// Drawn with no depth test: what hides it is found here
+			vec3 rel = var_Position - u_SoftBall.xyz;
+			float bulge = sqrt(max(u_SoftBall.w * u_SoftBall.w - dot(rel, rel), 0.0));
+			float reach = min(bulge, u_SoftParams.z);
+			vec3 rayX = dFdx(var_Position), rayY = dFdy(var_Position);
+			float shown = behind < 0.0 ? SoftBallFaces(sceneZ, fragZ, rayX, rayY) : 1.0;
+			behind += reach;
+			if (behind <= 0.0 || shown <= 0.0)
+				discard;
+			behind *= shown;
+			perUnit = 1.0 / max(1.0 / u_SoftParams.x - (bulge - reach), max(reach, 0.001));
+		}
 		// also off the near plane, which cuts a sprite the camera is in
-		float soft = (u_BeamApex.w > 0.0 && u_BeamParams.w > 0.0 ? BeamDepthFade(sceneZ - fragZ) : clamp((sceneZ - fragZ) * u_SoftParams.x, 0.0, 1.0))
+		float soft = (u_BeamApex.w > 0.0 && u_BeamParams.w > 0.0 ? BeamDepthFade(behind) : clamp(behind * perUnit, 0.0, 1.0))
 		           * clamp((fragZ - u_ViewInfo.y / u_ViewInfo.x) * u_SoftParams.x, 0.0, 1.0);
 		soft = soft * soft * (3.0 - 2.0 * soft);
 		depthSoft = soft;

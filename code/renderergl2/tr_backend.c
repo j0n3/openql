@@ -380,11 +380,13 @@ RB_SpritesMergeable
 Sprites of two entities in a row with the same shader can share one draw when
 the shader reads nothing from the entity (shader->spriteMergable: each sprite
 carries its colour in its vertices) and the entities set up the same state.
+A soft ball (an explosion) is drawn alone: its centre and size are uniforms.
 The rail spiral (cg_railStyle 2) puts out hundreds of ring sprites per shot;
 drawing each one on its own cost a draw call and a buffer upload apiece.
 */
 static qboolean RB_SpritesMergeable(const shader_t* shader, int oldEntityNum, int entityNum) {
-    return (qboolean)(shader->spriteMergable && RB_SameSpriteState(oldEntityNum, entityNum));
+    return (qboolean)(shader->spriteMergable && RB_SameSpriteState(oldEntityNum, entityNum) &&
+                      !((backEnd.refdef.entities[oldEntityNum].e.renderfx | backEnd.refdef.entities[entityNum].e.renderfx) & RF_SOFT_BALL));
 }
 
 /*

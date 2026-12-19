@@ -743,6 +743,7 @@ localEntity_t* CG_MakeExplosion(vec3_t origin, vec3_t dir, qhandle_t hModel, qha
     ex = CG_AllocLocalEntity();
     if (isSprite) {
         ex->leType = LE_SPRITE_EXPLOSION;
+        ex->refEntity.renderfx |= RF_SOFT_BALL;
 
         ex->refEntity.rotation = rand() % 360;
         VectorScale(dir, 16, tmpVec);

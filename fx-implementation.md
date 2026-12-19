@@ -825,6 +825,17 @@ The GPU cost is the dlight passes: the budget caps how many, wide beam lights
 touch more surfaces than the halos they replace. CPU: at most 16 x 8 lights
 and a 16-beam equaliser per light, negligible.
 
+### Area lights and explosion balls (FX-60)
+
+- `trap_R_AddAreaLightToScene` (`CG_R_ADDAREALIGHTTOSCENE`, `refexport_t.AddAreaLightToScene`) adds a light marked
+  `dlight_t.area`: it lights as any other but is never a shadow caster (`r_dlightShadows`) nor takes a place of
+  `r_dlightShadowsMax`. The lava lights and the player halos (`cg_lightFxPlayer`) use it.
+- `RF_SOFT_BALL` on an `RT_SPRITE` (every sprite of `CG_MakeExplosion`): soft sprites give it the depth of a ball, from
+  its centre and radius (`u_SoftBall`), so it is drawn on its own, never merged. It has no depth test; the shader tests
+  it against `tr.softDepthImage`. Before its own plane it may cover only surfaces that look at its centre
+  (`SoftBallFaces`: the floor, not the near side of a wall or a player), and only as far as `refEntity_t.width`, the
+  open space towards the eye that `CG_AddSpriteExplosion` traces. `r_softSpritesBall 0` draws the flat card, to compare.
+
 ### Lights in open space (`cg_lightFxClamp`, FX-34c)
 
 The light of an impact sits 14 units off the surface it hit, and a missile's

@@ -804,6 +804,7 @@ typedef enum {
 
     UNIFORM_SOFTDEPTHMAP,
     UNIFORM_SOFTPARAMS,
+    UNIFORM_SOFTBALL,
 
     UNIFORM_DSHADOWMAP,
     UNIFORM_DSHADOWINFO0,
@@ -2669,6 +2670,7 @@ qboolean R_BeamsOcclusionCulls(void);
 /* soft sprites (tr_softsprites.c) */
 extern cvar_t* r_softSprites;
 extern cvar_t* r_softSpritesScale;
+extern cvar_t* r_softSpritesBall;
 extern cvar_t* r_softSpritesStats;
 void R_SoftSpritesInit(void);
 void R_SoftSpritesShutdown(void);
@@ -2677,7 +2679,7 @@ int RB_SoftSpritesOpaqueSurfs(const drawSurf_t* drawSurfs, int numDrawSurfs);
 void RB_SoftSpritesMidScene(const drawSurf_t* blended, int numBlended);
 void RB_SoftSpritesEndView(void);
 float RB_SoftSpriteSize(const drawSurf_t* drawSurf, int entityNum, const shader_t* shader);
-void RB_SetSoftParams(shaderProgram_t* sp, const shaderStage_t* pStage);
+unsigned int RB_SetSoftParams(shaderProgram_t* sp, const shaderStage_t* pStage);
 
 /* wet surfaces, FX-42 (tr_fluid.c) */
 extern cvar_t* r_wetness;
