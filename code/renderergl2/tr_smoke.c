@@ -517,6 +517,7 @@ enum {
     SU_OCCUPANCY,
     SU_OCCUPANCYPARAMS,
     SU_TURBULENCE,
+    SU_DLIGHTSPOTS,
     SU_COUNT
 };
 
@@ -532,7 +533,7 @@ static const char* smokeUniformNames[SU_COUNT] = {
     "u_VolumeMin", "u_VolumeInvSize", "u_MarchParams", "u_MarchMin", "u_MarchMax", "u_TextureMap", "u_EffectRect", "u_NumHeads", "u_Heads",
     "u_BoxMin", "u_BoxMax", "u_ObstacleOrigin", "u_Curl", "u_Pressure", "u_Interact", "u_NumMovers", "u_Movers",
     "u_NumImpulses", "u_Impulses", "u_LightVolume", "u_History", "u_Info", "u_PrevViewProj", "u_Blend",
-    "u_ActiveMin", "u_ActiveMax", "u_Coarse", "u_PressureMode", "u_KeepMin", "u_KeepMax", "u_Occupancy", "u_OccupancyParams", "u_Turbulence"};
+    "u_ActiveMin", "u_ActiveMax", "u_Coarse", "u_PressureMode", "u_KeepMin", "u_KeepMax", "u_Occupancy", "u_OccupancyParams", "u_Turbulence", "u_DlightSpots"};
 
 typedef struct {
     GLuint program;
@@ -3493,23 +3494,54 @@ last four places), the same soft knee as cg_lightFx, so a light crossing the
 cap does not pop in the smoke.
 */
 static void Smoke_SetDlights(const smokeProgram_t* p, const vec3_t mins, const vec3_t maxs, qboolean bounded) {
-    vec4_t dl[SMOKE_MAX_DLIGHTS], dc[SMOKE_MAX_DLIGHTS];
-    float score[MAX_DLIGHTS];
-    int order[MAX_DLIGHTS];
-    int i, j, n = 0, numDl = 0;
+    vec4_t dl[SMOKE_MAX_DLIGHTS], dc[SMOKE_MAX_DLIGHTS], ds[SMOKE_MAX_DLIGHTS];
+    // the dynamic lights, then the light beams of the map (spot lights, tr_beams.c)
+    vec4_t cOrigin[MAX_DLIGHTS + MAX_BEAM_LIGHTS], cColor[MAX_DLIGHTS + MAX_BEAM_LIGHTS], cSpot[MAX_DLIGHTS + MAX_BEAM_LIGHTS];
+    float score[MAX_DLIGHTS + MAX_BEAM_LIGHTS];
+    int order[MAX_DLIGHTS + MAX_BEAM_LIGHTS];
+    int i, j, n = 0, numDl = 0, numCand = 0;
     float cut, knee;
 
     for (i = 0; i < backEnd.refdef.num_dlights && i < MAX_DLIGHTS; i++) {
         const dlight_t* d = &backEnd.refdef.dlights[i];
-        float lum = MAX(d->color[0], MAX(d->color[1], d->color[2]));
-        float dist2 = 0.0f, r = d->radius * 1.2f;   // the shaders fade out by 1.1-1.2 r
+        VectorCopy(d->origin, cOrigin[numCand]);
+        cOrigin[numCand][3] = d->radius;
+        VectorCopy(d->color, cColor[numCand]);
+        VectorSet4(cSpot[numCand], 0.0f, 0.0f, 0.0f, -2.0f);
+        numCand++;
+    }
+    if (tr.world && !(backEnd.refdef.rdflags & RDF_NOWORLDMODEL)) {
+        for (i = 0; i < backEnd.refdef.numBeamLights; i++) {
+            const beam_t* b = &tr.world->beams[backEnd.refdef.beamLights[i]];
+            float k = backEnd.refdef.beamLightFade[i] * b->brightness * 1.5f * r_beamLightsScale->value;
+
+            VectorCopy(b->lightOrigin, cOrigin[numCand]);
+            if (b->light == BL_SMOKE) {
+                // a lamp's flare or glow: a small point light, dimmer
+                cOrigin[numCand][3] = b->lightRadius;
+                VectorScale(b->color, k * 0.5f, cColor[numCand]);
+                VectorSet4(cSpot[numCand], 0.0f, 0.0f, 0.0f, -2.0f);
+            } else {
+                cOrigin[numCand][3] = Distance(b->lightOrigin, b->apex) + b->lightRadius;
+                VectorScale(b->color, k, cColor[numCand]);
+                VectorCopy(b->axis, cSpot[numCand]);
+                cSpot[numCand][3] = b->cosOuter;
+            }
+            numCand++;
+        }
+    }
+
+    for (i = 0; i < numCand; i++) {
+        const float* o = cOrigin[i];
+        float lum = MAX(cColor[i][0], MAX(cColor[i][1], cColor[i][2]));
+        float dist2 = 0.0f, r = o[3] * 1.2f;   // the shaders fade out by 1.1-1.2 r
         float s;
 
-        if (lum <= 0.0f || d->radius <= 0.0f)
+        if (lum <= 0.0f || o[3] <= 0.0f)
             continue;
         if (bounded) {
             for (j = 0; j < 3; j++) {
-                float e = d->origin[j] < mins[j] ? mins[j] - d->origin[j] : d->origin[j] > maxs[j] ? d->origin[j] - maxs[j] : 0.0f;
+                float e = o[j] < mins[j] ? mins[j] - o[j] : o[j] > maxs[j] ? o[j] - maxs[j] : 0.0f;
                 dist2 += e * e;
             }
             if (dist2 >= r * r)
@@ -3517,7 +3549,7 @@ static void Smoke_SetDlights(const smokeProgram_t* p, const vec3_t mins, const v
         }
         // light at the nearest smoke, as the shaders fall off (r^2 / d^2,
         // flat inside 64 units), and how much of its sphere is left there
-        s = lum * d->radius * d->radius / MAX(dist2, 64.0f * 64.0f) * (1.0f - sqrt(dist2) / r);
+        s = lum * o[3] * o[3] / MAX(dist2, 64.0f * 64.0f) * (1.0f - sqrt(dist2) / r);
         // insertion by score, highest first
         for (j = n; j > 0 && score[j - 1] < s; j--) {
             score[j] = score[j - 1];
@@ -3533,7 +3565,7 @@ static void Smoke_SetDlights(const smokeProgram_t* p, const vec3_t mins, const v
     cut = n > SMOKE_MAX_DLIGHTS ? score[SMOKE_MAX_DLIGHTS] : 0.0f;
     knee = cut > 0.0f ? MIN(0.6f * cut, score[SMOKE_MAX_DLIGHTS - 4] - cut) : 0.0f;
     for (i = 0; i < n && numDl < SMOKE_MAX_DLIGHTS; i++) {
-        const dlight_t* d = &backEnd.refdef.dlights[order[i]];
+        int c = order[i];
         float f = 1.0f;
 
         if (cut > 0.0f) {
@@ -3547,15 +3579,16 @@ static void Smoke_SetDlights(const smokeProgram_t* p, const vec3_t mins, const v
                 f = 1.0f;
             }
         }
-        VectorCopy(d->origin, dl[numDl]);
-        dl[numDl][3] = d->radius;
-        VectorScale(d->color, f, dc[numDl]);
+        Vector4Copy(cOrigin[c], dl[numDl]);
+        VectorScale(cColor[c], f, dc[numDl]);
         dc[numDl][3] = 0.0f;
+        Vector4Copy(cSpot[c], ds[numDl]);
         numDl++;
     }
     Smoke_SetInt(p, SU_NUMDLIGHTS, numDl);
     Smoke_SetVec4Array(p, SU_DLIGHTS, dl, numDl);
     Smoke_SetVec4Array(p, SU_DLIGHTCOLORS, dc, numDl);
+    Smoke_SetVec4Array(p, SU_DLIGHTSPOTS, ds, numDl);
 }
 
 /*

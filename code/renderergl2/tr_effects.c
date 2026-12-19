@@ -130,6 +130,27 @@ static void EF_ScenePass(const char* name, const cvar_t* cv, qboolean scene, con
     }
 }
 
+/* the light beams of the map (tr_beams.c) */
+static void EF_Beams(void) {
+    int lights, beams = R_BeamsCount(&lights);
+
+    if (EF_Wanted("softbeams", r_softBeams)) {
+        if (!tr.softDepthFbo)
+            EF_IntLine("softbeams", EF_FAIL, "r_softBeams", r_softBeams->integer, "no soft depth target: made at renderer start (needs a vid_restart) with framebuffer objects");
+        else if (!beams)
+            EF_IntLine("softbeams", EF_NA, "r_softBeams", r_softBeams->integer, "the map has no light beams");
+        else
+            EF_Line("softbeams", EF_ON, "r_softBeams", r_softBeams->string, "%d beams", beams);
+    }
+    if (EF_Wanted("beamlights", r_beamLights)) {
+        if (!lights)
+            EF_IntLine("beamlights", EF_NA, "r_beamLights", r_beamLights->integer, "the map has no light cones");
+        else
+            EF_Line("beamlights", EF_ON, "r_beamLights", r_beamLights->string, "%d cones, %s", lights,
+                    R_BeamsOcclusionCulls() ? "lamps out of sight light nothing (cg_occludedFx)" : "every lamp in the PVS lights");
+    }
+}
+
 void R_EffectsStatus_f(void) {
     const char* why;
     const char* lutFile;
@@ -434,6 +455,8 @@ void R_EffectsStatus_f(void) {
         EF_Line("lensflare", EF_ON, "r_lensFlare", r_lensFlare->string, "%s, dirt %.2f", r_lensFlare->integer ? va("flares, strength %.2f", r_lensFlareStrength->value) : "no flares",
                 r_lensDirt->value);
     }
+
+    EF_Beams();
 
     ri.Printf(PRINT_ALL, "effects: %d on, %d off, %d FAIL, %d n/a\n", efCounts[EF_ON], efCounts[EF_OFF], efCounts[EF_FAIL], efCounts[EF_NA]);
 }

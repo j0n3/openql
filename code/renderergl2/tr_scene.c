@@ -350,6 +350,8 @@ void RE_BeginScene(const refdef_t* fd) {
     tr.refdef.num_pshadows = 0;
     tr.refdef.pshadows = &backEndData->pshadows[0];
 
+    tr.refdef.numBeamLights = 0;
+
     if (r_dynamiclight->integer == 0 ||
         r_vertexLight->integer == 1 ||
         glConfig.hardwareType == GLHW_PERMEDIA2) {
@@ -417,6 +419,7 @@ void RE_RenderScene(const refdef_t* fd) {
     }
 
     if (!(fd->rdflags & RDF_NOWORLDMODEL)) {
+        R_BeamsSceneLights(&tr.refdef);
         R_SmokeBeginScene(&tr.refdef);
         R_FluidBeginScene(&tr.refdef);
     }

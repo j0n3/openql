@@ -40,6 +40,7 @@ uniform vec3 u_SunColor;
 uniform int  u_NumDlights;
 uniform vec4 u_Dlights[MAX_SMOKE_DLIGHTS];        // xyz origin, w radius
 uniform vec4 u_DlightColors[MAX_SMOKE_DLIGHTS];   // rgb, w unused
+uniform vec4 u_DlightSpots[MAX_SMOKE_DLIGHTS];    // a spot light (a light beam of the map): xyz axis, w cos of its outer angle; w -2 a point light
 
 out vec2  var_Tex0;
 out vec2  var_Tex1;
@@ -225,6 +226,11 @@ void main()
 		// not a surface facing the light) and faded out at the radius
 		float atten = 1.2 * r * r / max(dist * dist, 64.0 * 64.0) / 255.0;
 		atten *= 1.0 - smoothstep(r * 0.5, r * 1.1, dist);
+		if (u_DlightSpots[i].w > -1.5)
+		{
+			float c = dot(-delta / max(dist, 0.001), u_DlightSpots[i].xyz);
+			atten *= smoothstep(u_DlightSpots[i].w, mix(u_DlightSpots[i].w, 1.0, 0.4), c);
+		}
 		if (atten > 0.0)
 			addLight(delta / max(dist, 0.001), u_DlightColors[i].rgb * atten);
 	}
