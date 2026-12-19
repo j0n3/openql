@@ -259,7 +259,7 @@ void R_LensFlareInit(void) {
                            "of the view, with a halo ring.  0 off, 1 always, 2 only while a demo is playing (the lens dirt too).\n"
                            "Needs the scene render target, made at renderer start: set it (or r_lensDirt), then vid_restart.");
 
-    r_lensFlareStrength = ri.Cvar_Get("r_lensFlareStrength", "1", CVAR_ARCHIVE);
+    r_lensFlareStrength = ri.Cvar_Get("r_lensFlareStrength", "0.2", CVAR_ARCHIVE);
     ri.Cvar_SetDescription(r_lensFlareStrength, "Brightness of the lens flare ghosts and halo, 0 to 4.");
 
     r_lensFlareThreshold = ri.Cvar_Get("r_lensFlareThreshold", "0", CVAR_ARCHIVE);

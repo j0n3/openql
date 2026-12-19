@@ -148,7 +148,7 @@ void R_SsrInit(void) {
     r_ssr = ri.Cvar_Get("r_ssr", "0", CVAR_ARCHIVE);
     ri.Cvar_SetDescription(r_ssr, "Screen space reflections, modulated by the material: polished metal sharp, varnished or wet stone blurred, matte nothing.\nPlayers and lights on screen reflect; off screen the cube map reflection (r_cubeMapping) stays.\nThe material comes from the _s maps (r_specularMapping 1), else from a guess on the shader name.");
 
-    r_ssrIntensity = ri.Cvar_Get("r_ssrIntensity", "1", CVAR_ARCHIVE);
+    r_ssrIntensity = ri.Cvar_Get("r_ssrIntensity", "0.6", CVAR_ARCHIVE);
     ri.Cvar_SetDescription(r_ssrIntensity, "Strength of the screen space reflections, 0 to 2. 1 is lightall's own environment BRDF.");
 
     r_ssrMinRoughness = ri.Cvar_Get("r_ssrMinRoughness", "0.15", CVAR_ARCHIVE);
@@ -174,8 +174,8 @@ void R_SsrInit(void) {
     ri.Cvar_SetDescription(r_ssrRoughnessBias, "The reflections read the roughness of an _s map as (roughness - r_ssrRoughnessBias) * r_ssrRoughnessScale.\nThe HD _s maps are tuned for highlights: metal sits near 0.6, gothic stone near 0.8. 0 and 1 read them as they are.");
     ri.Cvar_SetDescription(r_ssrRoughnessScale, "See r_ssrRoughnessBias.");
 
-    r_ssrF0Scale = ri.Cvar_Get("r_ssrF0Scale", "3", CVAR_ARCHIVE);
-    ri.Cvar_SetDescription(r_ssrF0Scale, "How strongly surfaces reflect head on, as a multiple of their F0 (the _s maps, or the name guess), 0 to 10.\nThe HD _s maps keep metal near 0.1 for the highlights; 3 lets an enemy show in a metal floor without a mirror.");
+    r_ssrF0Scale = ri.Cvar_Get("r_ssrF0Scale", "2.5", CVAR_ARCHIVE);
+    ri.Cvar_SetDescription(r_ssrF0Scale, "How strongly surfaces reflect head on, as a multiple of their F0 (the _s maps, or the name guess), 0 to 10.\nThe HD _s maps keep metal near 0.1 for the highlights; 2.5 lets an enemy show in a metal floor without a mirror.");
 
     r_ssrCubeReplace = ri.Cvar_Get("r_ssrCubeReplace", "1", CVAR_ARCHIVE);
     ri.Cvar_SetDescription(r_ssrCubeReplace, "Where a reflected ray finds something on screen, take out the cube map reflection the main pass put there, 0 to 1. 0 adds the two.");

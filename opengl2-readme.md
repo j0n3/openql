@@ -264,10 +264,9 @@ Cvars for simple rendering features:
                                    bigger than a rocket's (radius 200:
                                    explosions, BFG impacts) grow only with
                                    the square root of their radius past
-                                   it, so 0.5 keeps a halo on rockets and
-                                   plasma in the 8-bit scene while
-                                   explosions do not white out under
-                                   r_hdr and auto exposure. (0.5)
+                                   it.  From about 0.1, explosions in dark
+                                   maps hide what is near them under
+                                   r_hdr and auto exposure. (0.04)
 *  `r_dlightVolumetricMax`          - How many lights glow at once, the
                                    strongest in view first, 1 to 8.  Each
                                    one costs about the same. (4)
@@ -298,7 +297,7 @@ Cvars for simple rendering features:
                                      2 - Only while a demo is playing (the
                                          lens dirt too).
 *  `r_lensFlareStrength`            - Brightness of the ghosts, halo and
-                                   glare, 0 to 4. (1)
+                                   glare, 0 to 4. (0.2)
 *  `r_lensFlareThreshold`           - How bright a pixel must be, after the
                                    exposure (the tone mapping's own,
                                    auto exposure included), to make flares

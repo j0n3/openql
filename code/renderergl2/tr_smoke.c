@@ -736,7 +736,7 @@ void R_SmokeInit(void) {
     ri.Cvar_SetDescription(r_smokeVolumeQuality, "Quality preset of volumetric smoke (cg_smoke 2), 1 to 3.\n1: 96x96x48 grid of 16 units, 6 pressure iterations, 24 march steps (40 without r_smokeTemporal), half resolution.\n2: 128x128x64 grid of 12 units, 8 pressure iterations, 24 steps (56), half resolution.\n3: 160x160x80 grid of 10 units, 12 pressure iterations, 48 steps (80), full resolution.\nThe pressure is solved and the smoke lit on grids of half the resolution (in 3 the light is full resolution and the pressure is refined at it).");
     ri.Cvar_CheckRange(r_smokeVolumeQuality, 1, 3, qtrue);
 
-    r_smokeOpacity = ri.Cvar_Get("r_smokeOpacity", "1", CVAR_ARCHIVE);
+    r_smokeOpacity = ri.Cvar_Get("r_smokeOpacity", "0.5", CVAR_ARCHIVE);
     ri.Cvar_SetDescription(r_smokeOpacity, "Opacity of lit and volumetric missile smoke (cg_smoke 1 and 2), 0 to 4.");
 
     r_smokeStats = ri.Cvar_Get("r_smokeStats", "0", CVAR_TEMP);

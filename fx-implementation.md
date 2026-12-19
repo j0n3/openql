@@ -408,7 +408,8 @@ the air towards the eye: a halo around each, cut by whatever is in front of it. 
   `RB_DlightShadowUniforms()` fills each element through a stand-in shaderProgram_t. One bilinear shadow tap
   per sample with `r_dlightShadowsBias`. Units: 7 scene depth, 8 the half resolution glow, 13 (DSHADOW_TMU) the
   atlas as sampler2DShadow in the shadowed scatter program only.
-- **Strength (recalibrated on Titan, 2026-12-19).** `r_dlightVolumetricStrength` default **0.5** (was 1), and a
+- **Strength.** Default **0.04** since FX-60 (still compared at 0.04, 0.08, 0.12 and 0.5: from 0.08 a blast in a
+  dark map starts to hide the floor next to it). The knee below was calibrated at 0.5 (was 1): a
   light's glow grows with its radius squared only up to a rocket's light (radius 200); past it, with the square
   root of the radius (`DV_Intensity`, `DV_KNEE_RADIUS`). Why: at the delivered 1.0, under the cinematic preset
   (r_hdr, auto exposure in dark maps, r_depthHaze), every explosion within about 300 units became a white blob

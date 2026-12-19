@@ -243,7 +243,7 @@ void R_SunShaftsInit(void) {
                            "0 off, 1 ray marched through the sun shadow maps when r_sunShadows draws them, else screen space,\n"
                            "2 always the screen space version (sky blurred towards the sun).");
 
-    r_sunShaftsStrength = ri.Cvar_Get("r_sunShaftsStrength", "1", CVAR_ARCHIVE);
+    r_sunShaftsStrength = ri.Cvar_Get("r_sunShaftsStrength", "0.6", CVAR_ARCHIVE);
     ri.Cvar_SetDescription(r_sunShaftsStrength, "Brightness of the sun shafts, 0 to 4.");
 
     r_sunShaftsQuality = ri.Cvar_Get("r_sunShaftsQuality", "1", CVAR_ARCHIVE);

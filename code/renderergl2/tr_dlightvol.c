@@ -207,8 +207,8 @@ void R_DlightVolumetricInit(void) {
                            "Glow of the dynamic lights (rockets, plasma, BFG, explosions) in the air around them.\n"
                            "0 off, 1 on, 2 only while a demo plays. Needs a scene render target: a vid_restart if nothing else made one.");
 
-    r_dlightVolumetricStrength = ri.Cvar_Get("r_dlightVolumetricStrength", "0.5", CVAR_ARCHIVE);
-    ri.Cvar_SetDescription(r_dlightVolumetricStrength, "Brightness of the glow of the dynamic lights in the air, 0 to 4 (0.5: rockets keep a halo, explosions do not white out).");
+    r_dlightVolumetricStrength = ri.Cvar_Get("r_dlightVolumetricStrength", "0.04", CVAR_ARCHIVE);
+    ri.Cvar_SetDescription(r_dlightVolumetricStrength, "Brightness of the glow of the dynamic lights in the air, 0 to 4 (0.04: a soft halo; from about 0.1 explosions hide what is near them).");
 
     r_dlightVolumetricMax = ri.Cvar_Get("r_dlightVolumetricMax", "4", CVAR_ARCHIVE);
     ri.Cvar_CheckRange(r_dlightVolumetricMax, 1, DV_MAX_LIGHTS, qtrue);
