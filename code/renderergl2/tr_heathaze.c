@@ -94,7 +94,6 @@ wide, so the pattern repeats every 3072 units.
 #define LAVA_NOISE_PERIOD 32
 #define LAVA_NOISE_RES 4
 #define LAVA_NOISE_SIZE (LAVA_NOISE_PERIOD * LAVA_NOISE_RES)
-#define LAVA_NOISE_TMU 1
 
 typedef void(APIENTRY* heatTexImage3D_t)(GLenum, GLint, GLint, GLsizei, GLsizei, GLsizei, GLint, GLenum, GLenum, const void*);
 
