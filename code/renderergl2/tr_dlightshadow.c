@@ -1287,6 +1287,7 @@ static void R_DlightShadowMapNode(const mnode_t* node) {
 }
 
 static void R_DlightShadowMap(void) {
+    uint64_t t = SDL_GetPerformanceCounter();
     int i;
 
     if (dsMapWorld == tr.world) {
@@ -1310,8 +1311,8 @@ static void R_DlightShadowMap(void) {
     if (!dsMapOk) {
         ri.Printf(PRINT_WARNING, "dlight shadows: map too big for the face pass, each face is a scene view\n");
     }
-    ri.Printf(PRINT_DEVELOPER, "dlight shadows: %d nodes of %d, %d surfaces of %d, %d marks of %d\n", dsNumNodes, tr.world->numnodes, dsNumCasts,
-              tr.world->numWorldSurfaces, dsNumMarks, tr.world->nummarksurfaces);
+    ri.Printf(PRINT_DEVELOPER, "dlight shadows: %d nodes of %d, %d surfaces of %d, %d marks of %d, %.2f ms\n", dsNumNodes, tr.world->numnodes, dsNumCasts,
+              tr.world->numWorldSurfaces, dsNumMarks, tr.world->nummarksurfaces, (SDL_GetPerformanceCounter() - t) * 1000.0 / SDL_GetPerformanceFrequency());
 }
 
 // the light whose world is looked up
