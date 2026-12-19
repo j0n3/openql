@@ -915,6 +915,7 @@ cscript.exe glsl_stringify.vbs ..\..\code\renderergl2\glsl\qlcombine_fp.glsl ..\
     <ClInclude Include="..\..\code\renderergl2\tr_extramath.h" />
     <ClInclude Include="..\..\code\renderergl2\tr_extratypes.h" />
     <ClInclude Include="..\..\code\renderergl2\tr_fbo.h" />
+    <ClInclude Include="..\..\code\renderergl2\tr_texunits.h" />
     <ClInclude Include="..\..\code\renderergl2\tr_local.h" />
     <ClInclude Include="..\..\code\renderergl2\tr_postprocess.h" />
     <ClInclude Include="..\..\code\server\server.h" />

@@ -191,35 +191,6 @@ extern cvar_t* r_directedScale;
 #define SMOKE_BRICK 8              // obstacle bricks and grid moves, in voxels
 #define SMOKE_BRICKS_PER_FRAME 192 // obstacle bricks built per frame away from the smoke
 
-// texture units: the renderer tracks units 0..6, so smoke keeps to 7 and up
-#define SMOKE_TMU_BASE 7
-enum {
-    STMU_EDIT = SMOKE_TMU_BASE,
-    STMU_DATA,
-    STMU_GRID_AMBIENT,
-    STMU_GRID_DIRECTED,
-    STMU_GRID_DIR,
-    STMU_SHADOW1,
-    STMU_SHADOW2,
-    STMU_SHADOW3,
-    STMU_SHADOW4,
-    STMU_MAP_A,
-    STMU_MAP_B,
-    STMU_DEPTH,
-    STMU_SCALAR,
-    STMU_VELOCITY,
-    STMU_NOISE,
-    STMU_OBSTACLE,
-    STMU_COLOR,
-    STMU_CURL,
-    STMU_PRESSURE,
-    STMU_LIGHTVOL,
-    STMU_HISTORY,
-    STMU_INFO,
-    STMU_COARSE,
-    STMU_OCCUPANCY
-};
-
 // RT_SMOKE event types, see tr_types.h
 typedef enum {
     SMOKE_TYPE_ROCKET = 1,
@@ -1114,7 +1085,7 @@ static void Smoke_SetIVec3(const smokeProgram_t* p, int u, const int* v) {
 }
 
 // Samplers keep fixed units for the life of a program.
-static void Smoke_BindSamplers(const smokeProgram_t* p) {
+static void Smoke_BindSamplers(const smokeProgram_t* p, const char* name) {
     Smoke_Use(p);
     Smoke_SetInt(p, SU_PARTICLEDATA, STMU_DATA);
     Smoke_SetInt(p, SU_GRIDAMBIENT, STMU_GRID_AMBIENT);
@@ -1139,6 +1110,7 @@ static void Smoke_BindSamplers(const smokeProgram_t* p) {
     Smoke_SetInt(p, SU_INFO, STMU_INFO);
     Smoke_SetInt(p, SU_COARSE, STMU_COARSE);
     Smoke_SetInt(p, SU_OCCUPANCY, STMU_OCCUPANCY);
+    GLSL_CheckTextureUnits(p->program, "smoke", name);
 }
 
 // A soft blob with neutral six way response, used when the flipbooks are
@@ -1187,8 +1159,8 @@ static qboolean Smoke_InitGL(void) {
         ri.Printf(PRINT_WARNING, "missile smoke shaders failed: using classic smoke\n");
         return qfalse;
     }
-    Smoke_BindSamplers(&smoke.particleProgram);
-    Smoke_BindSamplers(&smoke.compositeProgram);
+    Smoke_BindSamplers(&smoke.particleProgram, "particle");
+    Smoke_BindSamplers(&smoke.compositeProgram, "composite");
 
     qglGenVertexArrays(1, &smoke.vao);
 
@@ -1257,7 +1229,7 @@ static qboolean Smoke_InitVolume(void) {
                 ri.Printf(PRINT_WARNING, "volumetric smoke compute shader failed: cg_smoke 2 falls back to lit particles\n");
                 return qfalse;
             }
-            Smoke_BindSamplers(&smoke.simPrograms[i]);
+            Smoke_BindSamplers(&smoke.simPrograms[i], smokePassNames[i]);
         }
 
         {
@@ -1272,10 +1244,10 @@ static qboolean Smoke_InitVolume(void) {
                 ri.Printf(PRINT_WARNING, "volumetric smoke shaders failed: cg_smoke 2 falls back to lit particles\n");
                 return qfalse;
             }
-            Smoke_BindSamplers(&smoke.marchProgram);
-            Smoke_BindSamplers(&smoke.temporalProgram);
-            Smoke_BindSamplers(&smoke.upsampleProgram);
-            Smoke_BindSamplers(&smoke.depthProgram);
+            Smoke_BindSamplers(&smoke.marchProgram, "march");
+            Smoke_BindSamplers(&smoke.temporalProgram, "temporal");
+            Smoke_BindSamplers(&smoke.upsampleProgram, "upsample");
+            Smoke_BindSamplers(&smoke.depthProgram, "depth");
         }
 
         // value noise lattice: trilinear filtering of random texels, from a

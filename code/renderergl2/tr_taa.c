@@ -91,10 +91,6 @@ static const char* taaUniformNames[TU_COUNT] = {
     "u_Depth", "u_Current", "u_History", "u_Velocity", "u_PrevVelocity",
     "u_ModelViewProjectionMatrix", "u_CurrentMvp", "u_PrevMvp", "u_VertexLerp", "u_PrevVertexLerp", "u_BoneMatrix", "u_Kind"};
 
-// texture units of the full screen passes: private ones, past those the
-// renderer caches (NUM_TEXTURE_BUNDLES), like the smoke and the reflections
-enum { TT_DEPTH = 7, TT_CURRENT, TT_HISTORY, TT_VELOCITY, TT_PREVVELOCITY };
-
 typedef struct {
     GLuint program;
     GLint loc[TU_COUNT];
@@ -449,6 +445,7 @@ static qboolean Taa_Link(taaProgram_t* p, const char* name, const char* defines,
         qglUniform1i(p->loc[TU_VELOCITY], TT_VELOCITY);
     if (p->loc[TU_PREVVELOCITY] >= 0)
         qglUniform1i(p->loc[TU_PREVVELOCITY], TT_PREVVELOCITY);
+    GLSL_CheckTextureUnits(p->program, name, "");
     return qtrue;
 }
 

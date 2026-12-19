@@ -93,15 +93,6 @@ static const char* ssrUniformNames[SSRU_COUNT] = {
     "u_DepthRect", "u_Proj", "u_ViewRight", "u_ViewUp", "u_ViewForward",
     "u_ViewInfo", "u_Params", "u_TexSize"};
 
-// texture units: 7 and up are private to the effects that use them
-enum {
-    SSRTMU_DEPTH = 7,
-    SSRTMU_NORMAL,
-    SSRTMU_CUBE,
-    SSRTMU_SCENE,
-    SSRTMU_CURRENT
-};
-
 typedef struct {
     GLuint program;
     GLint loc[SSRU_COUNT];
@@ -507,6 +498,7 @@ static qboolean SSR_Link(ssrProgram_t* p, const char* name, const char* defines)
         qglUniform1i(p->loc[SSRU_SCENEMAP], SSRTMU_SCENE);
     if (p->loc[SSRU_CURRENT] >= 0)
         qglUniform1i(p->loc[SSRU_CURRENT], SSRTMU_CURRENT);
+    GLSL_CheckTextureUnits(p->program, name, "");
 
     return qtrue;
 }

@@ -153,23 +153,6 @@ static cvar_t* cg_goreQuality;
 #define FLUID_PASSES 5  // copy, stain layer, stain shading, drops, mist
 #define FLUID_NOISE_SIZE 64     // the mist's noise texture, texels a side
 
-// texture units: 7 and up are private to the effects that use them
-enum {
-    FTMU_DATA = 7,
-    FTMU_DEPTH,
-    FTMU_SCENE,
-    FTMU_FLUID,
-    FTMU_THICK,
-    FTMU_GRID_AMBIENT,
-    FTMU_GRID_DIRECTED,
-    FTMU_GRID_DIR,
-    FTMU_CUBE,
-    FTMU_MASK,
-    FTMU_MIST,
-    FTMU_NOISE,
-    FTMU_ORDER
-};
-
 enum {
     FU_DATA,
     FU_SCENEDEPTH,
@@ -525,6 +508,7 @@ static qboolean Fluid_Link(fluidProgram_t* p, const char* name, const char* defi
     if (p->loc[FU_MIST] >= 0) qglUniform1i(p->loc[FU_MIST], FTMU_MIST);
     if (p->loc[FU_NOISE] >= 0) qglUniform1i(p->loc[FU_NOISE], FTMU_NOISE);
     if (p->loc[FU_ORDER] >= 0) qglUniform1i(p->loc[FU_ORDER], FTMU_ORDER);
+    GLSL_CheckTextureUnits(p->program, name, "");
     return qtrue;
 }
 

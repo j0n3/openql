@@ -53,7 +53,6 @@ cvar_t* r_beamFxProfile;
 
 #define BEAMFX_MAX 2048   // segments a frame, all scenes together
 #define BEAMFX_TEXELS 5   // texels a segment in the data texture
-#define BEAMFX_TMU 7      // units 7 and up are left to passes like this one
 
 typedef struct {
     float d[BEAMFX_TEXELS][4];
@@ -260,6 +259,7 @@ static qboolean R_BeamFxInitGL(void) {
     if (bfx.loc[BU_DATA] >= 0) {
         qglUniform1i(bfx.loc[BU_DATA], BEAMFX_TMU);
     }
+    GLSL_CheckTextureUnits(bfx.program, "beamfx", "");
     GL_UseProgram(0);
 
     qglGenVertexArrays(1, &bfx.vao);

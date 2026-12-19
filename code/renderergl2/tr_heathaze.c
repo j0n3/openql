@@ -483,7 +483,7 @@ static qboolean RB_HeatViewUsable(FBO_t* fbo, ivec4_t box) {
 Smoke over lava, in the scene-referred image: before tone mapping.
 */
 void RB_LavaSmoke(FBO_t* fbo, ivec4_t box) {
-    static GLuint volumesProgram, noiseProgram;
+    static GLuint volumesProgram;
     static GLint volumesLocation = -1;
     qboolean noise;
     mat4_t volumes[MAX_HEATVOLUMES];
@@ -511,13 +511,6 @@ void RB_LavaSmoke(FBO_t* fbo, ivec4_t box) {
     RB_HeatSetCommonUniforms(&tr.lavaSmokeShader, fbo, box, tanX, tanY, count, noise ? 1.0f : 0.0f);
     RB_HeatSetVolumes(&tr.lavaSmokeShader, &volumesProgram, &volumesLocation, volumes, count);
     if (noise) {
-        if (noiseProgram != tr.lavaSmokeShader.program) {
-            GLint location = qglGetUniformLocation(tr.lavaSmokeShader.program, "u_NoiseMap");
-            noiseProgram = tr.lavaSmokeShader.program;
-            if (location >= 0) {
-                qglUniform1i(location, LAVA_NOISE_TMU);
-            }
-        }
         qglBindMultiTextureEXT(GL_TEXTURE0 + LAVA_NOISE_TMU, GL_TEXTURE_3D, lavaNoiseTex);
     }
 

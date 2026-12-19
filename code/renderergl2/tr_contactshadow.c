@@ -79,11 +79,6 @@ enum { CSU_DEPTH, CSU_WORLDDEPTH, CSU_INPUT, CSU_PROJ, CSU_TEXSIZE, CSU_LIGHT, C
 
 static const char* csUniformNames[CSU_COUNT] = {"u_Depth", "u_WorldDepth", "u_Input", "u_Proj", "u_TexSize", "u_Light", "u_Params", "u_Params2", "u_Params3"};
 
-// private units while the pass runs; the main pass reads CS_TMU
-// (never CS_TMU: the prepass depth left bound there would be read by the
-// main pass that draws into it)
-enum { CSTMU_INPUT = 12, CSTMU_DEPTH = 14, CSTMU_WORLDDEPTH = 15 };
-
 enum { CSP_MARCH, CSP_BLUR, CSP_SHOW, CSP_COUNT };
 
 static const char* csPassDefines[CSP_COUNT] = {"#define PASS_MARCH\n", "#define PASS_BLUR\n", "#define PASS_SHOW\n"};
@@ -236,6 +231,7 @@ static qboolean CS_Link(csProgram_t* p, int pass) {
         qglUniform1i(p->loc[CSU_WORLDDEPTH], CSTMU_WORLDDEPTH);
     if (p->loc[CSU_INPUT] >= 0)
         qglUniform1i(p->loc[CSU_INPUT], CSTMU_INPUT);
+    GLSL_CheckTextureUnits(p->program, "contactshadow", csPassDefines[pass]);
 
     return qtrue;
 }

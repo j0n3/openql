@@ -187,6 +187,7 @@ extern void(APIENTRYP qglUnlockArraysEXT)(void);
     GLE(void, GetShaderInfoLog, GLuint shader, GLsizei bufSize, GLsizei* length, GLchar* infoLog)                                        \
     GLE(void, GetShaderSource, GLuint shader, GLsizei bufSize, GLsizei* length, GLchar* source)                                          \
     GLE(GLint, GetUniformLocation, GLuint program, const GLchar* name)                                                                   \
+    GLE(void, GetUniformiv, GLuint program, GLint location, GLint* params)                                                               \
     GLE(void, LinkProgram, GLuint program)                                                                                               \
     GLE(void, ShaderSource, GLuint shader, GLsizei count, const GLchar** string, const GLint* length)                                    \
     GLE(void, UseProgram, GLuint program)                                                                                                \
