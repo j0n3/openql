@@ -306,9 +306,8 @@ Cvars for simple rendering features:
                                    screen.  0 is automatic: 0.9 without
                                    r_hdr, 0.7 with r_hdr and r_toneMap
                                    (blast cores near the tone curve's
-                                   white, skies below), 1.5 with r_hdr
-                                   alone, so a sky the exposure pushes
-                                   just past white stays out. (0)
+                                   white, skies below), 0.75 with r_hdr
+                                   alone (skies below, blasts above). (0)
 *  `r_lensFlareSun`                 - Brightness of the map's sun as a flare
                                    source, 0 to 4; 0 uses only what is on
                                    screen. (1)
@@ -339,10 +338,11 @@ Cvars for HDR and tonemapping:
                                      1 - Yes. (default)
 
 *  `r_cameraExposure`               - Cheat.  Alter brightness, in powers of two.
-                                     -2  - 4x as dark.
-                                     0   - Normal. (default)
-                                     0.5 - Sqrt(2)x as bright.
-                                     2   - 4x as bright.
+                                   Only with r_hdr.
+                                     -1  - 4x as dark.
+                                     1   - Normal. (default)
+                                     1.5 - Sqrt(2)x as bright.
+                                     3   - 4x as bright.
 
 *  `r_postProcess`                  - Enable post-processing.
                                      0 - No.

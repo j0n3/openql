@@ -184,15 +184,14 @@ static const int lfDivisors[LFT_COUNT] = {4, 8, 16, 32, 64, 0, 4};
 #define LF_KNEE 0.15f
 // the automatic threshold (r_lensFlareThreshold 0), in units of white on
 // screen after the exposure: an 8 bit scene holds nothing brighter than
-// white.  In HDR without tone mapping the plain exposure (r_cameraExposure
-// 1, a stop over) pushes bright skies past white (cliffside's to about
-// 1.2) and blasts further (1.5 to 2).  With r_toneMap the filmic curve
+// white.  In HDR without tone mapping bright skies sit below white
+// (cliffside's at about 0.6) and blasts above them (0.75 to 1).  With r_toneMap the filmic curve
 // reaches white at 1 and the exposure follows the scene, so the same
 // things sit lower: under the cine preset cliffside's sky about 0.45 (0.6
 // at the darkest auto exposure), the floor lit by a blast 0.5 to 0.6, blast
 // cores 0.6 to 0.8 and more (measured on Titan, FX-40)
 #define LF_THRESHOLD_LDR 0.9f
-#define LF_THRESHOLD_HDR 1.5f
+#define LF_THRESHOLD_HDR 0.75f
 #define LF_THRESHOLD_TONEMAP 0.7f
 // the map's sun as a flare source: its radius in view heights (a little
 // over a degree) and its brightness, in units of white on screen
@@ -268,7 +267,7 @@ void R_LensFlareInit(void) {
                            "How bright a pixel must be, after the exposure, to make flares and light the lens dirt, 0.1 to 8;\n"
                            "1 is white on screen.  0: automatic, 0.9 without r_hdr (nothing is brighter than white), 0.7 with\n"
                            "r_hdr and r_toneMap (1 is the tone curve's white, which a blast core nears and a bright sky does\n"
-                           "not), 1.5 with r_hdr alone (a sky pushed past white by the exposure stays out, blasts stay in).");
+                           "not), 0.75 with r_hdr alone (skies sit below it, blasts above).");
 
     r_lensFlareSun = ri.Cvar_Get("r_lensFlareSun", "1", CVAR_ARCHIVE);
     ri.Cvar_SetDescription(r_lensFlareSun,
@@ -816,9 +815,7 @@ static float LF_Exposure(vec4_t tone, GLuint* levelsTex) {
         }
         return powf(2.0f, r_cameraExposure->value - (autoExposure ? 1.0f : 0.0f));
     }
-    if (r_cameraExposure->value != 0.0f)
-        return powf(2.0f, r_cameraExposure->value);
-    return 1.0f;
+    return powf(2.0f, r_cameraExposure->value - 1.0f);
 }
 
 /*

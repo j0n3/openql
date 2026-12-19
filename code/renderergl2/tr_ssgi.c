@@ -550,7 +550,7 @@ image is to be read (its texture in *levelsTex).
 
 Under the canonical cine preset (r_hdr, r_toneMap, r_autoExposure,
 r_cameraExposure 1) the whole exposure is 0.06 to 1 depending on the scene;
-taking 2^r_cameraExposure alone (2) called mid tones near white there.
+taking r_cameraExposure alone called mid tones near white there.
 */
 static float SSGI_Exposure(vec4_t tone, GLuint* levelsTex) {
     VectorSet4(tone, 1.0f, 0.0f, 0.0f, 0.0f);
@@ -570,9 +570,7 @@ static float SSGI_Exposure(vec4_t tone, GLuint* levelsTex) {
         }
         return powf(2.0f, r_cameraExposure->value - (autoExposure ? 1.0f : 0.0f));
     }
-    if (r_cameraExposure->value != 0.0f)
-        return powf(2.0f, r_cameraExposure->value);
-    return 1.0f;
+    return powf(2.0f, r_cameraExposure->value - 1.0f);
 }
 
 /*

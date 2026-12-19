@@ -545,7 +545,7 @@ which halves it). The lens reads the same image (unit 8, shared with the halo, w
 and works it out the same way (`toneExposure` in lensflare_fp.glsl), divided by the white level, so 1 is white
 in every preset. The delivered code assumed `2^(r_cameraExposure - 1)` = 1 under the cine preset (real: ~0.78
 on cliffside, 0.06 to 1 by the auto exposure range) and 2 with fixed levels (real: 1). Automatic threshold:
-0.9 in LDR; 1.5 with r_hdr alone (r_cameraExposure 1 is a stop over: cliffside's sky ~1.2, blasts 1.5-2); 0.7
+0.9 in LDR; 0.75 with r_hdr alone (cliffside's sky ~0.6, blasts 0.75-1); 0.7
 with r_hdr + r_toneMap, where the filmic curve reaches white at 1: under the cine preset cliffside's sky sits
 at ~0.45 (0.6 at the darkest auto exposure), floor lit by a blast 0.5-0.6, blast cores 0.6-0.8+. With the
 delivered 1.5 the cine preset got no flares from rocket blasts at all, only from the map's sun.
