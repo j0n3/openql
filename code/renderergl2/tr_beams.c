@@ -85,7 +85,7 @@ static struct {
 static void R_BeamList_f(void);
 
 void R_BeamsInit(void) {
-    r_softBeams = ri.Cvar_Get("r_softBeams", "1", CVAR_ARCHIVE);
+    r_softBeams = ri.Cvar_Get("r_softBeams", "0", CVAR_ARCHIVE);
     ri.Cvar_SetDescription(r_softBeams, "Light tricks of the maps (light cones and shafts, god ray planes, lamp flares and glow cards): fade them out by their shape (cones towards their outline and along their length, cards as they turn edge on, flares as the eye comes into them) and where they meet the walls and the floor, instead of hard edges. 0 off, 1 always, 2 only while a demo plays, 3 debug: green what is kept, red what the outline and length fade take, blue what the depth fade takes.");
     ri.Cvar_CheckRange(r_softBeams, 0, 3, qtrue);
 
@@ -93,19 +93,19 @@ void R_BeamsInit(void) {
     ri.Cvar_SetDescription(r_softBeamsEdge, "Soft beams: how far in from its outline a beam fades, as the part of its thickness an eye ray crosses there, 0.05 (a thin rim) to 1 (all of it but the middle).");
     ri.Cvar_CheckRange(r_softBeamsEdge, 0.05f, 1.0f, qfalse);
 
-    r_softBeamsFalloff = ri.Cvar_Get("r_softBeamsFalloff", "0.4", CVAR_ARCHIVE);
-    ri.Cvar_SetDescription(r_softBeamsFalloff, "Soft beams: how much a beam thins out towards its far end, 0 (not at all) to 1 (to nothing).");
+    r_softBeamsFalloff = ri.Cvar_Get("r_softBeamsFalloff", "0", CVAR_ARCHIVE);
+    ri.Cvar_SetDescription(r_softBeamsFalloff, "Soft beams: how much more a beam thins out towards its far end than its own image does, 0 (no more) to 1 (to nothing). Above 0 it also dims the middle of the beam.");
     ri.Cvar_CheckRange(r_softBeamsFalloff, 0.0f, 1.0f, qfalse);
 
     r_softBeamsDepth = ri.Cvar_Get("r_softBeamsDepth", "24", CVAR_ARCHIVE);
-    ri.Cvar_SetDescription(r_softBeamsDepth, "Soft beams: the depth in units over which a beam fades where it meets the walls and the floor, 2 to 128.");
+    ri.Cvar_SetDescription(r_softBeamsDepth, "Soft beams: the length in units over which a beam fades out to its far end, where it meets the floor or the wall it points at, 2 to 128. Where something else cuts into a beam it fades over a quarter of its radius there, so a wall behind a beam does not dim it.");
     ri.Cvar_CheckRange(r_softBeamsDepth, 2.0f, 128.0f, qfalse);
 
     r_softBeamsDust = ri.Cvar_Get("r_softBeamsDust", "0.12", CVAR_ARCHIVE);
     ri.Cvar_SetDescription(r_softBeamsDust, "Soft beams: slow dust drifting through the beams, as a part of their brightness, 0 (none) to 0.5.");
     ri.Cvar_CheckRange(r_softBeamsDust, 0.0f, 0.5f, qfalse);
 
-    r_beamLights = ri.Cvar_Get("r_beamLights", "2", CVAR_ARCHIVE);
+    r_beamLights = ri.Cvar_Get("r_beamLights", "0", CVAR_ARCHIVE);
     ri.Cvar_SetDescription(r_beamLights, "Light cones and falling light shafts of the maps light the players, the models and the smoke in them, as a spot light at the lamp (the world already has it in its lightmap); lamp flares and glows light the smoke a little. 0 off, 1 always, 2 only while a demo plays. A lamp the viewer cannot see lights nothing where cg_occludedFx culls.");
     ri.Cvar_CheckRange(r_beamLights, 0, 2, qtrue);
 
@@ -660,6 +660,26 @@ static void Beam_FitSprite(beam_t* b, beamCand_t* cand, const int* members, int 
     b->r0 = b->r1 = smax;
 }
 
+/*
+Where a beam ends, as a part of its length: at its far end, or before it where
+its axis runs into the world's structural solids (many cones go into the
+floor).  A hit in the near half is something in its way, not its end.
+*/
+static float Beam_EndOfAxis(world_t* w, const beam_t* b) {
+    const int steps = 64;
+    int i;
+
+    for (i = steps / 2; i <= steps; i++) {
+        vec3_t p;
+        VectorMA(b->apex, b->length * i / steps, b->axis, p);
+        if (Beam_PointInLeaf(w, p)->cluster < 0) {
+            // solid from the first step on: the axis says nothing of this beam
+            return i == steps / 2 ? 1.0f : (i - 0.5f) / steps;
+        }
+    }
+    return 1.0f;
+}
+
 /* the point a light is tested from: just out of the lamp */
 static void Beam_LightPoint(const beam_t* b, vec3_t p) {
     if (b->light == BL_SMOKE)
@@ -881,6 +901,7 @@ void R_BeamsDetect(world_t* w) {
         b->brightness = info->brightness;
         sh->beam = qtrue;
         Beam_SetupLight(w, b);
+        b->end = b->kind == BEAM_SHEET || b->kind == BEAM_SPRITE ? 1.0f : Beam_EndOfAxis(w, b);
 
         // what the surfaces draw with: the beam itself; the flares and
         // sprites of a shader share its first one (they fade alike, by their
@@ -948,6 +969,13 @@ static void R_BeamList_f(void) {
         }
         ri.Printf(PRINT_ALL, "beamList at (%.0f %.0f %.0f): %.1f from %d lights (before the cap of %.0f)\n", p[0], p[1], p[2], sum, lastScene.num,
                   128.0f * r_beamLightsScale->value);
+        if (w->lightGridData) {
+            // what a model has there without it
+            vec3_t ambient, directed, dir;
+            R_LightForPoint(p, ambient, directed, dir);
+            ri.Printf(PRINT_ALL, "  light grid: ambient (%.0f %.0f %.0f) directed (%.0f %.0f %.0f) from (%.2f %.2f %.2f)\n", ambient[0], ambient[1], ambient[2],
+                      directed[0], directed[1], directed[2], dir[0], dir[1], dir[2]);
+        }
         return;
     }
     if (ri.Cmd_Argc() >= 2 && !Q_stricmp(ri.Cmd_Argv(1), "active")) {
@@ -973,14 +1001,14 @@ static void R_BeamList_f(void) {
         smokeLights += b->light == BL_SMOKE;
     }
     if (verbose) {
-        ri.Printf(PRINT_ALL, "  # family kind   surfs   len    r0    r1 angle  apex                  far end               axis                 colour          bright light  shader\n");
+        ri.Printf(PRINT_ALL, "  # family kind   surfs   len    r0    r1 angle  end  apex                  far end               axis                 colour          bright light  shader\n");
         for (i = 0; i < w->numBeams; i++) {
             const beam_t* b = &w->beams[i];
             vec3_t end;
 
             VectorMA(b->apex, b->length, b->axis, end);
-            ri.Printf(PRINT_ALL, "%3d %-6s %-6s %5d %5.0f %5.0f %5.0f %5.1f  %6.0f %6.0f %6.0f  %6.0f %6.0f %6.0f  %5.2f %5.2f %5.2f  %4.2f %4.2f %4.2f  %5.2f  %-5s %s\n", i,
-                      beamFamilyNames[b->family], beamKindNames[b->kind], b->numSurfaces, b->length, b->r0, b->r1, b->halfAngle, b->apex[0], b->apex[1],
+            ri.Printf(PRINT_ALL, "%3d %-6s %-6s %5d %5.0f %5.0f %5.0f %5.1f %4.2f  %6.0f %6.0f %6.0f  %6.0f %6.0f %6.0f  %5.2f %5.2f %5.2f  %4.2f %4.2f %4.2f  %5.2f  %-5s %s\n", i,
+                      beamFamilyNames[b->family], beamKindNames[b->kind], b->numSurfaces, b->length, b->r0, b->r1, b->halfAngle, b->end, b->apex[0], b->apex[1],
                       b->apex[2], end[0], end[1], end[2], b->axis[0], b->axis[1], b->axis[2], b->color[0], b->color[1], b->color[2], b->brightness,
                       beamLightNames[b->light], b->shader->name);
         }
@@ -1112,7 +1140,7 @@ void RB_SetBeamParams(shaderProgram_t* sp) {
         axis[3] = mode;
         VectorSet4(shape, Beam_BySize(b) ? b->spriteSize : b->r0, b->r1, r_softBeamsEdge->value, beam ? r_softBeamsFalloff->value : 0.0f);
         VectorSet4(params, b->family == BF_BEAM && b->kind != BEAM_SPRITE ? r_softBeamsDust->value : 0.0f, backEnd.refdef.floatTime,
-                   r_softBeams->integer == 3 ? 1.0f : 0.0f, 0.0f);
+                   r_softBeams->integer == 3 ? 1.0f : 0.0f, beam ? b->end : 0.0f);
         GLSL_SetUniformVec4(sp, UNIFORM_BEAMAXIS, axis);
         GLSL_SetUniformVec4(sp, UNIFORM_BEAMSHAPE, shape);
         GLSL_SetUniformVec4(sp, UNIFORM_BEAMPARAMS, params);
@@ -1253,7 +1281,7 @@ void R_BeamsSceneLights(trRefdef_t* refdef) {
 /*
 How much of a cone's light reaches a point, in light grid units, and the
 direction towards it.  It fills the cone (soft at its edge), starts at the
-lamp and fades out over the last part of the cone's length.  The hook for
+lamp, falls to a half at its far end and to nothing just past it.  The hook for
 any model lighting: per vertex here, per pixel elsewhere.
 */
 float R_BeamLightAt(const beam_t* b, float fade, const vec3_t point, vec3_t toLight) {
@@ -1275,9 +1303,12 @@ float R_BeamLightAt(const beam_t* b, float fade, const vec3_t point, vec3_t toLi
         return 0.0f;
     spot = Com_Clamp(0.0f, 1.0f, (c - b->cosOuter) / MAX(b->cosInner - b->cosOuter, 0.001f));
     spot = spot * spot * (3.0f - 2.0f * spot);
-    // full at the lamp, gone at the reach
-    reach = Com_Clamp(0.0f, 1.0f, along / b->lightRadius);
-    reach = 1.0f - reach * reach;
+    // full at the lamp, half at the end of the beam (the floor, where the
+    // players stand), gone at the reach past it
+    reach = Com_Clamp(0.0f, 1.0f, along / b->length);
+    reach = 1.0f - 0.5f * reach * reach;
+    if (along > b->length)
+        reach *= Com_Clamp(0.0f, 1.0f, (b->lightRadius - along) / MAX(b->lightRadius - b->length, 1.0f));
     reach *= Com_Clamp(0.0f, 1.0f, (along + 16.0f) / 24.0f);
     VectorNegate(fromTip, toLight);
     return b->intensity * r_beamLightsScale->value * fade * spot * reach;
@@ -1292,13 +1323,16 @@ its part along the light grid's direction goes to the directed light, and a
 fraction of the rest to the ambient, the light the lamp spills around (the
 top of the head gets less than a real down light would give it, the front
 a little more).  The light grid under a lamp already holds some of the
-lamp, so the sum is held under a cap, and under what is left below a ceiling
-over the model's own directed light: a model in two bright cones, or under a
-lamp the grid already finds bright, does not turn white.  With the light
-grid's ambient saturated (r_ambientScale) nothing shows; per pixel model
-lights (R_BeamLightAt) are not limited that way.
+lamp, but averaged over its 64 unit cells, wider than most cones: in the
+middle of a cone the lamp is brighter than that.  So the sum is held under a
+cap, and under what is left below a ceiling over the model's own directed
+light.  The grid gives up to 255, and right under the lamps of the stock maps
+often nearly that: the ceiling leaves it some room (at 280 a player under a
+lamp got next to nothing) and stays well under what an explosion may give
+(r_dlightModelMax).  The spill is lost where the grid's ambient is saturated
+already, as it is nearly everywhere with the default r_ambientScale.
 */
-#define BEAM_MODEL_CEILING 280.0f
+#define BEAM_MODEL_CEILING 400.0f
 #define BEAM_MODEL_SPILL 0.35f
 
 void R_BeamLightsEntity(const trRefdef_t* refdef, const vec3_t origin, const vec3_t gridDir, vec3_t ambient, vec3_t directed) {

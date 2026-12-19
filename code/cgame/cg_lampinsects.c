@@ -96,7 +96,7 @@ static void LI_RandDir(unsigned int seed, unsigned int i, vec3_t out) {
 
 static void LI_Register(void) {
     if (!liRegistered) {
-        trap_Cvar_Register(&cg_lampInsects, "cg_lampInsects", "2", CVAR_ARCHIVE);
+        trap_Cvar_Register(&cg_lampInsects, "cg_lampInsects", "0", CVAR_ARCHIVE);
         liRegistered = qtrue;
     }
     trap_Cvar_Update(&cg_lampInsects);
@@ -180,7 +180,7 @@ void CG_LampInsectsInit(void) {
 
     LI_Register();
     liNumLamps = 0;
-    liShader = trap_R_RegisterShader("ioqlZoneFly");
+    liShader = trap_R_RegisterShader("ioqlLampInsect");
     n = trap_R_MapLamps(liBuffer, LI_MAX_LAMPS);
     for (i = 0; i < n && liNumLamps < LI_MAX_LAMPS; i++) {
         const float* b = liBuffer + i * MAP_LAMP_FLOATS;

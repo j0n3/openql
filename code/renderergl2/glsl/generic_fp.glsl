@@ -52,13 +52,35 @@ uniform vec4      u_ViewInfo;    // x zFar / zNear, y zFar, zw 1 / depth texture
 uniform vec4      u_BeamApex;    // xyz centre of the narrow end, w 1 / length (0 off)
 uniform vec4      u_BeamAxis;    // xyz axis towards the wide end (a sheet: its normal; a ribbon: down), w 1 a volume, 2 a sheet, 3 a ribbon, 4 a sprite
 uniform vec4      u_BeamShape;   // x radius at the apex (a ribbon: half its width; a sprite: its size), y at the wide end, z silhouette fade width, w fade along the length
-uniform vec4      u_BeamParams;  // x dust, y time, z 1 debug (r_softBeams 3)
+uniform vec4      u_BeamParams;  // x dust, y time, z 1 debug (r_softBeams 3), w where a beam ends as a part of its length (0: no beam, it fades by depth alone)
 uniform vec3      u_ViewOrigin;
 varying vec3      var_Position;
 
 varying vec2      var_DiffuseTex;
 
 varying vec4      var_Color;
+
+// how far down a beam a fragment is, 0 at the lamp, 1 at the far end
+float BeamAlong()
+{
+	return dot(var_Position - u_BeamApex.xyz, u_BeamAxis.xyz) * u_BeamApex.w;
+}
+
+/*
+Where a beam meets the scene, from the depth between its fragment and the
+scene behind it.  A cone is a hollow shell: its far side is often a few units
+off the wall its lamp hangs on, all the way down, and must not fade there.
+So the range is a quarter of the beam's radius at the fragment, and nothing
+fades at the lamp.  Where a beam ends on the floor BeamFade does it along the
+axis, on the near and the far side alike, whatever is behind.
+*/
+float BeamDepthFade(float behind)
+{
+	float along = BeamAlong();
+	float range = 0.25 * mix(u_BeamShape.x, u_BeamShape.y, clamp(along, 0.0, 1.0));
+	float soft = clamp(behind / clamp(range, 2.0, max(1.0 / u_SoftParams.x, 2.0)), 0.0, 1.0);
+	return mix(1.0, soft, smoothstep(0.05, 0.3, along));
+}
 
 float BeamHash(vec3 p)
 {
@@ -112,7 +134,7 @@ float BeamFade()
 
 		keep = smoothstep(0.0, u_BeamShape.z, edge);
 		keep = mix(1.0, keep, smoothstep(0.08, 0.3, sqrt(s2)));
-		along = clamp(dot(rel, ax) * u_BeamApex.w, 0.0, 1.0);
+		along = clamp(BeamAlong(), 0.0, 1.0);
 	}
 	else if (u_BeamAxis.w < 2.5)
 	{
@@ -126,7 +148,7 @@ float BeamFade()
 		vec3 ax = u_BeamAxis.xyz;
 		float x = clamp(length(rel - dot(rel, ax) * ax) / max(u_BeamShape.x, 1.0), 0.0, 1.0);
 		keep = smoothstep(0.0, u_BeamShape.z, sqrt(1.0 - x * x));
-		along = clamp(dot(rel, ax) * u_BeamApex.w, 0.0, 1.0);
+		along = clamp(BeamAlong(), 0.0, 1.0);
 	}
 	else
 	{
@@ -134,6 +156,10 @@ float BeamFade()
 		// fill the view (the depth fade takes where it meets its lamp)
 		keep = smoothstep(0.25, 1.5, length(toFrag) / max(u_BeamShape.x, 1.0));
 	}
+
+	// a beam fades out into the floor over the soft range, at most a quarter of its length
+	if (u_BeamParams.w > 0.0 && u_SoftParams.x > 0.0)
+		keep *= smoothstep(0.0, 1.0, (u_BeamParams.w - along) * max(u_SoftParams.x / u_BeamApex.w, 4.0));
 
 	// the light thins out away from the lamp
 	keep *= 1.0 - u_BeamShape.w * smoothstep(0.3, 1.0, along);
@@ -218,7 +244,7 @@ void main()
 		float fragZ  = u_ViewInfo.y / mix(u_ViewInfo.x, 1.0, gl_FragCoord.z);
 		float sceneZ = u_ViewInfo.y / mix(u_ViewInfo.x, 1.0, texture2D(u_SoftDepthMap, gl_FragCoord.xy * u_ViewInfo.zw).r);
 		// also off the near plane, which cuts a sprite the camera is in
-		float soft = clamp((sceneZ - fragZ) * u_SoftParams.x, 0.0, 1.0)
+		float soft = (u_BeamApex.w > 0.0 && u_BeamParams.w > 0.0 ? BeamDepthFade(sceneZ - fragZ) : clamp((sceneZ - fragZ) * u_SoftParams.x, 0.0, 1.0))
 		           * clamp((fragZ - u_ViewInfo.y / u_ViewInfo.x) * u_SoftParams.x, 0.0, 1.0);
 		soft = soft * soft * (3.0 - 2.0 * soft);
 		depthSoft = soft;

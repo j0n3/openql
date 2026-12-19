@@ -113,6 +113,7 @@ typedef struct beam_s {
     vec3_t axis;   // unit, from the narrow end to the wide end (a sheet: its normal)
     float length, r0, r1;  // along the axis, the radii at the narrow and at the wide end
     float halfAngle;       // degrees, 0 for a shaft
+    float end;             // where it meets the floor, as a part of its length, 1 its far end
     float spriteSize;      // sprites: the mean radius of the sprites of the shader
     vec3_t mins, maxs;
     vec3_t color;          // of the shader, the brightest channel 1

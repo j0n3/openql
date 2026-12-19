@@ -3499,7 +3499,7 @@ static void Smoke_SetDlights(const smokeProgram_t* p, const vec3_t mins, const v
     vec4_t cOrigin[MAX_DLIGHTS + MAX_BEAM_LIGHTS], cColor[MAX_DLIGHTS + MAX_BEAM_LIGHTS], cSpot[MAX_DLIGHTS + MAX_BEAM_LIGHTS];
     float score[MAX_DLIGHTS + MAX_BEAM_LIGHTS];
     int order[MAX_DLIGHTS + MAX_BEAM_LIGHTS];
-    int i, j, n = 0, numDl = 0, numCand = 0;
+    int i, j, g, n, room, numDl = 0, numCand = 0, numDynamic;
     float cut, knee;
 
     for (i = 0; i < backEnd.refdef.num_dlights && i < MAX_DLIGHTS; i++) {
@@ -3510,6 +3510,7 @@ static void Smoke_SetDlights(const smokeProgram_t* p, const vec3_t mins, const v
         VectorSet4(cSpot[numCand], 0.0f, 0.0f, 0.0f, -2.0f);
         numCand++;
     }
+    numDynamic = numCand;
     if (tr.world && !(backEnd.refdef.rdflags & RDF_NOWORLDMODEL)) {
         for (i = 0; i < backEnd.refdef.numBeamLights; i++) {
             const beam_t* b = &tr.world->beams[backEnd.refdef.beamLights[i]];
@@ -3531,59 +3532,66 @@ static void Smoke_SetDlights(const smokeProgram_t* p, const vec3_t mins, const v
         }
     }
 
-    for (i = 0; i < numCand; i++) {
-        const float* o = cOrigin[i];
-        float lum = MAX(cColor[i][0], MAX(cColor[i][1], cColor[i][2]));
-        float dist2 = 0.0f, r = o[3] * 1.2f;   // the shaders fade out by 1.1-1.2 r
-        float s;
+    // two rankings: the dynamic lights first, then the lamps of the map in the
+    // places those leave free, so a lamp never takes the place of an explosion
+    // or dims it
+    for (g = 0; g < 2; g++) {
+        room = SMOKE_MAX_DLIGHTS - numDl;
+        n = 0;
+        for (i = g ? numDynamic : 0; i < (g ? numCand : numDynamic); i++) {
+            const float* o = cOrigin[i];
+            float lum = MAX(cColor[i][0], MAX(cColor[i][1], cColor[i][2]));
+            float dist2 = 0.0f, r = o[3] * 1.2f;   // the shaders fade out by 1.1-1.2 r
+            float s;
 
-        if (lum <= 0.0f || o[3] <= 0.0f)
-            continue;
-        if (bounded) {
-            for (j = 0; j < 3; j++) {
-                float e = o[j] < mins[j] ? mins[j] - o[j] : o[j] > maxs[j] ? o[j] - maxs[j] : 0.0f;
-                dist2 += e * e;
-            }
-            if (dist2 >= r * r)
+            if (lum <= 0.0f || o[3] <= 0.0f)
                 continue;
-        }
-        // light at the nearest smoke, as the shaders fall off (r^2 / d^2,
-        // flat inside 64 units), and how much of its sphere is left there
-        s = lum * o[3] * o[3] / MAX(dist2, 64.0f * 64.0f) * (1.0f - sqrt(dist2) / r);
-        // insertion by score, highest first
-        for (j = n; j > 0 && score[j - 1] < s; j--) {
-            score[j] = score[j - 1];
-            order[j] = order[j - 1];
-        }
-        score[j] = s;
-        order[j] = i;
-        n++;
-    }
-
-    // the knee: 0.6 times the cut wide, but never above the light four
-    // places over it, so many lights of about the same weight do not all dim
-    cut = n > SMOKE_MAX_DLIGHTS ? score[SMOKE_MAX_DLIGHTS] : 0.0f;
-    knee = cut > 0.0f ? MIN(0.6f * cut, score[SMOKE_MAX_DLIGHTS - 4] - cut) : 0.0f;
-    for (i = 0; i < n && numDl < SMOKE_MAX_DLIGHTS; i++) {
-        int c = order[i];
-        float f = 1.0f;
-
-        if (cut > 0.0f) {
-            f = score[i] - cut;
-            if (f <= 0.0f)
-                continue;
-            if (f < knee) {
-                f /= knee;
-                f = f * f * (3.0f - 2.0f * f);
-            } else {
-                f = 1.0f;
+            if (bounded) {
+                for (j = 0; j < 3; j++) {
+                    float e = o[j] < mins[j] ? mins[j] - o[j] : o[j] > maxs[j] ? o[j] - maxs[j] : 0.0f;
+                    dist2 += e * e;
+                }
+                if (dist2 >= r * r)
+                    continue;
             }
+            // light at the nearest smoke, as the shaders fall off (r^2 / d^2,
+            // flat inside 64 units), and how much of its sphere is left there
+            s = lum * o[3] * o[3] / MAX(dist2, 64.0f * 64.0f) * (1.0f - sqrt(dist2) / r);
+            // insertion by score, highest first
+            for (j = n; j > 0 && score[j - 1] < s; j--) {
+                score[j] = score[j - 1];
+                order[j] = order[j - 1];
+            }
+            score[j] = s;
+            order[j] = i;
+            n++;
         }
-        Vector4Copy(cOrigin[c], dl[numDl]);
-        VectorScale(cColor[c], f, dc[numDl]);
-        dc[numDl][3] = 0.0f;
-        Vector4Copy(cSpot[c], ds[numDl]);
-        numDl++;
+
+        // the knee: 0.6 times the cut wide, but never above the light four
+        // places over it, so many lights of about the same weight do not all dim
+        cut = n > room ? score[room] : 0.0f;
+        knee = cut > 0.0f ? MIN(0.6f * cut, score[MAX(room - 4, 0)] - cut) : 0.0f;
+        for (i = 0; i < n && numDl < SMOKE_MAX_DLIGHTS; i++) {
+            int c = order[i];
+            float f = 1.0f;
+
+            if (cut > 0.0f) {
+                f = score[i] - cut;
+                if (f <= 0.0f)
+                    continue;
+                if (f < knee) {
+                    f /= knee;
+                    f = f * f * (3.0f - 2.0f * f);
+                } else {
+                    f = 1.0f;
+                }
+            }
+            Vector4Copy(cOrigin[c], dl[numDl]);
+            VectorScale(cColor[c], f, dc[numDl]);
+            dc[numDl][3] = 0.0f;
+            Vector4Copy(cSpot[c], ds[numDl]);
+            numDl++;
+        }
     }
     Smoke_SetInt(p, SU_NUMDLIGHTS, numDl);
     Smoke_SetVec4Array(p, SU_DLIGHTS, dl, numDl);
