@@ -5,6 +5,9 @@
 // The gather runs at half resolution (a quarter at r_ssgiQuality 0), the
 // low resolution below.
 //
+// PASS_HOT      low resolution, into the alpha of the lit frame: the light the
+//               red-hot texels (lava) send on top of their colour.  The mips
+//               then average it, so it is judged once, at full detail.
 // PASS_GEO      low resolution: the view distance (the nearest of a 2x2 of
 //               the scene depth) and the view space normal rebuilt from
 //               the depth, on each axis from the neighbour closest in depth.
@@ -29,8 +32,9 @@
 
 uniform sampler2D u_Depth;     // the scene depth, full resolution
 uniform sampler2D u_Geo;       // low resolution: xyz view space normal, w view distance
-uniform sampler2D u_Light;     // low resolution: the lit frame, with mips
-uniform sampler2D u_Input;     // the pass before
+uniform sampler2D u_Light;     // low resolution: the lit frame, with mips; a: see PASS_HOT
+                               // (PASS_HOT: last frame's result, which lit this one)
+uniform sampler2D u_Input;     // the pass before (PASS_HOT: the lit frame, full resolution)
 uniform sampler2D u_History;   // PASS_TEMPORAL: last frame's result
 uniform sampler2D u_Motion;    // PASS_TEMPORAL: r_taa's motion buffer, full resolution
 
@@ -76,6 +80,77 @@ float Dither(vec2 p)
 {
 	return fract(52.9829189 * fract(dot(p, vec2(0.06711056, 0.00583715))));
 }
+
+#if defined(PASS_HOT) || defined(PASS_TRACE)
+// u_Params2.w the exposure the frame is shown with, the part known on the CPU
+// u_Levels   the tone mapping's levels (tonemap_fp.glsl): g holds the
+//            average level the tone mapper exposes the frame by
+// u_Tone     x: that average level's linear value over the white point's,
+//            yz: the auto exposure range, w: 1 when u_Levels is read, 0
+//            when u_Params2.w is all of the exposure (no tone mapping)
+uniform sampler2D u_Levels;
+uniform vec4 u_Tone;
+
+// The frame times this is what the screen shows, 1 white: the exposure
+// tonemap_fp.glsl applies (with r_autoExposure it follows the scene, from
+// 0.06 to 1 under the cine preset), over its white point.
+float ScreenExposure()
+{
+	if (u_Tone.w <= 0.0)
+		return u_Params2.w;
+	float logAvg = clamp(texelFetch(u_Levels, ivec2(0), 0).g * 20.0 - 10.0, -u_Tone.z, -u_Tone.y);
+	return u_Params2.w * u_Tone.x * exp2(-logAvg);
+}
+
+// the brightest the frame is taken to be on screen (times white), against
+// stray HDR values
+#define MAX_LIGHT 32.0
+// how much more than its colour a pixel near white on screen sends
+#define EMISSIVE 3.0
+
+// How much an emitter near white sends on top of its colour, from its
+// luminance on screen (see Emission).
+float NearWhite(float luma)
+{
+	return EMISSIVE * smoothstep(0.4, 0.9, luma) / max(luma, 1.0);
+}
+#endif
+
+#if defined(PASS_HOT)
+// u_Params:  xy origin, zw size of the view inside u_Input, in uv
+// u_Params2: z 1 when u_Light holds last frame's result
+
+// the same for something red-hot
+#define EMISSIVE_HOT 6.0
+
+// Lava is an emitter that never looks near white: thin cracks that glow a
+// deep red between dark plates, with a luminance of 0.14 where their red is
+// at 0.4, and averaged with the plates over a mip, dimmer than the rock they
+// light.  No measure of brightness tells it from a lit wall in a warm colour
+// (FX-39b: the amber walls of japanesecastles are brighter than the lava of
+// cliffside by any of them), but its colour does: what glows red with its own
+// heat has green at 0.11 to 0.22 of the red and blue below that, the rock
+// beside it 0.35, the fire of a blast 0.55, the amber walls 0.66.  A red wall
+// has no more green than blue.  Fire needs no help: its core is near white.
+//
+// A rock lit by the last of a blast can turn as red.  Judged with the bounce it
+// got, it would send more for being lit, and be lit more for it, until the
+// corner it stands in glows.  So the level is what is left of its red without
+// last frame's bounce (all of it, where the surface took its colour's share),
+// which never grows with it.
+void main()
+{
+	float exposure = max(ScreenExposure(), 1e-4);
+	vec3 c = clamp(texture(u_Input, u_Params.xy + var_TexCoords * u_Params.zw).rgb * exposure, 0.0, MAX_LIGHT);
+	float red = max(c.r, 1e-4);
+	float hot = (1.0 - smoothstep(0.2, 0.35, c.g / red)) * smoothstep(0.0, 0.06, (c.g - c.b) / red);
+	float level = max(c.r - u_Params2.z * texture(u_Light, var_TexCoords).r * exposure, 0.0);
+	float send = EMISSIVE_HOT * hot * smoothstep(0.3, 0.7, level) / max(level, 1.0);
+
+	// in units of the red channel of the frame
+	out_Color = vec4(0.0, 0.0, 0.0, max(send - NearWhite(dot(c, vec3(0.299, 0.587, 0.114))), 0.0) * level / exposure);
+}
+#endif
 
 #if defined(PASS_GEO)
 // u_Params: x full resolution pixels per low resolution pixel (2 or 4)
@@ -128,43 +203,19 @@ void main()
 
 #if defined(PASS_TRACE)
 // u_Params:  x radius (world units), y slices, z most steps per side, w largest radius in pixels
-// u_Params2: xy noise shift of this frame, z unused, w the exposure the frame
-//            is shown with, the part known on the CPU (see ScreenExposure)
-// u_Levels   the tone mapping's levels (tonemap_fp.glsl): g holds the
-//            average level the tone mapper exposes the frame by
-// u_Tone     x: that average level's linear value over the white point's,
-//            yz: the auto exposure range, w: 1 when u_Levels is read, 0
-//            when u_Params2.w is all of the exposure (no tone mapping)
-uniform sampler2D u_Levels;
-uniform vec4 u_Tone;
-
-// The frame times this is what the screen shows, 1 white: the exposure
-// tonemap_fp.glsl applies (with r_autoExposure it follows the scene, from
-// 0.06 to 1 under the cine preset), over its white point.
-float ScreenExposure()
-{
-	if (u_Tone.w <= 0.0)
-		return u_Params2.w;
-	float logAvg = clamp(texelFetch(u_Levels, ivec2(0), 0).g * 20.0 - 10.0, -u_Tone.z, -u_Tone.y);
-	return u_Params2.w * u_Tone.x * exp2(-logAvg);
-}
-
-// the brightest the frame is taken to be on screen (times white), against
-// stray HDR values
-#define MAX_LIGHT 32.0
-// how much more than its colour a pixel near white on screen sends
-#define EMISSIVE 3.0
+// u_Params2: xy noise shift of this frame, z unused, w see ScreenExposure
 
 // How much of its colour a pixel of the frame sends, from its brightness on
 // screen.  Dim pixels send less: what the bounce itself lit in a dark corner
 // feeds little back into the next frame.  Pixels near white on screen (fire,
-// explosions, lava, lamps) send more, as emitters do: the bounce is of them.
+// explosions, lamps) send more, as emitters do: the bounce is of them.  Lava
+// gets its share from PASS_HOT.
 // The part that grows with the light never passes 1 and the extra is
 // bounded, so the loop through the next frame stays below the strength
 // times the albedo.
 float Emission(float luma)
 {
-	return luma / (luma + 0.05) + EMISSIVE * smoothstep(0.4, 0.9, luma) / max(luma, 1.0);
+	return luma / (luma + 0.05) + NearWhite(luma);
 }
 
 // GTAO's cosine weighted arc between the view vector and the angle h (in
@@ -282,8 +333,11 @@ void main()
 				float edge = min(min(suv.x, 1.0 - suv.x), min(suv.y, 1.0 - suv.y));
 				// past the light's last mip the texture clamps the level
 				float lod = log2(max(spacing, 1.0));
-				vec3 L = min(textureLod(u_Light, suv, lod).rgb, vec3(maxLight));
-				L *= Emission(dot(L, vec3(0.299, 0.587, 0.114)) * exposure);
+				vec4 lit = textureLod(u_Light, suv, lod);
+				vec3 L = min(lit.rgb, vec3(maxLight));
+				// the red-hot texels' light has their red and the hue around them
+				vec3 hot = L * (lit.a / max(L.r, 1e-4));
+				L = L * Emission(dot(L, vec3(0.299, 0.587, 0.114)) * exposure) + hot;
 
 				sliceLight += L * (max(arcH - arcNew, 0.0) * facing * smoothstep(0.0, 0.06, edge));
 				h = hNew;

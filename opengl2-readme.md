@@ -190,7 +190,9 @@ Cvars for simple rendering features:
                                    edges fades in. What counts as a bright
                                    emitter (fire, explosions, lava) is
                                    judged on screen, with the tone mapper's
-                                   exposure (r_autoExposure included).
+                                   exposure (r_autoExposure included);
+                                   lava, which that exposure keeps a dark
+                                   red, is known by its colour.
                                    Needs the scene framebuffer (switched on
                                    with it) and a restart.
                                      0 - Off: no pass, no target. (default)

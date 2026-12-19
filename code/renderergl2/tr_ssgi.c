@@ -35,7 +35,8 @@ Foundation, Inc., 51 Franklin St, Fifth Floor, Boston, MA  02110-1301  USA
 // In the post process, after the reflections and before smoke, haze and
 // tone mapping (scene referred, the lit surfaces only):
 //   1. the frame at half resolution (a quarter at r_ssgiQuality 0) with a
-//      few mips,
+//      few mips; its alpha holds what red-hot texels, lava, send on top of
+//      their colour, as things near white do (FX-39b),
 //   2. the depth at that resolution, with a normal rebuilt from it,
 //   3. the gather at that resolution: horizon based, a few slices per pixel
 //      within r_ssgiRadius world units; each step that raises the horizon
@@ -105,11 +106,12 @@ enum {
     SGTMU_HISTORY,
     SGTMU_MOTION,
     // the tone mapping's levels, read by the gather only, which reads no
-    // history: it shares that unit
+    // history (and by the search for red-hot texels): it shares that unit
     SGTMU_LEVELS = SGTMU_HISTORY
 };
 
 enum {
+    SGP_HOT,
     SGP_GEO,
     SGP_TRACE,
     SGP_TEMPORAL,
@@ -119,7 +121,7 @@ enum {
 };
 
 static const char* ssgiPassDefines[SGP_COUNT] = {
-    "#define PASS_GEO\n", "#define PASS_TRACE\n", "#define PASS_TEMPORAL\n", "#define PASS_UPSAMPLE\n", "#define PASS_SHOW\n"};
+    "#define PASS_HOT\n", "#define PASS_GEO\n", "#define PASS_TRACE\n", "#define PASS_TEMPORAL\n", "#define PASS_UPSAMPLE\n", "#define PASS_SHOW\n"};
 
 typedef struct {
     GLuint program;
@@ -638,9 +640,8 @@ void RB_SsgiPost(FBO_t* fbo, ivec4_t box) {
     ssgi.lastFrame = tr.frameCount;
     ssgi.frame++;
 
-    /* 1: the lit frame at low resolution, and its mips */
+    /* 1: the lit frame at low resolution */
     FBO_FastBlit(fbo, box, &ssgi.light.fbo, NULL, GL_COLOR_BUFFER_BIT, GL_LINEAR);
-    qglGenerateTextureMipmapEXT(ssgi.light.tex, GL_TEXTURE_2D);
 
     GL_State(GLS_DEPTHTEST_DISABLE);
     GL_Cull(CT_TWO_SIDED);
@@ -656,6 +657,28 @@ void RB_SsgiPost(FBO_t* fbo, ivec4_t box) {
         SSGI_SetVec4((prog), SGU_PROJ, tanX, tanY, zFar / zNear, zFar);                         \
         SSGI_SetVec4((prog), SGU_TEXSIZE, ssgi.lowWidth, ssgi.lowHeight, ssgi.width, ssgi.height); \
     } while (0)
+
+    // Exposure the frame gets after this (SSGI_Exposure, with the tone
+    // mapper's auto exposure) so the shaders know what looks bright on screen
+    exposure = SSGI_Exposure(tone, &levelsTex);
+    if (levelsTex)
+        SSGI_Bind(SGTMU_LEVELS, levelsTex);
+
+    // the light of its red-hot texels in its alpha, the colours left as they
+    // are, then the mips of both.  Both the main target and the one it
+    // resolves into hold their colours in tr.renderImage
+    p = &ssgi.programs[SGP_HOT];
+    SSGI_COMMON(p);
+    SSGI_SetVec4(p, SGU_PARAMS, box[0] / (float)tr.renderImage->width, box[1] / (float)tr.renderImage->height,
+                 box[2] / (float)tr.renderImage->width, box[3] / (float)tr.renderImage->height);
+    SSGI_SetVec4(p, SGU_PARAMS2, 0.0f, 0.0f, ssgi.resultValid ? 1.0f : 0.0f, exposure);
+    SSGI_SetVec4(p, SGU_TONE, tone[0], tone[1], tone[2], tone[3]);
+    SSGI_Bind(SGTMU_INPUT, tr.renderImage->texnum);
+    SSGI_Bind(SGTMU_LIGHT, ssgi.result.tex);
+    qglColorMask(GL_FALSE, GL_FALSE, GL_FALSE, GL_TRUE);
+    SSGI_Draw(&ssgi.light);
+    qglColorMask(GL_TRUE, GL_TRUE, GL_TRUE, GL_TRUE);
+    qglGenerateTextureMipmapEXT(ssgi.light.tex, GL_TEXTURE_2D);
 
     /* 2: distance and normal at low resolution */
     p = &ssgi.programs[SGP_GEO];
@@ -685,15 +708,10 @@ void RB_SsgiPost(FBO_t* fbo, ivec4_t box) {
     p = &ssgi.programs[SGP_TRACE];
     SSGI_COMMON(p);
     SSGI_SetVec4(p, SGU_PARAMS, radius, (float)slices, (float)steps, 0.6f * ssgi.lowHeight);
-    // R2 sequence: every frame a new, evenly spread shift of the noise; the
-    // exposure the frame gets after this (SSGI_Exposure, with the tone
-    // mapper's auto exposure) so the shader knows what looks bright on screen
-    exposure = SSGI_Exposure(tone, &levelsTex);
+    // R2 sequence: every frame a new, evenly spread shift of the noise
     SSGI_SetVec4(p, SGU_PARAMS2, fmodf(ssgi.frame * 0.7548776662f, 1.0f), fmodf(ssgi.frame * 0.5698402910f, 1.0f), 0.0f,
                  exposure);
     SSGI_SetVec4(p, SGU_TONE, tone[0], tone[1], tone[2], tone[3]);
-    if (levelsTex)
-        SSGI_Bind(SGTMU_LEVELS, levelsTex);
     SSGI_Draw(&ssgi.trace);
 
     /* 4: temporal accumulation */

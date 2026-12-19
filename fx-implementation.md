@@ -468,6 +468,22 @@ the effect on). Dynamic lights and the view weapon never get it. Fullbright
 skins (the cine preset's `keel/bright` enemies) take no light, so no
 contact shadow either.
 
+## Indirect light of lava, r_ssgi (FX-39b)
+
+`r_ssgi` (tr_ssgi.c) lets what is near white on screen send up to ~4x its colour, as an emitter. Lava never gets
+there: dumped from the gather's own input (cliffside, cine preset, exposure 1.0), its cracks reach red 0.3-3 but
+cover 6 % of the pool, and at the mips the gather reads the pool averages red 0.2, less than the lit rock. No
+brightness measure separates it from a lit wall: on the blend of luminance and brightest channel of the lens flare
+the amber walls of japanesecastles (.67 .40 .10) score 0.56 and a lava crack (.67 .16 .08) 0.48, and that rule
+raised the light the amber corridor sends by 24 %. The hue does: green over red is 0.11-0.22 in the lava, 0.35 in
+the rock it lights, 0.55 in a blast's fire, 0.66 in the amber walls; a red wall has no more green than blue.
+
+So `PASS_HOT` finds the red-hot texels of the low resolution frame, before the mips, and writes the light they send
+on top of their colour into its unused alpha; the mips average it and the gather adds it. The colours are the same
+blit as before, so without red-hot texels the result is the same. The test looks at the red left without last
+frame's bounce: judged with it, a rock lit red by the end of a blast sent more for being lit and glowed at
+`r_ssgiStrength 4` (a loop; +13 to +25 levels against +10).
+
 ## Lens flares and lens dirt (FX-40)
 
 `r_lensFlare` 0/1/2 (2 = demos only), `r_lensFlareStrength`, `r_lensDirt` (strength, 0 = off), plus
