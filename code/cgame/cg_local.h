@@ -2404,7 +2404,7 @@ qboolean CG_SphereInView(const vec3_t origin, float radius);
 qboolean CG_PlayerOccluded(const centity_t* cent);
 qboolean CG_LightOccluded(const vec3_t origin);
 qboolean CG_PointOccluded(const vec3_t origin);
-qboolean CG_LightFxAmbient(const vec3_t origin, float radius, float r, float g, float b);
+qboolean CG_LightFxAmbient(const vec3_t origin, float radius, float r, float g, float b, qboolean area);
 
 // cg_weaponfx.c
 void CG_WeaponFxInit(void);
@@ -2641,6 +2641,8 @@ void trap_R_AddPolyToScene(qhandle_t hShader, int numVerts, const polyVert_t* ve
 void trap_R_AddPolysToScene(qhandle_t hShader, int numVerts, const polyVert_t* verts, int numPolys);
 void trap_R_AddLightToScene(const vec3_t org, float intensity, float r, float g, float b);
 void trap_R_AddAdditiveLightToScene(const vec3_t org, float intensity, float r, float g, float b);
+// a light that stands for a glowing area or a fill: it casts no shadows
+void trap_R_AddAreaLightToScene(const vec3_t org, float intensity, float r, float g, float b);
 int trap_R_LightForPoint(vec3_t point, vec3_t ambientLight, vec3_t directedLight, vec3_t lightDir);
 void trap_R_RenderScene(const refdef_t* fd);
 void trap_R_BeginBloomScene(void);
@@ -2697,7 +2699,8 @@ void CG_SplitBeginFrame(void);
 void CG_SplitOwner(int owner);
 void CG_SplitRecordEntity(const refEntity_t* re);
 void CG_SplitRecordPolys(qhandle_t shader, int numVerts, const polyVert_t* verts, int num);
-void CG_SplitRecordLight(const vec3_t org, float intensity, float r, float g, float b, qboolean additive);
+typedef enum { SPLIT_LIGHT_POINT, SPLIT_LIGHT_ADDITIVE, SPLIT_LIGHT_AREA } splitLight_t;
+void CG_SplitRecordLight(const vec3_t org, float intensity, float r, float g, float b, splitLight_t type);
 void CG_SplitStopRecording(void);
 qboolean CG_SplitRender(void);
 void CG_SplitDraw2D(void);

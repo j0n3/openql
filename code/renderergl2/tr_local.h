@@ -140,6 +140,7 @@ typedef struct dlight_s {
 
     vec3_t transformed;
     int additive;
+    qboolean area;  // stands for a glowing area or a fill: never a shadow caster
 
     // r_dlightShadows (tr_dlightshadow.c): the light's place in the shadow
     // atlas, -1 without a shadow, and which of its six faces were drawn
@@ -2298,6 +2299,7 @@ void RE_AddRefEntityToScene(const refEntity_t* ent);
 void RE_AddPolyToScene(qhandle_t hShader, int numVerts, const polyVert_t* verts, int num);
 void RE_AddLightToScene(const vec3_t org, float intensity, float r, float g, float b);
 void RE_AddAdditiveLightToScene(const vec3_t org, float intensity, float r, float g, float b);
+void RE_AddAreaLightToScene(const vec3_t org, float intensity, float r, float g, float b);
 void RE_BeginScene(const refdef_t* fd);
 void RE_RenderScene(const refdef_t* fd);
 void RE_EndScene(void);

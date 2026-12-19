@@ -24,7 +24,7 @@ Foundation, Inc., 51 Franklin St, Fifth Floor, Boston, MA  02110-1301  USA
 
 #include "tr_types.h"
 
-#define REF_API_VERSION 15
+#define REF_API_VERSION 16
 
 typedef struct {
     void (*Shutdown)(qboolean destroyWindow);
@@ -115,6 +115,11 @@ typedef struct {
     // the lamps of the loaded map (tr_beams.c), for the cgame (lamp insects):
     // MAP_LAMP_FLOATS floats each, the number written; 0 without them
     int (*MapLamps)(float* lamps, int maxLamps);
+
+    // a dynamic light that stands for a glowing area or a fill (a lava pool):
+    // it lights like AddLightToScene but never casts shadows (r_dlightShadows).
+    // NULL in renderers without such shadows: use AddLightToScene
+    void (*AddAreaLightToScene)(const vec3_t org, float intensity, float r, float g, float b);
 } refexport_t;
 
 typedef struct {

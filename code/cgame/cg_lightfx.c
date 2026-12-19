@@ -101,6 +101,7 @@ typedef struct {
     vec3_t color;
     float radius;
     float score;
+    qboolean area; // stands for a glowing area or a fill: casts no shadows
 } lfxOut_t;
 
 /*
@@ -320,7 +321,7 @@ Queues one light for this frame.  rank weighs it against the others: the
 renderer takes MAX_DLIGHTS in all (stock lights included), so the lights that
 matter most to this view go first and the rest are left out.
 */
-static void CG_LightFxEmit(const vec3_t origin, float radius, vec3_t color, float rank) {
+static void CG_LightFxEmit(const vec3_t origin, float radius, vec3_t color, float rank, qboolean area) {
     lfxOut_t* o;
     float m, d;
 
@@ -354,6 +355,7 @@ static void CG_LightFxEmit(const vec3_t origin, float radius, vec3_t color, floa
     VectorCopy(origin, o->origin);
     VectorCopy(color, o->color);
     o->radius = radius;
+    o->area = area;
     // Full while the view is inside it, then falling off with distance.
     d = Distance(origin, cg.refdef.vieworg) - radius;
     o->score = rank * m * radius / (radius + (d > 0.0f ? d : 0.0f));
@@ -367,7 +369,7 @@ static void CG_LightFxEmitSource(const vec3_t origin, float radius, vec3_t color
     if (!CG_SphereInView(origin, radius) || CG_LightOccluded(origin)) {
         return;
     }
-    CG_LightFxEmit(origin, radius, color, rank);
+    CG_LightFxEmit(origin, radius, color, rank, qfalse);
 }
 
 static int QDECL CG_LightFxOutCmp(const void* a, const void* b) {
@@ -453,7 +455,11 @@ static void CG_LightFxFlush(void) {
             CG_Printf("lightfx light %i: %.5f %.5f %.5f radius %.1f color %.3f %.3f %.3f\n", cg.time, o->origin[0],
                       o->origin[1], o->origin[2], o->radius, o->color[0], o->color[1], o->color[2]);
         }
-        trap_R_AddLightToScene(o->origin, o->radius, o->color[0], o->color[1], o->color[2]);
+        if (o->area) {
+            trap_R_AddAreaLightToScene(o->origin, o->radius, o->color[0], o->color[1], o->color[2]);
+        } else {
+            trap_R_AddLightToScene(o->origin, o->radius, o->color[0], o->color[1], o->color[2]);
+        }
     }
     lfx_lastCount = n;
     lfx_numOut = 0;
@@ -939,17 +945,18 @@ qboolean CG_LightFxMissile(const vec3_t origin, float radius, const float* color
 
 /*
 A steady light of the map (lava, cg_lavafx.c) through the budget, ranked
-below everything else.  Returns qfalse when lightFx is off (the caller adds
+below everything else.  area: it stands for a glowing surface, not a point, and
+casts no shadows.  Returns qfalse when lightFx is off (the caller adds
 it itself).
 */
-qboolean CG_LightFxAmbient(const vec3_t origin, float radius, float r, float g, float b) {
+qboolean CG_LightFxAmbient(const vec3_t origin, float radius, float r, float g, float b, qboolean area) {
     vec3_t c;
 
     if (!CG_LightFxOn()) {
         return qfalse;
     }
     VectorSet(c, r, g, b);
-    CG_LightFxEmit(origin, radius, c, 0.5f);
+    CG_LightFxEmit(origin, radius, c, 0.5f, area);
     return qtrue;
 }
 
@@ -1616,7 +1623,8 @@ void CG_AddLightFx(void) {
                 break;
             }
             VectorScale(h->color, h->level * scale, color);
-            CG_LightFxEmit(h->origin, cg_lightFxPlayerRadius.value, color, 1.0f);
+            // the glow of a whole body, not of the point above its head: an area light
+            CG_LightFxEmit(h->origin, cg_lightFxPlayerRadius.value, color, 1.0f, qtrue);
         }
     }
     lfx_numHalos = 0;

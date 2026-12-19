@@ -45,7 +45,7 @@ typedef struct {
     vec3_t org;
     float intensity;
     float r, g, b;
-    qboolean additive;
+    splitLight_t type;
 } spLight_t;
 
 static spEnt_t spEnts[SP_MAX_ENTS];
@@ -258,7 +258,7 @@ void CG_SplitRecordPolys(qhandle_t shader, int numVerts, const polyVert_t* verts
     spNumPolys++;
 }
 
-void CG_SplitRecordLight(const vec3_t org, float intensity, float r, float g, float b, qboolean additive) {
+void CG_SplitRecordLight(const vec3_t org, float intensity, float r, float g, float b, splitLight_t type) {
     spLight_t* l;
 
     if (!spRecording || spNumLights >= SP_MAX_LIGHTS) {
@@ -270,7 +270,7 @@ void CG_SplitRecordLight(const vec3_t org, float intensity, float r, float g, fl
     l->r = r;
     l->g = g;
     l->b = b;
-    l->additive = additive;
+    l->type = type;
 }
 
 void CG_SplitStopRecording(void) {
@@ -376,8 +376,10 @@ void CG_SplitReplay(int client) {
     for (i = 0; i < spNumLights; i++) {
         const spLight_t* l = &spLights[i];
 
-        if (l->additive) {
+        if (l->type == SPLIT_LIGHT_ADDITIVE) {
             trap_R_AddAdditiveLightToScene(l->org, l->intensity, l->r, l->g, l->b);
+        } else if (l->type == SPLIT_LIGHT_AREA) {
+            trap_R_AddAreaLightToScene(l->org, l->intensity, l->r, l->g, l->b);
         } else {
             trap_R_AddLightToScene(l->org, l->intensity, l->r, l->g, l->b);
         }

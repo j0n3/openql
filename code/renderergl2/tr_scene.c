@@ -199,7 +199,7 @@ void RE_AddRefEntityToScene(const refEntity_t* ent) {
     r_numentities++;
 }
 
-void RE_AddDynamicLightToScene(const vec3_t org, float intensity, float r, float g, float b, int additive) {
+static void RE_AddDynamicLightToScene(const vec3_t org, float intensity, float r, float g, float b, int additive, qboolean area) {
     dlight_t* dl;
 
     if (!tr.registered) {
@@ -221,16 +221,21 @@ void RE_AddDynamicLightToScene(const vec3_t org, float intensity, float r, float
     dl->color[1] = g;
     dl->color[2] = b;
     dl->additive = additive;
+    dl->area = area;
     dl->shadowSlot = -1;
     dl->shadowFaces = 0;
 }
 
 void RE_AddLightToScene(const vec3_t org, float intensity, float r, float g, float b) {
-    RE_AddDynamicLightToScene(org, intensity, r, g, b, qfalse);
+    RE_AddDynamicLightToScene(org, intensity, r, g, b, qfalse, qfalse);
 }
 
 void RE_AddAdditiveLightToScene(const vec3_t org, float intensity, float r, float g, float b) {
-    RE_AddDynamicLightToScene(org, intensity, r, g, b, qtrue);
+    RE_AddDynamicLightToScene(org, intensity, r, g, b, qtrue, qfalse);
+}
+
+void RE_AddAreaLightToScene(const vec3_t org, float intensity, float r, float g, float b) {
+    RE_AddDynamicLightToScene(org, intensity, r, g, b, qfalse, qtrue);
 }
 
 void RE_BeginScene(const refdef_t* fd) {

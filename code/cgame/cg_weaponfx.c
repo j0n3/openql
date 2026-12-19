@@ -1692,7 +1692,7 @@ static void WFX_Gauntlet(centity_t* cent, playerState_t* ps, const refEntity_t* 
 
             WFX_GauntletColor(cg_gauntletStyle.integer, rgb);
             VectorScale(rgb, 0.7f * flick, rgb);
-            if (!CG_LightFxAmbient(centre, 120.0f, rgb[0], rgb[1], rgb[2])) {
+            if (!CG_LightFxAmbient(centre, 120.0f, rgb[0], rgb[1], rgb[2], qfalse)) {
                 trap_R_AddLightToScene(centre, 120.0f, rgb[0], rgb[1], rgb[2]);
             }
         }

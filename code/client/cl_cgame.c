@@ -673,6 +673,9 @@ static intptr_t CL_CgameSystemCallsInner(intptr_t* args) {
         case CG_R_ADDADDITIVELIGHTTOSCENE:
             re.AddAdditiveLightToScene(VMA(1), VMF(2), VMF(3), VMF(4), VMF(5));
             return 0;
+        case CG_R_ADDAREALIGHTTOSCENE:
+            (re.AddAreaLightToScene ? re.AddAreaLightToScene : re.AddLightToScene)(VMA(1), VMF(2), VMF(3), VMF(4), VMF(5));
+            return 0;
         case CG_R_RENDERSCENE:
             if (com_frameTimeLogging) {
                 int64_t start = Sys_Microseconds();

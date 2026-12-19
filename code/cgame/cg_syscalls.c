@@ -311,13 +311,18 @@ int trap_R_LightForPoint(vec3_t point, vec3_t ambientLight, vec3_t directedLight
 }
 
 void trap_R_AddLightToScene(const vec3_t org, float intensity, float r, float g, float b) {
-    CG_SplitRecordLight(org, intensity, r, g, b, qfalse);
+    CG_SplitRecordLight(org, intensity, r, g, b, SPLIT_LIGHT_POINT);
     syscall(CG_R_ADDLIGHTTOSCENE, org, PASSFLOAT(intensity), PASSFLOAT(r), PASSFLOAT(g), PASSFLOAT(b));
 }
 
 void trap_R_AddAdditiveLightToScene(const vec3_t org, float intensity, float r, float g, float b) {
-    CG_SplitRecordLight(org, intensity, r, g, b, qtrue);
+    CG_SplitRecordLight(org, intensity, r, g, b, SPLIT_LIGHT_ADDITIVE);
     syscall(CG_R_ADDADDITIVELIGHTTOSCENE, org, PASSFLOAT(intensity), PASSFLOAT(r), PASSFLOAT(g), PASSFLOAT(b));
+}
+
+void trap_R_AddAreaLightToScene(const vec3_t org, float intensity, float r, float g, float b) {
+    CG_SplitRecordLight(org, intensity, r, g, b, SPLIT_LIGHT_AREA);
+    syscall(CG_R_ADDAREALIGHTTOSCENE, org, PASSFLOAT(intensity), PASSFLOAT(r), PASSFLOAT(g), PASSFLOAT(b));
 }
 
 void trap_R_RenderScene(const refdef_t* fd) {
