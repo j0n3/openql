@@ -120,6 +120,12 @@ R_RenderView; 2 draws them both ways and compares them texel by texel.
 #ifndef GL_TIMESTAMP
 #define GL_TIMESTAMP 0x8E28
 #endif
+#ifndef GL_TIME_ELAPSED
+#define GL_TIME_ELAPSED 0x88BF
+#endif
+#ifndef GL_QUERY_COUNTER_BITS
+#define GL_QUERY_COUNTER_BITS 0x8864
+#endif
 
 #define DSHADOW_GUARD 3        // texels of guard band around each face
 #define DSHADOW_SAME 4.0f      // lights closer than this share one shadow (an explosion's body and core)
@@ -281,7 +287,9 @@ static int dsNumPrev;
 static const float* dsCurrentOrigin;
 static float dsCurrentRadius;
 
-// GPU timer (r_dlightShadowsProfile): timestamps around the shadow pass
+// GPU timer (r_dlightShadowsProfile): timestamps around the shadow pass.  Apple's
+// OpenGL counts 0 bits for GL_TIMESTAMP: there one GL_TIME_ELAPSED query spans it.
+typedef void(APIENTRY* dsGetQueryiv_t)(GLenum, GLenum, GLint*);
 typedef void(APIENTRY* dsQueryCounter_t)(GLuint, GLenum);
 typedef void(APIENTRY* dsGetQueryObjectui64v_t)(GLuint, GLenum, GLuint64*);
 static dsQueryCounter_t dsQueryCounter;
@@ -290,6 +298,7 @@ static GLuint dsQueries[DSHADOW_QUERIES][2];
 static qboolean dsQueryPending[DSHADOW_QUERIES];
 static int dsQueryIndex;
 static qboolean dsQueryOpen;
+static qboolean dsElapsed;  // no timestamps: an elapsed time query in dsQueries[][1]
 static float dsSamples[DSHADOW_SAMPLES];
 static int dsNumSamples;
 static int dsLastLights, dsLastFaces;
@@ -2046,6 +2055,15 @@ void RB_DlightShadowViewBegin(void) {
             ri.Cvar_Set("r_dlightShadowsProfile", "0");
             return;
         }
+        {
+            dsGetQueryiv_t getQueryiv = (dsGetQueryiv_t)SDL_GL_GetProcAddress("glGetQueryiv");
+            GLint bits = 0;
+
+            if (getQueryiv) {
+                getQueryiv(GL_TIMESTAMP, GL_QUERY_COUNTER_BITS, &bits);
+            }
+            dsElapsed = bits <= 0;
+        }
         for (i = 0; i < DSHADOW_QUERIES; i++) {
             qglGenQueries(2, dsQueries[i]);
         }
@@ -2054,7 +2072,7 @@ void RB_DlightShadowViewBegin(void) {
     // collect what finished, without waiting on the GPU
     for (i = 0; i < DSHADOW_QUERIES; i++) {
         GLint available = 0;
-        GLuint64 t0, t1;
+        GLuint64 t0 = 0, t1 = 0;
 
         if (!dsQueryPending[i]) {
             continue;
@@ -2063,7 +2081,9 @@ void RB_DlightShadowViewBegin(void) {
         if (!available) {
             continue;
         }
-        dsGetQueryObjectui64v(dsQueries[i][0], GL_QUERY_RESULT, &t0);
+        if (!dsElapsed) {
+            dsGetQueryObjectui64v(dsQueries[i][0], GL_QUERY_RESULT, &t0);
+        }
         dsGetQueryObjectui64v(dsQueries[i][1], GL_QUERY_RESULT, &t1);
         dsQueryPending[i] = qfalse;
         if (dsNumSamples < DSHADOW_SAMPLES) {
@@ -2077,11 +2097,18 @@ void RB_DlightShadowViewBegin(void) {
         dsNumSamples = 0;
     }
 
+    if (dsElapsed && dsQueryOpen) {
+        qglEndQuery(GL_TIME_ELAPSED);  // still running: ended, its result dropped
+    }
     dsQueryOpen = qfalse;  // a pass cut short (the surface budget) never closed its timer
     if (dsQueryPending[dsQueryIndex]) {
         return;  // every query still in flight: skip this frame
     }
-    dsQueryCounter(dsQueries[dsQueryIndex][0], GL_TIMESTAMP);
+    if (dsElapsed) {
+        qglBeginQuery(GL_TIME_ELAPSED, dsQueries[dsQueryIndex][1]);
+    } else {
+        dsQueryCounter(dsQueries[dsQueryIndex][0], GL_TIMESTAMP);
+    }
     dsQueryOpen = qtrue;
 }
 
@@ -2115,7 +2142,11 @@ void RB_DlightShadowViewEnd(void) {
     if (!(backEnd.viewParms.dlightShadowMark & 2) || !dsQueryOpen) {
         return;
     }
-    dsQueryCounter(dsQueries[dsQueryIndex][1], GL_TIMESTAMP);
+    if (dsElapsed) {
+        qglEndQuery(GL_TIME_ELAPSED);
+    } else {
+        dsQueryCounter(dsQueries[dsQueryIndex][1], GL_TIMESTAMP);
+    }
     dsQueryPending[dsQueryIndex] = qtrue;
     dsQueryIndex = (dsQueryIndex + 1) % DSHADOW_QUERIES;
     dsQueryOpen = qfalse;
