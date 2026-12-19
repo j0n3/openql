@@ -11,7 +11,7 @@
 uniform sampler2D u_DiffuseMap;   // the caustic net
 uniform sampler2D u_LightMap;
 
-uniform vec4  u_EnableTextures;   // x: 0 vertex colour, 1 lightmap, 2 entity light
+uniform vec4  u_EnableTextures;   // x: 0 vertex colour, 1 lightmap, 2 entity light; z: curved world model
 uniform vec3  u_ViewOrigin;
 
 #define MAX_CAUSTIC_VIEW 16
@@ -132,10 +132,11 @@ void main()
 		// projected down from the water plane along the refracted light, which
 		// drifts sideways with depth: a little for all, and towards a wall for
 		// the wall itself, so the net runs down it stretched rather than in streaks.
-		// Not on models (lit by the light grid): their normals turn within a few
-		// units, and a drift of 0.6 x depth along them squeezed the net into thin
-		// vertical stripes across a player's legs and arms
-		float wall = u_EnableTextures.x > 1.5 ? 0.0 : 0.6;
+		// Not on models, neither entities (lit by the light grid) nor the ones
+		// baked into the world (z): their normals turn within a few units, and a
+		// drift of 0.6 x depth along them squeezed the net into thin stripes
+		// across a player's legs and arms, or a skull on the floor of a pool
+		float wall = u_EnableTextures.x > 1.5 || u_EnableTextures.z > 0.5 ? 0.0 : 0.6;
 		vec2  p = pos.xy + (vec2(0.3, 0.2) - n.xy * wall) * depth;
 		vec2  warp = 0.035 * sin(p.yx * (s * 4.4) + vec2(u_CausticParams.w, u_CausticParams.w * 1.3));
 		vec2  uv1 = p * s + u_CausticScroll.xy + warp;

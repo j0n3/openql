@@ -2034,6 +2034,10 @@ int R_CullPointAndRadius(const vec3_t origin, float radius);
 int R_CullLocalPointAndRadius(const vec3_t origin, float radius);
 
 void R_SetupProjection(viewParms_t* dest, float zProj, float zFar, qboolean computeFrustum);
+void R_SetupProjectionZ(viewParms_t* dest);
+void R_RotateForViewer(void);
+void R_AddEntitySurface(int entityNum);
+void R_AddEntitySurfaces(void);
 void R_RotateForEntity(const trRefEntity_t* ent, const viewParms_t* viewParms, orientationr_t* or);
 
 void GL_BindToTMU(image_t* image, int tmu);

@@ -1179,7 +1179,7 @@ void R_SortDrawSurfs(drawSurf_t* drawSurfs, int numDrawSurfs) {
     R_AddDrawSurfCmd(drawSurfs, numDrawSurfs);
 }
 
-static void R_AddEntitySurface(int entityNum) {
+void R_AddEntitySurface(int entityNum) {
     trRefEntity_t* ent;
     shader_t* shader;
 
