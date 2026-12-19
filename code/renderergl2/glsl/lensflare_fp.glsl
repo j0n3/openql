@@ -4,7 +4,8 @@
 //                 the tone mapping will apply, through a soft threshold, so
 //                 only the brightest pixels are left.  4 bilinear taps, 16
 //                 pixels per texel.  Plus the map's sun, where the sky shows
-//                 in its direction.
+//                 in its direction, and the explosions, where nothing solid
+//                 is in front of them.
 // PASS_DOWN       half the size again, a small tent blur on the way.
 // PASS_ENERGY     how much bright light reaches each part of the lens: every
 //                 texel of the smallest image, weighted by a wide, heavy
@@ -75,9 +76,17 @@ float toneExposure(float fixedPart)
 // u_Params2  the map's sun, when the sky shows where it is: xy its place
 //            in the view, z its radius in view heights, w its brightness
 // u_SunColor rgb: the sun's colour, w: view aspect (width / height)
+// u_Blasts   the explosions: xy the place in the view, z the radius in view
+//            heights, w the scene depth of the blast (window, 0..1)
+// u_BlastColors  rgb: colour times brightness, in units of white on screen;
+//            w: 1, 0 ends the list
 
 uniform sampler2D u_Depth;
 uniform vec4 u_SunColor;
+
+#define BLASTS 4 // LF_BLASTS in tr_lensflare.c
+uniform vec4 u_Blasts[BLASTS];
+uniform vec4 u_BlastColors[BLASTS];
 
 vec3 brightTap(vec2 uv, float exposure)
 {
@@ -89,12 +98,20 @@ vec3 brightTap(vec2 uv, float exposure)
 	return c * smoothstep(u_Params.x - u_Params.y, u_Params.x, b) / (1.0 + 0.5 * max(b - 1.0, 0.0));
 }
 
-// how much of the sky shows at a tap: the sky is drawn at the far plane
-float skyTap(vec2 uv)
+// 1 where the scene at a tap is at least this deep.  The sky is drawn at the
+// far plane, so past 0.99999 is the sky
+float depthTap(vec2 uv, float depth)
 {
 	vec2 lo = u_SourceRect.xy + 0.5 * u_SourceTexel.xy;
 	vec2 hi = u_SourceRect.xy + u_SourceRect.zw - 0.5 * u_SourceTexel.xy;
-	return step(0.99999, texture(u_Depth, min(max(uv, lo), hi)).r);
+	return step(depth, texture(u_Depth, min(max(uv, lo), hi)).r);
+}
+
+// how much of the texel is at least this deep
+float openAt(vec2 uv, vec2 t, float depth)
+{
+	return 0.25 * (depthTap(uv + vec2(-t.x, -t.y), depth) + depthTap(uv + vec2(t.x, -t.y), depth) +
+	               depthTap(uv + vec2(-t.x, t.y), depth) + depthTap(uv + vec2(t.x, t.y), depth));
 }
 
 void main()
@@ -113,10 +130,22 @@ void main()
 		float d = length((var_TexCoords - u_Params2.xy) * vec2(u_SunColor.w, 1.0)) / u_Params2.z;
 
 		if (d < 1.0) {
-			float sky = 0.25 * (skyTap(uv + vec2(-t.x, -t.y)) + skyTap(uv + vec2(t.x, -t.y)) +
-			                    skyTap(uv + vec2(-t.x, t.y)) + skyTap(uv + vec2(t.x, t.y)));
+			float sky = openAt(uv, t, 0.99999);
 			c += u_SunColor.rgb * (u_Params2.w * sky * (1.0 - smoothstep(0.5, 1.0, d)));
 		}
+	}
+
+	// The explosions: once exposed and tone mapped a fireball is no brighter
+	// than the sky, so the threshold above leaves it out.  Each is a soft disc
+	// at its light, hidden pixel by pixel by whatever is nearer.  It fills in
+	// for the fireball, so a core that did pass is not counted twice.
+	for (int i = 0; i < BLASTS; i++) {
+		if (u_BlastColors[i].w <= 0.0)
+			break;
+		float d = length((var_TexCoords - u_Blasts[i].xy) * vec2(u_SunColor.w, 1.0)) / u_Blasts[i].z;
+
+		if (d < 1.0)
+			c = max(c, u_BlastColors[i].rgb * (openAt(uv, t, u_Blasts[i].w) * (1.0 - smoothstep(0.3, 1.0, d))));
 	}
 
 	out_Color = vec4(c, 0.0);

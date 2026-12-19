@@ -471,7 +471,7 @@ contact shadow either.
 ## Lens flares and lens dirt (FX-40)
 
 `r_lensFlare` 0/1/2 (2 = demos only), `r_lensFlareStrength`, `r_lensDirt` (strength, 0 = off), plus
-`r_lensFlareThreshold`, `r_lensFlareSun`, `r_lensFlareDebug` (cheat) and `r_lensFlareProfile` (GPU ms).
+`r_lensFlareThreshold`, `r_lensFlareSun`, `r_lensFlareExplosions`, `r_lensFlareDebug` (cheat) and `r_lensFlareProfile` (GPU ms).
 `code/renderergl2/tr_lensflare.c`, `glsl/lensflare_{vp,fp}.glsl` (one fragment file, one `PASS_*` define per
 pass), one call in `RB_PostProcess` right after `RB_Taa`. All off by default; off, nothing is allocated and
 `RB_LensFlare` returns on its first line. Setting either cvar makes the scene render target at the next
@@ -508,6 +508,18 @@ delivered 1.5 the cine preset got no flares from rocket blasts at all, only from
 disc 6x white where the sky shows (depth 1.0, so walls and players hide it pixel by pixel); the composite draws
 its core and glow and lets it light the dirt around it. Only when a sky was drawn this view
 (`backEnd.skyRenderedThisView`), so nothing with `r_fastsky 1` (the clean config's default).
+
+**Explosions (FX-40b).** Under the cine preset a fireball sits at ~0.5 before the tone map, sky territory, so no
+threshold lets it in without the sky. `LF_FindBlasts` adds the four strongest blasts to the bright pass from
+`refdef.dlights`: a soft disc at the light, as deep as the light minus 8 units, so whatever is nearer hides it
+pixel by pixel, like the sun. A blast is told from every other light by what only `CG_LightFxShade` does: two
+lights at the very same point, a body and a core about half its size while the flash lasts (measured: rocket 363 and
+180 units). Rail beams, missiles, muzzles, lightning, carriers and lava are single lights. The core's colour holds the
+age (the flash decays to nothing in ~280 ms for a rocket), so the brightness follows it without state in the renderer.
+The disc is 0.15 of the core's radius (~25 units), clamped to 0.008-0.05 view heights; under the smallest it loses
+brightness with its area, so far blasts flare less. It is a `max` with the scene, not a sum: a core that passed the
+threshold by itself is not counted twice. Level 1 = white; 3 burned the halo ring of a blast near the centre to
+white. With `cg_lightFx 0` there are no pairs and nothing changes.
 
 **The dirt** is generated at first use from a fixed seed (768x432 RGBA8, value-noise film, 14 smudges and wipe
 marks, ~830 dust specks of many sizes, the big ones out of focus with a rim); no image file. It is lit by
