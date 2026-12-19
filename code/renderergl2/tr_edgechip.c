@@ -1774,6 +1774,199 @@ static void EC_AddRunOnce(const ecEdge_t* proto, float ua, float ub, const float
     EC_AddRun(proto, ua, ub, dmax);
 }
 
+/*
+=============================================================================
+What touches an edge that is not a brush: curves and models
+
+A curved wall or a model can end right on a brush's edge and close the wall
+with it, with no brush behind.  Chipping that edge would open a slit between
+the two, so the stretch of an edge that one of them touches stays plain.
+=============================================================================
+*/
+
+#define EC_TGRID_CELL 32.0f
+#define EC_TGRID_HASH 8192
+#define EC_TOUCH_RADIUS 0.75f
+#define EC_TGRID_MAXCELLS 4096.0
+
+static struct {
+    float (*tri)[9];
+    int numTris, maxTris;
+    int* ref;  // triangle of each grid entry
+    int* next;
+    int num, maxRef, max;
+    int head[EC_TGRID_HASH];
+    int numHeld;
+} ect;
+
+static unsigned EC_TGridHash(int x, int y, int z) {
+    return EC_Hash((unsigned)x * 73856093U ^ (unsigned)y * 19349663U ^ (unsigned)z * 83492791U) & (EC_TGRID_HASH - 1);
+}
+
+static void EC_FreeTouchGrid(void) {
+    EC_FREE(ect.tri);
+    EC_FREE(ect.ref);
+    EC_FREE(ect.next);
+    ect.numTris = ect.maxTris = ect.num = ect.maxRef = ect.max = 0;
+}
+
+// the drawn triangles of the map's curves and models, in a coarse grid
+static void EC_BuildTouchGrid(void) {
+    int s, i, a, x, y, z;
+
+    EC_FreeTouchGrid();
+    ect.numHeld = 0;
+    for (i = 0; i < EC_TGRID_HASH; i++)
+        ect.head[i] = -1;
+
+    for (s = 0; s < ec.w->numsurfaces; s++) {
+        const msurface_t* surf = &ec.w->surfaces[s];
+        const srfBspSurface_t* cv = (const srfBspSurface_t*)surf->data;
+        const shader_t* sh = surf->shader;
+
+        if (!cv || (cv->surfaceType != SF_GRID && cv->surfaceType != SF_TRIANGLES) || !cv->verts || !cv->indexes)
+            continue;
+        if (!sh || sh->isSky || (sh->surfaceFlags & (SURF_NODRAW | SURF_SKY)))
+            continue;
+
+        for (i = 0; i + 2 < cv->numIndexes; i += 3) {
+            vec3_t mins, maxs;
+            float* t;
+            int lo[3], hi[3];
+            double cells = 1.0;
+
+            if (cv->indexes[i] >= (glIndex_t)cv->numVerts || cv->indexes[i + 1] >= (glIndex_t)cv->numVerts || cv->indexes[i + 2] >= (glIndex_t)cv->numVerts)
+                continue;
+            EC_GROW(ect.tri, ect.numTris, ect.maxTris, 1);
+            if (!ect.tri) {
+                EC_FreeTouchGrid();
+                return;
+            }
+            t = ect.tri[ect.numTris];
+            VectorCopy(cv->verts[cv->indexes[i]].xyz, t);
+            VectorCopy(cv->verts[cv->indexes[i + 1]].xyz, t + 3);
+            VectorCopy(cv->verts[cv->indexes[i + 2]].xyz, t + 6);
+            ClearBounds(mins, maxs);
+            AddPointToBounds(t, mins, maxs);
+            AddPointToBounds(t + 3, mins, maxs);
+            AddPointToBounds(t + 6, mins, maxs);
+            for (a = 0; a < 3; a++) {
+                float lof = Com_Clamp(-MAX_WORLD_COORD, MAX_WORLD_COORD, mins[a] - EC_TOUCH_RADIUS);
+                float hif = Com_Clamp(-MAX_WORLD_COORD, MAX_WORLD_COORD, maxs[a] + EC_TOUCH_RADIUS);
+                if (!(lof <= hif))
+                    cells = 0.0;  // not a number
+                lo[a] = (int)floor(lof / EC_TGRID_CELL);
+                hi[a] = (int)floor(hif / EC_TGRID_CELL);
+                cells *= (double)(hi[a] - lo[a] + 1);
+            }
+            // (never seen) a triangle as big as the map: too many cells, and it closes no slit
+            if (cells < 1.0 || cells > EC_TGRID_MAXCELLS)
+                continue;
+            for (x = lo[0]; x <= hi[0]; x++)
+                for (y = lo[1]; y <= hi[1]; y++)
+                    for (z = lo[2]; z <= hi[2]; z++) {
+                        unsigned h = EC_TGridHash(x, y, z);
+                        EC_GROW(ect.ref, ect.num, ect.maxRef, 1);
+                        EC_GROW(ect.next, ect.num, ect.max, 1);
+                        if (!ect.ref || !ect.next) {
+                            EC_FreeTouchGrid();
+                            return;
+                        }
+                        ect.ref[ect.num] = ect.numTris;
+                        ect.next[ect.num] = ect.head[h];
+                        ect.head[h] = ect.num++;
+                    }
+            ect.numTris++;
+        }
+    }
+}
+
+// squared distance from a point to a triangle
+static float EC_PointTriDist2(const vec3_t p, const float* a, const float* b, const float* c) {
+    vec3_t ab, ac, ap, bp, cp, q;
+    float d1, d2, d3, d4, d5, d6, va, vb, vc, v, w, denom;
+
+    VectorSubtract(b, a, ab);
+    VectorSubtract(c, a, ac);
+    VectorSubtract(p, a, ap);
+    d1 = DotProduct(ab, ap);
+    d2 = DotProduct(ac, ap);
+    if (d1 <= 0.0f && d2 <= 0.0f)
+        return DotProduct(ap, ap);
+    VectorSubtract(p, b, bp);
+    d3 = DotProduct(ab, bp);
+    d4 = DotProduct(ac, bp);
+    if (d3 >= 0.0f && d4 <= d3)
+        return DotProduct(bp, bp);
+    vc = d1 * d4 - d3 * d2;
+    if (vc <= 0.0f && d1 >= 0.0f && d3 <= 0.0f) {
+        v = (d1 - d3) != 0.0f ? d1 / (d1 - d3) : 0.0f;
+        VectorMA(a, v, ab, q);
+        return DistanceSquared(p, q);
+    }
+    VectorSubtract(p, c, cp);
+    d5 = DotProduct(ab, cp);
+    d6 = DotProduct(ac, cp);
+    if (d6 >= 0.0f && d5 <= d6)
+        return DotProduct(cp, cp);
+    vb = d5 * d2 - d1 * d6;
+    if (vb <= 0.0f && d2 >= 0.0f && d6 <= 0.0f) {
+        w = (d2 - d6) != 0.0f ? d2 / (d2 - d6) : 0.0f;
+        VectorMA(a, w, ac, q);
+        return DistanceSquared(p, q);
+    }
+    va = d3 * d6 - d5 * d4;
+    if (va <= 0.0f && (d4 - d3) >= 0.0f && (d5 - d6) >= 0.0f) {
+        vec3_t bc;
+        float sum = (d4 - d3) + (d5 - d6);
+        w = sum != 0.0f ? (d4 - d3) / sum : 0.0f;
+        VectorSubtract(c, b, bc);
+        VectorMA(b, w, bc, q);
+        return DistanceSquared(p, q);
+    }
+    denom = va + vb + vc;
+    if (denom == 0.0f)
+        return DotProduct(ap, ap);  // no area
+    v = vb / denom;
+    w = vc / denom;
+    VectorMA(a, v, ab, q);
+    VectorMA(q, w, ac, q);
+    return DistanceSquared(p, q);
+}
+
+static qboolean EC_Touched(const vec3_t p) {
+    int i;
+
+    if (!ect.numTris)
+        return qfalse;
+    for (i = ect.head[EC_TGridHash((int)floor(p[0] / EC_TGRID_CELL), (int)floor(p[1] / EC_TGRID_CELL), (int)floor(p[2] / EC_TGRID_CELL))]; i >= 0; i = ect.next[i]) {
+        const float* t = ect.tri[ect.ref[i]];
+        if (EC_PointTriDist2(p, t, t + 3, t + 6) <= EC_TOUCH_RADIUS * EC_TOUCH_RADIUS)
+            return qtrue;
+    }
+    return qfalse;
+}
+
+// a curve or a model touches the edge at p, or one of its faces as deep as a chip may cut
+static qboolean EC_EdgeTouched(const ecEdge_t* e, const vec3_t p, const float* dmax) {
+    int j;
+    float d;
+    vec3_t q;
+
+    if (!ect.numTris)
+        return qfalse;
+    if (EC_Touched(p))
+        return qtrue;
+    for (j = 0; j < 2; j++) {
+        for (d = 1.0f; d < dmax[j] + 1.0f; d += 1.0f) {
+            VectorMA(p, MIN(d, dmax[j]), e->t[j], q);
+            if (EC_Touched(q))
+                return qtrue;
+        }
+    }
+    return qfalse;
+}
+
 static void EC_FindEdges(void) {
     int s, i, j;
     float maxDepth = 8.0f * ec.depthScale;
@@ -1870,6 +2063,10 @@ static void EC_FindEdges(void) {
                         VectorMA(q, 0.5f, proto.n[j], q);
                         if (open && EC_PointInSolid(q))
                             open = qfalse;
+                    }
+                    if (open && EC_EdgeTouched(&proto, p, dmax)) {
+                        open = qfalse;
+                        ect.numHeld++;
                     }
                 }
 
@@ -5986,7 +6183,9 @@ void R_EdgeChipWorld(world_t* w, const byte* fileBase, int fileLen, const dheade
     EC_BuildBrushGrid();
     tEdges = ri.Milliseconds();
     EC_FindCandidates();
+    EC_BuildTouchGrid();
     EC_FindEdges();
+    EC_FreeTouchGrid();
     if (r_edgeChipDebug->integer & 2) {
         EC_WriteCams();
         EC_KeepForSweep();
@@ -6178,6 +6377,9 @@ void R_EdgeChipWorld(world_t* w, const byte* fileBase, int fileLen, const dheade
     ri.Printf(PRINT_ALL, "r_edgeChip %d: %d convex edges, %d open stretches (%d closed, %d against a plain face, %d not cut), %d depth samples held back, %d cuts left whole, %d polygons rejoined, %d stretches left plain unsealed (%d passes), %d surfaces chipped, %d -> %d triangles (+%d, chamfers %d), static buffer %.1f MB, %d ms\n",
               ec.level, ec.numEdgesFound, ec.numEdgesExposed, ec_stripsBuilt, ec_stripsPatched, ec_stripsSkipped, ec.numSamplesClamped, ec.numCutFailed, ec.numTJunctionPolys, ec.numDropped, ec.numPasses, numChipped, origTris, origTris + addedTris, addedTris, ec_stripTris,
               (ecv_numVerts * sizeof(srfVert_t) + ecv_numIndexes * sizeof(unsigned)) / (1024.0f * 1024.0f), ri.Milliseconds() - startTime);
+
+    if (ect.numHeld)
+        ri.Printf(PRINT_ALL, "r_edgeChip: %d edge samples left plain where a curve or a model touches the edge\n", ect.numHeld);
 
     if (r_edgeChipDebug->integer & 1)
         ri.Printf(PRINT_ALL, "edgechip: load times: sides %d ms, edges %d ms, chips %d ms, sealing %d ms, safety %d ms, buffer %d ms%s\n", tEdges - startTime,
