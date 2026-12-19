@@ -181,6 +181,11 @@ typedef int clipHandle_t;
 #define ROLL 2
 
 #define MAX_STRING_CHARS 1024
+
+// a lamp of the map, renderer to cgame (refexport_t.MapLamps, CG_R_MAPLAMPS):
+// origin xyz, size (its fixture's radius), dir xyz (where its light goes, 0
+// for every way), brightness 0 to 1
+#define MAP_LAMP_FLOATS 8
 #define MAX_STRING_TOKENS 1024
 #define MAX_TOKEN_CHARS 1024
 

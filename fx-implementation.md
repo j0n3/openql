@@ -420,6 +420,34 @@ the air towards the eye: a halo around each, cut by whatever is in front of it. 
 - Left out: smoke density (tr_smoke.c's volume is private), extinction along the ray, a temporal filter for the
   march.
 
+## Light beams of the maps, r_softBeams, r_beamLights, cg_lampInsects (FX-57)
+
+The additive cones, shafts, god ray planes, lamp flares and glow cards the maps fake light with, found when a map
+loads (`R_BeamsDetect`, one rule per family). Code: `code/renderergl2/tr_beams.c`, `BeamFade` and `BeamDepthFade` in
+`glsl/generic_fp.glsl`, `code/cgame/cg_lampinsects.c`. All three cvars are 0 off (default), 1 always, 2 demos only;
+at 0 the frame is the one without them. `beamList` (`short`, `active`, `at x y z`) lists what was found.
+
+- **Soft beams.** A cone is a hollow shell: what the eye sees through its middle is its near and its far side. The
+  far side is often a few units off the wall the lamp hangs on, so a depth fade over 24 units took up to half of the
+  cone. Now a beam fades (1) towards its silhouette; (2) along its axis into its far end, over `r_softBeamsDepth`
+  (24) units and at most a quarter of its length, where the end is the far end of the mesh or the point before it
+  where the axis enters a structural solid (`beam_t.end`, found at load): this is the floor contact, alike for both
+  sides and whatever is behind; (3) by depth only over a quarter of its radius at the fragment (3 to 9 units for a
+  dredwerkz cone) where something else cuts into it, and not at the lamp.
+- `r_softBeamsFalloff` (extra thinning along the length) is 0 by default: the beam images fall off by themselves,
+  and it dims the middle.
+- **Beam lights** are no dlights: `refdef.dlights` never holds them, so they take no place in `r_dlightShadows`,
+  `r_dlightVolumetric` or `cg_lightFxMax`. They are folded into the light grid light of a model
+  (`R_BeamLightsEntity`) and handed to the smoke, where they only take the places the dynamic lights leave free.
+- What a model gets is subtle on purpose: the light grid under a lamp already holds the lamp (cone 27 of dredwerkz:
+  ambient over 255, directed 252 from straight above). The beam adds up to 128 grid units to the directed light,
+  under a ceiling of 400; its strength falls to a half at the far end of the cone, not to nothing before the floor.
+- **Insects** have a shader of their own (`ioqlLampInsect`, with `polygonOffset`) so they are no soft sprites.
+- Cost on Corvus (Apple M5 Pro), dredwerkz tour demo, 1440p, mean frame of 3 runs: live 1.94 ms off, +0.06 soft beams,
+  +0.01 beam lights, +0.07 insects; cine-like preset 19.89 ms, all three +0.13 ms.
+- Left out: sheets get no light and no rule for strips nobody can see (jumpwerkz: the 212 "sheets" are neon wall trim,
+  nearly all of it in open, visible leaves).
+
 ## Contact shadows, r_contactShadows (FX-38)
 
 `r_contactShadows 1` (or `2`, demos only; latched) in renderergl2,

@@ -172,14 +172,14 @@ void R_SoftSpritesPolys(void) {
 static qboolean RB_SoftSpritesView(void) {
     static qboolean warned = qfalse;
 
-    if (!(r_softSprites->integer || r_softSpritesStats->integer) || !tr.world || (backEnd.refdef.rdflags & RDF_NOWORLDMODEL) ||
+    if (!(r_softSprites->integer || r_softSpritesStats->integer || R_SoftBeamsActive()) || !tr.world || (backEnd.refdef.rdflags & RDF_NOWORLDMODEL) ||
         backEnd.viewParms.isPortal || backEnd.viewParms.targetFbo ||
         (backEnd.viewParms.flags & (VPF_SHADOWMAP | VPF_DEPTHSHADOW | VPF_ORTHOGRAPHIC))) {
         return qfalse;
     }
-    if (!tr.softDepthFbo && r_softSprites->integer) {
+    if (!tr.softDepthFbo && (r_softSprites->integer || R_SoftBeamsActive())) {
         if (!warned) {
-            ri.Printf(PRINT_WARNING, "r_softSprites needs a vid_restart to take effect\n");
+            ri.Printf(PRINT_WARNING, "r_softSprites or r_softBeams needs a vid_restart to take effect\n");
             warned = qtrue;
         }
         return qfalse;
@@ -193,9 +193,10 @@ Any surface among these that will be drawn soft: as RB_SoftSpriteSize decides
 it, a polygon facing the camera (softSize) or a sprite entity outside the depth
 hack.  Polygons of a soft shader that do not face the camera (streaks, chips
 lying on the floor, FX-41) are drawn hard anyway: on their own they must not
-cost the depth copy (about 0.5 ms at 1600x900 on Apple GPUs).
+cost the depth copy (about 0.5 ms at 1600x900 on Apple GPUs).  With beams, the
+light beams of the map (tr_beams.c) count too.
 */
-static qboolean RB_SoftSpritesAny(const drawSurf_t* drawSurfs, int numDrawSurfs) {
+static qboolean RB_SoftSpritesAny(const drawSurf_t* drawSurfs, int numDrawSurfs, qboolean sprites, qboolean beams) {
     uint64_t oldSort = ~(uint64_t)0;
     qboolean soft = qfalse;
     int i, entityNum = 0;
@@ -208,7 +209,9 @@ static qboolean RB_SoftSpritesAny(const drawSurf_t* drawSurfs, int numDrawSurfs)
         if (drawSurfs[i].sort != oldSort) {
             oldSort = drawSurfs[i].sort;
             R_DecomposeSort(oldSort, &entityNum, &shader, &fogNum, &dlighted, &pshadowed);
-            soft = shader->softSprite;
+            if (beams && shader->beam)
+                return qtrue;
+            soft = sprites && shader->softSprite;
         }
         if (!soft)
             continue;
@@ -253,7 +256,7 @@ int RB_SoftSpritesOpaqueSurfs(const drawSurf_t* drawSurfs, int numDrawSurfs) {
     }
     if (r_softSpritesStats->integer)
         return lo;
-    return RB_SoftSpritesAny(drawSurfs + lo, numDrawSurfs - lo) ? lo : -1;
+    return RB_SoftSpritesAny(drawSurfs + lo, numDrawSurfs - lo, r_softSprites->integer, qfalse) ? lo : -1;
 }
 
 /*
@@ -265,13 +268,15 @@ void RB_SoftSpritesMidScene(const drawSurf_t* blended, int numBlended) {
     FBO_t* fbo = glState.currentFBO;
     ivec4_t box;
 
-    qboolean copy;
+    qboolean copy, beams;
 
     backEnd.softSprites = qfalse;
+    backEnd.softBeams = qfalse;
     softStats.timing = qfalse;
     if (!RB_SoftSpritesView())
         return;
-    copy = r_softSprites->integer && tr.softDepthFbo && RB_SoftSpritesAny(blended, numBlended);
+    beams = R_SoftBeamsActive();
+    copy = tr.softDepthFbo && RB_SoftSpritesAny(blended, numBlended, r_softSprites->integer, beams);
     softStats.timing = Soft_StatsBegin();
     if (softStats.timing)
         qglBeginQuery(GL_TIME_ELAPSED, softStats.queries[softStats.index][0]);
@@ -287,6 +292,7 @@ void RB_SoftSpritesMidScene(const drawSurf_t* blended, int numBlended) {
         qglViewport(box[0], box[1], box[2], box[3]);
         qglScissor(box[0], box[1], box[2], box[3]);
         backEnd.softSprites = qtrue;
+        backEnd.softBeams = beams;
     }
 
     if (softStats.timing) {
@@ -298,6 +304,7 @@ void RB_SoftSpritesMidScene(const drawSurf_t* blended, int numBlended) {
 
 void RB_SoftSpritesEndView(void) {
     backEnd.softSprites = qfalse;
+    backEnd.softBeams = qfalse;
     if (softStats.timing) {
         qglEndQuery(GL_TIME_ELAPSED);
         softStats.pending[softStats.index] = qtrue;
@@ -313,7 +320,7 @@ that is not.
 float RB_SoftSpriteSize(const drawSurf_t* drawSurf, int entityNum, const shader_t* shader) {
     const trRefEntity_t* ent;
 
-    if (!backEnd.softSprites || !shader || !shader->softSprite || backEnd.depthFill)
+    if (!backEnd.softSprites || !r_softSprites->integer || !shader || !shader->softSprite || backEnd.depthFill)
         return 0.0f;
 
     switch (*drawSurf->surface) {
@@ -370,6 +377,16 @@ void RB_SetSoftParams(shaderProgram_t* sp, const shaderStage_t* pStage) {
         return;
 
     mode = RB_SoftBlendMode(pStage->stateBits);
+    if (RB_SetBeamSoftParams(params, pStage->stateBits)) {
+        vec4_t viewInfo;
+
+        VectorSet4(viewInfo, backEnd.viewParms.zFar / r_znear->value, backEnd.viewParms.zFar,
+                   1.0f / tr.softDepthImage->width, 1.0f / tr.softDepthImage->height);
+        GLSL_SetUniformVec4(sp, UNIFORM_VIEWINFO, viewInfo);
+        GL_BindToTMU(tr.softDepthImage, SOFT_TMU);
+        GLSL_SetUniformVec4(sp, UNIFORM_SOFTPARAMS, params);
+        return;
+    }
     if (tess.softSize <= 0.0f && backEnd.softSprites && mode >= 0 && r_softSpritesStats->integer && tess.shader->softSprite &&
         backEnd.currentEntity && backEnd.currentEntity != &tr.worldEntity && backEnd.currentEntity->e.reType == RT_SPRITE &&
         !(backEnd.currentEntity->e.renderfx & (RF_DEPTHHACK | RF_FIRST_PERSON))) {

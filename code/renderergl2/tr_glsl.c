@@ -207,6 +207,11 @@ static uniformInfo_t uniformsInfo[] =
         {"u_SsgiMap", GLSL_INT},
         {"u_SsgiParams", GLSL_VEC4},
         {"u_SsgiReproject", GLSL_MAT16},
+
+        {"u_BeamApex", GLSL_VEC4},
+        {"u_BeamAxis", GLSL_VEC4},
+        {"u_BeamShape", GLSL_VEC4},
+        {"u_BeamParams", GLSL_VEC4},
 };
 
 typedef enum {
