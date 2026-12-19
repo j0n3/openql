@@ -72,24 +72,40 @@ drawing does most of the work; the biases are small, which keeps contact
 shadows (a player's feet) attached.
 
 The cache (r_dlightShadowsCache, FX-34b).  Most of the cost is CPU: each face
-is a scene view of its own, walked in the front end (BSP, models, sort) and
-drawn in the back end, ~50 us of CPU a face.  But an impact or an explosion
-stays where it is for its whole life, and only its radius shrinks; most of
-its faces see nothing move.  So the atlas rows belong to lights for as long
-as they last: a light whose lifted origin is the one a row was drawn from
-takes that row again, and a face whose tile already holds what it would
-draw is not drawn at all.  A face is drawn again when the light moved, when
-its radius grew past the far plane the row was drawn with (or fell below
-half of it), when the models in its pyramid changed (one came in or left,
+is a view of its own, listed in the front end and drawn in the back end (~50 us
+of CPU a face as a scene view, half of it with the face pass below).  But an
+impact or an explosion stays where it is for its whole life, and only its
+radius shrinks; most of its faces see nothing move.  So the atlas rows belong
+to lights for as long as they last: a light whose lifted origin is the one a
+row was drawn from takes that row again, and a face whose tile already holds
+what it would draw is not drawn at all.  A face is drawn again when the light
+moved, when its radius grew past the far plane the row was drawn with (or fell
+below half of it), when the models in its pyramid changed (one came in or left,
 moved, turned, animated, changed skin or flags: a hash of each model's pose,
-summed over the face), or when a surface it drew changes with time (a
-deform, an alpha tested scroll or animation).  A kept face reads its depth
-with the far plane it was drawn with; a light that shrank lights nothing
-beyond its radius, so the casters drawn past it change nothing.  Map and
-renderer restarts, the latched size and the cvars that change what a face
-draws throw everything away.  r_dlightShadowsCache 2 checks the cache: the
-faces it would keep are drawn anyway and their tiles read back and compared
-with what was there (slow; r_dlightShadowsProfile prints the counts).
+summed over the face), or when a surface it drew changes with time (a deform,
+an alpha tested scroll or animation).  A kept face reads its depth with the far
+plane it was drawn with; a light that shrank lights nothing beyond its radius,
+so the casters drawn past it change nothing.  Map and renderer restarts, the
+latched size and the cvars that change what a face draws throw everything away.
+r_dlightShadowsCache 2 checks the cache: the faces it would keep are drawn
+anyway and their tiles read back and compared with what was there (slow;
+r_dlightShadowsProfile prints the counts).
+
+The face pass (r_dlightShadowsFacePass, FX-34d).  Most lights that cast move
+(muzzle flashes, missiles), and their faces are drawn every frame, so a face
+has to be cheap.  R_RenderView walks the BSP and every surface of the map for
+each face; here the BSP is walked once per light, for its six faces together,
+and each surface found gets a mask of the faces it reaches.  The walk goes over
+a small copy of the map, made once, with only the surfaces that draw depth and
+the leaves that have them.  A face then only lists its surfaces and the models
+in its pyramid (the cache's casters).  Nothing is sorted: only depth is drawn,
+so the order does not show, and the list is made with equal shaders together.
+For the same reason the plain opaque surfaces of the world (no alpha test, no
+deform, no polygon offset) all go under one shader per culling side, whatever
+they look like: one draw for most of the world of a face, where each shader,
+fog and cube map was one before.  Blended surfaces, which a depth view skips in
+the back end, are never listed.  r_dlightShadowsFacePass 0 draws the faces with
+R_RenderView; 2 draws them both ways and compares them texel by texel.
 */
 
 #include <SDL3/SDL.h>
@@ -114,6 +130,7 @@ with what was there (slow; r_dlightShadowsProfile prints the counts).
 #define DSHADOW_LIFT_CLIP_GAP 2.0f   // a lift stopped by a face ends this far short of it
 #define DSHADOW_SAMPLES 300
 #define DSHADOW_CASTERS 256       // models the cache follows in one frame; more: it keeps nothing that frame
+#define DSHADOW_WORLD 4096        // surfaces of the world around one light; more: its faces are drawn with R_RenderView
 #define DSHADOW_REFIT 0.5f        // a kept row is drawn again when its light shrank below this share of its far plane
 
 cvar_t* r_dlightShadows;
@@ -129,6 +146,7 @@ cvar_t* r_dlightShadowsLift;
 cvar_t* r_dlightShadowsDebug;
 cvar_t* r_dlightShadowsProfile;
 cvar_t* r_dlightShadowsCache;
+static cvar_t* r_dlightShadowsFacePass;
 
 static int dsTileSize;  // texels of a face, as the atlas was made
 
@@ -167,7 +185,71 @@ static dsRow_t dsRows[DSHADOW_MAX_LIGHTS];
 static dsCaster_t dsCasters[DSHADOW_CASTERS];
 static int dsNumCasters;
 static qboolean dsCastersFull;
+static short dsSlotCasters[DSHADOW_MAX_LIGHTS][DSHADOW_CASTERS];  // the ones each light casts with, all its faces
+static int dsNumSlotCasters[DSHADOW_MAX_LIGHTS];
 static dsCacheKey_t dsCacheKey;
+
+/*
+The map as the faces see it (r_dlightShadowsFacePass), made once per map:
+the surfaces a depth view draws, and the BSP with only the leaves that have
+some.  A node's first child comes right after it; a leaf has a list of
+surfaces in dsMarks.
+*/
+#define DSHADOW_MAP_NODES (1 << 16)
+#define DSHADOW_MAP_MARKS (1 << 17)
+#define DSHADOW_MAP_CASTS (1 << 15)
+
+typedef struct {
+    vec3_t mins, maxs;
+    int link;   // its second child (0: it has one only), or its first mark
+    int count;  // marks of a leaf, -1 in a node
+} dsNode_t;
+
+// what the walk looks at, of every surface it meets
+typedef struct {
+    int stamp;          // the last walk that met it
+    byte faces, reach;  // the faces its leaves are in, and those it may draw in itself
+    vec3_t mins, maxs;
+    vec3_t normal;      // a light more than 8 units off this plane on this side draws nothing of it (0: any)
+    float dist;
+} dsCast_t;
+
+// and of those it keeps
+typedef struct {
+    surfaceType_t* data;
+    shader_t* shader;
+    qboolean plain;  // R_DlightShadowPlainShader
+} dsCastSurf_t;
+
+static const world_t* dsMapWorld;  // the map the rest is of
+static qboolean dsMapOk;           // it fits
+static dsNode_t dsNodes[DSHADOW_MAP_NODES];
+static int dsMarks[DSHADOW_MAP_MARKS];
+static dsCast_t dsCasts[DSHADOW_MAP_CASTS];
+static dsCastSurf_t dsCastSurfs[DSHADOW_MAP_CASTS];
+static int dsNumNodes, dsNumMarks, dsNumCasts;
+static int dsAdCasts[MAX_MAP_ADVERTISEMENTS];  // the advertisements' surfaces in dsCasts, or -1
+static int dsStamp;
+
+/*
+The world around the light being drawn: its surfaces, those that share a
+shader together, and the faces each one reaches.
+*/
+typedef struct {
+    surfaceType_t* data;
+    shader_t* shader;
+    int faces;
+    int group;  // the culling side (cullType_t) of a plain surface, DSHADOW_OWN for one that needs its own shader
+} dsSurf_t;
+
+#define DSHADOW_OWN 3
+#define DSHADOW_GROUPS 4
+
+static dsSurf_t dsPicked[DSHADOW_WORLD];  // as the walk finds them
+static dsSurf_t dsWorld[DSHADOW_WORLD];   // grouped
+static int dsFound[DSHADOW_WORLD];        // surfaces the walk kept, in dsCasts
+static int dsNumFound, dsNumWorld;
+static qboolean dsWorldFull;
 
 // r_dlightShadowsProfile, CPU: front and back end time of the pass, faces drawn and kept
 static uint64_t dsCpuFrame, dsCpuFront, dsCpuBack, dsBackStart;
@@ -180,6 +262,11 @@ static int dsNumCpuSamples;
 static float* dsCheckBefore;
 static float* dsCheckAfter;
 static int dsCheckFaces, dsCheckBad, dsCheckTexels;
+
+// r_dlightShadowsFacePass: where its front end time goes, and what its faces list
+static uint64_t dsCpuWalk, dsCpuWorld, dsCpuModels;
+static int dsPassWalks, dsPassFaces, dsPassSurfs;
+static int dsPassChecks, dsPassBad, dsPassTexels;  // 2: faces compared with R_RenderView's
 
 // the lights that had a shadow in the last scene (hysteresis)
 static vec3_t dsPrevOrigins[DSHADOW_MAX_LIGHTS];
@@ -258,6 +345,11 @@ void R_DlightShadowsRegister(void) {
     ri.Cvar_SetDescription(r_dlightShadowsCache,
                            "Keep the shadow faces of dynamic lights that do not move (impacts, explosions) while nothing in them moves, instead of drawing them "
                            "every frame: 0 off, 1 on, 2 check (draw the kept faces anyway and compare them, slow; r_dlightShadowsProfile prints the result).");
+    r_dlightShadowsFacePass = ri.Cvar_Get("r_dlightShadowsFacePass", "1", CVAR_TEMP);
+    ri.Cvar_CheckRange(r_dlightShadowsFacePass, 0, 2, qtrue);
+    ri.Cvar_SetDescription(r_dlightShadowsFacePass,
+                           "How the faces of the dynamic light shadows are drawn: 0 each as a scene view, 1 one walk of the map per light (faster, same depth), "
+                           "2 check (both ways, compared, slow; r_dlightShadowsProfile prints the result).");
 }
 
 /*
@@ -291,6 +383,7 @@ void R_DlightShadowsCreateImages(void) {
     dsTileSize = 0;
     dsNumPrev = 0;
     R_DlightShadowCacheReset();
+    dsMapWorld = NULL;
     // a new renderer may have a new context: new queries
     dsQueryCounter = NULL;
     Com_Memset(dsQueryPending, 0, sizeof(dsQueryPending));
@@ -932,10 +1025,11 @@ static void R_DlightShadowCacheCheckKey(void) {
 The models that may cast into one of this frame's lights, out to the far
 plane each light's faces are drawn or read with.
 */
-static void R_DlightShadowCollectCasters(vec3_t* origins, const float* fars, int num) {
+static void R_DlightShadowCollectCasters(vec3_t* origins, const float* fars, int num, qboolean hash) {
     int i, j;
 
     dsNumCasters = 0;
+    Com_Memset(dsNumSlotCasters, 0, sizeof(dsNumSlotCasters));
     dsCastersFull = qfalse;
     if (!r_drawentities->integer) {
         return;
@@ -960,45 +1054,51 @@ static void R_DlightShadowCollectCasters(vec3_t* origins, const float* fars, int
             return;
         }
         c->ent = ent;
-        c->hash = R_DlightShadowPoseHash(&ent->e);
+        c->hash = hash ? R_DlightShadowPoseHash(&ent->e) : 0;
+        // the lights it casts from: R_DlightShadowSkipEntity's tests
+        for (; j < num; j++) {
+            if (Distance(c->center, origins[j]) <= fars[j] + c->radius && !R_DlightShadowInGap(&ent->e, c->mins, c->maxs, c->scale, origins[j])) {
+                dsSlotCasters[j][dsNumSlotCasters[j]++] = dsNumCasters;
+            }
+        }
         dsNumCasters++;
     }
 }
 
 /*
-The models that can draw into one face of a light: those R_DlightShadowSkipEntity
-lets through (in reach, the light not in their box grown by the gap) whose
-sphere reaches into the face's pyramid (a unit wider than the face's
-frustum, so this set holds every model the face can draw).  Their pose
-hashes, summed so the order of the scene's models does not matter.
+Whether a model's sphere reaches into the pyramid of a face, a unit wider
+than the face's frustum: true for every model the face can draw.
 */
-static uint64_t R_DlightShadowFaceCasters(const vec3_t origin, float far, int face) {
+static qboolean R_DlightShadowCasterInFace(const dsCaster_t* c, const vec3_t origin, int face) {
     const float t = (float)dsTileSize / (float)(dsTileSize - 2 * DSHADOW_GUARD);
-    const float k = sqrtf(1.0f + t * t);
+    const float m = -(c->radius + 1.0f) * sqrtf(1.0f + t * t);
+    vec3_t p;
+    float f, l, u;
+
+    VectorSubtract(c->center, origin, p);
+    f = t * DotProduct(p, dsFaceAxes[face][0]);
+    l = DotProduct(p, dsFaceAxes[face][1]);
+    u = DotProduct(p, dsFaceAxes[face][2]);
+    return f - l >= m && f + l >= m && f - u >= m && f + u >= m;
+}
+
+/*
+The models that can draw into one face of a light: those it casts with (in
+reach, the light not in their box grown by the gap) that reach into the
+face's pyramid.  Their pose hashes, summed so the order of the scene's
+models does not matter.
+*/
+static uint64_t R_DlightShadowFaceCasters(const vec3_t origin, int slot, int face) {
     uint64_t sum = 0;
     int i, n = 0;
 
-    for (i = 0; i < dsNumCasters; i++) {
-        const dsCaster_t* c = &dsCasters[i];
-        vec3_t p;
-        float f, l, u, m;
+    for (i = 0; i < dsNumSlotCasters[slot]; i++) {
+        const dsCaster_t* c = &dsCasters[dsSlotCasters[slot][i]];
 
-        if (Distance(c->center, origin) > far + c->radius) {
-            continue;
+        if (R_DlightShadowCasterInFace(c, origin, face)) {
+            sum += c->hash * 0x9E3779B97F4A7C15ULL + 1;
+            n++;
         }
-        if (R_DlightShadowInGap(&c->ent->e, c->mins, c->maxs, c->scale, origin)) {
-            continue;
-        }
-        VectorSubtract(c->center, origin, p);
-        f = DotProduct(p, dsFaceAxes[face][0]);
-        l = DotProduct(p, dsFaceAxes[face][1]);
-        u = DotProduct(p, dsFaceAxes[face][2]);
-        m = -(c->radius + 1.0f) * k;
-        if (t * f - l < m || t * f + l < m || t * f - u < m || t * f + u < m) {
-            continue;
-        }
-        sum += c->hash * 0x9E3779B97F4A7C15ULL + 1;
-        n++;
     }
     return sum ^ ((uint64_t)n << 48);
 }
@@ -1048,6 +1148,423 @@ static int R_DlightShadowTakeRow(const vec3_t origin, float radius, int taken, q
     return best;
 }
 
+/* ------------------------------------------------------------- the face pass */
+
+// the depth pass skips the rest (RB_SkipInDepthFill)
+static qboolean R_DlightShadowDrawsDepth(const shader_t* sh) {
+    return sh->sort == SS_OPAQUE || sh->sort == SS_PORTAL;
+}
+
+/*
+A shader whose surfaces leave the same depth as any other such shader with
+its culling side: solid, not deformed nor offset, its first stage (the only
+one a depth view draws) writing depth with the usual test.
+*/
+static qboolean R_DlightShadowPlainShader(const shader_t* sh) {
+    const shaderStage_t* st = sh->stages[0];
+
+    if (sh->sort != SS_OPAQUE || sh->isSky || sh->isPortal || sh->numDeforms || sh->polygonOffset ||
+        sh->optimalStageIteratorFunc != RB_StageIteratorGeneric || !st || !st->active) {
+        return qfalse;
+    }
+    return (st->stateBits & (GLS_DEPTHMASK_TRUE | GLS_DEPTHTEST_DISABLE | GLS_DEPTHFUNC_BITS | GLS_POLYMODE_LINE | GLS_ATEST_BITS)) == GLS_DEPTHMASK_TRUE;
+}
+
+static int R_DlightShadowMapCast(const msurface_t* surf) {
+    const cullinfo_t* ci = &surf->cullinfo;
+    shader_t* sh = surf->shader;
+    dsCast_t* c;
+
+    if (dsNumCasts == DSHADOW_MAP_CASTS) {
+        dsMapOk = qfalse;
+        return -1;
+    }
+    c = &dsCasts[dsNumCasts];
+    Com_Memset(c, 0, sizeof(*c));
+    dsCastSurfs[dsNumCasts].data = surf->data;
+    dsCastSurfs[dsNumCasts].shader = sh;
+    dsCastSurfs[dsNumCasts].plain = R_DlightShadowPlainShader(sh);
+    // a flat surface is drawn from behind only (the faces draw back faces), as R_CullSurface has it
+    if ((ci->type & CULLINFO_PLANE) && sh->cullType != CT_TWO_SIDED) {
+        float side = sh->cullType == CT_FRONT_SIDED ? 1.0f : -1.0f;
+
+        VectorScale(ci->plane.normal, side, c->normal);
+        c->dist = side * ci->plane.dist;
+    }
+    // a flat surface that waves may leave its box
+    if ((ci->type & CULLINFO_BOX) && !((ci->type & CULLINFO_PLANE) && sh->numDeforms)) {
+        VectorCopy(ci->bounds[0], c->mins);
+        VectorCopy(ci->bounds[1], c->maxs);
+    } else {
+        VectorSet(c->mins, -1.0e6f, -1.0e6f, -1.0e6f);
+        VectorSet(c->maxs, 1.0e6f, 1.0e6f, 1.0e6f);
+    }
+    return dsNumCasts++;
+}
+
+static qboolean R_DlightShadowCasts(const msurface_t* surf) {
+    return R_DlightShadowDrawsDepth(surf->shader) && (*surf->data == SF_FACE || *surf->data == SF_TRIANGLES || *surf->data == SF_GRID);
+}
+
+static qboolean R_DlightShadowNodeCasts(const mnode_t* node) {
+    int i;
+
+    while (node->contents == CONTENTS_NODE) {
+        if (R_DlightShadowNodeCasts(node->children[0])) {
+            return qtrue;
+        }
+        node = node->children[1];
+    }
+    for (i = 0; i < node->nummarksurfaces; i++) {
+        int s = tr.world->marksurfaces[node->firstmarksurface + i];
+
+        if (s >= 0 && s < tr.world->numWorldSurfaces && R_DlightShadowCasts(&tr.world->surfaces[s])) {
+            return qtrue;
+        }
+    }
+    return qfalse;
+}
+
+static void R_DlightShadowMapNode(const mnode_t* node) {
+    qboolean second = qfalse;
+    dsNode_t* n;
+    int i, first;
+
+    while (node->contents == CONTENTS_NODE) {
+        const mnode_t* only;
+
+        first = R_DlightShadowNodeCasts(node->children[0]);
+        second = R_DlightShadowNodeCasts(node->children[1]);
+        if (first && second) {
+            break;
+        }
+        // one side empty: straight to the other, if its bounds say all this node's do
+        only = node->children[first ? 0 : 1];
+        for (i = 0; i < 3 && only->mins[i] >= node->mins[i] && only->maxs[i] <= node->maxs[i]; i++) {
+        }
+        if (i < 3) {
+            break;
+        }
+        node = only;
+    }
+    if (dsNumNodes == DSHADOW_MAP_NODES || !dsMapOk) {
+        dsMapOk = qfalse;
+        return;
+    }
+    n = &dsNodes[dsNumNodes++];
+    VectorCopy(node->mins, n->mins);
+    VectorCopy(node->maxs, n->maxs);
+    n->link = 0;
+    n->count = -1;
+    if (node->contents == CONTENTS_NODE) {
+        first = R_DlightShadowNodeCasts(node->children[0]);
+        R_DlightShadowMapNode(node->children[first ? 0 : 1]);
+        if (first && second) {
+            n->link = dsNumNodes;
+            R_DlightShadowMapNode(node->children[1]);
+        }
+        return;
+    }
+    n->link = dsNumMarks;
+    for (i = 0; i < node->nummarksurfaces; i++) {
+        int s = tr.world->marksurfaces[node->firstmarksurface + i];
+
+        if (s < 0 || s >= tr.world->numWorldSurfaces || !R_DlightShadowCasts(&tr.world->surfaces[s])) {
+            continue;
+        }
+        // the view arrays of the world are scratch between two views: here, the surface in dsCasts
+        if (tr.world->surfacesViewCount[s] != tr.viewCount) {
+            tr.world->surfacesViewCount[s] = tr.viewCount;
+            tr.world->surfacesDlightBits[s] = R_DlightShadowMapCast(&tr.world->surfaces[s]);
+        }
+        if (dsNumMarks == DSHADOW_MAP_MARKS || !dsMapOk) {
+            dsMapOk = qfalse;
+            return;
+        }
+        dsMarks[dsNumMarks++] = tr.world->surfacesDlightBits[s];
+    }
+    n->count = dsNumMarks - n->link;
+}
+
+static void R_DlightShadowMap(void) {
+    uint64_t t = SDL_GetPerformanceCounter();
+    int i;
+
+    if (dsMapWorld == tr.world) {
+        return;
+    }
+    dsMapWorld = tr.world;
+    dsMapOk = qtrue;
+    dsNumNodes = dsNumMarks = dsNumCasts = dsStamp = 0;
+    tr.viewCount++;
+    if (R_DlightShadowNodeCasts(tr.world->nodes)) {
+        R_DlightShadowMapNode(tr.world->nodes);
+    }
+    for (i = 0; i < tr.world->numAdSurfaces; i++) {
+        int s = tr.world->adSurfaces[i].bmodel->firstSurface;  // as the map file has it
+
+        dsAdCasts[i] = -1;
+        if (s >= 0 && s < tr.world->numsurfaces && R_DlightShadowCasts(&tr.world->surfaces[s])) {
+            dsAdCasts[i] = R_DlightShadowMapCast(&tr.world->surfaces[s]);
+        }
+    }
+    if (!dsMapOk) {
+        ri.Printf(PRINT_WARNING, "dlight shadows: map too big for the face pass, each face is a scene view\n");
+    }
+    ri.Printf(PRINT_DEVELOPER, "dlight shadows: %d nodes of %d, %d surfaces of %d, %d marks of %d, %.2f ms\n", dsNumNodes, tr.world->numnodes, dsNumCasts,
+              tr.world->numWorldSurfaces, dsNumMarks, tr.world->nummarksurfaces, (SDL_GetPerformanceCounter() - t) * 1000.0 / SDL_GetPerformanceFrequency());
+}
+
+// the light whose world is looked up
+typedef struct {
+    vec3_t origin;
+    float far, t;  // t: half the width of a face at distance one
+} dsLight_t;
+
+/*
+The faces of a light whose frustum a box reaches, grown by slack: for each
+face the five tests BoxOnPlaneSide makes with the planes of its view, all
+axial or diagonal here.  The near plane is left out, as there.
+*/
+static ID_INLINE int R_DlightShadowBoxFaces(const dsLight_t* l, const vec3_t mins, const vec3_t maxs, float slack) {
+    // how far the box reaches along the axes, up and down: the faces' order
+    const float xp = maxs[0] - l->origin[0] + slack, xn = l->origin[0] - mins[0] + slack;
+    const float yp = maxs[1] - l->origin[1] + slack, yn = l->origin[1] - mins[1] + slack;
+    const float zp = maxs[2] - l->origin[2] + slack, zn = l->origin[2] - mins[2] + slack;
+    const float x = MIN(xp, xn), y = MIN(yp, yn), z = MIN(zp, zn);
+    const float yz = MIN(y, z), xz = MIN(x, z), xy = MIN(x, y);
+    const float far = -l->far, t = l->t;
+
+    return ((xn >= far) & (t * xp + yz >= 0.0f)) | ((xp >= far) & (t * xn + yz >= 0.0f)) << 1 | ((yn >= far) & (t * yp + xz >= 0.0f)) << 2 |
+           ((yp >= far) & (t * yn + xz >= 0.0f)) << 3 | ((zn >= far) & (t * zp + xy >= 0.0f)) << 4 | ((zp >= far) & (t * zn + xy >= 0.0f)) << 5;
+}
+
+// the faces a light may draw a surface in, by its plane and its bounds
+static ID_INLINE int R_DlightShadowReach(const dsCast_t* c, const dsLight_t* l) {
+    return DotProduct(l->origin, c->normal) - c->dist > 8.0f ? 0 : R_DlightShadowBoxFaces(l, c->mins, c->maxs, 0.5f);
+}
+
+static void R_DlightShadowPick(int cast, int faces) {
+    const dsCastSurf_t* c = &dsCastSurfs[cast];
+    dsSurf_t* pick;
+
+    if (!faces || (*c->data == SF_GRID && r_nocurves->integer)) {
+        return;
+    }
+    if (dsNumWorld == DSHADOW_WORLD) {
+        dsWorldFull = qtrue;
+        return;
+    }
+    pick = &dsPicked[dsNumWorld++];
+    pick->data = c->data;
+    pick->shader = c->shader;
+    pick->faces = faces;
+    pick->group = c->plain && !c->shader->remappedShader ? (int)c->shader->cullType : DSHADOW_OWN;
+}
+
+/*
+R_RecursiveWorldNode for the six faces of a light at once: the surfaces of
+the leaves they reach, each with the faces that reach it.  The bounds of the
+nodes decide, not the light's box against their planes, which would be
+tighter: a surface may go on inside a brush, where no leaf has it, and that
+part is drawn or not with the leaves the rest is in.  This way it is the same
+as in the scene views.
+*/
+static void R_DlightShadowWalk(const dsNode_t* node, const dsLight_t* l, int faces) {
+    int i;
+
+    while (1) {
+        faces &= R_DlightShadowBoxFaces(l, node->mins, node->maxs, 0.0f);
+        if (!faces) {
+            return;
+        }
+        if (node->count >= 0) {
+            break;
+        }
+        if (node->link) {
+            R_DlightShadowWalk(&dsNodes[node->link], l, faces);
+        }
+        node++;
+    }
+    for (i = 0; i < node->count; i++) {
+        int s = dsMarks[node->link + i];
+        dsCast_t* c = &dsCasts[s];
+
+        if (c->stamp == dsStamp) {
+            c->faces |= faces;
+            continue;
+        }
+        c->stamp = dsStamp;
+        c->faces = faces;
+        c->reach = R_DlightShadowReach(c, l);
+        if (!c->reach) {
+            continue;
+        }
+        if (dsNumFound == DSHADOW_WORLD) {
+            dsWorldFull = qtrue;
+            return;
+        }
+        dsFound[dsNumFound++] = s;
+    }
+}
+
+/*
+The surfaces of the world the faces of a light draw, once for all six, the
+ones that share a shader together, for the faces asked for.  Too many of
+them: dsWorldFull.
+*/
+static void R_DlightShadowLightWorld(const vec3_t origin, float far, int faces) {
+    shader_t* plain[DSHADOW_OWN] = {NULL};
+    int start[DSHADOW_GROUPS + 1] = {0};
+    dsLight_t l;
+    int i, j, k;
+
+    dsNumFound = dsNumWorld = 0;
+    dsWorldFull = qfalse;
+    if (!r_drawworld->integer) {
+        return;
+    }
+    R_DlightShadowMap();
+    if (!dsMapOk) {
+        dsWorldFull = qtrue;
+        return;
+    }
+    VectorCopy(origin, l.origin);
+    l.far = far;
+    l.t = (float)dsTileSize / (float)(dsTileSize - 2 * DSHADOW_GUARD);
+    dsStamp++;
+    if (dsNumNodes) {
+        R_DlightShadowWalk(dsNodes, &l, faces);
+    }
+    for (i = 0; i < dsNumFound; i++) {
+        R_DlightShadowPick(dsFound[i], dsCasts[dsFound[i]].faces & dsCasts[dsFound[i]].reach);
+    }
+
+    // the advertisements are brush models of their own: R_AddAdvertisements
+    for (i = 0; i < tr.world->numAdSurfaces; i++) {
+        const adSurface_t* ad = &tr.world->adSurfaces[i];
+        vec3_t delta;
+
+        VectorSubtract(origin, ad->center, delta);
+        if (dsAdCasts[i] >= 0 && DotProduct(ad->normal, delta) >= 0.0f && R_inPVS(origin, ad->center)) {
+            R_DlightShadowPick(dsAdCasts[i], faces & R_DlightShadowReach(&dsCasts[dsAdCasts[i]], &l));
+        }
+    }
+    if (dsWorldFull) {
+        return;
+    }
+
+    for (i = 0; i < dsNumWorld; i++) {
+        dsSurf_t* pick = &dsPicked[i];
+
+        start[pick->group + 1]++;
+        if (pick->group != DSHADOW_OWN) {
+            if (!plain[pick->group]) {
+                plain[pick->group] = pick->shader;
+            }
+            pick->shader = plain[pick->group];
+        }
+    }
+    for (i = 1; i <= DSHADOW_GROUPS; i++) {
+        start[i] += start[i - 1];
+    }
+    k = start[DSHADOW_OWN];
+    for (i = 0; i < dsNumWorld; i++) {
+        const dsSurf_t* pick = &dsPicked[i];
+
+        if (pick->group != DSHADOW_OWN) {
+            dsWorld[start[pick->group]++] = *pick;
+            continue;
+        }
+        // few: alpha tested, deformed
+        for (j = k++; j > start[DSHADOW_OWN] && dsWorld[j - 1].shader->sortedIndex > pick->shader->sortedIndex; j--) {
+            dsWorld[j] = dsWorld[j - 1];
+        }
+        dsWorld[j] = *pick;
+    }
+}
+
+/*
+One face of the light R_DlightShadowLightWorld found the world of: what
+R_RenderView does for it, with the lists made before.  Returns whether it
+drew a surface that changes with time.
+*/
+static qboolean R_DlightShadowDrawFace(const viewParms_t* parms, const vec3_t origin, int slot, int face) {
+    const qboolean profile = r_dlightShadowsProfile->integer > 0;
+    const int first = tr.refdef.numDrawSurfs;
+    uint64_t t0 = 0, t1 = 0;
+    qboolean changes = qfalse;
+    int i, n, end;
+
+    tr.viewCount++;
+    tr.viewParms = *parms;
+    tr.viewParms.frameSceneNum = tr.frameSceneNum;
+    tr.viewParms.frameCount = tr.frameCount;
+    R_RotateForViewer();
+    R_SetupProjection(&tr.viewParms, r_zproj->value, tr.viewParms.zFar, qtrue);
+    R_SetupProjectionZ(&tr.viewParms);
+
+    if (profile) {
+        t0 = SDL_GetPerformanceCounter();
+    }
+    tr.currentEntityNum = REFENTITYNUM_WORLD;
+    tr.shiftedEntityNum = tr.currentEntityNum << QSORT_REFENTITYNUM_SHIFT;
+    for (i = 0; i < dsNumWorld; i++) {
+        const dsSurf_t* s = &dsWorld[i];
+
+        if (!(s->faces & (1 << face))) {
+            continue;
+        }
+        if (s->group == DSHADOW_OWN && !changes) {
+            changes = R_DlightShadowTimeShader(s->shader);
+        }
+        R_AddDrawSurf(s->data, s->shader, 0, 0, 0, 0);
+    }
+    n = tr.refdef.numDrawSurfs;
+    if (profile) {
+        t1 = SDL_GetPerformanceCounter();
+        dsCpuWorld += t1 - t0;
+        dsPassSurfs += n - first;
+    }
+
+    if (dsCastersFull) {
+        R_AddEntitySurfaces();  // dsCurrentOrigin is set: each model is tested there
+    } else {
+        for (i = 0; i < dsNumSlotCasters[slot]; i++) {
+            const dsCaster_t* c = &dsCasters[dsSlotCasters[slot][i]];
+
+            if (R_DlightShadowCasterInFace(c, origin, face)) {
+                R_AddEntitySurface(c->ent - tr.refdef.entities);
+            }
+        }
+    }
+    // the models' blended surfaces leave the list; fog and cube maps only split draws
+    end = MIN(tr.refdef.numDrawSurfs, MAX_DRAWSURFS);
+    n = MIN(n, end);
+    for (i = n; i < end; i++) {
+        drawSurf_t d = tr.refdef.drawSurfs[i];
+        int entityNum, fogNum, dlighted, pshadowed;
+        shader_t* sh;
+
+        R_DecomposeSort(d.sort, &entityNum, &sh, &fogNum, &dlighted, &pshadowed);
+        if (!R_DlightShadowDrawsDepth(sh)) {
+            continue;
+        }
+        changes = changes || R_DlightShadowTimeShader(sh);
+        d.sort &= ~(((uint64_t)1 << QSORT_REFENTITYNUM_SHIFT) - 1);
+        d.cubemapIndex = 0;
+        tr.refdef.drawSurfs[n++] = d;
+    }
+    tr.refdef.numDrawSurfs = n;
+    if (profile) {
+        dsCpuModels += SDL_GetPerformanceCounter() - t1;
+        dsPassFaces++;
+    }
+
+    R_AddDrawSurfCmd(tr.refdef.drawSurfs + first, n - first);
+    return changes;
+}
+
 /*
 r_dlightShadowsProfile, CPU: a frame's sample is its front end time (this
 file's part of the scene, the face views included) plus its back end time
@@ -1066,6 +1583,9 @@ static void R_DlightShadowCpuFrame(void) {
         dsCpuWanted = dsCpuDrawn = dsCpuKept = 0;
         dsMissNew = dsMissFace = dsMissModels = dsMissTime = dsMissFull = 0;
         dsCheckFaces = dsCheckBad = dsCheckTexels = 0;
+        dsCpuWalk = dsCpuWorld = dsCpuModels = 0;
+        dsPassWalks = dsPassFaces = dsPassSurfs = 0;
+        dsPassChecks = dsPassBad = dsPassTexels = 0;
     }
     hz = (double)SDL_GetPerformanceFrequency();
     if (dsCpuFrameCount >= 0 && dsNumCpuSamples < DSHADOW_SAMPLES) {
@@ -1094,6 +1614,19 @@ static void R_DlightShadowCpuFrame(void) {
         ri.Printf(PRINT_ALL, "dlight shadows cache check: %d kept faces drawn again, %d differ (%d texels)\n", dsCheckFaces, dsCheckBad, dsCheckTexels);
         dsCheckFaces = dsCheckBad = dsCheckTexels = 0;
     }
+    if (dsPassFaces) {
+        double us = 1000000.0 / hz / dsPassFaces;
+
+        ri.Printf(PRINT_ALL, "dlight shadows face pass: %.2f us front end per face: %.2f walking (%.2f us a light), %.2f world, %.2f models; %.1f world surfaces a face\n",
+                  dsCpuFront * us, dsCpuWalk * us, dsCpuWalk * 1000000.0 / hz / MAX(dsPassWalks, 1), dsCpuWorld * us, dsCpuModels * us,
+                  (double)dsPassSurfs / dsPassFaces);
+        dsCpuWalk = dsCpuWorld = dsCpuModels = 0;
+        dsPassWalks = dsPassFaces = dsPassSurfs = 0;
+    }
+    if (r_dlightShadowsFacePass->integer == 2) {
+        ri.Printf(PRINT_ALL, "dlight shadows face pass check: %d faces drawn both ways, %d differ (%d texels)\n", dsPassChecks, dsPassBad, dsPassTexels);
+        dsPassChecks = dsPassBad = dsPassTexels = 0;
+    }
     dsNumCpuSamples = 0;
     dsCpuFrames = 0;
     dsCpuFront = dsCpuBack = 0;
@@ -1103,11 +1636,12 @@ static void R_DlightShadowCpuFrame(void) {
 static void R_DlightShadowScene(const refdef_t* fd) {
     int order[MAX_DLIGHTS];
     float weight[MAX_DLIGHTS];
-    int i, j, n, max, numSlots, numFaces, lastView, numWanted, numKept, cache;
+    int i, j, n, max, numSlots, numFaces, lastView, numWanted, numKept, cache, pass, walked;
     vec3_t slotOrigin[DSHADOW_MAX_LIGHTS];
     vec3_t slotBase[DSHADOW_MAX_LIGHTS];  // where the scene put it, before R_DlightShadowLift
     float slotRadius[DSHADOW_MAX_LIGHTS];
     int slotFaces[DSHADOW_MAX_LIGHTS] = {0};
+    int drawFaces[DSHADOW_MAX_LIGHTS] = {0};  // the faces it draws this frame
     int slotRow[DSHADOW_MAX_LIGHTS];      // its row of the atlas
     qboolean slotSame[DSHADOW_MAX_LIGHTS];  // the light has not moved since its row was drawn
     float drawFar[DSHADOW_MAX_LIGHTS];    // the far plane its faces are drawn and read with
@@ -1212,7 +1746,6 @@ static void R_DlightShadowScene(const refdef_t* fd) {
             taken |= 1 << slotRow[j];
             drawFar[j] = dsRows[slotRow[j]].far;
         }
-        R_DlightShadowCollectCasters(slotOrigin, drawFar, numSlots);
     } else {
         // the faces drawn without the cache go to the slots' rows: what it held is gone
         if (dsCacheKey.tile) {
@@ -1223,6 +1756,10 @@ static void R_DlightShadowScene(const refdef_t* fd) {
             slotSame[j] = qfalse;
             drawFar[j] = slotRadius[j];
         }
+    }
+    pass = r_nocull->integer ? 0 : r_dlightShadowsFacePass->integer;  // r_nocull draws the whole map: not listed here
+    if (cache || pass) {
+        R_DlightShadowCollectCasters(slotOrigin, drawFar, numSlots, cache != 0);
     }
 
     numFaces = 0;
@@ -1242,7 +1779,7 @@ static void R_DlightShadowScene(const refdef_t* fd) {
             }
             numWanted++;
             if (cache) {
-                faceCasters[numFaces] = R_DlightShadowFaceCasters(slotOrigin[j], drawFar[j], face);
+                faceCasters[numFaces] = R_DlightShadowFaceCasters(slotOrigin[j], j, face);
                 if ((row->valid & (1 << face)) && !(row->vol & (1 << face)) && !dsCastersFull && row->casters[face] == faceCasters[numFaces]) {
                     // its tile already holds what it would draw
                     numKept++;
@@ -1264,6 +1801,7 @@ static void R_DlightShadowScene(const refdef_t* fd) {
                     dsMissModels++;
                 }
             }
+            drawFaces[j] |= 1 << face;
             p = &faceViews[numFaces++];
             Com_Memset(p, 0, sizeof(*p));
             p->viewportX = face * dsTileSize;
@@ -1295,11 +1833,13 @@ static void R_DlightShadowScene(const refdef_t* fd) {
     }
 
     lastView = numFaces - 1;
+    walked = -1;
     for (i = 0; i < numFaces; i++) {
         int slot = faceViews[i].dlightShadowLight;
         int face = faceViews[i].dlightShadowMark & 7;
         int check = faceViews[i].dlightShadowMark & 8;
         int first;
+        qboolean changes, own;
 
         /*
         Every view of the scene takes its surfaces from one list of
@@ -1309,11 +1849,37 @@ static void R_DlightShadowScene(const refdef_t* fd) {
         if (tr.refdef.numDrawSurfs >= MAX_DRAWSURFS / 2) {
             break;
         }
+        if (pass && walked != slot) {
+            // the faces of a light come together
+            uint64_t t = SDL_GetPerformanceCounter();
+
+            R_DlightShadowLightWorld(slotOrigin[slot], drawFar[slot], drawFaces[slot]);
+            walked = slot;
+            dsCpuWalk += SDL_GetPerformanceCounter() - t;
+            dsPassWalks++;
+        }
+        own = pass && !dsWorldFull;
         faceViews[i].dlightShadowMark = (i == 0 ? 1 : 0) | (i == lastView ? 2 : 0) | (check ? 4 : 0);
         dsCurrentOrigin = slotOrigin[slot];
         dsCurrentRadius = drawFar[slot];
-        first = tr.refdef.numDrawSurfs;
-        R_RenderView(&faceViews[i]);
+        changes = qfalse;
+        if (!own || pass == 2) {
+            if (own) {
+                faceViews[i].dlightShadowMark &= ~2;
+            }
+            first = tr.refdef.numDrawSurfs;
+            R_RenderView(&faceViews[i]);
+            changes = cache && R_DlightShadowFaceChanges(first);
+        }
+        if (own) {
+            if (pass == 2) {
+                faceViews[i].dlightShadowMark = 8 | (i == lastView ? 2 : 0);
+            }
+            if (!dsCastersFull) {
+                dsCurrentOrigin = NULL;  // the models are chosen already
+            }
+            changes = R_DlightShadowDrawFace(&faceViews[i], slotOrigin[slot], slot, face);
+        }
         slotFaces[slot] |= 1 << face;
         if (cache) {
             dsRow_t* row = &dsRows[slotRow[slot]];
@@ -1324,7 +1890,7 @@ static void R_DlightShadowScene(const refdef_t* fd) {
             if (dsCastersFull) {
                 row->valid &= ~(1 << face);  // not every model near it was followed
             }
-            if (R_DlightShadowFaceChanges(first)) {
+            if (changes) {
                 row->vol |= 1 << face;
             } else {
                 row->vol &= ~(1 << face);
@@ -1458,7 +2024,7 @@ void RB_DlightShadowViewBegin(void) {
     if (r_dlightShadowsProfile->integer > 0) {
         dsBackStart = SDL_GetPerformanceCounter();
     }
-    if ((backEnd.viewParms.dlightShadowMark & 4) && RB_DlightShadowCheckBuffers()) {
+    if ((backEnd.viewParms.dlightShadowMark & 12) && RB_DlightShadowCheckBuffers()) {
         RB_DlightShadowReadTile(dsCheckBefore);
     }
     if (!(backEnd.viewParms.dlightShadowMark & 1) || r_dlightShadowsProfile->integer <= 0) {
@@ -1512,7 +2078,7 @@ void RB_DlightShadowViewBegin(void) {
 }
 
 void RB_DlightShadowViewEnd(void) {
-    if ((backEnd.viewParms.dlightShadowMark & 4) && dsCheckBefore && dsCheckAfter) {
+    if ((backEnd.viewParms.dlightShadowMark & 12) && dsCheckBefore && dsCheckAfter) {
         int i, n = dsTileSize * dsTileSize, bad = 0;
 
         RB_DlightShadowReadTile(dsCheckAfter);
@@ -1521,9 +2087,16 @@ void RB_DlightShadowViewEnd(void) {
                 bad++;
             }
         }
-        dsCheckFaces++;
-        dsCheckBad += bad > 0;
-        dsCheckTexels += bad;
+        if (backEnd.viewParms.dlightShadowMark & 8) {
+            // r_dlightShadowsFacePass 2: what R_RenderView drew, and what the face pass did
+            dsPassChecks++;
+            dsPassBad += bad > 0;
+            dsPassTexels += bad;
+        } else {
+            dsCheckFaces++;
+            dsCheckBad += bad > 0;
+            dsCheckTexels += bad;
+        }
     }
     if (r_dlightShadowsProfile->integer > 0) {
         uint64_t t = SDL_GetPerformanceCounter() - dsBackStart;
