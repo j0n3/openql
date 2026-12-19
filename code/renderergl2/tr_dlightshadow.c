@@ -1300,9 +1300,12 @@ static void R_DlightShadowMap(void) {
         R_DlightShadowMapNode(tr.world->nodes);
     }
     for (i = 0; i < tr.world->numAdSurfaces; i++) {
-        const msurface_t* surf = &tr.world->surfaces[tr.world->adSurfaces[i].bmodel->firstSurface];
+        int s = tr.world->adSurfaces[i].bmodel->firstSurface;  // as the map file has it
 
-        dsAdCasts[i] = R_DlightShadowCasts(surf) ? R_DlightShadowMapCast(surf) : -1;
+        dsAdCasts[i] = -1;
+        if (s >= 0 && s < tr.world->numsurfaces && R_DlightShadowCasts(&tr.world->surfaces[s])) {
+            dsAdCasts[i] = R_DlightShadowMapCast(&tr.world->surfaces[s]);
+        }
     }
     if (!dsMapOk) {
         ri.Printf(PRINT_WARNING, "dlight shadows: map too big for the face pass, each face is a scene view\n");
@@ -1490,7 +1493,7 @@ static qboolean R_DlightShadowDrawFace(const viewParms_t* parms, const vec3_t or
     const int first = tr.refdef.numDrawSurfs;
     uint64_t t0 = 0, t1 = 0;
     qboolean changes = qfalse;
-    int i, n;
+    int i, n, end;
 
     tr.viewCount++;
     tr.viewParms = *parms;
@@ -1529,14 +1532,16 @@ static qboolean R_DlightShadowDrawFace(const viewParms_t* parms, const vec3_t or
         for (i = 0; i < dsNumSlotCasters[slot]; i++) {
             const dsCaster_t* c = &dsCasters[dsSlotCasters[slot][i]];
 
-            if (r_nocull->integer || R_DlightShadowCasterInFace(c, origin, face)) {
+            if (R_DlightShadowCasterInFace(c, origin, face)) {
                 R_AddEntitySurface(c->ent - tr.refdef.entities);
             }
         }
     }
     // the models' blended surfaces leave the list; fog and cube maps only split draws
-    for (i = n; i < tr.refdef.numDrawSurfs; i++) {
-        drawSurf_t d = tr.refdef.drawSurfs[i & DRAWSURF_MASK];
+    end = MIN(tr.refdef.numDrawSurfs, MAX_DRAWSURFS);
+    n = MIN(n, end);
+    for (i = n; i < end; i++) {
+        drawSurf_t d = tr.refdef.drawSurfs[i];
         int entityNum, fogNum, dlighted, pshadowed;
         shader_t* sh;
 
@@ -1547,7 +1552,7 @@ static qboolean R_DlightShadowDrawFace(const viewParms_t* parms, const vec3_t or
         changes = changes || R_DlightShadowTimeShader(sh);
         d.sort &= ~(((uint64_t)1 << QSORT_REFENTITYNUM_SHIFT) - 1);
         d.cubemapIndex = 0;
-        tr.refdef.drawSurfs[n++ & DRAWSURF_MASK] = d;
+        tr.refdef.drawSurfs[n++] = d;
     }
     tr.refdef.numDrawSurfs = n;
     if (profile) {
@@ -1751,7 +1756,7 @@ static void R_DlightShadowScene(const refdef_t* fd) {
             drawFar[j] = slotRadius[j];
         }
     }
-    pass = r_dlightShadowsFacePass->integer;
+    pass = r_nocull->integer ? 0 : r_dlightShadowsFacePass->integer;  // r_nocull draws the whole map: not listed here
     if (cache || pass) {
         R_DlightShadowCollectCasters(slotOrigin, drawFar, numSlots, cache != 0);
     }
