@@ -373,7 +373,7 @@ static qboolean SS_Link(ssProgram_t* p, const char* name, const char* defines, c
         qglUniform1i(p->loc[SSU_HISTORY], SSTMU_HISTORY);
     if (p->loc[SSU_NOISEMAP] >= 0)
         qglUniform1i(p->loc[SSU_NOISEMAP], SSTMU_NOISE);
-    GLSL_CheckTextureUnits(p->program, "sunshafts", name);
+    GLSL_CheckTextureUnits(p->program, name, "");
 
     return qtrue;
 }

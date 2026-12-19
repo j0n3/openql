@@ -508,7 +508,7 @@ static qboolean Fluid_Link(fluidProgram_t* p, const char* name, const char* defi
     if (p->loc[FU_MIST] >= 0) qglUniform1i(p->loc[FU_MIST], FTMU_MIST);
     if (p->loc[FU_NOISE] >= 0) qglUniform1i(p->loc[FU_NOISE], FTMU_NOISE);
     if (p->loc[FU_ORDER] >= 0) qglUniform1i(p->loc[FU_ORDER], FTMU_ORDER);
-    GLSL_CheckTextureUnits(p->program, "fluid", name);
+    GLSL_CheckTextureUnits(p->program, name, "");
     return qtrue;
 }
 

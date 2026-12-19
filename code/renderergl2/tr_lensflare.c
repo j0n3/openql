@@ -341,7 +341,7 @@ static qboolean LF_Link(lfProgram_t* p, const char* name, const char* defines) {
         qglUniform1i(p->loc[LFU_BLUR], LFTMU_BLUR);
     if (p->loc[LFU_LEVELS] >= 0)
         qglUniform1i(p->loc[LFU_LEVELS], LFTMU_LEVELS);
-    GLSL_CheckTextureUnits(p->program, "lensflare", name);
+    GLSL_CheckTextureUnits(p->program, name, "");
 
     return qtrue;
 }

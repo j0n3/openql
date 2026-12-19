@@ -498,7 +498,7 @@ static qboolean SSR_Link(ssrProgram_t* p, const char* name, const char* defines)
         qglUniform1i(p->loc[SSRU_SCENEMAP], SSRTMU_SCENE);
     if (p->loc[SSRU_CURRENT] >= 0)
         qglUniform1i(p->loc[SSRU_CURRENT], SSRTMU_CURRENT);
-    GLSL_CheckTextureUnits(p->program, "ssr", name);
+    GLSL_CheckTextureUnits(p->program, name, "");
 
     return qtrue;
 }

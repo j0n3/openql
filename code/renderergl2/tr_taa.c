@@ -445,7 +445,7 @@ static qboolean Taa_Link(taaProgram_t* p, const char* name, const char* defines,
         qglUniform1i(p->loc[TU_VELOCITY], TT_VELOCITY);
     if (p->loc[TU_PREVVELOCITY] >= 0)
         qglUniform1i(p->loc[TU_PREVVELOCITY], TT_PREVVELOCITY);
-    GLSL_CheckTextureUnits(p->program, "taa", name);
+    GLSL_CheckTextureUnits(p->program, name, "");
     return qtrue;
 }
 

@@ -785,7 +785,7 @@ void GLSL_CheckTextureUnits(GLuint program, const char* effect, const char* pass
         if (reported & bit)
             continue;
         if (unit < 0 || unit >= maxUnits) {
-            ri.Printf(PRINT_WARNING, S_COLOR_RED "ERROR: texture units: program '%s': %s %s is on unit %i, this GL has %i (0 to %i)\n",
+            ri.Printf(PRINT_ERROR, "ERROR: texture units: program '%s': %s %s is on unit %i, this GL has %i (0 to %i)\n",
                       name, GLSL_SamplerTypeName(samplers[i].type), samplers[i].name, unit, maxUnits, maxUnits - 1);
             reported |= bit;
             continue;
@@ -793,10 +793,8 @@ void GLSL_CheckTextureUnits(GLuint program, const char* effect, const char* pass
         for (j = 0; j < i; j++) {
             if (samplers[j].unit != unit)
                 continue;
-            ri.Printf(PRINT_WARNING, S_COLOR_RED "ERROR: texture units: program '%s': %s %s and ", name,
-                      GLSL_SamplerTypeName(samplers[j].type), samplers[j].name);
-            ri.Printf(PRINT_WARNING, S_COLOR_RED "%s %s are both on unit %i: %s (see tr_texunits.h)\n",
-                      GLSL_SamplerTypeName(samplers[i].type), samplers[i].name, unit,
+            ri.Printf(PRINT_ERROR, "ERROR: texture units: program '%s': %s %s and %s %s are both on unit %i: %s (see tr_texunits.h)\n", name,
+                      GLSL_SamplerTypeName(samplers[j].type), samplers[j].name, GLSL_SamplerTypeName(samplers[i].type), samplers[i].name, unit,
                       samplers[i].type != samplers[j].type ? "its draws fail" : "they read the same texture");
             reported |= bit;
             break;

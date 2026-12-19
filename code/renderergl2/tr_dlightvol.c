@@ -310,7 +310,7 @@ static qboolean DV_Link(dvProgram_t* p, const char* name, const char* defines, c
     i = qglGetUniformLocation(p->program, "u_DShadowMap");
     if (i >= 0)
         qglUniform1i(i, DSHADOW_TMU);
-    GLSL_CheckTextureUnits(p->program, "dlightvol", name);
+    GLSL_CheckTextureUnits(p->program, name, "");
 
     return qtrue;
 }

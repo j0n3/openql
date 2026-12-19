@@ -290,7 +290,7 @@ static qboolean Lava_Link(lavaProgram_t* p, const char* name, const char* vp, co
         qglUniform1i(p->loc[LU_DEPTHMAP], LAVA_TMU_DEPTH);
     if (p->loc[LU_CRUSTMAP] >= 0)
         qglUniform1i(p->loc[LU_CRUSTMAP], LAVA_TMU_CRUST);
-    GLSL_CheckTextureUnits(p->program, "lava", name);
+    GLSL_CheckTextureUnits(p->program, name, "");
     return qtrue;
 }
 
