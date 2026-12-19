@@ -190,7 +190,9 @@ Cvars for simple rendering features:
                                    edges fades in. What counts as a bright
                                    emitter (fire, explosions, lava) is
                                    judged on screen, with the tone mapper's
-                                   exposure (r_autoExposure included).
+                                   exposure (r_autoExposure included);
+                                   lava, which that exposure keeps a dark
+                                   red, is known by its colour.
                                    Needs the scene framebuffer (switched on
                                    with it) and a restart.
                                      0 - Off: no pass, no target. (default)
@@ -310,6 +312,14 @@ Cvars for simple rendering features:
 *  `r_lensFlareSun`                 - Brightness of the map's sun as a flare
                                    source, 0 to 4; 0 uses only what is on
                                    screen. (1)
+*  `r_lensFlareExplosions`          - Brightness of explosions as flare
+                                   sources, 0 to 4; 0 uses only what is on
+                                   screen, where a tone mapped fireball is
+                                   no brighter than the sky.  Taken from
+                                   the lights of cg_lightFx 1 (nothing
+                                   without it): the flare fades with the
+                                   flash of the blast, and a blast behind
+                                   a wall makes none. (1)
 *  `r_lensDirt`                     - Lens dirt strength, 0 to 4: dust and
                                    smudges on the lens (made in code at
                                    load) that light up around bright things

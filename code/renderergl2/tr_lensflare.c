@@ -35,7 +35,8 @@ downsamples), all of it at a quarter of the resolution or less:
   bright     1/4    the brightest pixels: the scene times the exposure the
                     tone mapping is about to apply, through a soft threshold
                     (r_lensFlareThreshold); 16 pixels per texel.  Plus the
-                    map's sun (r_lensFlareSun)
+                    map's sun (r_lensFlareSun) and the explosions
+                    (r_lensFlareExplosions)
   down       1/8 .. 1/64, halved four times, a small tent blur each time
   energy     32x18  how much bright light reaches each part of the lens:
                     every 1/64 texel under a wide, heavy tailed kernel; its
@@ -60,6 +61,14 @@ sky is drawn at the far plane, so a wall or a player in front of the sun
 hides it, pixel by pixel), and the composite draws its blown out core and
 glow and lets it light the dirt around it.  Nothing is added with
 r_fastsky, where no sky is drawn.
+
+An explosion does not get past the threshold either (FX-40b): exposed and
+tone mapped, its fireball sits around 0.5, as bright as the sky, and its white
+on screen is Quake Live's bloom, which comes later.  So the bright pass adds
+the strongest explosions as well, from the scene's dynamic lights (see
+LF_FindBlasts): a soft disc at the light's place, in its colour, hidden pixel
+by pixel by whatever is nearer.  Nothing is drawn over the fireball itself,
+the lens only answers to it.
 
 The dirt is a texture made here, at first use, from a fixed seed: dust
 specks of many sizes (the larger ones out of focus, with a brighter rim),
@@ -101,9 +110,13 @@ cvar_t* r_lensFlare;
 cvar_t* r_lensFlareStrength;
 cvar_t* r_lensFlareThreshold;
 cvar_t* r_lensFlareSun;
+cvar_t* r_lensFlareExplosions;
 cvar_t* r_lensDirt;
 cvar_t* r_lensFlareDebug;
 cvar_t* r_lensFlareProfile;
+
+// explosions fed to the bright pass, at most (BLASTS in lensflare_fp.glsl)
+#define LF_BLASTS 4
 
 enum {
     LFU_SOURCE,
@@ -124,13 +137,17 @@ enum {
     LFU_PARAMS,
     LFU_PARAMS2,
     LFU_TONE,
-    LFU_COUNT
+    LFU_BLASTS,
+    LFU_BLASTCOLORS = LFU_BLASTS + LF_BLASTS,
+    LFU_COUNT = LFU_BLASTCOLORS + LF_BLASTS
 };
 
 static const char* lfUniformNames[LFU_COUNT] = {
     "u_Source",   "u_Halo",     "u_Energy",    "u_Dirt",     "u_Depth",     "u_Blur",      "u_Levels", "u_SourceRect",
     "u_SourceTexel", "u_HaloRect", "u_BlurRect", "u_DirtScale", "u_SunColor", "u_SunParams", "u_DepthRect", "u_Params",
-    "u_Params2",  "u_Tone"};
+    "u_Params2",  "u_Tone",
+    "u_Blasts[0]", "u_Blasts[1]", "u_Blasts[2]", "u_Blasts[3]",
+    "u_BlastColors[0]", "u_BlastColors[1]", "u_BlastColors[2]", "u_BlastColors[3]"};
 
 // texture units: 7 and up are private to the effects that use them
 enum {
@@ -198,6 +215,20 @@ static const int lfDivisors[LFT_COUNT] = {4, 8, 16, 32, 64, 0, 4};
 // how strongly the sun lights the dirt around it, falling off over about a
 // third of the view height
 #define LF_SUN_DIRT 1.8f
+// an explosion as a flare source.  Its brightness, in units of white on
+// screen, for a light whose brightest channel is 1 (a rocket's flash starts
+// at about 0.8); at 3 the halo ring of a blast near the centre of the view
+// burned to white on cliffside.  And its radius as a part of its core light's (a rocket's 150
+// to 180 units: a disc of about 25), on screen between these view heights.
+// It keeps its light where the smallest disc is larger than it, so far blasts
+// flare less and less
+#define LF_BLAST_BRIGHTNESS 1.0f
+#define LF_BLAST_SIZE 0.15f
+#define LF_BLAST_MIN_RADIUS 0.008f
+#define LF_BLAST_MAX_RADIUS 0.05f
+// what is nearer than the light by less than this many units does not hide
+// it: less than the thinnest wall plus the gap cg_lightFx keeps from it
+#define LF_BLAST_MARGIN 8.0f
 // the halo ring, in view heights, and how far its colours (and those of the ghosts) part
 #define LF_HALO_RADIUS 0.42f
 #define LF_HALO_WEIGHT 0.2f
@@ -257,6 +288,12 @@ void R_LensFlareInit(void) {
     ri.Cvar_SetDescription(r_lensFlareSun,
                            "Brightness of the map's sun (q3map_sun) as a source of lens flares and dirt light, 0 to 4.\n"
                            "Most skies do not draw the sun, so it is added where the sky is visible in its direction.\n"
+                           "0: only what is on screen.");
+
+    r_lensFlareExplosions = ri.Cvar_Get("r_lensFlareExplosions", "1", CVAR_ARCHIVE);
+    ri.Cvar_SetDescription(r_lensFlareExplosions,
+                           "Brightness of explosions as a source of lens flares and dirt light, 0 to 4.  Taken from the lights of\n"
+                           "cg_lightFx 1, so the flare fades with the flash of the blast; a blast behind a wall makes none.\n"
                            "0: only what is on screen.");
 
     r_lensDirt = ri.Cvar_Get("r_lensDirt", "0", CVAR_ARCHIVE);
@@ -849,6 +886,101 @@ static void LF_SunColor(vec3_t color) {
         color[i] = 0.4f + 0.6f * color[i] / maxComp;
 }
 
+typedef struct {
+    vec4_t place; // u_Blasts
+    vec3_t color; // brightest channel 1
+    float level;  // brightness, in units of white
+} lfBlast_t;
+
+static int LF_CompareBlasts(const void* a, const void* b) {
+    const lfBlast_t *ba = a, *bb = b;
+    return (ba->level < bb->level) - (ba->level > bb->level);
+}
+
+/*
+The strongest explosions in view, from the dynamic lights of the scene.
+
+cg_lightFx lights an explosion with two lights at the very same point: a wide
+body, and a small hot core for as long as its flash lasts (CG_LightFxShade).
+Nothing else does, so that pair is what tells a blast from all the other
+lights, some of them as bright: rail beams, missiles in flight, muzzle
+flashes, lightning, flag carriers, lava.  The core's colour already holds the
+age of the blast (the flash decays and cools, and ends at nothing), its
+weapon, and how many others it shares the place with, so the flare takes its
+brightness from it and follows it without any state here.
+
+Returns how many were written, at most LF_BLASTS, the strongest first.  With
+more than that in view, all give up the level of the first one left out, so
+none pops in or out when two change places.
+*/
+static int LF_FindBlasts(lfBlast_t* out) {
+    lfBlast_t found[MAX_DLIGHTS];
+    const float* proj = backEnd.viewParms.projectionMatrix;
+    float scale = Com_Clamp(0.0f, 4.0f, r_lensFlareExplosions->value) * LF_BLAST_BRIGHTNESS;
+    float tanX, tanY, cut;
+    int i, j, n = 0;
+
+    if (scale <= 0.0f || !backEnd.refdef.dlights)
+        return 0;
+    tanX = tan(backEnd.viewParms.fovX * M_PI / 360.0f);
+    tanY = tan(backEnd.viewParms.fovY * M_PI / 360.0f);
+
+    for (i = 0; i < backEnd.refdef.num_dlights; i++) {
+        const dlight_t* core = &backEnd.refdef.dlights[i];
+        lfBlast_t* b = &found[n];
+        float peak, d, x, y, radius, nearer;
+        vec3_t delta;
+
+        // the core of a pair: at the same point as a light about twice its
+        // size (two blasts on one spot have bodies of much the same size)
+        for (j = 0; j < backEnd.refdef.num_dlights; j++) {
+            const dlight_t* body = &backEnd.refdef.dlights[j];
+
+            if (core->radius < 0.6f * body->radius && VectorCompare(body->origin, core->origin))
+                break;
+        }
+        if (j == backEnd.refdef.num_dlights)
+            continue;
+        peak = MAX(core->color[0], MAX(core->color[1], core->color[2]));
+        if (peak <= 0.0f)
+            continue;
+
+        VectorSubtract(core->origin, backEnd.viewParms.or.origin, delta);
+        d = DotProduct(delta, backEnd.viewParms.or.axis[0]);
+        nearer = d - LF_BLAST_MARGIN;
+        if (nearer <= r_znear->value)
+            continue;
+        x = -DotProduct(delta, backEnd.viewParms.or.axis[1]) / (d * tanX);
+        y = DotProduct(delta, backEnd.viewParms.or.axis[2]) / (d * tanY);
+        radius = LF_BLAST_SIZE * core->radius / (2.0f * d * tanY);
+
+        b->level = peak * scale;
+        if (radius < LF_BLAST_MIN_RADIUS) {
+            b->level *= Square(radius / LF_BLAST_MIN_RADIUS);
+            radius = LF_BLAST_MIN_RADIUS;
+        } else if (radius > LF_BLAST_MAX_RADIUS) {
+            radius = LF_BLAST_MAX_RADIUS;
+        }
+        // a disc across the edge of the view still shows a part
+        if (fabs(x) > 1.0f + 2.0f * radius || fabs(y) > 1.0f + 2.0f * radius)
+            continue;
+
+        // the window depth of a point `nearer` units away
+        VectorSet4(b->place, 0.5f + 0.5f * x, 0.5f + 0.5f * y, radius, 0.5f + 0.5f * (proj[14] / nearer - proj[10]));
+        VectorScale(core->color, 1.0f / peak, b->color);
+        n++;
+    }
+
+    if (n > 1)
+        qsort(found, n, sizeof(found[0]), LF_CompareBlasts);
+    cut = n > LF_BLASTS ? found[LF_BLASTS].level : 0.0f;
+    for (i = 0; i < n && i < LF_BLASTS && found[i].level > cut; i++) {
+        out[i] = found[i];
+        out[i].level -= cut;
+    }
+    return i;
+}
+
 void RB_LensFlare(FBO_t* fbo, ivec4_t box) {
     ivec4_t small[LFT_COUNT];
     const lfProgram_t* p;
@@ -858,7 +990,8 @@ void RB_LensFlare(FBO_t* fbo, ivec4_t box) {
     vec3_t sunColor;
     vec4_t tone;
     GLuint levelsTex;
-    int debug, i, state;
+    lfBlast_t blasts[LF_BLASTS];
+    int debug, i, state, numBlasts;
 
     if (!r_lensFlare->integer && r_lensDirt->value <= 0.0f)
         return;
@@ -927,11 +1060,23 @@ void RB_LensFlare(FBO_t* fbo, ivec4_t box) {
         LF_Bind(LFTMU_LEVELS, levelsTex);
     sun = tr.renderDepthImage ? LF_SunScreen(sunPos) : 0.0f;
     LF_SetVec4(p, LFU_PARAMS2, sunPos[0], sunPos[1], LF_SUN_RADIUS, sun);
-    if (sun > 0.0f) {
+    VectorSet(sunColor, 0.0f, 0.0f, 0.0f);
+    if (sun > 0.0f)
         LF_SunColor(sunColor);
-        LF_SetVec4(p, LFU_SUNCOLOR, sunColor[0], sunColor[1], sunColor[2], aspect);
-        LF_Bind(LFTMU_DEPTH, tr.renderDepthImage->texnum);
+    LF_SetVec4(p, LFU_SUNCOLOR, sunColor[0], sunColor[1], sunColor[2], aspect);
+    numBlasts = tr.renderDepthImage ? LF_FindBlasts(blasts) : 0;
+    for (i = 0; i < LF_BLASTS; i++) {
+        const lfBlast_t* b = &blasts[i];
+
+        if (i >= numBlasts) {
+            LF_SetVec4(p, LFU_BLASTCOLORS + i, 0.0f, 0.0f, 0.0f, 0.0f);
+            continue;
+        }
+        LF_SetVec4(p, LFU_BLASTS + i, b->place[0], b->place[1], b->place[2], b->place[3]);
+        LF_SetVec4(p, LFU_BLASTCOLORS + i, b->color[0] * b->level, b->color[1] * b->level, b->color[2] * b->level, 1.0f);
     }
+    if (sun > 0.0f || numBlasts > 0)
+        LF_Bind(LFTMU_DEPTH, tr.renderDepthImage->texnum);
     LF_Bind(LFTMU_SOURCE, tr.renderImage->texnum);
     LF_Draw(&lf.targets[LFT_BRIGHT].fbo, small[LFT_BRIGHT], GLS_DEPTHTEST_DISABLE);
 

@@ -499,10 +499,26 @@ the effect on). Dynamic lights and the view weapon never get it. Fullbright
 skins (the cine preset's `keel/bright` enemies) take no light, so no
 contact shadow either.
 
+## Indirect light of lava, r_ssgi (FX-39b)
+
+`r_ssgi` (tr_ssgi.c) lets what is near white on screen send up to ~4x its colour, as an emitter. Lava never gets
+there: dumped from the gather's own input (cliffside, cine preset, exposure 1.0), its cracks reach red 0.3-3 but
+cover 6 % of the pool, and at the mips the gather reads the pool averages red 0.2, less than the lit rock. No
+brightness measure separates it from a lit wall: on the blend of luminance and brightest channel of the lens flare
+the amber walls of japanesecastles (.67 .40 .10) score 0.56 and a lava crack (.67 .16 .08) 0.48, and that rule
+raised the light the amber corridor sends by 24 %. The hue does: green over red is 0.11-0.22 in the lava, 0.35 in
+the rock it lights, 0.55 in a blast's fire, 0.66 in the amber walls; a red wall has no more green than blue.
+
+So `PASS_HOT` finds the red-hot texels of the low resolution frame, before the mips, and writes the light they send
+on top of their colour into its unused alpha; the mips average it and the gather adds it. The colours are the same
+blit as before, so without red-hot texels the result is the same. The test looks at the red left without last
+frame's bounce: judged with it, a rock lit red by the end of a blast sent more for being lit and glowed at
+`r_ssgiStrength 4` (a loop; +13 to +25 levels against +10).
+
 ## Lens flares and lens dirt (FX-40)
 
 `r_lensFlare` 0/1/2 (2 = demos only), `r_lensFlareStrength`, `r_lensDirt` (strength, 0 = off), plus
-`r_lensFlareThreshold`, `r_lensFlareSun`, `r_lensFlareDebug` (cheat) and `r_lensFlareProfile` (GPU ms).
+`r_lensFlareThreshold`, `r_lensFlareSun`, `r_lensFlareExplosions`, `r_lensFlareDebug` (cheat) and `r_lensFlareProfile` (GPU ms).
 `code/renderergl2/tr_lensflare.c`, `glsl/lensflare_{vp,fp}.glsl` (one fragment file, one `PASS_*` define per
 pass), one call in `RB_PostProcess` right after `RB_Taa`. All off by default; off, nothing is allocated and
 `RB_LensFlare` returns on its first line. Setting either cvar makes the scene render target at the next
@@ -539,6 +555,18 @@ delivered 1.5 the cine preset got no flares from rocket blasts at all, only from
 disc 6x white where the sky shows (depth 1.0, so walls and players hide it pixel by pixel); the composite draws
 its core and glow and lets it light the dirt around it. Only when a sky was drawn this view
 (`backEnd.skyRenderedThisView`), so nothing with `r_fastsky 1` (the clean config's default).
+
+**Explosions (FX-40b).** Under the cine preset a fireball sits at ~0.5 before the tone map, sky territory, so no
+threshold lets it in without the sky. `LF_FindBlasts` adds the four strongest blasts to the bright pass from
+`refdef.dlights`: a soft disc at the light, as deep as the light minus 8 units, so whatever is nearer hides it
+pixel by pixel, like the sun. A blast is told from every other light by what only `CG_LightFxShade` does: two
+lights at the very same point, a body and a core about half its size while the flash lasts (measured: rocket 363 and
+180 units). Rail beams, missiles, muzzles, lightning, carriers and lava are single lights. The core's colour holds the
+age (the flash decays to nothing in ~280 ms for a rocket), so the brightness follows it without state in the renderer.
+The disc is 0.15 of the core's radius (~25 units), clamped to 0.008-0.05 view heights; under the smallest it loses
+brightness with its area, so far blasts flare less. It is a `max` with the scene, not a sum: a core that passed the
+threshold by itself is not counted twice. Level 1 = white; 3 burned the halo ring of a blast near the centre to
+white. With `cg_lightFx 0` there are no pairs and nothing changes.
 
 **The dirt** is generated at first use from a fixed seed (768x432 RGBA8, value-noise film, 14 smudges and wipe
 marks, ~830 dust specks of many sizes, the big ones out of focus with a rim); no image file. It is lit by
