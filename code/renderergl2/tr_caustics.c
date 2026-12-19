@@ -86,6 +86,8 @@ typedef struct {
 } causticVolume_t;
 
 static causticVolume_t volumes[MAX_CAUSTIC_VOLUMES];
+// set while the pass draws the triangle soups of the world (misc_model geometry)
+static qboolean causticsSoups;
 static int numVolumes;
 
 void R_CausticsInit(void) {
@@ -733,7 +735,8 @@ void RB_CausticsBatch(shaderProgram_t* sp, const shaderCommands_t* input, qboole
             lightmap = stage->bundle[1].image[0];
     }
 
-    // x: 0 vertex colour, 1 lightmap, 2 the entity's light grid sample; y: fogged
+    // x: 0 vertex colour, 1 lightmap, 2 the entity's light grid sample; y: fogged;
+    // z: a curved model baked into the world (a vertex lit triangle soup)
     VectorSet4(enable, 0.0f, input->fogNum && shader->fogPass ? 1.0f : 0.0f, 0.0f, 0.0f);
     if (lightmap && !r_fullbright->integer) {
         GL_BindToTMU((image_t*)lightmap, TB_LIGHTMAP);
@@ -747,6 +750,8 @@ void RB_CausticsBatch(shaderProgram_t* sp, const shaderCommands_t* input, qboole
         VectorScale(backEnd.currentEntity->directedLight, 1.0f / 255.0f, v);
         GLSL_SetUniformVec3(sp, UNIFORM_DIRECTEDLIGHT, v);
     }
+    if (causticsSoups && enable[0] == 0.0f)
+        enable[2] = 1.0f;
     if (enable[1] > 0.0f) {
         const fog_t* fog = tr.world->fogs + input->fogNum;
         vec4_t color;
@@ -764,7 +769,7 @@ are drawn, and their depth is in the buffer.
 */
 void RB_CausticsPass(drawSurf_t* drawSurfs, int numOpaque) {
     static drawSurf_t list[MAX_DRAWSURFS];
-    int i, num = 0;
+    int i, num = 0, numSoups = 0;
     qboolean timing;
 
     if (!CausticsMainView() || numOpaque <= 0)
@@ -774,7 +779,7 @@ void RB_CausticsPass(drawSurf_t* drawSurfs, int numOpaque) {
     if (!view.count)
         return;
 
-    for (i = 0; i < numOpaque && num < MAX_DRAWSURFS; i++) {
+    for (i = 0; i < numOpaque && num + numSoups < MAX_DRAWSURFS; i++) {
         shader_t* shader;
         int entityNum, fogNum, dlighted, pshadowed;
 
@@ -793,14 +798,25 @@ void RB_CausticsPass(drawSurf_t* drawSurfs, int numOpaque) {
             continue;
         if (!CausticsSurfaceReached(&drawSurfs[i], entityNum))
             continue;
-        list[num++] = drawSurfs[i];
+        // the world's triangle soups are drawn apart, from the end of the list
+        if (entityNum == REFENTITYNUM_WORLD && *drawSurfs[i].surface == SF_TRIANGLES)
+            list[MAX_DRAWSURFS - ++numSoups] = drawSurfs[i];
+        else
+            list[num++] = drawSurfs[i];
+    }
+    // back in their sort order, so they batch as before
+    for (i = 0; i < numSoups / 2; i++) {
+        const drawSurf_t swap = list[MAX_DRAWSURFS - 1 - i];
+
+        list[MAX_DRAWSURFS - 1 - i] = list[MAX_DRAWSURFS - numSoups + i];
+        list[MAX_DRAWSURFS - numSoups + i] = swap;
     }
 
     if (r_causticsDebug->integer == 1 || r_causticsDebug->integer == 3) {
-        ri.Printf(PRINT_ALL, "caustics: %d water boxes in view, %d of %d opaque surfaces drawn\n", view.count, num, numOpaque);
+        ri.Printf(PRINT_ALL, "caustics: %d water boxes in view, %d of %d opaque surfaces drawn\n", view.count, num + numSoups, numOpaque);
         ri.Cvar_Set("r_causticsDebug", "0");
     }
-    if (!num)
+    if (!num && !numSoups)
         return;
 
     timing = r_causticsProfile->integer > 0 && glRefConfig.occlusionQuery;
@@ -813,14 +829,20 @@ void RB_CausticsPass(drawSurf_t* drawSurfs, int numOpaque) {
     qglColorMask(!backEnd.colorMask[0], !backEnd.colorMask[1], !backEnd.colorMask[2], GL_FALSE);
     backEnd.depthFill = qtrue;
     backEnd.causticFill = qtrue;
-    RB_RenderDrawSurfList(list, num);
+    if (num)
+        RB_RenderDrawSurfList(list, num);
+    if (numSoups) {
+        causticsSoups = qtrue;
+        RB_RenderDrawSurfList(list + MAX_DRAWSURFS - numSoups, numSoups);
+        causticsSoups = qfalse;
+    }
     backEnd.causticFill = qfalse;
     backEnd.depthFill = qfalse;
     qglDisable(GL_POLYGON_OFFSET_FILL);
     qglColorMask(!backEnd.colorMask[0], !backEnd.colorMask[1], !backEnd.colorMask[2], !backEnd.colorMask[3]);
 
     if (timing)
-        CausticsTimerEnd(num);
+        CausticsTimerEnd(num + numSoups);
 }
 
 const char* R_CausticsStatus(void) {
