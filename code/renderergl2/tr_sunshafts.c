@@ -165,18 +165,6 @@ static const char* ssUniformNames[SSU_COUNT] = {
     "u_Blend", "u_Dir", "u_SunDir", "u_Color", "u_WorldMin", "u_WorldMax",
     "u_NoiseMap", "u_Counts", "u_DlightColor", "u_ViewProj", "u_DustParams"};
 
-// texture units: 7 and up are private to the effects that use them
-enum {
-    SSTMU_DEPTH = 7,
-    SSTMU_SHADOW1,
-    SSTMU_SHADOW2,
-    SSTMU_SHADOW3,
-    SSTMU_SHADOW4,
-    SSTMU_CURRENT,
-    SSTMU_HISTORY,
-    SSTMU_NOISE
-};
-
 typedef struct {
     GLuint program;
     GLint loc[SSU_COUNT];
@@ -385,6 +373,7 @@ static qboolean SS_Link(ssProgram_t* p, const char* name, const char* defines, c
         qglUniform1i(p->loc[SSU_HISTORY], SSTMU_HISTORY);
     if (p->loc[SSU_NOISEMAP] >= 0)
         qglUniform1i(p->loc[SSU_NOISEMAP], SSTMU_NOISE);
+    GLSL_CheckTextureUnits(p->program, "sunshafts", name);
 
     return qtrue;
 }

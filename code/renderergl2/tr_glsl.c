@@ -693,8 +693,130 @@ void GLSL_InitUniforms(shaderProgram_t* program) {
     program->uniformBuffer = ri.Malloc(size);
 }
 
+static struct {
+    int samplers;
+    char name[MAX_QPATH];
+} glslBusiest;  // the program with most samplers, for the summary of GLSL_InitGPUShaders
+
+static qboolean GLSL_IsSampler(GLenum type) {
+    return (type >= 0x8B5D && type <= 0x8B64) ||  // GL_SAMPLER_1D to GL_SAMPLER_2D_RECT_SHADOW
+           (type >= 0x8DC0 && type <= 0x8DC5) ||  // GL_SAMPLER_1D_ARRAY to GL_SAMPLER_CUBE_SHADOW
+           (type >= 0x8DC9 && type <= 0x8DD8) ||  // the integer samplers
+           (type >= 0x900C && type <= 0x900F) ||  // cube map arrays
+           (type >= 0x9108 && type <= 0x910D);    // multisample
+}
+
+static const char* GLSL_SamplerTypeName(GLenum type) {
+    switch (type) {
+        case 0x8B5E: return "sampler2D";
+        case 0x8B5F: return "sampler3D";
+        case 0x8B60: return "samplerCube";
+        case 0x8B62: return "sampler2DShadow";
+        default: return va("sampler type 0x%x", type);
+    }
+}
+
+/*
+Checks the texture units of a linked program, once all its samplers have
+theirs (tr_texunits.h): no two on one unit, and none past what this GL has.
+Costs some queries when the program is loaded, nothing when it draws.  The
+permutations of a program share a name, and a unit is reported once a name.
+*/
+void GLSL_CheckTextureUnits(GLuint program, const char* effect, const char* pass) {
+    static char lastName[MAX_QPATH];
+    static unsigned int reported;
+    struct {
+        char name[64];
+        GLenum type;
+        GLint unit;
+    } samplers[64];
+    char name[MAX_QPATH];
+    char* s;
+    GLint count = 0, maxUnits = 0, maxStage = 0;
+    int i, j, numSamplers = 0, highest = -1;
+
+    // the passes are named by their "#define PASS_X" line
+    if (!Q_strncmp(pass, "#define ", 8))
+        pass += 8;
+    Com_sprintf(name, sizeof(name), "%s%s%s", effect, *pass ? " " : "", pass);
+    for (s = name; *s; s++) {
+        if (*s == '\n') {
+            *s = '\0';
+            break;
+        }
+    }
+    if (strcmp(name, lastName)) {
+        Q_strncpyz(lastName, name, sizeof(lastName));
+        reported = 0;
+    }
+
+    qglGetIntegerv(GL_MAX_COMBINED_TEXTURE_IMAGE_UNITS, &maxUnits);
+    qglGetIntegerv(GL_MAX_TEXTURE_IMAGE_UNITS, &maxStage);
+    qglGetProgramiv(program, GL_ACTIVE_UNIFORMS, &count);
+
+    for (i = 0; i < count; i++) {
+        char uniform[64];
+        GLint size = 0, location;
+        GLenum type = 0;
+
+        qglGetActiveUniform(program, i, sizeof(uniform), NULL, &size, &type, uniform);
+        if (!GLSL_IsSampler(type))
+            continue;
+        s = strchr(uniform, '[');
+        if (s)
+            *s = '\0';
+        for (j = 0; j < size && numSamplers < ARRAY_LEN(samplers); j++) {
+            Q_strncpyz(samplers[numSamplers].name, s ? va("%s[%i]", uniform, j) : uniform, sizeof(samplers[0].name));
+            location = qglGetUniformLocation(program, samplers[numSamplers].name);
+            if (location < 0)
+                continue;
+            samplers[numSamplers].type = type;
+            samplers[numSamplers].unit = 0;
+            qglGetUniformiv(program, location, &samplers[numSamplers].unit);
+            numSamplers++;
+        }
+    }
+
+    for (i = 0; i < numSamplers; i++) {
+        const int unit = samplers[i].unit;
+        const unsigned int bit = 1u << (unit & 31);
+
+        highest = MAX(highest, unit);
+        if (reported & bit)
+            continue;
+        if (unit < 0 || unit >= maxUnits) {
+            ri.Printf(PRINT_WARNING, S_COLOR_RED "ERROR: texture units: program '%s': %s %s is on unit %i, this GL has %i (0 to %i)\n",
+                      name, GLSL_SamplerTypeName(samplers[i].type), samplers[i].name, unit, maxUnits, maxUnits - 1);
+            reported |= bit;
+            continue;
+        }
+        for (j = 0; j < i; j++) {
+            if (samplers[j].unit != unit)
+                continue;
+            ri.Printf(PRINT_WARNING, S_COLOR_RED "ERROR: texture units: program '%s': %s %s and ", name,
+                      GLSL_SamplerTypeName(samplers[j].type), samplers[j].name);
+            ri.Printf(PRINT_WARNING, S_COLOR_RED "%s %s are both on unit %i: %s (see tr_texunits.h)\n",
+                      GLSL_SamplerTypeName(samplers[i].type), samplers[i].name, unit,
+                      samplers[i].type != samplers[j].type ? "its draws fail" : "they read the same texture");
+            reported |= bit;
+            break;
+        }
+    }
+
+    // the count is over all the stages, so this is a hint: the driver refuses to link a stage that is over
+    if (numSamplers > maxStage)
+        ri.Printf(PRINT_WARNING, "WARNING: texture units: program '%s' reads %i samplers, one stage may read %i\n", name, numSamplers, maxStage);
+
+    if (numSamplers > glslBusiest.samplers) {
+        glslBusiest.samplers = numSamplers;
+        Q_strncpyz(glslBusiest.name, name, sizeof(glslBusiest.name));
+    }
+    ri.Printf(PRINT_DEVELOPER, "texture units: %s: %i samplers, highest unit %i\n", name, numSamplers, highest);
+}
+
 void GLSL_FinishGPUShader(shaderProgram_t* program) {
     GLSL_ShowProgramUniforms(program->program);
+    GLSL_CheckTextureUnits(program->program, program->name, "");
     GL_CheckErrors();
 }
 
@@ -993,6 +1115,9 @@ void GLSL_InitGPUShaders(void) {
     char extradefines[1024];
     int attribs;
     int numGenShaders = 0, numLightShaders = 0, numEtcShaders = 0;
+    GLint maxStage = 0, maxUnits = 0;
+
+    Com_Memset(&glslBusiest, 0, sizeof(glslBusiest));
 
     ri.Printf(PRINT_ALL, "------- GLSL_InitGPUShaders -------\n");
 
@@ -1620,6 +1745,7 @@ void GLSL_InitGPUShaders(void) {
         GLSL_InitUniforms(&tr.lavaSmokeShader);
 
         GLSL_SetUniformInt(&tr.lavaSmokeShader, UNIFORM_SCREENDEPTHMAP, TB_COLORMAP);
+        qglProgramUniform1iEXT(tr.lavaSmokeShader.program, qglGetUniformLocation(tr.lavaSmokeShader.program, "u_NoiseMap"), LAVA_NOISE_TMU);
 
         GLSL_FinishGPUShader(&tr.lavaSmokeShader);
 
@@ -1847,6 +1973,11 @@ void GLSL_InitGPUShaders(void) {
     ri.Printf(PRINT_ALL, "loaded %i GLSL shaders (%i gen, %i light, %i etc) in %5.2f seconds\n",
               numGenShaders + numLightShaders + numEtcShaders, numGenShaders, numLightShaders,
               numEtcShaders, (endTime - startTime) / 1000.0);
+
+    qglGetIntegerv(GL_MAX_TEXTURE_IMAGE_UNITS, &maxStage);
+    qglGetIntegerv(GL_MAX_COMBINED_TEXTURE_IMAGE_UNITS, &maxUnits);
+    ri.Printf(PRINT_ALL, "texture units: %s reads most samplers, %i of the %i a stage may (%i units in all)\n",
+              glslBusiest.name, glslBusiest.samplers, maxStage, maxUnits);
 }
 
 void GLSL_ShutdownGPUShaders(void) {

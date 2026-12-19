@@ -93,22 +93,6 @@ static const char* ssgiUniformNames[SGU_COUNT] = {
     "u_Proj", "u_TexSize", "u_Params", "u_Params2", "u_PrevX", "u_PrevY", "u_PrevZ",
     "u_Levels", "u_Tone"};
 
-// texture units: 7 and up are private to the effects that use them, in the
-// post process; the result is read by the main pass on SSGI_TMU (15), bound
-// again before each draw, clear of the main pass's AO 7, WET 10, CS 11,
-// SOFT 12 and DSHADOW 13 (a sampler2DShadow)
-enum {
-    SGTMU_DEPTH = 7,
-    SGTMU_GEO,
-    SGTMU_LIGHT,
-    SGTMU_INPUT,
-    SGTMU_HISTORY,
-    SGTMU_MOTION,
-    // the tone mapping's levels, read by the gather only, which reads no
-    // history: it shares that unit
-    SGTMU_LEVELS = SGTMU_HISTORY
-};
-
 enum {
     SGP_GEO,
     SGP_TRACE,
@@ -301,6 +285,7 @@ static qboolean SSGI_Link(ssgiProgram_t* p, int pass) {
         qglUniform1i(p->loc[SGU_MOTION], SGTMU_MOTION);
     if (p->loc[SGU_LEVELS] >= 0)
         qglUniform1i(p->loc[SGU_LEVELS], SGTMU_LEVELS);
+    GLSL_CheckTextureUnits(p->program, "ssgi", ssgiPassDefines[pass]);
 
     return qtrue;
 }

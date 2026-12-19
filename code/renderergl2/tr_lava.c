@@ -76,11 +76,6 @@ extern const char* fallbackShader_lava_sim_fp;
 #define GL_QUERY_RESULT 0x8866
 #endif
 
-// texture unit of the simulation state: 7 and up are private to effects
-#define LAVA_TMU_CRUST 12
-#define LAVA_TMU_SIM 13
-#define LAVA_TMU_DEPTH 14
-
 #ifndef GL_R16F
 #define GL_R16F 0x822D
 #endif
@@ -295,6 +290,7 @@ static qboolean Lava_Link(lavaProgram_t* p, const char* name, const char* vp, co
         qglUniform1i(p->loc[LU_DEPTHMAP], LAVA_TMU_DEPTH);
     if (p->loc[LU_CRUSTMAP] >= 0)
         qglUniform1i(p->loc[LU_CRUSTMAP], LAVA_TMU_CRUST);
+    GLSL_CheckTextureUnits(p->program, "lava", name);
     return qtrue;
 }
 

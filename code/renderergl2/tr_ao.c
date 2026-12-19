@@ -88,15 +88,6 @@ static const char* aoUniformNames[AOU_COUNT] = {
     "u_Depth", "u_Input", "u_History", "u_Noise", "u_Proj", "u_TexSize",
     "u_Params", "u_Params2", "u_PrevX", "u_PrevY", "u_PrevZ", "u_Spheres"};
 
-// texture units: 7 and up are private to the effects that use them; the
-// result is read by the main pass on AO_TMU, bound again before each draw
-enum {
-    AOTMU_DEPTH = AO_TMU + 1,
-    AOTMU_INPUT,
-    AOTMU_HISTORY,
-    AOTMU_NOISE
-};
-
 enum {
     AOP_DEPTH,
     AOP_DEPTH_MIP,
@@ -384,6 +375,7 @@ static qboolean AO_Link(aoProgram_t* p, int pass) {
         qglUniform1i(p->loc[AOU_HISTORY], AOTMU_HISTORY);
     if (p->loc[AOU_NOISE] >= 0)
         qglUniform1i(p->loc[AOU_NOISE], AOTMU_NOISE);
+    GLSL_CheckTextureUnits(p->program, "ao", aoPassDefines[pass]);
 
     return qtrue;
 }

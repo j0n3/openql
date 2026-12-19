@@ -31,6 +31,7 @@ Foundation, Inc., 51 Franklin St, Fifth Floor, Boston, MA  02110-1301  USA
 #include "tr_extramath.h"
 #include "tr_fbo.h"
 #include "tr_postprocess.h"
+#include "tr_texunits.h"
 #include "../renderercommon/iqm.h"
 #include "../renderercommon/qgl.h"
 
@@ -441,22 +442,6 @@ typedef struct {
     qboolean isLightmap;
     qboolean isVideoMap;
 } textureBundle_t;
-
-enum {
-    TB_COLORMAP = 0,
-    TB_DIFFUSEMAP = 0,
-    TB_LIGHTMAP = 1,
-    TB_LEVELSMAP = 1,
-    TB_SHADOWMAP3 = 1,
-    TB_NORMALMAP = 2,
-    TB_DELUXEMAP = 3,
-    TB_SHADOWMAP2 = 3,
-    TB_SPECULARMAP = 4,
-    TB_SHADOWMAP = 5,
-    TB_CUBEMAP = 6,
-    TB_SHADOWMAP4 = 6,
-    NUM_TEXTURE_BUNDLES = 7
-};
 
 typedef enum {
     ST_COLORMAP = 0,
@@ -2294,6 +2279,7 @@ void GLSL_ShutdownGPUShaders(void);
 void GLSL_VertexAttribPointers(uint32_t attribBits);
 void GLSL_BindProgram(shaderProgram_t* program);
 
+void GLSL_CheckTextureUnits(GLuint program, const char* effect, const char* pass);
 void GLSL_SetUniformInt(shaderProgram_t* program, int uniformNum, GLint value);
 void GLSL_SetUniformFloat(shaderProgram_t* program, int uniformNum, GLfloat value);
 void GLSL_SetUniformFloat5(shaderProgram_t* program, int uniformNum, const vec5_t v);
@@ -2679,7 +2665,6 @@ int R_MapLamps(float* lamps, int maxLamps);
 qboolean R_BeamsOcclusionCulls(void);
 
 /* soft sprites (tr_softsprites.c) */
-#define SOFT_TMU 12 /* the opaque depth soft sprites read, bound again before each soft draw */
 extern cvar_t* r_softSprites;
 extern cvar_t* r_softSpritesScale;
 extern cvar_t* r_softSpritesStats;
@@ -2693,7 +2678,6 @@ float RB_SoftSpriteSize(const drawSurf_t* drawSurf, int entityNum, const shader_
 void RB_SetSoftParams(shaderProgram_t* sp, const shaderStage_t* pStage);
 
 /* wet surfaces, FX-42 (tr_fluid.c) */
-#define WET_TMU 10 /* the main pass and the ssr material pass read the wetness mask here (13 is the dlight shadow atlas, a sampler2DShadow in lightall) */
 extern cvar_t* r_wetness;
 extern cvar_t* r_wetnessStrength;
 extern cvar_t* r_wetnessDebug;
@@ -2704,7 +2688,6 @@ void RB_WetnessPass(FBO_t* viewFbo);
 void RB_WetnessEndView(void);
 
 /* shadows of the dynamic lights (tr_dlightshadow.c) */
-#define DSHADOW_TMU 13 /* the light pass reads the shadow atlas here */
 #define DSHADOW_MAX_LIGHTS 8 /* rows of the atlas */
 extern cvar_t* r_dlightShadows;
 extern cvar_t* r_dlightShadowsMax;
@@ -2733,7 +2716,6 @@ extern cvar_t* r_dlightShadowsDebug;
 extern const char* fallbackShader_dshadow_common;
 
 /* ambient occlusion (tr_ao.c) */
-#define AO_TMU 7 /* the main pass reads the occlusion here; bound again before each draw */
 void R_AoInit(void);
 void R_AoShutdown(void);
 void R_AoStartup(void);
@@ -2744,7 +2726,6 @@ void RB_AoPass(FBO_t* viewFbo);
 void RB_AoDebug(FBO_t* fbo);
 
 /* screen space contact shadows (tr_contactshadow.c) */
-#define CS_TMU 11 /* the main pass reads the visibility here; bound again before each draw (13 is DSHADOW_TMU, a sampler2DShadow in lightall; 10 is FX-42's WET_TMU) */
 extern cvar_t* r_contactShadows;
 extern cvar_t* r_contactShadowStrength;
 void R_ContactShadowInit(void);
@@ -2762,7 +2743,6 @@ void RB_ContactShadowCaptureWorldDepth(FBO_t* viewFbo);
 void RB_ContactShadowDebug(FBO_t* fbo);
 
 /* screen space indirect light (tr_ssgi.c) */
-#define SSGI_TMU 15 /* the main pass reads the indirect light here; bound again before each draw */
 extern cvar_t* r_ssgi;
 extern cvar_t* r_ssgiStrength;
 extern cvar_t* r_ssgiRadius;

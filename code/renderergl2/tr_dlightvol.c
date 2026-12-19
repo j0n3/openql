@@ -153,12 +153,6 @@ static const char* dvUniformNames[DVU_COUNT] = {
     "u_ScreenDepthMap", "u_ScatterMap", "u_ViewInfo", "u_FullRect", "u_SmallRect",
     "u_ViewOrigin", "u_ViewForward", "u_ViewRight", "u_ViewUp", "u_Counts", "u_Blend"};
 
-// texture units: 7 and up are private to the effects that use them
-enum {
-    DVTMU_DEPTH = 7,
-    DVTMU_SCATTER
-};
-
 typedef struct {
     GLuint program;
     GLint loc[DVU_COUNT];
@@ -316,6 +310,7 @@ static qboolean DV_Link(dvProgram_t* p, const char* name, const char* defines, c
     i = qglGetUniformLocation(p->program, "u_DShadowMap");
     if (i >= 0)
         qglUniform1i(i, DSHADOW_TMU);
+    GLSL_CheckTextureUnits(p->program, "dlightvol", name);
 
     return qtrue;
 }

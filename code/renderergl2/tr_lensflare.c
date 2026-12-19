@@ -132,20 +132,6 @@ static const char* lfUniformNames[LFU_COUNT] = {
     "u_SourceTexel", "u_HaloRect", "u_BlurRect", "u_DirtScale", "u_SunColor", "u_SunParams", "u_DepthRect", "u_Params",
     "u_Params2",  "u_Tone"};
 
-// texture units: 7 and up are private to the effects that use them
-enum {
-    LFTMU_SOURCE = 7,
-    LFTMU_HALO,
-    LFTMU_ENERGY,
-    LFTMU_DIRT,
-    LFTMU_DEPTH,
-    LFTMU_BLUR,
-    // the tone mapping's levels (its exposure), read by the bright pass and
-    // the composite, which do not read the halo image: they share its unit,
-    // so the lens stays on 7 to 12 (13 is the dynamic light shadows')
-    LFTMU_LEVELS = LFTMU_HALO
-};
-
 typedef struct {
     GLuint program;
     GLint loc[LFU_COUNT];
@@ -355,6 +341,7 @@ static qboolean LF_Link(lfProgram_t* p, const char* name, const char* defines) {
         qglUniform1i(p->loc[LFU_BLUR], LFTMU_BLUR);
     if (p->loc[LFU_LEVELS] >= 0)
         qglUniform1i(p->loc[LFU_LEVELS], LFTMU_LEVELS);
+    GLSL_CheckTextureUnits(p->program, "lensflare", name);
 
     return qtrue;
 }
