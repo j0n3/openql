@@ -34,6 +34,18 @@ Foundation, Inc., 51 Franklin St, Fifth Floor, Boston, MA  02110-1301  USA
 // stains and films lie on a surface and do not face the camera, so they keep
 // their hard edge (they have none to lose).
 //
+// Explosions (RF_SOFT_BALL, set by the cgame) are balls, not cards (FX-60).
+// With the fade above, a ledge of the wall behind one was printed into the
+// fire: the wall 16 units behind let half of it through, the ledge none.  The
+// front of the ball is sqrt(r*r - d*d) nearer than the sprite, d from its
+// centre, and the fade counts from there: the middle stands in front of
+// whatever is close behind, the rim stays soft.  The sprite's own plane would
+// still cut the ball on the floor, so it has no depth test: the fragment shader
+// compares it with the scene depth and lets it fade out between that plane and
+// its front.  Nobody must see an explosion through a wall: it covers only
+// surfaces that look at its centre (the floor, not the near side of a wall or
+// a player), and reaches no farther than the cgame found open (refEntity_t.width).
+//
 // The scene depth: after the opaque surfaces of the main view it is copied to
 // tr.softDepthImage, because the depth attachment of the render target cannot
 // be read while the blended surfaces depth test against it.  The generic
@@ -43,6 +55,7 @@ Foundation, Inc., 51 Franklin St, Fifth Floor, Boston, MA  02110-1301  USA
 
 cvar_t* r_softSprites;
 cvar_t* r_softSpritesScale;
+cvar_t* r_softSpritesBall;
 cvar_t* r_softSpritesStats;
 
 // r_softSpritesStats: GPU time of the depth copy and of the blended surfaces
@@ -67,6 +80,9 @@ void R_SoftSpritesInit(void) {
     r_softSpritesScale = ri.Cvar_Get("r_softSpritesScale", "0.5", CVAR_ARCHIVE);
     ri.Cvar_SetDescription(r_softSpritesScale, "Soft particles: the depth over which a sprite fades into the scene, as a fraction of its size, 0.05 to 2.");
     ri.Cvar_CheckRange(r_softSpritesScale, 0.05f, 2.0f, qfalse);
+
+    r_softSpritesBall = ri.Cvar_Get("r_softSpritesBall", "1", CVAR_TEMP);
+    ri.Cvar_SetDescription(r_softSpritesBall, "Soft particles: explosion sprites meet the scene as balls of fire, so a ledge of the wall behind one does not show through it. 0: as flat cards, to compare.");
 
     r_softSpritesStats = ri.Cvar_Get("r_softSpritesStats", "0", CVAR_TEMP);
     ri.Cvar_SetDescription(r_softSpritesStats, "Soft particles: print the GPU time of the depth copy and of all the blended surfaces of the main view (soft or not, also with r_softSprites 0) every N frames.");
@@ -365,16 +381,30 @@ static int RB_SoftBlendMode(unsigned int stateBits) {
 }
 
 /*
+The batch is one explosion, drawn as a ball.  Those are never merged
+(RB_SpritesMergeable), but a shader with entityMergable may have put several
+sprites in this batch: they stay flat.
+*/
+static qboolean RB_SoftBall(void) {
+    const trRefEntity_t* ent = backEnd.currentEntity;
+
+    return (qboolean)(r_softSpritesBall->integer && ent && ent != &tr.worldEntity && ent->e.reType == RT_SPRITE &&
+                      (ent->e.renderfx & RF_SOFT_BALL) && !tess.shader->entityMergable);
+}
+
+/*
 Before a stage of the generic program is drawn: the soft fade for it, or
 none.  Always sets the uniform, the program is shared with every other
-generic draw.
+generic draw.  Returns the state bits it adds to the stage's own.
 */
-void RB_SetSoftParams(shaderProgram_t* sp, const shaderStage_t* pStage) {
+unsigned int RB_SetSoftParams(shaderProgram_t* sp, const shaderStage_t* pStage) {
     vec4_t params = {0.0f, 0.0f, 0.0f, 0.0f};
+    vec4_t ball = {0.0f, 0.0f, 0.0f, 0.0f};
+    unsigned int state = 0;
     int mode;
 
     if (sp->uniforms[UNIFORM_SOFTPARAMS] == -1)
-        return;
+        return 0;
 
     mode = RB_SoftBlendMode(pStage->stateBits);
     if (RB_SetBeamSoftParams(params, pStage->stateBits)) {
@@ -385,7 +415,8 @@ void RB_SetSoftParams(shaderProgram_t* sp, const shaderStage_t* pStage) {
         GLSL_SetUniformVec4(sp, UNIFORM_VIEWINFO, viewInfo);
         GL_BindToTMU(tr.softDepthImage, SOFT_TMU);
         GLSL_SetUniformVec4(sp, UNIFORM_SOFTPARAMS, params);
-        return;
+        GLSL_SetUniformVec4(sp, UNIFORM_SOFTBALL, ball);
+        return 0;
     }
     if (tess.softSize <= 0.0f && backEnd.softSprites && mode >= 0 && r_softSpritesStats->integer && tess.shader->softSprite &&
         backEnd.currentEntity && backEnd.currentEntity != &tr.worldEntity && backEnd.currentEntity->e.reType == RT_SPRITE &&
@@ -402,6 +433,14 @@ void RB_SetSoftParams(shaderProgram_t* sp, const shaderStage_t* pStage) {
                    1.0f / tr.softDepthImage->width, 1.0f / tr.softDepthImage->height);
         GLSL_SetUniformVec4(sp, UNIFORM_VIEWINFO, viewInfo);
         GL_BindToTMU(tr.softDepthImage, SOFT_TMU);
+        if (RB_SoftBall()) {
+            VectorCopy(backEnd.currentEntity->e.origin, ball);
+            ball[3] = backEnd.currentEntity->e.radius;
+            params[2] = Com_Clamp(0.0f, ball[3], backEnd.currentEntity->e.width);
+            state = GLS_DEPTHTEST_DISABLE;
+        }
     }
     GLSL_SetUniformVec4(sp, UNIFORM_SOFTPARAMS, params);
+    GLSL_SetUniformVec4(sp, UNIFORM_SOFTBALL, ball);
+    return state;
 }

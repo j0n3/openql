@@ -231,6 +231,10 @@ Cvars for simple rendering features:
                                          alpha, red where they fade.
 *  `r_softSpritesScale`             - Depth over which a sprite fades, as a
                                    fraction of its size, 0.05 to 2. (0.5)
+*  `r_softSpritesBall`              - Explosion sprites meet the scene as
+                                   balls of fire instead of flat cards: a
+                                   ledge of the wall behind one does not
+                                   show through it. 0 to compare. (1)
 *  `r_softSpritesStats`             - Print the GPU time of the depth copy
                                    and of the blended surfaces every N
                                    frames (also with r_softSprites 0, to

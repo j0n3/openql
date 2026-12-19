@@ -1971,6 +1971,7 @@ refexport_t* GetRefAPI(int apiVersion, refimport_t* rimp) {
     re.LightForPoint = R_LightForPoint;
     re.AddLightToScene = RE_AddLightToScene;
     re.AddAdditiveLightToScene = RE_AddAdditiveLightToScene;
+    re.AddAreaLightToScene = RE_AddAreaLightToScene;
     re.RenderScene = RE_RenderScene;
 
     re.SetColor = RE_SetColor;

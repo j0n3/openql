@@ -1224,6 +1224,7 @@ static void RB_IterateStagesGeneric(shaderCommands_t* input) {
         vec4_t texMatrix[8];
         qboolean ssrWorld = qfalse, ssrLit = qfalse;
         vec4_t ssrParams;
+        unsigned int softState;
 
         if (!pStage) {
             break;
@@ -1332,7 +1333,7 @@ static void RB_IterateStagesGeneric(shaderCommands_t* input) {
             // as lightall makes the surface
             RB_SetWetParams(sp, R_WetnessActive());
         }
-        RB_SetSoftParams(sp, pStage);
+        softState = RB_SetSoftParams(sp, pStage);
         RB_SetBeamParams(sp);
 
         GLSL_SetUniformMat4(sp, UNIFORM_MODELVIEWPROJECTIONMATRIX, glState.modelviewProjection);
@@ -1361,7 +1362,7 @@ static void RB_IterateStagesGeneric(shaderCommands_t* input) {
             // light: dst * (caustic + 1 - its mean), over the depth already there (r_causticsDebug 2 shows the masks)
             GL_State(r_causticsDebug->integer == 2 ? GLS_SRCBLEND_ONE | GLS_DSTBLEND_ZERO : GLS_SRCBLEND_DST_COLOR | GLS_DSTBLEND_SRC_ALPHA);
         else
-            GL_State(backEnd.ssrFill ? 0 : backEnd.waterMask ? GLS_DEPTHMASK_TRUE : pStage->stateBits);
+            GL_State(backEnd.ssrFill ? 0 : backEnd.waterMask ? GLS_DEPTHMASK_TRUE : pStage->stateBits | softState);
         if ((pStage->stateBits & GLS_ATEST_BITS) == GLS_ATEST_GT_0) {
             GLSL_SetUniformInt(sp, UNIFORM_ALPHATEST, 1);
         } else if ((pStage->stateBits & GLS_ATEST_BITS) == GLS_ATEST_LT_80) {

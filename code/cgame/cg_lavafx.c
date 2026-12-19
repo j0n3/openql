@@ -641,10 +641,12 @@ static void LavaFx_Bursts(double t) {
 /*
 With cg_lightFx on, through its budget (low rank: explosions and beams come
 first), so the renderer's MAX_DLIGHTS is not overrun; else straight to the scene.
+An area light: the lava glows over its whole surface, so the few points that
+stand for it must not cast shadows (r_dlightShadows).
 */
 static void LavaFx_AddLight(const vec3_t org, float radius, float r, float g, float b) {
-    if (!CG_LightFxAmbient(org, radius, r, g, b)) {
-        trap_R_AddLightToScene(org, radius, r, g, b);
+    if (!CG_LightFxAmbient(org, radius, r, g, b, qtrue)) {
+        trap_R_AddAreaLightToScene(org, radius, r, g, b);
     }
 }
 

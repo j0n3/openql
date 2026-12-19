@@ -49,6 +49,11 @@ pyramid does not reach the view frustum lights nothing on screen: it is not
 drawn, and its bit in the light's face mask tells the light pass to treat
 it as lit.
 
+Never a light marked as an area (dlight_t.area, FX-60): the points cgame puts
+over lava and the halo of a player stand for a surface that glows all over, and
+a cube drawn from one point of it would darken what the rest of it lights.  They
+take no place of r_dlightShadowsMax either.
+
 What casts.  The world and opaque models.  Never the first person weapon,
 nor a model the viewer cannot see (RF_OCCLUDED: cg_occludedFx), which the
 shadow views already leave out for the sun: a shadow of a hidden player
@@ -1675,7 +1680,7 @@ static void R_DlightShadowScene(const refdef_t* fd) {
     for (i = 0; i < tr.refdef.num_dlights; i++) {
         const dlight_t* dl = &tr.refdef.dlights[i];
 
-        if (dl->radius < DSHADOW_MIN_RADIUS || MAX(dl->color[0], MAX(dl->color[1], dl->color[2])) <= 0.01f) {
+        if (dl->area || dl->radius < DSHADOW_MIN_RADIUS || MAX(dl->color[0], MAX(dl->color[1], dl->color[2])) <= 0.01f) {
             continue;
         }
         if (R_CullPointAndRadiusEx(dl->origin, dl->radius, view.frustum, 4) == CULL_OUT) {
@@ -1714,6 +1719,9 @@ static void R_DlightShadowScene(const refdef_t* fd) {
     for (i = 0; i < tr.refdef.num_dlights; i++) {
         dlight_t* dl = &tr.refdef.dlights[i];
 
+        if (dl->area) {
+            continue;
+        }
         for (j = 0; j < numSlots; j++) {
             if (DistanceSquared(slotOrigin[j], dl->origin) < DSHADOW_SAME * DSHADOW_SAME) {
                 slotRadius[j] = MAX(slotRadius[j], dl->radius);

@@ -185,7 +185,10 @@ typedef enum {
     CG_STREAMER_PUBLISH,
     // int trap_R_MapLamps(float* lamps, int maxLamps): the lamps of the map
     // (renderer, FX-57), MAP_LAMP_FLOATS floats each
-    CG_R_MAPLAMPS
+    CG_R_MAPLAMPS,
+    // as CG_R_ADDLIGHTTOSCENE, for a light that stands for a glowing area or
+    // a fill: it casts no shadows (r_dlightShadows, FX-60)
+    CG_R_ADDAREALIGHTTOSCENE
 } cgameImport_t;
 
 typedef enum {

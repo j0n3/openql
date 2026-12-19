@@ -47,6 +47,11 @@ Foundation, Inc., 51 Franklin St, Fifth Floor, Boston, MA  02110-1301  USA
 
 #define RF_SHADOW_PLANE 0x0100
 #define RF_WRAP_FRAMES 0x0200
+// An RT_SPRITE that stands for a ball of fire (an explosion): with r_softSprites
+// it meets the scene with the depth of a ball, not of a flat card (FX-60).
+// width: the open space from its origin towards the eye, as far as it may show
+// before its plane.
+#define RF_SOFT_BALL 0x0400
 
 #define RDF_NOWORLDMODEL 0x0001
 #define RDF_HYPERSPACE 0x0004

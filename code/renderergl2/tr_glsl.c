@@ -198,6 +198,7 @@ static uniformInfo_t uniformsInfo[] =
 
         {"u_SoftDepthMap", GLSL_INT},
         {"u_SoftParams", GLSL_VEC4},
+        {"u_SoftBall", GLSL_VEC4},
 
         {"u_DShadowMap", GLSL_INT},
         {"u_DShadowInfo0", GLSL_VEC4},
