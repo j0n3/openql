@@ -2433,6 +2433,8 @@ void RE_LoadWorldMap(const char* name) {
     // r_caustics: the water brushes
     R_CausticsWorld(&s_worldData, fileBase, header);
 
+    R_BeamsDetect(&s_worldData);
+
     if (0) {
         world_t* w;
         uint8_t *primaryLightGrid, *data;

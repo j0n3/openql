@@ -1509,6 +1509,7 @@ void R_Register(void) {
     R_ContactShadowInit();
     R_SsgiInit();
     R_SoftSpritesInit();
+    R_BeamsInit();
     R_EdgeChipInit();
     R_TaaInit();
 
@@ -1849,6 +1850,7 @@ void RE_Shutdown(qboolean destroyWindow) {
     ri.Cmd_RemoveCommand("gfxmeminfo");
     ri.Cmd_RemoveCommand("exportCubemaps");
     ri.Cmd_RemoveCommand("r_effectsStatus");
+    ri.Cmd_RemoveCommand("beamList");
     ri.Cmd_RemoveCommand("filmLutReload");
 
     if (tr.registered) {
@@ -1951,6 +1953,7 @@ refexport_t* GetRefAPI(int apiVersion, refimport_t* rimp) {
     re.RegisterShader = RE_RegisterShader;
     re.RegisterShaderNoMip = RE_RegisterShaderNoMip;
     re.ShaderImageSize = RE_ShaderImageSize;
+    re.MapLamps = R_MapLamps;
     re.LoadWorld = RE_LoadWorldMap;
     re.SetWorldVisData = RE_SetWorldVisData;
     re.EndRegistration = RE_EndRegistration;
