@@ -3666,6 +3666,7 @@ void CG_Init(int serverMessageNum, int serverCommandSequence, int clientNum) {
     CG_PlasmaClear();
 
     CG_AmbientInit();
+    CG_LampInsectsInit();
     CG_LavaFxInit();
     CG_EventFxInit();
     CG_WeaponFxInit();

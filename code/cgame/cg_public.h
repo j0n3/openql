@@ -182,7 +182,10 @@ typedef enum {
     CG_R_SHADERIMAGESIZE,
     CG_MATCH_ALERT,
     CG_R_PREFETCHSKIN,
-    CG_STREAMER_PUBLISH
+    CG_STREAMER_PUBLISH,
+    // int trap_R_MapLamps(float* lamps, int maxLamps): the lamps of the map
+    // (renderer, FX-57), MAP_LAMP_FLOATS floats each
+    CG_R_MAPLAMPS
 } cgameImport_t;
 
 typedef enum {
