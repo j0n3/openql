@@ -413,6 +413,9 @@ typedef struct {
     int firstSample, numSamples;  // ec.su, ec.sd[2], ec.sr
     float vmax[2];
     unsigned seed;
+    float uw0, uwSign;  // along the edge's line, the same for every stretch on it: uw0 + uwSign * u
+    int flipS;          // its faces the other way round than the line's order
+    int join[2];        // at ua, ub: the stretch goes on in a neighbour (no taper there)
     int dropped;    // its chip could not be shown sealed: left plain
     int stripKind;  // EC_STRIP_* of its last build
     int stripSurf;  // the surface holding its chamfer's first piece (and its V), -1 none
@@ -1536,6 +1539,159 @@ static float EC_FreeDepth(const ecEdge_t* e, int j, float u, float dmax) {
 static float* ec_free[2];
 static int ec_maxFree;
 
+/*
+Stretches that go on: two brushes in a row share the line of an edge and its
+two faces, and each has its own stretch.  Tapered to nothing where they meet,
+the pair would show a pinch at every joint, so there the profile runs
+through: both follow the same noise along the line (uw, the seed of the
+line) and the samples at the joint are made the same (EC_JoinRuns).  The
+joints are found in a first pass over the edges, which the second repeats.
+*/
+typedef struct {
+    vec3_t p, dir, n[2];
+} ecJoint_t;
+
+static ecJoint_t* ec_joints;
+static int ec_numJoints, ec_maxJoints;
+static qboolean ec_jointPass;  // the first pass: only the stretches' ends matter
+
+static qboolean EC_SameFaces(const vec3_t a0, const vec3_t a1, const vec3_t b0, const vec3_t b1, qboolean* swapped) {
+    if (DotProduct(a0, b0) > 0.9999f && DotProduct(a1, b1) > 0.9999f) {
+        *swapped = qfalse;
+        return qtrue;
+    }
+    if (DotProduct(a0, b1) > 0.9999f && DotProduct(a1, b0) > 0.9999f) {
+        *swapped = qtrue;
+        return qtrue;
+    }
+    return qfalse;
+}
+
+static qboolean EC_JointAt(const ecEdge_t* e, const vec3_t p) {
+    int i;
+    qboolean swapped;
+
+    for (i = 0; i < ec_numJoints; i++) {
+        const ecJoint_t* j = &ec_joints[i];
+        if (DistanceSquared(j->p, p) < 0.05f * 0.05f && fabs(DotProduct(j->dir, e->dir)) > 0.9999f && EC_SameFaces(j->n[0], j->n[1], e->n[0], e->n[1], &swapped))
+            return qtrue;
+    }
+    return qfalse;
+}
+
+// the ends of two stretches that meet on one line with the same faces, one going each way: which[] 0 = ua, 1 = ub
+static qboolean EC_StretchesMeet(const ecEdge_t* A, const ecEdge_t* B, int which[2], qboolean* swapped, vec3_t at) {
+    int ia, ib;
+
+    if (fabs(DotProduct(A->dir, B->dir)) < 0.9999f || !EC_SameFaces(A->n[0], A->n[1], B->n[0], B->n[1], swapped))
+        return qfalse;
+    for (ia = 0; ia < 2; ia++) {
+        for (ib = 0; ib < 2; ib++) {
+            vec3_t pa, pb, oa, ob;
+
+            VectorMA(A->org, ia ? A->ub : A->ua, A->dir, pa);
+            VectorMA(B->org, ib ? B->ub : B->ua, B->dir, pb);
+            if (DistanceSquared(pa, pb) > 0.02f * 0.02f)
+                continue;
+            VectorMA(A->org, ia ? A->ua : A->ub, A->dir, oa);
+            VectorMA(B->org, ib ? B->ua : B->ub, B->dir, ob);
+            VectorSubtract(oa, pa, oa);
+            VectorSubtract(ob, pa, ob);
+            if (DotProduct(oa, ob) >= 0.0f)
+                continue;  // side by side (overlapping brushes), not in a row
+            which[0] = ia;
+            which[1] = ib;
+            VectorCopy(pa, at);
+            return qtrue;
+        }
+    }
+    return qfalse;
+}
+
+static qboolean EC_JointBlocked(const ecEdge_t* e, const vec3_t p, float reach);
+
+static void EC_FindJoints(void) {
+    int a, b, which[2];
+    qboolean swapped;
+    vec3_t at;
+
+    ec_numJoints = 0;
+    for (a = 0; a < ec.numEdges; a++) {
+        for (b = a + 1; b < ec.numEdges; b++) {
+            ecJoint_t* j;
+
+            if (!EC_StretchesMeet(&ec.edges[a], &ec.edges[b], which, &swapped, at))
+                continue;
+            if (EC_JointBlocked(&ec.edges[a], at, 8.0f * ec.depthScale + 1.0f))
+                continue;
+            EC_GROW(ec_joints, ec_numJoints, ec_maxJoints, 1);
+            if (!ec_joints) {
+                ec_numJoints = ec_maxJoints = 0;
+                return;
+            }
+            j = &ec_joints[ec_numJoints++];
+            VectorCopy(at, j->p);
+            VectorCopy(ec.edges[a].dir, j->dir);
+            VectorCopy(ec.edges[a].n[0], j->n[0]);
+            VectorCopy(ec.edges[a].n[1], j->n[1]);
+        }
+    }
+}
+
+// the two stretches of a joint end in the same cut: the shallower of the two, on each face and row
+static int EC_JoinRuns(void) {
+    int a, b, s, which[2], joined = 0;
+    qboolean swapped;
+    vec3_t at;
+
+    for (a = 0; a < ec.numEdges; a++) {
+        for (b = a + 1; b < ec.numEdges; b++) {
+            ecEdge_t* A = &ec.edges[a];
+            ecEdge_t* B = &ec.edges[b];
+            int sa, sb;
+            float* ra[2];
+            float* rb[2];
+
+            if (!EC_StretchesMeet(A, B, which, &swapped, at))
+                continue;
+            sa = A->firstSample + (which[0] ? A->numSamples - 1 : 0);
+            sb = B->firstSample + (which[1] ? B->numSamples - 1 : 0);
+            if (!A->join[which[0]] || !B->join[which[1]]) {
+                // a joint something else touches: both close there
+                for (s = 0; s < 2; s++)
+                    ec.sd[s][sa] = ec.sd[s][sb] = 0.0f;
+                ec.sr[sa] = ec.sr2[sa] = ec.sr[sb] = ec.sr2[sb] = 0.0f;
+                continue;
+            }
+            for (s = 0; s < 2; s++) {
+                float d = MIN(ec.sd[s][sa], ec.sd[swapped ? s ^ 1 : s][sb]);
+                ec.sd[s][sa] = ec.sd[swapped ? s ^ 1 : s][sb] = d;
+            }
+            // a face held back to nothing there: no cut to carry through
+            if (ec.sd[0][sa] < 0.05f || ec.sd[1][sa] < 0.05f) {
+                for (s = 0; s < 2; s++)
+                    ec.sd[s][sa] = ec.sd[s][sb] = 0.0f;
+                ec.sr[sa] = ec.sr2[sa] = ec.sr[sb] = ec.sr2[sb] = 0.0f;
+                continue;
+            }
+            // the rows between count from the first face: the other way round in a stretch with its faces swapped
+            ra[0] = &ec.sr[sa];
+            ra[1] = &ec.sr2[sa];
+            rb[0] = swapped ? &ec.sr2[sb] : &ec.sr[sb];
+            rb[1] = swapped ? &ec.sr[sb] : &ec.sr2[sb];
+            for (s = 0; s < 2; s++) {
+                float d = MIN(*ra[s], *rb[s]);
+                *ra[s] = *rb[s] = d;
+            }
+            joined++;
+            if (r_edgeChipDebug->integer & 1)
+                ri.Printf(PRINT_ALL, "edgechip: joint at (%.1f %.1f %.1f) dir (%.2f %.2f %.2f), cut %.2f %.2f deep\n", at[0], at[1], at[2], A->dir[0], A->dir[1], A->dir[2],
+                          ec.sd[0][sa], ec.sd[1][sa]);
+        }
+    }
+    return joined;
+}
+
 static void EC_AddRun(const ecEdge_t* proto, float ua, float ub, const float dmax[2]) {
     ecEdge_t* e;
     int n, k, s, m, numFree, held;
@@ -1556,6 +1712,11 @@ static void EC_AddRun(const ecEdge_t* proto, float ua, float ub, const float dma
     e->ua = ua;
     e->ub = ub;
     e->vmax[0] = e->vmax[1] = 0.0f;
+    for (k = 0; k < 2; k++) {
+        vec3_t end;
+        VectorMA(e->org, k ? ub : ua, e->dir, end);
+        e->join[k] = !ec_jointPass && EC_JointAt(e, end);
+    }
 
     // all sample arrays grow together
     if (ec.numSamples + n + 1 > ec.maxSamples) {
@@ -1588,10 +1749,11 @@ static void EC_AddRun(const ecEdge_t* proto, float ua, float ub, const float dma
     // the profiles as the noise makes them
     for (k = 0; k <= n; k++) {
         float u = ua + (ub - ua) * (float)k / (float)n;
-        float taper = EC_Smooth((u - ua) / EC_TAPER) * EC_Smooth((ub - u) / EC_TAPER);
+        float taper = (e->join[0] ? 1.0f : EC_Smooth((u - ua) / EC_TAPER)) * (e->join[1] ? 1.0f : EC_Smooth((ub - u) / EC_TAPER));
         float chip = 0.0f, chipSide[2] = {1.0f, 1.0f};
-        int c, c0 = (int)floor(u / cell);
-        int ki = (int)floor(u / step + 0.5f);  // stable index along the edge
+        float uw = e->uw0 + e->uwSign * u;  // along the line: the same in every stretch on it
+        int c, c0 = (int)floor(uw / cell);
+        int ki = (int)floor(uw / step + 0.5f);  // stable index along the line
         int si = e->firstSample + k;
 
         for (c = c0 - 1; c <= c0 + 1; c++) {
@@ -1602,7 +1764,7 @@ static void EC_AddRun(const ecEdge_t* proto, float ua, float ub, const float dma
             center = ((float)c + 0.2f + 0.6f * EC_Rand(e->seed + 101, c)) * cell;
             halfw = 3.0f + 6.0f * EC_Rand(e->seed + 103, c);
             depth = 2.5f + 4.0f * EC_Rand(e->seed + 107, c);
-            x = fabs(u - center) / halfw;
+            x = fabs(uw - center) / halfw;
             if (x >= 1.0f)
                 continue;
             depth *= (1.0f - x * x) * (0.75f + 0.5f * EC_Rand(e->seed + 109, ki));
@@ -1615,8 +1777,10 @@ static void EC_AddRun(const ecEdge_t* proto, float ua, float ub, const float dma
 
         ec.su[si] = u;
         for (s = 0; s < 2; s++) {
-            float base = 0.9f + 2.6f * EC_Noise(e->seed + 11 * s + 1, u / 9.0f) + 0.8f * (EC_Rand(e->seed + 17 * s + 3, ki) - 0.5f);
-            ec.sd[s][si] = (k == 0 || k == n) ? 0.0f : MIN((MAX(base, 0.6f) + chip * chipSide[s]) * ec.depthScale, dmax[s]) * taper;
+            int ls = s ^ e->flipS;  // the face in the line's order
+            float base = 0.9f + 2.6f * EC_Noise(e->seed + 11 * ls + 1, uw / 9.0f) + 0.8f * (EC_Rand(e->seed + 17 * ls + 3, ki) - 0.5f);
+            qboolean closed = (k == 0 && !e->join[0]) || (k == n && !e->join[1]);
+            ec.sd[s][si] = closed ? 0.0f : MIN((MAX(base, 0.6f) + chip * chipSide[ls]) * ec.depthScale, dmax[s]) * taper;
         }
         ec.sr[si] = chip * taper;  // for the rows between, below
     }
@@ -1665,7 +1829,7 @@ static void EC_AddRun(const ecEdge_t* proto, float ua, float ub, const float dma
     for (k = 0, held = 0; k <= n; k++) {
         int si = e->firstSample + k;
         float u = ec.su[si];
-        int ki = (int)floor(u / step + 0.5f);
+        int ki = (int)floor((e->uw0 + e->uwSign * u) / step + 0.5f);
         float chipTaper = ec.sr[si];
 
         for (s = 0; s < 2; s++) {
@@ -1716,10 +1880,10 @@ static void EC_AddRun(const ecEdge_t* proto, float ua, float ub, const float dma
         }
 
         // how far the rows between the cut lines sink into the brush
-        ec.sr[si] = (0.1f + 0.4f * EC_Rand(e->seed + 131, ki)) * MIN(ec.sd[0][si], ec.sd[1][si]) + 0.25f * chipTaper * ec.depthScale;
-        ec.sr2[si] = (0.1f + 0.4f * EC_Rand(e->seed + 137, ki)) * MIN(ec.sd[0][si], ec.sd[1][si]) + 0.25f * chipTaper * ec.depthScale;
+        ec.sr[si] = (0.1f + 0.4f * EC_Rand(e->seed + (e->flipS ? 137 : 131), ki)) * MIN(ec.sd[0][si], ec.sd[1][si]) + 0.25f * chipTaper * ec.depthScale;
+        ec.sr2[si] = (0.1f + 0.4f * EC_Rand(e->seed + (e->flipS ? 131 : 137), ki)) * MIN(ec.sd[0][si], ec.sd[1][si]) + 0.25f * chipTaper * ec.depthScale;
     }
-    if (held && (r_edgeChipDebug->integer & 1)) {
+    if (held && (r_edgeChipDebug->integer & 1) && !ec_jointPass) {
         vec3_t a, b;
         VectorMA(e->org, ua, e->dir, a);
         VectorMA(e->org, ub, e->dir, b);
@@ -1791,7 +1955,8 @@ the two, so the stretch of an edge that one of them touches stays plain.
 
 static struct {
     float (*tri)[9];
-    int numTris, maxTris;
+    byte* face;  // a brush face, not a curve or a model: only joints ask for those
+    int numTris, maxTris, maxFace;
     int* ref;  // triangle of each grid entry
     int* next;
     int num, maxRef, max;
@@ -1805,12 +1970,13 @@ static unsigned EC_TGridHash(int x, int y, int z) {
 
 static void EC_FreeTouchGrid(void) {
     EC_FREE(ect.tri);
+    EC_FREE(ect.face);
     EC_FREE(ect.ref);
     EC_FREE(ect.next);
-    ect.numTris = ect.maxTris = ect.num = ect.maxRef = ect.max = 0;
+    ect.numTris = ect.maxTris = ect.maxFace = ect.num = ect.maxRef = ect.max = 0;
 }
 
-// the drawn triangles of the map's curves and models, in a coarse grid
+// the drawn triangles of the map (curves, models and brush faces), in a coarse grid
 static void EC_BuildTouchGrid(void) {
     int s, i, a, x, y, z;
 
@@ -1824,7 +1990,7 @@ static void EC_BuildTouchGrid(void) {
         const srfBspSurface_t* cv = (const srfBspSurface_t*)surf->data;
         const shader_t* sh = surf->shader;
 
-        if (!cv || (cv->surfaceType != SF_GRID && cv->surfaceType != SF_TRIANGLES) || !cv->verts || !cv->indexes)
+        if (!cv || (cv->surfaceType != SF_GRID && cv->surfaceType != SF_TRIANGLES && cv->surfaceType != SF_FACE) || !cv->verts || !cv->indexes)
             continue;
         if (!sh || sh->isSky || (sh->surfaceFlags & (SURF_NODRAW | SURF_SKY)))
             continue;
@@ -1838,10 +2004,12 @@ static void EC_BuildTouchGrid(void) {
             if (cv->indexes[i] >= (glIndex_t)cv->numVerts || cv->indexes[i + 1] >= (glIndex_t)cv->numVerts || cv->indexes[i + 2] >= (glIndex_t)cv->numVerts)
                 continue;
             EC_GROW(ect.tri, ect.numTris, ect.maxTris, 1);
-            if (!ect.tri) {
+            EC_GROW(ect.face, ect.numTris, ect.maxFace, 1);
+            if (!ect.tri || !ect.face) {
                 EC_FreeTouchGrid();
                 return;
             }
+            ect.face[ect.numTris] = cv->surfaceType == SF_FACE;
             t = ect.tri[ect.numTris];
             VectorCopy(cv->verts[cv->indexes[i]].xyz, t);
             VectorCopy(cv->verts[cv->indexes[i + 1]].xyz, t + 3);
@@ -1941,9 +2109,53 @@ static qboolean EC_Touched(const vec3_t p) {
         return qfalse;
     for (i = ect.head[EC_TGridHash((int)floor(p[0] / EC_TGRID_CELL), (int)floor(p[1] / EC_TGRID_CELL), (int)floor(p[2] / EC_TGRID_CELL))]; i >= 0; i = ect.next[i]) {
         const float* t = ect.tri[ect.ref[i]];
+        if (ect.face[ect.ref[i]])
+            continue;
         if (EC_PointTriDist2(p, t, t + 3, t + 6) <= EC_TOUCH_RADIUS * EC_TOUCH_RADIUS)
             return qtrue;
     }
+    return qfalse;
+}
+
+/*
+Something drawn comes within reach of p that is not one of the edge's two
+faces: a floor meeting the corner where two stacked brushes join, the exposed
+end of the wider of the two, a wall that goes on in the plane of a face past
+the edge's line.  A cut as deep at p as along the edge would leave it
+hanging, so the stretches close there as they always did.
+*/
+static qboolean EC_JointBlocked(const ecEdge_t* e, const vec3_t p, float reach) {
+    int lo[3], hi[3], a, x, y, z, i, k;
+
+    if (!ect.numTris)
+        return qtrue;  // not known
+    for (a = 0; a < 3; a++) {
+        lo[a] = (int)floor((p[a] - reach) / EC_TGRID_CELL);
+        hi[a] = (int)floor((p[a] + reach) / EC_TGRID_CELL);
+    }
+    for (x = lo[0]; x <= hi[0]; x++)
+        for (y = lo[1]; y <= hi[1]; y++)
+            for (z = lo[2]; z <= hi[2]; z++) {
+                for (i = ect.head[EC_TGridHash(x, y, z)]; i >= 0; i = ect.next[i]) {
+                    const float* t = ect.tri[ect.ref[i]];
+                    qboolean on[2] = {qtrue, qtrue};
+
+                    if (EC_PointTriDist2(p, t, t + 3, t + 6) > reach * reach)
+                        continue;
+                    for (k = 0; k < 3; k++) {
+                        vec3_t d;
+                        int j;
+                        VectorSubtract(t + 3 * k, p, d);
+                        for (j = 0; j < 2; j++) {
+                            // on the face's plane, and on the face's side of the edge
+                            if (fabs(DotProduct(d, e->n[j])) > 0.1f || DotProduct(d, e->t[j]) < -0.1f)
+                                on[j] = qfalse;
+                        }
+                    }
+                    if (!on[0] && !on[1])
+                        return qtrue;
+                }
+            }
     return qfalse;
 }
 
@@ -1967,7 +2179,7 @@ static qboolean EC_EdgeTouched(const ecEdge_t* e, const vec3_t p, const float* d
     return qfalse;
 }
 
-static void EC_FindEdges(void) {
+static void EC_FindEdgesPass(void) {
     int s, i, j;
     float maxDepth = 8.0f * ec.depthScale;
 
@@ -2034,11 +2246,32 @@ static void EC_FindEdges(void) {
             if (dmax[0] < 1.0f || dmax[1] < 1.0f)
                 continue;
 
+            // the line of the edge, whatever brush it belongs to: its direction one way, its faces in one order
             {
-                vec3_t mid;
-                VectorAdd(a, b, mid);
-                proto.seed = EC_Hash((unsigned)(int)floor(mid[0] * 2.0f + 0.5f) * 73856093U ^ (unsigned)(int)floor(mid[1] * 2.0f + 0.5f) * 19349663U ^
-                                     (unsigned)(int)floor(mid[2] * 2.0f + 0.5f) * 83492791U);
+                vec3_t foot;
+                float along = DotProduct(proto.org, proto.dir);
+                int ax;
+
+                proto.uwSign = 1.0f;
+                for (ax = 0; ax < 3; ax++) {
+                    if (fabs(proto.dir[ax]) > 0.001f) {
+                        proto.uwSign = (proto.dir[ax] < 0.0f) ? -1.0f : 1.0f;
+                        break;
+                    }
+                }
+                proto.uw0 = proto.uwSign * along;
+                proto.flipS = 0;
+                for (ax = 0; ax < 3; ax++) {
+                    if (fabs(proto.n[0][ax] - proto.n[1][ax]) > 0.001f) {
+                        proto.flipS = proto.n[0][ax] > proto.n[1][ax];
+                        break;
+                    }
+                }
+                VectorMA(proto.org, -along, proto.dir, foot);  // the line's point nearest the origin
+                proto.seed = EC_Hash((unsigned)(int)floor(foot[0] * 2.0f + 0.5f) * 73856093U ^ (unsigned)(int)floor(foot[1] * 2.0f + 0.5f) * 19349663U ^
+                                     (unsigned)(int)floor(foot[2] * 2.0f + 0.5f) * 83492791U ^
+                                     EC_Hash((unsigned)(int)floor(proto.uwSign * proto.dir[0] * 64.0f + 0.5f) * 31U ^ (unsigned)(int)floor(proto.uwSign * proto.dir[1] * 64.0f + 0.5f) * 131U ^
+                                             (unsigned)(int)floor(proto.uwSign * proto.dir[2] * 64.0f + 0.5f) * 1031U));
             }
 
             // open stretches
@@ -2099,6 +2332,60 @@ static void EC_FindEdges(void) {
             }
         }
     }
+}
+
+static int ec_numJoined;
+
+// a stretch left plain no longer carries the cut past its joints: the neighbours close there, tapered as any end
+static void EC_CloseJoints(void) {
+    int a, b, k, s, which[2];
+    qboolean swapped;
+    vec3_t at;
+
+    for (a = 0; a < ec.numEdges; a++) {
+        const ecEdge_t* A = &ec.edges[a];
+
+        if (!A->dropped || (!A->join[0] && !A->join[1]))
+            continue;
+        for (b = 0; b < ec.numEdges; b++) {
+            ecEdge_t* B = &ec.edges[b];
+
+            if (b == a || B->dropped || !EC_StretchesMeet(A, B, which, &swapped, at) || !B->join[which[1]])
+                continue;
+            for (k = 0; k < B->numSamples; k++) {
+                int si = B->firstSample + k;
+                float taper = EC_Smooth((which[1] ? B->ub - ec.su[si] : ec.su[si] - B->ua) / EC_TAPER);
+
+                if ((which[1] && k == B->numSamples - 1) || (!which[1] && k == 0))
+                    taper = 0.0f;
+                for (s = 0; s < 2; s++)
+                    ec.sd[s][si] *= taper;
+                ec.sr[si] *= taper;
+                ec.sr2[si] *= taper;
+            }
+            B->join[which[1]] = 0;
+            ec_numJoined--;
+        }
+    }
+}
+
+static void EC_FindEdges(void) {
+    // where the stretches end is not known until they are all found
+    ec_jointPass = qtrue;
+    ec_numJoints = 0;
+    EC_FindEdgesPass();
+    // the sealing proof drops stretches after the cut: with it every stretch closes at both ends
+    if (!r_edgeChipVerify->integer)
+        EC_FindJoints();
+    ec_jointPass = qfalse;
+
+    ec.numEdges = ec.numSamples = 0;
+    ec.numEdgesFound = ec.numEdgesExposed = ec.numEdgesOverlap = ec.numSamplesClamped = 0;
+    ect.numHeld = 0;
+    EC_FindEdgesPass();
+    ec_numJoined = EC_JoinRuns();
+    EC_FREE(ec_joints);
+    ec_numJoints = ec_maxJoints = 0;
 }
 
 /*
@@ -2298,7 +2585,10 @@ static float EC_CutW(const ecCut_t* c, const float* p) {
 static int EC_CutPiece(const ecCut_t* c, float u) {
     int k;
 
-    if (u <= c->su[0] || u >= c->su[c->n])
+    // at a joint the cut is as deep at the stretch's very end: a polygon split there has its side on it
+    if (c->e->join[0] ? u < c->su[0] - 0.002f : u <= c->su[0])
+        return -1;
+    if (c->e->join[1] ? u > c->su[c->n] + 0.002f : u >= c->su[c->n])
         return -1;
     k = (int)((u - c->su[0]) / (c->su[c->n] - c->su[0]) * (float)c->n);
     k = MAX(0, MIN(c->n - 1, k));
@@ -2807,6 +3097,26 @@ static void EC_ClipBand(const ecPolys_t* in, ecPolys_t* out, int edge, int sideI
             EC_Split(&poly, c.t, c.orgT, &front, &back);
             EC_PolysAdd(out, back.v, back.n);
             poly = front;
+            if (poly.n < 3)
+                continue;
+        }
+
+        /*
+        At a joint the cut does not come back up to the edge: it goes on, as
+        deep, in the next stretch.  What the polygon has past the joint is the
+        other stretch's to cut.
+        */
+        if (c.e->join[0] && umin < c.e->ua - 0.002f) {
+            EC_Split(&poly, c.e->dir, c.orgU + c.e->ua, &front, &back);
+            EC_PolysAdd(out, back.v, back.n);
+            poly = front;
+            if (poly.n < 3)
+                continue;
+        }
+        if (c.e->join[1] && umax > c.e->ub + 0.002f) {
+            EC_Split(&poly, c.e->dir, c.orgU + c.e->ub, &front, &back);
+            EC_PolysAdd(out, front.v, front.n);
+            poly = back;
             if (poly.n < 3)
                 continue;
         }
@@ -6210,6 +6520,7 @@ void R_EdgeChipWorld(world_t* w, const byte* fileBase, int fileLen, const dheade
         }
     }
     EC_MarkHulls();  // the brush grid stays for the safety nets (EC_NetTriHidden) and the audit
+    EC_CloseJoints();
     // which bands touch which surface
     ec.surfFirstBand = malloc(sizeof(int) * (w->numsurfaces + 1));
     ec.surfNumBands = malloc(sizeof(int) * (w->numsurfaces + 1));
@@ -6380,6 +6691,8 @@ void R_EdgeChipWorld(world_t* w, const byte* fileBase, int fileLen, const dheade
 
     if (ect.numHeld)
         ri.Printf(PRINT_ALL, "r_edgeChip: %d edge samples left plain where a curve or a model touches the edge\n", ect.numHeld);
+    if (ec_numJoined)
+        ri.Printf(PRINT_ALL, "r_edgeChip: %d joints where a stretch goes on in the next brush\n", ec_numJoined);
 
     if (r_edgeChipDebug->integer & 1)
         ri.Printf(PRINT_ALL, "edgechip: load times: sides %d ms, edges %d ms, chips %d ms, sealing %d ms, safety %d ms, buffer %d ms%s\n", tEdges - startTime,
