@@ -1551,6 +1551,14 @@ typedef struct {
     vec3_t p, dir, n[2];
 } ecJoint_t;
 
+typedef struct {
+    ecEdge_t proto;
+    float ra, rb, dmax[2];
+} ecRun_t;
+
+static ecRun_t* ec_runs;  // the open stretches as the first pass found them, for the second
+static int ec_numRuns, ec_maxRuns;
+
 static ecJoint_t* ec_joints;
 static int ec_numJoints, ec_maxJoints;
 static qboolean ec_jointPass;  // the first pass: only the stretches' ends matter
@@ -1716,6 +1724,12 @@ static void EC_AddRun(const ecEdge_t* proto, float ua, float ub, const float dma
         vec3_t end;
         VectorMA(e->org, k ? ub : ua, e->dir, end);
         e->join[k] = !ec_jointPass && EC_JointAt(e, end);
+    }
+    if (ec_jointPass) {
+        // only where the stretch runs matters yet
+        e->firstSample = ec.numSamples;
+        e->numSamples = 0;
+        return;
     }
 
     // all sample arrays grow together
@@ -1949,14 +1963,13 @@ the two, so the stretch of an edge that one of them touches stays plain.
 */
 
 #define EC_TGRID_CELL 32.0f
-#define EC_TGRID_HASH 8192
+#define EC_TGRID_HASH 65536
 #define EC_TOUCH_RADIUS 0.75f
 #define EC_TGRID_MAXCELLS 4096.0
 
 static struct {
     float (*tri)[9];
-    byte* face;  // a brush face, not a curve or a model: only joints ask for those
-    int numTris, maxTris, maxFace;
+    int numTris, maxTris;
     int* ref;  // triangle of each grid entry
     int* next;
     int num, maxRef, max;
@@ -1970,13 +1983,12 @@ static unsigned EC_TGridHash(int x, int y, int z) {
 
 static void EC_FreeTouchGrid(void) {
     EC_FREE(ect.tri);
-    EC_FREE(ect.face);
     EC_FREE(ect.ref);
     EC_FREE(ect.next);
-    ect.numTris = ect.maxTris = ect.maxFace = ect.num = ect.maxRef = ect.max = 0;
+    ect.numTris = ect.maxTris = ect.num = ect.maxRef = ect.max = 0;
 }
 
-// the drawn triangles of the map (curves, models and brush faces), in a coarse grid
+// the drawn triangles of the map's curves and models, in a coarse grid
 static void EC_BuildTouchGrid(void) {
     int s, i, a, x, y, z;
 
@@ -1990,7 +2002,7 @@ static void EC_BuildTouchGrid(void) {
         const srfBspSurface_t* cv = (const srfBspSurface_t*)surf->data;
         const shader_t* sh = surf->shader;
 
-        if (!cv || (cv->surfaceType != SF_GRID && cv->surfaceType != SF_TRIANGLES && cv->surfaceType != SF_FACE) || !cv->verts || !cv->indexes)
+        if (!cv || (cv->surfaceType != SF_GRID && cv->surfaceType != SF_TRIANGLES) || !cv->verts || !cv->indexes)
             continue;
         if (!sh || sh->isSky || (sh->surfaceFlags & (SURF_NODRAW | SURF_SKY)))
             continue;
@@ -2004,12 +2016,10 @@ static void EC_BuildTouchGrid(void) {
             if (cv->indexes[i] >= (glIndex_t)cv->numVerts || cv->indexes[i + 1] >= (glIndex_t)cv->numVerts || cv->indexes[i + 2] >= (glIndex_t)cv->numVerts)
                 continue;
             EC_GROW(ect.tri, ect.numTris, ect.maxTris, 1);
-            EC_GROW(ect.face, ect.numTris, ect.maxFace, 1);
-            if (!ect.tri || !ect.face) {
+            if (!ect.tri) {
                 EC_FreeTouchGrid();
                 return;
             }
-            ect.face[ect.numTris] = cv->surfaceType == SF_FACE;
             t = ect.tri[ect.numTris];
             VectorCopy(cv->verts[cv->indexes[i]].xyz, t);
             VectorCopy(cv->verts[cv->indexes[i + 1]].xyz, t + 3);
@@ -2109,8 +2119,6 @@ static qboolean EC_Touched(const vec3_t p) {
         return qfalse;
     for (i = ect.head[EC_TGridHash((int)floor(p[0] / EC_TGRID_CELL), (int)floor(p[1] / EC_TGRID_CELL), (int)floor(p[2] / EC_TGRID_CELL))]; i >= 0; i = ect.next[i]) {
         const float* t = ect.tri[ect.ref[i]];
-        if (ect.face[ect.ref[i]])
-            continue;
         if (EC_PointTriDist2(p, t, t + 3, t + 6) <= EC_TOUCH_RADIUS * EC_TOUCH_RADIUS)
             return qtrue;
     }
@@ -2125,34 +2133,74 @@ the edge's line.  A cut as deep at p as along the edge would leave it
 hanging, so the stretches close there as they always did.
 */
 static qboolean EC_JointBlocked(const ecEdge_t* e, const vec3_t p, float reach) {
-    int lo[3], hi[3], a, x, y, z, i, k;
+    int sn, i, k, a;
+
+    for (sn = 0; sn < ec.w->numsurfaces; sn++) {
+        const msurface_t* surf = &ec.w->surfaces[sn];
+        const srfBspSurface_t* cv = (const srfBspSurface_t*)surf->data;
+        const shader_t* sh = surf->shader;
+
+        if (!cv || (cv->surfaceType != SF_GRID && cv->surfaceType != SF_TRIANGLES && cv->surfaceType != SF_FACE) || !cv->verts || !cv->indexes)
+            continue;
+        if (!sh || sh->isSky || (sh->surfaceFlags & (SURF_NODRAW | SURF_SKY)))
+            continue;
+        for (a = 0; a < 3; a++) {
+            if (p[a] < surf->cullinfo.bounds[0][a] - reach || p[a] > surf->cullinfo.bounds[1][a] + reach)
+                break;
+        }
+        if (a < 3)
+            continue;
+        for (i = 0; i + 2 < cv->numIndexes; i += 3) {
+            const float* t[3];
+            qboolean on[2] = {qtrue, qtrue};
+
+            if (cv->indexes[i] >= (glIndex_t)cv->numVerts || cv->indexes[i + 1] >= (glIndex_t)cv->numVerts || cv->indexes[i + 2] >= (glIndex_t)cv->numVerts)
+                continue;
+            for (k = 0; k < 3; k++)
+                t[k] = cv->verts[cv->indexes[i + k]].xyz;
+            if (EC_PointTriDist2(p, t[0], t[1], t[2]) > reach * reach)
+                continue;
+            for (k = 0; k < 3; k++) {
+                vec3_t d;
+                int j;
+                VectorSubtract(t[k], p, d);
+                for (j = 0; j < 2; j++) {
+                    // on the face's plane, and on the face's side of the edge
+                    if (fabs(DotProduct(d, e->n[j])) > 0.1f || DotProduct(d, e->t[j]) < -0.1f)
+                        on[j] = qfalse;
+                }
+            }
+            if (!on[0] && !on[1])
+                return qtrue;
+        }
+    }
+    return qfalse;
+}
+
+// some curve or model comes near the box: most edges have none around, and need no closer look
+static qboolean EC_BoxTouched(const vec3_t mins, const vec3_t maxs) {
+    int lo[3], hi[3], a, x, y, z, i;
+    double cells = 1.0;
 
     if (!ect.numTris)
-        return qtrue;  // not known
+        return qfalse;
     for (a = 0; a < 3; a++) {
-        lo[a] = (int)floor((p[a] - reach) / EC_TGRID_CELL);
-        hi[a] = (int)floor((p[a] + reach) / EC_TGRID_CELL);
+        lo[a] = (int)floor(mins[a] / EC_TGRID_CELL);
+        hi[a] = (int)floor(maxs[a] / EC_TGRID_CELL);
+        cells *= (double)(hi[a] - lo[a] + 1);
     }
+    if (!(cells >= 1.0) || cells > 2048.0)
+        return qtrue;  // too big to tell cheaply
     for (x = lo[0]; x <= hi[0]; x++)
         for (y = lo[1]; y <= hi[1]; y++)
             for (z = lo[2]; z <= hi[2]; z++) {
                 for (i = ect.head[EC_TGridHash(x, y, z)]; i >= 0; i = ect.next[i]) {
                     const float* t = ect.tri[ect.ref[i]];
-                    qboolean on[2] = {qtrue, qtrue};
-
-                    if (EC_PointTriDist2(p, t, t + 3, t + 6) > reach * reach)
-                        continue;
-                    for (k = 0; k < 3; k++) {
-                        vec3_t d;
-                        int j;
-                        VectorSubtract(t + 3 * k, p, d);
-                        for (j = 0; j < 2; j++) {
-                            // on the face's plane, and on the face's side of the edge
-                            if (fabs(DotProduct(d, e->n[j])) > 0.1f || DotProduct(d, e->t[j]) < -0.1f)
-                                on[j] = qfalse;
-                        }
+                    for (a = 0; a < 3; a++) {
+                        if (MIN(MIN(t[a], t[3 + a]), t[6 + a]) > maxs[a] || MAX(MAX(t[a], t[3 + a]), t[6 + a]) < mins[a])
+                            break;
                     }
-                    if (!on[0] && !on[1])
+                    if (a == 3)
                         return qtrue;
                 }
             }
@@ -2198,6 +2246,7 @@ static void EC_FindEdgesPass(void) {
             ecEdge_t proto;
             float len, c, dmax[2];
             int o, numSamples, k, runStart;
+            qboolean mayTouch;
             float u;
 
             // the other face of this edge
@@ -2274,6 +2323,21 @@ static void EC_FindEdgesPass(void) {
                                              (unsigned)(int)floor(proto.uwSign * proto.dir[2] * 64.0f + 0.5f) * 1031U));
             }
 
+            {
+                vec3_t mins, maxs;
+                float reach = MAX(dmax[0], dmax[1]) + 1.0f + EC_TOUCH_RADIUS;
+                int ax;
+
+                ClearBounds(mins, maxs);
+                AddPointToBounds(a, mins, maxs);
+                AddPointToBounds(b, mins, maxs);
+                for (ax = 0; ax < 3; ax++) {
+                    mins[ax] -= reach;
+                    maxs[ax] += reach;
+                }
+                mayTouch = EC_BoxTouched(mins, maxs);
+            }
+
             // open stretches
             numSamples = (int)floor((len - 1.0f) / EC_SAMPLE_STEP) + 1;
             runStart = -1;
@@ -2297,7 +2361,7 @@ static void EC_FindEdgesPass(void) {
                         if (open && EC_PointInSolid(q))
                             open = qfalse;
                     }
-                    if (open && EC_EdgeTouched(&proto, p, dmax)) {
+                    if (open && mayTouch && EC_EdgeTouched(&proto, p, dmax)) {
                         open = qfalse;
                         ect.numHeld++;
                     }
@@ -2317,6 +2381,17 @@ static void EC_FindEdgesPass(void) {
                     if (rb > len - EC_SAMPLE_STEP)
                         rb = len;
                     if (rb - ra >= EC_MIN_RUN) {
+                        EC_GROW(ec_runs, ec_numRuns, ec_maxRuns, 1);
+                        if (ec_runs) {
+                            ecRun_t* run = &ec_runs[ec_numRuns++];
+                            run->proto = proto;
+                            run->ra = ra;
+                            run->rb = rb;
+                            run->dmax[0] = dmax[0];
+                            run->dmax[1] = dmax[1];
+                        } else {
+                            ec_numRuns = ec_maxRuns = 0;
+                        }
                         EC_AddRunOnce(&proto, ra, rb, dmax);
                         ec.numEdgesExposed++;
                         if (rb - ra >= 96.0f) {
@@ -2370,22 +2445,26 @@ static void EC_CloseJoints(void) {
 }
 
 static void EC_FindEdges(void) {
+    int i;
+
     // where the stretches end is not known until they are all found
     ec_jointPass = qtrue;
-    ec_numJoints = 0;
+    ec_numJoints = ec_numRuns = 0;
     EC_FindEdgesPass();
     // the sealing proof drops stretches after the cut: with it every stretch closes at both ends
     if (!r_edgeChipVerify->integer)
         EC_FindJoints();
     ec_jointPass = qfalse;
 
+    // again, now with their profiles: the same stretches in the same order
     ec.numEdges = ec.numSamples = 0;
-    ec.numEdgesFound = ec.numEdgesExposed = ec.numEdgesOverlap = ec.numSamplesClamped = 0;
-    ect.numHeld = 0;
-    EC_FindEdgesPass();
-    ec_numJoined = EC_JoinRuns();
+    ec.numEdgesOverlap = ec.numSamplesClamped = 0;
+    for (i = 0; i < ec_numRuns; i++)
+        EC_AddRunOnce(&ec_runs[i].proto, ec_runs[i].ra, ec_runs[i].rb, ec_runs[i].dmax);
+    ec_numJoined = ec_numJoints ? EC_JoinRuns() : 0;
     EC_FREE(ec_joints);
-    ec_numJoints = ec_maxJoints = 0;
+    EC_FREE(ec_runs);
+    ec_numJoints = ec_maxJoints = ec_numRuns = ec_maxRuns = 0;
 }
 
 /*
