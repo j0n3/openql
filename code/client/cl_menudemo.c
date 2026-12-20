@@ -77,6 +77,7 @@ static cvar_t* cl_menuDemoReplay;
 static cvar_t* cl_menuDemoCamTime;
 static cvar_t* cl_menuDemoCams;
 static cvar_t* cl_menuDemoClips;
+static cvar_t* cl_menuDemoCam;
 
 /*
 =============================================================================
@@ -982,7 +983,10 @@ static void CL_MenuDemoCamera(int type, float a, float b, const mdFrag_t* f) {
                             CL_MenuDemoRandom(90.0f, 130.0f), CL_MenuDemoRandom(35.0f, 50.0f), yaw, CL_MenuDemoRandom(5.0f, 25.0f)));
             break;
         case CAM_MISSILE:
-            Cbuf_AddText(va("dc eye %.3f %.3f mpov %.0f\n", a, b, CL_MenuDemoRandom(95.0f, 115.0f)));
+            // from just behind it and a little above (at its very point the camera is inside the missile's own model), and
+            // behind the one who fires it until it is in the air
+            Cbuf_AddText(va("dc chase %.3f %.3f spov %.0f %.0f %.0f %.0f\n", a, b, CL_MenuDemoRandom(60.0f, 85.0f),
+                            CL_MenuDemoRandom(10.0f, 20.0f), CL_MenuDemoRandom(-10.0f, 10.0f), CL_MenuDemoRandom(95.0f, 110.0f)));
             break;
         case CAM_SPIN:
             Cbuf_AddText(va("dc spin %.3f %.3f pov~%d line %.0f %.0f %.0f %.0f\n", a, b, v, CL_MenuDemoRandom(120.0f, 190.0f), yaw,
@@ -1046,14 +1050,25 @@ static void CL_MenuDemoCue(void) {
 
     for (tries = 0;; tries++) {
         type = rand() % CAM_COUNT;
-        if (type == CAM_MISSILE && (!CL_MenuDemoMissileKill(f->mod) || b * 1000.0f < f->time)) {
+        if (type == CAM_MISSILE && (!CL_MenuDemoMissileKill(f->mod) || !cl_menuDemoReplay->integer)) {
             continue;
         }
         if (!(mcUsed & (1 << type)) || tries > 40) {
             break;
         }
     }
+    if (cl_menuDemoCam->integer >= 0 && cl_menuDemoCam->integer < CAM_COUNT) {
+        type = cl_menuDemoCam->integer;
+    }
     mcUsed |= 1 << type;
+    if (type == CAM_MISSILE) {
+        // the missile's flight is short and ends at the frag: slower, and no further (after it there is no missile to ride,
+        // only the wall it went into)
+        speed = MIN(speed, 0.1f);
+        len = camTime * speed;
+        b = f->time * 0.001f;
+        a = MAX(b - len, 0.5f);
+    }
 
     Cbuf_AddText("dc clear\n");
     CL_MenuDemoCamera(type, a - 0.25f, b + 0.5f, f);
@@ -1137,6 +1152,9 @@ void CL_MenuDemoInit(void) {
     Cvar_SetDescription(cl_menuDemoCamTime, "Seconds each camera of the menu's frags stays");
     cl_menuDemoCams = Cvar_Get("cl_menuDemoCams", "5", CVAR_ARCHIVE);
     Cvar_SetDescription(cl_menuDemoCams, "Cameras each of the menu's frags gets before the next one");
+    cl_menuDemoCam = Cvar_Get("cl_menuDemoCam", "-1", 0);
+    Cvar_SetDescription(cl_menuDemoCam, "For trying the menu's cameras: -1 any of them, 0 to 8 always that one (orbit, chase, the "
+                                        "victim's eyes, first person, follow, vertigo, the missile, spin, ride)");
     cl_menuDemoClips = Cvar_Get("cl_menuDemoClips", "3", CVAR_ARCHIVE);
     Cvar_SetDescription(cl_menuDemoClips, "Frags the menu shows of one demo before it goes on to another, 1 to 8");
     cl_menuDemoIndex = Cvar_Get("cl_menuDemoIndex", "1", CVAR_ARCHIVE);

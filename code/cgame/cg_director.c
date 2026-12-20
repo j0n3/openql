@@ -57,7 +57,8 @@ Foundation, Inc., 51 Franklin St, Fifth Floor, Boston, MA  02110-1301  USA
 // Targets: a client number (chest), h<n> (eyes / head), f<n> (feet), o<n>
 // (origin), pov (the demo player; also hpov, fpov, opov), e<n> (any entity,
 // e.g. a missile number from the demo index), m<n> / mpov (the newest missile
-// of a client), x,y,z (a point). A~B is the point halfway between two
+// of a client), s<n> / spov (the same, and the client until there is one: a
+// shot followed from the hand that fires it), x,y,z (a point). A~B is the point halfway between two
 // targets, A~B~w the point w of the way from A to B. Append @dx,dy,dz to
 // offset any target. A target that disappears stays where it was last seen.
 //
@@ -104,6 +105,7 @@ typedef struct {
     int num;
     vec3_t point;
     int ent;  // resolved missile entity
+    qboolean orOwner;  // until there is a missile, the one who will fire it
     qboolean known, lost;
     int eType, owner;  // what the entity was when first seen
     vec3_t last, lastAngles, lastVel;
@@ -269,6 +271,11 @@ static void CG_ParseBase(const char* s, dcBase_t* b) {
             b->kind = Q_stricmp(s + 1, "pov") ? TB_MISSILE : TB_MISSILE_POV;
             b->num = atoi(s + 1);
             return;
+        case 's':
+            b->kind = Q_stricmp(s + 1, "pov") ? TB_MISSILE : TB_MISSILE_POV;
+            b->num = atoi(s + 1);
+            b->orOwner = qtrue;
+            return;
         default: break;
     }
     if (!Q_stricmp(s, "pov")) {
@@ -390,6 +397,16 @@ static qboolean CG_BaseState(dcBase_t* b, vec3_t org, vec3_t ang, vec3_t vel) {
                     break;
                 }
                 b->ent = CG_FindMissile(owner);
+                if (b->ent < 0 && b->orOwner) {
+                    // nothing fired yet: whoever is about to, and nothing is remembered of it
+                    dcBase_t who;
+
+                    memset(&who, 0, sizeof(who));
+                    who.ent = -1;
+                    who.kind = b->kind == TB_MISSILE_POV ? TB_POV : TB_CLIENT;
+                    who.num = owner;
+                    return CG_BaseState(&who, org, ang, vel);
+                }
             }
             n = b->ent;
         }

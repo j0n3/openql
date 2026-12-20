@@ -222,7 +222,8 @@ static qboolean CL_DemoWindowLaunch(const char* name, qboolean backdrop, const d
         static const char* more[] = {"+set", "s_initsound", "0", "+set", "cg_draw2D", "0", "+set", "cg_drawCrosshair", "0",
                                      "+set", "cl_menuDemo", "0"};
         // how the frags are to be shown, as set here and now (the child reads the config as it was last written)
-        static const char* pass[] = {"cl_menuDemoSpeed", "cl_menuDemoReplay", "cl_menuDemoCamTime", "cl_menuDemoCams", "cl_menuDemoClips"};
+        static const char* pass[] = {"cl_menuDemoSpeed", "cl_menuDemoReplay", "cl_menuDemoCamTime", "cl_menuDemoCams", "cl_menuDemoClips",
+                                     "cl_menuDemoCam"};
         static char values[ARRAY_LEN(pass)][32];
         int n = 0, i;
 
