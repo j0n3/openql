@@ -989,13 +989,15 @@ static int EC_IntervalCmp(const void* a, const void* b) {
 }
 
 #define EC_BGRID_CELL 64.0f
-#define EC_BGRID_HASH (1 << 14)
+#define EC_BGRID_HASH (1 << 14)        // buckets at least: as many as entries (a power of two), up to EC_BGRID_MAXHASH
+#define EC_BGRID_MAXHASH (1 << 23)
 #define EC_BGRID_MAXCELLS 4096         // a brush over more cells goes to the list tested every time
 #define EC_BGRID_MAXENTRIES (8 << 20)  // all brushes together; past it, brushes go to that list too
 #define EC_GRID_MAXQUERY 65536         // a query box over more cells looks at every brush
 
 static struct {
-    int head[EC_BGRID_HASH];
+    int* head;  // hashMask + 1 buckets
+    unsigned hashMask;
     int *next, *brush;
     int num, max, maxBrush;
     vec3_t* mins;
@@ -1016,8 +1018,9 @@ static struct {
     qboolean failed;  // what stands around is not known (out of memory): nothing is free
 } ecf;
 
+// the bucket of a cell is this & ecb.hashMask
 static unsigned EC_BGridHash(int x, int y, int z) {
-    return EC_Hash((unsigned)x * 73856093U ^ (unsigned)y * 19349663U ^ (unsigned)z * 83492791U) & (EC_BGRID_HASH - 1);
+    return EC_Hash((unsigned)x * 73856093U ^ (unsigned)y * 19349663U ^ (unsigned)z * 83492791U);
 }
 
 // the grid cells of a box, clamped to the world; returns how many (0 when the box is empty or not a number)
@@ -1040,14 +1043,14 @@ static double EC_BGridCells(const vec3_t mins, const vec3_t maxs, int lo[3], int
 // a coarse grid of the solid brushes by their bounds (the axial planes every compiled brush has)
 static void EC_BuildBrushGrid(void) {
     int b, i, x, y, z;
+    unsigned hashSize;
 
+    EC_FREE(ecb.head);
     ecb.mins = malloc((ec.numBrushes + 1) * sizeof(vec3_t));
     ecb.maxs = malloc((ec.numBrushes + 1) * sizeof(vec3_t));
     ecb.stamp = calloc(ec.numBrushes + 1, sizeof(int));
     ecb.big = malloc((ec.numBrushes + 1) * sizeof(int));
     ecb.num = ecb.numBig = 0;
-    for (i = 0; i < EC_BGRID_HASH; i++)
-        ecb.head[i] = -1;
     if (!ecb.mins || !ecb.maxs || !ecb.stamp || !ecb.big) {
         EC_FREE(ecb.stamp);  // nothing gathered: see EC_GatherFree
         return;
@@ -1099,14 +1102,30 @@ static void EC_BuildBrushGrid(void) {
                         EC_FREE(ecb.stamp);  // out of memory: nothing gathered, see EC_GatherFree
                         return;
                     }
-                    ecb.next[ecb.num] = ecb.head[h];
-                    ecb.brush[ecb.num] = b;
-                    ecb.head[h] = ecb.num++;
+                    ecb.next[ecb.num] = (int)h;  // its cell, until the buckets are made below
+                    ecb.brush[ecb.num++] = b;
                 }
+    }
+    // as many buckets as entries: with a fixed few, a map of many large brushes (distantscreams: 3.5 million
+    // entries) walked hundreds of entries of other cells for every cell of every query, ten seconds of the load
+    for (hashSize = EC_BGRID_HASH; hashSize < (unsigned)ecb.num && hashSize < EC_BGRID_MAXHASH; hashSize <<= 1) {
+    }
+    ecb.head = malloc(hashSize * sizeof(int));
+    if (!ecb.head) {
+        EC_FREE(ecb.stamp);  // out of memory: nothing gathered, see EC_GatherFree
+        return;
+    }
+    ecb.hashMask = hashSize - 1;
+    Com_Memset(ecb.head, -1, hashSize * sizeof(int));
+    for (i = 0; i < ecb.num; i++) {
+        unsigned h = (unsigned)ecb.next[i] & ecb.hashMask;
+        ecb.next[i] = ecb.head[h];
+        ecb.head[h] = i;
     }
 }
 
 static void EC_FreeBrushGrid(void) {
+    EC_FREE(ecb.head);
     EC_FREE(ecb.next);
     EC_FREE(ecb.brush);
     EC_FREE(ecb.mins);
@@ -1164,7 +1183,7 @@ static void EC_BrushesInBox(const vec3_t mins, const vec3_t maxs) {
         for (y = lo[1]; y <= hi[1]; y++)
             for (z = lo[2]; z <= hi[2]; z++) {
                 int n;
-                for (n = ecb.head[EC_BGridHash(x, y, z)]; n >= 0; n = ecb.next[n]) {
+                for (n = ecb.head[EC_BGridHash(x, y, z) & ecb.hashMask]; n >= 0; n = ecb.next[n]) {
                     int b = ecb.brush[n];
                     if (ecb.stamp[b] == ecb.curStamp)
                         continue;
@@ -3415,8 +3434,8 @@ Needs the brush grid (EC_BuildBrushGrid); without it every net is kept.
 */
 static int ec_netTrisCut;
 
-static qboolean EC_NetTriHidden(const ecBuild_t* b, int i0, int i1, int i2) {
-    const float* p[3] = {b->verts[i0].xyz, b->verts[i1].xyz, b->verts[i2].xyz};
+static qboolean EC_NetPointsHidden(const float* p0, const float* p1, const float* p2) {
+    const float* p[3] = {p0, p1, p2};
     vec3_t mins, maxs, c;
     qboolean hides;
     int k;
@@ -3438,12 +3457,17 @@ static qboolean EC_NetTriHidden(const ecBuild_t* b, int i0, int i1, int i2) {
     if (ecf.failed)
         return qtrue;
     for (k = 0; k < 4; k++) {
-        if (!EC_InBrushes(k < 3 ? p[k] : c, 0.1f, qfalse, &hides) || !hides) {
-            ec_netTrisCut++;
+        if (!EC_InBrushes(k < 3 ? p[k] : c, 0.1f, qfalse, &hides) || !hides)
             return qfalse;
-        }
     }
     return qtrue;
+}
+
+static qboolean EC_NetTriHidden(const ecBuild_t* b, int i0, int i1, int i2) {
+    if (EC_NetPointsHidden(b->verts[i0].xyz, b->verts[i1].xyz, b->verts[i2].xyz))
+        return qtrue;
+    ec_netTrisCut++;
+    return qfalse;
 }
 
 static int ec_safety;  // 0: chipped geometry, 1: sunk faces, 2: V under the stretches
@@ -3646,10 +3670,65 @@ static int EC_EdgeRun(const ecEdge_t* e, float u0, float u1, int surf, ecStripPt
 }
 
 /*
+The end of a cut line at a corner of the brush, where another stretch of the
+same face starts: the two cuts taper to the corner along nearly the same
+line, and the one made first leaves the other nothing to cut in its last
+piece.  The face is gone there all the same (the two cuts took it between
+them), so the line must not go along the edge, as it does where the face
+was left whole: the chamfer would stay open between its middle row and the
+cut (courtyard, the ramp's corner at -128 176 136, FX-65).  True when, from
+u0 to the stretch's end, no cut face of the surface is left along the edge
+and another stretch with a band on the surface ends at that corner.
+*/
+#define EC_CORNER_GAP 6.0f
+
+static qboolean EC_CornerGap(const ecEdge_t* e, int side, int surf, float u0, qboolean atEnd) {
+    const ecBuild_t* b;
+    const float* normal;
+    float uEnd = atEnd ? e->ub : e->ua, um = 0.5f * (u0 + uEnd);
+    vec3_t corner, q;
+    int i, a0, a1;
+
+    if (surf < 0 || fabs(uEnd - u0) > EC_CORNER_GAP || fabs(uEnd - u0) < 0.05f || e->join[atEnd ? 1 : 0])
+        return qfalse;
+    VectorMA(e->org, uEnd, e->dir, corner);
+    for (i = 0; i < ec.surfNumBands[surf]; i++) {
+        const ecEdge_t* o = &ec.edges[ec.bandEdge[ec.surfFirstBand[surf] + i] >> 1];
+        vec3_t pa, pb;
+
+        if (o == e || o->dropped)
+            continue;
+        VectorMA(o->org, o->ua, o->dir, pa);
+        VectorMA(o->org, o->ub, o->dir, pb);
+        if (DistanceSquared(pa, corner) < 0.01f || DistanceSquared(pb, corner) < 0.01f)
+            break;
+    }
+    if (i == ec.surfNumBands[surf])
+        return qfalse;
+
+    // is the face still there, next to the edge, half way to the corner?
+    b = &ec.builds[surf];
+    normal = ((const srfBspSurface_t*)ec.w->surfaces[surf].data)->cullPlane.normal;
+    EC_PlaneAxes(normal, &a0, &a1);
+    VectorMA(e->org, um, e->dir, q);
+    VectorMA(q, 0.05f, e->t[side], q);
+    for (i = 0; i + 2 < b->numFaceIndexes; i += 3) {
+        float bary[3];
+
+        if (EC_Bary(b->verts[b->indexes[i]].xyz, b->verts[b->indexes[i + 1]].xyz, b->verts[b->indexes[i + 2]].xyz, q, a0, a1, bary) && bary[0] >= -0.01f &&
+            bary[1] >= -0.01f && bary[2] >= -0.01f)
+            return qfalse;
+    }
+    return qtrue;
+}
+
+/*
 The cut line of one face along an edge, from the pieces the clipping left.
 Where there is none (a polygon left whole, or no drawn surface there) the
 face reaches the edge, so the line goes along the edge itself: a straight
-bridge at depth would fold the chamfer under the other face's cut.
+bridge at depth would fold the chamfer under the other face's cut.  Not at a
+corner where the face is gone (EC_CornerGap): there it goes straight to the
+stretch's end.
 */
 static int EC_PolylineFromSegs(const ecEdge_t* e, int first, int num, ecStripPt_t* pts, int maxPts) {
     int i, n = 0;
@@ -3660,7 +3739,9 @@ static int EC_PolylineFromSegs(const ecEdge_t* e, int first, int num, ecStripPt_
         if (!n || sg->ua - pts[n - 1].u > 0.01f || Distance(sg->pa, pts[n - 1].xyz) > 0.01f) {
             if (n && sg->ua < pts[n - 1].u - 0.01f)
                 continue;  // overlaps what is there
-            if (!n && sg->ua > e->ua + 0.01f)
+            if (!n && sg->ua > e->ua + 0.01f && EC_CornerGap(e, sg->side, sg->surf, sg->ua, qfalse))
+                EC_EdgePoint(e, e->ua, sg->surf, &pts[n++]);
+            else if (!n && sg->ua > e->ua + 0.01f)
                 n = EC_EdgeRun(e, e->ua, sg->ua, sg->surf, pts, n, maxPts - 3);
             else if (n && sg->ua - pts[n - 1].u > 0.01f)
                 n = EC_EdgeRun(e, pts[n - 1].u, sg->ua, pts[n - 1].surf, pts, n, maxPts - 3);
@@ -3674,7 +3755,10 @@ static int EC_PolylineFromSegs(const ecEdge_t* e, int first, int num, ecStripPt_
         pts[n].surf = sg->surf;
         n++;
     }
-    if (n && pts[n - 1].u < e->ub - 0.01f)
+    if (n && n < maxPts && pts[n - 1].u < e->ub - 0.01f && EC_CornerGap(e, ec.segs[first].side, pts[n - 1].surf, pts[n - 1].u, qtrue)) {
+        EC_EdgePoint(e, e->ub, pts[n - 1].surf, &pts[n]);
+        n++;
+    } else if (n && pts[n - 1].u < e->ub - 0.01f)
         n = EC_EdgeRun(e, pts[n - 1].u, e->ub, pts[n - 1].surf, pts, n, maxPts);
     return n;
 }
@@ -3824,22 +3908,24 @@ The V under a stretch: from past the deepest cut on one face, down below the
 deepest point of the chamfer, up to past the deepest cut on the other face,
 along the whole stretch, closed at both ends.  Its apex is raised until it
 is inside solid along the stretch (thin brushes).
-*/
-static void EC_StripBackstop(const ecEdge_t* e, int surfNum) {
-    float sinkMax = 0.0f, depth;
-    vec3_t A[2], B[2], D[2], E[2], mid, facing, toE;
-    int k, tries, end;
 
-    if (surfNum < 0)
-        return;
-    for (k = 0; k < e->numSamples; k++)
-        sinkMax = MAX(sinkMax, MAX(ec.sr[e->firstSample + k], ec.sr2[e->firstSample + k]));
+Where the brush runs out along the stretch (a wedge, a mitre) the V goes in
+pieces, each with its own apex, and only the pieces past the brush are left
+out.  Left out whole, nothing stood behind the rest of the stretch: a crack
+along it showed what is behind the brush (FX-65: almostlost, 7plus).
+*/
+#define EC_V_PIECE 4.0f  // the length of the pieces of a V that does not go in whole
+
+// the depth of the apex from u0 to u1, 0 if it is inside solid at none
+static float EC_VDepth(const ecEdge_t* e, float u0, float u1, float sinkMax) {
+    float depth;
+    int tries, end;
 
     for (depth = sinkMax + 1.0f, tries = 0; tries < 5; tries++, depth *= 0.5f) {
         for (end = 0; end < 3; end++) {
             // (the ends of the stretch can be on the brush's own end face)
-            float in = MIN(1.0f, 0.25f * (e->ub - e->ua));
-            float u = (end == 0) ? e->ua + in : (end == 1) ? 0.5f * (e->ua + e->ub) : e->ub - in;
+            float in = MIN(1.0f, 0.25f * (u1 - u0));
+            float u = (end == 0) ? u0 + in : (end == 1) ? 0.5f * (u0 + u1) : u1 - in;
             vec3_t p;
             VectorMA(e->org, u, e->dir, p);
             VectorMA(p, 0.5f * e->vmax[0], e->t[0], p);
@@ -3849,15 +3935,18 @@ static void EC_StripBackstop(const ecEdge_t* e, int surfNum) {
                 break;
         }
         if (end == 3)
-            break;
+            return depth;
     }
-    if (tries == 5) {
-        ec_stripsNoBackstop++;
-        return;
-    }
+    return 0.0f;
+}
+
+// the V from u0 to u1, in so many pieces; an end is closed where the stretch ends there and does not go on in a neighbour
+static void EC_VPieces(const ecEdge_t* e, int surfNum, float u0, float u1, float depth, int pieces) {
+    vec3_t A[2], B[2], D[2], E[2], mid, facing, toE, c;
+    int end, p;
 
     for (end = 0; end < 2; end++) {
-        float u = end ? e->ub : e->ua;
+        float u = end ? u1 : u0;
         VectorMA(e->org, u, e->dir, E[end]);
         // just under the faces, past the deepest cut
         VectorMA(E[end], e->vmax[0] + 1.0f, e->t[0], A[end]);
@@ -3872,27 +3961,83 @@ static void EC_StripBackstop(const ecEdge_t* e, int surfNum) {
     // the two sides of the V face the edge
     VectorAdd(E[0], E[1], mid);
     VectorScale(mid, 0.5f, mid);
-    {
-        vec3_t c;
-        VectorAdd(A[0], A[1], c);
-        VectorAdd(c, D[0], c);
-        VectorAdd(c, D[1], c);
-        VectorScale(c, 0.25f, c);
-        VectorSubtract(mid, c, toE);
-        EC_BackstopQuad(surfNum, A[0], A[1], D[1], D[0], toE);
-        VectorAdd(B[0], B[1], c);
-        VectorAdd(c, D[0], c);
-        VectorAdd(c, D[1], c);
-        VectorScale(c, 0.25f, c);
-        VectorSubtract(mid, c, facing);
-        EC_BackstopQuad(surfNum, B[0], B[1], D[1], D[0], facing);
+    VectorAdd(A[0], A[1], c);
+    VectorAdd(c, D[0], c);
+    VectorAdd(c, D[1], c);
+    VectorScale(c, 0.25f, c);
+    VectorSubtract(mid, c, toE);
+    VectorAdd(B[0], B[1], c);
+    VectorAdd(c, D[0], c);
+    VectorAdd(c, D[1], c);
+    VectorScale(c, 0.25f, c);
+    VectorSubtract(mid, c, facing);
+    for (p = 0; p < pieces; p++) {
+        float f0 = (float)p / pieces, f1 = (float)(p + 1) / pieces;
+        vec3_t a0, a1, b0, b1, d0, d1;
+
+        VectorLerp(A[0], A[1], f0, a0);
+        VectorLerp(A[0], A[1], f1, a1);
+        VectorLerp(B[0], B[1], f0, b0);
+        VectorLerp(B[0], B[1], f1, b1);
+        VectorLerp(D[0], D[1], f0, d0);
+        VectorLerp(D[0], D[1], f1, d1);
+        EC_BackstopQuad(surfNum, a0, a1, d1, d0, toE);
+        EC_BackstopQuad(surfNum, b0, b1, d1, d0, facing);
     }
     // the ends face into the stretch (none where it goes on in a neighbour: the notch is open there, the end would stand across it)
-    if (!e->join[0])
+    if (u0 <= e->ua && !e->join[0])
         EC_BackstopQuad(surfNum, E[0], A[0], D[0], B[0], e->dir);
     VectorScale(e->dir, -1.0f, facing);
-    if (!e->join[1])
+    if (u1 >= e->ub && !e->join[1])
         EC_BackstopQuad(surfNum, E[1], A[1], D[1], B[1], facing);
+}
+
+static void EC_StripBackstop(const ecEdge_t* e, int surfNum) {
+    float sinkMax = 0.0f, depth;
+    int k, pieces, built = 0;
+
+    if (surfNum < 0)
+        return;
+    for (k = 0; k < e->numSamples; k++)
+        sinkMax = MAX(sinkMax, MAX(ec.sr[e->firstSample + k], ec.sr2[e->firstSample + k]));
+    pieces = (int)Com_Clamp(2.0f, 256.0f, ceil((e->ub - e->ua) / EC_V_PIECE));
+
+    depth = EC_VDepth(e, e->ua, e->ub, sinkMax);
+    if (depth > 0.0f) {
+        vec3_t A[2], B[2], D[2];
+        int end;
+
+        // whole where all of it is hidden; a corner of it past the brush, and the pieces that are hidden still go in
+        for (end = 0; end < 2; end++) {
+            vec3_t E;
+            VectorMA(e->org, end ? e->ub : e->ua, e->dir, E);
+            VectorMA(E, e->vmax[0] + 1.0f, e->t[0], A[end]);
+            VectorMA(A[end], -0.05f, e->n[0], A[end]);
+            VectorMA(E, e->vmax[1] + 1.0f, e->t[1], B[end]);
+            VectorMA(B[end], -0.05f, e->n[1], B[end]);
+            VectorMA(E, 0.5f * e->vmax[0], e->t[0], D[end]);
+            VectorMA(D[end], 0.5f * e->vmax[1], e->t[1], D[end]);
+            VectorMA(D[end], -depth, e->bis, D[end]);
+        }
+        if (EC_NetPointsHidden(A[0], A[1], D[1]) && EC_NetPointsHidden(A[0], D[1], D[0]) && EC_NetPointsHidden(B[0], B[1], D[1]) &&
+            EC_NetPointsHidden(B[0], D[1], D[0]))
+            pieces = 1;
+        EC_VPieces(e, surfNum, e->ua, e->ub, depth, pieces);
+        return;
+    }
+
+    // no apex serves the whole stretch: each piece with its own
+    for (k = 0; k < pieces; k++) {
+        float u0 = e->ua + (e->ub - e->ua) * k / pieces, u1 = (k == pieces - 1) ? e->ub : e->ua + (e->ub - e->ua) * (k + 1) / pieces;
+
+        depth = EC_VDepth(e, u0, u1, sinkMax);
+        if (depth > 0.0f) {
+            EC_VPieces(e, surfNum, u0, u1, depth, 1);
+            built++;
+        }
+    }
+    if (!built)
+        ec_stripsNoBackstop++;
 }
 
 static void EC_BuildStrip(int edge, int firstSeg[2], int numSeg[2]) {
@@ -4119,6 +4264,17 @@ static void EC_BuildStrip(int edge, int firstSeg[2], int numSeg[2]) {
                 if (a == numSurfs && numSurfs < (int)ARRAY_LEN(surfs))
                     surfs[numSurfs++] = sn;
             }
+        }
+        // and the surface that carries the inner hull of the stretch's own brush: the hull stands behind this
+        // chamfer, so it is drawn whenever one of these is, also when its own surface is culled in the view
+        for (s = 0; s < 2 && ec_hullSurf; s++) {
+            int sn = ec_hullSurf[ec.bsides[e->side[s]].brush];
+            if (sn < 0)
+                continue;
+            for (a = 0; a < numSurfs && surfs[a] != sn; a++)
+                ;
+            if (a == numSurfs && numSurfs < (int)ARRAY_LEN(surfs))
+                surfs[numSurfs++] = sn;
         }
         EC_GROW(ec.pairs, ec.numPairs, ec.maxPairs, 2 * numSurfs * numSurfs);
         for (a = 0; a < numSurfs; a++) {
@@ -6714,9 +6870,22 @@ static void EC_DumpNear(void) {
             size += Com_sprintf(buf + size, maxSize - size, "g chip_%d\n", s);
             for (i = lo; i <= hi && size < maxSize - 256; i++)
                 size += Com_sprintf(buf + size, maxSize - size, "v %.4f %.4f %.4f\n", ecv_verts[i].xyz[0], ecv_verts[i].xyz[1], ecv_verts[i].xyz[2]);
-            for (i = 0; i + 2 < chip->numIndexes && size < maxSize - 256; i += 3)
-                size += Com_sprintf(buf + size, maxSize - size, "f %d %d %d\n", base + ecv_indexes[chip->firstIndex + i] - lo,
-                                    base + ecv_indexes[chip->firstIndex + i + 1] - lo, base + ecv_indexes[chip->firstIndex + i + 2] - lo);
+            {
+                // in the order EC_FinishSurface wrote them: cut faces, sunk faces, chamfers, Vs, inner hulls
+                const ecBuild_t* b = &ec.builds[s];
+                int part[4] = {b->numFaceIndexes, b->numFaceIndexes + b->numSafe[0], b->numIndexes + b->numSafe[0],
+                               b->numIndexes + b->numSafe[0] + b->hullFrom};
+                static const char* partName[4] = {"sunk", "chamfer", "v", "hull"};
+
+                for (i = 0; i + 2 < chip->numIndexes && size < maxSize - 256; i += 3) {
+                    for (k = 0; k < 4; k++) {
+                        if (i == part[k] && i + 2 < (k < 3 ? part[k + 1] : chip->numIndexes))
+                            size += Com_sprintf(buf + size, maxSize - size, "g chip_%d_%s\n", s, partName[k]);
+                    }
+                    size += Com_sprintf(buf + size, maxSize - size, "f %d %d %d\n", base + ecv_indexes[chip->firstIndex + i] - lo,
+                                        base + ecv_indexes[chip->firstIndex + i + 1] - lo, base + ecv_indexes[chip->firstIndex + i + 2] - lo);
+                }
+            }
             base += hi - lo + 1;
         }
     }
@@ -9142,6 +9311,25 @@ static void ECS_Compare(void) {
                         hx = x;
                         hy = y;
                         VectorCopy(where, holeAt);
+                    }
+                    // the first hole pixels of the camera, one by one (a comment line: the cameras' lines stay as they were)
+                    // "beside": how far the plain world is, one pixel away, from what this pixel shows chipped (a small
+                    // number is an outline that moved by a pixel: what shows was in view next to it already)
+                    if (holes <= 16 * stride * stride) {
+                        float beside = 1e9f;
+                        int dx, dy;
+
+                        for (dy = -1; dy <= 1; dy++) {
+                            for (dx = -1; dx <= 1; dx++) {
+                                int nx = x + dx, ny = y + dy;
+                                if ((dx || dy) && nx >= 0 && nx < ecs.w && ny >= 0 && ny < ecs.h)
+                                    beside = MIN(beside, (float)fabs(ecs.lin[0][ny * ecs.w + nx] - ch));
+                            }
+                        }
+                        ECS_Report("# hole %d %d %d plain %.2f (%.1f %.1f %.1f) chipped %.2f (%.1f %.1f %.1f) solid at (%.1f %.1f %.1f) beside %.2f\n", ecs.cur, x, y,
+                                   a * len, c->org[0] + ray[0] * a * len, c->org[1] + ray[1] * a * len, c->org[2] + ray[2] * a * len, ch * len,
+                                   c->org[0] + ray[0] * ch * len, c->org[1] + ray[1] * ch * len, c->org[2] + ray[2] * ch * len, where[0], where[1], where[2],
+                                   beside * len);
                     }
                 }
             }
