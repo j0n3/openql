@@ -2298,7 +2298,7 @@ static void EC_FindEdgesPass(void) {
             ecEdge_t proto;
             float len, c, dmax[2];
             int o, numSamples, k, runStart;
-            qboolean mayTouch;
+            qboolean mayTouch, startTouched = qfalse;
             float u;
 
             // the other face of this edge
@@ -2416,6 +2416,8 @@ static void EC_FindEdgesPass(void) {
                     if (open && mayTouch && EC_EdgeTouched(&proto, p, dmax)) {
                         open = qfalse;
                         ect.numHeld++;
+                        if (k == 0)
+                            startTouched = qtrue;
                     }
                 }
 
@@ -2428,7 +2430,15 @@ static void EC_FindEdgesPass(void) {
 
                     ra = MAX(ra, 0.0f);
                     rb = MIN(rb, len);
-                    if (runStart == 0)
+                    /*
+                    The first sample is half a unit in: a curve that starts at
+                    the edge's corner is within reach of it, and of no other.
+                    The far end forgives that (its last sample is up to two
+                    units in, and a run that close to the corner reaches it);
+                    so does this one, or a stretch would go on in a curved rim
+                    only where its edge happens to run towards it.
+                    */
+                    if (runStart == 0 || (runStart == 1 && startTouched))
                         ra = 0.0f;
                     if (rb > len - EC_SAMPLE_STEP)
                         rb = len;
