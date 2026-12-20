@@ -560,6 +560,20 @@ void CL_DemoWindowDraw(void);
 void CL_DemoWindowFrame(void);
 qboolean CL_DemoWindowRoute(const char* name);
 qboolean CL_DemoWindowTakeFrame(const byte* image, int size);
+// the same hidden player as the main menu's backdrop (cl_menudemo.c drives it)
+qboolean CL_DemoWindowBackdropPlay(const char* name);
+void CL_DemoWindowBackdropStop(void);
+qboolean CL_DemoWindowBackdropRunning(void);
+int CL_DemoWindowBackdropState(void);
+qboolean CL_DemoWindowBackdropDraw(float alpha);
+qboolean CL_DemoWindowIsBackdrop(void);
+void CL_DemoWindowBackdropReport(int state, qboolean live);
+
+void CL_MenuDemoInit(void);
+void CL_MenuDemoFrame(void);
+void CL_MenuDemoDraw(void);
+void CL_MenuDemoChildFrame(void);
+void CL_MenuDemoChildLoad(void);
 
 void CL_StreamerInit(void);
 void CL_StreamerShutdown(void);

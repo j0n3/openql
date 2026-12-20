@@ -56,6 +56,9 @@ typedef struct {
     volatile int tail;
     volatile int load;
     volatile int playing;
+    volatile int backdrop;       // the main menu's backdrop: no window, no input, no sound; the child directs itself
+    volatile int backdropState;  // of the load in `load`: MD_LOADING, MD_PLAYING, MD_DONE
+    volatile int backdropLive;   // the frames are worth showing (not while it seeks)
     char demo[MAX_QPATH * 2];
     dwEvent_t ring[DW_RING];
     byte frames[2][DW_MAX_W * DW_MAX_H * 4];
@@ -169,7 +172,7 @@ static fileHandle_t CL_DemoWindowOpenDemo(const char* name) {
     return 0;
 }
 
-static qboolean CL_DemoWindowLaunch(const char* name) {
+static qboolean CL_DemoWindowLaunch(const char* name, qboolean backdrop) {
     char exe[MAX_OSPATH];
     char log[MAX_OSPATH];
     char sw[16];
@@ -194,9 +197,29 @@ static qboolean CL_DemoWindowLaunch(const char* name) {
                           "+set", "cg_drawFPS", "0",
                           "+set", "net_enabled", "0",
                           "+set", "logfile", "0",
-                          NULL};
+                          "+set", "com_pipefile", "",
+                          NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL};
 
     CL_DemoWindowRect(&r);
+    if (backdrop) {
+        // the whole screen, behind the menu and darkened: no more than 1080 lines of it
+        static const char* more[] = {"+set", "s_initsound", "0", "+set", "cg_draw2D", "0", "+set", "cg_drawCrosshair", "0",
+                                     "+set", "cl_menuDemo", "0"};
+        int n = 0, i;
+
+        while (argv[n]) {
+            n++;
+        }
+        for (i = 0; i < (int)ARRAY_LEN(more); i++) {
+            argv[n + i] = more[i];
+        }
+        r.w = cls.glconfig.vidWidth;
+        r.h = cls.glconfig.vidHeight;
+        if (r.h > 1080) {
+            r.w = r.w * 1080 / r.h;
+            r.h = 1080;
+        }
+    }
     w = MIN(r.w, DW_MAX_W) & ~1;
     h = MIN((int)((float)w * r.h / r.w), DW_MAX_H) & ~1;
     Com_sprintf(sw, sizeof(sw), "%i", w);
@@ -212,6 +235,8 @@ static qboolean CL_DemoWindowLaunch(const char* name) {
     dwFrameSignal = Sys_SignalOpen(va("dwf%d", Sys_PID()), qtrue);
     dw->heartbeat = dw->quit = dw->ready = dw->seq = dw->head = dw->tail = dw->playing = 0;
     dw->load = 1;
+    dw->backdrop = backdrop;
+    dw->backdropState = dw->backdropLive = 0;
     Q_strncpyz(dw->demo, name, sizeof(dw->demo));
 
     Sys_SetEnv(DW_ENV, va("%d", Sys_PID()));
@@ -249,14 +274,14 @@ static void CL_DemoWindowPlay(const char* name) {
     }
     FS_FCloseFile(f);
 
-    if (dwProcess && dwCloseTime) {
+    if (dwProcess && (dwCloseTime || dw->backdrop)) {
         Sys_PipeKill(dwProcess);
         CL_DemoWindowFinish();
     }
     if (dwProcess) {
         Q_strncpyz(dw->demo, name, sizeof(dw->demo));
         dw->load++;
-    } else if (!CL_DemoWindowLaunch(name)) {
+    } else if (!CL_DemoWindowLaunch(name, qfalse)) {
         Com_Printf(S_COLOR_RED "Could not open the demo window\n");
         return;
     }
@@ -269,6 +294,103 @@ static void CL_DemoWindowPlay(const char* name) {
     Con_Close();
     Key_ClearStates();
     dwOpen = qtrue;
+}
+
+/*
+The main menu's backdrop: the same child, the whole screen, nothing of the
+window around it.  cl_menudemo.c picks the demos and, in the child, the
+cameras.
+*/
+qboolean CL_DemoWindowBackdropPlay(const char* name) {
+    fileHandle_t f;
+
+    if (com_demoWindowParent || dwOpen || strpbrk(name, "\";\r\n") || strstr(name, "..") || !(f = CL_DemoWindowOpenDemo(name))) {
+        return qfalse;
+    }
+    FS_FCloseFile(f);
+    if (dwProcess && (dwCloseTime || !dw->backdrop)) {
+        return qfalse;  // a window on its way out: later
+    }
+    if (dwProcess) {
+        Q_strncpyz(dw->demo, name, sizeof(dw->demo));
+        dw->backdropLive = 0;
+        dw->backdropState = 0;
+        dw->load++;
+        return qtrue;
+    }
+    return CL_DemoWindowLaunch(name, qtrue);
+}
+
+void CL_DemoWindowBackdropStop(void) {
+    if (dwProcess && dw->backdrop) {
+        CL_DemoWindowClose();
+    }
+}
+
+qboolean CL_DemoWindowBackdropRunning(void) {
+    return dwProcess && dw->backdrop && !dwCloseTime;
+}
+
+// of the demo asked for last; MD_LOADING until the child has taken it up
+int CL_DemoWindowBackdropState(void) {
+    if (!CL_DemoWindowBackdropRunning()) {
+        return 0;
+    }
+    if ((dw->backdropState >> 8) != dw->load) {
+        return 0;
+    }
+    return (dw->backdropState & 0xff) | (dw->backdropLive && dw->playing == dw->load ? 0x100 : 0);
+}
+
+qboolean CL_DemoWindowBackdropDraw(float alpha) {
+    static byte blank[16 * 16 * 4];
+    float sw = cls.glconfig.vidWidth, sh = cls.glconfig.vidHeight, w, h;
+    vec4_t color = {1.0f, 1.0f, 1.0f, 1.0f};
+    int seq, slot;
+
+    if (!CL_DemoWindowBackdropRunning() || !dw->seq || !dw->width || !dw->height) {
+        return qfalse;
+    }
+    seq = dw->seq;
+    slot = dw->ready;
+    if (!dwHandleReady) {
+        re.UploadCinematic(16, 16, 16, 16, blank, DW_HANDLE, qtrue);
+        dwHandleReady = qtrue;
+    }
+    // fills the screen, what does not fit cut off
+    w = sw;
+    h = sw * dw->height / dw->width;
+    if (h < sh) {
+        h = sh;
+        w = sh * dw->width / dw->height;
+    }
+    if (Cvar_VariableIntegerValue("cl_menuDemoDebug")) {
+        static int last;
+        if (Sys_Milliseconds() - last > 1000) {
+            unsigned sum = 0; int i, n = dw->width * dw->height;
+            last = Sys_Milliseconds();
+            for (i = 0; i < n; i += 97) sum += dw->frames[slot][i * 4] + dw->frames[slot][i * 4 + 1] + dw->frames[slot][i * 4 + 2];
+            Com_Printf("MDDEBUG seq %d %dx%d mean %.1f live %d state %d rect %d %d %d %d\n", seq, dw->width, dw->height, sum / (3.0f * (n / 97 + 1)), dw->backdropLive, dw->backdropState & 0xff, (int)((sw - w) * 0.5f), (int)((sh - h) * 0.5f), (int)w, (int)h);
+        }
+    }
+    color[3] = alpha;
+    re.SetColor(color);
+    re.DrawStretchRaw((int)((sw - w) * 0.5f), (int)((sh - h) * 0.5f), (int)w, (int)h, dw->width, dw->height, dw->frames[slot], DW_HANDLE,
+                      seq != dwLastSeq);
+    re.SetColor(NULL);
+    dwLastSeq = seq;
+    return qtrue;
+}
+
+qboolean CL_DemoWindowIsBackdrop(void) {
+    return com_demoWindowParent && dw && dw->backdrop;
+}
+
+void CL_DemoWindowBackdropReport(int state, qboolean live) {
+    if (dw) {
+        dw->backdropLive = live;
+        dw->backdropState = state | (dwChildLoad << 8);
+    }
 }
 
 qboolean CL_DemoWindowRoute(const char* name) {
@@ -488,7 +610,7 @@ void CL_DemoWindowDraw(void) {
     int i;
 
     if (com_demoWindowParent) {
-        if (dw && dwChildLoad == dw->load && clc.state >= CA_LOADING) {
+        if (dw && dwChildLoad == dw->load && clc.state >= CA_LOADING && (!dw->backdrop || dw->backdropLive)) {
             re.TakeVideoFrame(dwCaptureW, dwCaptureH, dwCapture, dwEncode, qfalse);
         }
         return;
@@ -640,7 +762,17 @@ void CL_DemoWindowFrame(void) {
         dwChildLoad = dw->load;
         dw->playing = 0;
         dwChildIssued = cls.framecount;
+        if (dw->backdrop) {
+            CL_MenuDemoChildLoad();
+        }
         Cbuf_AddText(va("demo \"%s\"\n", dw->demo));
+        return;
+    }
+    if (dw->backdrop) {
+        // (a demo that ends or does not load is the director's to report: the parent sends the next)
+        if (cls.framecount - dwChildIssued > 1) {
+            CL_MenuDemoChildFrame();
+        }
         return;
     }
     if (!clc.demoplaying && cls.framecount - dwChildIssued > 1) {

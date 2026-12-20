@@ -803,18 +803,65 @@ static qhandle_t UI_Home_CustomBackground(void) {
     return name[0] ? pic : UI_Home_OwnBackground();
 }
 
+// how much of the backdrop is the frags the game plays under the menu (cl_menudemo.c): 0 none, 1 all of it
+static float UI_Home_MenuDemo(void) {
+    float f = trap_Cvar_VariableValue("cl_menuDemoFade");
+
+    return f < 0.0f ? 0.0f : f > 1.0f ? 1.0f : f;
+}
+
+// over the frags: darker, and darker still towards the edges, so the menu reads
+static void UI_Home_MenuDemoShade(float demo) {
+    float top = -smTop / smScale;
+    vec4_t shade = {0.02f, 0.03f, 0.05f, 0.0f};
+    float dim = trap_Cvar_VariableValue("ui_menuDemoDim");
+    int i;
+
+    if (demo <= 0.0f) {
+        return;
+    }
+    shade[3] = demo * (dim < 0.0f ? 0.0f : dim > 0.95f ? 0.95f : dim);
+    SM_Fill(-1, top, smVW + 2, smBottom - top + 1, shade, NULL);
+    // the left column and the right panel sit on a darker band each
+    for (i = 0; i < 6; i++) {
+        float w = smVW * 0.30f * (6 - i) / 6.0f;
+
+        shade[3] = demo * 0.07f;
+        SM_Fill(-1, top, w, smBottom - top + 1, shade, NULL);
+        SM_Fill(smVW - w * 0.8f, top, w * 0.8f + 1, smBottom - top + 1, shade, NULL);
+    }
+}
+
 void UI_Home_RetailBackdrop(void) {
     static const vec4_t ingame = {19 / 255.0f, 68 / 255.0f, 92 / 255.0f, 0.7f};
     float top = -smTop / smScale;
     float x, y, w, h, crop;
     qhandle_t custom;
 
+    float demo = UI_Home_MenuDemo();
+    vec4_t still = {1.0f, 1.0f, 1.0f, 1.0f};
+
     UI_Home_LoadRetail();
     if (UI_Home_InMatch()) {
         SM_Fill(-1, top, smVW + 2, smBottom - top + 1, ingame, NULL);
         return;
     }
-    SM_FillScreen(smPage);
+    if (demo >= 1.0f) {
+        UI_Home_MenuDemoShade(demo);
+        return;
+    }
+    if (demo > 0.0f) {
+        // the frags are coming up underneath: the still backdrop goes
+        vec4_t page;
+
+        Vector4Copy(smPage, page);
+        page[3] *= 1.0f - demo;
+        still[3] = 1.0f - demo;
+        SM_FillScreen(page);
+        trap_R_SetColor(still);
+    } else {
+        SM_FillScreen(smPage);
+    }
     custom = UI_Home_CustomBackground();
     if (custom) {
         w = smVW;
@@ -826,6 +873,8 @@ void UI_Home_RetailBackdrop(void) {
             crop = (1.0f - (w / h) / (16.0f / 9.0f)) * 0.5f;
             SM_PicPart(0, top, w, h, crop, 0, 1.0f - crop, 1, custom);
         }
+        trap_R_SetColor(NULL);
+        UI_Home_MenuDemoShade(demo);
         return;
     }
     if (hr.bg) {
@@ -839,6 +888,8 @@ void UI_Home_RetailBackdrop(void) {
     if (hr.gradient) {
         SM_Pic(0, top, smVW, smBottom - top, hr.gradient, NULL);
     }
+    trap_R_SetColor(NULL);
+    UI_Home_MenuDemoShade(demo);
 }
 
 static float UI_Home_ColX(void) {
@@ -1169,6 +1220,23 @@ static void UI_Home_NotesPaint(void);
 static qboolean UI_Home_NotesWanted(void);
 static qboolean UI_Home_NotesKey(int key);
 
+// which demo the backdrop is from, small, at the bottom right beside the legal notices
+static void UI_Home_MenuDemoLabel(void) {
+    char label[MAX_QPATH * 2];
+    vec4_t color = {1.0f, 1.0f, 1.0f, 0.55f};
+    float demo = UI_Home_MenuDemo(), w, x, right;
+
+    trap_Cvar_VariableStringBuffer("cl_menuDemoLabel", label, sizeof(label));
+    if (demo <= 0.0f || !label[0]) {
+        return;
+    }
+    color[3] *= demo;
+    right = smVW - SM_Advance(FONT_SANS, 15, "Legal Notices", -1) - 18.0f;
+    w = SM_Advance(FONT_SANS, 13, label, -1);
+    x = right - w;
+    SM_Text(x, SM_Baseline(FONT_SANS, 13, smBottom - 24, 20), FONT_SANS, 13, color, label, -1, qfalse);
+}
+
 void UI_Home_Paint(void) {
     float top;
 
@@ -1178,11 +1246,14 @@ void UI_Home_Paint(void) {
     top = -smTop / smScale;
 
     UI_Home_RetailBackdrop();
-    if (hr.ranger && !UI_Home_CustomBackground()) {
-        SM_Pic(smVW * 0.24f, smBottom - 959.0f, 1350.0f, 959.0f, hr.ranger, NULL);
+    if (hr.ranger && !UI_Home_CustomBackground() && UI_Home_MenuDemo() < 1.0f) {
+        vec4_t fade = {1.0f, 1.0f, 1.0f, 1.0f - UI_Home_MenuDemo()};
+
+        SM_PicColor(smVW * 0.24f, smBottom - 959.0f, 1350.0f, 959.0f, hr.ranger, fade, NULL);
     }
     UI_Home_DrawColumn();
     UI_Home_DrawSide();
+    UI_Home_MenuDemoLabel();
 
     {
         static const vec4_t link = {30 / 255.0f, 174 / 255.0f, 219 / 255.0f, 1.0f};

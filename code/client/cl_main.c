@@ -977,7 +977,7 @@ static void CL_DemoScan(const char *name) {
 	qboolean		pauseOpen = qfalse;
 	int				pos;
 	static byte		data[MAX_MSGLEN];
-	char			marks[MAX_STRING_CHARS], frags[MAX_STRING_CHARS];
+	char			marks[MAX_STRING_CHARS], frags[MAX_STRING_CHARS], fragInfo[MAX_STRING_CHARS];
 	demoScan_t		*scan;
 	demoScanFrame_t	*frame;
 	entityState_t	*es;
@@ -992,6 +992,7 @@ static void CL_DemoScan(const char *name) {
 	Com_sprintf(pauseCmd, sizeof(pauseCmd), "cs %i ", CS_PAUSE_START_TIME);
 	marks[0] = '\0';
 	frags[0] = '\0';
+	fragInfo[0] = '\0';
 
 	scan = Z_Malloc(sizeof(*scan));
 	FS_FOpenFileRead(name, &f, qtrue);
@@ -1075,6 +1076,10 @@ static void CL_DemoScan(const char *name) {
 						&& es->otherEntityNum != es->otherEntityNum2 && strlen(frags) < sizeof(frags) - 16) {
 						Q_strcat(frags, sizeof(frags), va("%s%d", frags[0] ? " " : "",
 							demoStretchAt[n] + demoStretchLength[n]));
+						if (strlen(fragInfo) < sizeof(fragInfo) - 32) {
+							Q_strcat(fragInfo, sizeof(fragInfo), va("%s%d:%d:%d", fragInfo[0] ? " " : "",
+								demoStretchAt[n] + demoStretchLength[n], es->otherEntityNum, es->eventParm));
+						}
 					}
 				}
 				lastSeq = seq;
@@ -1089,6 +1094,7 @@ static void CL_DemoScan(const char *name) {
 	Cvar_Set("cl_demoLength", va("%d", demoStretches ? demoStretchAt[n] + demoStretchLength[n] : 0));
 	Cvar_Set("cl_demoMarks", marks);
 	Cvar_Set("cl_demoFrags", frags);
+	Cvar_Set("cl_demoFragInfo", fragInfo);
 	pauses[0] = '\0';
 	for (i = 0; i < demoPauses; i++) {
 		Q_strcat(pauses, sizeof(pauses), va("%s%d %d", i ? " " : "", demoPauseBegin[i], demoPauseEnd[i]));
@@ -3570,6 +3576,7 @@ void CL_Frame(int msec) {
             CL_UpdateFrame();
         }
         CL_DemoWindowFrame();
+        CL_MenuDemoFrame();
         CL_StreamerFrame();
         CL_ReplayFrame();
 
@@ -4295,6 +4302,7 @@ void CL_Init(void) {
     Cmd_AddCommand("record", CL_Record_f);
     CL_VideoInit();
     CL_DemoWindowInit();
+    CL_MenuDemoInit();
     CL_StreamerInit();
     CL_ReplayInit();
     Cmd_AddCommand("demowindow", CL_DemoWindow_f);
@@ -4323,6 +4331,7 @@ void CL_Init(void) {
     Cvar_Get("cl_frameMsec", "0", CVAR_ROM);
     Cvar_Get("cl_demoMarks", "", CVAR_ROM);
     Cvar_Get("cl_demoFrags", "", CVAR_ROM);
+    Cvar_Get("cl_demoFragInfo", "", CVAR_ROM);  // the same kills as time:victim:means of death
     Cvar_Get("cl_demoPauses", "", CVAR_ROM);
     Cvar_Get("cl_demorecording", "0", CVAR_ROM);
     cl_demoPlaying = Cvar_Get("cl_demoPlaying", "0", CVAR_ROM);

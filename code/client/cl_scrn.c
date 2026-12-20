@@ -431,6 +431,10 @@ void SCR_DrawScreenField(stereoFrame_t stereoFrame) {
         }
     }
 
+    if (uiFullscreen && clc.state == CA_DISCONNECTED) {
+        CL_MenuDemoDraw();  // under the menu
+    }
+
     if (Key_GetCatcher() & KEYCATCH_UI && uivm) {
         VM_Call(uivm, UI_REFRESH, cls.realtime);
     }
