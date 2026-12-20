@@ -420,6 +420,7 @@ void FS_FreeFileList(char** list);
 
 qboolean FS_FileExists(const char* file);
 int FS_FileTime(const char* qpath);
+int FS_FileStat(const char* qpath, int* size);
 void FS_PakOnly(qboolean on);
 const char* FS_FindSystemFile(const char* file);
 

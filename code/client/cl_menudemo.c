@@ -28,13 +28,17 @@ The menu itself is never held up: the demos play in the hidden child of the
 demo window (cl_demowindow.c), without sound, and the menu draws its frames
 under itself.  Here, the two halves of it:
 
-- in the game: which demos (the recent ones of the map that has the most of
-  them), when the child runs and when it does not, the fade, the label;
-- in the child: the frags of the demo it was given, and for each a handful of
-  cameras of the director (cg_director.c), a new one every few seconds.
+- in the game: an index of the frags of the recent demos, kept in a file and
+  filled a little at a time while the menu is up; from it, which frags of
+  which demos (the best ones of the map that has the most demos with any);
+  when the child runs and when it does not, the fade, the label;
+- in the child: the frags it was told to show of the demo it was given (or,
+  with none, the ones it picks itself), and for each a handful of cameras of
+  the director (cg_director.c), a new one every few seconds.
 */
 
 #include "client.h"
+#include "../qcommon/json.h"
 
 enum { MD_LOADING, MD_PLAYING, MD_DONE };
 
@@ -45,7 +49,29 @@ enum { MD_LOADING, MD_PLAYING, MD_DONE };
 #define MD_LOAD_TIMEOUT 45000
 #define MD_MAX_MISSES 8       // demos in a row with nothing to show: no more of it this session
 
+#define MD_INDEX_FILE "menudemo_index.json"
+#define MD_INDEX_VERSION 1
+#define MD_INDEX_MAX 500      // demos the index keeps, the most recent ones
+#define MD_INDEX_FRAGS 128    // of one demo
+#define MD_SCAN_SLICE 2       // ms of a frame spent reading a demo for the index
+#define MD_SCAN_EVERY 16      // ms from one such slice to the next
+#define MD_SAVE_EVERY 5000    // ms between two writes of the index while it fills
+#define MD_BAD_RETRY (7 * 24 * 3600)  // seconds until a demo the child could not show is tried again
+#define MD_PLAYLIST 24        // frags picked at a time
+
+#define MD_MAX_FRAGS 256
+#define MD_MOD_ROCKET 6
+#define MD_MOD_ROCKET_SPLASH 7
+#define MD_MOD_GRENADE 4
+#define MD_MOD_GRENADE_SPLASH 5
+#define MD_MOD_PLASMA 8
+#define MD_MOD_PLASMA_SPLASH 9
+#define MD_MOD_RAILGUN 10
+#define MD_MOD_BFG 12
+#define MD_MOD_GAUNTLET 2
+
 static cvar_t* cl_menuDemo;
+static cvar_t* cl_menuDemoIndex;
 static cvar_t* cl_menuDemoSpeed;
 static cvar_t* cl_menuDemoReplay;
 static cvar_t* cl_menuDemoCamTime;
@@ -54,7 +80,399 @@ static cvar_t* cl_menuDemoClips;
 
 /*
 =============================================================================
-in the game
+the frags worth showing, for both halves
+=============================================================================
+*/
+
+typedef struct {
+    int time, victim, mod;
+    float score;
+    int id;  // in the game: which frag of its demo
+} mdFrag_t;
+
+static float CL_MenuDemoRandom(float a, float b) {
+    return a + (b - a) * (float)(rand() & 0x7fff) / 32767.0f;
+}
+
+// not at the very start or end of the demo: the cameras need some of it on both sides
+static qboolean CL_MenuDemoUsable(int time, int victim, int length) {
+    return victim >= 0 && victim < MAX_CLIENTS && time > 4000 && time < length - 3000;
+}
+
+static int CL_MenuDemoByScore(const void* a, const void* b) {
+    float d = ((const mdFrag_t*)b)->score - ((const mdFrag_t*)a)->score;
+
+    return d > 0 ? 1 : d < 0 ? -1 : 0;
+}
+
+static int CL_MenuDemoByClipTime(const void* a, const void* b) {
+    return ((const mdFrag_t*)a)->time - ((const mdFrag_t*)b)->time;
+}
+
+// the frags of one demo: several in a row before one alone, the hard weapons before the easy ones, and some luck
+static void CL_MenuDemoScore(mdFrag_t* frags, int n) {
+    int i, j;
+
+    for (i = 0; i < n; i++) {
+        float score = 1.0f;
+
+        for (j = 0; j < n; j++) {
+            if (j != i && abs(frags[j].time - frags[i].time) < 4000) {
+                score += 1.5f;
+            }
+        }
+        switch (frags[i].mod) {
+            case MD_MOD_RAILGUN:
+            case MD_MOD_ROCKET:
+            case MD_MOD_GRENADE:
+            case MD_MOD_BFG:
+                score += 1.5f;
+                break;
+            case MD_MOD_GAUNTLET:
+                score += 2.5f;
+                break;
+            case MD_MOD_ROCKET_SPLASH:
+            case MD_MOD_PLASMA:
+                score += 0.5f;
+                break;
+        }
+        frags[i].score = score + CL_MenuDemoRandom(0.0f, 2.0f);
+    }
+}
+
+// the best `want` of the scored frags of one demo, in the order they happened (the frags are left in order of score)
+static int CL_MenuDemoPick(mdFrag_t* frags, int n, mdFrag_t* clips, int want) {
+    int i, j, count = 0;
+
+    qsort(frags, n, sizeof(frags[0]), CL_MenuDemoByScore);
+    // (not two of the same burst: the second would be the first again)
+    for (i = 0; i < n && count < want; i++) {
+        for (j = 0; j < count; j++) {
+            if (abs(clips[j].time - frags[i].time) < 3000) {
+                break;
+            }
+        }
+        if (j == count) {
+            clips[count++] = frags[i];
+        }
+    }
+    qsort(clips, count, sizeof(clips[0]), CL_MenuDemoByClipTime);
+    return count;
+}
+
+// "time:victim:means of death ...", as the demo scan leaves them in cl_demoFragInfo and as the index keeps them
+static int CL_MenuDemoParse(const char* p, mdFrag_t* frags, int max) {
+    int n = 0;
+
+    while (*p && n < max) {
+        int t = 0, victim = -1, mod = 0;
+
+        if (sscanf(p, "%d:%d:%d", &t, &victim, &mod) == 3) {
+            frags[n].time = t;
+            frags[n].victim = victim;
+            frags[n].mod = mod;
+            frags[n].score = 0.0f;
+            frags[n].id = n;
+            n++;
+        }
+        while (*p && *p != ' ') {
+            p++;
+        }
+        while (*p == ' ') {
+            p++;
+        }
+    }
+    return n;
+}
+
+/*
+=============================================================================
+in the game: the index of the frags of the recent demos
+
+One entry per demo, the most recent first.  What the file says of a demo
+holds for as long as its name, size and time of writing are the same; the
+others are read again, one at a time and a slice of a frame at a time, only
+while the menu is up.
+=============================================================================
+*/
+
+typedef struct {
+    int time;
+    short victim;
+    byte mod;
+    byte shown;  // times this session, so that the next pick prefers another
+} mdIndexFrag_t;
+
+typedef struct {
+    char name[MAX_QPATH];
+    char map[MAX_QPATH];
+    int time, size;    // of the file
+    int length;        // of the demo, ms
+    int bad;           // when the child could not show it (seconds), 0: never
+    qboolean scanned;  // its frags are known
+    qboolean header;   // its map has been asked for
+    int numFrags;
+    mdIndexFrag_t frags[MD_INDEX_FRAGS];
+} mdEntry_t;
+
+static mdEntry_t* mdIndex;
+static int mdIndexCount;
+static qboolean mdIndexLoaded, mdIndexDirty;
+static int mdIndexSaved, mdScanAt;
+
+static void CL_MenuDemoClean(char* s) {
+    for (; *s; s++) {
+        if (*s == '"' || *s == '\\' || (byte)*s < ' ') {
+            *s = '_';
+        }
+    }
+}
+
+static void CL_MenuDemoIndexLoad(void) {
+    static char text[MD_INDEX_FRAGS * 24];
+    static mdFrag_t frags[MD_INDEX_FRAGS];
+    union {
+        char* c;
+        void* v;
+    } buf;
+    const char *json, *end, *d;
+    int len, i;
+
+    mdIndexLoaded = qtrue;
+    mdIndex = Z_Malloc(MD_INDEX_MAX * sizeof(*mdIndex));
+    mdIndexCount = 0;
+    if (!cl_menuDemoIndex->integer) {
+        return;
+    }
+    buf.v = NULL;
+    len = FS_ReadFile(MD_INDEX_FILE, &buf.v);
+    if (!buf.v) {
+        return;
+    }
+    json = buf.c;
+    end = json + MAX(len, 0);
+    if (JSON_ValueGetInt(JSON_ObjectGetNamedValue(json, end, "version"), end) == MD_INDEX_VERSION) {
+        for (d = JSON_ArrayGetFirstValue(JSON_ObjectGetNamedValue(json, end, "demos"), end); d && mdIndexCount < MD_INDEX_MAX;
+             d = JSON_ArrayGetNextValue(d, end)) {
+            mdEntry_t* e = &mdIndex[mdIndexCount];
+
+            Com_Memset(e, 0, sizeof(*e));
+            JSON_ValueGetString(JSON_ObjectGetNamedValue(d, end, "name"), end, e->name, sizeof(e->name));
+            if (!e->name[0] || strpbrk(e->name, "\";\r\n\\")) {
+                continue;
+            }
+            e->size = JSON_ValueGetInt(JSON_ObjectGetNamedValue(d, end, "size"), end);
+            e->time = JSON_ValueGetInt(JSON_ObjectGetNamedValue(d, end, "mtime"), end);
+            e->length = JSON_ValueGetInt(JSON_ObjectGetNamedValue(d, end, "length"), end);
+            e->bad = JSON_ValueGetInt(JSON_ObjectGetNamedValue(d, end, "bad"), end);
+            JSON_ValueGetString(JSON_ObjectGetNamedValue(d, end, "frags"), end, text, sizeof(text));
+            e->numFrags = CL_MenuDemoParse(text, frags, MD_INDEX_FRAGS);
+            for (i = 0; i < e->numFrags; i++) {
+                e->frags[i].time = frags[i].time;
+                e->frags[i].victim = (short)frags[i].victim;
+                e->frags[i].mod = (byte)frags[i].mod;
+            }
+            JSON_ValueGetString(JSON_ObjectGetNamedValue(d, end, "map"), end, e->map, sizeof(e->map));
+            CL_MenuDemoClean(e->map);
+            e->scanned = e->header = qtrue;
+            mdIndexCount++;
+        }
+    }
+    FS_FreeFile(buf.v);
+}
+
+// one demo a line; the map last, so that no name of a map can be taken for a key
+static void CL_MenuDemoIndexSave(void) {
+    fileHandle_t f;
+    int i, j, n = 0;
+
+    mdIndexDirty = qfalse;
+    mdIndexSaved = Sys_Milliseconds();
+    if (!cl_menuDemoIndex->integer || !mdIndex) {
+        return;
+    }
+    f = FS_FOpenFileWrite(MD_INDEX_FILE);
+    if (!f) {
+        return;
+    }
+    FS_Printf(f, "{\"version\":%d,\"demos\":[", MD_INDEX_VERSION);
+    for (i = 0; i < mdIndexCount; i++) {
+        const mdEntry_t* e = &mdIndex[i];
+
+        if (!e->scanned) {
+            continue;
+        }
+        FS_Printf(f, "%s\n{\"name\":\"%s\",\"size\":%d,\"mtime\":%d,\"length\":%d,\"bad\":%d,\"frags\":\"", n++ ? "," : "", e->name,
+                  e->size, e->time, e->length, e->bad);
+        for (j = 0; j < e->numFrags; j++) {
+            FS_Printf(f, "%s%d:%d:%d", j ? " " : "", e->frags[j].time, e->frags[j].victim, e->frags[j].mod);
+        }
+        FS_Printf(f, "\",\"map\":\"%s\"}", e->map);
+    }
+    FS_Printf(f, "\n]}\n");
+    FS_FCloseFile(f);
+}
+
+typedef struct {
+    char name[MAX_QPATH];
+    int time, size;
+} mdFile_t;
+
+static int CL_MenuDemoByTime(const void* a, const void* b) {
+    const mdFile_t *fa = a, *fb = b;
+
+    return fa->time != fb->time ? (fb->time > fa->time ? 1 : -1) : Q_stricmp(fa->name, fb->name);
+}
+
+// the index against the demos there are now: what is known of those that have not changed stays, the rest goes
+static void CL_MenuDemoSync(void) {
+    char ext[16];
+    char** files;
+    int count, i, j, n = 0, kept = 0, known = 0;
+    mdFile_t* all;
+    mdEntry_t* old;
+    int oldCount;
+
+    if (!mdIndexLoaded) {
+        CL_MenuDemoIndexLoad();
+    }
+    CL_DemoFragScanStop();
+    old = mdIndex;
+    oldCount = mdIndexCount;
+    mdIndex = Z_Malloc(MD_INDEX_MAX * sizeof(*mdIndex));
+    mdIndexCount = 0;
+
+    Com_sprintf(ext, sizeof(ext), ".%s%d", DEMOEXT, PROTOCOL_VERSION);
+    files = FS_ListFiles("demos", ext, &count);
+    if (files) {
+        count = MIN(count, MD_MAX_DEMOS);
+        all = Z_Malloc(MAX(count, 1) * sizeof(*all));
+        for (i = 0; i < count; i++) {
+            if (strlen(files[i]) >= sizeof(all[n].name) || strpbrk(files[i], "\";\r\n\\")) {
+                continue;
+            }
+            Q_strncpyz(all[n].name, files[i], sizeof(all[n].name));
+            all[n].time = FS_FileStat(va("demos/%s", files[i]), &all[n].size);
+            n++;
+        }
+        FS_FreeFileList(files);
+        qsort(all, n, sizeof(*all), CL_MenuDemoByTime);
+        n = MIN(n, MD_INDEX_MAX);
+        for (i = 0; i < n; i++) {
+            mdEntry_t* e = &mdIndex[mdIndexCount++];
+
+            for (j = 0; j < oldCount; j++) {
+                if (old[j].time == all[i].time && old[j].size == all[i].size && !strcmp(old[j].name, all[i].name)) {
+                    break;
+                }
+            }
+            if (j < oldCount) {
+                *e = old[j];
+                kept += e->scanned;
+            } else {
+                Q_strncpyz(e->name, all[i].name, sizeof(e->name));
+                e->time = all[i].time;
+                e->size = all[i].size;
+            }
+        }
+        Z_Free(all);
+    }
+    for (j = 0; j < oldCount; j++) {
+        known += old[j].scanned;
+    }
+    Z_Free(old);
+    if (kept < known) {
+        mdIndexDirty = qtrue;  // demos that are gone, or are not what they were
+    }
+}
+
+static qboolean CL_MenuDemoUnread(void) {
+    int i;
+
+    if (!cl_menuDemoIndex->integer) {
+        return qfalse;
+    }
+    for (i = 0; i < mdIndexCount; i++) {
+        if (!mdIndex[i].scanned) {
+            return qtrue;
+        }
+    }
+    return qfalse;
+}
+
+static void CL_MenuDemoHeader(mdEntry_t* e) {
+    char info[MAX_INFO_STRING];
+
+    if (e->header) {
+        return;
+    }
+    e->header = qtrue;
+    e->map[0] = '\0';
+    if (CL_DemoInfo(e->name, info, sizeof(info))) {
+        Q_strncpyz(e->map, Info_ValueForKey(info, "map"), sizeof(e->map));
+        CL_MenuDemoClean(e->map);
+    }
+}
+
+// a slice of the most recent demo the index does not know yet
+static void CL_MenuDemoIndexFrame(int now) {
+    static demoFrag_t frags[MAX_DEMO_SCAN_FRAGS];
+    mdEntry_t* e = NULL;
+    int i, n = 0, length = 0;
+
+    if (!cl_menuDemoIndex->integer || !mdIndex) {
+        return;
+    }
+    if (now - mdScanAt < MD_SCAN_EVERY && now >= mdScanAt) {
+        return;
+    }
+    for (i = 0; i < mdIndexCount; i++) {
+        if (!mdIndex[i].scanned) {
+            e = &mdIndex[i];
+            break;
+        }
+    }
+    if (!e) {
+        if (mdIndexDirty) {
+            CL_MenuDemoIndexSave();
+        }
+        return;
+    }
+    mdScanAt = now;
+    if (!CL_DemoFragScan(va("demos/%s", e->name), MD_SCAN_SLICE, frags, ARRAY_LEN(frags), &n, &length)) {
+        return;
+    }
+    CL_MenuDemoHeader(e);
+    e->length = length;
+    e->numFrags = MIN(n, MD_INDEX_FRAGS);
+    for (i = 0; i < e->numFrags; i++) {
+        e->frags[i].time = frags[i].time;
+        e->frags[i].victim = (short)frags[i].victim;
+        e->frags[i].mod = (byte)frags[i].mod;
+        e->frags[i].shown = 0;
+    }
+    e->bad = 0;
+    e->scanned = qtrue;
+    mdIndexDirty = qtrue;
+    if (now - mdIndexSaved > MD_SAVE_EVERY || now < mdIndexSaved) {
+        CL_MenuDemoIndexSave();
+    }
+}
+
+static mdEntry_t* CL_MenuDemoEntry(const char* name) {
+    int i;
+
+    for (i = 0; i < mdIndexCount; i++) {
+        if (!strcmp(mdIndex[i].name, name)) {
+            return &mdIndex[i];
+        }
+    }
+    return NULL;
+}
+
+/*
+=============================================================================
+in the game: what plays
 =============================================================================
 */
 
@@ -64,64 +482,175 @@ typedef struct {
     int time;
 } mdDemo_t;
 
-static mdDemo_t mdQueue[MD_RECENT];
+// a frag picked from the index
+typedef struct {
+    short demo, frag;
+    float score;
+    int order;
+} mdPick_t;
+
+static mdPick_t mdPlay[MD_PLAYLIST];
+static int mdPlayCount, mdPlayNext;
+static mdDemo_t mdQueue[MD_RECENT];  // without an index: whole demos, the child picks the frags
 static int mdQueued, mdNext;
-static qboolean mdListed;
+static qboolean mdPlayed;   // since the demos were last listed
+static qboolean mdNothing;  // listed, and nothing to play in them
 static int mdSince, mdAsked, mdLastLive, mdLastFrame;
 static int mdMisses;
 static qboolean mdGaveUp, mdWasLive;
 static float mdFade;
-static int mdCurrent = -1;
+static char mdCurrent[MAX_QPATH];
+static int mdCurrentTime;
+static qboolean mdCurrentPicked;  // its frags were picked here, from the index
 
-static int CL_MenuDemoByTime(const void* a, const void* b) {
-    return ((const mdDemo_t*)b)->time - ((const mdDemo_t*)a)->time;
+static qboolean CL_MenuDemoMapInstalled(const char* map) {
+    static char known[32][MAX_QPATH];
+    static qboolean there[32];
+    static int count, since;
+    int i, now = Sys_Milliseconds();
+
+    if (now - since > 2000 || now < since) {
+        count = 0;  // (asked for again every time the frags are picked, not for every demo of the map)
+        since = now;
+    }
+    for (i = 0; i < count; i++) {
+        if (!Q_stricmp(known[i], map)) {
+            return there[i];
+        }
+    }
+    i = count < (int)ARRAY_LEN(known) ? count++ : 0;
+    Q_strncpyz(known[i], map, sizeof(known[i]));
+    there[i] = map[0] && FS_ReadFile(va("maps/%s.bsp", map), NULL) > 0 ? qtrue : qfalse;
+    return there[i];
 }
 
-// the recent demos of the map that has the most of them, in any order
-static void CL_MenuDemoList(void) {
-    static mdDemo_t recent[MD_RECENT];
-    char ext[16], info[MAX_INFO_STRING];
-    char** files;
-    int count, i, j, n = 0, best = -1, bestCount = 0;
-    mdDemo_t* all;
+static int CL_MenuDemoByPick(const void* a, const void* b) {
+    float d = ((const mdPick_t*)b)->score - ((const mdPick_t*)a)->score;
 
-    mdListed = qtrue;
-    mdQueued = mdNext = 0;
-    Com_sprintf(ext, sizeof(ext), ".%s%d", DEMOEXT, PROTOCOL_VERSION);
-    files = FS_ListFiles("demos", ext, &count);
-    if (!files) {
+    return d > 0 ? 1 : d < 0 ? -1 : 0;
+}
+
+static int CL_MenuDemoByOrder(const void* a, const void* b) {
+    const mdPick_t *pa = a, *pb = b;
+
+    return pa->order != pb->order ? pa->order - pb->order : mdIndex[pa->demo].frags[pa->frag].time - mdIndex[pb->demo].frags[pb->frag].time;
+}
+
+// The best frags the index has of the map that has the most recent demos with
+// any: of each demo its best few, of all of those the best, and then demo by
+// demo, so that the child changes demo as seldom as it can.
+static void CL_MenuDemoPlaylist(void) {
+    static mdPick_t pool[MD_INDEX_MAX * DW_BACKDROP_CLIPS];
+    static byte usable[MD_INDEX_MAX];
+    static mdFrag_t frags[MD_INDEX_FRAGS];
+    mdFrag_t clips[DW_BACKDROP_CLIPS];
+    int want = Com_Clamp(1, DW_BACKDROP_CLIPS, cl_menuDemoClips->integer);
+    int i, j, k, n, count, recent = 0, best = -1, bestCount = 0, pooled = 0, now = (int)time(NULL);
+
+    mdPlayCount = mdPlayNext = 0;
+    if (!cl_menuDemoIndex->integer) {
         return;
     }
-    count = MIN(count, MD_MAX_DEMOS);
-    all = Z_Malloc(MAX(count, 1) * sizeof(*all));
-    for (i = 0; i < count; i++) {
-        if (strlen(files[i]) >= sizeof(all[n].name) || strpbrk(files[i], "\";\r\n")) {
+    for (i = 0; i < mdIndexCount; i++) {
+        const mdEntry_t* e = &mdIndex[i];
+
+        usable[i] = 0;
+        if (!e->scanned || !e->map[0] || (e->bad && now - e->bad < MD_BAD_RETRY && now >= e->bad)) {
             continue;
         }
-        Q_strncpyz(all[n].name, files[i], sizeof(all[n].name));
-        all[n].time = FS_FileTime(va("demos/%s", files[i]));
-        n++;
+        for (j = 0; j < e->numFrags && !CL_MenuDemoUsable(e->frags[j].time, e->frags[j].victim, e->length); j++) {
+        }
+        usable[i] = j < e->numFrags && CL_MenuDemoMapInstalled(e->map);
     }
-    FS_FreeFileList(files);
-    qsort(all, n, sizeof(*all), CL_MenuDemoByTime);
-    n = MIN(n, MD_RECENT);
-    for (i = 0; i < n; i++) {
-        recent[i] = all[i];
-        recent[i].map[0] = '\0';
-        if (CL_DemoInfo(recent[i].name, info, sizeof(info))) {
-            Q_strncpyz(recent[i].map, Info_ValueForKey(info, "map"), sizeof(recent[i].map));
+    for (i = 0; i < mdIndexCount && recent < MD_RECENT; i++) {
+        int same = 0, seen = 0;
+
+        if (!usable[i]) {
+            continue;
+        }
+        recent++;
+        for (j = 0; j < mdIndexCount && seen < MD_RECENT; j++) {
+            if (usable[j]) {
+                seen++;
+                same += !Q_stricmp(mdIndex[i].map, mdIndex[j].map);
+            }
+        }
+        if (same > bestCount) {
+            bestCount = same;
+            best = i;
         }
     }
-    Z_Free(all);
+    if (best < 0) {
+        return;
+    }
+    for (i = 0; i < mdIndexCount; i++) {
+        const mdEntry_t* e = &mdIndex[i];
 
+        if (!usable[i] || Q_stricmp(e->map, mdIndex[best].map)) {
+            continue;
+        }
+        n = 0;
+        for (j = 0; j < e->numFrags; j++) {
+            if (CL_MenuDemoUsable(e->frags[j].time, e->frags[j].victim, e->length)) {
+                frags[n].time = e->frags[j].time;
+                frags[n].victim = e->frags[j].victim;
+                frags[n].mod = e->frags[j].mod;
+                frags[n].id = j;
+                n++;
+            }
+        }
+        CL_MenuDemoScore(frags, n);
+        for (j = 0; j < n; j++) {
+            frags[j].score -= 3.0f * e->frags[frags[j].id].shown;
+        }
+        count = CL_MenuDemoPick(frags, n, clips, want);
+        for (j = 0; j < count; j++) {
+            pool[pooled].demo = (short)i;
+            pool[pooled].frag = (short)clips[j].id;
+            pool[pooled].score = clips[j].score;
+            pooled++;
+        }
+    }
+    qsort(pool, pooled, sizeof(pool[0]), CL_MenuDemoByPick);
+    mdPlayCount = MIN(pooled, MD_PLAYLIST);
+    for (i = 0; i < mdPlayCount; i++) {
+        mdPlay[i] = pool[i];
+        mdPlay[i].order = i;
+        for (k = 0; k < i; k++) {
+            if (mdPlay[k].demo == mdPlay[i].demo) {
+                mdPlay[i].order = mdPlay[k].order;  // with the best one of its demo
+                break;
+            }
+        }
+    }
+    qsort(mdPlay, mdPlayCount, sizeof(mdPlay[0]), CL_MenuDemoByOrder);
+}
+
+// Without frags picked from the index (it knows none yet, or cl_menuDemoIndex
+// is 0): the recent demos of the map that has the most of them, in any order,
+// and the child picks the frags of each.  Never a demo the index has read:
+// what that one has to show, if anything, is picked from the index.
+static void CL_MenuDemoList(void) {
+    mdEntry_t* recent[MD_RECENT];
+    int i, j, n = 0, best = -1, bestCount = 0;
+
+    mdQueued = mdNext = 0;
+    for (i = 0; i < mdIndexCount && i < MD_RECENT; i++) {
+        mdEntry_t* e = &mdIndex[i];
+
+        if (e->scanned && cl_menuDemoIndex->integer) {
+            continue;
+        }
+        CL_MenuDemoHeader(e);
+        if (e->map[0]) {
+            recent[n++] = e;
+        }
+    }
     for (i = 0; i < n; i++) {
         int same = 0;
 
-        if (!recent[i].map[0]) {
-            continue;
-        }
         for (j = 0; j < n; j++) {
-            same += !Q_stricmp(recent[i].map, recent[j].map);
+            same += !Q_stricmp(recent[i]->map, recent[j]->map);
         }
         if (same > bestCount) {
             bestCount = same;
@@ -132,8 +661,11 @@ static void CL_MenuDemoList(void) {
         return;
     }
     for (i = 0; i < n; i++) {
-        if (!Q_stricmp(recent[i].map, recent[best].map)) {
-            mdQueue[mdQueued++] = recent[i];
+        if (!Q_stricmp(recent[i]->map, recent[best]->map)) {
+            Q_strncpyz(mdQueue[mdQueued].name, recent[i]->name, sizeof(mdQueue[mdQueued].name));
+            Q_strncpyz(mdQueue[mdQueued].map, recent[i]->map, sizeof(mdQueue[mdQueued].map));
+            mdQueue[mdQueued].time = recent[i]->time;
+            mdQueued++;
         }
     }
     for (i = mdQueued - 1; i > 0; i--) {
@@ -152,17 +684,17 @@ static void CL_MenuDemoLabel(void) {
     time_t t;
     struct tm* tm;
 
-    if (mdCurrent < 0 || mdFade <= 0.0f) {
+    if (!mdCurrent[0] || mdFade <= 0.0f) {
         Cvar_Set("cl_menuDemoLabel", "");
         return;
     }
-    Q_strncpyz(name, mdQueue[mdCurrent].name, sizeof(name));
+    Q_strncpyz(name, mdCurrent, sizeof(name));
     ext = strrchr(name, '.');
     if (ext) {
         *ext = '\0';
     }
     date[0] = '\0';
-    t = (time_t)mdQueue[mdCurrent].time;
+    t = (time_t)mdCurrentTime;
     tm = t ? localtime(&t) : NULL;
     if (tm) {
         strftime(date, sizeof(date), "%d/%m/%Y", tm);
@@ -170,19 +702,63 @@ static void CL_MenuDemoLabel(void) {
     Cvar_Set("cl_menuDemoLabel", date[0] ? va("%s  ·  %s", name, date) : name);
 }
 
-static qboolean CL_MenuDemoPlayNext(void) {
-    int tries;
-
-    if (!mdListed || mdNext >= mdQueued) {
-        CL_MenuDemoList();
+static qboolean CL_MenuDemoSend(const char* name, int time, const demoFrag_t* clips, int numClips) {
+    if (!CL_DemoWindowBackdropPlay(name, clips, numClips)) {
+        return qfalse;
     }
-    for (tries = 0; tries < mdQueued && mdNext < mdQueued; tries++) {
+    Q_strncpyz(mdCurrent, name, sizeof(mdCurrent));
+    mdCurrentTime = time;
+    mdCurrentPicked = numClips > 0 ? qtrue : qfalse;
+    mdAsked = Sys_Milliseconds();
+    mdWasLive = qfalse;
+    mdPlayed = qtrue;
+    Com_DPrintf("menu demo: %s, %d frags picked\n", name, numClips);
+    return qtrue;
+}
+
+static qboolean CL_MenuDemoPlayNext(void) {
+    demoFrag_t clips[DW_BACKDROP_CLIPS];
+
+    mdNothing = qfalse;
+    // (whole demos only until the index has frags to pick from)
+    if (mdPlayNext >= mdPlayCount && (mdNext >= mdQueued || cl_menuDemoIndex->integer)) {
+        if (mdPlayed || !mdIndex) {
+            CL_MenuDemoSync();  // (it was done when the menu came up; since then there may be others)
+            mdPlayed = qfalse;
+        }
+        mdQueued = mdNext = 0;
+        CL_MenuDemoPlaylist();
+        if (!mdPlayCount) {
+            CL_MenuDemoList();
+        }
+        mdNothing = !mdPlayCount && !mdQueued && !CL_MenuDemoUnread();
+    }
+    // the frags picked of one demo, then those of the next
+    while (mdPlayNext < mdPlayCount) {
+        mdEntry_t* e = &mdIndex[mdPlay[mdPlayNext].demo];
+        int first = mdPlayNext, n = 0;
+
+        for (; mdPlayNext < mdPlayCount && mdPlay[mdPlayNext].demo == mdPlay[first].demo && n < DW_BACKDROP_CLIPS; mdPlayNext++) {
+            mdIndexFrag_t* f = &e->frags[mdPlay[mdPlayNext].frag];
+
+            clips[n].time = f->time;
+            clips[n].victim = f->victim;
+            clips[n].mod = f->mod;
+            n++;
+        }
+        if (CL_MenuDemoSend(e->name, e->time, clips, n)) {
+            for (; first < mdPlayNext; first++) {
+                mdIndexFrag_t* f = &e->frags[mdPlay[first].frag];
+
+                f->shown += f->shown < 255;
+            }
+            return qtrue;
+        }
+    }
+    while (mdNext < mdQueued) {
         int i = mdNext++;
 
-        if (CL_DemoWindowBackdropPlay(mdQueue[i].name)) {
-            mdCurrent = i;
-            mdAsked = Sys_Milliseconds();
-            mdWasLive = qfalse;
+        if (CL_MenuDemoSend(mdQueue[i].name, mdQueue[i].time, NULL, 0)) {
             return qtrue;
         }
     }
@@ -193,11 +769,19 @@ static void CL_MenuDemoOff(void) {
     if (CL_DemoWindowBackdropRunning()) {
         CL_DemoWindowBackdropStop();
     }
-    if (mdFade != 0.0f || mdCurrent >= 0) {
+    if (mdFade != 0.0f || mdCurrent[0]) {
         mdFade = 0.0f;
-        mdCurrent = -1;
+        mdCurrent[0] = '\0';
         Cvar_Set("cl_menuDemoFade", "0");
         Cvar_Set("cl_menuDemoLabel", "");
+    }
+    if (mdSince) {
+        // (the frags picked are of the index as it is now, and that is listed again when the menu comes back)
+        mdPlayCount = mdPlayNext = mdQueued = mdNext = 0;
+        CL_DemoFragScanStop();
+        if (mdIndexDirty) {
+            CL_MenuDemoIndexSave();
+        }
     }
     mdSince = 0;
 }
@@ -212,8 +796,8 @@ void CL_MenuDemoFrame(void) {
     if (!cl_menuDemo->integer || mdGaveUp || clc.state != CA_DISCONNECTED || !uivm || !(Key_GetCatcher() & KEYCATCH_UI) ||
         com_sv_running->integer || !cls.rendererStarted || CL_DemoWindowOpen() || com_minimized->integer) {
         CL_MenuDemoOff();
-        if (!cl_menuDemo->integer) {
-            mdGaveUp = qfalse;  // turning it on again is asking again
+        if (!cl_menuDemo->integer || clc.state != CA_DISCONNECTED) {
+            mdGaveUp = qfalse;  // turning it on again is asking again, and after a game there may be new demos
             mdMisses = 0;
         }
         return;
@@ -222,14 +806,17 @@ void CL_MenuDemoFrame(void) {
     mdLastFrame = now;
     if (!mdSince) {
         mdSince = now;
+        CL_MenuDemoSync();
+        mdPlayed = qfalse;
     }
+    CL_MenuDemoIndexFrame(now);
 
     if (!CL_DemoWindowBackdropRunning()) {
         mdFade = 0.0f;
         Cvar_Set("cl_menuDemoFade", "0");
         if (now - mdSince >= MD_START_DELAY && !CL_MenuDemoPlayNext()) {
             mdSince = now + 5000;  // nothing to play, or the window is on its way out: later
-            if (mdListed && !mdQueued) {
+            if (mdNothing) {
                 mdGaveUp = qtrue;
             }
         }
@@ -244,6 +831,16 @@ void CL_MenuDemoFrame(void) {
         mdMisses = 0;
     }
     if ((state & 0xff) == MD_DONE || (!mdWasLive && now - mdAsked > MD_LOAD_TIMEOUT)) {
+        if (!mdWasLive && (state & 0xff) == MD_DONE && mdCurrentPicked) {
+            // it has frags and the child showed none: not again for a while
+            mdEntry_t* e = CL_MenuDemoEntry(mdCurrent);
+
+            if (e) {
+                e->bad = (int)time(NULL);
+                Com_DPrintf("menu demo: %s showed nothing\n", mdCurrent);
+                mdIndexDirty = qtrue;
+            }
+        }
         if (!mdWasLive && ++mdMisses >= MD_MAX_MISSES) {
             mdGaveUp = qtrue;
             CL_MenuDemoOff();
@@ -282,35 +879,17 @@ in the child: the director
 =============================================================================
 */
 
-#define MD_MAX_FRAGS 256
-#define MD_MOD_ROCKET 6
-#define MD_MOD_ROCKET_SPLASH 7
-#define MD_MOD_GRENADE 4
-#define MD_MOD_GRENADE_SPLASH 5
-#define MD_MOD_PLASMA 8
-#define MD_MOD_PLASMA_SPLASH 9
-#define MD_MOD_RAILGUN 10
-#define MD_MOD_BFG 12
-#define MD_MOD_GAUNTLET 2
-
-typedef struct {
-    int time, victim, mod;
-    float score;
-} mdFrag_t;
-
 typedef enum { MC_IDLE, MC_WAIT, MC_SEEK, MC_PLAY, MC_DONE } mdChild_t;
 enum { CAM_ORBIT, CAM_CHASE, CAM_VICTIM_EYE, CAM_FIRST_PERSON, CAM_FOLLOW, CAM_VERTIGO, CAM_MISSILE, CAM_SPIN, CAM_RIDE, CAM_COUNT };
 
 static mdChild_t mcState;
 static int mcSince, mcFrames;
-static mdFrag_t mcClips[8];
+static mdFrag_t mcClips[DW_BACKDROP_CLIPS];
 static int mcNumClips, mcClip, mcCam;
+static demoFrag_t mcGiven[DW_BACKDROP_CLIPS];  // the frags the game picked for this demo
+static int mcNumGiven;
 static int mcT0, mcT1;  // of the camera on screen, demo ms
 static int mcUsed;      // camera types this clip has had
-
-static float CL_MenuDemoRandom(float a, float b) {
-    return a + (b - a) * (float)(rand() & 0x7fff) / 32767.0f;
-}
 
 static void CL_MenuDemoChildDone(void) {
     mcState = MC_DONE;
@@ -325,84 +904,40 @@ void CL_MenuDemoChildLoad(void) {
     mcState = MC_WAIT;
     mcSince = Sys_Milliseconds();
     mcFrames = 0;
+    mcNumGiven = CL_DemoWindowBackdropClips(mcGiven, ARRAY_LEN(mcGiven));
     Cvar_Set("timescale", "1");
     CL_DemoWindowBackdropReport(MD_LOADING, qfalse);
 }
 
-static int CL_MenuDemoByScore(const void* a, const void* b) {
-    float d = ((const mdFrag_t*)b)->score - ((const mdFrag_t*)a)->score;
-
-    return d > 0 ? 1 : d < 0 ? -1 : 0;
-}
-
-static int CL_MenuDemoByClipTime(const void* a, const void* b) {
-    return ((const mdFrag_t*)a)->time - ((const mdFrag_t*)b)->time;
-}
-
-// the frags worth showing: several in a row before one alone, the hard weapons before the easy ones, and some luck
+// the frags to show: the ones the game picked from its index, or else the best of this demo
 static void CL_MenuDemoPlan(void) {
     static mdFrag_t frags[MD_MAX_FRAGS];
     char info[MAX_STRING_CHARS];
-    const char* p;
-    int n = 0, i, j, length = Cvar_VariableIntegerValue("cl_demoLength");
+    int n = 0, i, count, length = Cvar_VariableIntegerValue("cl_demoLength");
     int want = Com_Clamp(1, ARRAY_LEN(mcClips), cl_menuDemoClips->integer);
 
+    if (mcNumGiven) {
+        mcNumClips = 0;
+        for (i = 0; i < mcNumGiven; i++) {
+            if (CL_MenuDemoUsable(mcGiven[i].time, mcGiven[i].victim, length)) {
+                mcClips[mcNumClips].time = mcGiven[i].time;
+                mcClips[mcNumClips].victim = mcGiven[i].victim;
+                mcClips[mcNumClips].mod = mcGiven[i].mod;
+                mcNumClips++;
+            }
+        }
+        qsort(mcClips, mcNumClips, sizeof(mcClips[0]), CL_MenuDemoByClipTime);
+        return;
+    }
     Cvar_VariableStringBuffer("cl_demoFragInfo", info, sizeof(info));
-    for (p = info; *p && n < MD_MAX_FRAGS;) {
-        int t = 0, victim = -1, mod = 0;
-
-        if (sscanf(p, "%d:%d:%d", &t, &victim, &mod) == 3 && victim >= 0 && victim < MAX_CLIENTS && t > 4000 && t < length - 3000) {
-            frags[n].time = t;
-            frags[n].victim = victim;
-            frags[n].mod = mod;
-            n++;
-        }
-        while (*p && *p != ' ') {
-            p++;
-        }
-        while (*p == ' ') {
-            p++;
+    count = CL_MenuDemoParse(info, frags, MD_MAX_FRAGS);
+    for (i = 0; i < count; i++) {
+        if (CL_MenuDemoUsable(frags[i].time, frags[i].victim, length)) {
+            frags[n++] = frags[i];
         }
     }
-    for (i = 0; i < n; i++) {
-        float score = 1.0f;
-
-        for (j = 0; j < n; j++) {
-            if (j != i && abs(frags[j].time - frags[i].time) < 4000) {
-                score += 1.5f;
-            }
-        }
-        switch (frags[i].mod) {
-            case MD_MOD_RAILGUN:
-            case MD_MOD_ROCKET:
-            case MD_MOD_GRENADE:
-            case MD_MOD_BFG:
-                score += 1.5f;
-                break;
-            case MD_MOD_GAUNTLET:
-                score += 2.5f;
-                break;
-            case MD_MOD_ROCKET_SPLASH:
-            case MD_MOD_PLASMA:
-                score += 0.5f;
-                break;
-        }
-        frags[i].score = score + CL_MenuDemoRandom(0.0f, 2.0f);
-    }
-    qsort(frags, n, sizeof(frags[0]), CL_MenuDemoByScore);
-    // (not two of the same burst: the second would be the first again)
-    mcNumClips = 0;
-    for (i = 0; i < n && mcNumClips < want; i++) {
-        for (j = 0; j < mcNumClips; j++) {
-            if (abs(mcClips[j].time - frags[i].time) < 3000) {
-                break;
-            }
-        }
-        if (j == mcNumClips) {
-            mcClips[mcNumClips++] = frags[i];
-        }
-    }
-    qsort(mcClips, mcNumClips, sizeof(mcClips[0]), CL_MenuDemoByClipTime);
+    CL_MenuDemoScore(frags, n);
+    mcNumClips = CL_MenuDemoPick(frags, n, mcClips, want);
 }
 
 static qboolean CL_MenuDemoMissileKill(int mod) {
@@ -601,7 +1136,10 @@ void CL_MenuDemoInit(void) {
     cl_menuDemoCams = Cvar_Get("cl_menuDemoCams", "5", CVAR_ARCHIVE);
     Cvar_SetDescription(cl_menuDemoCams, "Cameras each of the menu's frags gets before the next one");
     cl_menuDemoClips = Cvar_Get("cl_menuDemoClips", "3", CVAR_ARCHIVE);
-    Cvar_SetDescription(cl_menuDemoClips, "Frags the menu takes from a demo before the next demo");
+    Cvar_SetDescription(cl_menuDemoClips, "Frags the menu shows of one demo before it goes on to another, 1 to 8");
+    cl_menuDemoIndex = Cvar_Get("cl_menuDemoIndex", "1", CVAR_ARCHIVE);
+    Cvar_SetDescription(cl_menuDemoIndex, "1: the menu keeps an index of the frags of the recent demos (" MD_INDEX_FILE
+                                          ") and shows the best of them; 0: a recent demo at a time, whatever it has");
     Cvar_SetDescription(Cvar_Get("ui_menuDemoDim", "0.35", CVAR_ARCHIVE), "How much the menu darkens the frags behind it, 0 to 0.95");
     Cvar_Get("cl_menuDemoFade", "0", CVAR_ROM);
     Cvar_Get("cl_menuDemoLabel", "", CVAR_ROM);

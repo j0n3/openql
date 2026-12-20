@@ -444,6 +444,17 @@ void CL_MatchMedia(const char* path);
 int CL_ReadMatchFile(const char* name, char* buf, int size);
 void CL_SetCgameCommandCompletion(const char* cmdName);
 qboolean CL_DemoInfo(const char* file, char* info, int infoSize);
+
+#define MAX_DEMO_SCAN_FRAGS 256
+
+typedef struct {
+    int time;  // ms into the demo
+    int victim;
+    int mod;
+} demoFrag_t;
+
+qboolean CL_DemoFragScan(const char* path, int msec, demoFrag_t* frags, int maxFrags, int* numFrags, int* length);
+void CL_DemoFragScanStop(void);
 void CL_ClearAvatars(void);
 qhandle_t CL_SteamAvatarShader(uint64_t steamId);
 void Con_SetPendingAvatar(uint64_t steamId, const char* icon);
@@ -561,7 +572,9 @@ void CL_DemoWindowFrame(void);
 qboolean CL_DemoWindowRoute(const char* name);
 qboolean CL_DemoWindowTakeFrame(const byte* image, int size);
 // the same hidden player as the main menu's backdrop (cl_menudemo.c drives it)
-qboolean CL_DemoWindowBackdropPlay(const char* name);
+#define DW_BACKDROP_CLIPS 8
+qboolean CL_DemoWindowBackdropPlay(const char* name, const demoFrag_t* clips, int numClips);
+int CL_DemoWindowBackdropClips(demoFrag_t* clips, int maxClips);
 void CL_DemoWindowBackdropStop(void);
 qboolean CL_DemoWindowBackdropRunning(void);
 int CL_DemoWindowBackdropState(void);

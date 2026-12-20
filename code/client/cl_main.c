@@ -836,6 +836,7 @@ typedef struct {
 	int				parseEntitiesNum;
 	demoScanFrame_t	frames[PACKET_BACKUP];
 	int				obituarySeen[MAX_GENTITIES];
+	qboolean		paused;
 } demoScan_t;
 
 #define MAX_DEMO_PAUSES 32
@@ -843,7 +844,6 @@ typedef struct {
 static int		demoPauseBegin[MAX_DEMO_PAUSES];
 static int		demoPauseEnd[MAX_DEMO_PAUSES];
 static int		demoPauses;
-static qboolean	demoScanPaused;
 
 static void CL_DemoScanGamestate(msg_t *msg, demoScan_t *scan) {
 	const char		*value;
@@ -853,7 +853,7 @@ static void CL_DemoScanGamestate(msg_t *msg, demoScan_t *scan) {
 	Com_Memset(&nullstate, 0, sizeof(nullstate));
 	Com_Memset(scan->baselines, 0, sizeof(scan->baselines));
 	Com_Memset(scan->frames, 0, sizeof(scan->frames));
-	demoScanPaused = qfalse;
+	scan->paused = qfalse;
 
 	MSG_ReadLong(msg);
 	while (msg->readcount <= msg->cursize) {
@@ -862,7 +862,7 @@ static void CL_DemoScanGamestate(msg_t *msg, demoScan_t *scan) {
 			num = MSG_ReadShort(msg);
 			value = MSG_ReadBigString(msg);
 			if (num == CS_PAUSE_START_TIME) {
-				demoScanPaused = atoi(value) != 0;
+				scan->paused = atoi(value) != 0;
 			}
 		} else if (cmd == svc_baseline) {
 			num = MSG_ReadBits(msg, GENTITYNUM_BITS);
@@ -971,128 +971,186 @@ static demoScanFrame_t *CL_DemoScanSnapshot(msg_t *msg, demoScan_t *scan, int se
 	return frame.valid ? &scan->frames[seq & PACKET_MASK] : NULL;
 }
 
-static void CL_DemoScan(const char *name) {
-	char			pauses[MAX_STRING_CHARS], pauseCmd[16];
+// One pass over a demo file: its stretches, pauses, marks and the frags of
+// whoever recorded it.  It keeps all it finds in itself, so that a demo can be
+// read while another one plays, and it can be read a little at a time.
+typedef struct {
+	demoScan_t	*scan;
+	int			stretchStart[MAX_DEMO_STRETCHES];
+	int			stretchLength[MAX_DEMO_STRETCHES];
+	int			stretchAt[MAX_DEMO_STRETCHES];
+	int			stretches;
+	int			pauseBegin[MAX_DEMO_PAUSES];
+	int			pauseEnd[MAX_DEMO_PAUSES];
+	int			pauses;
+	char		marks[MAX_STRING_CHARS];
+	demoFrag_t	frags[MAX_DEMO_SCAN_FRAGS];
+	int			numFrags;
+	int			last, lastSeq;
+	qboolean	mark, gamestate, pauseOpen;
+} demoScanJob_t;
+
+static demoScanJob_t *CL_DemoScanBegin(void) {
+	demoScanJob_t *job = Z_Malloc(sizeof(*job));
+
+	job->scan = Z_Malloc(sizeof(*job->scan));
+	job->lastSeq = -1;
+	return job;
+}
+
+static void CL_DemoScanEnd(demoScanJob_t *job) {
+	Z_Free(job->scan);
+	Z_Free(job);
+}
+
+static int CL_DemoScanLength(const demoScanJob_t *job) {
+	int n = job->stretches - 1;
+
+	return job->stretches ? job->stretchAt[n] + job->stretchLength[n] : 0;
+}
+
+// reads on from where the file is; qtrue once it has all been read, qfalse
+// when `msec` went by first (0: however long it takes)
+static qboolean CL_DemoScanRun(demoScanJob_t *job, fileHandle_t f, int msec) {
 	const char		*text;
-	qboolean		pauseOpen = qfalse;
 	int				pos;
 	static byte		data[MAX_MSGLEN];
-	char			marks[MAX_STRING_CHARS], frags[MAX_STRING_CHARS], fragInfo[MAX_STRING_CHARS];
-	demoScan_t		*scan;
+	char			pauseCmd[16];
+	demoScan_t		*scan = job->scan;
 	demoScanFrame_t	*frame;
 	entityState_t	*es;
-	fileHandle_t	f;
 	msg_t			buf;
-	int				seq, len, cmd, t, n, i, last = 0, lastSeq = -1, start = Sys_Milliseconds();
-	qboolean		mark = qfalse, gamestate = qfalse, fresh;
+	int				seq, len, cmd, t, n, i, count = 0, start = Sys_Milliseconds();
+	qboolean		fresh;
 
-	demoStretches = 0;
-	demoPauses = 0;
-	demoScanPaused = qfalse;
 	Com_sprintf(pauseCmd, sizeof(pauseCmd), "cs %i ", CS_PAUSE_START_TIME);
-	marks[0] = '\0';
-	frags[0] = '\0';
-	fragInfo[0] = '\0';
 
-	scan = Z_Malloc(sizeof(*scan));
-	FS_FOpenFileRead(name, &f, qtrue);
-	if (f) {
-		while (FS_Read(&seq, 4, f) == 4 && FS_Read(&len, 4, f) == 4) {
-			seq = LittleLong(seq);
-			len = LittleLong(len);
-			if (len < 0 || len > MAX_MSGLEN || FS_Read(data, len, f) != len) {
+	while (FS_Read(&seq, 4, f) == 4 && FS_Read(&len, 4, f) == 4) {
+		seq = LittleLong(seq);
+		len = LittleLong(len);
+		if (len < 0 || len > MAX_MSGLEN || FS_Read(data, len, f) != len) {
+			break;
+		}
+		MSG_Init(&buf, data, sizeof(data));
+		buf.cursize = len;
+		MSG_Bitstream(&buf);
+		MSG_ReadLong(&buf);
+
+		while (buf.readcount <= buf.cursize) {
+			cmd = MSG_ReadByte(&buf);
+			if (cmd == svc_nop) {
+				continue;
+			}
+			if (cmd == svc_serverCommand) {
+				MSG_ReadLong(&buf);
+				text = MSG_ReadString(&buf);
+				if (!Q_stricmpn(text, "map_restart", 11)) {
+					job->mark = qtrue;
+				} else if (!Q_strncmp(text, pauseCmd, strlen(pauseCmd))) {
+					text += strlen(pauseCmd);
+					scan->paused = atoi(*text == '"' ? text + 1 : text) != 0;
+				}
+				continue;
+			}
+			if (cmd == svc_gamestate) {
+				CL_DemoScanGamestate(&buf, scan);
+				job->gamestate = qtrue;
+				continue;
+			}
+			if (cmd != svc_snapshot) {
 				break;
 			}
-			MSG_Init(&buf, data, sizeof(data));
-			buf.cursize = len;
-			MSG_Bitstream(&buf);
-			MSG_ReadLong(&buf);
+			frame = CL_DemoScanSnapshot(&buf, scan, seq, &t);
 
-			while (buf.readcount <= buf.cursize) {
-				cmd = MSG_ReadByte(&buf);
-				if (cmd == svc_nop) {
-					continue;
-				}
-				if (cmd == svc_serverCommand) {
-					MSG_ReadLong(&buf);
-					text = MSG_ReadString(&buf);
-					if (!Q_stricmpn(text, "map_restart", 11)) {
-						mark = qtrue;
-					} else if (!Q_strncmp(text, pauseCmd, strlen(pauseCmd))) {
-						text += strlen(pauseCmd);
-						demoScanPaused = atoi(*text == '"' ? text + 1 : text) != 0;
-					}
-					continue;
-				}
-				if (cmd == svc_gamestate) {
-					CL_DemoScanGamestate(&buf, scan);
-					gamestate = qtrue;
-					continue;
-				}
-				if (cmd != svc_snapshot) {
+			if (!job->stretches || job->gamestate || t < job->last - 1000) {
+				if (job->stretches == MAX_DEMO_STRETCHES) {
 					break;
 				}
-				frame = CL_DemoScanSnapshot(&buf, scan, seq, &t);
-
-				if (!demoStretches || gamestate || t < last - 1000) {
-					if (demoStretches == MAX_DEMO_STRETCHES) {
-						break;
-					}
-					n = demoStretches++;
-					demoStretchStart[n] = t;
-					demoStretchLength[n] = 0;
-					demoStretchAt[n] = n ? demoStretchAt[n - 1] + demoStretchLength[n - 1] : 0;
-					mark = n ? qtrue : qfalse;
-				}
-				gamestate = qfalse;
-				n = demoStretches - 1;
-				demoStretchLength[n] = t - demoStretchStart[n];
-				if (mark && strlen(marks) < sizeof(marks) - 16) {
-					Q_strcat(marks, sizeof(marks), va("%s%d", marks[0] ? " " : "",
-						demoStretchAt[n] + demoStretchLength[n]));
-				}
-				mark = qfalse;
-				last = t;
-
-				pos = demoStretchAt[n] + demoStretchLength[n];
-				if (!demoScanPaused) {
-					pauseOpen = qfalse;
-				} else if (pauseOpen) {
-					demoPauseEnd[demoPauses - 1] = pos;
-				} else if (demoPauses < MAX_DEMO_PAUSES) {
-					demoPauseBegin[demoPauses] = demoPauseEnd[demoPauses] = pos;
-					demoPauses++;
-					pauseOpen = qtrue;
-				}
-
-				for (i = 0; frame && i < frame->numEntities; i++) {
-					es = &scan->parseEntities[(frame->parseEntitiesNum + i) & (MAX_PARSE_ENTITIES - 1)];
-					if (es->eType != ET_EVENTS + EV_OBITUARY) {
-						continue;
-					}
-					fresh = scan->obituarySeen[es->number] != lastSeq ? qtrue : qfalse;
-					scan->obituarySeen[es->number] = seq;
-					if (fresh && es->otherEntityNum2 == frame->ps.clientNum
-						&& es->otherEntityNum != es->otherEntityNum2 && strlen(frags) < sizeof(frags) - 16) {
-						Q_strcat(frags, sizeof(frags), va("%s%d", frags[0] ? " " : "",
-							demoStretchAt[n] + demoStretchLength[n]));
-						if (strlen(fragInfo) < sizeof(fragInfo) - 32) {
-							Q_strcat(fragInfo, sizeof(fragInfo), va("%s%d:%d:%d", fragInfo[0] ? " " : "",
-								demoStretchAt[n] + demoStretchLength[n], es->otherEntityNum, es->eventParm));
-						}
-					}
-				}
-				lastSeq = seq;
-				break;
+				n = job->stretches++;
+				job->stretchStart[n] = t;
+				job->stretchLength[n] = 0;
+				job->stretchAt[n] = n ? job->stretchAt[n - 1] + job->stretchLength[n - 1] : 0;
+				job->mark = n ? qtrue : qfalse;
 			}
+			job->gamestate = qfalse;
+			n = job->stretches - 1;
+			job->stretchLength[n] = t - job->stretchStart[n];
+			pos = job->stretchAt[n] + job->stretchLength[n];
+			if (job->mark && strlen(job->marks) < sizeof(job->marks) - 16) {
+				Q_strcat(job->marks, sizeof(job->marks), va("%s%d", job->marks[0] ? " " : "", pos));
+			}
+			job->mark = qfalse;
+			job->last = t;
+
+			if (!scan->paused) {
+				job->pauseOpen = qfalse;
+			} else if (job->pauseOpen) {
+				job->pauseEnd[job->pauses - 1] = pos;
+			} else if (job->pauses < MAX_DEMO_PAUSES) {
+				job->pauseBegin[job->pauses] = job->pauseEnd[job->pauses] = pos;
+				job->pauses++;
+				job->pauseOpen = qtrue;
+			}
+
+			for (i = 0; frame && i < frame->numEntities; i++) {
+				es = &scan->parseEntities[(frame->parseEntitiesNum + i) & (MAX_PARSE_ENTITIES - 1)];
+				if (es->eType != ET_EVENTS + EV_OBITUARY) {
+					continue;
+				}
+				fresh = scan->obituarySeen[es->number] != job->lastSeq ? qtrue : qfalse;
+				scan->obituarySeen[es->number] = seq;
+				if (fresh && es->otherEntityNum2 == frame->ps.clientNum
+					&& es->otherEntityNum != es->otherEntityNum2 && job->numFrags < MAX_DEMO_SCAN_FRAGS) {
+					job->frags[job->numFrags].time = pos;
+					job->frags[job->numFrags].victim = es->otherEntityNum;
+					job->frags[job->numFrags].mod = es->eventParm;
+					job->numFrags++;
+				}
+			}
+			job->lastSeq = seq;
+			break;
 		}
+		if (msec > 0 && !(++count & 15) && Sys_Milliseconds() - start >= msec) {
+			return qfalse;
+		}
+	}
+	return qtrue;
+}
+
+// the demo about to play: where its stretches and pauses are, for the seeks,
+// and its marks and frags, for the demo bar
+static void CL_DemoScan(const char *name) {
+	char			pauses[MAX_STRING_CHARS], frags[MAX_STRING_CHARS], fragInfo[MAX_STRING_CHARS];
+	demoScanJob_t	*job;
+	fileHandle_t	f;
+	int				i, start = Sys_Milliseconds();
+
+	job = CL_DemoScanBegin();
+	FS_FOpenFileRead(name, &f, qtrue);
+	if (f) {
+		CL_DemoScanRun(job, f, 0);
 		FS_FCloseFile(f);
 	}
-	Z_Free(scan);
 
-	n = demoStretches - 1;
-	Cvar_Set("cl_demoLength", va("%d", demoStretches ? demoStretchAt[n] + demoStretchLength[n] : 0));
-	Cvar_Set("cl_demoMarks", marks);
+	demoStretches = job->stretches;
+	Com_Memcpy(demoStretchStart, job->stretchStart, sizeof(demoStretchStart));
+	Com_Memcpy(demoStretchLength, job->stretchLength, sizeof(demoStretchLength));
+	Com_Memcpy(demoStretchAt, job->stretchAt, sizeof(demoStretchAt));
+	demoPauses = job->pauses;
+	Com_Memcpy(demoPauseBegin, job->pauseBegin, sizeof(demoPauseBegin));
+	Com_Memcpy(demoPauseEnd, job->pauseEnd, sizeof(demoPauseEnd));
+
+	frags[0] = '\0';
+	fragInfo[0] = '\0';
+	for (i = 0; i < job->numFrags && strlen(frags) < sizeof(frags) - 16; i++) {
+		Q_strcat(frags, sizeof(frags), va("%s%d", frags[0] ? " " : "", job->frags[i].time));
+		if (strlen(fragInfo) < sizeof(fragInfo) - 32) {
+			Q_strcat(fragInfo, sizeof(fragInfo), va("%s%d:%d:%d", fragInfo[0] ? " " : "",
+				job->frags[i].time, job->frags[i].victim, job->frags[i].mod));
+		}
+	}
+	Cvar_Set("cl_demoLength", va("%d", CL_DemoScanLength(job)));
+	Cvar_Set("cl_demoMarks", job->marks);
 	Cvar_Set("cl_demoFrags", frags);
 	Cvar_Set("cl_demoFragInfo", fragInfo);
 	pauses[0] = '\0';
@@ -1101,7 +1159,66 @@ static void CL_DemoScan(const char *name) {
 	}
 	Cvar_Set("cl_demoPauses", pauses);
 	Cvar_Set("cl_demoPos", "0");
+	CL_DemoScanEnd(job);
 	Com_DPrintf("demo scan: %d ms\n", Sys_Milliseconds() - start);
+}
+
+// The frags of a demo that is not the one playing, for the menu's index of
+// them: nothing of the playback is touched, and it is read `msec` at a time
+// (the file is opened anew for every bit, so nothing of it is held between
+// frames).  One demo at a time: another path starts over.
+static demoScanJob_t	*demoFragJob;
+static char				demoFragPath[MAX_QPATH];
+static long				demoFragOffset;
+static int64_t			demoFragUsec;
+static int				demoFragSteps;
+
+void CL_DemoFragScanStop(void) {
+	if (demoFragJob) {
+		CL_DemoScanEnd(demoFragJob);
+		demoFragJob = NULL;
+	}
+	demoFragPath[0] = '\0';
+}
+
+// qtrue when it has finished, with the frags and the length of the demo in ms
+// (no length: it could not be read)
+qboolean CL_DemoFragScan(const char *path, int msec, demoFrag_t *frags, int maxFrags, int *numFrags, int *length) {
+	fileHandle_t	f = 0;
+	int64_t			start = Sys_Microseconds();
+	qboolean		done = qtrue;
+
+	if (!demoFragJob || Q_stricmp(path, demoFragPath)) {
+		CL_DemoFragScanStop();
+		Q_strncpyz(demoFragPath, path, sizeof(demoFragPath));
+		demoFragJob = CL_DemoScanBegin();
+		demoFragOffset = 0;
+		demoFragUsec = 0;
+		demoFragSteps = 0;
+	}
+	FS_FOpenFileRead(demoFragPath, &f, qtrue);
+	if (f) {
+		if (demoFragOffset) {
+			FS_Seek(f, demoFragOffset, FS_SEEK_SET);
+		}
+		if (FS_FTell(f) == demoFragOffset) {
+			done = CL_DemoScanRun(demoFragJob, f, msec);
+			demoFragOffset = FS_FTell(f);
+		}
+		FS_FCloseFile(f);
+	}
+	demoFragUsec += Sys_Microseconds() - start;
+	demoFragSteps++;
+	if (!done) {
+		return qfalse;
+	}
+	*numFrags = MIN(demoFragJob->numFrags, maxFrags);
+	Com_Memcpy(frags, demoFragJob->frags, *numFrags * sizeof(*frags));
+	*length = CL_DemoScanLength(demoFragJob);
+	Com_DPrintf("demo frag scan: %s, %d frags, %.1f ms in %d steps\n", demoFragPath, demoFragJob->numFrags,
+		demoFragUsec / 1000.0, demoFragSteps);
+	CL_DemoFragScanStop();
+	return qtrue;
 }
 
 static int CL_DemoTimeAt(int t) {

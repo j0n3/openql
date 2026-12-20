@@ -375,19 +375,30 @@ void FS_PakOnly(qboolean on) {
 	fs_pakOnly = on;
 }
 
-int FS_FileTime(const char* qpath) {
+// when the file was last written and how long it is, of a file on disk (not in a pak); 0 when there is none
+int FS_FileStat(const char* qpath, int* size) {
 	searchpath_t* search;
 	struct stat st;
 
+	if (size) {
+		*size = 0;
+	}
 	if (strstr(qpath, "..") || strstr(qpath, "::")) {
 		return 0;
 	}
 	for (search = fs_searchpaths; search; search = search->next) {
 		if (search->dir && !stat(FS_BuildOSPath(search->dir->path, search->dir->gamedir, qpath), &st)) {
+			if (size) {
+				*size = (int)st.st_size;
+			}
 			return (int)st.st_mtime;
 		}
 	}
 	return 0;
+}
+
+int FS_FileTime(const char* qpath) {
+	return FS_FileStat(qpath, NULL);
 }
 
 qboolean FS_SV_FileExists(const char* file) {

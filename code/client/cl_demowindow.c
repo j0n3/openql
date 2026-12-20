@@ -59,6 +59,8 @@ typedef struct {
     volatile int backdrop;       // the main menu's backdrop: no window, no input, no sound; the child directs itself
     volatile int backdropState;  // of the load in `load`: MD_LOADING, MD_PLAYING, MD_DONE
     volatile int backdropLive;   // the frames are worth showing (not while it seeks)
+    volatile int backdropClips;  // the frags of `demo` to show, picked by the game; none: the child picks its own
+    int backdropClip[DW_BACKDROP_CLIPS][3];  // time in demo ms, victim, means of death
     char demo[MAX_QPATH * 2];
     dwEvent_t ring[DW_RING];
     byte frames[2][DW_MAX_W * DW_MAX_H * 4];
@@ -172,7 +174,19 @@ static fileHandle_t CL_DemoWindowOpenDemo(const char* name) {
     return 0;
 }
 
-static qboolean CL_DemoWindowLaunch(const char* name, qboolean backdrop) {
+static void CL_DemoWindowSetClips(const demoFrag_t* clips, int numClips) {
+    int i;
+
+    numClips = clips ? Com_Clamp(0, DW_BACKDROP_CLIPS, numClips) : 0;
+    for (i = 0; i < numClips; i++) {
+        dw->backdropClip[i][0] = clips[i].time;
+        dw->backdropClip[i][1] = clips[i].victim;
+        dw->backdropClip[i][2] = clips[i].mod;
+    }
+    dw->backdropClips = numClips;
+}
+
+static qboolean CL_DemoWindowLaunch(const char* name, qboolean backdrop, const demoFrag_t* clips, int numClips) {
     char exe[MAX_OSPATH];
     char log[MAX_OSPATH];
     char sw[16];
@@ -250,6 +264,7 @@ static qboolean CL_DemoWindowLaunch(const char* name, qboolean backdrop) {
     dw->load = 1;
     dw->backdrop = backdrop;
     dw->backdropState = dw->backdropLive = 0;
+    CL_DemoWindowSetClips(clips, numClips);
     Q_strncpyz(dw->demo, name, sizeof(dw->demo));
 
     Sys_SetEnv(DW_ENV, va("%d", Sys_PID()));
@@ -294,7 +309,7 @@ static void CL_DemoWindowPlay(const char* name) {
     if (dwProcess) {
         Q_strncpyz(dw->demo, name, sizeof(dw->demo));
         dw->load++;
-    } else if (!CL_DemoWindowLaunch(name, qfalse)) {
+    } else if (!CL_DemoWindowLaunch(name, qfalse, NULL, 0)) {
         Com_Printf(S_COLOR_RED "Could not open the demo window\n");
         return;
     }
@@ -311,10 +326,11 @@ static void CL_DemoWindowPlay(const char* name) {
 
 /*
 The main menu's backdrop: the same child, the whole screen, nothing of the
-window around it.  cl_menudemo.c picks the demos and, in the child, the
+window around it.  cl_menudemo.c picks the demos and the frags of each to
+show (`clips`; with none the child picks them itself) and, in the child, the
 cameras.
 */
-qboolean CL_DemoWindowBackdropPlay(const char* name) {
+qboolean CL_DemoWindowBackdropPlay(const char* name, const demoFrag_t* clips, int numClips) {
     fileHandle_t f;
 
     if (com_demoWindowParent || dwOpen || strpbrk(name, "\";\r\n") || strstr(name, "..") || !(f = CL_DemoWindowOpenDemo(name))) {
@@ -326,12 +342,13 @@ qboolean CL_DemoWindowBackdropPlay(const char* name) {
     }
     if (dwProcess) {
         Q_strncpyz(dw->demo, name, sizeof(dw->demo));
+        CL_DemoWindowSetClips(clips, numClips);
         dw->backdropLive = 0;
         dw->backdropState = 0;
         dw->load++;
         return qtrue;
     }
-    return CL_DemoWindowLaunch(name, qtrue);
+    return CL_DemoWindowLaunch(name, qtrue, clips, numClips);
 }
 
 void CL_DemoWindowBackdropStop(void) {
@@ -397,6 +414,22 @@ qboolean CL_DemoWindowBackdropDraw(float alpha) {
 
 qboolean CL_DemoWindowIsBackdrop(void) {
     return com_demoWindowParent && dw && dw->backdrop;
+}
+
+// in the child: the frags the game picked for the demo it sent last
+int CL_DemoWindowBackdropClips(demoFrag_t* clips, int maxClips) {
+    int i, n;
+
+    if (!com_demoWindowParent || !dw || !dw->backdrop) {
+        return 0;
+    }
+    n = Com_Clamp(0, MIN(maxClips, DW_BACKDROP_CLIPS), dw->backdropClips);
+    for (i = 0; i < n; i++) {
+        clips[i].time = dw->backdropClip[i][0];
+        clips[i].victim = dw->backdropClip[i][1];
+        clips[i].mod = dw->backdropClip[i][2];
+    }
+    return n;
 }
 
 void CL_DemoWindowBackdropReport(int state, qboolean live) {
