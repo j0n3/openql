@@ -63,6 +63,14 @@ Foundation, Inc., 51 Franklin St, Fifth Floor, Boston, MA  02110-1301  USA
 //
 // Spin axes: x,y,z, up, vel (the target's motion) or line (from A to B of an
 // A~B target). Eases: linear, smooth, in, out.
+//
+// Walls: a camera that sits at an offset from its target (orbit, spin, chase,
+// ride, follow, vertigo) always stops at the first wall on the way out from
+// the target. cg_directorCollide 1 (off by default) does more, for cameras
+// nobody places by hand: it eases the distance instead of jumping, comes in
+// until the players of an A~B target and the dc look target are in sight,
+// starts from A when the middle of A~B is inside a wall, and when a wall
+// leaves it no room it goes round or over the target to where there is some.
 
 #include "cg_local.h"
 
@@ -549,6 +557,190 @@ static void CG_ClipCamera(const vec3_t anchor, vec3_t pos) {
     VectorCopy(tr.endpos, pos);
 }
 
+/*
+cg_directorCollide: the same walls, for cameras whose numbers nobody looked at
+(random ones). The camera stays on the line from the target to where it was
+asked to be, or on that line turned about the target when the wall is too
+near; how far out it is changes smoothly, a wall in the way excepted.
+*/
+#define DC_FIT_MIN 40.0f   // no nearer to the target than this, when there is room
+#define DC_FIT_ROOM 90.0f  // less room than this (or than 0.6 of what was asked) and it looks for another side
+
+static const dcItem_t* dcFitShot;
+static float dcFitTime = -1, dcFitFrac;
+static int dcFitTurn;                // the side it is going to: 0 where it was asked to be, 1..7 round, 8 over
+static float dcFitYaw, dcFitLift;    // where it is on the way there
+static vec3_t dcFitDir;
+
+static float CG_ClearFraction(const vec3_t from, const vec3_t to) {
+    vec3_t mins = {-4, -4, -4}, maxs = {4, 4, 4};  // as CG_ClipCamera
+    trace_t tr;
+
+    CG_Trace(&tr, from, mins, maxs, to, -1, MASK_SOLID);
+    return tr.allsolid ? 0.0f : tr.fraction;
+}
+
+static qboolean CG_Sees(const vec3_t from, const vec3_t at) {
+    trace_t tr;
+
+    CG_Trace(&tr, from, NULL, NULL, at, -1, MASK_SOLID);
+    return tr.fraction >= 1.0f;
+}
+
+static const float dcFitYaws[] = {0, 45, -45, 90, -90, 135, -135, 180, 0};
+
+// The offset turned about the vertical through the target and tipped up over it.
+static void CG_FitOffset(const vec3_t d, float yaw, float lift, vec3_t out) {
+    float len = VectorLength(d), a = DEG2RAD(yaw), c = cos(a), s = sin(a);
+
+    VectorSet(out, d[0] * c - d[1] * s, d[0] * s + d[1] * c, d[2]);
+    if (lift > 0.0f) {
+        out[0] *= 1.0f - 0.75f * lift;
+        out[1] *= 1.0f - 0.75f * lift;
+        out[2] += (len - out[2]) * lift;
+        VectorNormalize(out);
+        VectorScale(out, len, out);
+    }
+}
+
+static float CG_FitRoom(const vec3_t start, const vec3_t want, int turn) {
+    vec3_t d, p;
+
+    CG_FitOffset(want, dcFitYaws[turn], turn == 8, d);
+    VectorAdd(start, d, p);
+    return CG_ClearFraction(start, p);
+}
+
+static void CG_FitCamera(dcItem_t* shot, dcItem_t* look, float t, const vec3_t anchor, vec3_t pos) {
+    vec3_t start, want, d, see[3], p, ahead;
+    int numSee = 0, i;
+    float dist, hard, soft, minFrac, frac, c, room, dt = 0;
+    qboolean fresh;
+
+    VectorCopy(anchor, start);
+    if (shot->target.count == 2) {
+        // the players either side of the point it turns about
+        for (i = 0; i < 2; i++) {
+            VectorAdd(shot->target.base[i].last, shot->target.offset, see[numSee]);
+            numSee++;
+        }
+        if (CG_PointContents(anchor, -1) & CONTENTS_SOLID) {
+            VectorCopy(see[0], start);
+        }
+    }
+    if (look && CG_TargetOrigin(&look->target, see[numSee])) {
+        numSee++;
+    }
+    VectorSubtract(pos, start, want);
+    dist = VectorLength(want);
+    if (dist < 1.0f) {
+        return;
+    }
+    minFrac = MIN(DC_FIT_MIN / dist, 1.0f);
+    // (a chase is a view from behind: it stays there for as long as it can)
+    room = MIN(shot->type == DC_CHASE ? DC_FIT_MIN * 1.25f : DC_FIT_ROOM, dist * 0.6f) / dist;
+
+    fresh = shot != dcFitShot || dcFitTime < 0 || t < dcFitTime || t - dcFitTime > 0.5f;
+    if (fresh) {
+        dcFitTurn = 0;
+    } else {
+        dt = (t - dcFitTime) / MAX(trap_Cvar_VariableValue("timescale"), 0.01f);
+    }
+
+    // Which side of the target: the one asked for, while there is room there.
+    // A camera that looks where its target looks, not at it, stays there.
+    if (shot->type != DC_RIDE || look) {
+        c = CG_FitRoom(start, want, dcFitTurn);
+        if (c < room * (dcFitTurn ? 0.6f : 1.0f)) {
+            float best = dcFitTurn ? c * 1.5f : c;
+
+            for (i = 0; i <= 8; i++) {
+                c = CG_FitRoom(start, want, i);
+                if (c > best + 0.01f) {
+                    best = c;
+                    dcFitTurn = i;
+                    if (c >= room) {
+                        break;
+                    }
+                }
+            }
+        } else if (dcFitTurn && CG_FitRoom(start, want, 0) >= MIN(room * 1.5f, 1.0f)) {
+            dcFitTurn = 0;
+        }
+    }
+    if (fresh) {
+        dcFitYaw = dcFitYaws[dcFitTurn];
+        dcFitLift = dcFitTurn == 8;
+    } else {
+        // it goes round, it does not jump
+        float k = 1.0f - exp(-dt * 5.0f);
+
+        dcFitYaw += AngleDelta(dcFitYaws[dcFitTurn], dcFitYaw) * k;
+        dcFitLift += ((dcFitTurn == 8) - dcFitLift) * k;
+    }
+    CG_FitOffset(want, dcFitYaw, dcFitLift, d);
+    VectorAdd(start, d, p);
+    hard = CG_ClearFraction(start, p);
+
+    // a wall the camera is about to meet: start coming in before it does
+    soft = hard;
+    if (!fresh) {
+        VectorSubtract(d, dcFitDir, ahead);
+        VectorMA(d, 6.0f, ahead, ahead);
+        if (VectorNormalize(ahead) > 1.0f) {
+            VectorMA(start, dist, ahead, p);
+            soft = MIN(soft, CG_ClearFraction(start, p));
+        }
+    }
+    // in until everything it should show is in sight, if that helps
+    frac = soft;
+    if (numSee) {
+        static const float steps[] = {1.0f, 0.8f, 0.62f, 0.46f, 0.32f, 0.2f};
+        int s, bestSeen = -1;
+
+        for (s = 0; s < (int)ARRAY_LEN(steps); s++) {
+            int seen = 0;
+
+            c = soft * steps[s];
+            if (s && c < minFrac) {
+                break;
+            }
+            VectorMA(start, c, d, p);
+            for (i = 0; i < numSee; i++) {
+                seen += CG_Sees(p, see[i]);
+            }
+            if (seen > bestSeen) {
+                bestSeen = seen;
+                frac = c;
+            }
+            if (seen == numSee) {
+                break;
+            }
+        }
+    }
+    frac = MIN(MAX(frac, minFrac), hard);
+
+    // how far out changes smoothly, quicker coming in than going out; a wall does not wait
+    if (fresh) {
+        dcFitFrac = frac;
+    } else {
+        dcFitFrac += (frac - dcFitFrac) * (1.0f - exp(-dt * (frac < dcFitFrac ? 10.0f : 2.5f)));
+        dcFitFrac = MIN(dcFitFrac, hard);
+    }
+    dcFitShot = shot;
+    dcFitTime = t;
+    VectorCopy(d, dcFitDir);
+    VectorMA(start, dcFitFrac, d, pos);
+}
+
+static void CG_PlaceCamera(dcItem_t* shot, dcItem_t* look, float t, const vec3_t anchor, vec3_t pos) {
+    if (cg_directorCollide.integer) {
+        CG_FitCamera(shot, look, t, anchor, pos);
+    } else {
+        CG_ClipCamera(anchor, pos);
+    }
+}
+
 // A live pair of endpoints, using the same smooth dolly and short-angle
 // interpolation as the timeline. Check the full path and the step since the
 // last frame (a moving endpoint can sweep the camera through a corner).
@@ -675,6 +867,7 @@ void CG_DirectorView(void) {
     VectorCopy(cg.refdefViewAngles, angles);
 
     shot = CG_ItemAt(t, DC_CAMERAS);
+    look = CG_ItemAt(t, 1 << DC_LOOK);
     if (shot) {
         float f = CG_ItemFrac(shot, t, shot->ease);
 
@@ -703,7 +896,7 @@ void CG_DirectorView(void) {
                     origin[0] = aim[0] + cos(yaw) * r;
                     origin[1] = aim[1] + sin(yaw) * r;
                     origin[2] = aim[2] + h;
-                    CG_ClipCamera(aim, origin);
+                    CG_PlaceCamera(shot, look, t, aim, origin);
                     CG_AimAt(origin, aim, angles);
                     moved = qtrue;
                 }
@@ -725,7 +918,7 @@ void CG_DirectorView(void) {
                     }
                     VectorMA(aim, shot->a, radial, origin);
                     VectorMA(origin, shot->e, axis, origin);
-                    CG_ClipCamera(aim, origin);
+                    CG_PlaceCamera(shot, look, t, aim, origin);
                     VectorSubtract(aim, origin, fwd);
                     if (shot->g > 0) {
                         // barrel roll: the camera's up turns with it round the axis,
@@ -767,7 +960,7 @@ void CG_DirectorView(void) {
                     }
                     dcChaseTime = t;
                     VectorCopy(dcChaseSmooth, origin);
-                    CG_ClipCamera(aim, origin);
+                    CG_PlaceCamera(shot, look, t, aim, origin);
                     CG_AimAt(origin, aim, angles);
                     moved = qtrue;
                 }
@@ -780,7 +973,7 @@ void CG_DirectorView(void) {
                     VectorMA(aim, -shot->a, fwd, origin);
                     VectorMA(origin, shot->b, up, origin);
                     VectorMA(origin, shot->c, right, origin);
-                    CG_ClipCamera(aim, origin);
+                    CG_PlaceCamera(shot, look, t, aim, origin);
                     VectorAdd(tang, shot->angles, angles);
                     moved = qtrue;
                 }
@@ -791,7 +984,7 @@ void CG_DirectorView(void) {
 
                     VectorLerp(shot->origin, shot->origin1, f, off);
                     VectorAdd(aim, off, origin);
-                    CG_ClipCamera(aim, origin);
+                    CG_PlaceCamera(shot, look, t, aim, origin);
                     CG_AimAt(origin, aim, angles);
                     moved = qtrue;
                 }
@@ -821,7 +1014,7 @@ void CG_DirectorView(void) {
                     va[YAW] = shot->d;
                     AngleVectors(va, dir, NULL, NULL);
                     VectorMA(aim, -dist, dir, origin);
-                    CG_ClipCamera(aim, origin);
+                    CG_PlaceCamera(shot, look, t, aim, origin);
                     CG_AimAt(origin, aim, angles);
                     // the same width of the world stays in frame at the target
                     fov = RAD2DEG(2.0f * atan(shot->a * tan(DEG2RAD(shot->c) * 0.5f) / MAX(Distance(origin, aim), 1.0f)));
@@ -835,7 +1028,6 @@ void CG_DirectorView(void) {
         moved = qtrue;
     }
 
-    look = CG_ItemAt(t, 1 << DC_LOOK);
     if (look && moved && CG_TargetOrigin(&look->target, aim)) {
         vec3_t to;
 
@@ -1034,6 +1226,7 @@ void CG_Director_f(void) {
         dcNumKeys = dcNumItems = dcNumFreezes = 0;
         dcFade = 0;
         dcChaseTime = -1;
+        dcFitTime = -1;
         dcPin = -1;
         dcPrevDemo = -1;
         dcHideClient = -1;

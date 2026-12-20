@@ -1092,6 +1092,8 @@ void CL_MenuDemoChildFrame(void) {
                 return;
             }
             Cvar_Set("cg_drawDemoHUD", "0");
+            // the cameras are random: the director keeps them clear of the walls (here only, not for everybody's dc)
+            Cvar_Set("cg_directorCollide", "1");
             CL_MenuDemoPlan();
             mcClip = mcCam = mcUsed = 0;
             CL_MenuDemoCue();
