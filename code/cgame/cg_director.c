@@ -72,6 +72,7 @@ Foundation, Inc., 51 Franklin St, Fifth Floor, Boston, MA  02110-1301  USA
 // until the players of an A~B target and the dc look target are in sight,
 // starts from A when the middle of A~B is inside a wall, and when a wall
 // leaves it no room it goes round or over the target to where there is some.
+// An orbit or spin about A~B also opens its radius to how far apart they are.
 
 #include "cg_local.h"
 
@@ -862,6 +863,22 @@ static void CG_SpinAxis(dcItem_t* shot, vec3_t aim, vec3_t vel, vec3_t axis) {
     }
 }
 
+// A camera turning about the point between two players, with a radius nobody looked at (cg_directorCollide): far
+// enough out for both of them to be in the picture, as far as that is reasonable.
+static float CG_FitRadius(dcItem_t* shot, float r) {
+    dcTarget_t* t = &shot->target;
+    float apart;
+
+    if (!cg_directorCollide.integer || t->count != 2 || !t->base[0].known || !t->base[1].known) {
+        return r;
+    }
+    apart = Distance(t->base[0].last, t->base[1].last) * 0.85f;
+    if (apart > 650.0f) {
+        apart = 650.0f;
+    }
+    return r < apart ? apart : r;
+}
+
 void CG_DirectorView(void) {
     float t, fov = 0;
     vec3_t origin, angles, aim, tang, tvel;
@@ -907,7 +924,7 @@ void CG_DirectorView(void) {
             case DC_ORBIT:
                 if (CG_TargetOrigin(&shot->target, aim)) {
                     float yaw = DEG2RAD(shot->c + (shot->d - shot->c) * f);
-                    float r = shot->a + (shot->e - shot->a) * f;
+                    float r = CG_FitRadius(shot, shot->a + (shot->e - shot->a) * f);
                     float h = shot->b + (shot->f - shot->b) * f;
 
                     origin[0] = aim[0] + cos(yaw) * r;
@@ -933,7 +950,7 @@ void CG_DirectorView(void) {
                     for (i = 0; i < 3; i++) {
                         radial[i] = cos(a) * p0[i] - sin(a) * p1[i];
                     }
-                    VectorMA(aim, shot->a, radial, origin);
+                    VectorMA(aim, CG_FitRadius(shot, shot->a), radial, origin);
                     VectorMA(origin, shot->e, axis, origin);
                     CG_PlaceCamera(shot, look, t, aim, origin);
                     VectorSubtract(aim, origin, fwd);
