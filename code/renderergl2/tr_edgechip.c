@@ -1623,6 +1623,12 @@ static qboolean EC_StretchesMeet(const ecEdge_t* A, const ecEdge_t* B, int which
 }
 
 static qboolean EC_JointBlocked(const ecEdge_t* e, const vec3_t p, float reach);
+static void EC_FindRimJoints(void);
+static int EC_JoinRims(void);
+
+// surfaces EC_JointBlocked does not look at: the curves a stretch goes on between
+static const int* ec_blockSkip;
+static int ec_numBlockSkip;
 
 static void EC_FindJoints(void) {
     int a, b, which[2];
@@ -1650,6 +1656,7 @@ static void EC_FindJoints(void) {
             VectorCopy(ec.edges[a].n[1], j->n[1]);
         }
     }
+    EC_FindRimJoints();
 }
 
 // the two stretches of a joint end in the same cut: the shallower of the two, on each face and row
@@ -2156,6 +2163,10 @@ static qboolean EC_JointBlocked(const ecEdge_t* e, const vec3_t p, float reach) 
         }
         if (a < 3)
             continue;
+        for (a = 0; a < ec_numBlockSkip && ec_blockSkip[a] != sn; a++)
+            ;
+        if (a < ec_numBlockSkip)
+            continue;
         for (i = 0; i + 2 < cv->numIndexes; i += 3) {
             const float* t[3];
             qboolean on[2] = {qtrue, qtrue};
@@ -2176,8 +2187,24 @@ static qboolean EC_JointBlocked(const ecEdge_t* e, const vec3_t p, float reach) 
                         on[j] = qfalse;
                 }
             }
-            if (!on[0] && !on[1])
+            if (!on[0] && !on[1]) {
+                /*
+                Towards a curved rim the block's own end face is there, drawn
+                though the curves hide it: it lies across the edge at p and
+                closes the end of the stretch's notch like a lid.
+                */
+                if (ec_blockSkip && cv->surfaceType == SF_FACE && ec.surfOk[sn]) {
+                    for (k = 0; k < 3; k++) {
+                        vec3_t d;
+                        VectorSubtract(t[k], p, d);
+                        if (fabs(DotProduct(d, e->dir)) > 0.1f)
+                            break;
+                    }
+                    if (k == 3)
+                        continue;
+                }
                 return qtrue;
+            }
         }
     }
     return qfalse;
@@ -2415,7 +2442,7 @@ static void EC_FindEdgesPass(void) {
     }
 }
 
-static int ec_numJoined;
+static int ec_numJoined, ec_numRimJoined;
 
 // a stretch left plain no longer carries the cut past its joints: the neighbours close there, tapered as any end
 static void EC_CloseJoints(void) {
@@ -2468,6 +2495,7 @@ static void EC_FindEdges(void) {
     for (i = 0; i < ec_numRuns; i++)
         EC_AddRunOnce(&ec_runs[i].proto, ec_runs[i].ra, ec_runs[i].rb, ec_runs[i].dmax);
     ec_numJoined = ec_numJoints ? EC_JoinRuns() : 0;
+    ec_numRimJoined = EC_JoinRims();
     EC_FREE(ec_joints);
     EC_FREE(ec_runs);
     ec_numJoints = ec_maxJoints = ec_numRuns = ec_maxRuns = 0;
@@ -3859,10 +3887,12 @@ static void EC_StripBackstop(const ecEdge_t* e, int surfNum) {
         VectorSubtract(mid, c, facing);
         EC_BackstopQuad(surfNum, B[0], B[1], D[1], D[0], facing);
     }
-    // the ends face into the stretch
-    EC_BackstopQuad(surfNum, E[0], A[0], D[0], B[0], e->dir);
+    // the ends face into the stretch (none where it goes on in a neighbour: the notch is open there, the end would stand across it)
+    if (!e->join[0])
+        EC_BackstopQuad(surfNum, E[0], A[0], D[0], B[0], e->dir);
     VectorScale(e->dir, -1.0f, facing);
-    EC_BackstopQuad(surfNum, E[1], A[1], D[1], B[1], facing);
+    if (!e->join[1])
+        EC_BackstopQuad(surfNum, E[1], A[1], D[1], B[1], facing);
 }
 
 static void EC_BuildStrip(int edge, int firstSeg[2], int numSeg[2]) {
@@ -4157,7 +4187,40 @@ typedef struct {
     float u, d[2], chip;
     vec3_t pos[2];
     int seg, ki;
+    int fixed;  // an end that goes on from a block's stretch: the rows between as the stretch has them
+    vec3_t mid[2];
+    float midDepth[2];
 } ecRimSample_t;
+
+// a crease as found, before the stretches: its mesh vertexes and edges
+typedef struct {
+    int firstV, n;
+    int joint[2];  // ec_rimJoints at its first and last vertex, -1 none
+} ecRimChain_t;
+
+/*
+A crease that starts where a block's stretch ends, in line with it and
+between curves that go on in the planes of its two faces: the stretch does
+not taper there and the crease starts as deep, with the same cut.
+*/
+typedef struct {
+    int chain, end;
+    int edge, which;  // the stretch and its end (0 ua, 1 ub)
+    int face[2];      // the stretch's face each side of the crease goes on from
+    float cap[2];     // how deep the curves let the cut be there
+    float d[2];
+    int open;
+} ecRimJoint_t;
+
+static ecRimJoint_t* ec_rimJoints;
+static int ec_numRimJoints, ec_maxRimJoints;
+
+// the notch's section where a stretch goes on in a crease: the edge's point, the cut on one face, the rows between, the cut on the other
+typedef struct {
+    vec3_t pts[5];
+    int n;
+    vec3_t dir;
+} ecRimLid_t;
 
 typedef struct {
     vec3_t xyz, normal;
@@ -4175,6 +4238,7 @@ static struct {
     int numEdges, maxEdges;
     int ehead[EC_RIM_HASH];
     int** widx;  // welded vertex of each vertex of each curve
+    int numWidx;
     ecRim_t* rims;
     int numRims, maxRims;
     ecRimSeg_t* segs;
@@ -4185,7 +4249,16 @@ static struct {
     int* vSample;
     int* vSeg;  // the piece that starts at the vertex (the one before ends there)
     byte* vEnd;  // an end of a crease: both curves take the welded position there
-    int numHeld, numTris, numSlid, numPinned;
+    byte* vDeg;  // creases at the vertex (2 and more: 2)
+    ecRimChain_t* chains;
+    int numChains, maxChains;
+    int* chainV;
+    int numChainV, maxChainV;
+    int* chainE;
+    int numChainE, maxChainE;
+    ecRimLid_t* lids;  // the open end of each joined crease
+    int numLids, maxLids;
+    int numHeld, numTris, numSlid, numPinned, numJoined, numLidFaces;
     float length;
 } ecr;
 
@@ -4490,25 +4563,12 @@ static qboolean EC_RimBorderDir(int v, int s1, int s2, int vPrev, int vNext, con
     return DotProduct(dir, inward) > 0.5f;
 }
 
-// one crease, from mesh vertex to mesh vertex: its depth profile
-static void EC_RimChain(const int* V, const int* E, int n) {
+// the pieces of a crease; qfalse: a triangle of it has no third vertex
+static qboolean EC_RimSegs(const int* V, const int* E, int n, ecRimSeg_t* sg, float* lenOut, int* totalOut) {
     float step = (ec.level >= 2) ? 2.0f : 4.0f;
-    float cell = (ec.level >= 2) ? 20.0f : 28.0f;
-    float chipChance = (ec.level >= 2) ? 0.5f : 0.35f;
-    int k, s, j, total = 0, firstSeg = ecr.numSegs, firstSample = ecr.numSamples, numHeld = 0;
-    float len = 0.0f, u, vmax = 0.0f;
-    ecRimSeg_t* sg;
-    ecRimSample_t* sm;
-    ecRim_t* rim;
-    byte* held;
-    float* dist;
-    unsigned seed;
-    vec3_t (*odir)[2];
-    float (*ocap)[2];
-    byte (*oset)[2];
+    int k, s, total = 0;
+    float len = 0.0f;
 
-    EC_GROW(ecr.segs, ecr.numSegs, ecr.maxSegs, n);
-    sg = ecr.segs + firstSeg;
     for (k = 0; k < n; k++) {
         const ecRimEdge_t* e = &ecr.edges[E[k]];
         int sa = (e->surf[0] < e->surf[1]) ? 0 : 1;
@@ -4537,7 +4597,7 @@ static void EC_RimChain(const int* V, const int* E, int n) {
             CrossProduct(sg[k].n[s], t, sg[k].in[s]);
             VectorNormalize(sg[k].in[s]);
             if (!apex)
-                return;
+                return qfalse;
             VectorSubtract(apex, ecr.wpos[V[k]], d);
             if (DotProduct(d, sg[k].in[s]) < 0.0f)
                 VectorScale(sg[k].in[s], -1.0f, sg[k].in[s]);
@@ -4547,7 +4607,47 @@ static void EC_RimChain(const int* V, const int* E, int n) {
         total += MAX(1, (int)ceil(sg[k].len / step));
         len += sg[k].len;
     }
-    total++;
+    *lenOut = len;
+    *totalOut = total + 1;
+    return qtrue;
+}
+
+// the joint a crease's end has with a stretch, if the stretch still carries its cut there
+static const ecRimJoint_t* EC_RimJointOf(const ecRimChain_t* ch, int end) {
+    const ecRimJoint_t* J;
+    const ecEdge_t* A;
+
+    if (!ch || ch->joint[end] < 0)
+        return NULL;
+    J = &ec_rimJoints[ch->joint[end]];
+    A = &ec.edges[J->edge];
+    return (J->open && !A->dropped && A->join[J->which]) ? J : NULL;
+}
+
+// one crease, from mesh vertex to mesh vertex: its depth profile
+static void EC_RimChain(const ecRimChain_t* ch, const int* V, const int* E, int n) {
+    float step = (ec.level >= 2) ? 2.0f : 4.0f;
+    float cell = (ec.level >= 2) ? 20.0f : 28.0f;
+    float chipChance = (ec.level >= 2) ? 0.5f : 0.35f;
+    int k, s, j, total = 0, firstSeg = ecr.numSegs, firstSample = ecr.numSamples, numHeld = 0;
+    float len = 0.0f, u, vmax = 0.0f;
+    ecRimSeg_t* sg;
+    ecRimSample_t* sm;
+    ecRim_t* rim;
+    byte* held;
+    float* dist;
+    unsigned seed;
+    vec3_t (*odir)[2];
+    float (*ocap)[2];
+    byte (*oset)[2];
+    const ecRimJoint_t* joint[2];
+
+    joint[0] = EC_RimJointOf(ch, 0);
+    joint[1] = EC_RimJointOf(ch, 1);
+    EC_GROW(ecr.segs, ecr.numSegs, ecr.maxSegs, n);
+    sg = ecr.segs + firstSeg;
+    if (!EC_RimSegs(V, E, n, sg, &len, &total))
+        return;
     if (len < 3.0f * EC_TAPER)
         return;
 
@@ -4573,6 +4673,16 @@ static void EC_RimChain(const int* V, const int* E, int n) {
                 oset[k][s] = 1, ecr.numSlid++;
             else
                 held[sg[k].base] = 1, ecr.numPinned++;
+        }
+    }
+    for (k = 0; k < 2; k++) {
+        if (joint[k]) {
+            const ecEdge_t* A = &ec.edges[joint[k]->edge];
+            for (s = 0; s < 2; s++) {
+                VectorCopy(A->t[joint[k]->face[s]], odir[k ? n : 0][s]);
+                ocap[k ? n : 0][s] = joint[k]->d[s];
+                oset[k ? n : 0][s] = 1;
+            }
         }
     }
 
@@ -4668,6 +4778,15 @@ static void EC_RimChain(const int* V, const int* E, int n) {
     for (j = 0; j < total; j++)
         numHeld += held[j];
     held[0] = held[total - 1] = 1;
+    // but open where it goes on from a stretch: the stretch's own faces touch it there
+    for (k = 0; k < 2; k++) {
+        if (!joint[k])
+            continue;
+        for (j = 0; j < total; j++) {
+            if (fabs(sm[j].u - (k ? len : 0.0f)) < 1.0f)
+                held[j] = 0;
+        }
+    }
     {
         float lastHeld = -1e9f;
         for (j = 0; j < total; j++) {
@@ -4694,7 +4813,69 @@ static void EC_RimChain(const int* V, const int* E, int n) {
     }
     free(held);
     free(dist);
-    if (vmax < 0.3f)
+
+    // the end that goes on from a stretch: the stretch's own cut, point for point
+    for (k = 0; k < 2; k++) {
+        const ecRimJoint_t* J = joint[k];
+        const ecEdge_t* A;
+        ecRimSample_t* x;
+        int si, numRows = (ec.level >= 2) ? 4 : 3, r;
+        vec3_t at;
+
+        if (!J)
+            continue;
+        A = &ec.edges[J->edge];
+        si = A->firstSample + (J->which ? A->numSamples - 1 : 0);
+        x = &sm[k ? total - 1 : 0];
+        VectorMA(A->org, J->which ? A->ub : A->ua, A->dir, at);
+        VectorCopy(at, x->p);
+        VectorCopy(A->bis, x->bis);
+        for (s = 0; s < 2; s++) {
+            VectorCopy(A->t[J->face[s]], x->in[s]);
+            x->d[s] = ec.sd[J->face[s]][si];
+            vmax = MAX(vmax, x->d[s]);
+            VectorMA(at, x->d[s], x->in[s], x->pos[s]);
+        }
+        x->fixed = 1;
+        // as EC_BuildStrip sinks its rows between, counted from the stretch's first face
+        for (r = 1; r < numRows - 1; r++) {
+            int rb = (J->face[0] == 0) ? r : numRows - 1 - r;
+            float f = (float)rb / (float)(numRows - 1);
+            float sink = (rb == 1) ? ec.sr[si] : ec.sr2[si];
+            vec3_t base;
+
+            if (numRows > 3)
+                sink *= 0.8f;
+            VectorScale(A->t[0], (1.0f - f) * ec.sd[0][si], base);
+            VectorMA(base, f * ec.sd[1][si], A->t[1], base);
+            for (s = 0; s < 2; s++) {
+                float toward = -DotProduct(A->bis, A->t[s]);
+                if (toward > 0.01f)
+                    sink = MIN(sink, MAX(0.0f, 0.9f * (ec.sd[s][si] - DotProduct(base, A->t[s])) / toward));
+            }
+            VectorAdd(at, base, x->mid[r - 1]);
+            VectorMA(x->mid[r - 1], -sink, A->bis, x->mid[r - 1]);
+            x->midDepth[r - 1] = sink / MAX(MAX(ec.sd[0][si], ec.sd[1][si]), 0.5f);
+        }
+        {
+            ecRimLid_t* L;
+
+            EC_GROW(ecr.lids, ecr.numLids, ecr.maxLids, 1);
+            L = &ecr.lids[ecr.numLids++];
+            VectorCopy(at, L->pts[0]);
+            VectorCopy(x->pos[0], L->pts[1]);
+            L->n = 2;
+            for (r = 1; r < numRows - 1; r++) {
+                VectorCopy(x->mid[r - 1], L->pts[L->n]);
+                L->n++;
+            }
+            VectorCopy(x->pos[1], L->pts[L->n]);
+            L->n++;
+            VectorCopy(A->dir, L->dir);
+        }
+        ecr.numJoined++;
+    }
+    if (vmax < 0.3f && !joint[0] && !joint[1])
         return;
 
     EC_GROW(ecr.rims, ecr.numRims, ecr.maxRims, 1);
@@ -4714,6 +4895,16 @@ static void EC_RimChain(const int* V, const int* E, int n) {
         }
     }
     ecr.vEnd[V[0]] = ecr.vEnd[V[n]] = 1;
+    // a joined end moves with the stretch's cut, as the vertexes along the crease do
+    for (k = 0; k < 2; k++) {
+        if (joint[k]) {
+            int v = V[k ? n : 0];
+            ecr.vEnd[v] = 0;
+            ecr.vRim[v] = ecr.numRims;
+            ecr.vSample[v] = firstSample + (k ? total - 1 : 0);
+            ecr.vSeg[v] = firstSeg + (k ? n : 0);
+        }
+    }
     ecr.numRims++;
     ecr.numSegs += n;
     ecr.numSamples += total;
@@ -4745,8 +4936,16 @@ static void EC_RimFaces(int s) {
             if (ecr.vEnd[w[k]])
                 VectorCopy(ecr.wpos[w[k]], q[k]);
             if (r >= 0) {
-                const ecRimSeg_t* g = &ecr.segs[ecr.vSeg[w[k]]];
-                int side = (g[0].surf[0] == s || g[-1].surf[0] == s) ? 0 : (g[0].surf[1] == s || g[-1].surf[1] == s) ? 1 : -1;
+                const ecRim_t* rm = &ecr.rims[r];
+                int kv = ecr.vSeg[w[k]] - rm->firstSeg, side = -1, q2, sd2;
+
+                // the piece that ends at the vertex and the one that starts there
+                for (sd2 = 0; sd2 < 2 && side < 0; sd2++) {
+                    for (q2 = kv - 1; q2 <= kv; q2++) {
+                        if (q2 >= 0 && q2 < rm->numSegs && ecr.segs[rm->firstSeg + q2].surf[sd2] == s)
+                            side = sd2;
+                    }
+                }
 
                 if (side >= 0) {
                     VectorCopy(ecr.samples[ecr.vSample[w[k]]].pos[side], q[k]);
@@ -4833,6 +5032,9 @@ static void EC_RimStrip(const ecRim_t* rim) {
             pt->depth = 0.0f;
             if (r == 0 || r == numRows - 1) {
                 VectorCopy(x->pos[r ? 1 : 0], pt->xyz);
+            } else if (x->fixed) {
+                VectorCopy(x->mid[r - 1], pt->xyz);
+                pt->depth = x->midDepth[r - 1];
             } else {
                 float sink = (0.1f + 0.4f * EC_Rand(rim->seed + (r == 1 ? 131 : 137), x->ki)) * MIN(x->d[0], x->d[1]) + 0.25f * x->chip * ec.depthScale;
                 vec3_t base;
@@ -5093,6 +5295,19 @@ static int EC_RimAudit(const byte* used) {
                 }
                 covered = found;
             }
+            // the end of a crease that goes on from a stretch is open towards the stretch's own notch
+            if (!covered) {
+                int ends = 0;
+                for (c = 0; c < 2; c++) {
+                    qboolean at = qfalse;
+                    for (i = 0; i < ecr.numLids && !at; i++) {
+                        for (k = 0; k < ecr.lids[i].n && !at; k++)
+                            at = DistanceSquared(e + 3 * c, ecr.lids[i].pts[k]) < 0.05f * 0.05f;
+                    }
+                    ends += at;
+                }
+                covered = (ends == 2);
+            }
             if (!covered) {
                 if (open < 8)
                     ri.Printf(PRINT_ALL, "edgechip: curved rim open edge (%.2f %.2f %.2f) - (%.2f %.2f %.2f)\n", e[0], e[1], e[2], e[3], e[4], e[5]);
@@ -5108,22 +5323,326 @@ static int EC_RimAudit(const byte* used) {
 
 static void ECK_AddSeg(const vec3_t a, const vec3_t b, float reach);
 
-static void EC_BuildRims(void) {
+#define EC_LID_PTS 16
+
+// a convex polygon by a line of its plane: what lies on the side of pn, and the rest
+static void EC_LidSplit(vec3_t* in, int n, const vec3_t a, const vec3_t pn, vec3_t* inside, int* numIn, vec3_t* outside, int* numOut) {
+    int i, k;
+
+    *numIn = *numOut = 0;
+    for (i = 0; i < n; i++) {
+        const float* p = in[i];
+        const float* q = in[(i + 1) % n];
+        vec3_t d;
+        float dp, dq;
+
+        VectorSubtract(p, a, d);
+        dp = DotProduct(d, pn);
+        VectorSubtract(q, a, d);
+        dq = DotProduct(d, pn);
+        if (dp >= 0.0f && *numIn < EC_LID_PTS) {
+            VectorCopy(p, inside[*numIn]);
+            (*numIn)++;
+        }
+        if (dp <= 0.0f && *numOut < EC_LID_PTS) {
+            VectorCopy(p, outside[*numOut]);
+            (*numOut)++;
+        }
+        if ((dp > 0.0f && dq < 0.0f) || (dp < 0.0f && dq > 0.0f)) {
+            vec3_t x;
+            float f = dp / (dp - dq);
+            for (k = 0; k < 3; k++)
+                x[k] = p[k] + f * (q[k] - p[k]);
+            if (*numIn < EC_LID_PTS) {
+                VectorCopy(x, inside[*numIn]);
+                (*numIn)++;
+            }
+            if (*numOut < EC_LID_PTS) {
+                VectorCopy(x, outside[*numOut]);
+                (*numOut)++;
+            }
+        }
+    }
+}
+
+static float EC_LidArea(vec3_t* p, int n) {
+    float area = 0.0f;
+    int i;
+
+    for (i = 1; i + 1 < n; i++)
+        area += sqrt(EC_TriArea2(p[0], p[i], p[i + 1]));
+    return area;
+}
+
+// a triangle without the notch's section: its pieces (each convex, wound as the triangle); 0: the section does not reach it
+static int EC_LidCut(const ecRimLid_t* L, const vec3_t normal, const float* t0, const float* t1, const float* t2, vec3_t pieces[][EC_LID_PTS], int* pieceN, int maxPieces) {
+    vec3_t cur[EC_LID_PTS], in[EC_LID_PTS], out[EC_LID_PTS], centre;
+    int n = 3, numPieces = 0, i, k, numIn, numOut;
+
+    VectorCopy(t0, cur[0]);
+    VectorCopy(t1, cur[1]);
+    VectorCopy(t2, cur[2]);
+    VectorClear(centre);
+    for (i = 0; i < L->n; i++)
+        VectorMA(centre, 1.0f / (float)L->n, L->pts[i], centre);
+    for (i = 0; i < L->n && n >= 3; i++) {
+        const float* a = L->pts[i];
+        const float* b = L->pts[(i + 1) % L->n];
+        vec3_t e, pn, d;
+
+        VectorSubtract(b, a, e);
+        CrossProduct(normal, e, pn);
+        if (VectorNormalize(pn) < 1e-6f)
+            continue;
+        VectorSubtract(centre, a, d);
+        if (DotProduct(d, pn) < 0.0f)
+            VectorScale(pn, -1.0f, pn);
+        EC_LidSplit(cur, n, a, pn, in, &numIn, out, &numOut);
+        if (numOut >= 3 && EC_LidArea(out, numOut) > 1e-4f && numPieces < maxPieces) {
+            for (k = 0; k < numOut; k++)
+                VectorCopy(out[k], pieces[numPieces][k]);
+            pieceN[numPieces++] = numOut;
+        }
+        n = numIn;
+        for (k = 0; k < n; k++)
+            VectorCopy(in[k], cur[k]);
+    }
+    if (n < 3 || EC_LidArea(cur, n) < 0.005f)
+        return 0;
+    return numPieces ? numPieces : -1;  // -1: all of it inside the section
+}
+
+// a point of a built triangle as a vertex of its own: all of it from the triangle's three
+static int EC_LidVert(ecBuild_t* b, const int* tri, const vec3_t p) {
+    ecVert_t v[3], ab, out;
+    vec3_t n, e0, e1, e2, c;
+    float w[3], sum, shade = b->shade[tri[0]];
+    int k;
+
+    for (k = 0; k < 3; k++)
+        EC_UnpackVert(&b->verts[tri[k]], &v[k]);
+    R_VaoUnpackNormal(n, (int16_t*)b->verts[tri[0]].normal);
+    VectorSubtract(v[0].xyz, p, e0);
+    VectorSubtract(v[1].xyz, p, e1);
+    VectorSubtract(v[2].xyz, p, e2);
+    CrossProduct(e1, e2, c);
+    w[0] = VectorLength(c);
+    CrossProduct(e2, e0, c);
+    w[1] = VectorLength(c);
+    CrossProduct(e0, e1, c);
+    w[2] = VectorLength(c);
+    sum = w[0] + w[1] + w[2];
+    if (sum < 1e-12f)
+        return tri[0];
+    EC_LerpVert(&v[0], &v[1], (w[0] + w[1] > 1e-12f) ? w[1] / (w[0] + w[1]) : 0.0f, &ab);
+    EC_LerpVert(&ab, &v[2], w[2] / sum, &out);
+    VectorCopy(p, out.xyz);
+    return EC_BuildVert(b, &out, n, shade);
+}
+
+/*
+The block's end face lies across the edge where its stretch goes on in a
+crease: hidden by the curves until the notch opens beside it, where its
+corner would stand in the notch like a fin.  The faces in that plane lose
+the notch's section, and so does what lies a quarter of a unit behind it:
+the face's sunk copy and the end of the block's inner hull.
+*/
+static void EC_RimLids(void) {
+    static vec3_t pieces[8][EC_LID_PTS];
+    int pieceN[8];
+    int l, s, i, k, p, c;
+
+    for (l = 0; l < ecr.numLids; l++) {
+        const ecRimLid_t* L = &ecr.lids[l];
+
+        for (s = 0; s < ec.w->numsurfaces; s++) {
+            const msurface_t* surf = &ec.w->surfaces[s];
+            const srfBspSurface_t* cv = (const srfBspSurface_t*)surf->data;
+            ecBuild_t* b = &ec.builds[s];
+            const float* N;
+            qboolean fresh;
+            int numFace, num;
+
+            if (!ec.surfOk[s])
+                continue;
+            N = cv->cullPlane.normal;
+            if (fabs(DotProduct(N, L->dir)) < 0.999f || fabs(DotProduct(N, L->pts[0]) - cv->cullPlane.dist) > 0.05f)
+                continue;
+            for (k = 0; k < 3; k++) {
+                if (L->pts[0][k] < surf->cullinfo.bounds[0][k] - 1.0f || L->pts[0][k] > surf->cullinfo.bounds[1][k] + 1.0f)
+                    break;
+            }
+            if (k < 3)
+                continue;
+
+            fresh = !b->numIndexes && !b->numSafe[0] && !b->numSafe[1];
+            // does the section reach it at all?
+            if (fresh) {
+                for (i = 0; i + 2 < cv->numIndexes; i += 3) {
+                    if (EC_LidCut(L, N, cv->verts[cv->indexes[i]].xyz, cv->verts[cv->indexes[i + 1]].xyz, cv->verts[cv->indexes[i + 2]].xyz, pieces, pieceN, 8))
+                        break;
+                }
+                if (i + 2 >= cv->numIndexes)
+                    continue;
+            }
+            numFace = fresh ? cv->numIndexes : b->numFaceIndexes;
+            for (i = 0; i + 2 < numFace; i += 3) {
+                const float* t[3];
+                int idx[3];
+
+                for (k = 0; k < 3; k++)
+                    t[k] = fresh ? cv->verts[cv->indexes[i + k]].xyz : b->verts[b->indexes[i + k]].xyz;
+                num = EC_LidCut(L, N, t[0], t[1], t[2], pieces, pieceN, 8);
+                if (!num) {
+                    if (fresh) {
+                        for (k = 0; k < 3; k++) {
+                            ecVert_t v;
+                            vec3_t n;
+                            EC_UnpackVert(&cv->verts[cv->indexes[i + k]], &v);
+                            R_VaoUnpackNormal(n, (int16_t*)cv->verts[cv->indexes[i + k]].normal);
+                            idx[k] = EC_BuildVert(b, &v, n, 1.0f);
+                        }
+                        EC_BuildTri(b, idx[0], idx[1], idx[2]);
+                    }
+                    continue;
+                }
+                if (!fresh)
+                    b->indexes[i + 1] = b->indexes[i + 2] = b->indexes[i];  // gone; its pieces follow
+                for (p = 0; p < num; p++) {
+                    int first = -1, prev = -1;
+                    for (c = 0; c < pieceN[p]; c++) {
+                        ecVert_t v;
+                        int cur;
+                        EC_SampleSurface(s, pieces[p][c], &v);
+                        VectorCopy(pieces[p][c], v.xyz);
+                        cur = EC_BuildVert(b, &v, N, 1.0f);
+                        if (c == 0) {
+                            first = cur;
+                        } else if (c >= 2 && first != prev && prev != cur && first != cur) {
+                            if (fresh) {
+                                EC_BuildTri(b, first, prev, cur);
+                            } else {
+                                EC_GROW(b->safe[0], b->numSafe[0], b->maxSafe[0], 3);
+                                b->safe[0][b->numSafe[0]++] = first;
+                                b->safe[0][b->numSafe[0]++] = prev;
+                                b->safe[0][b->numSafe[0]++] = cur;
+                            }
+                        }
+                        prev = cur;
+                    }
+                }
+            }
+            if (fresh)
+                b->numFaceIndexes = b->numIndexes;
+            ecr.numLidFaces++;
+        }
+
+        // what lies just behind it: the face's sunk copy, the end of the block's inner hull
+        for (s = 0; s < ec.w->numsurfaces; s++) {
+            const msurface_t* surf = &ec.w->surfaces[s];
+            ecBuild_t* b = &ec.builds[s];
+            int list;
+
+            if (!b->numSafe[0] && !b->numSafe[1])
+                continue;
+            for (k = 0; k < 3; k++) {
+                if (L->pts[0][k] < surf->cullinfo.bounds[0][k] - 1.0f || L->pts[0][k] > surf->cullinfo.bounds[1][k] + 1.0f)
+                    break;
+            }
+            if (k < 3)
+                continue;
+            for (list = 0; list < 2; list++) {
+                int end = b->numSafe[list];
+
+                for (i = 0; i + 2 < end; i += 3) {
+                    int tri[3], num;
+                    vec3_t t[3], e1, e2, n, d;
+                    float off;
+
+                    for (k = 0; k < 3; k++) {
+                        tri[k] = b->safe[list][i + k];
+                        VectorCopy(b->verts[tri[k]].xyz, t[k]);
+                    }
+                    VectorSubtract(t[1], t[0], e1);
+                    VectorSubtract(t[2], t[0], e2);
+                    CrossProduct(e1, e2, n);
+                    if (VectorNormalize(n) < 1e-6f || fabs(DotProduct(n, L->dir)) < 0.999f)
+                        continue;
+                    VectorSubtract(t[0], L->pts[0], d);
+                    off = fabs(DotProduct(d, L->dir));
+                    if (off < 0.01f || off > 0.5f)
+                        continue;
+                    num = EC_LidCut(L, L->dir, t[0], t[1], t[2], pieces, pieceN, 8);
+                    if (!num)
+                        continue;
+                    for (p = 0; p < num; p++) {
+                        int first = -1, prev = -1;
+                        for (c = 0; c < pieceN[p]; c++) {
+                            int cur = EC_LidVert(b, tri, pieces[p][c]);
+                            if (c == 0) {
+                                first = cur;
+                            } else if (c >= 2 && first != prev && prev != cur && first != cur) {
+                                EC_GROW(b->safe[list], b->numSafe[list], b->maxSafe[list], 3);
+                                b->safe[list][b->numSafe[list]++] = first;
+                                b->safe[list][b->numSafe[list]++] = prev;
+                                b->safe[list][b->numSafe[list]++] = cur;
+                            }
+                            prev = cur;
+                        }
+                    }
+                    b->safe[list][i + 1] = b->safe[list][i + 2] = b->safe[list][i];  // gone; its pieces are at the end
+                }
+            }
+        }
+    }
+}
+
+static void EC_FreeRims(void) {
+    int s;
+
+    if (ecr.widx) {
+        for (s = 0; s < ecr.numWidx; s++)
+            EC_FREE(ecr.widx[s]);
+    }
+    EC_FREE(ecr.widx);
+    EC_FREE(ecr.wq);
+    EC_FREE(ecr.wpos);
+    EC_FREE(ecr.wnext);
+    EC_FREE(ecr.edges);
+    EC_FREE(ecr.rims);
+    EC_FREE(ecr.segs);
+    EC_FREE(ecr.samples);
+    EC_FREE(ecr.vRim);
+    EC_FREE(ecr.vSample);
+    EC_FREE(ecr.vEnd);
+    EC_FREE(ecr.vSeg);
+    EC_FREE(ecr.vDeg);
+    EC_FREE(ecr.chains);
+    EC_FREE(ecr.chainV);
+    EC_FREE(ecr.chainE);
+    EC_FREE(ecr.lids);
+    EC_FREE(ec_rimJoints);
+    ec_numRimJoints = ec_maxRimJoints = 0;
+    Com_Memset(&ecr, 0, sizeof(ecr));
+}
+
+static ecRimSeg_t ec_rimTmp[EC_RIM_MAX_CHAIN];
+
+// the creases between curves, found before the stretches: where one starts decides how a stretch ends
+static void EC_FindRims(void) {
     int s, i, k, numRim = 0;
     int* adjFirst = NULL;
     int* adjList = NULL;
     byte* brk = NULL;
-    byte* used = NULL;
-    int savedSafety = ec_safety;
     static int V[EC_RIM_MAX_CHAIN + 1], E[EC_RIM_MAX_CHAIN];
 
-    Com_Memset(&ecr, 0, sizeof(ecr));
+    EC_FreeRims();
     if (!r_edgeChipCurves->integer)
         return;
-    ec_safety = 0;
     for (i = 0; i < EC_RIM_HASH; i++)
         ecr.whead[i] = ecr.ehead[i] = -1;
     ecr.widx = calloc(ec.w->numsurfaces + 1, sizeof(*ecr.widx));
+    ecr.numWidx = ec.w->numsurfaces;
 
     // the curves' triangles by their edges
     for (s = 0; s < ec.w->numsurfaces; s++) {
@@ -5131,7 +5650,7 @@ static void EC_BuildRims(void) {
         const srfBspSurface_t* cv = (const srfBspSurface_t*)surf->data;
         qboolean ok = qtrue;
 
-        if (ec.builds[s].numIndexes || !EC_RimSurfaceOk(surf))
+        if (!EC_RimSurfaceOk(surf))
             continue;
         for (i = 0; i < cv->numIndexes; i++)
             ok = ok && cv->indexes[i] < (glIndex_t)cv->numVerts;
@@ -5215,6 +5734,7 @@ static void EC_BuildRims(void) {
         ecr.vSample = malloc(sizeof(int) * (ecr.numW + 1));
         ecr.vEnd = calloc(ecr.numW + 1, 1);
         ecr.vSeg = calloc(ecr.numW + 1, sizeof(int));
+        ecr.vDeg = calloc(ecr.numW + 1, 1);
         for (i = 0; i < ecr.numW; i++)
             ecr.vRim[i] = ecr.vSample[i] = -1;
         for (i = 0; i < ecr.numEdges; i++) {
@@ -5235,6 +5755,7 @@ static void EC_BuildRims(void) {
         for (i = 0; i < ecr.numW; i++) {
             int deg = adjFirst[i + 1] - adjFirst[i];
 
+            ecr.vDeg[i] = MIN(deg, 2);
             if (deg != 2) {
                 brk[i] = 1;
             } else {
@@ -5300,11 +5821,202 @@ static void EC_BuildRims(void) {
                             break;
                         e = e2;
                     }
-                    if (n > 0)
-                        EC_RimChain(V, E, n);
+                    if (n > 0) {
+                        float len;
+                        int total;
+
+                        // only those that will be chipped: a stretch that goes on into one counts on it
+                        if (EC_RimSegs(V, E, n, ec_rimTmp, &len, &total) && len >= 3.0f * EC_TAPER) {
+                            ecRimChain_t* ch;
+
+                            EC_GROW(ecr.chains, ecr.numChains, ecr.maxChains, 1);
+                            EC_GROW(ecr.chainV, ecr.numChainV, ecr.maxChainV, n + 1);
+                            EC_GROW(ecr.chainE, ecr.numChainE, ecr.maxChainE, n + 1);
+                            ch = &ecr.chains[ecr.numChains++];
+                            ch->firstV = ecr.numChainV;
+                            ch->n = n;
+                            ch->joint[0] = ch->joint[1] = -1;
+                            Com_Memcpy(ecr.chainV + ecr.numChainV, V, sizeof(int) * (n + 1));
+                            Com_Memcpy(ecr.chainE + ecr.numChainV, E, sizeof(int) * n);
+                            ecr.numChainV += n + 1;
+                            ecr.numChainE = ecr.numChainV;
+                        }
+                    }
                 }
             }
         }
+    }
+    free(adjFirst);
+    free(adjList);
+    free(brk);
+}
+
+/*
+The stretches' ends are known (the first pass): a crease that starts at one,
+in line with it, between two curves that go on in the planes of the stretch's
+faces and whose borders there run straight away from the edge, is a joint as
+two stretches in a row are.
+*/
+static void EC_FindRimJoints(void) {
+    int c, end, a, wa, s, j;
+    static int skip[2 * EC_RIM_MAX_CHAIN];
+
+    ec_numRimJoints = 0;
+    for (c = 0; c < ecr.numChains; c++) {
+        ecRimChain_t* ch = &ecr.chains[c];
+        const int* V = ecr.chainV + ch->firstV;
+        const int* E = ecr.chainE + ch->firstV;
+        float len;
+        int total, numSkip = 0;
+        qboolean segs = qfalse;
+
+        ch->joint[0] = ch->joint[1] = -1;
+        if (V[0] == V[ch->n])
+            continue;
+        for (end = 0; end < 2; end++) {
+            int v = V[end ? ch->n : 0], vNext = V[end ? ch->n - 1 : 1];
+            const ecRimSeg_t* g;
+            const float* P = ecr.wpos[v];
+            vec3_t t;
+            qboolean done = qfalse;
+
+            if (ecr.vDeg[v] != 1) {
+                continue;
+            }
+            VectorSubtract(ecr.wpos[vNext], P, t);
+            VectorNormalize(t);
+            for (a = 0; a < ec.numEdges && !done; a++) {
+                const ecEdge_t* A = &ec.edges[a];
+
+                for (wa = 0; wa < 2 && !done; wa++) {
+                    vec3_t pa, bd;
+                    ecRimJoint_t* J;
+                    ecJoint_t* jt;
+                    int face[2] = {-1, -1};
+                    float cap[2];
+                    qboolean ok = qtrue;
+
+                    VectorMA(A->org, wa ? A->ub : A->ua, A->dir, pa);
+                    if (DistanceSquared(pa, P) > 0.05f * 0.05f)
+                        continue;
+                    // in line, the crease leaving the way the stretch arrives
+                    if (DotProduct(A->dir, t) * (wa ? 1.0f : -1.0f) < 0.99f)
+                        continue;
+                    if (!segs) {
+                        if (!EC_RimSegs(V, E, ch->n, ec_rimTmp, &len, &total))
+                            break;
+                        segs = qtrue;
+                        for (j = 0; j < ch->n; j++) {
+                            for (s = 0; s < 2; s++) {
+                                int q;
+                                for (q = 0; q < numSkip && skip[q] != ec_rimTmp[j].surf[s]; q++)
+                                    ;
+                                if (q == numSkip)
+                                    skip[numSkip++] = ec_rimTmp[j].surf[s];
+                            }
+                        }
+                    }
+                    g = &ec_rimTmp[end ? ch->n - 1 : 0];
+                    for (s = 0; s < 2; s++) {
+                        for (j = 0; j < 2; j++) {
+                            if (DotProduct(g->n[s], A->n[j]) > 0.99f)
+                                face[s] = j;
+                        }
+                    }
+                    if (face[0] < 0 || face[1] < 0 || face[0] == face[1])
+                        continue;
+                    if (EC_JointAt(A, pa))
+                        continue;  // goes on in another stretch already
+                    for (s = 0; s < 2 && ok; s++) {
+                        ok = EC_RimBorderDir(v, g->surf[s], g->surf[s], vNext, vNext, A->t[face[s]], bd, &cap[s]) && DotProduct(bd, A->t[face[s]]) > 0.9995f;
+                        cap[s] = MIN(cap[s], MAX(0.45f * g->h[s], 0.0f));
+                    }
+                    if (!ok) {
+                        continue;
+                    }
+                    ec_blockSkip = skip;
+                    ec_numBlockSkip = numSkip;
+                    ok = !EC_JointBlocked(A, pa, 8.0f * ec.depthScale + 1.0f);
+                    ec_blockSkip = NULL;
+                    ec_numBlockSkip = 0;
+                    if (!ok)
+                        continue;
+
+                    EC_GROW(ec_joints, ec_numJoints, ec_maxJoints, 1);
+                    EC_GROW(ec_rimJoints, ec_numRimJoints, ec_maxRimJoints, 1);
+                    if (!ec_joints || !ec_rimJoints)
+                        return;
+                    jt = &ec_joints[ec_numJoints++];
+                    VectorCopy(pa, jt->p);
+                    VectorCopy(A->dir, jt->dir);
+                    VectorCopy(A->n[0], jt->n[0]);
+                    VectorCopy(A->n[1], jt->n[1]);
+                    J = &ec_rimJoints[ec_numRimJoints];
+                    Com_Memset(J, 0, sizeof(*J));
+                    J->chain = c;
+                    J->end = end;
+                    J->edge = a;
+                    J->which = wa;
+                    J->face[0] = face[0];
+                    J->face[1] = face[1];
+                    J->cap[0] = cap[0];
+                    J->cap[1] = cap[1];
+                    ch->joint[end] = ec_numRimJoints++;
+                    done = qtrue;
+                }
+            }
+        }
+    }
+}
+
+// the stretch's last sample is the crease's first: as deep as both allow, or closed
+static int EC_JoinRims(void) {
+    int i, s, joined = 0;
+
+    for (i = 0; i < ec_numRimJoints; i++) {
+        ecRimJoint_t* J = &ec_rimJoints[i];
+        const ecEdge_t* A = &ec.edges[J->edge];
+        int si = A->firstSample + (J->which ? A->numSamples - 1 : 0);
+
+        J->open = 0;
+        if (!A->numSamples)
+            continue;
+        if (A->join[J->which]) {
+            for (s = 0; s < 2; s++) {
+                J->d[s] = MIN(ec.sd[J->face[s]][si], J->cap[s]);
+                ec.sd[J->face[s]][si] = J->d[s];
+            }
+            J->open = (J->d[0] >= 0.05f && J->d[1] >= 0.05f);
+        }
+        if (!J->open) {
+            ec.sd[0][si] = ec.sd[1][si] = 0.0f;
+            ec.sr[si] = ec.sr2[si] = 0.0f;
+            continue;
+        }
+        joined++;
+        if (r_edgeChipDebug->integer & 1) {
+            vec3_t at;
+            VectorMA(A->org, J->which ? A->ub : A->ua, A->dir, at);
+            ri.Printf(PRINT_ALL, "edgechip: joint with a curved rim at (%.1f %.1f %.1f) dir (%.2f %.2f %.2f), cut %.2f %.2f deep\n", at[0], at[1], at[2], A->dir[0], A->dir[1], A->dir[2],
+                      J->d[0], J->d[1]);
+        }
+    }
+    return joined;
+}
+
+static void EC_BuildRims(void) {
+    int s, i, k;
+    byte* used = NULL;
+    int savedSafety = ec_safety;
+
+    if (!ecr.numChains) {
+        EC_FreeRims();
+        return;
+    }
+    ec_safety = 0;
+    for (i = 0; i < ecr.numChains; i++) {
+        const ecRimChain_t* ch = &ecr.chains[i];
+        EC_RimChain(ch, ecr.chainV + ch->firstV, ecr.chainE + ch->firstV, ch->n);
     }
 
     // the curves again, then their chamfers
@@ -5320,6 +6032,7 @@ static void EC_BuildRims(void) {
         }
         for (i = 0; i < ecr.numRims; i++)
             EC_RimStrip(&ecr.rims[i]);
+        EC_RimLids();
         if (r_edgeChipDebug->integer & 1)
             ri.Printf(PRINT_ALL, "edgechip: curved rims: %d open edges the plain curves did not have\n", EC_RimAudit(used));
     }
@@ -5336,23 +6049,22 @@ static void EC_BuildRims(void) {
             ECK_AddSeg(ecr.wpos[g->v[0]], ecr.wpos[g->v[1]], reach + 1.0f);
         }
     }
-    for (s = 0; s < ec.w->numsurfaces; s++)
-        EC_FREE(ecr.widx[s]);
-    EC_FREE(ecr.widx);
-    EC_FREE(ecr.wq);
-    EC_FREE(ecr.wpos);
-    EC_FREE(ecr.wnext);
-    EC_FREE(ecr.edges);
-    EC_FREE(ecr.rims);
-    EC_FREE(ecr.segs);
-    EC_FREE(ecr.samples);
-    EC_FREE(ecr.vRim);
-    EC_FREE(ecr.vSample);
-    EC_FREE(ecr.vEnd);
-    EC_FREE(ecr.vSeg);
-    EC_FREE(adjFirst);
-    EC_FREE(adjList);
-    EC_FREE(brk);
+    // the counts stay for the summary
+    {
+        int numRims = ecr.numRims, numHeld = ecr.numHeld, numTris = ecr.numTris, numSlid = ecr.numSlid, numPinned = ecr.numPinned, numJoined = ecr.numJoined;
+        int numLidFaces = ecr.numLidFaces;
+        float length = ecr.length;
+
+        EC_FreeRims();
+        ecr.numRims = numRims;
+        ecr.numHeld = numHeld;
+        ecr.numTris = numTris;
+        ecr.numSlid = numSlid;
+        ecr.numPinned = numPinned;
+        ecr.numJoined = numJoined;
+        ecr.numLidFaces = numLidFaces;
+        ecr.length = length;
+    }
     EC_FREE(used);
     ec_safety = savedSafety;
 }
@@ -6344,13 +7056,14 @@ static void EC_FaceBackstop(int surfNum, ecBuild_t* b, const vec3_t normal) {
 
             q.n = MIN(pl[cur].count[p], EC_MAX_PPTS);
             Com_Memcpy(q.v, pl[cur].v + pl[cur].first[p], q.n * sizeof(ecVert_t));
-            // (inside the stretch's ends by a margin: the chips taper to nothing there, and the V is closed)
-            EC_Split(&q, e->dir, orgU + e->ua + EC_BACKSTOP_MARGIN, &front, &back);
+            // (inside the stretch's ends by a margin: the chips taper to nothing there, and the V is closed;
+            // past them where the stretch goes on in a neighbour, the notch being open to the very end)
+            EC_Split(&q, e->dir, orgU + e->ua + (e->join[0] ? -EC_BACKSTOP_MARGIN : EC_BACKSTOP_MARGIN), &front, &back);
             EC_PolysAdd(&pl[cur ^ 1], back.v, back.n);  // before the stretch
             if (front.n < 3)
                 continue;
             q = front;
-            EC_Split(&q, e->dir, orgU + e->ub - EC_BACKSTOP_MARGIN, &front, &mid);
+            EC_Split(&q, e->dir, orgU + e->ub - (e->join[1] ? -EC_BACKSTOP_MARGIN : EC_BACKSTOP_MARGIN), &front, &mid);
             EC_PolysAdd(&pl[cur ^ 1], front.v, front.n);  // after it
             if (mid.n < 3)
                 continue;
@@ -7866,6 +8579,7 @@ void R_EdgeChipWorld(world_t* w, const byte* fileBase, int fileLen, const dheade
     tEdges = ri.Milliseconds();
     EC_FindCandidates();
     EC_BuildTouchGrid();
+    EC_FindRims();
     EC_FindEdges();
     EC_FreeTouchGrid();
     if (r_edgeChipDebug->integer & 2) {
@@ -8071,6 +8785,8 @@ void R_EdgeChipWorld(world_t* w, const byte* fileBase, int fileLen, const dheade
         ri.Printf(PRINT_ALL, "edgechip: curved rims going on into the next curve: %d vertexes slid along the border, %d left in place\n", ecr.numSlid, ecr.numPinned);
     if (ec_numJoined)
         ri.Printf(PRINT_ALL, "r_edgeChip: %d joints where a stretch goes on in the next brush\n", ec_numJoined);
+    if (ec_numRimJoined)
+        ri.Printf(PRINT_ALL, "r_edgeChip: %d joints where a stretch goes on in a curved rim (%d still open after the cut, %d end faces cut back)\n", ec_numRimJoined, ecr.numJoined, ecr.numLidFaces);
 
     if (r_edgeChipDebug->integer & 1)
         ri.Printf(PRINT_ALL, "edgechip: load times: sides %d ms, edges %d ms, chips %d ms, sealing %d ms, safety %d ms, buffer %d ms%s\n", tEdges - startTime,
