@@ -989,13 +989,15 @@ static int EC_IntervalCmp(const void* a, const void* b) {
 }
 
 #define EC_BGRID_CELL 64.0f
-#define EC_BGRID_HASH (1 << 14)
+#define EC_BGRID_HASH (1 << 14)        // buckets at least: as many as entries (a power of two), up to EC_BGRID_MAXHASH
+#define EC_BGRID_MAXHASH (1 << 23)
 #define EC_BGRID_MAXCELLS 4096         // a brush over more cells goes to the list tested every time
 #define EC_BGRID_MAXENTRIES (8 << 20)  // all brushes together; past it, brushes go to that list too
 #define EC_GRID_MAXQUERY 65536         // a query box over more cells looks at every brush
 
 static struct {
-    int head[EC_BGRID_HASH];
+    int* head;  // hashMask + 1 buckets
+    unsigned hashMask;
     int *next, *brush;
     int num, max, maxBrush;
     vec3_t* mins;
@@ -1016,8 +1018,9 @@ static struct {
     qboolean failed;  // what stands around is not known (out of memory): nothing is free
 } ecf;
 
+// the bucket of a cell is this & ecb.hashMask
 static unsigned EC_BGridHash(int x, int y, int z) {
-    return EC_Hash((unsigned)x * 73856093U ^ (unsigned)y * 19349663U ^ (unsigned)z * 83492791U) & (EC_BGRID_HASH - 1);
+    return EC_Hash((unsigned)x * 73856093U ^ (unsigned)y * 19349663U ^ (unsigned)z * 83492791U);
 }
 
 // the grid cells of a box, clamped to the world; returns how many (0 when the box is empty or not a number)
@@ -1040,14 +1043,14 @@ static double EC_BGridCells(const vec3_t mins, const vec3_t maxs, int lo[3], int
 // a coarse grid of the solid brushes by their bounds (the axial planes every compiled brush has)
 static void EC_BuildBrushGrid(void) {
     int b, i, x, y, z;
+    unsigned hashSize;
 
+    EC_FREE(ecb.head);
     ecb.mins = malloc((ec.numBrushes + 1) * sizeof(vec3_t));
     ecb.maxs = malloc((ec.numBrushes + 1) * sizeof(vec3_t));
     ecb.stamp = calloc(ec.numBrushes + 1, sizeof(int));
     ecb.big = malloc((ec.numBrushes + 1) * sizeof(int));
     ecb.num = ecb.numBig = 0;
-    for (i = 0; i < EC_BGRID_HASH; i++)
-        ecb.head[i] = -1;
     if (!ecb.mins || !ecb.maxs || !ecb.stamp || !ecb.big) {
         EC_FREE(ecb.stamp);  // nothing gathered: see EC_GatherFree
         return;
@@ -1099,14 +1102,30 @@ static void EC_BuildBrushGrid(void) {
                         EC_FREE(ecb.stamp);  // out of memory: nothing gathered, see EC_GatherFree
                         return;
                     }
-                    ecb.next[ecb.num] = ecb.head[h];
-                    ecb.brush[ecb.num] = b;
-                    ecb.head[h] = ecb.num++;
+                    ecb.next[ecb.num] = (int)h;  // its cell, until the buckets are made below
+                    ecb.brush[ecb.num++] = b;
                 }
+    }
+    // as many buckets as entries: with a fixed few, a map of many large brushes (distantscreams: 3.5 million
+    // entries) walked hundreds of entries of other cells for every cell of every query, ten seconds of the load
+    for (hashSize = EC_BGRID_HASH; hashSize < (unsigned)ecb.num && hashSize < EC_BGRID_MAXHASH; hashSize <<= 1) {
+    }
+    ecb.head = malloc(hashSize * sizeof(int));
+    if (!ecb.head) {
+        EC_FREE(ecb.stamp);  // out of memory: nothing gathered, see EC_GatherFree
+        return;
+    }
+    ecb.hashMask = hashSize - 1;
+    Com_Memset(ecb.head, -1, hashSize * sizeof(int));
+    for (i = 0; i < ecb.num; i++) {
+        unsigned h = (unsigned)ecb.next[i] & ecb.hashMask;
+        ecb.next[i] = ecb.head[h];
+        ecb.head[h] = i;
     }
 }
 
 static void EC_FreeBrushGrid(void) {
+    EC_FREE(ecb.head);
     EC_FREE(ecb.next);
     EC_FREE(ecb.brush);
     EC_FREE(ecb.mins);
@@ -1164,7 +1183,7 @@ static void EC_BrushesInBox(const vec3_t mins, const vec3_t maxs) {
         for (y = lo[1]; y <= hi[1]; y++)
             for (z = lo[2]; z <= hi[2]; z++) {
                 int n;
-                for (n = ecb.head[EC_BGridHash(x, y, z)]; n >= 0; n = ecb.next[n]) {
+                for (n = ecb.head[EC_BGridHash(x, y, z) & ecb.hashMask]; n >= 0; n = ecb.next[n]) {
                     int b = ecb.brush[n];
                     if (ecb.stamp[b] == ecb.curStamp)
                         continue;
