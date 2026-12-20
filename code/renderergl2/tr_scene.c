@@ -388,8 +388,8 @@ void RE_RenderScene(const refdef_t* fd) {
         ri.Error(ERR_DROP, "R_RenderScene: NULL worldmodel");
     }
 
-    // r_edgeChip checking aids (edgechip_sweep, edgechip_view)
-    if (r_edgeChip->integer && R_EdgeChipSweepView(fd, &chipView, &worldOnly))
+    // r_edgeChip checking aids (edgechip_sweep, edgechip_view; the held view also with r_edgeChip 0, to compare)
+    if (R_EdgeChipSweepView(fd, &chipView, &worldOnly))
         fd = &chipView;
 
     RE_BeginScene(fd);
