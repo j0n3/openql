@@ -602,7 +602,7 @@ void CL_MenuDemoInit(void) {
     Cvar_SetDescription(cl_menuDemoCams, "Cameras each of the menu's frags gets before the next one");
     cl_menuDemoClips = Cvar_Get("cl_menuDemoClips", "3", CVAR_ARCHIVE);
     Cvar_SetDescription(cl_menuDemoClips, "Frags the menu takes from a demo before the next demo");
-    Cvar_SetDescription(Cvar_Get("ui_menuDemoDim", "0.45", CVAR_ARCHIVE), "How much the menu darkens the frags behind it, 0 to 0.95");
+    Cvar_SetDescription(Cvar_Get("ui_menuDemoDim", "0.35", CVAR_ARCHIVE), "How much the menu darkens the frags behind it, 0 to 0.95");
     Cvar_Get("cl_menuDemoFade", "0", CVAR_ROM);
     Cvar_Get("cl_menuDemoLabel", "", CVAR_ROM);
     srand((unsigned)Sys_Milliseconds() ^ (unsigned)time(NULL));

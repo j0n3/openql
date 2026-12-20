@@ -128,6 +128,7 @@ qhandle_t RE_RegisterShader(const char* name);
 qhandle_t RE_RegisterShaderNoMip(const char* name);
 qhandle_t RE_RegisterShaderFromImage(const char* name, int lightmapIndex, image_t* image, qboolean mipRawImage);
 qhandle_t RE_RegisterShaderFromRaw(const char* name, const byte* rgba, int width, int height);
+qhandle_t RE_ScratchShader(int client);
 
 void R_InitFonts(void);
 void R_FontShutdown(void);

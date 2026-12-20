@@ -109,6 +109,8 @@ typedef struct {
     void (*LowLatencyFlash)(void);
 
     qhandle_t (*RegisterShaderFromRaw)(const char* name, const byte* rgba, int width, int height);
+    // a 2D shader of the picture UploadCinematic keeps for `client`; NULL or 0 where the renderer has none
+    qhandle_t (*ScratchShader)(int client);
 
     void (*PrefetchSkin)(const char* name);
 } refexport_t;

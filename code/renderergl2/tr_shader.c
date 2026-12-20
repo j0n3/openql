@@ -2815,6 +2815,14 @@ qhandle_t RE_RegisterShaderFromRaw(const char* name, const byte* rgba, int width
     return RE_RegisterShaderFromImage(name, LIGHTMAP_2D, image, qfalse);
 }
 
+// the picture RE_UploadCinematic keeps for `client`, to be drawn like any other 2D picture
+qhandle_t RE_ScratchShader(int client) {
+    if (client < 0 || client >= (int)ARRAY_LEN(tr.scratchImage) || !tr.scratchImage[client]) {
+        return 0;
+    }
+    return RE_RegisterShaderFromImage(va("*scratch%d", client), LIGHTMAP_2D, tr.scratchImage[client], qfalse);
+}
+
 qhandle_t RE_RegisterShaderLightMap(const char* name, int lightmapIndex) {
     shader_t* sh;
 

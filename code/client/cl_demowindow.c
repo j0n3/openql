@@ -346,6 +346,7 @@ qboolean CL_DemoWindowBackdropDraw(float alpha) {
     static byte blank[16 * 16 * 4];
     float sw = cls.glconfig.vidWidth, sh = cls.glconfig.vidHeight, w, h;
     vec4_t color = {1.0f, 1.0f, 1.0f, 1.0f};
+    qhandle_t shader;
     int seq, slot;
 
     if (!CL_DemoWindowBackdropRunning() || !dw->seq || !dw->width || !dw->height) {
@@ -364,19 +365,18 @@ qboolean CL_DemoWindowBackdropDraw(float alpha) {
         h = sh;
         w = sh * dw->width / dw->height;
     }
-    if (Cvar_VariableIntegerValue("cl_menuDemoDebug")) {
-        static int last;
-        if (Sys_Milliseconds() - last > 1000) {
-            unsigned sum = 0; int i, n = dw->width * dw->height;
-            last = Sys_Milliseconds();
-            for (i = 0; i < n; i += 97) sum += dw->frames[slot][i * 4] + dw->frames[slot][i * 4 + 1] + dw->frames[slot][i * 4 + 2];
-            Com_Printf("MDDEBUG seq %d %dx%d mean %.1f live %d state %d rect %d %d %d %d\n", seq, dw->width, dw->height, sum / (3.0f * (n / 97 + 1)), dw->backdropLive, dw->backdropState & 0xff, (int)((sw - w) * 0.5f), (int)((sh - h) * 0.5f), (int)w, (int)h);
-        }
-    }
+    // as a picture among the frame's other pictures, so that the menu drawn after it lies over it, when the renderer
+    // can (drawn raw it is drawn at once, ahead of what was queued before it)
+    shader = re.ScratchShader ? re.ScratchShader(DW_HANDLE) : 0;
     color[3] = alpha;
     re.SetColor(color);
-    re.DrawStretchRaw((int)((sw - w) * 0.5f), (int)((sh - h) * 0.5f), (int)w, (int)h, dw->width, dw->height, dw->frames[slot], DW_HANDLE,
-                      seq != dwLastSeq);
+    if (shader) {
+        re.UploadCinematic(dw->width, dw->height, dw->width, dw->height, dw->frames[slot], DW_HANDLE, seq != dwLastSeq);
+        re.DrawStretchPic((sw - w) * 0.5f, (sh - h) * 0.5f, w, h, 0.0f, 0.0f, 1.0f, 1.0f, shader);
+    } else {
+        re.DrawStretchRaw((int)((sw - w) * 0.5f), (int)((sh - h) * 0.5f), (int)w, (int)h, dw->width, dw->height, dw->frames[slot],
+                          DW_HANDLE, seq != dwLastSeq);
+    }
     re.SetColor(NULL);
     dwLastSeq = seq;
     return qtrue;
