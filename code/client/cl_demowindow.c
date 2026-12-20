@@ -725,6 +725,14 @@ void CL_DemoWindowWait(void) {
     }
     if (!com_demoWindowParent) {
         if (dwProcess) {
+            // (the backdrop is behind the menu, in slow motion: 60 frames of it a second are plenty, however fast the menu runs)
+            static int lastBeat;
+            int now = Sys_Milliseconds();
+
+            if (dw->backdrop && now - lastBeat < 16 && now >= lastBeat) {
+                return;
+            }
+            lastBeat = now;
             dw->heartbeat++;
             Sys_SignalRaise(dwTick);
             if (dwOpen && dw->playing != dw->load) {
