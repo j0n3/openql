@@ -2649,8 +2649,11 @@ void R_CreateBuiltinImages(void) {
             data[0][0][3] = 255;
             p = data;
 
-            tr.calcLevelsImage = R_CreateImage("*calcLevels", p, 1, 1, IMGTYPE_COLORALPHA, IMGFLAG_NO_COMPRESSION | IMGFLAG_CLAMPTOEDGE, hdrFormat);
-            tr.targetLevelsImage = R_CreateImage("*targetLevels", p, 1, 1, IMGTYPE_COLORALPHA, IMGFLAG_NO_COMPRESSION | IMGFLAG_CLAMPTOEDGE, hdrFormat);
+            for (x = 0; x < MAX_EXPOSURE_VIEWS; x++) {
+                tr.viewLevelsImage[x] = R_CreateImage(va("*calcLevels%d", x), p, 1, 1, IMGTYPE_COLORALPHA, IMGFLAG_NO_COMPRESSION | IMGFLAG_CLAMPTOEDGE, hdrFormat);
+                tr.viewTargetLevelsImage[x] = R_CreateImage(va("*targetLevels%d", x), p, 1, 1, IMGTYPE_COLORALPHA, IMGFLAG_NO_COMPRESSION | IMGFLAG_CLAMPTOEDGE, hdrFormat);
+            }
+            tr.calcLevelsImage = tr.viewLevelsImage[0];
             tr.fixedLevelsImage = R_CreateImage("*fixedLevels", p, 1, 1, IMGTYPE_COLORALPHA, IMGFLAG_NO_COMPRESSION | IMGFLAG_CLAMPTOEDGE, hdrFormat);
         }
 

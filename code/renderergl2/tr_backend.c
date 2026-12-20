@@ -1410,6 +1410,10 @@ const void* RB_PostProcess(const void* data) {
         backEnd.viewParms = cmd->viewParms;
     }
 
+    // indirect light and lens flares read the levels before the tone mapping
+    if (r_hdr->integer && (r_autoExposure->integer || r_forceAutoExposure->integer))
+        RB_SelectExposureView(backEnd.refdef.vieworg);
+
     srcFbo = tr.renderFbo;
     dstFbo = tr.renderFbo;
 

@@ -316,16 +316,18 @@ void FBO_Init(void) {
         }
     }
 
-    if (tr.calcLevelsImage) {
-        tr.calcLevelsFbo = FBO_Create("_calclevels", tr.calcLevelsImage->width, tr.calcLevelsImage->height);
-        FBO_AttachImage(tr.calcLevelsFbo, tr.calcLevelsImage, GL_COLOR_ATTACHMENT0, 0);
-        R_CheckFBO(tr.calcLevelsFbo);
-    }
+    if (tr.viewLevelsImage[0]) {
+        for (i = 0; i < MAX_EXPOSURE_VIEWS; i++) {
+            tr.viewLevelsFbo[i] = FBO_Create(va("_calclevels%d", i), 1, 1);
+            FBO_AttachImage(tr.viewLevelsFbo[i], tr.viewLevelsImage[i], GL_COLOR_ATTACHMENT0, 0);
+            R_CheckFBO(tr.viewLevelsFbo[i]);
 
-    if (tr.targetLevelsImage) {
-        tr.targetLevelsFbo = FBO_Create("_targetlevels", tr.targetLevelsImage->width, tr.targetLevelsImage->height);
-        FBO_AttachImage(tr.targetLevelsFbo, tr.targetLevelsImage, GL_COLOR_ATTACHMENT0, 0);
-        R_CheckFBO(tr.targetLevelsFbo);
+            tr.viewTargetLevelsFbo[i] = FBO_Create(va("_targetlevels%d", i), 1, 1);
+            FBO_AttachImage(tr.viewTargetLevelsFbo[i], tr.viewTargetLevelsImage[i], GL_COLOR_ATTACHMENT0, 0);
+            R_CheckFBO(tr.viewTargetLevelsFbo[i]);
+        }
+        tr.calcLevelsFbo = tr.viewLevelsFbo[0];
+        tr.targetLevelsFbo = tr.viewTargetLevelsFbo[0];
     }
 
     if (tr.quarterImage[0]) {

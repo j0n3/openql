@@ -21,17 +21,87 @@ Foundation, Inc., 51 Franklin St, Fifth Floor, Boston, MA  02110-1301  USA
 */
 #include "tr_local.h"
 
+// a camera moves less than this between two frames, or it is taken for a cut
+#define EXPOSURE_MAX_MOVE 128.0f
+
+/*
+Auto exposure adapts over many frames, so each camera on screen needs levels
+of its own: with one for all, the second half of a split screen was exposed
+for the first.  Views carry no identity, so a view goes on with the levels of
+the nearest camera of the last frames, which follows it when the layout
+changes and it is drawn in another place; after a cut, with those of the view
+drawn in its place before, adapting as ever; and a view that is new on screen
+gets levels of its own, which take the first measure at once.
+
+Called once per view, before the effects that read tr.calcLevelsImage.
+*/
+void RB_SelectExposureView(const vec3_t origin) {
+    exposureView_t *view, *nearest = NULL, *samePlace = NULL, *oldest = NULL;
+    float best = EXPOSURE_MAX_MOVE * EXPOSURE_MAX_MOVE;
+    int i, order = 0;
+
+    if (!tr.viewLevelsFbo[0])
+        return;
+
+    for (i = 0; i < MAX_EXPOSURE_VIEWS; i++) {
+        view = &tr.exposureViews[i];
+        if (view->frame == tr.frameCount) {
+            order++;
+            continue;
+        }
+        if (!oldest || view->frame < oldest->frame)
+            oldest = view;
+    }
+    for (i = 0; i < MAX_EXPOSURE_VIEWS; i++) {
+        float dist;
+
+        view = &tr.exposureViews[i];
+        if (!view->frame || view->frame == tr.frameCount || tr.frameCount - view->frame > 5)
+            continue;
+        dist = DistanceSquared(view->origin, origin);
+        if (dist < best) {
+            best = dist;
+            nearest = view;
+        }
+        if (view->order == order)
+            samePlace = view;
+    }
+
+    view = nearest ? nearest : samePlace;
+    if (!view) {
+        // more views than levels: the rest share the last ones
+        if (!oldest)
+            return;
+        view = oldest;
+        view->adapted = qfalse;
+        view->measured = 0;
+        // until it is measured, at the end of this view, the last levels do
+        i = view - tr.exposureViews;
+        if (tr.calcLevelsFbo != tr.viewLevelsFbo[i])
+            FBO_FastBlit(tr.calcLevelsFbo, NULL, tr.viewLevelsFbo[i], NULL, GL_COLOR_BUFFER_BIT, GL_NEAREST);
+    }
+    VectorCopy(origin, view->origin);
+    view->order = order;
+    view->frame = tr.frameCount;
+
+    i = view - tr.exposureViews;
+    tr.exposureView = view;
+    tr.calcLevelsImage = tr.viewLevelsImage[i];
+    tr.calcLevelsFbo = tr.viewLevelsFbo[i];
+    tr.targetLevelsFbo = tr.viewTargetLevelsFbo[i];
+}
+
 void RB_ToneMap(FBO_t* hdrFbo, ivec4_t hdrBox, FBO_t* ldrFbo, ivec4_t ldrBox, int autoExposure) {
     ivec4_t srcBox, dstBox;
     vec4_t color;
-    static int lastFrameCount = 0;
+    exposureView_t* view = tr.exposureView;
 
-    if (autoExposure) {
-        if (lastFrameCount == 0 || tr.frameCount < lastFrameCount || tr.frameCount - lastFrameCount > 5) {
+    if (autoExposure && view) {
+        if (!view->measured || tr.frameCount - view->measured > 5) {
             FBO_t *srcFbo, *dstFbo, *tmp;
             int size = 256;
 
-            lastFrameCount = tr.frameCount;
+            view->measured = tr.frameCount;
 
             VectorSet4(dstBox, 0, 0, size, size);
 
@@ -61,12 +131,15 @@ void RB_ToneMap(FBO_t* hdrFbo, ivec4_t hdrBox, FBO_t* ldrFbo, ivec4_t ldrBox, in
         color[0] =
             color[1] =
                 color[2] = 1.0f;
-        if (glRefConfig.textureFloat)
+        if (!view->adapted)
+            color[3] = 1.0f;
+        else if (glRefConfig.textureFloat)
             color[3] = 0.03f;
         else
             color[3] = 0.1f;
 
         FBO_Blit(tr.targetLevelsFbo, srcBox, NULL, tr.calcLevelsFbo, NULL, NULL, color, GLS_SRCBLEND_SRC_ALPHA | GLS_DSTBLEND_ONE_MINUS_SRC_ALPHA);
+        view->adapted = qtrue;
     }
 
     color[0] =
