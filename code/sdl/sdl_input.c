@@ -955,6 +955,11 @@ static void IN_ProcessEvents(void) {
                     Com_QueueEvent(in_eventTime, SE_CHAR, CTRL('h'), 0, 0, NULL);
                 else if (keys[K_CTRL].down && key >= 'a' && key <= 'z')
                     Com_QueueEvent(in_eventTime, SE_CHAR, CTRL(key), 0, 0, NULL);
+#ifdef __APPLE__
+                else if (e.key.key == SDLK_V && (e.key.mod & SDL_KMOD_GUI) &&
+                         !(e.key.mod & (SDL_KMOD_CTRL | SDL_KMOD_ALT)))
+                    Com_QueueEvent(in_eventTime, SE_CHAR, CTRL('v'), 0, 0, NULL);
+#endif
 
                 lastKeyDown = key;
                 break;
