@@ -59,7 +59,8 @@ typedef unsigned int vaoCacheGlIndex_t;
 #define SHADERNUM_BITS 14
 #define MAX_SHADERS (1 << SHADERNUM_BITS)
 
-#define MAX_FBOS 64
+#define MAX_FBOS 72
+#define MAX_EXPOSURE_VIEWS 4
 #define MAX_VISCOUNTS 5
 #define MAX_VAOS 4096
 
@@ -1553,6 +1554,15 @@ typedef struct {
     qboolean videoAccumReady; /* screenScratchFbo holds the motion blurred video frame to capture */
 } backEndState_t;
 
+// The auto exposure of one camera on screen: split screen draws several a frame
+typedef struct {
+    vec3_t origin;
+    int order;         // the place of the view among those of its frame
+    int frame;         // last drawn; 0 never
+    int measured;      // the frame its levels were last measured
+    qboolean adapted;  // else it takes the first measure at once
+} exposureView_t;
+
 typedef struct {
     qboolean registered;
 
@@ -1594,8 +1604,10 @@ typedef struct {
     image_t* screenScratchImage;
     image_t* textureScratchImage[2];
     image_t* quarterImage[2];
+    // of the view being post processed, see RB_SelectExposureView
     image_t* calcLevelsImage;
-    image_t* targetLevelsImage;
+    image_t* viewLevelsImage[MAX_EXPOSURE_VIEWS];
+    image_t* viewTargetLevelsImage[MAX_EXPOSURE_VIEWS];
     image_t* fixedLevelsImage;
     image_t* sunShadowDepthImage[4];
     image_t* dlightShadowImage;  // r_dlightShadows: the depth atlas of the lights' cube faces
@@ -1625,6 +1637,10 @@ typedef struct {
     FBO_t* quarterFbo[2];
     FBO_t* calcLevelsFbo;
     FBO_t* targetLevelsFbo;
+    FBO_t* viewLevelsFbo[MAX_EXPOSURE_VIEWS];
+    FBO_t* viewTargetLevelsFbo[MAX_EXPOSURE_VIEWS];
+    exposureView_t exposureViews[MAX_EXPOSURE_VIEWS];
+    exposureView_t* exposureView;
     FBO_t* sunShadowFbo[4];
     FBO_t* screenShadowFbo;
     FBO_t* screenSsaoFbo;
