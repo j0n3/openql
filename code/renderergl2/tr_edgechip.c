@@ -777,6 +777,9 @@ static int EC_BrushLook(int b) {
         if (sh < 0 || sh >= ec.w->numShaders)
             continue;
         ds = &ec.w->shaders[sh];
+        // the compiler's name for a side it gave no shader (a clip brush's bevel): says nothing of the brush
+        if (!Q_stricmp(ds->shader, "noshader"))
+            continue;
         rs = (ds->surfaceFlags & SURF_NODRAW) ? NULL : R_FindShaderByName(ds->shader);
         if ((ds->surfaceFlags & SURF_SKY) || (rs && rs->isSky)) {
             look |= EC_LOOK_SKY;
@@ -3554,18 +3557,17 @@ static void EC_SampleTri(int surfNum, int tri, const float* bary, const vec3_t p
 static float EC_SurfaceWinding(int surfNum) {
     const srfBspSurface_t* cv = (const srfBspSurface_t*)ec.w->surfaces[surfNum].data;
     int i;
+    double sum = 0.0;
 
+    // all of them together: the first can be a sliver (a T-junction's), whose own normal points anywhere
     for (i = 0; i + 2 < cv->numIndexes; i += 3) {
         vec3_t e1, e2, n;
-        float d;
         VectorSubtract(cv->verts[cv->indexes[i + 1]].xyz, cv->verts[cv->indexes[i]].xyz, e1);
         VectorSubtract(cv->verts[cv->indexes[i + 2]].xyz, cv->verts[cv->indexes[i]].xyz, e2);
         CrossProduct(e1, e2, n);
-        d = DotProduct(n, cv->cullPlane.normal);
-        if (fabs(d) > 1e-4f)
-            return (d > 0.0f) ? 1.0f : -1.0f;
+        sum += DotProduct(n, cv->cullPlane.normal);
     }
-    return -1.0f;
+    return (sum > 0.0) ? 1.0f : -1.0f;
 }
 
 /*
@@ -4183,7 +4185,7 @@ static struct {
     int* vSample;
     int* vSeg;  // the piece that starts at the vertex (the one before ends there)
     byte* vEnd;  // an end of a crease: both curves take the welded position there
-    int numHeld, numTris;
+    int numHeld, numTris, numSlid, numPinned;
     float length;
 } ecr;
 
@@ -4420,6 +4422,74 @@ static void EC_RimVertexDir(const ecRimSeg_t* sg, int numSegs, int i, int s, qbo
     VectorNormalize(out);
 }
 
+/*
+Where a crease goes on from one curve into the next, the border between the
+two runs away from the crease's vertex.  The two curves need not have the
+same vertexes along it (one row of triangles against two): moved sideways,
+the vertex would open a wedge between them.  So it moves along the border,
+if that is one straight line for both, and stays where it is otherwise.
+qfalse: stays.
+*/
+static qboolean EC_RimBorderDir(int v, int s1, int s2, int vPrev, int vNext, const vec3_t inward, vec3_t dir, float* cap) {
+    int pass, i, k, num = 0;
+    qboolean matched = qfalse;
+
+    *cap = 1e9f;
+    VectorClear(dir);
+    for (pass = 0; pass < 2; pass++) {
+        int surf = pass ? s2 : s1;
+        const srfBspSurface_t* cv = (const srfBspSurface_t*)ec.w->surfaces[surf].data;
+
+        for (i = 0; i + 2 < cv->numIndexes; i += 3) {
+            for (k = 0; k < 3; k++) {
+                int w = ecr.widx[surf][cv->indexes[i + k]], j;
+
+                if (w != v)
+                    continue;
+                for (j = 1; j < 3; j++) {
+                    int x = ecr.widx[surf][cv->indexes[i + (k + j) % 3]];
+                    int e;
+                    const ecRimEdge_t* ed;
+                    vec3_t d;
+                    float len;
+
+                    if (x == v || x == vPrev || x == vNext)
+                        continue;
+                    e = EC_RimEdgeFind(v, x);
+                    if (e < 0)
+                        return qfalse;
+                    ed = &ecr.edges[e];
+                    if (ed->num == 2 && ed->surf[0] == surf && ed->surf[1] == surf)
+                        continue;  // inside the curve
+                    if (ed->num == 2 && ((ed->surf[0] == s1 && ed->surf[1] == s2) || (ed->surf[0] == s2 && ed->surf[1] == s1))) {
+                        matched = qtrue;  // the two curves share it: both move its end alike
+                        continue;
+                    }
+                    if (ed->num != 1)
+                        return qfalse;  // another curve's, or more than two triangles
+                    VectorSubtract(ecr.wpos[x], ecr.wpos[v], d);
+                    len = VectorNormalize(d);
+                    if (len < 0.5f)
+                        return qfalse;
+                    if (num && DotProduct(d, dir) < 0.9995f)
+                        return qfalse;
+                    if (!num)
+                        VectorCopy(d, dir);
+                    *cap = MIN(*cap, 0.45f * len);
+                    num++;
+                }
+            }
+        }
+    }
+    if (!num) {
+        if (!matched)
+            return qfalse;
+        VectorCopy(inward, dir);
+        return qtrue;
+    }
+    return DotProduct(dir, inward) > 0.5f;
+}
+
 // one crease, from mesh vertex to mesh vertex: its depth profile
 static void EC_RimChain(const int* V, const int* E, int n) {
     float step = (ec.level >= 2) ? 2.0f : 4.0f;
@@ -4433,6 +4503,9 @@ static void EC_RimChain(const int* V, const int* E, int n) {
     byte* held;
     float* dist;
     unsigned seed;
+    vec3_t (*odir)[2];
+    float (*ocap)[2];
+    byte (*oset)[2];
 
     EC_GROW(ecr.segs, ecr.numSegs, ecr.maxSegs, n);
     sg = ecr.segs + firstSeg;
@@ -4484,6 +4557,25 @@ static void EC_RimChain(const int* V, const int* E, int n) {
     dist = malloc(total * sizeof(float));
     Com_Memset(held, 0, total);
 
+    // the vertexes where it goes on into the next curve
+    odir = calloc(n + 1, sizeof(*odir));
+    ocap = calloc(n + 1, sizeof(*ocap));
+    oset = calloc(n + 1, sizeof(*oset));
+    sg = ecr.segs + firstSeg;
+    for (k = 1; k < n; k++) {
+        for (s = 0; s < 2; s++) {
+            vec3_t inward;
+
+            if (sg[k - 1].surf[s] == sg[k].surf[s])
+                continue;
+            EC_RimVertexDir(sg, n, k, s, qfalse, inward);
+            if (EC_RimBorderDir(V[k], sg[k - 1].surf[s], sg[k].surf[s], V[k - 1], V[k + 1], inward, odir[k][s], &ocap[k][s]))
+                oset[k][s] = 1, ecr.numSlid++;
+            else
+                held[sg[k].base] = 1, ecr.numPinned++;
+        }
+    }
+
     // the same noise whichever end the crease was walked from
     {
         const int* qa = ecr.wq[V[0]];
@@ -4501,6 +4593,10 @@ static void EC_RimChain(const int* V, const int* E, int n) {
             EC_RimVertexDir(sg, n, k + 1, s, qfalse, va[1][s]);
             EC_RimVertexDir(sg, n, k, s, qtrue, vn[0][s]);
             EC_RimVertexDir(sg, n, k + 1, s, qtrue, vn[1][s]);
+            if (oset[k][s])
+                VectorCopy(odir[k][s], va[0][s]);
+            if (oset[k + 1][s])
+                VectorCopy(odir[k + 1][s], va[1][s]);
         }
         for (j = 0; j <= last; j++) {
             ecRimSample_t* x = &sm[sg[k].base + j];
@@ -4556,10 +4652,16 @@ static void EC_RimChain(const int* V, const int* E, int n) {
                 if (k + 1 < n)
                     dmax = MIN(dmax, sg[k + 1].h[s]);
                 x->d[s] = MIN((MAX(base, 0.6f) + chip * chipSide[s]) * ec.depthScale, MAX(0.45f * dmax, 0.0f));
+                if (j == 0 && oset[k][s])
+                    x->d[s] = MIN(x->d[s], ocap[k][s]);
             }
         }
         u += sg[k].len;
     }
+
+    free(odir);
+    free(ocap);
+    free(oset);
 
     // closed at both ends and wherever something else touches the crease, and tapering towards there
     EC_RimTouch(sg, n, sm, total, held);
@@ -4938,18 +5040,73 @@ static int EC_RimAudit(const byte* used) {
                 EC_RimOpenAdd(tab, size, b->verts[b->indexes[i + k]].xyz, b->verts[b->indexes[i + (k + 1) % 3]].xyz, 1);
         }
     }
-    for (i = 0; i < size; i++) {
-        if (tab[i].used && (tab[i].count[1] & 1) && !(tab[i].count[0] & 1)) {
-            const int* f = (const int*)tab[i].key;
-            if (open < 8)
-                ri.Printf(PRINT_ALL, "edgechip: curved rim open edge (%.2f %.2f %.2f) - (%.2f %.2f %.2f)\n", f[0] / 64.0f, f[1] / 64.0f, f[2] / 64.0f, f[3] / 64.0f, f[4] / 64.0f,
-                          f[5] / 64.0f);
-            open++;
+    /*
+    The edges only one triangle has, before and after.  A new one is no
+    opening if it runs along a border the plain curves had, or along other
+    new ones: two curves need not have the same vertexes along their border
+    (and give the same corner a few hundredths apart), so the edges of one
+    side lie on those of the other without being the same.
+    */
+    {
+        float (*odd[2])[6];
+        int numOdd[2] = {0, 0}, w, a, c;
+
+        for (w = 0; w < 2; w++) {
+            for (i = 0; i < size; i++)
+                numOdd[w] += tab[i].used && (tab[i].count[w] & 1);
+            odd[w] = malloc(sizeof(**odd) * (numOdd[w] + 1));
+            numOdd[w] = 0;
+            for (i = 0; i < size; i++) {
+                if (tab[i].used && (tab[i].count[w] & 1)) {
+                    const int* f = (const int*)tab[i].key;
+                    for (k = 0; k < 6; k++)
+                        odd[w][numOdd[w]][k] = f[k] / 64.0f;
+                    numOdd[w]++;
+                }
+            }
         }
+        for (a = 0; a < numOdd[1]; a++) {
+            const float* e = odd[1][a];
+            qboolean covered = qtrue;
+
+            for (c = 0; c <= 4 && covered; c++) {
+                vec3_t p;
+                qboolean found = qfalse;
+
+                for (k = 0; k < 3; k++)
+                    p[k] = e[k] + (e[3 + k] - e[k]) * (0.1f + 0.2f * c);
+                for (w = 0; w < 2 && !found; w++) {
+                    for (i = 0; i < numOdd[w] && !found; i++) {
+                        const float* o = odd[w][i];
+                        vec3_t ab, ap, q;
+                        float len2, t;
+
+                        if (w == 1 && i == a)
+                            continue;
+                        VectorSubtract(o + 3, o, ab);
+                        VectorSubtract(p, o, ap);
+                        len2 = DotProduct(ab, ab);
+                        t = (len2 > 0.0f) ? Com_Clamp(0.0f, 1.0f, DotProduct(ap, ab) / len2) : 0.0f;
+                        VectorMA(o, t, ab, q);
+                        found = DistanceSquared(p, q) < 0.08f * 0.08f;
+                    }
+                }
+                covered = found;
+            }
+            if (!covered) {
+                if (open < 8)
+                    ri.Printf(PRINT_ALL, "edgechip: curved rim open edge (%.2f %.2f %.2f) - (%.2f %.2f %.2f)\n", e[0], e[1], e[2], e[3], e[4], e[5]);
+                open++;
+            }
+        }
+        free(odd[0]);
+        free(odd[1]);
     }
     free(tab);
     return open;
 }
+
+static void ECK_AddSeg(const vec3_t a, const vec3_t b, float reach);
 
 static void EC_BuildRims(void) {
     int s, i, k, numRim = 0;
@@ -5167,6 +5324,18 @@ static void EC_BuildRims(void) {
             ri.Printf(PRINT_ALL, "edgechip: curved rims: %d open edges the plain curves did not have\n", EC_RimAudit(used));
     }
 
+
+    // edgechip_sweep: a crease's notch is open space of its own, like a chipped edge's
+    for (i = 0; i < ecr.numRims; i++) {
+        const ecRim_t* rim = &ecr.rims[i];
+        float reach = 0.0f;
+        for (k = 0; k < rim->numSamples; k++)
+            reach = MAX(reach, MAX(ecr.samples[rim->firstSample + k].d[0], ecr.samples[rim->firstSample + k].d[1]));
+        for (k = 0; k < rim->numSegs; k++) {
+            const ecRimSeg_t* g = &ecr.segs[rim->firstSeg + k];
+            ECK_AddSeg(ecr.wpos[g->v[0]], ecr.wpos[g->v[1]], reach + 1.0f);
+        }
+    }
     for (s = 0; s < ec.w->numsurfaces; s++)
         EC_FREE(ecr.widx[s]);
     EC_FREE(ecr.widx);
@@ -5704,6 +5873,41 @@ static void EC_KeepForSweep(void) {
     eck.valid = qtrue;
 }
 
+// one more line a chip may have opened space along (the curved rims come after the stretches)
+static void ECK_AddSeg(const vec3_t a, const vec3_t b, float reach) {
+    float* st;
+    vec3_t dir, mins, maxs;
+    float len;
+    int i, x, y, z, lo[3], hi[3];
+
+    if (!eck.valid)
+        return;
+    st = realloc(eck.st, (eck.numSt + 1) * 9 * sizeof(float));
+    if (!st)
+        return;
+    eck.st = st;
+    st += eck.numSt * 9;
+    VectorSubtract(b, a, dir);
+    len = VectorNormalize(dir);
+    VectorCopy(a, st);
+    VectorCopy(dir, st + 3);
+    st[6] = 0.0f;
+    st[7] = len;
+    st[8] = reach;
+    ClearBounds(mins, maxs);
+    AddPointToBounds(a, mins, maxs);
+    AddPointToBounds(b, mins, maxs);
+    for (i = 0; i < 3; i++) {
+        lo[i] = (int)floor((mins[i] - reach - 1.0f) / ECK_CELL);
+        hi[i] = (int)floor((maxs[i] + reach + 1.0f) / ECK_CELL);
+    }
+    for (x = lo[0]; x <= hi[0]; x++)
+        for (y = lo[1]; y <= hi[1]; y++)
+            for (z = lo[2]; z <= hi[2]; z++)
+                ECK_AddEnt(eck.numSt, x, y, z);
+    eck.numSt++;
+}
+
 // within reach of a chipped edge: open space a chip may have made
 static qboolean ECK_NearChip(const vec3_t p) {
     int x = (int)floor(p[0] / ECK_CELL), y = (int)floor(p[1] / ECK_CELL), z = (int)floor(p[2] / ECK_CELL);
@@ -5771,7 +5975,7 @@ static void EC_DumpNear(void) {
         srfEdgeChip_t* chip = (srfEdgeChip_t*)surf->chipData;
         int k;
 
-        if (!ec.surfOk[s])
+        if (!ec.surfOk[s] && !chip && !(cv && cv->surfaceType == SF_GRID && cv->verts && cv->indexes))
             continue;
         for (k = 0; k < 3; k++) {
             if (c[k] < surf->cullinfo.bounds[0][k] - r || c[k] > surf->cullinfo.bounds[1][k] + r)
@@ -7863,6 +8067,8 @@ void R_EdgeChipWorld(world_t* w, const byte* fileBase, int fileLen, const dheade
     if (ecr.numRims)
         ri.Printf(PRINT_ALL, "r_edgeChip: %d curved rims chipped (%.0f units, %d chamfer triangles, %d samples left plain where something touches the rim)\n", ecr.numRims, ecr.length,
                   ecr.numTris, ecr.numHeld);
+    if (ecr.numRims && (r_edgeChipDebug->integer & 1))
+        ri.Printf(PRINT_ALL, "edgechip: curved rims going on into the next curve: %d vertexes slid along the border, %d left in place\n", ecr.numSlid, ecr.numPinned);
     if (ec_numJoined)
         ri.Printf(PRINT_ALL, "r_edgeChip: %d joints where a stretch goes on in the next brush\n", ec_numJoined);
 
