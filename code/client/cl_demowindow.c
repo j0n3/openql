@@ -198,20 +198,33 @@ static qboolean CL_DemoWindowLaunch(const char* name, qboolean backdrop) {
                           "+set", "net_enabled", "0",
                           "+set", "logfile", "0",
                           "+set", "com_pipefile", "",
-                          NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL};
+                          NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL,
+                          NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL,
+                          NULL, NULL, NULL, NULL};
 
     CL_DemoWindowRect(&r);
     if (backdrop) {
         // the whole screen, behind the menu and darkened: no more than 1080 lines of it
         static const char* more[] = {"+set", "s_initsound", "0", "+set", "cg_draw2D", "0", "+set", "cg_drawCrosshair", "0",
                                      "+set", "cl_menuDemo", "0"};
+        // how the frags are to be shown, as set here and now (the child reads the config as it was last written)
+        static const char* pass[] = {"cl_menuDemoSpeed", "cl_menuDemoReplay", "cl_menuDemoCamTime", "cl_menuDemoCams", "cl_menuDemoClips"};
+        static char values[ARRAY_LEN(pass)][32];
         int n = 0, i;
 
         while (argv[n]) {
             n++;
         }
         for (i = 0; i < (int)ARRAY_LEN(more); i++) {
-            argv[n + i] = more[i];
+            argv[n++] = more[i];
+        }
+        for (i = 0; i < (int)ARRAY_LEN(pass); i++) {
+            Cvar_VariableStringBuffer(pass[i], values[i], sizeof(values[i]));
+            if (values[i][0] && !strpbrk(values[i], "\";\r\n ")) {
+                argv[n++] = "+set";
+                argv[n++] = pass[i];
+                argv[n++] = values[i];
+            }
         }
         r.w = cls.glconfig.vidWidth;
         r.h = cls.glconfig.vidHeight;
