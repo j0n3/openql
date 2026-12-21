@@ -8,6 +8,7 @@ tools/edit.py plan     edit/09-edgechips.json    # timeline, voice placements, w
 tools/edit.py render   edit/09-edgechips.json    # master + proxy (+ .plan.txt, .chapters.json/.txt)
 tools/edit.py render   edit/09-edgechips.json --proxy-only --from 20 --to 30
 tools/edit.py chapters edit/00-cold.json edit/09-edgechips.json   # film chapter list (YouTube format)
+tools/edit.py stems    edit/09-edgechips.json    # <id>-stems/: <id>-game.wav (ducked) / -voice.wav / -sfx.wav
 ```
 
 Picture is composited frame by frame (numpy, RGB, showcomp's decoder and pill
@@ -36,6 +37,8 @@ the voice lines.
   "voice": [ {"id": "09-01", "clip": "flicker", "at": 0.5} ],    // vo/pilot/<id>-*.flac, at = s after clip start
   "sfx": [ {"id": "click", "clip": "flicker", "at": 0.8, "gain": 0},           // audio/sfx/<id>.wav
            {"id": "riser", "clip": "lines", "at": 0, "end_on": true, "gain": -12} ], // end_on: ends AT the time
+  "music_cues": [ {"kind": "hit", "clip": "card", "at": 0, "note": "card slam"},     // or {"t": 12.3, ...} absolute
+                  {"kind": "out", "clip": "footer", "at": 3.0, "note": "chapter out"} ],
   "overlays": [ {"type": "tag", "text": "#11", "sub": "lava", "clip": "L1", "until_clip": "00d", "slot": 0} ]
 }
 ```
@@ -54,3 +57,16 @@ the voice lines.
 - **overlays**: `tag` = PR tag stacked on the right edge (`slot` = row, `scale` default 1.25),
   sliding in from the right edge over `slide` frames (default 6) from its first frame; a lime
   flash fades after it.
+
+## Music (decision, round 8: both units)
+
+The film is cut **without music**: no temp music in any EDL, nothing waits on it. Music comes after picture
+lock (likely generated tracks, one per block), fitted to markers:
+
+- **music_cues**: where a score should land. `kind` is `hit` (card slam, big impact), `swell` (a build),
+  `drop` (strip down: freezes, gags) or `out` (chapter out). Position by `clip` + `at` (seconds into the
+  clip, follows re-edits) or absolute `t`. `plan` lists them; `render` writes them into `.chapters.json`.
+- **stems**: the mix is rebuilt from the EDL at any time; `edit.py stems` writes game (already ducked under
+  the voice), voice and sfx separately, so music can be ducked under the voice later.
+- Loudness of rough cuts is informational. The final pass (−16 LUFS ±0.5, true-peak limiter at −1 dBTP)
+  runs once the music is in.

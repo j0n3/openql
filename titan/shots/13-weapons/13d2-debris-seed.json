@@ -1,0 +1,32 @@
+{
+ "camera": [
+  "dc freeze 81.05 5",
+  "dc orbit 80.70 86.05 1183,1114,426 190 15 215 160 70 150 32 smooth"
+ ],
+ "base_cvars": {
+  "cg_gauntletFx": "1",
+  "cg_bulletFx": "1",
+  "cg_shotgunFx": "1",
+  "cg_nailFx": "1",
+  "cg_grenadeFx": "1",
+  "cg_bfgFx": "1",
+  "cg_weaponFxDetail": "2",
+  "com_seed": "1"
+ },
+ "variants": {
+  "debris0": {
+   "cg_impactDebris": "0"
+  },
+  "debris1": {}
+ },
+ "latched": true,
+ "quality": "lossless",
+ "timescale": 1.0,
+ "id": "13d2-debris-seed",
+ "map": "deepinside",
+ "demo": "steam/DOM-j0n3-deepinside-2025_10_10-23_14_06.dm_91",
+ "start": 80.7,
+ "end": 81.06,
+ "notes": "13d2 impact debris with the second unit's com_seed build (showcase/seed b27665d3, home-seed-clean, com_seed 1): both variants replay the same random effects, so the A/B flicker lines up. Rocket into the wall at (1183,1114,426), last impact 80.825, frozen at 81.05 (13 frames after it: no fresh impact on the toggle frames), orbit 215->160 deg, tighter than take3 (190->150 u, fov 70).",
+ "look": "showcase-v3"
+}

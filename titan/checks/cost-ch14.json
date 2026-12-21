@@ -1,0 +1,104 @@
+{
+ "gpu": "NVIDIA GeForce RTX 4070",
+ "size": "2560x1440",
+ "look": "showcase-v3",
+ "frames_per_sample": 400,
+ "median_of_medians_ms": {
+  "split": {
+   "single": 8.576,
+   "split": 10.375
+  }
+ },
+ "results": [
+  {
+   "median_ms": 8.708,
+   "avg_ms": 8.755,
+   "p99_ms": 11.844,
+   "profiler": [],
+   "scene": "split",
+   "variant": "single",
+   "rep": 0
+  },
+  {
+   "median_ms": 13.765,
+   "avg_ms": 13.972,
+   "p99_ms": 28.831,
+   "profiler": [],
+   "scene": "split",
+   "variant": "split",
+   "rep": 0
+  },
+  {
+   "median_ms": 8.576,
+   "avg_ms": 8.676,
+   "p99_ms": 11.418,
+   "profiler": [],
+   "scene": "split",
+   "variant": "single",
+   "rep": 1
+  },
+  {
+   "median_ms": 10.375,
+   "avg_ms": 10.63,
+   "p99_ms": 16.561,
+   "profiler": [],
+   "scene": "split",
+   "variant": "split",
+   "rep": 1
+  },
+  {
+   "median_ms": 8.489,
+   "avg_ms": 8.562,
+   "p99_ms": 11.085,
+   "profiler": [],
+   "scene": "split",
+   "variant": "single",
+   "rep": 2
+  },
+  {
+   "median_ms": 7.548,
+   "avg_ms": 7.686,
+   "p99_ms": 10.79,
+   "profiler": [],
+   "scene": "split",
+   "variant": "split",
+   "rep": 2
+  },
+  {
+   "median_ms": 8.73,
+   "avg_ms": 8.807,
+   "p99_ms": 11.937,
+   "profiler": [],
+   "scene": "split",
+   "variant": "single",
+   "rep": 3
+  },
+  {
+   "median_ms": 12.574,
+   "avg_ms": 11.961,
+   "p99_ms": 20.327,
+   "profiler": [],
+   "scene": "split",
+   "variant": "split",
+   "rep": 3
+  },
+  {
+   "median_ms": 8.407,
+   "avg_ms": 8.486,
+   "p99_ms": 10.407,
+   "profiler": [],
+   "scene": "split",
+   "variant": "single",
+   "rep": 4
+  },
+  {
+   "median_ms": 8.894,
+   "avg_ms": 9.202,
+   "p99_ms": 13.594,
+   "profiler": [],
+   "scene": "split",
+   "variant": "split",
+   "rep": 4
+  }
+ ]
+}
