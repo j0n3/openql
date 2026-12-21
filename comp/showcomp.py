@@ -458,13 +458,16 @@ def flicker_tag_overlay(switch_times, states, anim=8 * FR, margin=M, pos="tl", s
     def fn(frame, t):
         i = max(k for k, s in enumerate(switch_times) if s <= t + 1e-9)
         new = states[i]
-        old = states[i - 1] if i > 0 else new
-        p = seg(t, switch_times[i], anim) if i > 0 else 1.0
-        key = (old, new, round(p * anim * FPS), round(seg(t, switch_times[i], 14 * FR) * 14) if new == "ON" else 0)
+        # The text changes on the exact frame the picture does (no roll from the old
+        # state: that lagged the cut by several frames); the switch is marked by a
+        # short glow pulse after it instead.
+        old = new
+        p = 1.0
+        key = (new, round(seg(t, switch_times[i], 12 * FR) * 12) if i > 0 else 12)
         if key not in cache:
             gl = 0.0
-            if new == "ON" and i > 0:
-                gl = 1.0 - seg(t, switch_times[i], 16 * FR)
+            if i > 0:
+                gl = (1.0 if new == "ON" else 0.5) * (1.0 - seg(t, switch_times[i], 12 * FR))
             cache.clear()
             cache[key] = badge_tile(old, new, p, size, gl)
         tl, pad = cache[key]
@@ -566,10 +569,11 @@ def pill_overlay(text_by_time, anim=8 * FR, margin=M, lane_gap=18, y_offset=0):
                 tin = seg(t, ti, anim)
                 old = cur
             else:
-                same = prev[0] == cur[0]
-                p = seg(t, ti, anim)
-                flash = 1.0 - seg(t, ti, 20 * FR)
-                old = prev if same else cur
+                # the new value is on screen on the switch frame itself; the flash
+                # that follows marks the change (rolling the value in lagged the cut)
+                p = 1.0
+                flash = 1.0 - seg(t, ti, 16 * FR)
+                old = cur
                 tin = 1.0
             key = (cur, old, round(p * 60), round(flash * 60))
             c = caches[li]
