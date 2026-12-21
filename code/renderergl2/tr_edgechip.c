@@ -1644,6 +1644,7 @@ static qboolean EC_StretchesMeet(const ecEdge_t* A, const ecEdge_t* B, int which
 static qboolean EC_JointBlocked(const ecEdge_t* e, const vec3_t p, float reach);
 static void EC_FindRimJoints(void);
 static int EC_JoinRims(void);
+static qboolean EC_RimStartsAt(const ecEdge_t* A, const vec3_t pa, int wa);
 
 // surfaces EC_JointBlocked does not look at: the curves a stretch goes on between
 static const int* ec_blockSkip;
@@ -2298,7 +2299,7 @@ static void EC_FindEdgesPass(void) {
             ecEdge_t proto;
             float len, c, dmax[2];
             int o, numSamples, k, runStart;
-            qboolean mayTouch;
+            qboolean mayTouch, startTouched = qfalse;
             float u;
 
             // the other face of this edge
@@ -2416,6 +2417,8 @@ static void EC_FindEdgesPass(void) {
                     if (open && mayTouch && EC_EdgeTouched(&proto, p, dmax)) {
                         open = qfalse;
                         ect.numHeld++;
+                        if (k == 0)
+                            startTouched = qtrue;
                     }
                 }
 
@@ -2428,7 +2431,15 @@ static void EC_FindEdgesPass(void) {
 
                     ra = MAX(ra, 0.0f);
                     rb = MIN(rb, len);
-                    if (runStart == 0)
+                    /*
+                    The first sample is half a unit in: the curves of a crease
+                    that starts at the edge's corner are within reach of it,
+                    and of no other.  The far end never minds (its last sample
+                    is up to two units in, and a run that close to the corner
+                    reaches it); without this a stretch would go on in a
+                    curved rim only where its edge happens to run towards it.
+                    */
+                    if (runStart == 0 || (runStart == 1 && startTouched && !r_edgeChipVerify->integer && EC_RimStartsAt(&proto, a, 0)))
                         ra = 0.0f;
                     if (rb > len - EC_SAMPLE_STEP)
                         rb = len;
@@ -6008,95 +6019,119 @@ static void EC_FindRims(void) {
 }
 
 /*
-The stretches' ends are known (the first pass): a crease that starts at one,
-in line with it, between two curves that go on in the planes of the stretch's
-faces and whose borders there run straight away from the edge, is a joint as
-two stretches in a row are.
+A crease that starts at the end pa of a stretch (wa: 0 its ua, 1 its ub), in
+line with it, between two curves that go on in the planes of the stretch's
+faces and whose borders there run straight away from the edge, with nothing
+else drawn in the way: the stretch can go on in it.
+*/
+static qboolean EC_RimJointFits(int c, int end, const ecEdge_t* A, const vec3_t pa, int wa, int face[2], float cap[2]) {
+    const ecRimChain_t* ch = &ecr.chains[c];
+    const int* V = ecr.chainV + ch->firstV;
+    const int* E = ecr.chainE + ch->firstV;
+    int v = V[end ? ch->n : 0], vNext = V[end ? ch->n - 1 : 1];
+    const float* P = ecr.wpos[v];
+    const ecRimSeg_t* g;
+    static int skip[2 * EC_RIM_MAX_CHAIN];
+    int numSkip = 0, s, j, total;
+    float len;
+    vec3_t t, bd;
+    qboolean ok = qtrue;
+
+    if (V[0] == V[ch->n] || ecr.vDeg[v] != 1)
+        return qfalse;
+    if (DistanceSquared(pa, P) > 0.05f * 0.05f)
+        return qfalse;
+    // in line, the crease leaving the way the stretch arrives
+    VectorSubtract(ecr.wpos[vNext], P, t);
+    VectorNormalize(t);
+    if (DotProduct(A->dir, t) * (wa ? 1.0f : -1.0f) < 0.99f)
+        return qfalse;
+    if (!EC_RimSegs(V, E, ch->n, ec_rimTmp, &len, &total))
+        return qfalse;
+    g = &ec_rimTmp[end ? ch->n - 1 : 0];
+    face[0] = face[1] = -1;
+    for (s = 0; s < 2; s++) {
+        for (j = 0; j < 2; j++) {
+            if (DotProduct(g->n[s], A->n[j]) > 0.99f)
+                face[s] = j;
+        }
+    }
+    if (face[0] < 0 || face[1] < 0 || face[0] == face[1])
+        return qfalse;
+    for (s = 0; s < 2 && ok; s++) {
+        ok = EC_RimBorderDir(v, g->surf[s], g->surf[s], vNext, vNext, A->t[face[s]], bd, &cap[s]) && DotProduct(bd, A->t[face[s]]) > 0.9995f;
+        cap[s] = MIN(cap[s], MAX(0.45f * g->h[s], 0.0f));
+    }
+    if (!ok)
+        return qfalse;
+    // the crease's own curves are not in the stretch's way
+    for (j = 0; j < ch->n; j++) {
+        for (s = 0; s < 2; s++) {
+            int q;
+            for (q = 0; q < numSkip && skip[q] != ec_rimTmp[j].surf[s]; q++)
+                ;
+            if (q == numSkip)
+                skip[numSkip++] = ec_rimTmp[j].surf[s];
+        }
+    }
+    ec_blockSkip = skip;
+    ec_numBlockSkip = numSkip;
+    ok = !EC_JointBlocked(A, pa, 8.0f * ec.depthScale + 1.0f);
+    ec_blockSkip = NULL;
+    ec_numBlockSkip = 0;
+    return ok;
+}
+
+// EC_FindEdgesPass: a crease the stretch could go on in starts at its end pa
+static qboolean EC_RimStartsAt(const ecEdge_t* A, const vec3_t pa, int wa) {
+    int c, end, face[2];
+    float cap[2];
+
+    for (c = 0; c < ecr.numChains; c++) {
+        for (end = 0; end < 2; end++) {
+            if (EC_RimJointFits(c, end, A, pa, wa, face, cap))
+                return qtrue;
+        }
+    }
+    return qfalse;
+}
+
+/*
+The stretches' ends are known (the first pass): a crease that starts at one
+and fits it (EC_RimJointFits) is a joint as two stretches in a row are.
 */
 static void EC_FindRimJoints(void) {
-    int c, end, a, wa, s, j;
-    static int skip[2 * EC_RIM_MAX_CHAIN];
+    int c, end, a, wa;
 
     ec_numRimJoints = 0;
     for (c = 0; c < ecr.numChains; c++) {
         ecRimChain_t* ch = &ecr.chains[c];
         const int* V = ecr.chainV + ch->firstV;
-        const int* E = ecr.chainE + ch->firstV;
-        float len;
-        int total, numSkip = 0;
-        qboolean segs = qfalse;
 
         ch->joint[0] = ch->joint[1] = -1;
         if (V[0] == V[ch->n])
             continue;
         for (end = 0; end < 2; end++) {
-            int v = V[end ? ch->n : 0], vNext = V[end ? ch->n - 1 : 1];
-            const ecRimSeg_t* g;
-            const float* P = ecr.wpos[v];
-            vec3_t t;
+            const float* P = ecr.wpos[V[end ? ch->n : 0]];
             qboolean done = qfalse;
 
-            if (ecr.vDeg[v] != 1) {
-                continue;
-            }
-            VectorSubtract(ecr.wpos[vNext], P, t);
-            VectorNormalize(t);
             for (a = 0; a < ec.numEdges && !done; a++) {
                 const ecEdge_t* A = &ec.edges[a];
 
                 for (wa = 0; wa < 2 && !done; wa++) {
-                    vec3_t pa, bd;
+                    vec3_t pa;
                     ecRimJoint_t* J;
                     ecJoint_t* jt;
-                    int face[2] = {-1, -1};
+                    int face[2];
                     float cap[2];
-                    qboolean ok = qtrue;
 
                     VectorMA(A->org, wa ? A->ub : A->ua, A->dir, pa);
                     if (DistanceSquared(pa, P) > 0.05f * 0.05f)
                         continue;
-                    // in line, the crease leaving the way the stretch arrives
-                    if (DotProduct(A->dir, t) * (wa ? 1.0f : -1.0f) < 0.99f)
-                        continue;
-                    if (!segs) {
-                        if (!EC_RimSegs(V, E, ch->n, ec_rimTmp, &len, &total))
-                            break;
-                        segs = qtrue;
-                        for (j = 0; j < ch->n; j++) {
-                            for (s = 0; s < 2; s++) {
-                                int q;
-                                for (q = 0; q < numSkip && skip[q] != ec_rimTmp[j].surf[s]; q++)
-                                    ;
-                                if (q == numSkip)
-                                    skip[numSkip++] = ec_rimTmp[j].surf[s];
-                            }
-                        }
-                    }
-                    g = &ec_rimTmp[end ? ch->n - 1 : 0];
-                    for (s = 0; s < 2; s++) {
-                        for (j = 0; j < 2; j++) {
-                            if (DotProduct(g->n[s], A->n[j]) > 0.99f)
-                                face[s] = j;
-                        }
-                    }
-                    if (face[0] < 0 || face[1] < 0 || face[0] == face[1])
+                    if (!EC_RimJointFits(c, end, A, pa, wa, face, cap))
                         continue;
                     if (EC_JointAt(A, pa))
                         continue;  // goes on in another stretch already
-                    for (s = 0; s < 2 && ok; s++) {
-                        ok = EC_RimBorderDir(v, g->surf[s], g->surf[s], vNext, vNext, A->t[face[s]], bd, &cap[s]) && DotProduct(bd, A->t[face[s]]) > 0.9995f;
-                        cap[s] = MIN(cap[s], MAX(0.45f * g->h[s], 0.0f));
-                    }
-                    if (!ok) {
-                        continue;
-                    }
-                    ec_blockSkip = skip;
-                    ec_numBlockSkip = numSkip;
-                    ok = !EC_JointBlocked(A, pa, 8.0f * ec.depthScale + 1.0f);
-                    ec_blockSkip = NULL;
-                    ec_numBlockSkip = 0;
-                    if (!ok)
-                        continue;
 
                     EC_GROW(ec_joints, ec_numJoints, ec_maxJoints, 1);
                     EC_GROW(ec_rimJoints, ec_numRimJoints, ec_maxRimJoints, 1);
