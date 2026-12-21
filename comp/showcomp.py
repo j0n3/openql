@@ -800,6 +800,8 @@ def heat(a, b, gain=8.0, duration=4.0, kb="auto", **kw):
 # device 4: grid
 # --------------------------------------------------------------------------
 def _label_tile(label, size=1.0):
+    if isinstance(label, dict) and "kind" in label:          # three-state label (STOCK / OPENQL / OPENQL + x)
+        return state_tag_tile(label["kind"], str(label.get("text", "")), 0.75 * size)
     f = font(True, 36 * size)
     if isinstance(label, (tuple, list)):
         name, val = str(label[0]), str(label[1])
@@ -1500,6 +1502,260 @@ def build(spec):
 
 REGISTRY.update(flicker=flicker, wipe=wipe, heat=heat, grid=grid, loupe=loupe, pill=pill, card=card,
                 footer=footer, counter=counter, title=title, sequence=sequence)
+
+
+# --------------------------------------------------------------------------
+# three-state comparisons (2026-12-21, second unit): STOCK -> OPENQL -> OPENQL + cvar
+# Additive: new names only; the two-state devices above are unchanged.
+# A state is (kind, text): kind "stock" (grey), "openql" (white, the subject
+# off) or "on" (lime, the subject on); text is what the tag says, e.g.
+# ("stock", "STOCK"), ("openql", "OPENQL"), ("on", "OPENQL + r_ssgi").
+# --------------------------------------------------------------------------
+STOCK_GREY = (92, 94, 99)
+STATE_STYLE = {
+    "stock": dict(bg=(*STOCK_GREY, 235), fg=OFFWHITE, dot=OFFWHITE, fill_dot=False),
+    "openql": dict(bg=(*OFFWHITE, 245), fg=INK, dot=INK, fill_dot=False),
+    "on": dict(bg=(*LIME, 255), fg=INK, dot=INK, fill_dot=True),
+}
+
+
+def _state(s):
+    """('kind', 'text') | 'kind:text' | 'STOCK' / 'OPENQL' / 'OPENQL + x' -> (kind, text)."""
+    if isinstance(s, (tuple, list)):
+        return str(s[0]), str(s[1])
+    s = str(s)
+    if ":" in s and s.split(":", 1)[0] in STATE_STYLE:
+        k, t = s.split(":", 1)
+        return k, t
+    u = s.strip().upper()
+    if u == "STOCK":
+        return "stock", "STOCK"
+    if u == "OPENQL":
+        return "openql", "OPENQL"
+    return "on", s
+
+
+def state_tag_tile(kind, text, size=1.0, glow=0.0):
+    """Rounded tag in the state's colour with a dot (filled for 'on')."""
+    st = STATE_STYLE[kind]
+    f = font(True, 46 * size)
+    h, padx, dot, tr = 88 * size, 38 * size, 20 * size, 3 * size
+    w = padx * 2 + dot + 22 * size + text_w(text, f, tr)
+    pad = 60 * size
+
+    def paint(d, ss):
+        x0, y0 = pad * ss, pad * ss
+        if glow > 0.01:
+            g = Image.new("RGBA", (int((w + 2 * pad) * ss), int((h + 2 * pad) * ss)), (0, 0, 0, 0))
+            rrect(ImageDraw.Draw(g), (x0, y0, (pad + w) * ss, (pad + h) * ss), h * ss / 2,
+                  fill=(*st["bg"][:3], int(150 * glow)))
+            g = g.filter(ImageFilter.GaussianBlur(16 * size * ss))
+            d._image.alpha_composite(g)
+        rrect(d, (x0, y0, (pad + w) * ss, (pad + h) * ss), h * ss / 2, fill=st["bg"],
+              outline=(255, 255, 255, 40) if kind == "stock" else None, width=int(2 * ss))
+        cx, cy, r = (pad + padx + dot / 2) * ss, (pad + h / 2) * ss, dot * ss / 2
+        d.ellipse((cx - r, cy - r, cx + r, cy + r), outline=st["dot"], width=int(3.2 * ss))
+        if st["fill_dot"]:
+            d.ellipse((cx - r, cy - r, cx + r, cy + r), fill=st["dot"])
+        draw_text(d, (pad + padx + dot + 22 * size) * ss, (pad + h / 2) * ss, text, font(True, 46 * size * ss),
+                  (*st["fg"], 255), tr * ss)
+
+    return tile(w + 2 * pad, h + 2 * pad, paint), pad
+
+
+def state_tag_overlay(switch_times, states, margin=M, pos="tl", size=1.0):
+    """overlay fn: a state tag; states[i] (kind, text) holds from switch_times[i]
+    on.  Like flicker_tag_overlay, the tag changes on the frame the picture
+    does and the switch is marked by a short glow."""
+    states = [_state(s) for s in states]
+    cache = {}
+
+    def fn(frame, t):
+        i = max(k for k, s in enumerate(switch_times) if s <= t + 1e-9)
+        kind, text = states[i]
+        q = round(seg(t, switch_times[i], 12 * FR) * 12) if i > 0 else 12
+        key = (kind, text, q)
+        if key not in cache:
+            cache.clear()
+            cache[key] = state_tag_tile(kind, text, size, (1.0 - q / 12.0) * (1.0 if kind == "on" else 0.6) if i > 0 else 0.0)
+        tl, pad = cache[key]
+        x = margin - pad
+        y = margin - pad if pos == "tl" else H - margin - tl.height + pad
+        enter = ease_out(seg(t, 0, 8 * FR))
+        blit(frame, tl, x, y - (1 - enter) * 20, alpha=enter)
+
+    return fn
+
+
+class FlickerN(Clip):
+    """Cycle N clips (same timeline) every `period` s, a state tag top left.
+    holds: optional per-state hold multipliers (e.g. [1, 1, 1.5])."""
+
+    def __init__(self, clips, states, period=0.8, cycles=3, duration=None, holds=None, tag="tl"):
+        self.clips = clips
+        self.states = [_state(s) for s in states]
+        n = len(clips)
+        holds = holds or [1.0] * n
+        self.slots = []                                  # (t0, index)
+        t, i = 0.0, 0
+        total = duration if duration is not None else period * sum(holds) * cycles
+        while t < total - 1e-9:
+            self.slots.append((t, i % n))
+            t += period * holds[i % n]
+            i += 1
+        self.duration = total
+        self.tag = state_tag_overlay([s[0] for s in self.slots], [self.states[s[1]] for s in self.slots],
+                                     pos=tag) if tag else None
+
+    def frame(self, t):
+        k = max(j for j, s in enumerate(self.slots) if s[0] <= t + 1e-9)
+        f = self.clips[self.slots[k][1]].frame(t)
+        if self.tag:
+            self.tag(f, t)
+        return f
+
+
+def flicker3(a, b, c, period=0.8, cycles=3, duration=None, kb="auto", subject="", holds=None, states=None, **kw):
+    """STOCK (a) -> OPENQL (b) -> OPENQL + subject (c), cycled; STOCK first."""
+    st = states or [("stock", "STOCK"), ("openql", "OPENQL"), ("on", "OPENQL + " + subject if subject else "OPENQL + ON")]
+    hs = holds or [1.0, 1.0, 1.0]
+    d = duration if duration is not None else period * sum(hs) * cycles
+    return FlickerN([clip(x, d, kb) for x in (a, b, c)], st, period, cycles, d, hs, **kw)
+
+
+def states(clip_, events, **kw):
+    """State tag over any clip: events = [(t, state), ...] (state as in _state)."""
+    c = clip(clip_)
+    ev = sorted(((float(t), s) for t, s in events), key=lambda e: e[0])
+    if ev[0][0] > 0:
+        ev.insert(0, (0.0, ev[0][1]))
+    return _wrap_add(c, state_tag_overlay([e[0] for e in ev], [e[1] for e in ev], **kw), c.duration)
+
+
+def cut(clips, ins=None, durations=None, kb="auto"):
+    """Hard cuts between clips: clip i from ins[i] (s) for durations[i] (s)."""
+    ins = ins or [0.0] * len(clips)
+    out = []
+    for i, x in enumerate(clips):
+        cl = clip(x, durations[i] if durations else None, kb, start=ins[i]) if isinstance(x, str) else clip(x)
+        out.append(cl)
+    return Sequence(out, 0.0)
+
+
+def _divider(out, xl, vis, glow=1.0):
+    """Lime divider line (+ glow) along per-row x positions xl (the Wipe look)."""
+    if vis <= 0.01:
+        return
+    cols = np.floor(xl).astype(int)[:, None] + np.arange(-150, 151)[None, :]
+    valid = (cols >= 0) & (cols < W)
+    colsc = np.clip(cols, 0, W - 1)
+    rows = np.arange(H)[:, None]
+    ad = np.abs(cols + 0.5 - xl[:, None])
+    core = np.clip(2.0 - ad, 0, 1)
+    gl = (0.70 * np.exp(-ad / 14) + 0.30 * np.exp(-ad / 55)) * glow
+    reg = out[rows, colsc].astype(np.float32)
+    reg = reg * (1 - gl[..., None] * vis) + np.array(LIME, np.float32) * gl[..., None] * vis
+    reg = reg * (1 - core[..., None] * vis) + np.array([226, 255, 150], np.float32) * core[..., None] * vis
+    out[rows, colsc] = np.where(valid[..., None], reg, out[rows, colsc]).astype(np.uint8)
+
+
+class Wipe3(Clip):
+    """Two-step wipe: left of line 1 = a (STOCK), between = b (OPENQL), right
+    of line 2 = c (OPENQL + subject).  keys1/keys2 = [(t, pos 0..1), ...]
+    (eased; a position < 0 or > 1 keeps that line off screen).  A state tag
+    sits above each region while the region is wide enough."""
+
+    def __init__(self, a, b, c, keys1, keys2, angle=0.0, duration=6.0, states=None, glow=1.0):
+        self.a, self.b, self.c = a, b, c
+        self.k1, self.k2, self.angle, self.duration, self.glow = keys1, keys2, angle, duration, glow
+        self.states = [_state(s) for s in (states or ["STOCK", "OPENQL", "OPENQL + ON"])]
+        self.tags = [state_tag_tile(k, t, 0.8) for k, t in self.states]
+
+    def frame(self, t):
+        p1 = keys_at(self.k1, t)[0] * W
+        p2 = max(p1, keys_at(self.k2, t)[0] * W)
+        slope = math.tan(math.radians(self.angle))
+        ys = np.arange(H, dtype=np.float32)
+        x1 = p1 + (ys - H / 2) * slope
+        x2 = p2 + (ys - H / 2) * slope
+        out = self.c.frame(t)
+        fb = self.b.frame(t)
+        fa = self.a.frame(t)
+        i1 = np.clip(np.floor(x1).astype(int), 0, W)
+        i2 = np.clip(np.floor(x2).astype(int), 0, W)
+        for y in range(H):
+            if i2[y] > 0:
+                out[y, :i2[y]] = fb[y, :i2[y]]
+            if i1[y] > 0:
+                out[y, :i1[y]] = fa[y, :i1[y]]
+        vis = ease_out(seg(t, 0, 10 * FR)) * (1 - ease_in(seg(t, self.duration - 8 * FR, 8 * FR)))
+        _divider(out, x1, vis * clamp(min(p1, W - p1) / 40.0), self.glow)
+        _divider(out, x2, vis * clamp(min(p2, W - p2) / 40.0), self.glow)
+        ly = M
+        for (tl, pad), lo, hi in zip(self.tags, (0.0, p1, p2), (p1, p2, float(W))):
+            room = hi - lo
+            tw = tl.width - 2 * pad
+            al = clamp((room - tw - 80) / 120.0) * vis
+            if al > 0:
+                blit(out, tl, (lo + hi) / 2 - tw / 2 - pad, ly - pad, alpha=al)
+        return out
+
+
+def wipe3(a, b, c, keys1=None, keys2=None, angle=0.0, duration=6.0, kb="auto", **kw):
+    """Two-step wipe STOCK | OPENQL | OPENQL + subject. Default keys: both lines
+    enter from the left, settle at thirds, then the frame resolves to c."""
+    d = duration
+    k1 = keys1 or [(0, -0.05), (0.8, -0.05), (0.8 + 0.25 * d, 0.33), (d - 1.0, 0.33), (d - 0.3, -0.05)]
+    k2 = keys2 or [(0, -0.04), (0.8, -0.04), (0.8 + 0.25 * d, 0.67), (d - 1.0, 0.67), (d - 0.3, -0.04)]
+    return Wipe3(clip(a, d, kb), clip(b, d, kb), clip(c, d, kb), k1, k2, angle, d, **kw)
+
+
+class Split3(Clip):
+    """Three states side by side.  mode 'thirds': each third of the frame shows
+    that third of its own clip (same framing, static dividers);  mode 'tiles':
+    each clip scaled to a third of the width (16:9 tiles, letterboxed)."""
+
+    def __init__(self, clips, states=None, mode="thirds", duration=None, gap=8):
+        self.clips, self.mode, self.gap = clips, mode, gap
+        self.states = [_state(s) for s in (states or ["STOCK", "OPENQL", "OPENQL + ON"])]
+        self.duration = duration or max(c.duration for c in clips)
+        self.tags = [state_tag_tile(k, t, 0.8) for k, t in self.states]
+
+    def frame(self, t):
+        if self.mode == "thirds":
+            out = self.clips[2].frame(t)
+            b = self.clips[1].frame(t)
+            a = self.clips[0].frame(t)
+            w3 = W // 3
+            out[:, :2 * w3] = b[:, :2 * w3]
+            out[:, :w3] = a[:, :w3]
+            vis = ease_out(seg(t, 0, 10 * FR))
+            for x in (w3, 2 * w3):
+                _divider(out, np.full(H, float(x), np.float32), vis * 0.8)
+            centres = (w3 / 2, 1.5 * w3, 2.5 * w3)
+            ly = M
+        else:
+            out = np.full((H, W, 3), INK, np.uint8)
+            tw = (W - 2 * self.gap) // 3
+            th = int(round(tw * 9 / 16))
+            y0 = (H - th) // 2
+            for i, c in enumerate(self.clips):
+                im = c.frame_scaled(min(t, c.duration), (tw, th))
+                out[y0:y0 + th, i * (tw + self.gap):i * (tw + self.gap) + tw] = np.asarray(im)
+            centres = tuple(i * (tw + self.gap) + tw / 2 for i in range(3))
+            ly = y0 + th + 40
+        for (tl, pad), cx in zip(self.tags, centres):
+            e = ease_out(seg(t, 0.15, 8 * FR))
+            blit(out, tl, cx - (tl.width - 2 * pad) / 2 - pad, ly - pad, alpha=e)
+        return out
+
+
+def split3(a, b, c, mode="thirds", duration=None, kb="auto", **kw):
+    d = duration or 5.0
+    return Split3([clip(x, d, kb) for x in (a, b, c)], mode=mode, duration=d, **kw)
+
+
+REGISTRY.update(flicker3=flicker3, wipe3=wipe3, split3=split3, states=states, cut=cut)
 
 
 # --------------------------------------------------------------------------

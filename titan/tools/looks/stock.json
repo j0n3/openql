@@ -1,0 +1,28 @@
+{
+ "name": "stock",
+ "about": "STOCK = the engine as it draws without any OpenQL effect (second unit, 2026-12-21). Base: engine defaults (look null, like the finale's DEFAULTS side), so every upstream setting stays at its default (r_hdr 0, no MSAA, r_toneMap 0, QL bloom r_enableBloom 1, r_mapOverBrightBits 2...). On top, every cvar the 14 PRs added (f875d386..b92d2f24, 268 in total) that is ON by default is switched off below; the other fork cvars are already off at their defaults (their master switches default to 0, so their parameters are inert). Plus only the no-HUD/no-names capture settings. Same renderer as the film (opengl2), so the comparison is like for like. Not proposed as tools/looks/stock.json by the second unit (tools/looks is the main unit's): copy it there if approved.",
+ "latched": {
+  "r_softSprites": "0",
+  "r_mergeSprites": "0"
+ },
+ "live": {
+  "cg_draw2D": "0", "cg_drawGun": "0", "cg_drawSprites": "0", "cg_drawCrosshair": "0",
+  "cg_teammateNames": "0", "cg_enemyCrosshairNames": "0", "cg_drawDemoHUD": "0",
+  "r_dlightModelMax": "0",
+  "cg_occludedFx": "1",
+  "r_beamFx": "0",
+  "cg_shockwave": "0",
+  "cg_ambientEmbers": "0",
+  "cg_lavaBubbles": "0",
+  "cg_lavaLights": "0",
+  "r_lavaSlime": "0",
+  "cg_plasmaLight": "0",
+  "cg_plasmaTrail": "0",
+  "r_plasma": "0",
+  "r_plasmaLens": "0",
+  "cg_impactDebrisBullets": "0",
+  "cg_goreStainLayer": "0",
+  "r_lensFlareSun": "0",
+  "r_lensFlareExplosions": "0"
+ }
+}
