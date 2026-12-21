@@ -53,7 +53,7 @@ Lines are short on purpose: TTS sounds best under ~15 words.
 
 ## Title (10 s)
 Wordmark assembles from chipped-stone fragments; subtitle types in:
-**"14 pull requests · ~N lines · one frame at a time"** (N = code lines from edit/cards-sources.txt, rounded; data files excluded)****.
+**"14 pull requests · ~66,000 lines · one frame at a time"** (65,964 code lines summed from edit/cards-sources.txt; LUT tables and other data excluded)**.
 
 ## The map (10 s)
 Metro map: three lines (Foundations · Light and matter · Built on top), 14
