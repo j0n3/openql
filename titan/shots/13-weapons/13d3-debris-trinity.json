@@ -1,0 +1,32 @@
+{
+ "camera": [
+  "dc freeze 327.65 5",
+  "dc orbit 327.15 332.65 1100,-725,513 170 20 165 110 70 130 34 smooth"
+ ],
+ "base_cvars": {
+  "cg_gauntletFx": "1",
+  "cg_bulletFx": "1",
+  "cg_shotgunFx": "1",
+  "cg_nailFx": "1",
+  "cg_grenadeFx": "1",
+  "cg_bfgFx": "1",
+  "cg_weaponFxDetail": "2",
+  "com_seed": "1"
+ },
+ "variants": {
+  "debris0": {
+   "cg_impactDebris": "0"
+  },
+  "debris1": {}
+ },
+ "latched": true,
+ "quality": "lossless",
+ "timescale": 1.0,
+ "id": "13d3-debris-trinity",
+ "map": "trinity",
+ "demo": "steam/CA-j0n3-trinity-2025_08_07-01_17_27.dm_91",
+ "start": 327.15,
+ "end": 327.66,
+ "notes": "13d3 impact debris on a clean concrete wall (trinity, rocket hit at 327.45, (1100,-725,513), nothing else exploding within 3 s), seed build b27665d3 + home-seed-clean + com_seed 1 so both variants replay the same effects; frozen at 327.65 (12 frames after the hit, no fresh impact on the toggle frames), orbit 165->110 deg on the side the rocket came from, 170->130 u, fov 70. Replaces the deepinside wall (repeat of 08c).",
+ "look": "showcase-v3"
+}

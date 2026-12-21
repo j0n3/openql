@@ -1,0 +1,30 @@
+{
+ "camera": [
+  "dc move 0 99999 -95,17,176 -95,17,176 70 linear 0,0,0",
+  "dc look 0 99999 -275,0,151"
+ ],
+ "base_cvars": {
+  "cg_gauntletFx": "1",
+  "cg_bulletFx": "1",
+  "cg_shotgunFx": "1",
+  "cg_nailFx": "1",
+  "cg_grenadeFx": "1",
+  "cg_bfgFx": "1",
+  "cg_weaponFxDetail": "2"
+ },
+ "variants": {
+  "on": {
+   "cg_impactDebris": "1"
+  }
+ },
+ "latched": true,
+ "quality": "lossless",
+ "timescale": 1.0,
+ "id": "scout-13d-hf5",
+ "map": "hiddenfortress",
+ "demo": "steam/FFA-j0n3-hiddenfortress-2019_03_31-18_51_12.dm_91",
+ "start": 494.375,
+ "end": 494.675,
+ "notes": "13d scout: rocket wall hit [-275.0, 0.0, 151.0] at 494.375, nothing else exploding within 3 s.",
+ "look": "showcase-v3"
+}

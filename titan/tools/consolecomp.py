@@ -22,20 +22,19 @@ from PIL import ImageFont  # noqa: E402
 
 W, H, FR = sc.W, sc.H, sc.FR
 MONO = "/usr/share/fonts/google-noto-vf/NotoSansMono[wght].ttf"
-PANEL_W = 1010
-VID = (1060, 300, 1460, 821)        # x, y, w, h of the take (16:9)
+PANEL_W = W // 3                    # round 6: console a third, the take the right two-thirds at full height
+VID = (PANEL_W, 0, W - PANEL_W, H)  # x, y, w, h of the take (cover-cropped)
+FONT_PX = 76                        # about twice the first version
+MARGIN = 64
+LINE_H = 100
 
 
 class Console(sc.Clip):
     def __init__(self, take, lines, cps=28.0, hold=4.5, take_start=0.0, caption=""):
         self.lines, self.cps, self.caption = lines, cps, caption
-        self.font = ImageFont.truetype(MONO, 40)
-        self.small = sc.font(True, 30)
-        wrapped = []
-        for i, l in enumerate(lines):
-            for j, w in enumerate(textwrap.wrap(l, 36, break_on_hyphens=False)):
-                wrapped.append((i, j, w))
-        self.wrapped = wrapped
+        self.font = ImageFont.truetype(MONO, FONT_PX)
+        self.small = sc.font(True, 44)
+        self.cols = int((PANEL_W - 2 * MARGIN - self.font.getlength("] ")) // self.font.getlength("0"))
         n = sum(len(l) for l in lines) + len(lines) * 6       # a small pause per line
         self.t_enter = 0.5 + n / cps
         self.take = sc.VideoClip(take, start=take_start)
@@ -61,14 +60,14 @@ class Console(sc.Clip):
         # panel
         d.rectangle((0, 0, PANEL_W, H), fill=(16, 17, 19))
         d.line((PANEL_W, 0, PANEL_W, H), fill=(40, 42, 46), width=2)
-        sc.draw_text(d, 70, 120, "CONSOLE", self.small, (*sc.LIME, 255), 6)
+        sc.draw_text(d, MARGIN, 120, "CONSOLE", self.small, (*sc.LIME, 255), 8)
         typed = self._typed(t)
         active = next((i for i, l in enumerate(self.lines) if typed[i] < len(l)), None)
-        y = 210
+        y = 200
         cursor = None
         for li, l in enumerate(self.lines):
             k = typed[li]
-            chunks = textwrap.wrap(l, 36, break_on_hyphens=False)
+            chunks = textwrap.wrap(l, self.cols, break_on_hyphens=False)
             pos = 0
             for j, ch in enumerate(chunks):
                 start_ = l.find(ch, pos)
@@ -76,32 +75,36 @@ class Console(sc.Clip):
                 shown = ch[:max(0, min(len(ch), k - start_))]
                 prefix = "] " if j == 0 else "  "
                 if j == 0 or shown:
-                    d.text((70, y), prefix, font=self.font, fill=sc.LIME)
-                d.text((70 + self.font.getlength(prefix), y), shown, font=self.font, fill=sc.OFFWHITE)
+                    d.text((MARGIN, y), prefix, font=self.font, fill=sc.LIME)
+                d.text((MARGIN + self.font.getlength(prefix), y), shown, font=self.font, fill=sc.OFFWHITE)
                 end_here = (li == active and start_ <= k <= start_ + len(ch) and (k < start_ + len(ch) or j == len(chunks) - 1)) \
                     or (active is None and li == len(self.lines) - 1 and j == len(chunks) - 1)
                 if end_here and cursor is None:
-                    cursor = (70 + self.font.getlength(prefix + shown), y)
-                y += 58
-            y += 26
+                    cursor = (MARGIN + self.font.getlength(prefix + shown), y)
+                y += LINE_H
+            y += 36
         if cursor and (t < self.t_enter) and (active is not None or int(t * 2.5) % 2 == 0):
             cx, cy = cursor
-            d.rectangle((cx + 2, cy + 6, cx + 24, cy + 50), fill=sc.LIME)
+            d.rectangle((cx + 4, cy + 12, cx + 44, cy + 96), fill=sc.LIME)
         if t >= self.t_enter:
             u = sc.ease_out(sc.seg(t, self.t_enter, 10 * FR))
-            d.text((70, y + 10), "playing in demo time", font=self.font,
-                   fill=tuple(int(c * u) for c in sc.LIME))
+            col = tuple(int(c * u) for c in sc.LIME)
+            d.polygon([(MARGIN, y + 40), (MARGIN + 34, y + 60), (MARGIN, y + 80)], fill=col)
+            sc.draw_text(d, MARGIN + 58, y + 60, "PLAYING IN DEMO TIME", sc.font(True, 52), (*col, 255), 4)
         # take
         tt = max(0.0, t - self.t_enter)
         v = self.take.frame(tt)
         x, yv, w, h = VID
-        tile = Image.fromarray(v).resize((w, h), Image.LANCZOS)
+        src = Image.fromarray(v)                      # cover crop to the panel
+        sw = int(round(src.height * w / h))
+        x0 = (src.width - sw) // 2
+        tile = src.resize((w, h), Image.LANCZOS, box=(x0, 0, x0 + sw, src.height))
         if t < self.t_enter:
             tile = Image.fromarray((np.asarray(tile) * 0.35).astype(np.uint8))
         im.paste(tile, (x, yv))
-        d.rectangle((x - 2, yv - 2, x + w + 1, yv + h + 1), outline=(60, 62, 66), width=2)
         if self.caption:
-            sc.draw_text(d, x, yv + h + 60, self.caption, sc.font(False, 34), (*sc.OFFWHITE, 200))
+            for k, ln in enumerate(textwrap.wrap(self.caption, 34)):
+                sc.draw_text(d, MARGIN, H - 150 + k * 54, ln, sc.font(False, 40), (*sc.OFFWHITE, 200))
         return np.asarray(im)
 
 
