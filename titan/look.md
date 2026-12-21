@@ -1,48 +1,14 @@
-# Showcase look
+# Showcase look: showcase-v2
 
-Every capture uses **`showcase-v1`** (`/home/j0n3/showcase/tools/looks/showcase-v1.json`, copy in `showcase/kit:titan/tools/looks/`) unless its shot spec names another `look`. The film's rule is *everything on, minus one*: the base is the full OpenQL look and a comparison toggles only the PR's cvars (the spec's variants).
+Every capture uses **`showcase-v2`** (`/home/j0n3/showcase/tools/looks/showcase-v2.json`) unless its shot spec names another `look`. The rule: everything on, minus one. How it was chosen, with clipped-pixel and luminance numbers and the candidate stills: `look/README.md`.
 
-## Is it everything on?
+The film's base look (2026-12-21, candidate O of review/look/). showcase-v1 (everything on) with: natural players (no forced model, skin, colours or outline); no global depth of field (r_dofStrength 0; shots with dc focus/rack set r_dofStrength in their base_cvars); no film grain; no lens dirt (chapter 08 only); tamed effect lights (cg_lightFxPeak 1, cg_lightFxIntensity 0.7), r_dlightVolumetricStrength 0.02, r_lensFlareStrength 0.1, r_ambientScale 1.5; and the highlight fix: r_overBrightBits 0, because QL's colour correction multiplies the finished image by 2 x r_overBrightBits after the tone map (tr_qlpost.c RB_ColorCorrect), so with 1 every tone-mapped value above 0.5 clipped and the filmic shoulder was thrown away; the map's overbright goes into the float lightmaps instead. With the full curve back: fixed tone map white point 4x (r_forceToneMap 1, Min -8, Avg -0.6, Max 2; auto exposure still adapts), r_filmContrast 0.15. Cold-open frame: 0.55 % clipped pixels (v1 8.73 %), explosion frame 0.85 % (v1 11.34 %), walls never clip.
 
-`showcase-v0` was the cine preset v6 (2026-12-16) and was **not** the full look in b92d2f24: `r_effectsStatus` reported 9 effects off (contact shadows, SSGI, TAA, volumetric light, caustics, lens flare, soft beams, beam lights) and several cvars it did not set were off too (r_dlightShadows, r_wetness, r_parallaxGrazing, cg_impactDebris, cg_lampInsects). `showcase-v1` adds them. `r_effectsStatus` with v1 on ts_ca1: **29 on, 0 FAIL, 1 off (r_ssao: replaced by r_ao 2), 3 n/a** (no cube maps / light beams / light cones on that map).
+Never on screen: `cg_draw2D 0` (HUD, crosshair, names, chat, centerprints, scoreboard), `cg_drawSprites 0` (chat balloon, medals, markers), `cg_drawCrosshair 0`, `cg_drawGun 0`, name cvars 0, `cg_drawDemoHUD 0`. Players are drawn with their own models, skins and team colours.
 
-Decisions to confirm: `r_lava 3` (crust simulation, the top mode), `r_lensDirt 1` (scale 0-4), `r_enableBloom 0` (QL's stock bloom runs after tone mapping on the graded image and turns every explosion into a white disc; it is not one of the 14 PRs), weapon styles left classic (rail/lightning/plasma/gauntlet defaults) until you pick.
+Depth of field: `r_dof 1` stays on (its shader is built at renderer start) with `r_dofStrength 0`; `r_effectsStatus` therefore prints `dof FAIL ... r_dofStrength is 0`, which is intended. Shots that use `dc focus` / `dc rack` set `r_dofStrength` (0.4-0.5) in their base_cvars.
 
-## Never on screen
-
-`cg_draw2D 0` (no HUD, crosshair, names, chat, centerprints, scoreboard, demo HUD: all of them are drawn by CG_Draw2D, which returns at once), `cg_drawSprites 0` (no chat balloon, medals, frozen/flag/POI markers above players: the 3D sprites of CG_PlayerSprites), `cg_drawCrosshair 0`, `cg_drawGun 0`, `cg_teammateNames 0`, `cg_enemyCrosshairNames 0`, `cg_teammateCrosshairNames 0`, `cg_drawDemoHUD 0`. The console's notify lines are only drawn while typing a message (Con_DrawNotify), never in a demo capture. Player models themselves stay (forced bright-green enemy model with outline, from the cine preset).
-
-## Added in v1 over v0
-
-| cvar | v1 | kind |
-|---|---|---|
-| `r_contactShadows` | 1 | latched (+set at launch) |
-| `r_ssgi` | 1 | latched (+set at launch) |
-| `r_dlightShadows` | 1 | latched (+set at launch) |
-| `r_wetness` | 1 | latched (+set at launch) |
-| `r_lensFlare` | 1 | latched (+set at launch) |
-| `r_parallaxGrazing` | 1 | latched (+set at launch) |
-| `r_taa` | 1 | latched (+set at launch) |
-| `r_softSprites` | 1 | latched (+set at launch) |
-| `r_lava` | 3 | live |
-| `r_dlightVolumetric` | 1 | live |
-| `r_lensDirt` | 1 | live |
-| `r_softBeams` | 1 | live |
-| `r_beamLights` | 1 | live |
-| `cg_lampInsects` | 1 | live |
-| `r_caustics` | 1 | live |
-| `cg_impactDebris` | 1 | live |
-| `cg_drawSprites` | 0 | live |
-| `cg_drawCrosshair` | 0 | live |
-| `cg_teammateNames` | 0 | live |
-| `cg_enemyCrosshairNames` | 0 | live |
-| `cg_teammateCrosshairNames` | 0 | live |
-| `cg_drawDemoHUD` | 0 | live |
-| `r_enableBloom` | 0 | live |
-
-## Everything v1 sets
-
-### Latched (renderer start)
+## Latched (renderer start)
 
 | cvar | value |
 |---|---|
@@ -80,8 +46,9 @@ Decisions to confirm: `r_lava 3` (crust simulation, the top mode), `r_lensDirt 1
 | `r_parallaxGrazing` | 1 |
 | `r_taa` | 1 |
 | `r_softSprites` | 1 |
+| `r_overBrightBits` | 0 |
 
-### Live
+## Live
 
 | cvar | value |
 |---|---|
@@ -93,7 +60,7 @@ Decisions to confirm: `r_lava 3` (crust simulation, the top mode), `r_lensDirt 1
 | `r_autoExposure` | 1 |
 | `r_dofFocus` | 0 |
 | `r_dofRange` | 600 |
-| `r_dofStrength` | 0.25 |
+| `r_dofStrength` | 0 |
 | `r_waterRefractionStrength` | 0.5 |
 | `r_waterRefractionScale` | 48 |
 | `r_waterRefractionSpeed` | 1 |
@@ -105,7 +72,7 @@ Decisions to confirm: `r_lava 3` (crust simulation, the top mode), `r_lensDirt 1
 | `r_playerShadowStrength` | 0.7 |
 | `r_pshadowDist` | 128 |
 | `r_sunShadowScale` | 0.7 |
-| `r_ambientScale` | 2 |
+| `r_ambientScale` | 1.5 |
 | `r_sunShafts` | 1 |
 | `r_sunShaftsStrength` | 0.6 |
 | `r_ssr` | 1 |
@@ -156,27 +123,20 @@ Decisions to confirm: `r_lava 3` (crust simulation, the top mode), `r_lensDirt 1
 | `cg_eventFxLightning` | 1 |
 | `cg_eventFxJumpPad` | 1 |
 | `cg_explosionShake` | 0 |
-| `cg_forceEnemyModel` | keel/bright |
-| `cg_forceEnemySkin` | bright |
-| `cg_forceTeamModel` | sarge/pm |
-| `cg_enemyUpperColor` | 0x2a8000FF |
-| `cg_enemyLowerColor` | 0x2a8000FF |
-| `cg_enemyHeadColor` | 0x2a8000FF |
-| `cg_enemyOutline` | 1 |
-| `cg_enemyOutlineColor` | 0x39FF42FF |
+| `cg_enemyOutline` | 0 |
 | `r_filmLut` | natural |
 | `r_filmLutStrength` | 1 |
 | `r_filmLutPerMap` | 0 |
-| `r_filmContrast` | 0.1 |
+| `r_filmContrast` | 0.15 |
 | `r_filmTint` | 0 |
 | `r_filmSaturation` | 1 |
 | `r_filmSharpen` | 0.3 |
 | `r_filmVignette` | 0.3 |
-| `r_filmGrain` | 0.2 |
+| `r_filmGrain` | 0 |
 | `r_filmGrainSize` | 1.5 |
 | `r_filmAberration` | 0 |
 | `r_dlightVolumetric` | 1 |
-| `r_lensDirt` | 1 |
+| `r_lensDirt` | 0 |
 | `r_softBeams` | 1 |
 | `r_beamLights` | 1 |
 | `cg_lampInsects` | 1 |
@@ -189,3 +149,11 @@ Decisions to confirm: `r_lava 3` (crust simulation, the top mode), `r_lensDirt 1
 | `cg_teammateCrosshairNames` | 0 |
 | `cg_drawDemoHUD` | 0 |
 | `r_enableBloom` | 0 |
+| `r_lensFlareStrength` | 0.1 |
+| `r_dlightVolumetricStrength` | 0.02 |
+| `cg_lightFxPeak` | 1.0 |
+| `cg_lightFxIntensity` | 0.7 |
+| `r_forceToneMap` | 1 |
+| `r_forceToneMapMin` | -8 |
+| `r_forceToneMapAvg` | -0.6 |
+| `r_forceToneMapMax` | 2 |

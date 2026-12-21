@@ -1,0 +1,17 @@
+{
+ "id": "look-ts_ca1-v1ref",
+ "map": "ts_ca1",
+ "demo": "steam/CA-j0n3-ts_ca1-2026_01_01-19_36_56.dm_91",
+ "start": 63,
+ "end": 64,
+ "camera": [
+  "dc move 0 99999 273,414,300 273,414,300 90 linear -18,34,0"
+ ],
+ "base_cvars": {},
+ "variants": {
+  "v1": {}
+ },
+ "latched": true,
+ "look": "showcase-v1",
+ "notes": "look candidates: ts_ca1 arch and pillars (straight stone edges)"
+}

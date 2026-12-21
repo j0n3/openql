@@ -56,7 +56,7 @@ CODECS = {
     "x264-scout": "-c:v libx264 -preset veryfast -crf 20",
 }
 QUALITY = {"lossless": "nvenc-lossless", "master": "nvenc-master"}
-DEFAULT_LOOK = "showcase-v1"
+DEFAULT_LOOK = "showcase-v2"
 
 
 def log(*a):
@@ -521,7 +521,7 @@ def cmd_still(a):
                 for t in a.times:
                     game.seek(float(t))
                     name = "still_%d_%d_%s" % (os.getpid(), ci, str(t).replace(".", "_"))
-                    game.send("wait 30; screenshotJPEG " + name)
+                    game.send("wait 90; screenshotJPEG " + name)
                     src = os.path.join(BASEQ3, "screenshots", name + ".jpg")
                     end = time.time() + 20
                     while not os.path.exists(src) and time.time() < end:

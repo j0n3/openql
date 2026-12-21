@@ -1,0 +1,18 @@
+{
+ "id": "09m2-11-trinity",
+ "map": "trinity",
+ "demo": "steam/CA-trinity-2026_09_20-20_40_37.dm_91",
+ "start": 249.2,
+ "end": 250.2,
+ "timescale": 1.0,
+ "camera": [
+  "dc move 0 99999 1928.34,-355.65,1428.16 1928.34,-355.65,1428.16 70 linear -67.31,152.63,0"
+ ],
+ "base_cvars": {},
+ "variants": {
+  "on": {}
+ },
+ "latched": true,
+ "quality": "master",
+ "notes": "09 montage v2: trinity, sweep view 10 picked from off/on pairs for a bright frame where the chipped edges read in silhouette; 1 s, 0.5 s used."
+}

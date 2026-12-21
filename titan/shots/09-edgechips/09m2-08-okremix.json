@@ -1,0 +1,18 @@
+{
+ "id": "09m2-08-okremix",
+ "map": "okremix",
+ "demo": "steam/CA-okremix-2026_11_18-17_11_48.dm_91",
+ "start": 156.8,
+ "end": 157.8,
+ "timescale": 1.0,
+ "camera": [
+  "dc move 0 99999 -2189.48,3271.71,1410.08 -2189.48,3271.71,1410.08 100 linear -353.90,39.86,0"
+ ],
+ "base_cvars": {},
+ "variants": {
+  "on": {}
+ },
+ "latched": true,
+ "quality": "master",
+ "notes": "09 montage v2: okremix, sweep view 2 picked from off/on pairs for a bright frame where the chipped edges read in silhouette; 1 s, 0.5 s used."
+}

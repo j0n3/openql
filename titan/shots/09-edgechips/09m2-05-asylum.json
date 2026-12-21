@@ -1,0 +1,18 @@
+{
+ "id": "09m2-05-asylum",
+ "map": "asylum",
+ "demo": "steam/CA-j0n3-asylum-2026_11_27-01_32_16.dm_91",
+ "start": 279.4,
+ "end": 280.4,
+ "timescale": 1.0,
+ "camera": [
+  "dc move 0 99999 -896.52,404.90,148.00 -896.52,404.90,148.00 70 linear -21.01,341.86,0"
+ ],
+ "base_cvars": {},
+ "variants": {
+  "on": {}
+ },
+ "latched": true,
+ "quality": "master",
+ "notes": "09 montage v2: asylum, sweep view 6 picked from off/on pairs for a bright frame where the chipped edges read in silhouette; 1 s, 0.5 s used."
+}
