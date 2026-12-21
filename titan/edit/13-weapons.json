@@ -7,8 +7,8 @@
  },
  "voice_dir": "tmp/kit-git/vo/film",
  "output": {
-  "master": "/mnt/500ssd/showcase/edit/13-weapons/13-weapons-rough-v2.mkv",
-  "proxy": "review/edit/13-weapons-rough-v2.mp4"
+  "master": "/mnt/500ssd/showcase/edit/13-weapons/13-weapons-rough-v3.mkv",
+  "proxy": "review/edit/13-weapons-rough-v3.mp4"
  },
  "audio": {
   "game_db": -3,
@@ -22,7 +22,7 @@
  "clips": [
   {
    "name": "card",
-   "src": "/mnt/500ssd/showcase/comp/13-weapons/13-card-v2.mov",
+   "src": "/mnt/500ssd/showcase/comp/13-weapons/13-card-v3.mov",
    "in": 0,
    "out": 3.0,
    "marker": "13 \u00b7 Weapons"

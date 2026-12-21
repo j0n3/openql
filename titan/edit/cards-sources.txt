@@ -127,7 +127,7 @@
     code/renderergl2/glsl/caustics_fp.glsl
     code/renderergl2/glsl/caustics_vp.glsl
 
-#14 Spectator views, exposure per camera: 840 added lines in 8 files -> card '~800 lines · 8 files'
+#14 Spectator views, exposure per camera: 913 added lines in 16 files -> card '~900 lines · 16 files' (round 8b: 840 + the 73 shared-file lines below)
     code/cgame/cg_broadcast.c            605 (git diff --numstat upstream/main...b92d2f24)
     code/cgame/cg_split.c                117 (same; the file existed upstream, 46 lines removed)
     Per-view auto exposure, commit 4ed5157d (git show --numstat 4ed5157d), 118 added lines:
@@ -139,3 +139,80 @@
     code/renderergl2/tr_postprocess.h      1
     Note: those renderer files carry other PRs' changes too, so for them only that commit counts,
     not their whole diff against upstream/main.
+    Broadcast commits b0e1b250 addfa907 1de203c9 6a96da05 63ff99b1 (git show --numstat), lines they add in shared files, 73:
+    code/client/cl_scrn.c                 40
+    code/cgame/cg_local.h                 13
+    code/cgame/cg_draw.c                   6
+    code/client/cl_main.c                  6
+    code/ui/ui_home.c                      5
+    code/cgame/cg_consolecmds.c            1
+    code/cgame/cg_view.c                   1
+    code/ui/ui_main.c                      1
+    (not counted: cg_director.c 29, which is #10's file; Makefile/msvc project lines; tests and content)
+
+# --- second unit (round 4): #1, #2 by commit theme (git log f875d386..b92d2f24); every commit's added lines in code/ (git show --numstat),
+#     files counted whole by another card excluded (their lines are already in that card), data excluded (code/sdl/sdl_icon.h). ---
+#1 Fixes and renderer housekeeping: 474 added lines in 11 files -> card '~500 lines · 11 files'
+    commits: FX-53 35f11807 (shotgun puff at the muzzle), FX-31 7d433ae4 (water mask once), R-01 b0e11992 4a2af0ff 946d4c26 (texture unit table),
+    0a1f3ec8 (emulated DSA overflow, units 7+), 4613a8a6 (macOS Vulkan crash), 34583575 (whole lines from piped stdin), UI-06 61585658 (solo game
+    keeps running with the menu open), 1e819d10 (format specifiers), c1edccf1 (shock waves / heat haze enabled after start), f6b17f9d (GLSL reserved word)
+      269 code/renderergl2/tr_texunits.h
+      142 code/renderergl2/tr_glsl.c
+       34 code/sys/con_tty.c
+       12 code/renderergl2/tr_dsa.c
+        4 code/cgame/cg_weapons.c
+        3 code/sdl/sdl_glimp.c
+        3 code/client/cl_main.c
+        2 code/renderergl2/tr_backend.c
+        2 code/renderergl2/tr_local.h
+        2 code/cgame/cg_fx_scripts.c
+        1 code/renderercommon/qgl.h
+
+#2 Demo and video tools: 1901 added lines in 33 files -> card '~1,900 lines · 33 files'
+    commits: CAP-01 298ea9c4 4b8f7d7b, CAP-02 cb2f08d3, CAP-04 ea1ca5cb 93ce4cc6 308fc9aa 48f8b88d, CAP-05 b1ff5096, PERF-08 1568c91a,
+    FX-33 7d7eddf0 9a94e4b5 (motion blur for capture), d69a72a1 (demo seeks walk forward), b74bc03b + 9f3fbadb (video frame step / slow motion
+    while recording), e6ae8c3b (demo log), c3756390 (cl_demoPos in timedemo), f924e3fa (smoke prewarm on seek), 57644ff9 (continuous V03 replay
+    capture), e30f724c (demo controls)
+      392 code/client/cl_main.c
+      332 code/renderergl2/tr_init.c
+      280 code/client/cl_avi.c
+      215 code/cgame/cg_demolog.c
+      115 code/renderergl2/tr_qlpost.c
+      106 code/cgame/cg_snapshot.c
+       87 code/sdl/sdl_glimp.c
+       75 code/renderergl2/tr_glsl.c
+       44 code/renderergl2/tr_local.h
+       40 code/client/cl_cgame.c
+       29 code/renderergl2/tr_cmds.c
+       21 code/cgame/cg_players.c
+       19 code/renderergl2/tr_backend.c
+       18 code/renderercommon/tr_public.h
+       15 code/sys/sys_unix.c
+       14 code/client/client.h
+       14 code/qcommon/common.c
+       11 code/cgame/cg_main.c
+       10 code/sdl/sdl_input.c
+       10 code/cgame/cg_local.h
+       10 code/client/cl_scrn.c
+        6 code/qcommon/qcommon.h
+        6 code/cgame/cg_public.h
+        6 code/client/snd_dma.c
+        5 code/renderergl2/tr_shader.c
+        4 code/renderercommon/qgl.h
+        4 code/cgame/cg_view.c
+        4 code/cgame/cg_draw.c
+        3 code/qcommon/cvar_help.c
+        3 code/cgame/cg_event.c
+        1 code/cgame/cg_consolecmds.c
+        1 code/renderercommon/tr_common.h
+        1 code/client/snd_mix.c
+
+#13 addendum (director, round 4): + code/cgame/cg_weaponfx.c 2722 (FX-52 0a7d81b8 'optional effects for the remaining weapons' and later weapon FX
+    commits) -> #13 = 8300 + 2722 = 11022 added lines in 14 files -> card '~11,000 lines · 14 files'. Re-rendered by the main unit: comp/13-weapons/13-card-v3.mov (round 8b).
+
+#14 note: the V01 / broadcast commits (b0e1b250 addfa907 1de203c9 6a96da05 63ff99b1) also add 73 lines in shared files not listed above
+    (cl_scrn.c 40, cg_local.h 13, cg_draw.c 6, cl_main.c 6, ui_home.c 5, cg_consolecmds.c 1, cg_view.c 1, ui_main.c 1) -> 913 with them (card
+    '~900 lines · 16 files'); left to the main unit, which owns the #14 entry. N below uses 840 (the total rounds to the same thousand either way).
+
+# N for the title (code only, no LUT tables, no data): #1 474 + #2 1901 + #3 459 + #4 655 (code) + #5 5425 + #6 12017 + #7 4976 + #8 4987
+#   + #9 9477 + #10 1267 + #11 4752 + #12 7712 + #13 11022 + #14 840 = 65964 -> '~66,000 lines' (66037 with the #14 shared lines)

@@ -7,8 +7,8 @@
  },
  "voice_dir": "tmp/kit-git/vo/film",
  "output": {
-  "master": "/mnt/500ssd/showcase/edit/14-spectator/14-spectator-rough-v1.mkv",
-  "proxy": "review/edit/14-spectator-rough-v1.mp4"
+  "master": "/mnt/500ssd/showcase/edit/14-spectator/14-spectator-rough-v2.mkv",
+  "proxy": "review/edit/14-spectator-rough-v2.mp4"
  },
  "audio": {
   "game_db": 0,
@@ -22,7 +22,7 @@
  "clips": [
   {
    "name": "card",
-   "src": "${C}/14-card.mov",
+   "src": "/mnt/500ssd/showcase/comp/14-spectator/14-card-v2.mov",
    "in": 0,
    "out": 3.0,
    "marker": "14 \u00b7 Spectator views, exposure per camera"

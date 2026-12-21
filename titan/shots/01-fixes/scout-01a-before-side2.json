@@ -1,0 +1,23 @@
+{
+ "id": "scout-01a-before-side2",
+ "map": "trinity",
+ "demo": "steam/CA-j0n3-trinity-2025_08_07-01_17_27.dm_91",
+ "start": 554.3,
+ "end": 555.6,
+ "timescale": 1.0,
+ "base_cvars": {
+  "cg_smoke_SG": "1",
+  "cg_muzzleSmoke": "0",
+  "cg_shotSmoke": "0"
+ },
+ "variants": {
+  "on": {}
+ },
+ "latched": true,
+ "look": "showcase-v3",
+ "camera": [
+  "dc follow 553 557 opov -45,85,45 75",
+  "dc look 553 557 905,-716,1052"
+ ],
+ "notes": "scout: shotgun puff, POV"
+}

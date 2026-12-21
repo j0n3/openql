@@ -1,0 +1,179 @@
+{
+ "id": "01-fixes",
+ "title": "01 \u00b7 Fixes and housekeeping",
+ "vars": {
+  "T": "/mnt/500ssd/showcase/takes/01-fixes",
+  "C": "/mnt/500ssd/showcase/comp/01-fixes"
+ },
+ "voice_dir": "tmp/kit-git/vo/film",
+ "output": {
+  "master": "/mnt/500ssd/showcase/edit/01-fixes/01-fixes-rough-v1.mkv",
+  "proxy": "review/edit/01-fixes-rough-v1.mp4"
+ },
+ "audio": {
+  "game_db": 0,
+  "duck_db": -9,
+  "voice_db": 1.0
+ },
+ "end": {
+  "type": "fade",
+  "dur": 0.6
+ },
+ "clips": [
+  {
+   "name": "card",
+   "src": "${C}/01-card.mov",
+   "in": 0,
+   "out": 1.9,
+   "marker": "01 \u00b7 Fixes and housekeeping"
+  },
+  {
+   "name": "puff",
+   "src": "${C}/01-speedrun.mov",
+   "in": 0.0,
+   "out": 3.0,
+   "game": {
+    "src": "${T}/01a-shotgun-puff-after/on.mkv",
+    "in": 0
+   }
+  },
+  {
+   "name": "list",
+   "src": "${C}/01-speedrun.mov",
+   "in": 3.0,
+   "out": 13.4
+  },
+  {
+   "name": "zero",
+   "src": "${C}/01-speedrun.mov",
+   "in": 13.4,
+   "out": 19.6
+  }
+ ],
+ "voice": [
+  {
+   "id": "01-01",
+   "clip": "card",
+   "at": 0.05
+  },
+  {
+   "id": "01-02",
+   "clip": "list",
+   "at": 0.2
+  },
+  {
+   "id": "01-03",
+   "clip": "list",
+   "at": 2.6
+  },
+  {
+   "id": "01-04",
+   "clip": "list",
+   "at": 7.0
+  },
+  {
+   "id": "01-05",
+   "clip": "zero",
+   "at": 1.75
+  },
+  {
+   "id": "01-06",
+   "clip": "zero",
+   "at": 2.85
+  }
+ ],
+ "sfx": [
+  {
+   "id": "hit",
+   "clip": "card",
+   "at": 0,
+   "gain": -2
+  },
+  {
+   "id": "click",
+   "clip": "puff",
+   "at": 0.75,
+   "gain": 0
+  },
+  {
+   "id": "click",
+   "clip": "puff",
+   "at": 1.5,
+   "gain": 0
+  },
+  {
+   "id": "click",
+   "clip": "puff",
+   "at": 2.25,
+   "gain": 0
+  },
+  {
+   "id": "tick",
+   "clip": "list",
+   "at": 0.0,
+   "gain": -14
+  },
+  {
+   "id": "tick",
+   "clip": "list",
+   "at": 0.15,
+   "gain": -14
+  },
+  {
+   "id": "tick",
+   "clip": "list",
+   "at": 2.5,
+   "gain": -14
+  },
+  {
+   "id": "tick",
+   "clip": "list",
+   "at": 6.9,
+   "gain": -14
+  },
+  {
+   "id": "tick",
+   "clip": "list",
+   "at": 7.9,
+   "gain": -14
+  },
+  {
+   "id": "tick",
+   "clip": "zero",
+   "at": 0.6,
+   "gain": -12
+  },
+  {
+   "id": "hit",
+   "clip": "zero",
+   "at": 1.6,
+   "gain": -4
+  }
+ ],
+ "music_cues": [
+  {
+   "clip": "puff",
+   "at": 0.0,
+   "kind": "hit",
+   "note": "Go: the clock starts"
+  },
+  {
+   "clip": "list",
+   "at": 0.0,
+   "kind": "swell",
+   "note": "the list ticks in, build under the voice"
+  },
+  {
+   "clip": "zero",
+   "at": 1.6,
+   "kind": "drop",
+   "note": "the clock hits 0"
+  },
+  {
+   "clip": "zero",
+   "at": 2.85,
+   "kind": "out",
+   "note": "dry for 'Fixes get merged. Effects get explained.'"
+  }
+ ]
+}

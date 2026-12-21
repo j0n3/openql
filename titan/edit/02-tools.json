@@ -1,0 +1,165 @@
+{
+ "id": "02-tools",
+ "title": "02 \u00b7 Demo and video tools",
+ "vars": {
+  "T": "/mnt/500ssd/showcase/takes/02-tools",
+  "C": "/mnt/500ssd/showcase/comp/02-tools"
+ },
+ "voice_dir": "tmp/kit-git/vo/film",
+ "output": {
+  "master": "/mnt/500ssd/showcase/edit/02-tools/02-tools-rough-v1.mkv",
+  "proxy": "review/edit/02-tools-rough-v1.mp4"
+ },
+ "audio": {
+  "game_db": -2,
+  "duck_db": -9,
+  "voice_db": 1.0
+ },
+ "end": {
+  "type": "fade",
+  "dur": 0.6
+ },
+ "clips": [
+  {
+   "name": "card",
+   "src": "${C}/02-card.mov",
+   "in": 0,
+   "out": 2.2,
+   "marker": "02 \u00b7 Demo and video tools"
+  },
+  {
+   "name": "seek",
+   "src": "${C}/02a-seek_split.mov",
+   "in": 0,
+   "out": 7.2,
+   "game": {
+    "src": "${T}/02a2-seek-land/on.mkv",
+    "in": 0
+   }
+  },
+  {
+   "name": "grid",
+   "src": "${C}/02b-shutter_grid.mov",
+   "in": 0,
+   "out": 4.0,
+   "game": {
+    "src": "${T}/02b-shutter-grid/s180.mkv",
+    "in": 0
+   },
+   "trans": {
+    "type": "dissolve",
+    "dur": 0.3
+   }
+  },
+  {
+   "name": "flyby",
+   "src": "${C}/02c-rocket_flyby.mov",
+   "in": 0,
+   "out": 5.8,
+   "trans": {
+    "type": "dissolve",
+    "dur": 0.3
+   }
+  },
+  {
+   "name": "dutch",
+   "src": "${C}/02d-dutch.mov",
+   "in": 0,
+   "out": 8.5,
+   "game": {
+    "src": "${T}/02d-dutch/on.mkv",
+    "in": 0
+   }
+  }
+ ],
+ "voice": [
+  {
+   "id": "02-01",
+   "clip": "seek",
+   "at": 0.5
+  },
+  {
+   "id": "02-02",
+   "clip": "grid",
+   "at": 0.2
+  },
+  {
+   "id": "02-03",
+   "clip": "dutch",
+   "at": 0.4
+  },
+  {
+   "id": "02-04",
+   "clip": "dutch",
+   "at": 2.65
+  },
+  {
+   "id": "02-05",
+   "clip": "dutch",
+   "at": 4.4
+  },
+  {
+   "id": "02-06",
+   "clip": "dutch",
+   "at": 5.55
+  }
+ ],
+ "sfx": [
+  {
+   "id": "hit",
+   "clip": "card",
+   "at": 0,
+   "gain": -2
+  },
+  {
+   "id": "tick",
+   "clip": "seek",
+   "at": 0.21,
+   "gain": -8
+  },
+  {
+   "id": "tick",
+   "clip": "seek",
+   "at": 6.11,
+   "gain": -8
+  },
+  {
+   "id": "whoosh",
+   "clip": "flyby",
+   "at": 0.0,
+   "gain": -8
+  }
+ ],
+ "music_cues": [
+  {
+   "clip": "seek",
+   "at": 0.21,
+   "kind": "hit",
+   "note": "the fast seek lands (right half)"
+  },
+  {
+   "clip": "seek",
+   "at": 6.11,
+   "kind": "hit",
+   "note": "the old walk finally lands (left half)"
+  },
+  {
+   "clip": "grid",
+   "at": 0.0,
+   "kind": "swell",
+   "note": "shutter grid, build"
+  },
+  {
+   "clip": "flyby",
+   "at": 0.0,
+   "kind": "drop",
+   "note": "0.25x rocket flyby, no voice: music carries it"
+  },
+  {
+   "clip": "dutch",
+   "at": 0.4,
+   "kind": "out",
+   "note": "dry under the four-line exchange"
+  }
+ ]
+}
