@@ -1,0 +1,140 @@
+{
+ "gpu": "NVIDIA GeForce RTX 4070",
+ "size": "2560x1440",
+ "look": "showcase-v3",
+ "frames_per_sample": 400,
+ "median_of_medians_ms": {
+  "pool-gore": {
+   "off": 20.376,
+   "on": 21.849
+  }
+ },
+ "results": [
+  {
+   "median_ms": 20.376,
+   "avg_ms": 20.553,
+   "p99_ms": 24.504,
+   "profiler": [],
+   "scene": "pool-gore",
+   "variant": "off",
+   "rep": 0
+  },
+  {
+   "median_ms": 21.8,
+   "avg_ms": 21.777,
+   "p99_ms": 24.286,
+   "profiler": [],
+   "scene": "pool-gore",
+   "variant": "on",
+   "rep": 0
+  },
+  {
+   "median_ms": 19.981,
+   "avg_ms": 20.124,
+   "p99_ms": 23.282,
+   "profiler": [],
+   "scene": "pool-gore",
+   "variant": "off",
+   "rep": 1
+  },
+  {
+   "median_ms": 21.659,
+   "avg_ms": 21.781,
+   "p99_ms": 24.493,
+   "profiler": [],
+   "scene": "pool-gore",
+   "variant": "on",
+   "rep": 1
+  },
+  {
+   "median_ms": 18.999,
+   "avg_ms": 19.078,
+   "p99_ms": 21.401,
+   "profiler": [],
+   "scene": "pool-gore",
+   "variant": "off",
+   "rep": 2
+  },
+  {
+   "median_ms": 21.849,
+   "avg_ms": 22.027,
+   "p99_ms": 32.671,
+   "profiler": [],
+   "scene": "pool-gore",
+   "variant": "on",
+   "rep": 2
+  },
+  {
+   "median_ms": 20.367,
+   "avg_ms": 20.648,
+   "p99_ms": 25.961,
+   "profiler": [],
+   "scene": "pool-gore",
+   "variant": "off",
+   "rep": 3
+  },
+  {
+   "median_ms": 20.826,
+   "avg_ms": 21.025,
+   "p99_ms": 23.357,
+   "profiler": [],
+   "scene": "pool-gore",
+   "variant": "on",
+   "rep": 3
+  },
+  {
+   "median_ms": 20.497,
+   "avg_ms": 20.586,
+   "p99_ms": 23.009,
+   "profiler": [],
+   "scene": "pool-gore",
+   "variant": "off",
+   "rep": 4
+  },
+  {
+   "median_ms": 21.863,
+   "avg_ms": 21.937,
+   "p99_ms": 25.852,
+   "profiler": [],
+   "scene": "pool-gore",
+   "variant": "on",
+   "rep": 4
+  },
+  {
+   "median_ms": 20.854,
+   "avg_ms": 20.933,
+   "p99_ms": 23.064,
+   "profiler": [],
+   "scene": "pool-gore",
+   "variant": "off",
+   "rep": 5
+  },
+  {
+   "median_ms": 23.091,
+   "avg_ms": 23.208,
+   "p99_ms": 26.84,
+   "profiler": [],
+   "scene": "pool-gore",
+   "variant": "on",
+   "rep": 5
+  },
+  {
+   "median_ms": 20.616,
+   "avg_ms": 20.749,
+   "p99_ms": 23.395,
+   "profiler": [],
+   "scene": "pool-gore",
+   "variant": "off",
+   "rep": 6
+  },
+  {
+   "median_ms": 23.03,
+   "avg_ms": 23.096,
+   "p99_ms": 28.256,
+   "profiler": [],
+   "scene": "pool-gore",
+   "variant": "on",
+   "rep": 6
+  }
+ ]
+}

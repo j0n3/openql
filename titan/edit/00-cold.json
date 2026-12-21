@@ -1,280 +1,330 @@
 {
-  "id": "00-cold",
-  "title": "Cold open + title",
-  "vars": {
-    "T": "/mnt/500ssd/showcase/takes/00-cold"
+ "id": "00-cold",
+ "title": "Cold open + title",
+ "vars": {
+  "T": "/mnt/500ssd/showcase/takes/00-cold"
+ },
+ "output": {
+  "master": "edit/00-cold/00-cold-rough-v3.mkv",
+  "proxy": "review/edit/00-cold-rough-v3.mp4"
+ },
+ "audio": {
+  "game_db": 0,
+  "duck_db": -9,
+  "voice_db": 1.0
+ },
+ "clips": [
+  {
+   "name": "black-in",
+   "black": 0.6,
+   "marker": "Cold open"
   },
-  "output": {
-    "master": "edit/00-cold/00-cold-rough-v3.mkv",
-    "proxy": "review/edit/00-cold-rough-v3.mp4"
+  {
+   "name": "00a",
+   "src": "${T}/00a-approach-v2/L0-stock.mkv",
+   "in": 0,
+   "out": 4.56,
+   "trans": {
+    "type": "fade",
+    "dur": 1.0
+   }
   },
-  "audio": {
-    "game_db": 0,
-    "duck_db": -9,
-    "voice_db": 1.0
+  {
+   "name": "L0",
+   "src": "${T}/00b-orbit-ends-v2/L0-stock.mkv",
+   "in": 0.0,
+   "out": 8.25
   },
-  "clips": [
-    {
-      "name": "black-in",
-      "black": 0.6,
-      "marker": "Cold open"
-    },
-    {
-      "name": "00a",
-      "src": "${T}/00a-approach-v2/L0-stock.mkv",
-      "in": 0,
-      "out": 4.56,
-      "trans": {
-        "type": "fade",
-        "dur": 1.0
-      }
-    },
-    {
-      "name": "L0",
-      "src": "${T}/00b-orbit-ends-v2/L0-stock.mkv",
-      "in": 0.0,
-      "out": 8.25
-    },
-    {
-      "name": "L2",
-      "src": "${T}/00c-orbit-layers-v2/L2-lights.mkv",
-      "in": 8.25,
-      "out": 10.0
-    },
-    {
-      "name": "L3",
-      "src": "${T}/00c-orbit-layers-v2/L3-smoke.mkv",
-      "in": 10.0,
-      "out": 11.75
-    },
-    {
-      "name": "L4",
-      "src": "${T}/00c-orbit-layers-v2/L4-ao.mkv",
-      "in": 11.75,
-      "out": 13.5
-    },
-    {
-      "name": "L5",
-      "src": "${T}/00c-orbit-layers-v2/L5-blood.mkv",
-      "in": 13.5,
-      "out": 15.25
-    },
-    {
-      "name": "L8",
-      "src": "${T}/00c-orbit-layers-v2/L8-edges.mkv",
-      "in": 15.25,
-      "out": 17.0
-    },
-    {
-      "name": "L9",
-      "src": "${T}/00b-orbit-ends-v2/L9-grade.mkv",
-      "in": 17.0,
-      "out": 20.0
-    },
-    {
-      "name": "00d",
-      "src": "comp/00-cold/00d-full_heat-v3.mov",
-      "in": 0,
-      "out": 1.5
-    },
-    {
-      "name": "00e",
-      "src": "${T}/00e-unfreeze-v2/L9-grade.mkv",
-      "in": 0,
-      "out": 3.43
-    },
-    {
-      "name": "black-mid",
-      "black": 0.5
-    },
-    {
-      "name": "title",
-      "src": "comp/title/title-6s.mov",
-      "in": 0,
-      "out": 6.0,
-      "marker": "Title"
-    }
-  ],
-  "voice": [
-    {
-      "id": "00-01",
-      "clip": "L0",
-      "at": 0.5
-    },
-    {
-      "id": "00-02",
-      "clip": "L0",
-      "at": 3.2
-    },
-    {
-      "id": "00-03",
-      "clip": "L0",
-      "at": 6.0
-    },
-    {
-      "id": "00-04",
-      "clip": "L9",
-      "at": 0.6
-    },
-    {
-      "id": "00-05",
-      "clip": "00d",
-      "at": 0.25
-    }
-  ],
-  "overlays": [
-    {
-      "type": "tag",
-      "text": "#5",
-      "sub": "light and shadows",
-      "clip": "L2",
-      "until_clip": "00e",
-      "slot": 0
-    },
-    {
-      "type": "tag",
-      "text": "#6",
-      "sub": "smoke",
-      "clip": "L3",
-      "until_clip": "00e",
-      "slot": 1
-    },
-    {
-      "type": "tag",
-      "text": "#7",
-      "sub": "AO, bounce light",
-      "clip": "L4",
-      "until_clip": "00e",
-      "slot": 2
-    },
-    {
-      "type": "tag",
-      "text": "#12",
-      "sub": "blood, wet floor",
-      "clip": "L5",
-      "until_clip": "00e",
-      "slot": 3
-    },
-    {
-      "type": "tag",
-      "text": "#9",
-      "sub": "edges",
-      "clip": "L8",
-      "until_clip": "00e",
-      "slot": 4
-    },
-    {
-      "type": "tag",
-      "text": "#4",
-      "sub": "grade",
-      "clip": "L9",
-      "until_clip": "00e",
-      "slot": 5
-    },
-    {
-      "type": "tag",
-      "text": "#13",
-      "sub": "rocket, shockwave",
-      "clip": "00e",
-      "at": 0.25,
-      "until_clip": "00e",
-      "slot": 6
-    },
-    {
-      "type": "tag",
-      "text": "#8",
-      "sub": "flare, dirt",
-      "clip": "00e",
-      "at": 0.45,
-      "until_clip": "00e",
-      "slot": 7
-    }
-  ],
-  "sfx": [
-    {
-      "id": "whoosh",
-      "clip": "00a",
-      "at": 0.4,
-      "gain": -9
-    },
-    {
-      "id": "subdrop",
-      "clip": "L0",
-      "at": 0.0,
-      "gain": -3
-    },
-    {
-      "id": "hit",
-      "clip": "L2",
-      "at": 0.0,
-      "gain": -16
-    },
-    {
-      "id": "hit",
-      "clip": "L3",
-      "at": 0.0,
-      "gain": -16
-    },
-    {
-      "id": "hit",
-      "clip": "L4",
-      "at": 0.0,
-      "gain": -16
-    },
-    {
-      "id": "hit",
-      "clip": "L5",
-      "at": 0.0,
-      "gain": -16
-    },
-    {
-      "id": "hit",
-      "clip": "L8",
-      "at": 0.0,
-      "gain": -16
-    },
-    {
-      "id": "hit",
-      "clip": "L9",
-      "at": 0.0,
-      "gain": -16
-    },
-    {
-      "id": "riser",
-      "clip": "00d",
-      "at": 0.0,
-      "end_on": true,
-      "gain": -8
-    },
-    {
-      "id": "hit",
-      "clip": "00d",
-      "at": 0.0,
-      "gain": -5
-    },
-    {
-      "id": "whoosh",
-      "clip": "00e",
-      "at": 0.05,
-      "gain": -10
-    },
-    {
-      "id": "hit",
-      "clip": "00e",
-      "at": 0.25,
-      "gain": -8
-    },
-    {
-      "id": "hit",
-      "clip": "00e",
-      "at": 0.45,
-      "gain": -16
-    },
-    {
-      "id": "hit",
-      "clip": "title",
-      "at": 0.05,
-      "gain": -2
-    }
-  ]
+  {
+   "name": "L2",
+   "src": "${T}/00c-orbit-layers-v2/L2-lights.mkv",
+   "in": 8.25,
+   "out": 10.0
+  },
+  {
+   "name": "L3",
+   "src": "${T}/00c-orbit-layers-v2/L3-smoke.mkv",
+   "in": 10.0,
+   "out": 11.75
+  },
+  {
+   "name": "L4",
+   "src": "${T}/00c-orbit-layers-v2/L4-ao.mkv",
+   "in": 11.75,
+   "out": 13.5
+  },
+  {
+   "name": "L5",
+   "src": "${T}/00c-orbit-layers-v2/L5-blood.mkv",
+   "in": 13.5,
+   "out": 15.25
+  },
+  {
+   "name": "L8",
+   "src": "${T}/00c-orbit-layers-v2/L8-edges.mkv",
+   "in": 15.25,
+   "out": 17.0
+  },
+  {
+   "name": "L9",
+   "src": "${T}/00b-orbit-ends-v2/L9-grade.mkv",
+   "in": 17.0,
+   "out": 20.0
+  },
+  {
+   "name": "00d",
+   "src": "comp/00-cold/00d-full_heat-v3.mov",
+   "in": 0,
+   "out": 1.5
+  },
+  {
+   "name": "00e",
+   "src": "${T}/00e-unfreeze-v2/L9-grade.mkv",
+   "in": 0,
+   "out": 3.43
+  },
+  {
+   "name": "black-mid",
+   "black": 0.5
+  },
+  {
+   "name": "title",
+   "src": "comp/title/title-6s.mov",
+   "in": 0,
+   "out": 6.0,
+   "marker": "Title"
+  }
+ ],
+ "voice": [
+  {
+   "id": "00-01",
+   "clip": "L0",
+   "at": 0.5
+  },
+  {
+   "id": "00-02",
+   "clip": "L0",
+   "at": 3.2
+  },
+  {
+   "id": "00-03",
+   "clip": "L0",
+   "at": 6.0
+  },
+  {
+   "id": "00-04",
+   "clip": "L9",
+   "at": 0.6
+  },
+  {
+   "id": "00-05",
+   "clip": "00d",
+   "at": 0.25
+  }
+ ],
+ "overlays": [
+  {
+   "type": "tag",
+   "text": "#5",
+   "sub": "light and shadows",
+   "clip": "L2",
+   "until_clip": "00e",
+   "slot": 0
+  },
+  {
+   "type": "tag",
+   "text": "#6",
+   "sub": "smoke",
+   "clip": "L3",
+   "until_clip": "00e",
+   "slot": 1
+  },
+  {
+   "type": "tag",
+   "text": "#7",
+   "sub": "AO, bounce light",
+   "clip": "L4",
+   "until_clip": "00e",
+   "slot": 2
+  },
+  {
+   "type": "tag",
+   "text": "#12",
+   "sub": "blood, wet floor",
+   "clip": "L5",
+   "until_clip": "00e",
+   "slot": 3
+  },
+  {
+   "type": "tag",
+   "text": "#9",
+   "sub": "edges",
+   "clip": "L8",
+   "until_clip": "00e",
+   "slot": 4
+  },
+  {
+   "type": "tag",
+   "text": "#4",
+   "sub": "grade",
+   "clip": "L9",
+   "until_clip": "00e",
+   "slot": 5
+  },
+  {
+   "type": "tag",
+   "text": "#13",
+   "sub": "rocket, shockwave",
+   "clip": "00e",
+   "at": 0.25,
+   "until_clip": "00e",
+   "slot": 6
+  },
+  {
+   "type": "tag",
+   "text": "#8",
+   "sub": "flare, dirt",
+   "clip": "00e",
+   "at": 0.45,
+   "until_clip": "00e",
+   "slot": 7
+  }
+ ],
+ "sfx": [
+  {
+   "id": "whoosh",
+   "clip": "00a",
+   "at": 0.4,
+   "gain": -9
+  },
+  {
+   "id": "subdrop",
+   "clip": "L0",
+   "at": 0.0,
+   "gain": -3
+  },
+  {
+   "id": "hit",
+   "clip": "L2",
+   "at": 0.0,
+   "gain": -16
+  },
+  {
+   "id": "hit",
+   "clip": "L3",
+   "at": 0.0,
+   "gain": -16
+  },
+  {
+   "id": "hit",
+   "clip": "L4",
+   "at": 0.0,
+   "gain": -16
+  },
+  {
+   "id": "hit",
+   "clip": "L5",
+   "at": 0.0,
+   "gain": -16
+  },
+  {
+   "id": "hit",
+   "clip": "L8",
+   "at": 0.0,
+   "gain": -16
+  },
+  {
+   "id": "hit",
+   "clip": "L9",
+   "at": 0.0,
+   "gain": -16
+  },
+  {
+   "id": "riser",
+   "clip": "00d",
+   "at": 0.0,
+   "end_on": true,
+   "gain": -8
+  },
+  {
+   "id": "hit",
+   "clip": "00d",
+   "at": 0.0,
+   "gain": -5
+  },
+  {
+   "id": "whoosh",
+   "clip": "00e",
+   "at": 0.05,
+   "gain": -10
+  },
+  {
+   "id": "hit",
+   "clip": "00e",
+   "at": 0.25,
+   "gain": -8
+  },
+  {
+   "id": "hit",
+   "clip": "00e",
+   "at": 0.45,
+   "gain": -16
+  },
+  {
+   "id": "hit",
+   "clip": "title",
+   "at": 0.05,
+   "gain": -2
+  }
+ ],
+ "music_cues": [
+  {
+   "kind": "swell",
+   "clip": "00a",
+   "at": 0.0,
+   "note": "approach from black: build"
+  },
+  {
+   "kind": "drop",
+   "clip": "L0",
+   "at": 0.0,
+   "note": "everything off, frozen orbit: strip to near silence"
+  },
+  {
+   "kind": "hit",
+   "clip": "L2",
+   "at": 0.0,
+   "note": "layer steps start: one accent per 1.75 s step (L2..L8)"
+  },
+  {
+   "kind": "swell",
+   "clip": "L8",
+   "at": 0.0,
+   "note": "last layer: rise into the full look"
+  },
+  {
+   "kind": "hit",
+   "clip": "L9",
+   "at": 0.0,
+   "note": "full look"
+  },
+  {
+   "kind": "hit",
+   "clip": "00e",
+   "at": 0.25,
+   "note": "unfreeze: the rocket blast (tags #13/#8 land here)"
+  },
+  {
+   "kind": "out",
+   "clip": "black-mid",
+   "at": 0.0,
+   "note": "cut to black before the title"
+  },
+  {
+   "kind": "hit",
+   "clip": "title",
+   "at": 0.0,
+   "note": "title slam"
+  }
+ ]
 }

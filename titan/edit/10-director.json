@@ -1,0 +1,275 @@
+{
+ "id": "10-director",
+ "title": "10 \u00b7 Demo camera director",
+ "vars": {
+  "T": "/mnt/500ssd/showcase/takes",
+  "C": "/mnt/500ssd/showcase/comp/10-director"
+ },
+ "voice_dir": "tmp/kit-git/vo/film",
+ "output": {
+  "master": "/mnt/500ssd/showcase/edit/10-director/10-director-rough-v2.mkv",
+  "proxy": "review/edit/10-director-rough-v2.mp4"
+ },
+ "audio": {
+  "game_db": 0,
+  "duck_db": -9,
+  "voice_db": 1.0
+ },
+ "end": {
+  "type": "fade",
+  "dur": 0.6
+ },
+ "clips": [
+  {
+   "name": "card",
+   "src": "${C}/10-card-v2.mov",
+   "in": 0,
+   "out": 3.0,
+   "marker": "10 \u00b7 Demo camera director"
+  },
+  {
+   "name": "console",
+   "src": "${C}/10a-console_split-v2.mov",
+   "in": 0,
+   "out": 9.45
+  },
+  {
+   "name": "grid",
+   "src": "${C}/10b-moves_grid.mov",
+   "in": 0,
+   "out": 3.0,
+   "hold": 1.9,
+   "trans": {
+    "type": "dissolve",
+    "dur": 0.3
+   }
+  },
+  {
+   "name": "drone",
+   "src": "${C}/10c-drone_spline.mov",
+   "in": 0,
+   "out": 6.0,
+   "hold": 2.7,
+   "game": {
+    "src": "${T}/10-director/10c6-observer-far/on.mkv",
+    "in": 0
+   },
+   "trans": {
+    "type": "dissolve",
+    "dur": 0.3
+   }
+  },
+  {
+   "name": "footer",
+   "src": "${C}/10z-cost_footer-v2.mov",
+   "in": 0,
+   "out": 3.0,
+   "game": {
+    "src": "${T}/10-director/10c5-drone-lookat/on.mkv",
+    "in": 3.0
+   },
+   "trans": {
+    "type": "dissolve",
+    "dur": 0.4
+   }
+  }
+ ],
+ "voice": [
+  {
+   "id": "10-01",
+   "clip": "console",
+   "at": 0.4
+  },
+  {
+   "id": "10-02",
+   "clip": "grid",
+   "at": 0.1
+  },
+  {
+   "id": "10-03",
+   "clip": "drone",
+   "at": 0.6
+  },
+  {
+   "id": "10-04",
+   "clip": "drone",
+   "at": 4.2
+  },
+  {
+   "id": "10-05",
+   "clip": "drone",
+   "at": 5.9
+  },
+  {
+   "id": "10-06",
+   "clip": "drone",
+   "at": 7.1
+  }
+ ],
+ "sfx": [
+  {
+   "id": "hit",
+   "clip": "card",
+   "at": 0,
+   "gain": -2
+  },
+  {
+   "id": "tick",
+   "clip": "console",
+   "at": 0.5,
+   "gain": -14
+  },
+  {
+   "id": "tick",
+   "clip": "console",
+   "at": 0.68,
+   "gain": -14
+  },
+  {
+   "id": "tick",
+   "clip": "console",
+   "at": 0.86,
+   "gain": -14
+  },
+  {
+   "id": "tick",
+   "clip": "console",
+   "at": 1.04,
+   "gain": -14
+  },
+  {
+   "id": "tick",
+   "clip": "console",
+   "at": 1.22,
+   "gain": -14
+  },
+  {
+   "id": "tick",
+   "clip": "console",
+   "at": 1.4,
+   "gain": -14
+  },
+  {
+   "id": "tick",
+   "clip": "console",
+   "at": 1.58,
+   "gain": -14
+  },
+  {
+   "id": "tick",
+   "clip": "console",
+   "at": 1.76,
+   "gain": -14
+  },
+  {
+   "id": "tick",
+   "clip": "console",
+   "at": 1.94,
+   "gain": -14
+  },
+  {
+   "id": "tick",
+   "clip": "console",
+   "at": 2.12,
+   "gain": -14
+  },
+  {
+   "id": "tick",
+   "clip": "console",
+   "at": 2.3,
+   "gain": -14
+  },
+  {
+   "id": "tick",
+   "clip": "console",
+   "at": 2.48,
+   "gain": -14
+  },
+  {
+   "id": "tick",
+   "clip": "console",
+   "at": 2.66,
+   "gain": -14
+  },
+  {
+   "id": "tick",
+   "clip": "console",
+   "at": 2.84,
+   "gain": -14
+  },
+  {
+   "id": "tick",
+   "clip": "console",
+   "at": 3.02,
+   "gain": -14
+  },
+  {
+   "id": "tick",
+   "clip": "console",
+   "at": 3.2,
+   "gain": -14
+  },
+  {
+   "id": "tick",
+   "clip": "console",
+   "at": 3.38,
+   "gain": -14
+  },
+  {
+   "id": "tick",
+   "clip": "console",
+   "at": 3.56,
+   "gain": -14
+  },
+  {
+   "id": "click",
+   "clip": "console",
+   "at": 3.964,
+   "gain": 0
+  },
+  {
+   "id": "whoosh",
+   "clip": "drone",
+   "at": 0.0,
+   "gain": -10
+  },
+  {
+   "id": "click",
+   "clip": "grid",
+   "at": 0.0,
+   "gain": -4
+  }
+ ],
+ "music_cues": [
+  {
+   "kind": "hit",
+   "clip": "card",
+   "at": 0.0,
+   "note": "card slam"
+  },
+  {
+   "kind": "hit",
+   "clip": "console",
+   "at": 3.96,
+   "note": "Enter: the take starts playing"
+  },
+  {
+   "kind": "swell",
+   "clip": "drone",
+   "at": 0.0,
+   "note": "drone spline flight"
+  },
+  {
+   "kind": "hit",
+   "clip": "drone",
+   "at": 3.8,
+   "note": "the kill in the drone view"
+  },
+  {
+   "kind": "out",
+   "clip": "footer",
+   "at": 3.0,
+   "note": "chapter out ('Next chapter.' just before)"
+  }
+ ]
+}
