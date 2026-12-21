@@ -1,0 +1,20 @@
+{
+ "id": "lut-sweep",
+ "map": "ts_ca1",
+ "demo": "steam/CA-j0n3-ts_ca1-2026_01_01-19_36_56.dm_91",
+ "start": 61.0,
+ "end": 66.0,
+ "timescale": 1.0,
+ "camera": [
+  "dc move 61 66 228,480,300 318,348,300 90 smooth -18,34,0",
+  "dc ramp r_filmLutStrength 61 66 0 1 linear"
+ ],
+ "base_cvars": {
+  "r_edgeChip": "1"
+ },
+ "variants": {
+  "sweep": {}
+ },
+ "latched": false,
+ "notes": "Capture-chain test: live sweep of r_filmLutStrength 0 -> 1 (LUT natural) inside one capture, same truck as edgechip-ab."
+}

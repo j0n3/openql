@@ -1,0 +1,15 @@
+{
+ "id": "slowmo-025",
+ "map": "ts_ca1",
+ "demo": "steam/CA-j0n3-ts_ca1-2026_01_01-19_36_56.dm_91",
+ "start": 134.0,
+ "end": 135.5,
+ "timescale": 0.25,
+ "camera": [],
+ "base_cvars": {},
+ "variants": {
+  "pov": {}
+ },
+ "latched": false,
+ "notes": "Capture-chain test: slow motion. Demo POV through a rocket blast at 134-135.5 s; timescale 0.25: 360 frames."
+}
