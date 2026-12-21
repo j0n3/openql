@@ -1,0 +1,18 @@
+{
+ "id": "wscheck-09m3-12-almostlost-polluted",
+ "map": "almostlost",
+ "demo": "steam/FFA-j0n3-almostlost-2026_06_23-03_11_42.dm_91",
+ "start": 150.6,
+ "end": 151.6,
+ "timescale": 1.0,
+ "camera": [
+  "dc move 0 99999 -1988.19,-254.68,385.06 -1988.19,-254.68,385.06 70 linear -7.45,209.32,0"
+ ],
+ "base_cvars": {},
+ "variants": {
+  "on": {}
+ },
+ "latched": true,
+ "quality": "master",
+ "notes": "workshop-pack A/B (round 6): shots/09-edgechips/09m3-12-almostlost.json, polluted home."
+}

@@ -1,0 +1,19 @@
+{
+ "camera": [
+  "dc move 0 99999 -343,2316,784 -343,2316,784 75 linear 0,-90,0"
+ ],
+ "base_cvars": {},
+ "variants": {
+  "on": {}
+ },
+ "latched": true,
+ "quality": "master",
+ "timescale": 0.25,
+ "id": "lookcheck-ch12-12a1-v2",
+ "map": "okremix",
+ "demo": "steam/CA-j0n3-okremix-2025_05_16-19_27_28.dm_91",
+ "start": 280.7,
+ "end": 281.3,
+ "notes": "look v2 vs v3 check (round 6): copy of shots/12-blood/12a1-railkill-in.json (read only), variant on, still at 281.1.",
+ "look": "showcase-v2"
+}

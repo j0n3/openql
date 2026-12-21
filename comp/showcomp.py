@@ -1576,6 +1576,7 @@ def main(argv=None):
     p.add_argument("--cols", type=int, default=2)
     p.add_argument("--gap", type=int, default=6)
     p.add_argument("--highlight", type=int)
+    p.add_argument("--no-intro", action="store_true", help="all cells on screen from the first frame")
 
     p = sub.add_parser("loupe", help="circular magnifier")
     common(p, 1)
@@ -1647,7 +1648,7 @@ def main(argv=None):
         labs = None
         if a.labels:
             labs = [tuple(x.split("=", 1)) if "=" in x else x for x in a.labels.split(",")]
-        c = grid(a.inputs, labs, a.cols, a.gap, d, kb, highlight=a.highlight)
+        c = grid(a.inputs, labs, a.cols, a.gap, d, kb, highlight=a.highlight, intro=not a.no_intro)
     elif a.cmd == "loupe":
         keys = [tuple([float(v) for v in [k.partition(":")[0]] + k.partition(":")[2].split(",")]) for k in (a.key or [])] or None
         c = loupe(a.in1, _parse_center(a.center), a.radius, a.zoom, keys, d or 4.0, kb, mode=a.mode,

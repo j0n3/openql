@@ -1,0 +1,27 @@
+{
+ "id": "lookcheck-su-05a4-v2",
+ "map": "hiddenfortress",
+ "demo": "steam/CA-hiddenfortress-2026_07_11-03_00_46.dm_91",
+ "start": 173.12,
+ "end": 174.62,
+ "timescale": 0.25,
+ "camera": [
+  "dc move 173.12 173.72 -193.8,-1073.7,430.9 -737.4,-823.5,395.5 80 linear 15.39,155.29,0",
+  "dc move 173.72 174.62 -737.4,-823.5,395.5 -628.6,-873.6,402.6 80 out 15.39,155.29,0"
+ ],
+ "base_cvars": {
+  "cg_impactDebris": "0",
+  "cg_impactSparks": "0",
+  "cg_ambientParticles": "0",
+  "cg_brassTime": "0"
+ },
+ "variants": {
+  "on": {
+   "cg_lightFx": "1"
+  }
+ },
+ "latched": true,
+ "quality": "lossless",
+ "notes": "look v2 vs v3 check (round 6): copy of shots/05-lights/05a4-chase-lightfx.json (read only), variant on, still at 173.87.",
+ "look": "showcase-v2"
+}

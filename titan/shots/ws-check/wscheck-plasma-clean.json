@@ -1,0 +1,28 @@
+{
+ "camera": [
+  "dc ride 105.3 111.0 hpov 110 25 40 80"
+ ],
+ "base_cvars": {
+  "cg_gauntletFx": "1",
+  "cg_bulletFx": "1",
+  "cg_shotgunFx": "1",
+  "cg_nailFx": "1",
+  "cg_grenadeFx": "1",
+  "cg_bfgFx": "1",
+  "cg_weaponFxDetail": "2",
+  "cg_plasmaStyle": "1"
+ },
+ "variants": {
+  "on": {}
+ },
+ "latched": true,
+ "quality": "master",
+ "timescale": 1.0,
+ "id": "wscheck-plasma-clean",
+ "map": "deepinside",
+ "demo": "steam/DOM-j0n3-deepinside-2025_10_10-23_14_06.dm_91",
+ "start": 105.3,
+ "end": 111.0,
+ "notes": "workshop-pack A/B (round 6): shots/13-weapons/13c1-plasma.json with the clean capture home.",
+ "look": "showcase-v3"
+}

@@ -19,5 +19,6 @@
  "demo": "steam/CA-j0n3-okremix-2025_05_16-19_27_28.dm_91",
  "start": 283.6,
  "end": 287.6,
- "notes": "12b r_ssr Flicker in ONE take (blood and gibs differ between launches, so two takes cannot be flickered): r_ssr toggles 0/1 every 0.8 s via dc ramp, starting off at 283.6; low camera over the pool."
+ "notes": "12b r_ssr Flicker in ONE take (blood and gibs differ between launches, so two takes cannot be flickered): r_ssr toggles 0/1 every 0.8 s via dc ramp, starting off at 283.6; low camera over the pool. [r7] retaken in home-clean (no stock-overriding workshop packs: the r6 takes still had a pink weapon reskin and replaced explosion sprites); takes suffixed -r7.",
+ "look": "showcase-v3"
 }

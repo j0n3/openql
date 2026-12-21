@@ -1,0 +1,29 @@
+{
+ "camera": [
+  "dc move 0 99999 857,1080,370 857,1080,370 90 linear 7,-84,0"
+ ],
+ "base_cvars": {
+  "cg_gauntletFx": "1",
+  "cg_bulletFx": "1",
+  "cg_shotgunFx": "1",
+  "cg_nailFx": "1",
+  "cg_grenadeFx": "1",
+  "cg_bfgFx": "1",
+  "cg_weaponFxDetail": "2"
+ },
+ "variants": {
+  "rs1": {
+   "cg_railStyle": "1"
+  }
+ },
+ "latched": true,
+ "quality": "lossless",
+ "timescale": 1.0,
+ "id": "wscheck-rail1-polluted",
+ "map": "deepinside",
+ "demo": "steam/DOM-j0n3-deepinside-2025_10_10-23_14_06.dm_91",
+ "start": 74.45,
+ "end": 75.95,
+ "notes": "workshop-pack A/B (round 6): shots/13-weapons/13a-rails.json with the polluted capture home.",
+ "look": "showcase-v3"
+}

@@ -6,8 +6,9 @@ ins, fc = [], []
 for i, it in enumerate(items):
     path, _, rest = it.rpartition("@")
     t, _, lab = rest.partition(":")
-    ins += ["-ss", t, "-i", path]
-    f = f"[{i}:v]trim=end_frame=1,scale=640:360"
+    still = path.lower().endswith((".jpg", ".jpeg", ".png"))
+    ins += (["-i", path] if still else ["-ss", t, "-i", path])
+    f = f"[{i}:v]" + ("" if still else "trim=end_frame=1,") + "scale=640:360"
     if lab:
         lab = lab.replace("'", "").replace(":", " ")
         f += f",drawtext=text='{lab}':x=6:y=6:fontsize=20:fontcolor=0xc0ff21:box=1:boxcolor=black@0.6:boxborderw=4"

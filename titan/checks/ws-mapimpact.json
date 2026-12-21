@@ -1,0 +1,621 @@
+{
+ "dynamic": {
+  "ws_1108211053_ragera3map2.pk3": [
+   "textures/effects2/xtourney_fx3",
+   "textures/sfx/flame1side"
+  ],
+  "ws_1221867521_wintercampgrounds.pk3": [
+   "scripts/ql.shader",
+   "sound/movers/plats/pt1_end.ogg",
+   "sound/movers/plats/pt1_strt.ogg"
+  ],
+  "ws_1228289981_longestxmas.pk3": [
+   "scripts/ql.shader",
+   "sound/movers/plats/pt1_end.ogg",
+   "sound/movers/plats/pt1_strt.ogg"
+  ],
+  "ws_1230180691_xmasasylum.pk3": [
+   "scripts/ql.shader",
+   "sound/movers/plats/pt1_end.ogg",
+   "sound/movers/plats/pt1_strt.ogg"
+  ],
+  "ws_1241583544_almostwinter.pk3": [
+   "scripts/ql.shader",
+   "sound/movers/plats/pt1_end.ogg",
+   "sound/movers/plats/pt1_strt.ogg"
+  ],
+  "ws_1241727160_almostxmas.pk3": [
+   "scripts/ql.shader",
+   "sound/movers/plats/pt1_end.ogg",
+   "sound/movers/plats/pt1_strt.ogg"
+  ],
+  "ws_1421730960_shitpack.pk3": [
+   "models/flags/pole",
+   "models/powerups/health/green",
+   "models/powerups/health/mega2",
+   "models/powerups/health/red",
+   "models/powerups/health/yellow",
+   "models/powerups/holdable/medkit_base",
+   "models/powerups/holdable/medkit_sphere",
+   "models/powerups/holdable/teleport_base",
+   "models/powerups/holdable/teleport_sphere",
+   "models/powerups/instant/enviro",
+   "models/powerups/instant/flight",
+   "models/powerups/instant/haste",
+   "... 24 more"
+  ],
+  "ws_1554207427_aeroxmas.pk3": [
+   "scripts/ql.shader",
+   "sound/movers/plats/pt1_end.ogg",
+   "sound/movers/plats/pt1_strt.ogg"
+  ],
+  "ws_1571680522_winterkill.pk3": [
+   "scripts/ql.shader",
+   "sound/movers/plats/pt1_end.ogg",
+   "sound/movers/plats/pt1_strt.ogg"
+  ],
+  "ws_1587877622_shibam_QL.pk3": [
+   "sound/misc/windfly.wav",
+   "sound/shibam/gatter.wav",
+   "sound/shibam/wooden_door.wav",
+   "sprites/foe2"
+  ],
+  "ws_2291506453_wintergrounds.pk3": [
+   "scripts/ql.shader",
+   "sound/movers/plats/pt1_end.ogg",
+   "sound/movers/plats/pt1_strt.ogg"
+  ],
+  "ws_2297712300_winterdungeons.pk3": [
+   "scripts/ql.shader",
+   "sound/movers/plats/pt1_end.ogg",
+   "sound/movers/plats/pt1_strt.ogg"
+  ],
+  "ws_2300562224_winterasylum.pk3": [
+   "scripts/ql.shader",
+   "sound/movers/plats/pt1_end.ogg",
+   "sound/movers/plats/pt1_strt.ogg"
+  ],
+  "ws_2307891537_winterofdecay.pk3": [
+   "scripts/ql.shader",
+   "sound/movers/plats/pt1_end.ogg",
+   "sound/movers/plats/pt1_strt.ogg"
+  ],
+  "ws_2325468559_winterlord.pk3": [
+   "scripts/ql.shader",
+   "sound/movers/plats/pt1_end.ogg",
+   "sound/movers/plats/pt1_strt.ogg"
+  ],
+  "ws_2327904520_xmaslord.pk3": [
+   "scripts/ql.shader",
+   "sound/movers/plats/pt1_end.ogg",
+   "sound/movers/plats/pt1_strt.ogg"
+  ],
+  "ws_2664230029_winterwerkz.pk3": [
+   "scripts/ql.shader",
+   "sound/movers/plats/pt1_end.ogg",
+   "sound/movers/plats/pt1_strt.ogg"
+  ],
+  "ws_2683411480_xmaswerkz.pk3": [
+   "scripts/ql.shader",
+   "sound/movers/plats/pt1_end.ogg",
+   "sound/movers/plats/pt1_strt.ogg"
+  ],
+  "ws_2796580012_workshop_overload.pk3": [
+   "models/powerups/overload_base.md3",
+   "models/powerups/overload_base_1.md3",
+   "models/powerups/overload_energy.md3",
+   "models/powerups/overload_energy_1.md3",
+   "models/powerups/overload_lights",
+   "models/powerups/overload_lights.md3",
+   "models/powerups/overload_lights_1.md3",
+   "models/powerups/overload_map",
+   "models/powerups/overload_mapbw",
+   "models/powerups/overload_target.md3",
+   "models/powerups/overload_target_1.md3",
+   "models/powerups/pop",
+   "... 9 more"
+  ],
+  "ws_2915421355_aadm2.pk3": [
+   "sound/bus_sounds/bus_firesoft.wav",
+   "sound/bus_sounds/bus_growl1.ogg",
+   "sound/bus_sounds/bus_growl2.ogg",
+   "sound/bus_sounds/bus_growl3.ogg",
+   "sound/bus_sounds/cavewind.ogg",
+   "sound/bus_sounds/raven1.ogg",
+   "sound/bus_sounds/raven2.ogg"
+  ],
+  "ws_2955830332_fullbright.pk3": [
+   "fullbright",
+   "gfx/colors/neutral",
+   "models/players/anarki/head_fb.skin",
+   "models/players/anarki/lower_fb.skin",
+   "models/players/anarki/upper_fb.skin",
+   "models/players/biker/head_fb.skin",
+   "models/players/biker/lower_fb.skin",
+   "models/players/biker/upper_fb.skin",
+   "models/players/bitterman/head_fb.skin",
+   "models/players/bitterman/lower_fb.skin",
+   "models/players/bitterman/upper_fb.skin",
+   "models/players/bones/head_fb.skin",
+   "... 68 more"
+  ],
+  "ws_3008846662_zzz-beamcpma.pk3": [
+   "gfx/misc/lightning5"
+  ],
+  "ws_3112652733_hektikwinter.pk3": [
+   "scripts/ql.shader",
+   "sound/movers/plats/pt1_end.ogg",
+   "sound/movers/plats/pt1_strt.ogg"
+  ],
+  "ws_3116864152_houseofxmas.pk3": [
+   "scripts/ql.shader",
+   "sound/movers/plats/pt1_end.ogg",
+   "sound/movers/plats/pt1_strt.ogg"
+  ],
+  "ws_3161258586_izica18.pk3": [
+   "sound/compute.ogg",
+   "sound/door_close.ogg",
+   "sound/door_open.ogg",
+   "sound/none.ogg"
+  ],
+  "ws_3484868633_izi_modelpack_1.pk3": [
+   "models/players/aeon_flux/_izimodelsettings.txt",
+   "models/players/aeon_flux/aeon_f02",
+   "models/players/aeon_flux/aeonb02",
+   "models/players/aeon_flux/aeonbb",
+   "models/players/aeon_flux/aeonbi",
+   "models/players/aeon_flux/aeonbr",
+   "models/players/aeon_flux/aeonbt",
+   "models/players/aeon_flux/aeonf02",
+   "models/players/aeon_flux/animation.cfg",
+   "models/players/aeon_flux/bomb",
+   "models/players/aeon_flux/fc",
+   "models/players/aeon_flux/fc2",
+   "... 1534 more"
+  ],
+  "ws_3485250817_izi_modelpack_2.pk3": [
+   "models/players/16/16",
+   "models/players/16/16_blue",
+   "models/players/16/16_red",
+   "models/players/16/_izimodelsettings.txt",
+   "models/players/16/animation.cfg",
+   "models/players/16/head.md3",
+   "models/players/16/head_blue.skin",
+   "models/players/16/head_default.skin",
+   "models/players/16/head_red.skin",
+   "models/players/16/icon_blue",
+   "models/players/16/icon_default",
+   "models/players/16/icon_red",
+   "... 1429 more"
+  ],
+  "ws_3536509478_izica15.pk3": [
+   "textures/sfx/izi_portal_sfx",
+   "textures/sfx/izi_scroll"
+  ],
+  "ws_3628635293_evisceratedwinter.pk3": [
+   "scripts/ql.shader",
+   "sound/movers/plats/pt1_end.ogg",
+   "sound/movers/plats/pt1_strt.ogg"
+  ],
+  "ws_3651616764_izi_wtf.pk3": [
+   "models/weapons2/grapple/grapple01",
+   "models/weapons2/grapple/grapple02",
+   "models/weapons2/grapple/grapple03",
+   "models/weapons2/grapple/grapple04",
+   "models/weapons2/grapple/grapple05",
+   "models/weapons2/grapple/grapple06",
+   "models/weapons2/grapple/grapple07",
+   "models/weapons2/grapple/grapple08",
+   "models/weapons2/grapple/grapple09",
+   "models/weapons2/grapple/grapple10",
+   "sound/79dr_world/waterlap1.wav",
+   "sound/79dr_world/waterlap1_old.wav",
+   "... 52 more"
+  ],
+  "ws_3659969296_izica19.pk3": [
+   "textures/sfx/iziflame1",
+   "textures/sfx/iziflame2",
+   "textures/sfx/iziflame3",
+   "textures/sfx/iziflame4",
+   "textures/sfx/iziflame5",
+   "textures/sfx/iziflame6",
+   "textures/sfx/iziflame7",
+   "textures/sfx/iziflame8",
+   "textures/sfx/iziflameball"
+  ],
+  "ws_3694724670_fullbright.pk3": [
+   "fullbright",
+   "gfx/colors/neutral",
+   "models/players/anarki/head_fb.skin",
+   "models/players/anarki/lower_fb.skin",
+   "models/players/anarki/upper_fb.skin",
+   "models/players/biker/head_fb.skin",
+   "models/players/biker/lower_fb.skin",
+   "models/players/biker/upper_fb.skin",
+   "models/players/bitterman/head_fb.skin",
+   "models/players/bitterman/lower_fb.skin",
+   "models/players/bitterman/upper_fb.skin",
+   "models/players/bones/head_fb.skin",
+   "... 68 more"
+  ],
+  "ws_3737424966_izi_pink.pk3": [
+   "gfx/misc/izi_grapplingchain",
+   "gfx/misc/izi_lightning2",
+   "gfx/misc/izi_lightning3",
+   "gfx/misc/izi_lightning3new",
+   "gfx/misc/izi_lightning4",
+   "gfx/misc/izi_lightning5",
+   "models/ammo/grenade",
+   "models/ammo/grenade_g",
+   "models/ammo/grenade_r",
+   "models/ammo/rocket/rockflar",
+   "models/ammo/rocket/rockfls1",
+   "models/ammo/rocket/rockfls2",
+   "... 55 more"
+  ],
+  "ws_3792734719_izi_gibs.pk3": [
+   "dlc_gibs/abdomen.md3",
+   "dlc_gibs/arm.md3",
+   "dlc_gibs/blood201",
+   "dlc_gibs/blood202",
+   "dlc_gibs/blood203",
+   "dlc_gibs/blood204",
+   "dlc_gibs/blood205",
+   "dlc_gibs/blood_screen",
+   "dlc_gibs/blood_spurt",
+   "dlc_gibs/blood_stain",
+   "dlc_gibs/bloodspray1",
+   "dlc_gibs/bloodspray2",
+   "... 36 more"
+  ],
+  "ws_3798798292_jaxdm3.pk3": [
+   "sprites/foe2"
+  ],
+  "ws_3798798292_lavatomb.pk3": [
+   "sound/movers/plats/pt1_end.wav",
+   "sound/movers/plats/pt1_strt.wav"
+  ],
+  "ws_3798798292_map-scorpion-cardigan.pk3": [
+   "sound/world/fireloud.wav",
+   "sound/world/machinerydrone02.wav",
+   "sound/world/scorpion/foghorn.wav",
+   "sound/world/scorpion/industrialloop.wav",
+   "sound/world/scorpion/metalratchet.wav",
+   "sound/world/scorpion/trainloop.wav",
+   "sound/world/scorpion/whistle.wav"
+  ],
+  "ws_3798798292_sa.pk3": [
+   "textures/sfx/bouncepad01_metalbridge06b"
+  ],
+  "ws_3798799940_ancientplace.pk3": [
+   "models/misc/ranger_statue.md3"
+  ],
+  "ws_3798799940_ful-dark-castle.pk3": [
+   "sound/queer.wav",
+   "sprites/foe2"
+  ],
+  "ws_3798799940_platform6.pk3": [
+   "sound/pl6_sound/phone.wav",
+   "sprites/foe2",
+   "textures/sfx/pentfloor_diamond2c"
+  ],
+  "ws_3841057552_izi_modelpack_3.pk3": [
+   "gfx/fx/spec/gunmetal",
+   "gfx/fx/spec/hairspec",
+   "gfx/fx/spec/jewelry",
+   "gfx/fx/spec/robawt",
+   "gfx/fx/spec/skin",
+   "gfx/fx/spec/specenv",
+   "gfx/fx/spec/spots",
+   "models/players/angelyss/animation.cfg",
+   "models/players/angelyss/dark/head_blue.skin",
+   "models/players/angelyss/dark/head_red.skin",
+   "models/players/angelyss/head.md3",
+   "models/players/angelyss/head_1.md3",
+   "... 1420 more"
+  ],
+  "ws_539421606_workshop_extras.pk3": [
+   "models/weapons/nailgun/nailgun_env",
+   "sound/ambient/loop_fire_02.ogg",
+   "sound/ambient/loop_propane_01.ogg",
+   "sound/focal/ambient_loop_03.ogg",
+   "sound/focal/ambient_loop_04.ogg",
+   "sound/focal/wind_gust_04.ogg",
+   "sound/focal/wind_gust_05.ogg",
+   "sound/focal/wind_gust_06.ogg",
+   "sound/focal/wind_gust_07.ogg",
+   "sound/focal/wind_gust_08.ogg",
+   "textures/effects/copperfx",
+   "textures/effects2/xtourney_fx3",
+   "... 2 more"
+  ],
+  "ws_549208258_ra3map19.pk3": [
+   "sound/chunk/whisper.wav",
+   "textures/sfx/hprtl_m",
+   "textures/sfx/hprtl_m2"
+  ],
+  "ws_550003921_ra3map18.pk3": [
+   "textures/sfx/lavabeam"
+  ],
+  "ws_550674410_ra3map13.pk3": [
+   "sound/d2ua/cavern_drip02.wav",
+   "sound/d2ua/cavern_drip03.wav",
+   "sound/d2ua/evilwind_1a.wav",
+   "sound/d2ua/hell_growl_reverse.wav"
+  ],
+  "ws_553088484_ra3map22.pk3": [
+   "models/players/fang/rex_chest",
+   "models/players/fang/rex_lower",
+   "models/players/fang/rex_lower2",
+   "models/players/fang/rex_teeth",
+   "models/players/fang/rex_upper",
+   "models/players/major/blue",
+   "models/players/major/red",
+   "models/players/ra3/blue",
+   "models/players/ra3/red",
+   "models/players/sarge/blue",
+   "models/players/sarge/red",
+   "models/players/tankjr/blue",
+   "... 16 more"
+  ],
+  "ws_567348670_deepfreeze.pk3": [
+   "sound/deepfrz/ambient_drone.ogg",
+   "sound/deepfrz/light_buzz_01.ogg",
+   "sound/deepfrz/light_buzz_02.ogg",
+   "sound/deepfrz/light_buzz_03.ogg",
+   "sound/deepfrz/machineroom_01.ogg",
+   "sound/deepfrz/machineroom_02.ogg",
+   "sound/deepfrz/machineroom_03.ogg",
+   "sound/deepfrz/machineroom_04.ogg",
+   "sound/deepfrz/steamblast_long.ogg",
+   "sound/deepfrz/steamblast_short.ogg",
+   "textures/sfx/fireswirl2blue",
+   "textures/sfx/portal_sfx1"
+  ],
+  "ws_576339240_pro-q3dm6.pk3": [
+   "gfx/misc/lightning3new",
+   "gfx/misc/lightning3newnpm",
+   "sprites/explode1/fs2-0000",
+   "sprites/explode1/fs2-0001",
+   "sprites/explode1/fs2-0002",
+   "sprites/explode1/fs2-0003",
+   "sprites/explode1/fs2-0004",
+   "sprites/explode1/fs2-0005",
+   "sprites/explode1/fs2-0006",
+   "sprites/explode1/fs2-0007",
+   "sprites/explode1/fs2-0008",
+   "sprites/explode1/fs2-0009",
+   "... 17 more"
+  ],
+  "ws_609890750_z_q3-announcer.pk3": [
+   "sound/feedback/welcome_02.wav",
+   "sound/misc/vo_evil.ogg",
+   "sound/vo_evil/1_frag.ogg",
+   "sound/vo_evil/1_minute.ogg",
+   "sound/vo_evil/2_frags.ogg",
+   "sound/vo_evil/30_second_warning.ogg",
+   "sound/vo_evil/3_frags.ogg",
+   "sound/vo_evil/5_minute.ogg",
+   "sound/vo_evil/a_captured.ogg",
+   "sound/vo_evil/a_lost.ogg",
+   "sound/vo_evil/accuracy.ogg",
+   "sound/vo_evil/armor_regen.ogg",
+   "... 107 more"
+  ]
+ },
+ "maps": {
+  "dredwerkz": {
+   "bsp": "pak00.pk3",
+   "shaders": 151,
+   "overridden_by": {
+    "ws_1221867521_wintercampgrounds.pk3": [
+     "textures/ad_content/ad1x1",
+     "textures/ad_content/ad2x1",
+     "textures/base_wall/redmet4small",
+     "textures/ql/telex"
+    ],
+    "ws_1228289981_longestxmas.pk3": [
+     "textures/ad_content/ad1x1",
+     "textures/ad_content/ad2x1",
+     "textures/base_wall/redmet4small",
+     "textures/ql/telex"
+    ],
+    "ws_1230180691_xmasasylum.pk3": [
+     "textures/ad_content/ad1x1",
+     "textures/ad_content/ad2x1",
+     "textures/base_wall/redmet4small",
+     "textures/ql/telex"
+    ],
+    "ws_1241583544_almostwinter.pk3": [
+     "textures/ad_content/ad1x1",
+     "textures/ad_content/ad2x1",
+     "textures/base_wall/redmet4small",
+     "textures/ql/telex"
+    ],
+    "ws_1241727160_almostxmas.pk3": [
+     "textures/ad_content/ad1x1",
+     "textures/ad_content/ad2x1",
+     "textures/base_wall/redmet4small",
+     "textures/ql/telex"
+    ],
+    "ws_1421730960_shitpack.pk3": [
+     "models/mapobjects/kmlamp_white",
+     "textures/base_floor/clangdark_ow3",
+     "textures/base_wall/comp3_qer",
+     "textures/base_wall/comp3b_qer",
+     "textures/base_wall/comp3c_qer",
+     "textures/sfx/fog_red",
+     "textures/skies/bluetopclouds"
+    ],
+    "ws_1554207427_aeroxmas.pk3": [
+     "textures/ad_content/ad1x1",
+     "textures/ad_content/ad2x1",
+     "textures/base_wall/redmet4small",
+     "textures/ql/telex"
+    ],
+    "ws_1571680522_winterkill.pk3": [
+     "textures/ad_content/ad1x1",
+     "textures/ad_content/ad2x1",
+     "textures/base_wall/redmet4small",
+     "textures/ql/telex"
+    ],
+    "ws_1587877622_shibam_QL.pk3": [
+     "textures/common/white"
+    ],
+    "ws_2291506453_wintergrounds.pk3": [
+     "textures/ad_content/ad1x1",
+     "textures/ad_content/ad2x1",
+     "textures/base_wall/redmet4small",
+     "textures/ql/telex"
+    ],
+    "ws_2297712300_winterdungeons.pk3": [
+     "textures/ad_content/ad1x1",
+     "textures/ad_content/ad2x1",
+     "textures/base_wall/redmet4small",
+     "textures/ql/telex"
+    ],
+    "ws_2300562224_winterasylum.pk3": [
+     "textures/ad_content/ad1x1",
+     "textures/ad_content/ad2x1",
+     "textures/base_wall/redmet4small",
+     "textures/ql/telex"
+    ],
+    "ws_2307891537_winterofdecay.pk3": [
+     "textures/ad_content/ad1x1",
+     "textures/ad_content/ad2x1",
+     "textures/base_wall/redmet4small",
+     "textures/ql/telex"
+    ],
+    "ws_2325468559_winterlord.pk3": [
+     "textures/ad_content/ad1x1",
+     "textures/ad_content/ad2x1",
+     "textures/base_wall/redmet4small",
+     "textures/ql/telex"
+    ],
+    "ws_2327904520_xmaslord.pk3": [
+     "textures/ad_content/ad1x1",
+     "textures/ad_content/ad2x1",
+     "textures/base_wall/redmet4small",
+     "textures/ql/telex"
+    ],
+    "ws_2664230029_winterwerkz.pk3": [
+     "textures/ad_content/ad1x1",
+     "textures/ad_content/ad2x1",
+     "textures/base_wall/redmet4small",
+     "textures/ql/telex"
+    ],
+    "ws_2683411480_xmaswerkz.pk3": [
+     "textures/ad_content/ad1x1",
+     "textures/ad_content/ad2x1",
+     "textures/base_wall/redmet4small",
+     "textures/ql/telex"
+    ],
+    "ws_2983990707_izi_ad_content.pk3": [
+     "textures/ad_content/1x1",
+     "textures/ad_content/2x1"
+    ],
+    "ws_3041256454_peak_ad.pk3": [
+     "textures/ad_content/1x1",
+     "textures/ad_content/2x1"
+    ],
+    "ws_3112652733_hektikwinter.pk3": [
+     "textures/ad_content/ad1x1",
+     "textures/ad_content/ad2x1",
+     "textures/base_wall/redmet4small",
+     "textures/ql/telex"
+    ],
+    "ws_3116864152_houseofxmas.pk3": [
+     "textures/ad_content/ad1x1",
+     "textures/ad_content/ad2x1",
+     "textures/base_wall/redmet4small",
+     "textures/ql/telex"
+    ],
+    "ws_3161258586_izica18.pk3": [
+     "textures/base_trim/pewter_shiney",
+     "textures/base_wall/chrome_metal"
+    ],
+    "ws_3484868633_izi_modelpack_1.pk3": [
+     "textures/effects/tinfx"
+    ],
+    "ws_3536509478_izica15.pk3": [
+     "textures/ad_content/1x1",
+     "textures/ad_content/2x1",
+     "textures/ad_content/ad1x1",
+     "textures/ad_content/ad2x1"
+    ],
+    "ws_3628635293_evisceratedwinter.pk3": [
+     "textures/ad_content/ad1x1",
+     "textures/ad_content/ad2x1",
+     "textures/base_wall/redmet4small",
+     "textures/ql/telex"
+    ],
+    "ws_3651616764_izi_wtf.pk3": [
+     "models/mapobjects/gratelamp/gratelamp_b",
+     "models/mapobjects/kmlamp1",
+     "models/mapobjects/spotlamp/beam",
+     "models/mapobjects/spotlamp/spotlamp",
+     "models/mapobjects/spotlamp/spotlamp_l",
+     "textures/base_support/grate1_4",
+     "textures/base_trim/pewter",
+     "textures/base_trim/pewterstep",
+     "textures/base_trim/slots1_1",
+     "textures/base_trim/yellow_rustbx128",
+     "... 10 more"
+    ],
+    "ws_3798798292_lavatomb.pk3": [
+     "textures/common/caulk",
+     "textures/common/clip",
+     "textures/common/clusterportal",
+     "textures/common/donotenter",
+     "textures/common/hint",
+     "textures/common/nodraw",
+     "textures/common/nodrawnonsolid",
+     "textures/common/nodrop",
+     "textures/common/trigger",
+     "textures/common/weapclip"
+    ],
+    "ws_3798799940_bloodruntribute.pk3": [
+     "textures/common/caulk",
+     "textures/common/clip",
+     "textures/common/clusterportal",
+     "textures/common/donotenter",
+     "textures/common/hint",
+     "textures/common/nodraw",
+     "textures/common/nodrawnonsolid",
+     "textures/common/nodrop",
+     "textures/common/trigger",
+     "textures/common/weapclip"
+    ],
+    "ws_550003921_ra3map18.pk3": [
+     "textures/gothic_light/gothic_light2_1k",
+     "textures/gothic_light/gothic_light2_4k",
+     "textures/gothic_light/gothic_light2_lrg_2k",
+     "textures/gothic_light/gothic_light3_2k",
+     "textures/gothic_light/gothic_light3_3k",
+     "textures/gothic_light/gothic_light3_4k"
+    ],
+    "ws_550674410_ra3map13.pk3": [
+     "textures/liquids/clear_calm1",
+     "textures/liquids/slime1"
+    ],
+    "ws_937996749_swift.pk3": [
+     "textures/common/caulk",
+     "textures/common/clip",
+     "textures/common/clusterportal",
+     "textures/common/donotenter",
+     "textures/common/hint",
+     "textures/common/nodraw",
+     "textures/common/nodrawliquid",
+     "textures/common/nodrawnonsolid",
+     "textures/common/nodrop",
+     "textures/common/trigger",
+     "... 2 more"
+    ],
+    "ws_965607284_z-panels.pk3": [
+     "textures/ad_content/ad1x1",
+     "textures/ad_content/ad2x1"
+    ]
+   }
+  }
+ }
+}

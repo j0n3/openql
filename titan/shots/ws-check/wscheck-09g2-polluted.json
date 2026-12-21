@@ -1,0 +1,21 @@
+{
+ "id": "wscheck-09g2-polluted",
+ "map": "ts_ca1",
+ "demo": "steam/CA-ts_ca1-2026_12_11-21_33_21.dm_91",
+ "start": 408.7,
+ "end": 412.7,
+ "timescale": 1.0,
+ "camera": [
+  "dc move 408.7 412.7 1500,-609,856 1500,-609,856 32 linear -3.49,107.06,0",
+  "dc zoom 408.7 412.7 32 28 linear"
+ ],
+ "base_cvars": {},
+ "variants": {
+  "chip1": {
+   "r_edgeChip": "1"
+  }
+ },
+ "latched": true,
+ "quality": "lossless",
+ "notes": "workshop-pack A/B (round 6): shots/09-edgechips/09g2-grid-edge.json, polluted home."
+}

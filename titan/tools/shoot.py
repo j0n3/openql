@@ -37,7 +37,7 @@ import argparse, fcntl, json, os, re, shlex, shutil, struct, subprocess, sys, te
 ROOT = "/home/j0n3/showcase"
 BUILD = os.path.join(ROOT, "build")
 GAME_DIR = os.path.join(BUILD, "build/showcase/release-linux-x86_64")
-HOME = os.path.join(ROOT, "home")
+HOME = os.environ.get("SHOWCASE_HOME") or os.path.join(ROOT, "home-clean")  # round 6: the only capture home; home/ kept untouched
 BASEQ3 = os.path.join(HOME, "baseq3")
 TOOLS = os.path.dirname(os.path.abspath(__file__))
 GPU_LOCK = "/mnt/500ssd/ioquakelive/work/gpu-bench.lock"
@@ -56,7 +56,7 @@ CODECS = {
     "x264-scout": "-c:v libx264 -preset veryfast -crf 20",
 }
 QUALITY = {"lossless": "nvenc-lossless", "master": "nvenc-master"}
-DEFAULT_LOOK = "showcase-v2"
+DEFAULT_LOOK = "showcase-v3"  # round 6: v2 + per-weapon FX
 
 
 def log(*a):
@@ -156,6 +156,19 @@ class Game:
         self.sent = []
 
     def start(self, latched, sound=False):
+        # guard (round 6): never shoot with a pk3 that overrides stock QL/pak01 content (a workshop reskin
+        # made the ch12 blood magenta); the reason goes to the take log
+        sys.path.insert(0, TOOLS)          # shoot.py runs with python3 -I (no script dir on sys.path)
+        import ws_overrides
+        bad = ws_overrides.offenders(BASEQ3)
+        if bad and os.environ.get("SHOWCASE_ALLOW_OVERRIDES") == "diagnostics":
+            log("WARNING: %d overriding pk3s allowed for a diagnostic A/B (SHOWCASE_ALLOW_OVERRIDES)" % len(bad))
+        elif bad:
+            msg = "REFUSED: %d pk3(s) in %s override stock content: %s" % (
+                len(bad), BASEQ3, "; ".join("%s (%s)" % (k, ", ".join(v[:3])) for k, v in sorted(bad.items())[:8]))
+            with open(self.log, "w") as f:
+                f.write(msg + "\n")
+            raise SystemExit(msg + " -- see " + self.log)
         for cfg in ("qzconfig.cfg", "repconfig.cfg", "autoexec.cfg"):
             with open(os.path.join(BASEQ3, cfg), "w") as f:
                 f.write("// showcase: intentionally empty, every launch starts from defaults + shoot.py's cvars\n")
@@ -323,7 +336,7 @@ def shot_frames(spec):
     length = float(spec["end"]) - float(spec["start"])
     for c in spec.get("camera", []) + spec.get("commands", []):
         m = re.match(r"\s*dc\s+freeze\s+([-\d.]+)\s+([\d.]+)", c)
-        if m and float(spec["start"]) <= float(m.group(1)) < float(spec["end"]):
+        if m and float(spec["start"]) <= float(m.group(1)) <= float(spec["end"]):  # a freeze AT end counts too
             length += float(m.group(2))
     return int(round(length / ts * fps))
 

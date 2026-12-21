@@ -14,6 +14,7 @@
  "map": "okremix",
  "demo": "steam/CA-j0n3-okremix-2025_05_16-19_27_28.dm_91",
  "start": 281.3,
- "end": 281.3,
- "notes": "12a bullet time: frozen 0.1 s after the rail kill, gibs and blood in the air, low orbit 90->140 deg tightening 130->110 at floor level. (end = start: the 6 s are all freeze; the first render ran 6 s past the freeze, only its first 6 s are used.)"
+ "end": 281.31,
+ "notes": "12a bullet time: frozen 0.1 s after the rail kill, gibs and blood in the air, low orbit 90->140 deg tightening 130->110 at floor level. (end = start: the 6 s are all freeze; the first render ran 6 s past the freeze, only its first 6 s are used.) [r7] retaken in home-clean (no stock-overriding workshop packs: the r6 takes still had a pink weapon reskin and replaced explosion sprites); takes suffixed -r7.",
+ "look": "showcase-v3"
 }

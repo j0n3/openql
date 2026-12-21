@@ -1,0 +1,18 @@
+{
+ "id": "wscheck-09m3-10-quarantine-clean",
+ "map": "quarantine",
+ "demo": "steam/FFA-j0n3-quarantine-2025_05_25-04_22_04.dm_91",
+ "start": 217.3,
+ "end": 218.3,
+ "timescale": 1.0,
+ "camera": [
+  "dc move 0 99999 1988.47,1864.37,460.64 1988.47,1864.37,460.64 70 linear -39.85,126.68,0"
+ ],
+ "base_cvars": {},
+ "variants": {
+  "on": {}
+ },
+ "latched": true,
+ "quality": "master",
+ "notes": "workshop-pack A/B (round 6): shots/09-edgechips/09m3-10-quarantine.json, clean home."
+}

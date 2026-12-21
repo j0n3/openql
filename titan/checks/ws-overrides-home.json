@@ -1,0 +1,603 @@
+{
+ "ws_1095052281_ragera3map1.pk3": [
+  "textures/proto2/concrete01wetwall"
+ ],
+ "ws_1108211053_ragera3map2.pk3": [
+  "textures/gothic_floor/metalbridge04d",
+  "textures/proto2/con1wetwallplain",
+  "textures/proto2/girder04",
+  "textures/proto2/marble02b_floor",
+  "textures/stone/pjrock7"
+ ],
+ "ws_1108866257_on_xra3map1.pk3": [
+  "models/mapobjects/baph/bapholamprfx",
+  "models/mapobjects/baph/wrisr"
+ ],
+ "ws_1221867521_wintercampgrounds.pk3": [
+  "scripts/ql.shader",
+  "textures/ad_content/ad1x1",
+  "textures/ad_content/ad2x1",
+  "textures/ad_content/ad4x1",
+  "textures/ad_content/ad8x1",
+  "textures/ad_content/adbrightglow",
+  "textures/ql/arrow",
+  "textures/ql/bricks_dark_trim_ns",
+  "textures/ql/caution_sudden_drop",
+  "textures/ql/credits",
+  "textures/ql/d_jump1",
+  "textures/ql/d_jump2"
+ ],
+ "ws_1228289981_longestxmas.pk3": [
+  "scripts/ql.shader",
+  "textures/ad_content/ad1x1",
+  "textures/ad_content/ad2x1",
+  "textures/ad_content/ad4x1",
+  "textures/ad_content/ad8x1",
+  "textures/ad_content/adbrightglow",
+  "textures/ql/arrow",
+  "textures/ql/bricks_dark_trim_ns",
+  "textures/ql/caution_sudden_drop",
+  "textures/ql/credits",
+  "textures/ql/d_jump1",
+  "textures/ql/d_jump2"
+ ],
+ "ws_1230180691_xmasasylum.pk3": [
+  "scripts/ql.shader",
+  "textures/ad_content/ad1x1",
+  "textures/ad_content/ad2x1",
+  "textures/ad_content/ad4x1",
+  "textures/ad_content/ad8x1",
+  "textures/ad_content/adbrightglow",
+  "textures/ql/arrow",
+  "textures/ql/bricks_dark_trim_ns",
+  "textures/ql/caution_sudden_drop",
+  "textures/ql/credits",
+  "textures/ql/d_jump1",
+  "textures/ql/d_jump2"
+ ],
+ "ws_1241583544_almostwinter.pk3": [
+  "scripts/ql.shader",
+  "textures/ad_content/ad1x1",
+  "textures/ad_content/ad2x1",
+  "textures/ad_content/ad4x1",
+  "textures/ad_content/ad8x1",
+  "textures/ad_content/adbrightglow",
+  "textures/ql/arrow",
+  "textures/ql/bricks_dark_trim_ns",
+  "textures/ql/caution_sudden_drop",
+  "textures/ql/credits",
+  "textures/ql/d_jump1",
+  "textures/ql/d_jump2"
+ ],
+ "ws_1241727160_almostxmas.pk3": [
+  "scripts/ql.shader",
+  "textures/ad_content/ad1x1",
+  "textures/ad_content/ad2x1",
+  "textures/ad_content/ad4x1",
+  "textures/ad_content/ad8x1",
+  "textures/ad_content/adbrightglow",
+  "textures/ql/arrow",
+  "textures/ql/bricks_dark_trim_ns",
+  "textures/ql/caution_sudden_drop",
+  "textures/ql/credits",
+  "textures/ql/d_jump1",
+  "textures/ql/d_jump2"
+ ],
+ "ws_1421730960_shitpack.pk3": [
+  "scripts/shw.shader",
+  "scripts/tp_gothic.shader",
+  "textures/base_floor/clangdark_ow3",
+  "textures/base_floor/clangdarkspot",
+  "textures/base_object/container_02_front",
+  "textures/base_object/container_02_side",
+  "textures/base_light/ceil1_38_10_trans",
+  "textures/base_light/geolight4_1k",
+  "textures/base_light/geolight4_2k",
+  "textures/base_light/geolight4_5k",
+  "textures/hipertrofia/girder03",
+  "textures/hipertrofia/girder05"
+ ],
+ "ws_1554207427_aeroxmas.pk3": [
+  "scripts/ql.shader",
+  "textures/ad_content/ad1x1",
+  "textures/ad_content/ad2x1",
+  "textures/ad_content/ad4x1",
+  "textures/ad_content/ad8x1",
+  "textures/ad_content/adbrightglow",
+  "textures/ql/arrow",
+  "textures/ql/bricks_dark_trim_ns",
+  "textures/ql/caution_sudden_drop",
+  "textures/ql/credits",
+  "textures/ql/d_jump1",
+  "textures/ql/d_jump2"
+ ],
+ "ws_1571680522_winterkill.pk3": [
+  "scripts/ql.shader",
+  "textures/ad_content/ad1x1",
+  "textures/ad_content/ad2x1",
+  "textures/ad_content/ad4x1",
+  "textures/ad_content/ad8x1",
+  "textures/ad_content/adbrightglow",
+  "textures/ql/arrow",
+  "textures/ql/bricks_dark_trim_ns",
+  "textures/ql/caution_sudden_drop",
+  "textures/ql/credits",
+  "textures/ql/d_jump1",
+  "textures/ql/d_jump2"
+ ],
+ "ws_1572913636_ix5.pk3": [
+  "textures/ql/xmas_tree_green"
+ ],
+ "ws_1587877622_shibam_QL.pk3": [
+  "textures/common/white"
+ ],
+ "ws_2291506453_wintergrounds.pk3": [
+  "scripts/ql.shader",
+  "textures/ad_content/ad1x1",
+  "textures/ad_content/ad2x1",
+  "textures/ad_content/ad4x1",
+  "textures/ad_content/ad8x1",
+  "textures/ad_content/adbrightglow",
+  "textures/ql/arrow",
+  "textures/ql/bricks_dark_trim_ns",
+  "textures/ql/caution_sudden_drop",
+  "textures/ql/credits",
+  "textures/ql/d_jump1",
+  "textures/ql/d_jump2"
+ ],
+ "ws_2297712300_winterdungeons.pk3": [
+  "scripts/ql.shader",
+  "textures/ad_content/ad1x1",
+  "textures/ad_content/ad2x1",
+  "textures/ad_content/ad4x1",
+  "textures/ad_content/ad8x1",
+  "textures/ad_content/adbrightglow",
+  "textures/ql/arrow",
+  "textures/ql/bricks_dark_trim_ns",
+  "textures/ql/caution_sudden_drop",
+  "textures/ql/credits",
+  "textures/ql/d_jump1",
+  "textures/ql/d_jump2"
+ ],
+ "ws_2300562224_winterasylum.pk3": [
+  "scripts/ql.shader",
+  "textures/ad_content/ad1x1",
+  "textures/ad_content/ad2x1",
+  "textures/ad_content/ad4x1",
+  "textures/ad_content/ad8x1",
+  "textures/ad_content/adbrightglow",
+  "textures/ql/arrow",
+  "textures/ql/bricks_dark_trim_ns",
+  "textures/ql/caution_sudden_drop",
+  "textures/ql/credits",
+  "textures/ql/d_jump1",
+  "textures/ql/d_jump2"
+ ],
+ "ws_2307891537_winterofdecay.pk3": [
+  "scripts/ql.shader",
+  "textures/ad_content/ad1x1",
+  "textures/ad_content/ad2x1",
+  "textures/ad_content/ad4x1",
+  "textures/ad_content/ad8x1",
+  "textures/ad_content/adbrightglow",
+  "textures/ql/arrow",
+  "textures/ql/bricks_dark_trim_ns",
+  "textures/ql/caution_sudden_drop",
+  "textures/ql/credits",
+  "textures/ql/d_jump1",
+  "textures/ql/d_jump2"
+ ],
+ "ws_2325468559_winterlord.pk3": [
+  "scripts/ql.shader",
+  "textures/ad_content/ad1x1",
+  "textures/ad_content/ad2x1",
+  "textures/ad_content/ad4x1",
+  "textures/ad_content/ad8x1",
+  "textures/ad_content/adbrightglow",
+  "textures/ql/arrow",
+  "textures/ql/bricks_dark_trim_ns",
+  "textures/ql/caution_sudden_drop",
+  "textures/ql/credits",
+  "textures/ql/d_jump1",
+  "textures/ql/d_jump2"
+ ],
+ "ws_2327904520_xmaslord.pk3": [
+  "scripts/ql.shader",
+  "textures/ad_content/ad1x1",
+  "textures/ad_content/ad2x1",
+  "textures/ad_content/ad4x1",
+  "textures/ad_content/ad8x1",
+  "textures/ad_content/adbrightglow",
+  "textures/ql/arrow",
+  "textures/ql/bricks_dark_trim_ns",
+  "textures/ql/caution_sudden_drop",
+  "textures/ql/credits",
+  "textures/ql/d_jump1",
+  "textures/ql/d_jump2"
+ ],
+ "ws_2664230029_winterwerkz.pk3": [
+  "scripts/ql.shader",
+  "textures/ad_content/ad1x1",
+  "textures/ad_content/ad2x1",
+  "textures/ad_content/ad4x1",
+  "textures/ad_content/ad8x1",
+  "textures/ad_content/adbrightglow",
+  "textures/ql/arrow",
+  "textures/ql/bricks_dark_trim_ns",
+  "textures/ql/caution_sudden_drop",
+  "textures/ql/credits",
+  "textures/ql/d_jump1",
+  "textures/ql/d_jump2"
+ ],
+ "ws_2683411480_xmaswerkz.pk3": [
+  "scripts/ql.shader",
+  "textures/ad_content/ad1x1",
+  "textures/ad_content/ad2x1",
+  "textures/ad_content/ad4x1",
+  "textures/ad_content/ad8x1",
+  "textures/ad_content/adbrightglow",
+  "textures/ql/arrow",
+  "textures/ql/bricks_dark_trim_ns",
+  "textures/ql/caution_sudden_drop",
+  "textures/ql/credits",
+  "textures/ql/d_jump1",
+  "textures/ql/d_jump2"
+ ],
+ "ws_2796580012_workshop_overload.pk3": [
+  "models/powerups/overload_base.md3",
+  "models/powerups/overload_base_1.md3",
+  "models/powerups/overload_energy.md3",
+  "models/powerups/overload_energy_1.md3",
+  "models/powerups/overload_lights",
+  "models/powerups/overload_lights.md3"
+ ],
+ "ws_2915421355_aadm2.pk3": [
+  "models/mapobjects/spawn/spawn3",
+  "models/mapobjects/spawn/spawn3_r"
+ ],
+ "ws_2923947519_christmaspurge.pk3": [
+  "textures/ql/ice",
+  "textures/ql/xmas_tree_green"
+ ],
+ "ws_2955830332_fullbright.pk3": [
+  "models/players/anarki/head_fb.skin",
+  "models/players/anarki/lower_fb.skin",
+  "models/players/anarki/upper_fb.skin",
+  "models/players/biker/head_fb.skin",
+  "models/players/biker/lower_fb.skin",
+  "models/players/biker/upper_fb.skin",
+  "fullbright"
+ ],
+ "ws_2983990707_izi_ad_content.pk3": [
+  "scripts/ad_content.shader",
+  "scripts/ad_trim.shader",
+  "models/mapobjects/adframe/techframe",
+  "models/mapobjects/adframe/techframe2",
+  "models/mapobjects/adframe/tranz",
+  "textures/ad_content/1x1",
+  "textures/ad_content/1x1_flat",
+  "textures/ad_content/1x1_flat_nonsolid"
+ ],
+ "ws_3008846662_zzz-beamcpma.pk3": [
+  "gfx/misc/lightning5"
+ ],
+ "ws_3041256454_peak_ad.pk3": [
+  "scripts/ad_content.shader",
+  "scripts/ad_trim.shader",
+  "models/mapobjects/adframe/techframe",
+  "models/mapobjects/adframe/techframe2",
+  "models/mapobjects/adframe/tranz",
+  "textures/ad_content/1x1",
+  "textures/ad_content/1x1_flat",
+  "textures/ad_content/1x1_flat_nonsolid"
+ ],
+ "ws_3112652733_hektikwinter.pk3": [
+  "scripts/ql.shader",
+  "textures/ad_content/ad1x1",
+  "textures/ad_content/ad2x1",
+  "textures/ad_content/ad4x1",
+  "textures/ad_content/ad8x1",
+  "textures/ad_content/adbrightglow",
+  "textures/ql/arrow",
+  "textures/ql/bricks_dark_trim_ns",
+  "textures/ql/caution_sudden_drop",
+  "textures/ql/credits",
+  "textures/ql/d_jump1",
+  "textures/ql/d_jump2"
+ ],
+ "ws_3116864152_houseofxmas.pk3": [
+  "scripts/ql.shader",
+  "textures/ad_content/ad1x1",
+  "textures/ad_content/ad2x1",
+  "textures/ad_content/ad4x1",
+  "textures/ad_content/ad8x1",
+  "textures/ad_content/adbrightglow",
+  "textures/ql/arrow",
+  "textures/ql/bricks_dark_trim_ns",
+  "textures/ql/caution_sudden_drop",
+  "textures/ql/credits",
+  "textures/ql/d_jump1",
+  "textures/ql/d_jump2"
+ ],
+ "ws_3161258586_izica18.pk3": [
+  "models/mapobjects/corpse/corpse",
+  "models/mapobjects/multiplant/bannanaleaf",
+  "models/mapobjects/multiplant/batleaf",
+  "models/mapobjects/multiplant/batleaf2",
+  "models/mapobjects/multiplant/fern",
+  "models/mapobjects/multiplant/invisible"
+ ],
+ "ws_3484868633_izi_modelpack_1.pk3": [
+  "textures/effects/tinfx",
+  "textures/effects/tinfx2d"
+ ],
+ "ws_3485250817_izi_modelpack_2.pk3": [
+  "textures/sfx/firegorre",
+  "textures/sfx/hologirl2"
+ ],
+ "ws_3536509478_izica15.pk3": [
+  "scripts/ad_content.shader",
+  "scripts/ad_trim.shader",
+  "textures/ad_content/ad1x1",
+  "textures/ad_content/ad2x1",
+  "textures/ad_content/ad4x1",
+  "textures/ad_content/ad8x1",
+  "models/mapobjects/adframe/techframe",
+  "models/mapobjects/adframe/techframe2",
+  "models/mapobjects/adframe/tranz",
+  "textures/ad_content/1x1",
+  "textures/ad_content/1x1_flat",
+  "textures/ad_content/1x1_flat_nonsolid"
+ ],
+ "ws_3628635293_evisceratedwinter.pk3": [
+  "scripts/ql.shader",
+  "textures/ad_content/ad1x1",
+  "textures/ad_content/ad2x1",
+  "textures/ad_content/ad4x1",
+  "textures/ad_content/ad8x1",
+  "textures/ad_content/adbrightglow",
+  "textures/ql/arrow",
+  "textures/ql/bricks_dark_trim_ns",
+  "textures/ql/caution_sudden_drop",
+  "textures/ql/credits",
+  "textures/ql/d_jump1",
+  "textures/ql/d_jump2"
+ ],
+ "ws_3651616764_izi_wtf.pk3": [
+  "models/flag/skull",
+  "models/mapobjects/gargoyle",
+  "models/mapobjects/gratelamp/gratelamp_b",
+  "models/mapobjects/gratelamp/gratetorch2",
+  "models/mapobjects/kmlamp1",
+  "models/mapobjects/major_h_st",
+  "models/mapobjects/multiplant/bannanaleaf",
+  "models/mapobjects/multiplant/batleaf",
+  "models/mapobjects/multiplant/batleaf2",
+  "models/mapobjects/multiplant/fern",
+  "models/mapobjects/multiplant/invisible",
+  "models/mapobjects/multiplant/leaf1"
+ ],
+ "ws_3659969296_izica19.pk3": [
+  "models/mapobjects/lamplight_y"
+ ],
+ "ws_3694724670_fullbright.pk3": [
+  "models/players/anarki/head_fb.skin",
+  "models/players/anarki/lower_fb.skin",
+  "models/players/anarki/upper_fb.skin",
+  "models/players/biker/head_fb.skin",
+  "models/players/biker/lower_fb.skin",
+  "models/players/biker/upper_fb.skin",
+  "fullbright"
+ ],
+ "ws_3699750538_xsc2026.pk3": [
+  "scripts/mrcleantex_4.shader",
+  "textures/mrcleantex_2/blank_thicktrim",
+  "textures/mrcleantex_2/heiro_01_thicktrim",
+  "textures/mrcleantex_2/heiro_02",
+  "textures/mrcleantex_2/heiro_03",
+  "textures/mrcleantex_2/insetbrick",
+  "textures/mrcleantex_4/mrc4_grate_01",
+  "textures/mrcleantex_4/mrc4_grate_02",
+  "textures/mrcleantex_4/mrc4_light_01_1000",
+  "textures/mrcleantex_4/mrc4_light_01_10000",
+  "textures/mrcleantex_4/mrc4_light_01_2000",
+  "textures/mrcleantex_4/mrc4_light_01_3000"
+ ],
+ "ws_3737424966_izi_pink.pk3": [
+  "models/ammo/grenade",
+  "models/ammo/grenade_g",
+  "models/ammo/grenade_r",
+  "bfgexplosion",
+  "bulletexplosion",
+  "grapplingchain",
+  "grenadeexplosion",
+  "lightningbolt1",
+  "lightningbolt2"
+ ],
+ "ws_3792734719_izi_gibs.pk3": [
+  "dlc_gibs/abdomen.md3",
+  "dlc_gibs/arm.md3",
+  "dlc_gibs/blood201",
+  "dlc_gibs/blood202",
+  "dlc_gibs/blood203",
+  "dlc_gibs/blood204"
+ ],
+ "ws_3798798292_jaxdm3.pk3": [
+  "textures/gothic_block/blocks18c_3_evilwindow",
+  "textures/gothic_light/ironcrossltred",
+  "textures/skies/blacksky"
+ ],
+ "ws_3798798292_lavatomb.pk3": [
+  "scripts/common.shader",
+  "sound/movers/plats/pt1_end.wav",
+  "sound/movers/plats/pt1_strt.wav",
+  "textures/common/areaportal",
+  "textures/common/botclip",
+  "textures/common/caulk",
+  "textures/common/clip",
+  "textures/common/clusterportal",
+  "textures/common/cushion"
+ ],
+ "ws_3798798292_map-scorpion-cardigan.pk3": [
+  "sound/world/fireloud.wav",
+  "sound/world/machinerydrone02.wav"
+ ],
+ "ws_3798798292_sa.pk3": [
+  "scripts/arenas.txt",
+  "textures/gothic_floor/pent_metalbridge06b",
+  "textures/gothic_floor/q1metal7_98",
+  "textures/gothic_light/ironcrosslt1",
+  "textures/gothic_light/ironcrosslt1.blend",
+  "textures/gothic_light/ironcrossltblue"
+ ],
+ "ws_3798799940_ancientplace.pk3": [
+  "scripts/multiplant.shader",
+  "models/mapobjects/multiplant/bannanaleaf",
+  "models/mapobjects/multiplant/batleaf",
+  "models/mapobjects/multiplant/batleaf2",
+  "models/mapobjects/multiplant/fern",
+  "models/mapobjects/multiplant/invisible",
+  "models/mapobjects/multiplant/leaf1"
+ ],
+ "ws_3798799940_bloodruntribute.pk3": [
+  "textures/gothic_light/ironcrossltblue",
+  "textures/gothic_light/ironcrossltblue.blend",
+  "textures/common/areaportal",
+  "textures/common/botclip",
+  "textures/common/caulk",
+  "textures/common/clip",
+  "textures/common/clusterportal",
+  "textures/common/cushion"
+ ],
+ "ws_3798799940_ful-dark-castle.pk3": [
+  "textures/gothic_light/ironcrossltblue",
+  "textures/gothic_light/ironcrossltblue.blend"
+ ],
+ "ws_3798799940_platform6.pk3": [
+  "scripts/multiplant.shader",
+  "models/mapobjects/multiplant/bannanaleaf",
+  "models/mapobjects/multiplant/batleaf",
+  "models/mapobjects/multiplant/batleaf2",
+  "models/mapobjects/multiplant/fern",
+  "models/mapobjects/multiplant/invisible",
+  "models/mapobjects/multiplant/leaf1"
+ ],
+ "ws_3841057552_izi_modelpack_3.pk3": [
+  "scripts/pi.shader",
+  "sound/player/slash/death1.wav",
+  "sound/player/slash/death2.wav",
+  "sound/player/slash/death3.wav",
+  "sound/player/slash/drown.wav",
+  "sound/player/slash/fall1.wav",
+  "models/players/fritzkrieg/beam",
+  "models/players/slash/blue_h",
+  "models/players/slash/red_h",
+  "textures/sfx/xflame2",
+  "textures/sfx/xflame2_1800",
+  "textures/sfx/xflame2_2250"
+ ],
+ "ws_539421606_workshop_extras.pk3": [
+  "scripts/extras.arena"
+ ],
+ "ws_549208258_ra3map19.pk3": [
+  "textures/common/mirror1",
+  "textures/liquids/protolava"
+ ],
+ "ws_550003921_ra3map18.pk3": [
+  "scripts/gothic_light.shader",
+  "textures/gothic_light/ironcrosslt1",
+  "textures/gothic_light/ironcrosslt1.blend",
+  "textures/gothic_light/ironcrossltblue",
+  "textures/gothic_light/ironcrossltblue.blend",
+  "textures/gothic_light/ironcrossltred",
+  "textures/gothic_light/border7_ceil39_6k",
+  "textures/gothic_light/border7_ceil39b_10k",
+  "textures/gothic_light/flicker_light15k",
+  "textures/gothic_light/goth_lt2_lrg2k",
+  "textures/gothic_light/gothic_light2_1k",
+  "textures/gothic_light/gothic_light2_2k"
+ ],
+ "ws_550674410_ra3map13.pk3": [
+  "scripts/liquids.shader",
+  "scripts/sgtghost.shader",
+  "textures/gothic_block/blocks18c_3_evilwindow",
+  "textures/liquids/pool3d_3c",
+  "textures/liquids/pool3d_5c",
+  "textures/liquids/pool3d_6c",
+  "textures/liquids/calm_poollight",
+  "textures/liquids/clear_calm1",
+  "textures/liquids/clear_ripple1",
+  "textures/liquids/clear_ripple1_q3dm1",
+  "textures/liquids/clear_ripple2",
+  "textures/liquids/clear_ripple3"
+ ],
+ "ws_551699225_ra3map21.pk3": [
+  "textures/gothic_light/ironcrosslt1",
+  "textures/gothic_light/ironcrosslt1.blend"
+ ],
+ "ws_553088484_ra3map22.pk3": [
+  "scripts/mrcleantex_2.shader",
+  "scripts/multiplant.shader",
+  "scripts/nateleaf.shader",
+  "textures/gothic_trim/metalblackwave01",
+  "textures/mrcleantex_2/ankhlite_ylw",
+  "textures/mrcleantex_2/ankhlite_ylw.blend",
+  "models/mapobjects/multiplant/bannanaleaf",
+  "models/mapobjects/multiplant/batleaf",
+  "models/mapobjects/multiplant/batleaf2",
+  "models/mapobjects/multiplant/fern",
+  "models/mapobjects/multiplant/invisible",
+  "models/mapobjects/multiplant/leaf1"
+ ],
+ "ws_567348670_coldwarctf.pk3": [
+  "models/mapobjects/tree/branch",
+  "models/mapobjects/tree2/branch2",
+  "textures/common/terrain",
+  "textures/common/terrain2",
+  "textures/proto2/tproto_0",
+  "textures/proto2/tproto_0to1"
+ ],
+ "ws_567348670_deepfreeze.pk3": [
+  "textures/sfx/fireswirl2blue",
+  "textures/sfx/portal_sfx1"
+ ],
+ "ws_576339240_pro-q3dm6.pk3": [
+  "gfx/misc/lightning3new",
+  "scripts/explode1.shader",
+  "scripts/lightningnew.shader",
+  "sprites/explode1/fs2-0000",
+  "sprites/explode1/fs2-0001",
+  "sprites/explode1/fs2-0002",
+  "explode11",
+  "explode110",
+  "explode111",
+  "explode112",
+  "explode113",
+  "explode114"
+ ],
+ "ws_609890750_z_q3-announcer.pk3": [
+  "sound/feedback/welcome_02.wav",
+  "sound/misc/vo_evil.ogg",
+  "sound/vo_evil/1_frag.ogg",
+  "sound/vo_evil/1_minute.ogg",
+  "sound/vo_evil/2_frags.ogg",
+  "sound/vo_evil/30_second_warning.ogg"
+ ],
+ "ws_937996749_swift.pk3": [
+  "scripts/common.shader",
+  "textures/common/alpha_000",
+  "textures/common/alpha_025",
+  "textures/common/alpha_050",
+  "textures/common/alpha_075",
+  "textures/common/alpha_085",
+  "textures/common/alpha_100"
+ ],
+ "ws_965607284_z-panels.pk3": [
+  "textures/ad_content/ad1x1",
+  "textures/ad_content/ad2x1",
+  "textures/ad_content/ad4x1",
+  "textures/ad_content/ad8x1",
+  "textures/ad_content/adbrightglow",
+  "textures/ad_content/adbrightoverlay"
+ ]
+}

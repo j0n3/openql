@@ -1,0 +1,18 @@
+{
+ "id": "wscheck-09m3-04-theatreofpain-clean",
+ "map": "theatreofpain",
+ "demo": "steam/CA-theatreofpain-2026_09_17-19_48_33.dm_91",
+ "start": 233.3,
+ "end": 234.3,
+ "timescale": 1.0,
+ "camera": [
+  "dc move 0 99999 43.52,-339.33,505.34 43.52,-339.33,505.34 100 linear -71.79,18.45,0"
+ ],
+ "base_cvars": {},
+ "variants": {
+  "on": {}
+ },
+ "latched": true,
+ "quality": "master",
+ "notes": "workshop-pack A/B (round 6): shots/09-edgechips/09m3-04-theatreofpain.json, clean home."
+}
