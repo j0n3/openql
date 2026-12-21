@@ -105,17 +105,17 @@ line 2 lights up; dive into a dark corridor.
 | Shot | Picture | Camera | VO |
 |---|---|---|---|
 | 05a | Rocket fired down a dark corridor with a pillar. Flicker of `cg_lightFx`: the flash has a temperature now. | `dc chase` behind the rocket, 0.25× | Aiden: "An explosion's light used to be a white flash. Now it cools — white, orange, red." |
-| 05b | Wipe: stock (the wall just brightens) ↔ `r_dlightShadows` (the pillar's shadow sweeps the wall). | locked wide | Aiden: "And it casts shadows. Rockets, plasma, rails — up to four at once." |
+| ~~05b~~ | **Cut**: effect-light shadows don't read at film size (burst beside a pillar, one-take live toggle: floor wedge ΔY +0.63 vs 0.16 floor). Engine follow-up. | — | — |
 | 05c | Freeze mid-flight. Sweep `r_dlightVolumetricStrength 0 → 0.07` (0.15 washes the frame out). | `dc orbit` 120° | Aiden: "Light in the air, too. The blast lights the dust around it." |
 | ~~05d~~ | **Cut**: the first-person gun is never drawn in demo playback, and `r_dlightModelMax` only bites on it. The cvar stays on the card. | — | — |
-| 05e | — | `dc roll 6` | Ryan: "It's a light. It moves." Aiden: "With shadows, every frame. The bill is in the corner." |
-Footer: measured ms, `cg_lightFx` live, shadows latched.
+| 05e | — | `dc roll 6` | Ryan: "It's a light. It moves." Aiden: "Every frame, in real time. The bill is in the corner." |
+Footer: measured ms (cg_lightFx +0.57, volumetric +0.13).
 
 ### 06 · Particles and smoke (60 s)
 | Shot | Picture | Camera | VO |
 |---|---|---|---|
 | 06a | Rocket trails, bullet time; the camera flies *through* the volumetric smoke. | `dc key` drone through the trail | Aiden: "Smoke used to be stickers." |
-| 06b | Grid 1×3: off / lit (1) / volumetric (2). | locked | Aiden: "Now it's lit by what's around it… or a real volume, simulated on the GPU." |
+| 06b | Grid 2×2 on the cold-open freeze: off / lit (1) / volumetric (2), the fourth cell the cvar card with costs. | locked | Aiden: "Now it's lit by what's around it… or a real volume, simulated on the GPU." |
 | 06c | A player runs through an old trail; Flicker of `r_smokeTurbulence`: the trail tears into eddies. | `dc follow` low | Aiden: "Run through it, and it moves out of your way." |
 | 06d | Ambient montage: embers over lava, dust in a beam, bubbles, fish. | slow pushes | Ryan: "Fish." Aiden: "Fish." |
 
@@ -123,7 +123,7 @@ Footer: measured ms, `cg_lightFx` live, shadows latched.
 The subtle chapter: three proofs per effect.
 | Shot | Picture | Camera | VO |
 |---|---|---|---|
-| 07a | Stairwell + player on the floor. Flicker ×4 of `r_ao` + `r_contactShadows`. | slow crane down the stairs | Aiden: "Ambient occlusion: light gets lost in corners. Players touch the floor." |
+| 07a | Stairwell + player on the floor. Flicker ×4 of `r_ao` (contact shadows cut: only ~2× the noise floor at the feet even in direct sun; engine follow-up). | slow crane down the stairs | Aiden: "Ambient occlusion. Light gets lost in the corners." |
 | 07b | — | `dc roll 8` | Ryan: "I genuinely can't see it." |
 | 07c | Heat: corners and feet glow lime. Then `r_aoDebug 1` buffer alone. | hold | Aiden: "Then look here." |
 | 07d | Thin railings and wires, Loupe 4×: crawling jaggies ↔ still edges (`r_taa`). | slow pan | Aiden: "Temporal anti-aliasing. Edges that stop crawling." |
