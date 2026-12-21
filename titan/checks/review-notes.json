@@ -17,5 +17,10 @@
   "audio": "1x takes carry the game sound in the mkv (FLAC 48 kHz, SDL dummy audio device: nothing plays on Titan's speakers); slow-motion takes are silent",
   "look": "showcase-v1 (look.md): everything on, nothing that names a person",
   "edgechip_cost": "checks/edgechip-cost.json: RTX 4070, 2560x1440, full look, GPU median of 3 alternating launches: okremix block 5.87 -> 6.43 ms (+0.56), okremix wide 7.06 -> 8.16 (+1.10), ts_ca1 arch 5.99 -> 7.71 (+1.72)"
+ },
+ "session3": {
+  "look": "showcase-v2 is the base look (look.md, look/README.md): r_overBrightBits 0 + fixed tone map white 4x, natural players, no global DOF/grain/lens dirt; clipped pixels on the cold-open frames 0.55 % / 0.85 % (v1 8.73 % / 11.34 %)",
+  "cold_open": "v2 staging: freeze at okremix 417.74, 0.06 s before the killing rocket lands (rockets mid-air, players facing); takes *-v2",
+  "ch09": "v2 retakes on clean architecture (longestyard rims and corner, ts_ca1 pillar against the sky); takes 09b2/09c2/09d2/09g2/09e3/09m2"
  }
 }

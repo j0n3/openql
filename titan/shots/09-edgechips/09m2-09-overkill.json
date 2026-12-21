@@ -1,0 +1,18 @@
+{
+ "id": "09m2-09-overkill",
+ "map": "overkill",
+ "demo": "steam/CA-overkill-2026_12_07-18_35_07.dm_91",
+ "start": 339.9,
+ "end": 340.9,
+ "timescale": 1.0,
+ "camera": [
+  "dc move 0 99999 -1350.75,968.99,206.13 -1350.75,968.99,206.13 100 linear -30.12,32.48,0"
+ ],
+ "base_cvars": {},
+ "variants": {
+  "on": {}
+ },
+ "latched": true,
+ "quality": "master",
+ "notes": "09 montage v2: overkill, sweep view 10 picked from off/on pairs for a bright frame where the chipped edges read in silhouette; 1 s, 0.5 s used."
+}

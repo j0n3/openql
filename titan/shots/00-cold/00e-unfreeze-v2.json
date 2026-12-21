@@ -1,0 +1,18 @@
+{
+ "id": "00e-unfreeze-v2",
+ "map": "okremix",
+ "demo": "steam/CA-j0n3-okremix-2025_05_16-19_27_28.dm_91",
+ "start": 417.74,
+ "end": 418.6,
+ "timescale": 0.25,
+ "quality": "master",
+ "latched": true,
+ "camera": [
+  "dc vertigo 417.0 419.0 -288,2412,810 280 280 37.8 280 15 linear"
+ ],
+ "base_cvars": {},
+ "variants": {
+  "L9-grade": {}
+ },
+ "notes": "Cold open 00e (v2): unfreeze at 0.25x from the dolly zoom's end pose (dist 280, fov 37.8): the rocket lands at 417.8 and kills the player. Full look."
+}

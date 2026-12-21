@@ -1,0 +1,18 @@
+{
+ "id": "09m2-07-hiddenfortress",
+ "map": "hiddenfortress",
+ "demo": "steam/CA-j0n3-hiddenfortress-2026_12_01-01_03_47.dm_91",
+ "start": 469.2,
+ "end": 470.2,
+ "timescale": 1.0,
+ "camera": [
+  "dc move 0 99999 -753.26,-1421.64,792.64 -753.26,-1421.64,792.64 70 linear -13.03,212.37,0"
+ ],
+ "base_cvars": {},
+ "variants": {
+  "on": {}
+ },
+ "latched": true,
+ "quality": "master",
+ "notes": "09 montage v2: hiddenfortress, sweep view 1 picked from off/on pairs for a bright frame where the chipped edges read in silhouette; 1 s, 0.5 s used."
+}

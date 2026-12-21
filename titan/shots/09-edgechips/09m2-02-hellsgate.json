@@ -1,0 +1,18 @@
+{
+ "id": "09m2-02-hellsgate",
+ "map": "hellsgate",
+ "demo": "steam/FFA-hellsgate-2025_12_04-02_09_35.dm_91",
+ "start": 140.7,
+ "end": 141.7,
+ "timescale": 1.0,
+ "camera": [
+  "dc move 0 99999 398.41,-287.72,729.97 398.41,-287.72,729.97 70 linear -354.32,265.58,0"
+ ],
+ "base_cvars": {},
+ "variants": {
+  "on": {}
+ },
+ "latched": true,
+ "quality": "master",
+ "notes": "09 montage v2: hellsgate, sweep view 14 picked from off/on pairs for a bright frame where the chipped edges read in silhouette; 1 s, 0.5 s used."
+}

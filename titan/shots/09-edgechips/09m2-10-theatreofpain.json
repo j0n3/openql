@@ -1,0 +1,18 @@
+{
+ "id": "09m2-10-theatreofpain",
+ "map": "theatreofpain",
+ "demo": "steam/CA-theatreofpain-2026_09_17-19_48_33.dm_91",
+ "start": 233.8,
+ "end": 234.8,
+ "timescale": 1.0,
+ "camera": [
+  "dc move 0 99999 -1699.50,608.91,118.44 -1699.50,608.91,118.44 100 linear -52.39,237.71,0"
+ ],
+ "base_cvars": {},
+ "variants": {
+  "on": {}
+ },
+ "latched": true,
+ "quality": "master",
+ "notes": "09 montage v2: theatreofpain, sweep view 14 picked from off/on pairs for a bright frame where the chipped edges read in silhouette; 1 s, 0.5 s used."
+}

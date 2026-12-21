@@ -1,0 +1,21 @@
+{
+ "id": "09e3-rack-player",
+ "map": "ts_ca1",
+ "demo": "steam/CA-j0n3-ts_ca1-2026_01_01-19_36_56.dm_91",
+ "start": 63.0,
+ "end": 66.0,
+ "timescale": 1.0,
+ "camera": [
+  "dc move 63 66 273,414,290 286,404,290 60 linear -9,35,0",
+  "dc rack 63.6 64.6 h14 375,511,346 smooth"
+ ],
+ "base_cvars": {
+  "r_dofStrength": "0.5"
+ },
+ "variants": {
+  "on": {}
+ },
+ "latched": true,
+ "quality": "master",
+ "notes": "09 rack focus (retake 2): framed between the player under the arch (client 14, ~270 u) and the chipped edge of the near pillar (~150 u, upper left); rack from player to edge; r_dofStrength 0.5 for this shot."
+}
