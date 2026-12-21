@@ -330,6 +330,7 @@ void CM_TraceThroughPatch(traceWork_t* tw, cPatch_t* patch) {
     if (tw->trace.fraction < oldFrac) {
         tw->trace.surfaceFlags = patch->surfaceFlags;
         tw->trace.contents = patch->contents;
+        tw->shaderNum = patch->shaderNum;
     }
 }
 
@@ -483,6 +484,9 @@ void CM_TraceThroughBrush(traceWork_t* tw, cbrush_t* brush) {
             }
             if (leadside != NULL) {
                 tw->trace.surfaceFlags = leadside->surfaceFlags;
+                tw->shaderNum = leadside->shaderNum;
+            } else {
+                tw->shaderNum = brush->shaderNum;
             }
             tw->trace.contents = brush->contents;
         }
@@ -851,7 +855,15 @@ void CM_TraceThroughTree(traceWork_t* tw, int num, float p1f, float p2f, vec3_t 
     CM_TraceThroughTree(tw, node->children[side ^ 1], midf, p2f, mid, p2);
 }
 
+/* shaderNum: when not NULL, the shader of what was hit (an index into the
+   map's shaders, -1 when nothing was) */
+static void CM_TraceShaderNum(trace_t* results, const vec3_t start, const vec3_t end, vec3_t mins, vec3_t maxs, clipHandle_t model, const vec3_t origin, int brushmask, int capsule, sphere_t* sphere, int* shaderNum);
+
 void CM_Trace(trace_t* results, const vec3_t start, const vec3_t end, vec3_t mins, vec3_t maxs, clipHandle_t model, const vec3_t origin, int brushmask, int capsule, sphere_t* sphere) {
+    CM_TraceShaderNum(results, start, end, mins, maxs, model, origin, brushmask, capsule, sphere, NULL);
+}
+
+static void CM_TraceShaderNum(trace_t* results, const vec3_t start, const vec3_t end, vec3_t mins, vec3_t maxs, clipHandle_t model, const vec3_t origin, int brushmask, int capsule, sphere_t* sphere, int* shaderNum) {
     int i;
     traceWork_t tw;
     vec3_t offset;
@@ -865,7 +877,11 @@ void CM_Trace(trace_t* results, const vec3_t start, const vec3_t end, vec3_t min
 
     Com_Memset(&tw, 0, sizeof(tw));
     tw.trace.fraction = 1;
+    tw.shaderNum = -1;
     VectorCopy(origin, tw.modelOrigin);
+    if (shaderNum) {
+        *shaderNum = -1;
+    }
 
     if (!cm.numNodes) {
         *results = tw.trace;
@@ -1024,10 +1040,33 @@ void CM_Trace(trace_t* results, const vec3_t start, const vec3_t end, vec3_t min
     }
 
     *results = tw.trace;
+    if (shaderNum && tw.trace.fraction < 1 && tw.shaderNum >= 0 && tw.shaderNum < cm.numShaders) {
+        *shaderNum = tw.shaderNum;
+    }
 }
 
 void CM_BoxTrace(trace_t* results, const vec3_t start, const vec3_t end, vec3_t mins, vec3_t maxs, clipHandle_t model, int brushmask, int capsule) {
     CM_Trace(results, start, end, mins, maxs, model, vec3_origin, brushmask, capsule, NULL);
+}
+
+/*
+FX-70: a point trace against the world that also says which shader the
+surface it hit has (the map's own name for it, as the renderer knows it), so
+the impact debris can be made of the material that was hit.  Returns the
+shader's index in the map (-1 when nothing was hit); shader gets its name
+("" when nothing was hit).
+*/
+int CM_BoxTraceShader(trace_t* results, const vec3_t start, const vec3_t end, int brushmask, char* shader, int shaderSize) {
+    int num;
+
+    CM_TraceShaderNum(results, start, end, NULL, NULL, 0, vec3_origin, brushmask, qfalse, NULL, &num);
+    if (shader && shaderSize > 0) {
+        shader[0] = '\0';
+        if (num >= 0) {
+            Q_strncpyz(shader, cm.shaders[num].shader, shaderSize);
+        }
+    }
+    return num;
 }
 
 void CM_TransformedBoxTrace(trace_t* results, const vec3_t start, const vec3_t end, vec3_t mins, vec3_t maxs, clipHandle_t model, int brushmask, const vec3_t origin, const vec3_t angles, int capsule) {

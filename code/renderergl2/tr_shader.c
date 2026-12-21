@@ -2832,6 +2832,74 @@ qhandle_t RE_RegisterShaderLightMap(const char* name, int lightmapIndex) {
     return sh->index;
 }
 
+/*
+FX-70: the material of a world surface for the impact debris (cg_impactdebris.c):
+a plain, opaque shader of the world shader's diffuse image, coloured by its
+vertices (the cgame lights each face of a chip from the light grid), named
+"<world shader>#chip".  0 when the surface has no single opaque image to
+break off: an unknown, sky, blended, alpha tested or deformed shader, or a
+name too long.  The image is the one the world already loaded, so nothing is
+read from disk.
+*/
+qhandle_t RE_RegisterChipShader(const char* worldShader) {
+    char name[MAX_QPATH];
+    shader_t* sh;
+    image_t* best = NULL;
+    int i, rank, bestRank = -1000000;
+
+    if (!worldShader || !worldShader[0] || strlen(worldShader) + 6 > sizeof(name) - 1) {
+        return 0;
+    }
+    sh = R_FindShaderByName(worldShader);
+    if (!sh || sh == tr.defaultShader || sh->defaultShader || sh->isSky || sh->isPortal || sh->sort != SS_OPAQUE ||
+        sh->numDeforms) {
+        return 0;
+    }
+    for (i = 0; i < MAX_SHADER_STAGES; i++) {
+        const shaderStage_t* st = sh->stages[i];
+        const textureBundle_t* b;
+
+        if (!st) {
+            break;
+        }
+        if (!st->active) {
+            continue;
+        }
+        if (st->stateBits & GLS_ATEST_BITS) {
+            return 0; // a grate or a fence: holes the chip could not have
+        }
+        b = &st->bundle[TB_DIFFUSEMAP];
+        if (b->isLightmap || !b->image[0] || b->isVideoMap) {
+            continue;
+        }
+        rank = 0;
+        if (b->tcGen != TCGEN_TEXTURE) {
+            rank -= 5; // environment maps and the like
+        }
+        if (b->numTexMods) {
+            rank -= 5; // scrolling and turning layers
+        }
+        if (st->stateBits & GLS_SRCBLEND_BITS) {
+            rank -= 10; // a glow or a detail layer over the base
+        }
+        if (rank > bestRank) {
+            bestRank = rank;
+            best = b->image[0];
+        }
+    }
+    if (!best) {
+        return 0;
+    }
+    Com_sprintf(name, sizeof(name), "%s#chip", worldShader);
+    i = RE_RegisterShaderFromImage(name, LIGHTMAP_BY_VERTEX, best, qtrue);
+    if (i) {
+        // the chips are small closed chunks: drawing their back faces too
+        // costs nothing and spares the cgame any winding rule
+        R_GetShaderByHandle(i)->cullType = CT_TWO_SIDED;
+    }
+    return i;
+}
+
 qhandle_t RE_RegisterShader(const char* name) {
     shader_t* sh;
 

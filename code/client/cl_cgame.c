@@ -749,6 +749,13 @@ static intptr_t CL_CgameSystemCallsInner(intptr_t* args) {
                 return re.MapLamps(VMA(1), args[2]);
             }
             return 0;
+        case CG_CM_BOXTRACESHADER:
+            return CM_BoxTraceShader(VMA(1), VMA(2), VMA(3), args[4], VMA(5), args[6]);
+        case CG_R_REGISTERCHIPSHADER:
+            return re.RegisterChipShader ? re.RegisterChipShader(VMA(1)) : 0;
+        case CG_CVAR_SETDESCRIPTION:
+            Cvar_SetHelp(VMA(1), VMA(2));
+            return 0;
         case CG_STREAMER_PUBLISH:
             CL_StreamerPublish(VMA(1), VMA(2));
             return 0;

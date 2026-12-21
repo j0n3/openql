@@ -33,6 +33,35 @@ shotgun pellets.  Purely cosmetic and client side.
                           2: also a line per impact (to find moments in demos)
                           3: also a line per frame that put a plan off
   cg_impactDebrisTraces   128: world traces a frame at most (8..4096)
+  cg_impactDebrisChips    1: chips are small low poly chunks of the surface
+                          that was hit, in its own texture, lit by the light
+                          grid face by face (FX-70; renderergl2, elsewhere
+                          and where the surface has no single opaque image
+                          the flat chips below); 0: the flat chips
+  cg_impactDebrisChipLight 1: how bright those chunks are lit (0.25..4)
+  cg_impactDebrisFlesh    1: a rocket, grenade or rail that hits a player
+                          throws small flesh and bone chunks with cg_gore on
+                          (nothing with cg_gore 0 or cg_blood 0; metal
+                          pieces off robots, as cg_goreMetal says)
+
+Textured chips (FX-70): the trace that finds the material also names the
+shader of the surface (trap_CM_BoxTraceShader: the brush side or patch the
+collision model hit; through a nodraw weapon clip, the wall behind it).  The
+renderer turns it into a plain vertex coloured shader of the same image
+(trap_R_RegisterChipShader, "<shader>#chip", made once per shader and kept
+for the map, nothing read from disk).  A chip is then one of five closed low
+poly chunks (cg_impactmesh.h: wedge, nugget, slab, shard, and a splinter for
+wood) with the texture glued to it at the place of the wall it broke from
+(the planar projection and 0.5 scale the map editors use by default, from
+the image's size), turning in 3D in the air and lying on its largest face at
+rest.  Each face is lit once a frame from the light grid sampled where the
+debris was born: ambient plus the directed light by the face's normal, with
+the same scale and cap as the flat chips.  Chips are opaque and depth
+written; at the end of their life they shrink away instead of fading.  They
+are batched by shader (one draw per material in view) and limited to
+DBR_MESH_TRIS triangles a frame; past that, and below about a pixel and a
+half on screen, a chip is drawn as a flat chip.  The physics, the trace
+budget and the determinism are those of the flat chips.
 
 What it looks like:
 
@@ -98,6 +127,7 @@ or sv_cheats 1).
 */
 
 #include "cg_local.h"
+#include "cg_impactmesh.h"
 
 #include <time.h>
 
@@ -114,6 +144,10 @@ or sv_cheats 1).
 // every way of reaching a frame shows the same debris.
 #define DBR_MAX_LIFE 2900
 #define DBR_MIN_PIXELS 0.75f    // smaller sprites keep this size, fainter
+#define DBR_MESH_MIN_PIXELS 1.5f // FX-70: textured chunks smaller than this on screen are drawn flat
+#define DBR_MESH_CHIPS 512       // FX-70: textured chunks a frame at most
+#define DBR_MESH_TRIS 3072       // FX-70: and their triangles (polys shared with every effect: 8192)
+#define DBR_SHADER_CACHE 1024    // FX-70: chip shaders remembered by map shader (MAX_MAP_SHADERS)
 
 typedef enum { DK_CHIP, DK_SPARK, DK_EMBER, DK_DUST } dbrKind_t;
 typedef enum { DS_FLY, DS_SLIDE, DS_REST } dbrState_t;
@@ -185,6 +219,12 @@ typedef struct {
     float tumble, tumbleRate, restSquash;
     float heat, tau;   // embers: start heat 0..1, cooling time (s)
     float size1;       // dust: final radius
+    // FX-70, textured chips
+    int chipShader;    // the surface's own image (trap_R_RegisterChipShader), 0: a flat chip
+    byte mesh;         // dbrMeshes[]
+    float uv[2], uvScale[2]; // texture coordinates of its centre, and per unit
+    vec3_t axis;       // what it tumbles round
+    vec3_t lAmb, lDir, lDirColor; // the light grid where it was born
 } dbrPart_t;
 
 typedef struct {
@@ -207,7 +247,21 @@ static vmCvar_t cg_impactDebrisBullets;
 static vmCvar_t cg_impactDebrisScale;
 static vmCvar_t cg_impactDebrisProfile;
 static vmCvar_t cg_impactDebrisTraces;
+static vmCvar_t cg_impactDebrisChips;
+static vmCvar_t cg_impactDebrisChipLight;
+static vmCvar_t cg_impactDebrisFlesh;
 static qboolean dbrRegistered;
+
+// FX-70: chip shaders by the map's shader number: 0 not asked yet, -1 none
+static int dbrChipShader[DBR_SHADER_CACHE];
+static float dbrChipTexel[DBR_SHADER_CACHE][2];
+static int dbrChipShadersMade, dbrChipShadersRefused;
+// FX-70: how each mesh lies at rest, its centre, and how far its lowest
+// corner is below its centre once lying
+static float dbrMeshRest[DBR_NUM_MESHES][3][3];
+static float dbrMeshLift[DBR_NUM_MESHES];
+static vec3_t dbrMeshCentre[DBR_NUM_MESHES];
+static qboolean dbrMeshReady;
 static int dbrUpdateTime = -1;
 
 #define DBR_WAIT_BUCKETS 6 // ms a plan was put off: <=8, 16, 33, 66, 133, more
@@ -220,6 +274,9 @@ static struct {
     // cost: how long each waited and how long its particle drew past the
     // surface it was about to hit (it flies on its free path until planned)
     int capFrames, deferFrames, runFrames, maxRun;
+    // FX-70: textured chips drawn, their triangles, flat chips drawn instead
+    // for want of room in the frame's budget
+    int meshChips, meshTris, meshOver, maxMeshTris;
     int traceHist[7]; // frames by traces used: 0, 1-8, 9-16, 17-32, 33-64, 65-128, more
     int waited, waitBucket[DBR_WAIT_BUCKETS], maxWait;
     int tunnelled, maxTunnel;
@@ -246,6 +303,30 @@ static void DBR_Register(void) {
         trap_Cvar_Register(&cg_impactDebrisScale, "cg_impactDebrisScale", "1", CVAR_ARCHIVE);
         trap_Cvar_Register(&cg_impactDebrisProfile, "cg_impactDebrisProfile", "0", 0);
         trap_Cvar_Register(&cg_impactDebrisTraces, "cg_impactDebrisTraces", XSTRING(DBR_TRACES_PER_FRAME), 0);
+        trap_Cvar_Register(&cg_impactDebrisChips, "cg_impactDebrisChips", "1", CVAR_ARCHIVE);
+        trap_Cvar_Register(&cg_impactDebrisChipLight, "cg_impactDebrisChipLight", "1", CVAR_ARCHIVE);
+        trap_Cvar_Register(&cg_impactDebrisFlesh, "cg_impactDebrisFlesh", "1", CVAR_ARCHIVE);
+        trap_Cvar_SetDescription("cg_impactDebris",
+                                 "Impact debris: chips, sparks, embers and dust thrown by rocket, grenade, prox and "
+                                 "rail impacts (and bullets, cg_impactDebrisBullets). 0 off, 1 on, 2 only during demo "
+                                 "playback.");
+        trap_Cvar_SetDescription("cg_impactDebrisBullets",
+                                 "With cg_impactDebris on: machinegun, heavy machinegun, chaingun and shotgun impacts "
+                                 "throw a few chips and sparks too. 0 or 1.");
+        trap_Cvar_SetDescription("cg_impactDebrisScale", "How many debris particles an impact throws, 0..2.");
+        trap_Cvar_SetDescription("cg_impactDebrisProfile",
+                                 "1: measure the impact debris (impactDebrisProfile prints it), 2: also a line per "
+                                 "impact, 3: also a line per frame that put a trace off.");
+        trap_Cvar_SetDescription("cg_impactDebrisTraces", "World traces the impact debris may make a frame, 8..4096.");
+        trap_Cvar_SetDescription("cg_impactDebrisChips",
+                                 "1: debris chips are small 3D chunks of the surface that was hit, in its own texture "
+                                 "and lit like the world (OpenGL 2 renderer; elsewhere flat chips). 0: flat chips.");
+        trap_Cvar_SetDescription("cg_impactDebrisChipLight",
+                                 "Brightness of the textured debris chunks (cg_impactDebrisChips 1), 0.25..4.");
+        trap_Cvar_SetDescription("cg_impactDebrisFlesh",
+                                 "With cg_impactDebris and cg_gore on: rockets, grenades and rails that hit a player "
+                                 "throw small flesh and bone chunks instead of stone chips. Nothing with cg_gore 0 or "
+                                 "cg_blood 0. 0 or 1.");
         dbrRegistered = qtrue;
     }
     if (dbrUpdateTime == cg.time && cg.time) {
@@ -257,6 +338,9 @@ static void DBR_Register(void) {
     trap_Cvar_Update(&cg_impactDebrisScale);
     trap_Cvar_Update(&cg_impactDebrisProfile);
     trap_Cvar_Update(&cg_impactDebrisTraces);
+    trap_Cvar_Update(&cg_impactDebrisChips);
+    trap_Cvar_Update(&cg_impactDebrisChipLight);
+    trap_Cvar_Update(&cg_impactDebrisFlesh);
 }
 
 static qboolean DBR_On(void) {
@@ -649,28 +733,199 @@ static void DBR_Dir(const vec3_t n, float spread, unsigned* s, vec3_t out) {
     VectorNormalize(out);
 }
 
+/*
+The light grid where the debris is born, on the scale of the chips: the
+ambient and the directed light (both 0..1.3 a channel, scaled and capped so
+a chip is no brighter than the surface it came off: the grid saturates next
+to lava and lights) and the direction the directed light comes from.
+*/
+static void DBR_LightParts(const vec3_t p, vec3_t amb, vec3_t dirColor, vec3_t dir) {
+    int k;
+
+    if (!trap_R_LightForPoint((float*)p, amb, dirColor, dir)) {
+        VectorSet(amb, 0.45f, 0.45f, 0.45f);
+        VectorSet(dirColor, 0.25f, 0.25f, 0.25f);
+        VectorSet(dir, 0.0f, 0.0f, 1.0f);
+        return;
+    }
+    for (k = 0; k < 3; k++) {
+        amb[k] *= 1.0f / 230.0f;
+        dirColor[k] *= 1.0f / 230.0f;
+        amb[k] = amb[k] > 1.3f ? 1.3f : amb[k];
+        dirColor[k] = dirColor[k] > 1.3f ? 1.3f : dirColor[k];
+    }
+    if (VectorNormalize(dir) < 0.5f) {
+        VectorSet(dir, 0.0f, 0.0f, 1.0f);
+    }
+}
+
 /* The light where the debris is born, 0.06..1.3 per channel. */
 static void DBR_Light(const vec3_t p, vec3_t out) {
     vec3_t amb, dirLight, dir;
     int k;
 
-    if (!trap_R_LightForPoint((float*)p, amb, dirLight, dir)) {
-        VectorSet(out, 0.6f, 0.6f, 0.6f);
-        return;
-    }
-    // A chip is no brighter than the surface it came off: the grid
-    // saturates next to lava and lights, so it is scaled and capped.
+    DBR_LightParts(p, amb, dirLight, dir);
     for (k = 0; k < 3; k++) {
-        float l = (amb[k] + 0.6f * dirLight[k]) * (1.0f / 230.0f);
+        float l = amb[k] + 0.6f * dirLight[k];
         out[k] = l < 0.06f ? 0.06f : (l > 1.3f ? 1.3f : l);
     }
 }
 
-static void DBR_Spawn(int wclass, int mat, const vec3_t origin, const vec3_t normal, int t0, unsigned seed) {
+/* ----------------------------------------------------------------------- */
+/* Textured chips (FX-70)                                                   */
+
+static void DBR_AxisAngle(const vec3_t axis, float a, float m[3][3]) {
+    float c = (float)cos(a), sn = (float)sin(a), t = 1.0f - c;
+    float x = axis[0], y = axis[1], z = axis[2];
+
+    m[0][0] = t * x * x + c;
+    m[0][1] = t * x * y - sn * z;
+    m[0][2] = t * x * z + sn * y;
+    m[1][0] = t * x * y + sn * z;
+    m[1][1] = t * y * y + c;
+    m[1][2] = t * y * z - sn * x;
+    m[2][0] = t * x * z - sn * y;
+    m[2][1] = t * y * z + sn * x;
+    m[2][2] = t * z * z + c;
+}
+
+static void DBR_MatMul(float a[3][3], float b[3][3], float out[3][3]) {
+    int i, j;
+
+    for (i = 0; i < 3; i++) {
+        for (j = 0; j < 3; j++) {
+            out[i][j] = a[i][0] * b[0][j] + a[i][1] * b[1][j] + a[i][2] * b[2][j];
+        }
+    }
+}
+
+static void DBR_MatVec(float m[3][3], const float* v, vec3_t out) {
+    out[0] = m[0][0] * v[0] + m[0][1] * v[1] + m[0][2] * v[2];
+    out[1] = m[1][0] * v[0] + m[1][1] * v[1] + m[1][2] * v[2];
+    out[2] = m[2][0] * v[0] + m[2][1] * v[1] + m[2][2] * v[2];
+}
+
+/* How each chunk lies at rest: on its largest face, that face down. */
+static void DBR_MeshInit(void) {
+    int i, j;
+
+    for (i = 0; i < DBR_NUM_MESHES; i++) {
+        const dbrMesh_t* m = &dbrMeshes[i];
+        vec3_t c, best, axis, down = {0.0f, 0.0f, -1.0f};
+        float bestArea = -1.0f, low = 0.0f, cs;
+
+        VectorClear(c);
+        for (j = 0; j < m->numVerts; j++) {
+            VectorAdd(c, m->v[j], c);
+        }
+        VectorScale(c, 1.0f / m->numVerts, dbrMeshCentre[i]);
+        VectorCopy(down, best);
+        for (j = 0; j < m->numTris; j++) {
+            vec3_t e1, e2, n, mid;
+            float area;
+
+            VectorSubtract(m->v[m->t[j][1]], m->v[m->t[j][0]], e1);
+            VectorSubtract(m->v[m->t[j][2]], m->v[m->t[j][0]], e2);
+            CrossProduct(e1, e2, n);
+            area = VectorNormalize(n);
+            VectorAdd(m->v[m->t[j][0]], m->v[m->t[j][1]], mid);
+            VectorAdd(mid, m->v[m->t[j][2]], mid);
+            VectorScale(mid, 1.0f / 3.0f, mid);
+            VectorSubtract(mid, dbrMeshCentre[i], mid);
+            if (DotProduct(n, mid) < 0.0f) {
+                VectorNegate(n, n);
+            }
+            if (area > bestArea) {
+                bestArea = area;
+                VectorCopy(n, best);
+            }
+        }
+        // the rotation that turns that face's normal straight down
+        CrossProduct(best, down, axis);
+        cs = DotProduct(best, down);
+        if (VectorNormalize(axis) < 1e-4f) {
+            VectorSet(axis, 1.0f, 0.0f, 0.0f);
+        }
+        DBR_AxisAngle(axis, (float)acos(cs > 1.0f ? 1.0f : (cs < -1.0f ? -1.0f : cs)), dbrMeshRest[i]);
+        for (j = 0; j < m->numVerts; j++) {
+            vec3_t d, r;
+
+            VectorSubtract(m->v[j], dbrMeshCentre[i], d);
+            DBR_MatVec(dbrMeshRest[i], d, r);
+            low = r[2] < low ? r[2] : low;
+        }
+        dbrMeshLift[i] = -low;
+    }
+    dbrMeshReady = qtrue;
+}
+
+/*
+The chip shader of the surface with the map's shader number num (and name),
+and its texture coordinates per unit; 0 when it has none.  Made once a map.
+*/
+static int DBR_ChipShader(int num, const char* name, float* texel) {
+    int w = 0, h = 0, sh;
+
+    if (num < 0 || !name[0]) {
+        return 0;
+    }
+    if (num < DBR_SHADER_CACHE && dbrChipShader[num]) {
+        texel[0] = dbrChipTexel[num][0];
+        texel[1] = dbrChipTexel[num][1];
+        return dbrChipShader[num] > 0 ? dbrChipShader[num] : 0;
+    }
+    sh = trap_R_RegisterChipShader(name);
+    if (sh && (!trap_R_ShaderImageSize(sh, &w, &h) || w <= 0 || h <= 0)) {
+        w = h = 256;
+    }
+    // the editors' default scale: half a unit a texel
+    texel[0] = w > 0 ? 2.0f / w : 0.0f;
+    texel[1] = h > 0 ? 2.0f / h : 0.0f;
+    if (sh) {
+        dbrChipShadersMade++;
+    } else {
+        dbrChipShadersRefused++;
+    }
+    if (num < DBR_SHADER_CACHE) {
+        dbrChipShader[num] = sh ? sh : -1;
+        dbrChipTexel[num][0] = texel[0];
+        dbrChipTexel[num][1] = texel[1];
+    }
+    if (cg_impactDebrisProfile.integer > 1) {
+        Com_Printf("impactdebris: chip shader for %s: %s (%dx%d)\n", name, sh ? "made" : "none", w, h);
+    }
+    return sh;
+}
+
+/* The map editors' default projection of a surface with normal n: the two
+   world axes its texture runs along. */
+static void DBR_TexAxes(const vec3_t n, int* su, int* sv) {
+    float ax = (float)fabs(n[0]), ay = (float)fabs(n[1]), az = (float)fabs(n[2]);
+
+    if (az >= ax && az >= ay) {
+        *su = 0;
+        *sv = 1;
+    } else if (ax >= ay) {
+        *su = 1;
+        *sv = 2;
+    } else {
+        *su = 0;
+        *sv = 2;
+    }
+}
+
+/*
+chipShader, texel: the surface's own image for textured chips and its
+texture coordinates per unit (FX-70); 0 for flat chips.
+*/
+static void DBR_Spawn(int wclass, int mat, const vec3_t origin, const vec3_t normal, int t0, unsigned seed,
+                      int chipShader, const float* texel) {
     const dbrRecipe_t* r = &dbrRecipes[wclass];
     const dbrMat_t* m = &dbrMats[mat];
     dbrBurst_t* b;
-    vec3_t org, light, d, rgb;
+    vec3_t org, light, d, rgb, lAmb, lDir, lDirColor, tu, tv;
+    int su = 0, sv = 1;
+    float crater = wclass == DW_EXPLOSIVE ? 20.0f : (wclass == DW_RAIL ? 7.0f : 3.0f);
     int i, n, first = dbrNextPart, total = 0;
     unsigned short serial = ++dbrSerial;
     qboolean embers = qfalse;
@@ -681,7 +936,15 @@ static void DBR_Spawn(int wclass, int mat, const vec3_t origin, const vec3_t nor
         vec3_t lp;
 
         VectorMA(origin, 8.0f, normal, lp);
-        DBR_Light(lp, light);
+        DBR_LightParts(lp, lAmb, lDirColor, lDir);
+        for (i = 0; i < 3; i++) {
+            float l = lAmb[i] + 0.6f * lDirColor[i];
+            light[i] = l < 0.06f ? 0.06f : (l > 1.3f ? 1.3f : l);
+        }
+    }
+    if (chipShader) {
+        DBR_TexAxes(normal, &su, &sv);
+        MakeNormalVectors(normal, tu, tv); // where on the wall each chip broke from
     }
 
     // chips (splinters off wood)
@@ -715,6 +978,35 @@ static void DBR_Spawn(int wclass, int mat, const vec3_t origin, const vec3_t nor
         pt->rgb[0] = DBR_Byte(rgb[0]);
         pt->rgb[1] = DBR_Byte(rgb[1]);
         pt->rgb[2] = DBR_Byte(rgb[2]);
+        if (chipShader) {
+            // FX-70: a chunk of the wall in its own texture, from a random
+            // place of the crater
+            vec3_t from;
+            float a = DBR_Rand(&seed) * 6.2832f, rr = crater * (float)sqrt(DBR_Rand(&seed));
+
+            pt->chipShader = chipShader;
+            pt->mesh = (byte)(mat == DM_WOOD ? DBR_MESH_SPLINTER : (int)(DBR_Rand(&seed) * 3.99f));
+            VectorMA(origin, rr * (float)cos(a), tu, from);
+            VectorMA(from, rr * (float)sin(a), tv, from);
+            pt->uvScale[0] = texel[0];
+            pt->uvScale[1] = texel[1];
+            pt->uv[0] = from[su] * texel[0];
+            pt->uv[1] = -from[sv] * texel[1];
+            pt->uv[0] -= (float)floor(pt->uv[0]);
+            pt->uv[1] -= (float)floor(pt->uv[1]);
+            pt->axis[0] = DBR_CRand(&seed);
+            pt->axis[1] = DBR_CRand(&seed);
+            pt->axis[2] = DBR_CRand(&seed);
+            if (VectorNormalize(pt->axis) < 0.1f) {
+                VectorSet(pt->axis, 0.0f, 0.0f, 1.0f);
+            }
+            VectorCopy(lAmb, pt->lAmb);
+            VectorCopy(lDir, pt->lDir);
+            VectorCopy(lDirColor, pt->lDirColor);
+            if (mat == DM_WOOD) {
+                pt->size *= 0.8f; // the splinter mesh is long already
+            }
+        }
         total++;
     }
 
@@ -805,20 +1097,42 @@ static void DBR_Spawn(int wclass, int mat, const vec3_t origin, const vec3_t nor
     dbrProf.bursts++;
 }
 
-/* The material of the surface at origin; -1: none (sky, no impact). */
-static int DBR_Material(const vec3_t origin, const vec3_t n, int soundType) {
+/*
+The material of the surface at origin; -1: none (sky, no impact).  shader
+(may be NULL): the map's shader number of the surface (-1 none) and its name
+(FX-70); through a nodraw clip brush (a weapon clip in front of a wall) the
+surface behind it.
+*/
+static int DBR_Surface(const vec3_t origin, const vec3_t n, int soundType, int* shaderNum, char* shader, int size) {
     trace_t tr;
     vec3_t a, b;
-    int f = 0;
+    int f = 0, num;
+    char name[MAX_QPATH];
 
     VectorMA(origin, 2.0f, n, a);
     VectorMA(origin, -8.0f, n, b);
-    trap_CM_BoxTrace(&tr, a, b, NULL, NULL, 0, CONTENTS_SOLID);
+    num = trap_CM_BoxTraceShader(&tr, a, b, CONTENTS_SOLID, name, sizeof(name));
     if (tr.fraction < 1.0f) {
         f = tr.surfaceFlags;
         if (f & (SURF_SKY | SURF_NOIMPACT)) {
             return -1;
         }
+        if ((f & SURF_NODRAW) && shaderNum) {
+            trace_t t2;
+
+            VectorMA(origin, -1.0f, n, a);
+            VectorMA(origin, -32.0f, n, b);
+            num = trap_CM_BoxTraceShader(&t2, a, b, CONTENTS_SOLID, name, sizeof(name));
+            if (t2.fraction >= 1.0f || t2.allsolid || (t2.surfaceFlags & (SURF_NODRAW | SURF_SKY))) {
+                num = -1;
+            }
+        }
+    } else {
+        num = -1;
+    }
+    if (shaderNum) {
+        *shaderNum = num;
+        Q_strncpyz(shader, num >= 0 ? name : "", size);
     }
     if (soundType == IMPACTSOUND_METAL || (f & SURF_METALSTEPS)) {
         return DM_METAL;
@@ -833,6 +1147,10 @@ static int DBR_Material(const vec3_t origin, const vec3_t n, int soundType) {
         return DM_DIRT;
     }
     return DM_STONE;
+}
+
+static int DBR_Material(const vec3_t origin, const vec3_t n, int soundType) {
+    return DBR_Surface(origin, n, soundType, NULL, NULL, 0);
 }
 
 static int DBR_WeaponClass(int weapon) {
@@ -873,7 +1191,8 @@ soundType tells metal impacts and flesh.
 */
 void CG_ImpactDebris(int weapon, const vec3_t origin, const vec3_t dir, int soundType) {
     vec3_t n;
-    int wclass, mat, t0;
+    int wclass, mat, t0, chipShader = 0;
+    float texel[2] = {0.0f, 0.0f};
     double c0 = 0.0;
 
     DBR_Register();
@@ -900,13 +1219,22 @@ void CG_ImpactDebris(int weapon, const vec3_t origin, const vec3_t dir, int soun
     if (VectorNormalize(n) < 0.5f) {
         VectorSet(n, 0, 0, 1);
     }
-    mat = DBR_Material(origin, n, soundType);
+    if (cg_impactDebrisChips.integer) {
+        char name[MAX_QPATH];
+        int num;
+
+        mat = DBR_Surface(origin, n, soundType, &num, name, sizeof(name));
+        chipShader = mat >= 0 ? DBR_ChipShader(num, name, texel) : 0;
+    } else {
+        mat = DBR_Material(origin, n, soundType);
+    }
     if (mat >= 0) {
         t0 = DBR_EventTime();
         DBR_Spawn(wclass, mat, origin, n, t0,
                   CG_WfxHash(CG_WfxHash((unsigned)(int)(origin[0] * 4.0f), (unsigned)(int)(origin[1] * 4.0f),
                                         (unsigned)(int)(origin[2] * 4.0f)),
-                             (unsigned)t0, (unsigned)weapon));
+                             (unsigned)t0, (unsigned)weapon),
+                  chipShader, texel);
         if (cg_impactDebrisProfile.integer > 1) {
             Com_Printf("impactdebris: impact at %d, weapon %d, %s, %.0f units away, at %.0f %.0f %.0f\n", t0,
                        weapon, dbrMats[mat].name, Distance(origin, cg.refdef.vieworg), origin[0], origin[1],
@@ -1122,6 +1450,184 @@ static void DBR_DrawChip(const dbrPart_t* pt, const float* pos, float t, float a
     VectorScale(c, alpha, rgb); // premultiplied
     CG_WfxQuadAxes(pt->tile, pos, ax, ay, rgb, alpha);
     dbrFrameQuads++;
+}
+
+/*
+FX-70: textured chips.  A chip that can be drawn as a chunk of its surface is
+queued here (DBR_QueueMeshChip, qfalse: draw it flat), and the queue is drawn
+at the end of the frame sorted by shader, so every material in view is one
+batch (DBR_FlushMeshChips).
+*/
+typedef struct {
+    const dbrPart_t* pt;
+    vec3_t pos;
+    float t, scale;
+} dbrMeshItem_t;
+
+static dbrMeshItem_t dbrMeshQueue[DBR_MESH_CHIPS];
+static int dbrMeshQueued, dbrMeshQueuedTris;
+static polyVert_t dbrMeshVerts[DBR_MESH_TRIS * 3];
+
+static qboolean DBR_QueueMeshChip(const dbrPart_t* pt, const vec3_t pos, float t, float fade) {
+    dbrMeshItem_t* it;
+    vec3_t d;
+    float z, px, scale = fade * (2.0f - fade); // shrinks away at the end, slowly at first
+    int tris = dbrMeshes[pt->mesh].numTris;
+
+    if (!pt->chipShader || !cg_impactDebrisChips.integer || scale <= 0.02f) {
+        return qfalse;
+    }
+    VectorSubtract(pos, cg.refdef.vieworg, d);
+    z = DotProduct(d, cg.refdef.viewaxis[0]);
+    if (z < 2.0f) {
+        return qtrue; // behind the view: nothing to draw either way
+    }
+    px = pt->size * scale * dbrPxPerUnit / z;
+    if (px < DBR_MESH_MIN_PIXELS) {
+        return qfalse;
+    }
+    if (dbrMeshQueued >= DBR_MESH_CHIPS || dbrMeshQueuedTris + tris > DBR_MESH_TRIS) {
+        dbrProf.meshOver++;
+        return qfalse;
+    }
+    it = &dbrMeshQueue[dbrMeshQueued++];
+    dbrMeshQueuedTris += tris;
+    it->pt = pt;
+    VectorCopy(pos, it->pos);
+    it->t = t;
+    it->scale = scale;
+    return qtrue;
+}
+
+static int DBR_MeshCompare(const void* a, const void* b) {
+    int sa = ((const dbrMeshItem_t*)a)->pt->chipShader, sb = ((const dbrMeshItem_t*)b)->pt->chipShader;
+
+    return sa < sb ? -1 : (sa > sb ? 1 : 0);
+}
+
+/* The chunk's corners in the world and their texture coordinates; returns how many triangles it wrote. */
+static int DBR_EmitMeshChip(const dbrMeshItem_t* it, polyVert_t* out) {
+    const dbrPart_t* pt = it->pt;
+    const dbrMesh_t* m = &dbrMeshes[pt->mesh];
+    float rot[3][3], spin[3][3], tmp[3][3], basis[3][3];
+    vec3_t world[DBR_MESH_MAX_VERTS], centre;
+    float size = pt->size * it->scale, light = cg_impactDebrisChipLight.value, shade, glint = 0.0f;
+    int i, k;
+
+    if (!dbrMeshReady) {
+        DBR_MeshInit();
+    }
+    light = light < 0.25f ? 0.25f : (light > 4.0f ? 4.0f : light);
+    VectorCopy(it->pos, centre);
+    if (pt->state != DS_FLY) {
+        // lying on its largest face in the floor's plane, turned as it landed
+        vec3_t e0, e1;
+        float yaw[3][3];
+        vec3_t up = {0.0f, 0.0f, 1.0f};
+
+        MakeNormalVectors(pt->n, e0, e1);
+        for (k = 0; k < 3; k++) {
+            basis[k][0] = e0[k];
+            basis[k][1] = e1[k];
+            basis[k][2] = pt->n[k];
+        }
+        DBR_AxisAngle(up, pt->rot, yaw);
+        DBR_MatMul(yaw, dbrMeshRest[pt->mesh], tmp);
+        DBR_MatMul(basis, tmp, rot);
+        // DBR_Now lifted the centre 0.35 off the floor: its lowest corner goes there
+        VectorMA(centre, dbrMeshLift[pt->mesh] * size - 0.3f, pt->n, centre);
+        shade = 0.9f;
+    } else {
+        vec3_t z = {0.0f, 0.0f, 1.0f};
+
+        DBR_AxisAngle(pt->axis, pt->tumble + pt->tumbleRate * it->t, rot);
+        DBR_AxisAngle(z, pt->rot + pt->spin * it->t, spin);
+        DBR_MatMul(rot, spin, tmp);
+        memcpy(rot, tmp, sizeof(rot));
+        shade = 1.0f;
+        if (pt->mat == DM_METAL) {
+            // a steel flake flashes as it turns its face to the light
+            float g = (float)fabs((float)sin((pt->tumble + pt->tumbleRate * it->t) * 0.5f + pt->rot));
+
+            glint = g * g * g * g * g * g * g * g * 0.6f;
+        }
+    }
+    for (i = 0; i < m->numVerts; i++) {
+        vec3_t d, r;
+
+        VectorSubtract(m->v[i], dbrMeshCentre[pt->mesh], d);
+        DBR_MatVec(rot, d, r);
+        VectorMA(centre, size, r, world[i]);
+    }
+    for (i = 0; i < m->numTris; i++) {
+        vec3_t e1, e2, n, mid, c;
+        float lambert;
+        byte rgba[4];
+        qboolean flip = qfalse;
+
+        VectorSubtract(world[m->t[i][1]], world[m->t[i][0]], e1);
+        VectorSubtract(world[m->t[i][2]], world[m->t[i][0]], e2);
+        CrossProduct(e1, e2, n);
+        VectorNormalize(n);
+        VectorAdd(world[m->t[i][0]], world[m->t[i][1]], mid);
+        VectorAdd(mid, world[m->t[i][2]], mid);
+        VectorMA(mid, -3.0f, centre, mid); // the face's centre from the chunk's, times 3
+        if (DotProduct(n, mid) < 0.0f) {
+            VectorNegate(n, n);
+            flip = qtrue;
+        }
+        lambert = DotProduct(n, pt->lDir);
+        lambert = lambert > 0.0f ? lambert : 0.0f;
+        for (k = 0; k < 3; k++) {
+            c[k] = ((pt->lAmb[k] + pt->lDirColor[k] * lambert) * shade + glint) * light;
+        }
+        rgba[0] = DBR_Byte(c[0]);
+        rgba[1] = DBR_Byte(c[1]);
+        rgba[2] = DBR_Byte(c[2]);
+        rgba[3] = 255;
+        for (k = 0; k < 3; k++) {
+            // polys are front facing when clockwise seen from the front:
+            // the corners go so that their right hand normal points in (the
+            // chip shaders are two sided anyway)
+            const int vi = m->t[i][k == 0 || flip ? k : 3 - k];
+            polyVert_t* v = &out[i * 3 + k];
+            const float* lv = m->v[vi];
+
+            VectorCopy(world[vi], v->xyz);
+            // the texture is glued to the chunk: its face towards the wall
+            // shows the place it broke from, its sides the same texels slanted
+            v->st[0] = pt->uv[0] + (lv[0] + 0.4f * lv[2]) * pt->size * pt->uvScale[0];
+            v->st[1] = pt->uv[1] + (lv[1] - 0.4f * lv[2]) * pt->size * pt->uvScale[1];
+            v->modulate[0] = rgba[0];
+            v->modulate[1] = rgba[1];
+            v->modulate[2] = rgba[2];
+            v->modulate[3] = rgba[3];
+        }
+    }
+    return m->numTris;
+}
+
+static void DBR_FlushMeshChips(void) {
+    int i, start = 0, nv = 0;
+
+    if (!dbrMeshQueued) {
+        return;
+    }
+    qsort(dbrMeshQueue, dbrMeshQueued, sizeof(dbrMeshQueue[0]), DBR_MeshCompare);
+    for (i = 0; i < dbrMeshQueued; i++) {
+        nv += DBR_EmitMeshChip(&dbrMeshQueue[i], &dbrMeshVerts[nv * 3]);
+        if (i + 1 == dbrMeshQueued || dbrMeshQueue[i + 1].pt->chipShader != dbrMeshQueue[i].pt->chipShader) {
+            trap_R_AddPolysToScene(dbrMeshQueue[i].pt->chipShader, 3, &dbrMeshVerts[start * 3], nv - start);
+            start = nv;
+        }
+    }
+    dbrProf.meshChips += dbrMeshQueued;
+    dbrProf.meshTris += nv;
+    if (nv > dbrProf.maxMeshTris) {
+        dbrProf.maxMeshTris = nv;
+    }
+    dbrMeshQueued = 0;
+    dbrMeshQueuedTris = 0;
 }
 
 static void DBR_DrawSpark(const dbrPart_t* pt, const vec3_t pos, const vec3_t vel, int age) {
@@ -1374,10 +1880,14 @@ void CG_ImpactDebrisDraw(void) {
         }
         n++;
         switch (pt->kind) {
-            case DK_CHIP:
-                DBR_DrawChip(pt, pos, age * 0.001f,
-                             pt->outOfTraces ? DBR_Fade(pt, age, 250) : DBR_Fade(pt, age, DBR_CHIP_FADE));
+            case DK_CHIP: {
+                float fade = pt->outOfTraces ? DBR_Fade(pt, age, 250) : DBR_Fade(pt, age, DBR_CHIP_FADE);
+
+                if (!DBR_QueueMeshChip(pt, pos, age * 0.001f, fade)) {
+                    DBR_DrawChip(pt, pos, age * 0.001f, fade);
+                }
                 break;
+            }
             case DK_SPARK:
                 DBR_DrawSpark(pt, pos, vel, age);
                 break;
@@ -1391,6 +1901,7 @@ void CG_ImpactDebrisDraw(void) {
                 break;
         }
     }
+    DBR_FlushMeshChips();
     if (cg_impactDebrisProfile.integer) {
         static const int edge[6] = {0, 8, 16, 32, 64, 128};
         int hb = 0;
@@ -1479,6 +1990,10 @@ void CG_ImpactDebrisProfile_f(void) {
               dbrProf.waitBucket[0], dbrProf.waitBucket[1], dbrProf.waitBucket[2], dbrProf.waitBucket[3],
               dbrProf.waitBucket[4], dbrProf.waitBucket[5], dbrProf.tunnelled,
               dbrProf.tunnelled ? dbrProf.sumTunnel / dbrProf.tunnelled : 0.0, dbrProf.maxTunnel);
+    CG_Printf("impactdebris textured chips (cg_impactDebrisChips %d): %.1f chunks, %.1f triangles a frame (max %d), %d "
+              "drawn flat for want of room; chip shaders: %d made, %d surfaces without one\n",
+              cg_impactDebrisChips.integer, (float)dbrProf.meshChips / f, (float)dbrProf.meshTris / f,
+              dbrProf.maxMeshTris, dbrProf.meshOver, dbrChipShadersMade, dbrChipShadersRefused);
     if (trap_Argc() > 1 && !Q_stricmp(CG_Argv(1), "reset")) {
         memset(&dbrProf, 0, sizeof(dbrProf));
     }
@@ -1528,15 +2043,20 @@ void CG_ImpactDebrisTest_f(void) {
         VectorMA(cg.refdef.vieworg, 4000.0f, cg.refdef.viewaxis[0], end);
         trap_CM_BoxTrace(&tr, cg.refdef.vieworg, end, NULL, NULL, 0, CONTENTS_SOLID);
         if (tr.fraction < 1.0f) {
-            i = DBR_Material(tr.endpos, tr.plane.normal, IMPACTSOUND_DEFAULT);
+            char name[MAX_QPATH];
+            int num, chip;
+            float texel[2];
             vec3_t lp, l;
 
+            i = DBR_Surface(tr.endpos, tr.plane.normal, IMPACTSOUND_DEFAULT, &num, name, sizeof(name));
+            chip = DBR_ChipShader(num, name, texel);
             VectorMA(tr.endpos, 8.0f, tr.plane.normal, lp);
             DBR_Light(lp, l);
             CG_Printf("impactDebrisTest: %.0f units ahead, at %.0f %.0f %.0f, normal %.2f %.2f %.2f, surface %s, "
-                      "light %.2f %.2f %.2f\n",
+                      "light %.2f %.2f %.2f, shader %s (%s)\n",
                       4000.0f * tr.fraction, tr.endpos[0], tr.endpos[1], tr.endpos[2], tr.plane.normal[0],
-                      tr.plane.normal[1], tr.plane.normal[2], i >= 0 ? dbrMats[i].name : "none", l[0], l[1], l[2]);
+                      tr.plane.normal[1], tr.plane.normal[2], i >= 0 ? dbrMats[i].name : "none", l[0], l[1], l[2],
+                      name[0] ? name : "none", chip ? "textured chips" : "flat chips");
         }
     }
 }
@@ -1545,7 +2065,8 @@ static void DBR_RunTest(void) {
     vec3_t fwd, end;
     trace_t tr;
     unsigned seed;
-    int i, wclass, weapon, mat;
+    int i, wclass, weapon, mat, chipShader;
+    float texel[2] = {0.0f, 0.0f};
 
     if (cg.time < dbrTest.next) {
         return;
@@ -1579,17 +2100,31 @@ static void DBR_RunTest(void) {
         if (tr.fraction >= 1.0f || tr.startsolid) {
             continue;
         }
-        mat = dbrTest.mat >= 0 ? dbrTest.mat : DBR_Material(tr.endpos, tr.plane.normal, IMPACTSOUND_DEFAULT);
+        {
+            char name[MAX_QPATH];
+            int num, surfMat;
+
+            surfMat = DBR_Surface(tr.endpos, tr.plane.normal, IMPACTSOUND_DEFAULT, &num, name, sizeof(name));
+            mat = dbrTest.mat >= 0 ? dbrTest.mat : surfMat;
+            chipShader = cg_impactDebrisChips.integer && surfMat >= 0 ? DBR_ChipShader(num, name, texel) : 0;
+        }
         if (mat < 0) {
             continue;
         }
-        DBR_Spawn(wclass, mat, tr.endpos, tr.plane.normal, cg.time, seed + (unsigned)i * 7919u);
+        DBR_Spawn(wclass, mat, tr.endpos, tr.plane.normal, cg.time, seed + (unsigned)i * 7919u, chipShader, texel);
     }
 }
 
 void CG_ImpactDebrisInit(void) {
     DBR_Register();
     DBR_ResetAll();
+    // a new map: its shaders are numbered anew
+    memset(dbrChipShader, 0, sizeof(dbrChipShader));
+    dbrChipShadersMade = dbrChipShadersRefused = 0;
+    dbrMeshQueued = dbrMeshQueuedTris = 0;
+    if (!dbrMeshReady) {
+        DBR_MeshInit();
+    }
     memset(&dbrProf, 0, sizeof(dbrProf));
     memset(&dbrTest, 0, sizeof(dbrTest));
     dbrLastTime = 0;

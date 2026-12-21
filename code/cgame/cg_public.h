@@ -188,7 +188,19 @@ typedef enum {
     CG_R_MAPLAMPS,
     // as CG_R_ADDLIGHTTOSCENE, for a light that stands for a glowing area or
     // a fill: it casts no shadows (r_dlightShadows, FX-60)
-    CG_R_ADDAREALIGHTTOSCENE
+    CG_R_ADDAREALIGHTTOSCENE,
+    // int trap_CM_BoxTraceShader(trace_t* results, const vec3_t start, const
+    // vec3_t end, int brushmask, char* shader, int shaderSize): a point trace
+    // against the world that also gives the name of the shader it hit
+    // (FX-70); returns its index in the map, -1 when nothing was hit
+    CG_CM_BOXTRACESHADER,
+    // qhandle_t trap_R_RegisterChipShader(const char* worldShader): an
+    // opaque, vertex coloured shader of a world shader's image (FX-70); 0
+    // when there is none or the renderer has no such shaders
+    CG_R_REGISTERCHIPSHADER,
+    // void trap_Cvar_SetDescription(const char* name, const char* text): what
+    // `help <cvar>` prints for a cgame cvar (FX-70)
+    CG_CVAR_SETDESCRIPTION
 } cgameImport_t;
 
 typedef enum {

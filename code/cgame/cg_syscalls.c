@@ -362,6 +362,19 @@ int trap_R_MapLamps(float* lamps, int maxLamps) {
     return syscall(CG_R_MAPLAMPS, lamps, maxLamps);
 }
 
+int trap_CM_BoxTraceShader(trace_t* results, const vec3_t start, const vec3_t end, int brushmask, char* shader,
+                           int shaderSize) {
+    return syscall(CG_CM_BOXTRACESHADER, results, start, end, brushmask, shader, shaderSize);
+}
+
+qhandle_t trap_R_RegisterChipShader(const char* worldShader) {
+    return syscall(CG_R_REGISTERCHIPSHADER, worldShader);
+}
+
+void trap_Cvar_SetDescription(const char* name, const char* text) {
+    syscall(CG_CVAR_SETDESCRIPTION, name, text);
+}
+
 int trap_R_LerpTag(orientation_t* tag, clipHandle_t mod, int startFrame, int endFrame, float frac, const char* tagName) {
     return syscall(CG_R_LERPTAG, tag, mod, startFrame, endFrame, PASSFLOAT(frac), tagName);
 }

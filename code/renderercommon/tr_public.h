@@ -120,6 +120,11 @@ typedef struct {
     // it lights like AddLightToScene but never casts shadows (r_dlightShadows).
     // NULL in renderers without such shadows: use AddLightToScene
     void (*AddAreaLightToScene)(const vec3_t org, float intensity, float r, float g, float b);
+
+    // FX-70: an opaque, vertex coloured shader of the diffuse image of a world
+    // shader (by its name in the map), for debris made of what was hit; 0 when
+    // the surface has no such image.  NULL in renderers without it.
+    qhandle_t (*RegisterChipShader)(const char* worldShader);
 } refexport_t;
 
 typedef struct {

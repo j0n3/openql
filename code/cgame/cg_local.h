@@ -2653,6 +2653,10 @@ void trap_R_ModelBounds(clipHandle_t model, vec3_t mins, vec3_t maxs);
 qboolean trap_R_ShaderImageSize(qhandle_t shader, int* width, int* height);
 void trap_R_PrefetchSkin(const char* name);
 int trap_R_MapLamps(float* lamps, int maxLamps);
+int trap_CM_BoxTraceShader(trace_t* results, const vec3_t start, const vec3_t end, int brushmask, char* shader,
+                           int shaderSize);
+qhandle_t trap_R_RegisterChipShader(const char* worldShader);
+void trap_Cvar_SetDescription(const char* name, const char* text);
 int trap_R_LerpTag(orientation_t* tag, clipHandle_t mod, int startFrame, int endFrame, float frac, const char* tagName);
 void trap_R_RemapShader(const char* oldShader, const char* newShader, const char* timeOffset);
 qboolean trap_R_inPVS(const vec3_t p1, const vec3_t p2);

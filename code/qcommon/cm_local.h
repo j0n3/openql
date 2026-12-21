@@ -67,6 +67,7 @@ typedef struct {
     int checkcount;
     int surfaceFlags;
     int contents;
+    int shaderNum; // FX-70: what CM_BoxTraceShader reports
     struct patchCollide_s* pc;
 } cPatch_t;
 
@@ -154,6 +155,7 @@ typedef struct {
     qboolean isPoint;
     trace_t trace;
     sphere_t sphere;
+    int shaderNum; // FX-70: the shader of what the trace hit, -1 none
 } traceWork_t;
 
 typedef struct leafList_s {

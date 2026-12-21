@@ -777,6 +777,115 @@ frame. Video preset: 0.08 ms. Stress (`impactDebrisTest rocket stone 4`,
 ten rockets a second at one spot, ~680 particles): 0.14 ms live, 0.25 ms
 video, 0.03 ms CPU; there the 48 traces a frame ran out and plans waited (now 128, see above).
 
+## Impact debris of the real material, flesh, damage decals (FX-70)
+
+Verdict on FX-41: the chips looked pixelated, "back to the 90s": flat
+billboard shards whose colour came from a material class picked from
+`surfaceFlags` (stone, metal, wood, dirt, snow), never from the wall they
+broke off. FX-70 keeps the FX-41 physics, trace budget and determinism and
+changes what is thrown and what stays on the wall.
+
+### Design
+
+**How the cgame learns what was hit.** The impact already makes one short
+collision trace into the surface (`DBR_Material`). The collision model knows
+which brush side or patch stopped the trace and that side's shader number,
+so the cleanest path is to let that same trace report it:
+`CM_BoxTraceShader` (cm_trace.c) is a point trace against the world that also
+returns the map's shader number and name of the surface hit (the trace work
+remembers the shader wherever it already remembers `surfaceFlags`; patches
+now keep their shader number). `trace_t` is untouched, so the game modules,
+the server and the QL ABI are not affected; the cgame reaches it through a
+new import, `trap_CM_BoxTraceShader`. Rejected: a renderer query by point
+(walk the BSP like `R_MarkFragments` and match planes) costs more, needs a
+radius and a tie break, and answers about drawn surfaces, which the cgame
+then has to map back to collision; the collision trace is exact and free
+(the trace is made anyway). Through a nodraw weapon clip in front of a wall,
+a second trace from just inside it finds the wall behind.
+
+**The material shader.** A world shader cannot be drawn on a chip as it is:
+its lightmap stage needs lightmap coordinates, and in renderergl2 a
+"vertex lit" copy of an explicit shader (`LIGHTMAP_BY_VERTEX`) turns its
+`$lightmap` stage white, so it would be fullbright. renderergl2 gets a small
+export, `RegisterChipShader(worldShader)` (`trap_R_RegisterChipShader`): it
+finds the loaded world shader, takes the image of its best opaque diffuse
+stage (the ranking `VertexLightingCollapse` uses: no lightmap, no tcGen,
+no tcMod, no blend) and makes `"<name>#chip"`, a single stage of that image
+times the vertex colour, opaque, two sided (`RE_RegisterShaderFromImage`).
+No file is read: the image is the world's. It refuses (0) skies, portals,
+blended, alpha tested (grates: the chip would have no holes), deformed
+shaders and names too long; the chip is then a flat FX-41 chip. renderergl1
+and the Vulkan renderer do not have the export (NULL): flat chips there.
+The cgame keeps the handle per map shader number for the map (1024 slots),
+so a material is made once, on its first impact.
+
+**Chips (a).** `cg_impactDebrisChips 1`: a chip is one of five closed low
+poly chunks (`cg_impactmesh.h`: wedge 8 triangles, nugget 8, slab 12, shard 6,
+and a splinter 8 for wood). The texture is glued to the chunk at the place of
+the crater it broke from: the editors' default planar projection (the
+dominant axis of the normal) and scale (half a unit a texel, from the image
+size, `trap_R_ShaderImageSize`), so a chip shows the texels of the wall
+there (a brush with a shifted or rotated texture shows other texels of the
+same image). In the air it turns in 3D round a random axis (the FX-41
+tumble and spin angles, so a bounce carries the angles on); on the floor it
+lies on its largest face (found once per mesh) in the floor's plane, turned
+as it landed. Lighting: the light grid sampled where the debris is born
+(`trap_R_LightForPoint`, as FX-41), per face ambient plus directed light by
+the face's normal, with the FX-41 scale and cap (`/230`, at most 1.3), times
+`cg_impactDebrisChipLight`; metal flakes keep their glint. Chips are opaque
+and depth written (no blending to sort, no soft sprite); at the end of their
+life they shrink away over the FX-41 fade instead of fading. They are queued
+while the particles are walked and drawn at the end sorted by shader, one
+`trap_R_AddPolysToScene` (one draw) per material in view; at most
+`DBR_MESH_CHIPS` 512 chunks and `DBR_MESH_TRIS` 3072 triangles a frame (polys
+are shared with every effect: 8192); past that, and below 1.5 pixels on
+screen, a chip is drawn as a flat FX-41 chip.
+
+**Flesh and bone (b).** `cg_impactDebrisFlesh 1`: a rocket, grenade or prox
+that hits a player (`CG_MissileHitPlayer`) and a rail through one (the pain
+event that `CG_EventFxPain` ties to the rail) throw small flesh and bone
+chunks instead of stone chips: the existing gore chunks (`LE_GORE_CHUNK`:
+their bounce, roll, blood trail and stains), small, from the gore models
+(`models/gore/flesh1..2`, the broken corpse pieces `chunk1..4` with the
+liquid gore) and bone splinters (`models/gore/shard.md3` with a generated
+bone shader). Only with `CG_GoreActive()` (`cg_gore` > 0 and `cg_blood` 1):
+blood off throws nothing; `cg_gore 1` throws less than `cg_gore 2`; robots
+(`cg_goreMetal`) throw bolts and metal shards with sparks; nothing on our own
+body in first person. Same fairness as the debris (`cg_occludedFx`, 3000
+units live).
+
+**Damage decals (c).** `cg_damageDecals`: dents, cracks, scrapes, scorches
+and stains where rockets, grenades, prox and rails hit floors, walls and
+ceilings (bullets too with `cg_damageDecalsBullets`), projected with the
+mark clipping (`trap_CM_MarkFragments`, `MARKF_OPAQUE` where the renderer
+has it), kept in their own pool (`cg_damageDecalsMax`, 256), at full
+strength for most of `cg_damageDecalsTime` and fading out over its last
+third, then removed; a full pool drops its oldest. Every mark is a random
+variant of its material's set, rotated, scaled (0.75..1.3) and mirrored.
+How they look without a new renderer path: each decal is two passes that
+multiply the surface already lit by the lightmap and the dynamic lights, so
+it takes the light of the place: a *dark* pass (`dst * (1 - D)`: the cavity,
+the shadow side of the relief, soot and stains) and a *light* pass
+(`dst * (1 + H)`: the lit side of the relief, bright scratched metal).
+The relief comes from a height field per variant (dents 2..6 units deep,
+cracks, gouges) lit at bake time from eight directions round the decal;
+at run time the decal picks the tile lit from where the light grid's
+directed light comes (projected on the surface, in the decal's own turned
+and mirrored frame) and scales the relief by how directional the light is
+there. That is the shallow parallax look (light and shadow inside a 2..6
+unit dent) without a GLSL decal path, and it works in all three renderers.
+The atlas (albedo darkening, highlight, both from height and normal) is
+generated by `code/tools/gen_impact_decals.py` (numpy, seeded,
+reproducible; it can also write the height and normal maps for a future
+GLSL decal path). With decals on, the stock burn mark of rockets, grenades
+and prox is not added (the decals have their own scorches).
+
+Decisions open for the user: the look of the decals (strength, which
+variants, how many scorches), the lifetimes (`cg_damageDecalsTime` 9 s, the
+pool 256), whether bullets should leave marks by default, and whether a real
+parallax decal pass in renderergl2 (normal, height, roughness per texel) is
+worth its cost.
+
 ## Muzzle flash light with cg_lightFx (FX-26)
 
 Stock adds the muzzle flash's dynamic light only while the flash model shows
