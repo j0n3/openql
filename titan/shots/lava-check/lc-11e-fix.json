@@ -1,0 +1,20 @@
+{
+ "id": "lc-11e-fix",
+ "map": "retribution",
+ "demo": "steam/CA-retribution-2026_02_23-23_35_40.dm_91",
+ "base_cvars": {
+  "com_seed": "1"
+ },
+ "latched": true,
+ "start": 36,
+ "end": 42,
+ "timescale": 1.0,
+ "variants": {
+  "on": {}
+ },
+ "quality": "master",
+ "camera": [
+  "dc move 36 42 260,-900,-330 330,-860,-330 60 linear 26.8,45,0"
+ ],
+ "notes": "lava swirl check (fx/68-lava-swirl 1f366a0): shots/11-lava/11e-bubbles-clean.json camera, fix build"
+}

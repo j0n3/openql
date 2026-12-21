@@ -1,0 +1,21 @@
+{
+ "id": "lc-07top-seed",
+ "map": "okremix",
+ "demo": "steam/CA-okremix-2026_11_18-17_11_48.dm_91",
+ "start": 200,
+ "end": 205,
+ "timescale": 1.0,
+ "latched": true,
+ "quality": "lossless",
+ "base_cvars": {
+  "com_seed": "1",
+  "r_dofStrength": "0.4"
+ },
+ "variants": {
+  "ssgi1": {}
+ },
+ "camera": [
+  "dc move 0 99999 -1760,3040,260 -1760,3040,260 80 linear 89,90,0"
+ ],
+ "notes": "lava swirl check: okremix pit from above (the river direction reads without perspective), seed build"
+}
