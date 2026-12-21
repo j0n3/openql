@@ -1,0 +1,22 @@
+{
+ "id": "lc-07e-seed",
+ "map": "okremix",
+ "demo": "steam/CA-okremix-2026_11_18-17_11_48.dm_91",
+ "start": 200,
+ "end": 205,
+ "timescale": 1.0,
+ "latched": true,
+ "quality": "lossless",
+ "base_cvars": {
+  "com_seed": "1",
+  "r_dofStrength": "0.4"
+ },
+ "variants": {
+  "ssgi1": {}
+ },
+ "camera": [
+  "dc move 200 205 -1960,2860,40 -1945,2875,34 75 linear 11.79,51.52,0",
+  "dc rack 200.5 203.5 -1760,3040,-64 -1640,3215,0 smooth"
+ ],
+ "notes": "lava swirl check (fx/68-lava-swirl 1f366a0): shots/07-screenspace/07e-ssgi-rack-clean.json camera, seed build"
+}

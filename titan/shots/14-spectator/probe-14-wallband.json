@@ -1,0 +1,51 @@
+{
+ "map": "okremix",
+ "demo": "steam/CA-j0n3-okremix-2025_05_16-19_27_28.dm_91",
+ "start": 552.6,
+ "end": 553.8,
+ "timescale": 1.0,
+ "base_cvars": {
+  "r_forceAutoExposure": "1",
+  "r_forceAutoExposureMin": "-2",
+  "r_forceAutoExposureMax": "5"
+ },
+ "variants": {
+  "base": {},
+  "sunsh0": {
+   "r_sunShadows": "0"
+  },
+  "zfar4096": {
+   "r_shadowCascadeZFar": "4096"
+  },
+  "ao0": {
+   "r_ao": "0"
+  },
+  "ssgi0": {
+   "r_ssgi": "0"
+  },
+  "contact0": {
+   "r_contactShadows": "0"
+  },
+  "haze0": {
+   "r_depthHaze": "0"
+  },
+  "dlsh0": {
+   "r_dlightShadows": "0"
+  },
+  "shafts0": {
+   "r_sunShafts": "0"
+  },
+  "lookexpo": {
+   "r_forceAutoExposure": "0"
+  }
+ },
+ "latched": true,
+ "quality": "lossless",
+ "look": "showcase-v3",
+ "id": "probe-14-wallband",
+ "camera": [],
+ "notes": "14b far-wall band probe (film 7:29-7:30, left half): 14a scene 552.6-553.8, one launch per toggle, split applied after the seek.",
+ "after_seek": [
+  "broadcast split 0"
+ ]
+}
