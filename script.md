@@ -94,7 +94,7 @@ Countdown pill top-right: **5 fixes · 15 s**.
 |---|---|---|---|
 | 04a | A frozen, colourful frame as a 3×3 Grid of presets, names under each. | — | Aiden: "Ten looks for the whole image." |
 | 04b | Grid collapses into one preset; pill sweeps `r_filmLutStrength 0 → 1`. | slow push-in | Aiden: "Blend them in as far as you like." |
-| 04c | Big number card: 359,000 / 749. | — | Ryan: "Three hundred and fifty-nine thousand lines?" Aiden: "Colour tables. The code is seven hundred and forty-nine." Ryan: "Most of this PR is numbers." Aiden: "Most of every PR is numbers. These are honest about it." |
+| 04c | Big number card: 359,420 / 655 (tr_film.c + film_fp.glsl, git diff --numstat against the upstream base). | — | Ryan: "Three hundred and fifty-nine thousand lines?" Aiden: "Colour tables. The code is six hundred and fifty-five." Ryan: "Most of this PR is numbers." Aiden: "Most of every PR is numbers. These are honest about it." |
 
 **Transition to wave 2**: drone pulls up out of the map into the metro map;
 line 2 lights up; dive into a dark corridor.
