@@ -87,7 +87,7 @@ Countdown pill top-right: **5 fixes · 15 s**.
 |---|---|---|---|
 | 03a | Explosion in a floor–wall corner. Flicker: hard line where the sprite cuts the wall ↔ soft fade. | TV zoom into the corner | Aiden: "An explosion is a flat picture. Where it meets a wall, it used to show the cut." |
 | 03b | `r_softSprites 2` debug for 1 s: red/green where it fades. Loupe. | hold | Aiden: "Now it fades into the wall, by depth." |
-| 03c | Parallax floor at grazing angle; Wipe of `r_parallaxGrazing`. | `dc move` 10 units above the floor | Aiden: "HD materials, and depth that stops smearing at low angles." |
+| ~~03c~~ | **Cut** (user, 2026-12-21): parallax grazing only shows with a local-only HD texture pack; stock textures have no height maps. VO 03-03 dropped. | — | — |
 
 ### 04 · Colour grading (30 s)
 | Shot | Picture | Camera | VO |
