@@ -2027,6 +2027,23 @@ void Com_GameRestart(int checksumFeed, qboolean disconnect) {
     }
 }
 
+/*
+Showcase tooling (com_seed): with a non-zero com_seed the C library's rand()
+is reseeded with it when a demo starts, when a demo seek is asked for and when
+the video command starts recording, so two captures of the same demo moment
+with the same cvars draw the same random numbers (gibs, debris, particles,
+smoke) and an A/B of a lighting cvar keeps them in the same places.
+0 (the default) keeps the boot-time random seed.
+*/
+static cvar_t* com_seed;
+
+void Com_ReseedRand(const char* why) {
+    if (!com_seed || !com_seed->integer)
+        return;
+    srand((unsigned int)com_seed->integer);
+    Com_DPrintf("com_seed: rand() reseeded with %d (%s)\n", com_seed->integer, why);
+}
+
 static void Com_InitRand(void) {
     unsigned int seed;
 
@@ -2051,6 +2068,7 @@ void Com_Init(char* commandLine) {
     Com_Memset(&eventQueue[0], 0, MAX_QUEUED_EVENTS * sizeof(sysEvent_t));
 
     Com_InitRand();
+
 
     Com_InitPushEvent();
 
@@ -2116,6 +2134,9 @@ void Com_Init(char* commandLine) {
     cvar_modifiedFlags &= ~CVAR_ARCHIVE;
 
 #ifdef __EMSCRIPTEN__
+    com_seed = Cvar_Get("com_seed", "0", CVAR_TEMP);
+    Cvar_SetDescription(com_seed, "Showcase tooling: non-zero reseeds rand() with this value when a demo starts, on every demo seek and when video starts, "
+                                  "so captures of the same demo moment draw the same random effects. 0: the boot-time random seed.");
     com_maxfps = Cvar_Get("com_maxfps", "0", CVAR_ARCHIVE);
 #else
     com_maxfps = Cvar_GetRange("com_maxfps", "250", "0", "1000", CVAR_ARCHIVE | CVAR_USERSAVE);

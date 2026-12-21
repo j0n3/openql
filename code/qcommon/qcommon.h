@@ -701,6 +701,7 @@ void Hunk_Log(void);
 void Com_TouchMemory(void);
 
 void Com_Init(char* commandLine);
+void Com_ReseedRand(const char* why);
 void Com_Frame(void);
 void Com_Shutdown(void);
 

@@ -1422,6 +1422,7 @@ static void CL_DemoSeek(int pos) {
 		Com_Printf("no demo is playing\n");
 		return;
 	}
+	Com_ReseedRand("demo seek");
 	demoSeekStartTime = Sys_Milliseconds();
 	CL_DemoResetDroppedCommands();
 	if (CL_VideoRecording() && !CL_VideoCapturing()) {
@@ -1827,6 +1828,7 @@ void CL_PlayDemo_f(void) {
     clc.demoplaying = qtrue;
     Q_strncpyz(clc.servername, arg, sizeof(clc.servername));
 
+    Com_ReseedRand("demo start");
     while (clc.state >= CA_CONNECTED && clc.state < CA_PRIMED) {
         CL_ReadDemoMessage();
     }

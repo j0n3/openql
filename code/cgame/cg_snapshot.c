@@ -158,6 +158,33 @@ void CG_SetInitialSnapshot(snapshot_t* snap) {
     }
 }
 
+/*
+Showcase tooling (com_seed, see common.c): in demo playback, reseed rand() from
+com_seed and the snapshot's server time before its events fire, so the random
+parts of gibs, blood, debris and impacts depend only on demo time, not on how
+many frames the client drew before (seeks, frozen waits, capture start).
+*/
+void CG_AmbientSeed(unsigned int seed);
+
+static void CG_SeedSnapshotRand(int serverTime) {
+    static vmCvar_t seed;
+    static qboolean registered;
+
+    if (!cg.demoPlayback) {
+        return;
+    }
+    if (!registered) {
+        trap_Cvar_Register(&seed, "com_seed", "0", CVAR_TEMP);
+        registered = qtrue;
+    }
+    trap_Cvar_Update(&seed);
+    if (seed.integer) {
+        unsigned int v = (unsigned int)seed.integer ^ ((unsigned int)serverTime * 2654435761u);
+        srand(v);
+        CG_AmbientSeed(v);
+    }
+}
+
 static void CG_TransitionSnapshot(void) {
     centity_t* cent;
     snapshot_t* oldFrame;
@@ -169,6 +196,7 @@ static void CG_TransitionSnapshot(void) {
     if (!cg.nextSnap) {
         CG_Error("CG_TransitionSnapshot: NULL cg.nextSnap");
     }
+    CG_SeedSnapshotRand(cg.nextSnap->serverTime);
 
     CG_ExecuteNewServerCommands(cg.nextSnap->serverCommandSequence);
 

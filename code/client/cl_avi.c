@@ -1164,6 +1164,7 @@ void CL_Video_f(void) {
         Com_Printf(S_COLOR_RED "Could not start the video\n");
         return;
     }
+    Com_ReseedRand("video start");
     Com_Printf("Recording %s at %i fps. stopvideo ends it, and so does the end of the demo.\n", file, afd.frameRate);
 }
 

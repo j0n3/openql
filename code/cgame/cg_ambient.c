@@ -3756,6 +3756,12 @@ void CG_AmbientInit(void) {
     Amb_ClearState();
 }
 
+/* Showcase tooling (com_seed): the snapshot reseed in cg_snapshot.c also resets
+   this generator, so ambient particles replay the same way in every capture. */
+void CG_AmbientSeed(unsigned int seed) {
+    rngState = seed ? seed : 1u;
+}
+
 void CG_AmbientReset(void) {
     needReset = qtrue;
 }
