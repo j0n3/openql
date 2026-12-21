@@ -1,0 +1,17 @@
+{
+ "camera": [],
+ "base_cvars": {},
+ "variants": {
+  "on": {}
+ },
+ "latched": true,
+ "quality": "master",
+ "timescale": 1.0,
+ "look": "showcase-v3",
+ "id": "scout3-insects-ev",
+ "map": "eviscerated",
+ "demo": "steam/CA-j0n3-eviscerated-2026_07_24-02_11_57.dm_91",
+ "start": 304.0,
+ "end": 306.0,
+ "notes": "ch08 scout 3: lamp insects within 500 units."
+}

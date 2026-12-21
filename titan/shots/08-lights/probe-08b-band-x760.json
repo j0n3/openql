@@ -1,0 +1,27 @@
+{
+ "camera": [
+  "dc move 0 99999 760,528,72 760,528,72 75 linear 5,180,0"
+ ],
+ "base_cvars": {
+  "cg_gauntletFx": "1",
+  "cg_bulletFx": "1",
+  "cg_shotgunFx": "1",
+  "cg_nailFx": "1",
+  "cg_grenadeFx": "1",
+  "cg_bfgFx": "1",
+  "cg_weaponFxDetail": "2"
+ },
+ "variants": {
+  "on": {}
+ },
+ "latched": true,
+ "quality": "lossless",
+ "timescale": 1.0,
+ "id": "probe-08b-band-x760",
+ "map": "deepinside",
+ "demo": "steam/DOM-j0n3-deepinside-2025_10_10-23_14_06.dm_91",
+ "start": 79.0,
+ "end": 80.0,
+ "notes": "probe: the 08b/08b2 black band, render path at the 08b2 camera without ramps (1 s).",
+ "look": "showcase-v3"
+}

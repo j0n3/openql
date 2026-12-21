@@ -1,0 +1,17 @@
+{
+ "camera": [],
+ "base_cvars": {},
+ "variants": {
+  "on": {}
+ },
+ "latched": true,
+ "quality": "master",
+ "timescale": 1.0,
+ "look": "showcase-v3",
+ "id": "scout2-sun-jc",
+ "map": "japanesecastles",
+ "demo": "steam/CTF-j0n3-japanesecastles-2025_10_10-23_55_25.dm_91",
+ "start": 365.7,
+ "end": 367.7,
+ "notes": "ch08 scout 2: castle roof edge occluding the sun (scout_sun cam22), shafts off/on/debug."
+}

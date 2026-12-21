@@ -1,0 +1,25 @@
+{
+ "camera": [
+  "dc key 362.0 -560 600 -150 -21 237 0 88",
+  "dc key 370.0 -505 555 -136 -22 231 0 88",
+  "dc ramp r_sunShafts 362.0 362.01 0 0",
+  "dc ramp r_sunShafts 364.5 364.51 0 1",
+  "dc ramp r_sunShaftsStrength 364.5 365.3 0 0.6 smooth",
+  "dc ramp r_sunShaftsDebug 367.0 367.01 0 1",
+  "dc ramp r_sunShaftsDebug 368.5 368.51 1 0"
+ ],
+ "base_cvars": {},
+ "variants": {
+  "on": {}
+ },
+ "latched": true,
+ "quality": "master",
+ "timescale": 1.0,
+ "look": "showcase-v3",
+ "id": "08a-sunshafts-castle",
+ "map": "japanesecastles",
+ "demo": "steam/CTF-j0n3-japanesecastles-2025_10_10-23_55_25.dm_91",
+ "start": 362.0,
+ "end": 370.0,
+ "notes": "ch08a: japanesecastles, the castle roof hides the sun; one take: shafts off (0-2.5 s), fade in to the stock strength 0.6 (2.5-3.3), on, r_sunShaftsDebug (5.0-6.5), on. Scout: off->on mean dY 5.7, 22% px >8, max tile 20 (review/checks/scout2-sun*.jpg)."
+}
