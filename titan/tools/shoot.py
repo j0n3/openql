@@ -19,6 +19,9 @@ Spec (production.md), plus optional keys this runner understands:
   frames      exact frame count of the take (default: footage length / timescale * fps)
   size        [w, h] (default [2560, 1440])
   commands    extra console commands sent after the cvars, before the camera
+  after_seek  console commands sent after the seek (state a seek resets, e.g. `broadcast split 3`)
+  timed       [[t, "cmd"], ...]: commands at take time t (s from start, demo time / timescale), counted in
+              captured frames with `wait` after `video` starts (one frame per engine frame while recording)
 
 How cvars are applied: look + base_cvars + variant cvars all go on the command line
 (+set, so latched cvars take effect at renderer start) AND are set again after the demo
@@ -367,6 +370,14 @@ def capture(game, spec, variant, vcvars, out, codec_name, fps, sound=False):
     if spec.get("camera"):
         game.send("\n".join(spec["camera"]))
     pos0 = game.seek(start - preroll)
+    if spec.get("after_seek"):
+        game.send("\n".join(spec["after_seek"]))
+    timed = ""
+    last = 0
+    for t_cmd, c in sorted(spec.get("timed", []), key=lambda x: float(x[0])):
+        k = int(round((float(t_cmd) + preroll) / ts * fps))
+        timed += "; wait %d; %s" % (max(1, k - last), c)
+        last = k
     with open(game.ctl, "w") as f:
         f.write("OUT=%s\nCODEC=%s\nFRAMES=%d\nTRIM=%d\nARGS_LOG=%s\n" % (
             shlex.quote(out), shlex.quote(CODECS[codec_name]), n, trim, shlex.quote(out + ".ffmpeg-args")))
@@ -375,7 +386,7 @@ def capture(game, spec, variant, vcvars, out, codec_name, fps, sound=False):
             f.write("AUDIO=%s\nATRIM=%s\n" % (shlex.quote("-c:a flac -ar 48000"), "%.6f" % (trim / float(fps))))
     mark = len(game.text())
     t0 = time.time()
-    game.send("cl_videoFrameRate %d; timescale %s; cl_freezeDemo 0; video showcase_%d" % (fps, ts, os.getpid()))
+    game.send("cl_videoFrameRate %d; timescale %s; cl_freezeDemo 0; video showcase_%d%s" % (fps, ts, os.getpid(), timed))
     limit = t0 + 120 + (n + trim) * 1.0
     ok, msg = False, ""
     while time.time() < limit:
@@ -536,11 +547,15 @@ def cmd_still(a):
             game.load_demo(demo, cv)
             cams = [[x.strip() for x in c.split(";") if x.strip()] for c in a.cam] or [spec.get("camera", [])]
             for ci, cam in enumerate(cams):
+                post = spec.get("after_seek", []) + [x for x in cam if x.startswith("broadcast")]
+                cam = [x for x in cam if not x.startswith("broadcast")]
                 game.send("dc clear")
                 if cam:
                     game.send("\n".join(cam))
                 for t in a.times:
                     game.seek(float(t))
+                    if post:
+                        game.send("\n".join(post))
                     name = "still_%d_%d_%s" % (os.getpid(), ci, str(t).replace(".", "_"))
                     game.send("wait 90; screenshotJPEG " + name)
                     src = os.path.join(BASEQ3, "screenshots", name + ".jpg")

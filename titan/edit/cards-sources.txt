@@ -1,0 +1,141 @@
+# Card line counts (round 8 method, one for every card)
+# added lines = sum of column 1 of: git diff --numstat upstream/main...<ref> -- <files>
+# upstream/main = Splicho/openql main (f875d386, 2026-12-15). Same counts on ref b92d2f24 (the film's build) and fork-build (d07c14ba).
+# shown rounded to the nearest hundred; exact figures get locked when the PRs are cut.
+
+#8 Map lights: 4987 added lines in 9 files -> card '~5,000 lines · 9 files'
+    code/renderergl2/tr_sunshafts.c
+    code/renderergl2/tr_lensflare.c
+    code/renderergl2/tr_beams.c
+    code/cgame/cg_lampinsects.c
+    code/renderergl2/glsl/sunshafts_march_fp.glsl
+    code/renderergl2/glsl/sunshafts_post_fp.glsl
+    code/renderergl2/glsl/sunshafts_vp.glsl
+    code/renderergl2/glsl/lensflare_fp.glsl
+    code/renderergl2/glsl/lensflare_vp.glsl
+
+#10 Demo camera director: 1267 added lines in 1 files -> card '~1,300 lines · 1 file'
+    code/cgame/cg_director.c
+
+#12 Blood, reflections, wet floors: 7712 added lines in 19 files -> card '~7,700 lines · 19 files'
+    code/renderergl2/tr_fluid.c
+    code/renderergl2/tr_ssr.c
+    code/cgame/cg_gorefluid.c
+    code/cgame/cg_gorestain.c
+    code/cgame/cg_wetness.c
+    code/renderergl2/glsl/fluid_common_fp.glsl
+    code/renderergl2/glsl/fluid_composite_fp.glsl
+    code/renderergl2/glsl/fluid_drop_fp.glsl
+    code/renderergl2/glsl/fluid_drop_vp.glsl
+    code/renderergl2/glsl/fluid_mist_fp.glsl
+    code/renderergl2/glsl/fluid_mist_vp.glsl
+    code/renderergl2/glsl/fluid_smooth_fp.glsl
+    code/renderergl2/glsl/fluid_stain_fp.glsl
+    code/renderergl2/glsl/fluid_wet_fp.glsl
+    code/renderergl2/glsl/fluid_wet_vp.glsl
+    code/renderergl2/glsl/ssr_fp.glsl
+    code/renderergl2/glsl/ssr_vp.glsl
+    code/renderergl2/glsl/ssrgbuffer_fp.glsl
+    code/renderergl2/glsl/ssrgbuffer_vp.glsl
+
+#13 Weapons: 8300 added lines in 13 files -> card '~8,300 lines · 13 files'
+    code/cgame/cg_railstyles.c
+    code/cgame/cg_lightningfx.c
+    code/cgame/cg_plasma.c
+    code/cgame/cg_impactdebris.c
+    code/cgame/cg_shockwave.c
+    code/renderergl2/tr_beamfx.c
+    code/renderergl2/tr_plasma.c
+    code/renderergl2/tr_shockwave.c
+    code/renderergl2/glsl/beamfx_fp.glsl
+    code/renderergl2/glsl/beamfx_vp.glsl
+    code/renderergl2/glsl/plasma_fp.glsl
+    code/renderergl2/glsl/plasma_vp.glsl
+    code/renderergl2/glsl/shockwave_fp.glsl
+
+#9 Edge chips (locked chapter, for reference): 9477 added lines in 1 file -> card shows '+9,477 lines · 1 file' (exact: one new file)
+    code/renderergl2/tr_edgechip.c
+
+# --- second unit (round 3b), same method: git diff --numstat f875d386...b92d2f24 -- <files>, column 1 summed ---
+#3 Sprites and HD materials: 459 added lines in 5 files -> card '~500 lines · 5 files' (tr_softsprites.c 446 by the numstat method, plus the r_parallaxGrazing hunks of commit 6ecee8ee in 4 shared files: lightall_fp.glsl 6, tr_glsl.c 3, tr_init.c 3, tr_local.h 1 = 13; whole-file numstat of those shared files would count other PRs' lines. No HD-material engine code exists in the repo: the HD textures are an external, local-only pipeline)
+    code/renderergl2/tr_softsprites.c
+    code/renderergl2/glsl/lightall_fp.glsl   (6 lines, commit 6ecee8ee)
+    code/renderergl2/tr_glsl.c               (3 lines, commit 6ecee8ee)
+    code/renderergl2/tr_init.c               (3 lines, commit 6ecee8ee)
+    code/renderergl2/tr_local.h              (1 line, commit 6ecee8ee)
+
+#4 Colour grading: 360075 added lines in 12 files -> card '~360,100 lines · 12 files' (10 LUTs x 35,942 = 359,420 lines of colour tables; code tr_film.c 596 + film_fp.glsl 59 = 655. VO 04-04 re-recorded as 655 (kit a61c0fe))
+    content/pak01/luts/bleach_bypass.cube
+    content/pak01/luts/filmic.cube
+    content/pak01/luts/golden.cube
+    content/pak01/luts/gritty.cube
+    content/pak01/luts/natural.cube
+    content/pak01/luts/neutral.cube
+    content/pak01/luts/punchy.cube
+    content/pak01/luts/quake.cube
+    content/pak01/luts/steel.cube
+    content/pak01/luts/teal_orange.cube
+    code/renderergl2/tr_film.c
+    code/renderergl2/glsl/film_fp.glsl
+
+#5 Effect lights, volumetric light: 5425 added lines in 5 files -> card '~5,400 lines · 5 files'
+    code/cgame/cg_lightfx.c
+    code/renderergl2/tr_dlightshadow.c
+    code/renderergl2/tr_dlightvol.c
+    code/renderergl2/glsl/dlightvol_fp.glsl
+    code/renderergl2/glsl/dlightvol_vp.glsl
+
+#6 Particles and smoke: 12017 added lines in 10 files -> card '~12,000 lines · 10 files'
+    code/cgame/cg_smoke.c
+    code/renderergl2/tr_smoke.c
+    code/cgame/cg_ambient.c
+    code/cgame/cg_eventfx.c
+    code/renderergl2/glsl/smoke_composite_fp.glsl
+    code/renderergl2/glsl/smoke_fullscreen_vp.glsl
+    code/renderergl2/glsl/smoke_march_fp.glsl
+    code/renderergl2/glsl/smoke_particle_fp.glsl
+    code/renderergl2/glsl/smoke_particle_vp.glsl
+    code/renderergl2/glsl/smoke_sim_cp.glsl
+
+#7 Screen space: AO, TAA, bounce light: 4976 added lines in 13 files -> card '~5,000 lines · 13 files' (includes tr_contactshadow.c + contactshadow_fp.glsl: contact shadows are cut from the film but ship in the PR)
+    code/renderergl2/tr_ao.c
+    code/renderergl2/tr_contactshadow.c
+    code/renderergl2/tr_taa.c
+    code/renderergl2/tr_ssgi.c
+    code/renderergl2/glsl/ao_fp.glsl
+    code/renderergl2/glsl/ao_vp.glsl
+    code/renderergl2/glsl/contactshadow_fp.glsl
+    code/renderergl2/glsl/taa_fp.glsl
+    code/renderergl2/glsl/taa_vp.glsl
+    code/renderergl2/glsl/taavelocity_fp.glsl
+    code/renderergl2/glsl/taavelocity_vp.glsl
+    code/renderergl2/glsl/ssgi_fp.glsl
+    code/renderergl2/glsl/ssgi_vp.glsl
+
+#11 Lava and water: 4752 added lines in 13 files -> card '~4,800 lines · 13 files'
+    code/renderergl2/tr_lava.c
+    code/cgame/cg_lavafx.c
+    code/renderergl2/tr_heathaze.c
+    code/renderergl2/tr_caustics.c
+    code/renderergl2/glsl/lava_common.glsl
+    code/renderergl2/glsl/lava_fp.glsl
+    code/renderergl2/glsl/lava_sim_fp.glsl
+    code/renderergl2/glsl/lava_sim_vp.glsl
+    code/renderergl2/glsl/lavasmoke_fp.glsl
+    code/renderergl2/glsl/lava_vp.glsl
+    code/renderergl2/glsl/heathaze_fp.glsl
+    code/renderergl2/glsl/caustics_fp.glsl
+    code/renderergl2/glsl/caustics_vp.glsl
+
+#14 Spectator views, exposure per camera: 840 added lines in 8 files -> card '~800 lines · 8 files'
+    code/cgame/cg_broadcast.c            605 (git diff --numstat upstream/main...b92d2f24)
+    code/cgame/cg_split.c                117 (same; the file existed upstream, 46 lines removed)
+    Per-view auto exposure, commit 4ed5157d (git show --numstat 4ed5157d), 118 added lines:
+    code/renderergl2/tr_backend.c          4
+    code/renderergl2/tr_fbo.c             12
+    code/renderergl2/tr_image.c            5
+    code/renderergl2/tr_local.h           18
+    code/renderergl2/tr_postprocess.c     78
+    code/renderergl2/tr_postprocess.h      1
+    Note: those renderer files carry other PRs' changes too, so for them only that commit counts,
+    not their whole diff against upstream/main.

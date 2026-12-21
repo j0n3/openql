@@ -1,0 +1,305 @@
+{
+ "id": "13-weapons",
+ "title": "13 \u00b7 Weapons",
+ "vars": {
+  "T": "/mnt/500ssd/showcase/takes/13-weapons",
+  "C": "/mnt/500ssd/showcase/comp/13-weapons"
+ },
+ "voice_dir": "tmp/kit-git/vo/film",
+ "output": {
+  "master": "/mnt/500ssd/showcase/edit/13-weapons/13-weapons-rough-v2.mkv",
+  "proxy": "review/edit/13-weapons-rough-v2.mp4"
+ },
+ "audio": {
+  "game_db": -3,
+  "duck_db": -9,
+  "voice_db": 1.0
+ },
+ "end": {
+  "type": "fade",
+  "dur": 0.6
+ },
+ "clips": [
+  {
+   "name": "card",
+   "src": "/mnt/500ssd/showcase/comp/13-weapons/13-card-v2.mov",
+   "in": 0,
+   "out": 3.0,
+   "marker": "13 \u00b7 Weapons"
+  },
+  {
+   "name": "rails",
+   "src": "${C}/13a-rails_grid-r7.mov",
+   "in": 0,
+   "out": 1.5,
+   "hold": 1.0,
+   "game": {
+    "src": "${T}/13a-rails/rs1--r7.mkv",
+    "in": 0
+   }
+  },
+  {
+   "name": "lg",
+   "src": "${C}/13b2-lg_catalogue-r7.mov",
+   "in": 0,
+   "out": 8.4
+  },
+  {
+   "name": "plasma",
+   "src": "${C}/13c1-plasma_pills-r7.mov",
+   "in": 0,
+   "out": 5.7,
+   "game": {
+    "src": "${T}/13c1-plasma/on--r7.mkv",
+    "in": 0
+   },
+   "trans": {
+    "type": "dissolve",
+    "dur": 0.3
+   }
+  },
+  {
+   "name": "gauntlet",
+   "src": "${C}/13c2-gauntlet_pills-r7.mov",
+   "in": 0,
+   "out": 4.43
+  },
+  {
+   "name": "debris",
+   "src": "${C}/13d3-debris_flicker.mov",
+   "in": 0,
+   "out": 4.8,
+   "game": {
+    "src": "${T}/13d3-debris-trinity/debris1.mkv",
+    "in": 0.5
+   },
+   "trans": {
+    "type": "dissolve",
+    "dur": 0.3
+   }
+  },
+  {
+   "name": "shock",
+   "src": "${C}/13e-shockwave_split-r7.mov",
+   "in": 0,
+   "out": 2.6
+  },
+  {
+   "name": "footer",
+   "src": "${C}/13z-cost_footer-r7b.mov",
+   "in": 0,
+   "out": 2.6,
+   "hold": 0.5,
+   "trans": {
+    "type": "dissolve",
+    "dur": 0.4
+   }
+  }
+ ],
+ "voice": [
+  {
+   "id": "13-01",
+   "clip": "rails",
+   "at": 0.3
+  },
+  {
+   "id": "13-02",
+   "clip": "lg",
+   "at": 1.2
+  },
+  {
+   "id": "13-03",
+   "clip": "lg",
+   "at": 3.3
+  },
+  {
+   "id": "13-04",
+   "clip": "debris",
+   "at": 0.6
+  }
+ ],
+ "sfx": [
+  {
+   "id": "hit",
+   "clip": "card",
+   "at": 0,
+   "gain": -2
+  },
+  {
+   "id": "hit",
+   "clip": "rails",
+   "at": 0,
+   "gain": -6
+  },
+  {
+   "id": "tick",
+   "clip": "lg",
+   "at": 0.4,
+   "gain": -14
+  },
+  {
+   "id": "tick",
+   "clip": "lg",
+   "at": 0.8,
+   "gain": -14
+  },
+  {
+   "id": "tick",
+   "clip": "lg",
+   "at": 1.2,
+   "gain": -14
+  },
+  {
+   "id": "tick",
+   "clip": "lg",
+   "at": 1.6,
+   "gain": -14
+  },
+  {
+   "id": "tick",
+   "clip": "lg",
+   "at": 2.0,
+   "gain": -14
+  },
+  {
+   "id": "tick",
+   "clip": "lg",
+   "at": 2.4,
+   "gain": -14
+  },
+  {
+   "id": "tick",
+   "clip": "lg",
+   "at": 2.8,
+   "gain": -14
+  },
+  {
+   "id": "tick",
+   "clip": "lg",
+   "at": 3.2,
+   "gain": -14
+  },
+  {
+   "id": "tick",
+   "clip": "lg",
+   "at": 3.6,
+   "gain": -14
+  },
+  {
+   "id": "tick",
+   "clip": "lg",
+   "at": 4.0,
+   "gain": -14
+  },
+  {
+   "id": "tick",
+   "clip": "lg",
+   "at": 4.4,
+   "gain": -14
+  },
+  {
+   "id": "tick",
+   "clip": "lg",
+   "at": 4.8,
+   "gain": -14
+  },
+  {
+   "id": "tick",
+   "clip": "lg",
+   "at": 5.2,
+   "gain": -14
+  },
+  {
+   "id": "tick",
+   "clip": "lg",
+   "at": 5.6,
+   "gain": -14
+  },
+  {
+   "id": "tick",
+   "clip": "lg",
+   "at": 6.0,
+   "gain": -14
+  },
+  {
+   "id": "tick",
+   "clip": "lg",
+   "at": 6.4,
+   "gain": -14
+  },
+  {
+   "id": "tick",
+   "clip": "lg",
+   "at": 6.8,
+   "gain": -14
+  },
+  {
+   "id": "tick",
+   "clip": "lg",
+   "at": 7.2,
+   "gain": -14
+  },
+  {
+   "id": "tick",
+   "clip": "lg",
+   "at": 7.6,
+   "gain": -14
+  },
+  {
+   "id": "tick",
+   "clip": "lg",
+   "at": 8.0,
+   "gain": -14
+  },
+  {
+   "id": "whoosh",
+   "clip": "plasma",
+   "at": 0,
+   "gain": -12
+  },
+  {
+   "id": "subdrop",
+   "clip": "shock",
+   "at": 0.3,
+   "gain": -8
+  }
+ ],
+ "music_cues": [
+  {
+   "kind": "hit",
+   "clip": "card",
+   "at": 0.0,
+   "note": "card slam"
+  },
+  {
+   "kind": "hit",
+   "clip": "rails",
+   "at": 0.0,
+   "note": "six rails fire together"
+  },
+  {
+   "kind": "swell",
+   "clip": "lg",
+   "at": 0.0,
+   "note": "21-style catalogue, 0.4 s per style (on the beat)"
+  },
+  {
+   "kind": "hit",
+   "clip": "debris",
+   "at": 0.0,
+   "note": "debris on the concrete wall, bullet time"
+  },
+  {
+   "kind": "hit",
+   "clip": "shock",
+   "at": 0.3,
+   "note": "shockwave ring"
+  },
+  {
+   "kind": "out",
+   "clip": "footer",
+   "at": 3.1,
+   "note": "chapter out"
+  }
+ ]
+}

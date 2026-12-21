@@ -1,0 +1,30 @@
+{
+ "camera": [
+  "dc move 0 99999 1310,-539,282 1310,-539,282 70 linear 0,0,0",
+  "dc look 0 99999 1171,-426,257"
+ ],
+ "base_cvars": {
+  "cg_gauntletFx": "1",
+  "cg_bulletFx": "1",
+  "cg_shotgunFx": "1",
+  "cg_nailFx": "1",
+  "cg_grenadeFx": "1",
+  "cg_bfgFx": "1",
+  "cg_weaponFxDetail": "2"
+ },
+ "variants": {
+  "on": {
+   "cg_impactDebris": "1"
+  }
+ },
+ "latched": true,
+ "quality": "lossless",
+ "timescale": 1.0,
+ "id": "scout-13d-w7",
+ "map": "overkill",
+ "demo": "steam/CA-j0n3-overkill-2025_09_21-15_32_20.dm_91",
+ "start": 710.0,
+ "end": 710.3,
+ "notes": "13d scout: rocket wall hit [1171.0, -426.0, 257.0] on overkill at 710.0, nothing else exploding within 3 s.",
+ "look": "showcase-v3"
+}

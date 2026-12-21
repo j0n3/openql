@@ -1,0 +1,27 @@
+{
+ "map": "okremix",
+ "demo": "steam/CA-j0n3-okremix-2025_05_16-19_27_28.dm_91",
+ "start": 549.5,
+ "end": 555.5,
+ "timescale": 1.0,
+ "base_cvars": {
+  "r_forceAutoExposure": "1",
+  "r_forceAutoExposureMin": "-2",
+  "r_forceAutoExposureMax": "5"
+ },
+ "variants": {
+  "on": {}
+ },
+ "latched": true,
+ "quality": "master",
+ "look": "showcase-v3",
+ "id": "probe-14-before-c0f",
+ "camera": [],
+ "notes": "ch14 probe: 4 s running split (pov dark room | client 0 bright courtyard), before per-camera exposure. [f] with r_forceAutoExposure 1, min -2, max 5 (director's open-range test).",
+ "timed": [
+  [
+   0.2,
+   "broadcast split 0"
+  ]
+ ]
+}

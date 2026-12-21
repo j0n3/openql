@@ -1,0 +1,30 @@
+{
+ "camera": [
+  "dc move 0 99999 935,-650,538 935,-650,538 70 linear 0,0,0",
+  "dc look 0 99999 1100,-725,513"
+ ],
+ "base_cvars": {
+  "cg_gauntletFx": "1",
+  "cg_bulletFx": "1",
+  "cg_shotgunFx": "1",
+  "cg_nailFx": "1",
+  "cg_grenadeFx": "1",
+  "cg_bfgFx": "1",
+  "cg_weaponFxDetail": "2"
+ },
+ "variants": {
+  "on": {
+   "cg_impactDebris": "1"
+  }
+ },
+ "latched": true,
+ "quality": "lossless",
+ "timescale": 1.0,
+ "id": "scout-13d-w5",
+ "map": "trinity",
+ "demo": "steam/CA-j0n3-trinity-2025_08_07-01_17_27.dm_91",
+ "start": 327.45,
+ "end": 327.75,
+ "notes": "13d scout: rocket wall hit [1100.0, -725.0, 513.0] on trinity at 327.45, nothing else exploding within 3 s.",
+ "look": "showcase-v3"
+}

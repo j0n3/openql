@@ -3,6 +3,7 @@
 
   edit.py plan     edit/09-edgechips.json         timeline, voice placements, checks
   edit.py render   edit/09-edgechips.json [--proxy-only] [--from T --to T]
+  edit.py stems    edit/09-edgechips.json         game (ducked) / voice / sfx stems as wav, for the music fitting
   edit.py chapters edit/00-cold.json edit/09-edgechips.json   film chapter list
 
 Picture is composited frame by frame in RGB (numpy), reusing showcomp's
@@ -148,6 +149,27 @@ def markers(edl):
     return [(c["start"] / FPS, c["marker"]) for c in edl["clips"] if c.get("marker")]
 
 
+CUE_KINDS = ("hit", "swell", "drop", "out")
+
+
+def music_cues(edl):
+    """music_cues: [{t | clip+at, kind: hit|swell|drop|out, note}] -> [(t_abs, kind, note)] sorted.
+    No music in the cut: these mark where a score should land, for the fitting after picture lock."""
+    by = {c["name"]: c for c in edl["clips"] if c.get("name")}
+    out = []
+    for q in edl.get("music_cues", []):
+        if q.get("kind") not in CUE_KINDS:
+            raise SystemExit(f"music cue {q}: kind must be one of {CUE_KINDS}")
+        if "clip" in q:
+            if q["clip"] not in by:
+                raise SystemExit(f"music cue {q}: no clip {q['clip']}")
+            t = by[q["clip"]]["start"] / FPS + q.get("at", 0.0)
+        else:
+            t = float(q["t"])
+        out.append((round(t, 3), q["kind"], q.get("note", "")))
+    return sorted(out)
+
+
 def mmss(t):
     return f"{int(t // 60)}:{t % 60:05.2f}"
 
@@ -186,6 +208,10 @@ def plan(edl, out=sys.stdout):
                 warn.append(f"sfx {x['id']} starts before 0")
     talk = sum(v["dur"] for v in vs)
     p(f"voice covers {talk:.1f} s of {edl['total'] / FPS:.1f} s ({100 * talk / max(1e-6, edl['total'] / FPS):.0f}%)")
+    if music_cues(edl):
+        p("music cues:")
+        for t, k, n in music_cues(edl):
+            p(f"  {mmss(t)}  {k:5s}  {n}")
     if markers(edl):
         p("markers:")
         for t, m in markers(edl):
@@ -322,7 +348,9 @@ def make_overlay(o):
 # --------------------------------------------------------------------------
 # sound
 # --------------------------------------------------------------------------
-def build_audio(edl, wav, t_from=0.0, t_to=None):
+def build_audio(edl, wav, t_from=0.0, t_to=None, stems=None):
+    """mixed track to `wav`; with stems=<dir>: the three stems instead (game ducked under the voice, voice, sfx),
+    so music can be fitted and ducked later"""
     a = edl.get("audio", {})
     game_db = a.get("game_db", -3.0)
     duck_db = a.get("duck_db", -9.0)
@@ -397,6 +425,15 @@ def build_audio(edl, wav, t_from=0.0, t_to=None):
     xl.append("[s2]")
     chains.append(f"{''.join(xl)}amix=inputs={len(xl)}:normalize=0:duration=longest[sfx]")
     tt = total if t_to is None else t_to
+    if stems:
+        os.makedirs(stems, exist_ok=True)
+        outs = []
+        for k in ("game", "voice", "sfx"):
+            chains.append(f"[{k}]atrim={t_from:.4f}:{tt:.4f},asetpts=PTS-STARTPTS[o{k}]")
+            outs += ["-map", f"[o{k}]", "-c:a", "pcm_s24le", "-ar", str(SR), os.path.join(stems, f"{edl['id']}-{k}.wav")]
+        cmd = ["ffmpeg", "-v", "error", "-y", *inputs, "-filter_complex", ";".join(chains), *outs]
+        subprocess.run(cmd, check=True, timeout=900)
+        return cmd
     chains.append(f"[game][voice][sfx]amix=inputs=3:normalize=0:duration=longest,"
                   f"alimiter=limit=0.89:level=false,atrim={t_from:.4f}:{tt:.4f},asetpts=PTS-STARTPTS[out]")
     cmd = ["ffmpeg", "-v", "error", "-y", *inputs, "-filter_complex", ";".join(chains),
@@ -411,7 +448,8 @@ def build_audio(edl, wav, t_from=0.0, t_to=None):
 def write_chapters(edl, base):
     ms = markers(edl)
     info = {"id": edl["id"], "duration": edl["total"] / FPS, "frames": edl["total"],
-            "markers": [{"t": round(t, 3), "title": m} for t, m in ms]}
+            "markers": [{"t": round(t, 3), "title": m} for t, m in ms],
+            "music_cues": [{"t": t, "kind": k, "note": n} for t, k, n in music_cues(edl)]}
     json.dump(info, open(base + ".chapters.json", "w"), indent=1)
     with open(base + ".chapters.txt", "w") as f:
         for t, m in ms:
@@ -514,6 +552,9 @@ def main():
     a.add_argument("--proxy-only", action="store_true")
     a.add_argument("--from", dest="t_from", type=float, default=0.0)
     a.add_argument("--to", dest="t_to", type=float)
+    a = sp.add_parser("stems")
+    a.add_argument("edl")
+    a.add_argument("--dir", help="default: next to the master, <id>-stems/")
     a = sp.add_parser("chapters")
     a.add_argument("edl", nargs="+")
     args = ap.parse_args()
@@ -525,6 +566,11 @@ def main():
         m, p = render(edl, args.proxy_only, args.t_from, args.t_to)
         print("master:", m if not args.proxy_only else "-")
         print("proxy: ", p)
+    elif args.cmd == "stems":
+        edl = load(args.edl)
+        d = args.dir or os.path.join(os.path.dirname(expand(edl["output"]["master"], edl.get("vars", {}))), edl["id"] + "-stems")
+        build_audio(edl, None, stems=d)
+        print("stems:", d)
     elif args.cmd == "chapters":
         t = 0.0
         for e in args.edl:

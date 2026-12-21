@@ -4,7 +4,7 @@ same camera, full look, uncapped (com_maxfps 0, r_swapInterval 0, r_finish 1 so 
 the GPU). Each sample: r_frameStats N (median frame interval) plus the effect's own profiler when it has one.
 Alternates the variants, REPS times. Writes review/checks/cost-<name>.json.
 
-usage: cost_fx.py ch08|ch12|ch13
+usage: cost_fx.py ch08|ch12|ch12gore|ch13|ch14   (COST_REPS=n, default 3)
 """
 import json, os, re, sys, time
 
@@ -35,6 +35,16 @@ SETS = {
         ("pool-gore", OK, 284.2, ["dc move 0 99999 -343,2316,784 -343,2316,784 75 linear 4,-90,0"],
          {"off": {"cg_goreQuality": "0"}, "on": {}}, None),
     ],
+    "ch12gore": [  # round 8: the liquid-blood number on the 12 footer, re-measured in home-clean
+        ("pool-gore", OK, 284.2, ["dc move 0 99999 -343,2316,784 -343,2316,784 75 linear 4,-90,0"],
+         {"off": {"cg_goreQuality": "0"}, "on": {}}, None),
+    ],
+    "ch14": [  # the split's second view (the 14a take: okremix, client 0), open exposure range as in the shot
+        ("split", OK, 550.5, [],
+         {"single": {"r_forceAutoExposure": "1", "r_forceAutoExposureMin": "-2", "r_forceAutoExposureMax": "5"},
+          "split": {"r_forceAutoExposure": "1", "r_forceAutoExposureMin": "-2", "r_forceAutoExposureMax": "5",
+                    "_post": "broadcast split 0"}}, None),
+    ],
     "ch13": [  # the lightning catalogue camera, beam on screen
         ("lg-style", DI, 69.5, ["dc move 0 99999 1300,790,380 1300,790,380 82 linear 9,180,0"],
          {"1": dict(WFX, cg_lightningStyle="1"), "17": dict(WFX, cg_lightningStyle="17"),
@@ -44,13 +54,15 @@ SETS = {
     ],
 }
 N = 400
-REPS = 3
+REPS = int(os.environ.get("COST_REPS", "3"))
 
 
 def measure(name, demo, t, cam, extra, prof):
     lat, live = shoot.load_look(shoot.DEFAULT_LOOK)
     cv = dict(lat)
     cv.update(live)
+    extra = dict(extra)
+    post = extra.pop("_post", None)
     cv.update(extra)
     cv.update({"com_maxfps": "0", "r_swapInterval": "0", "r_finish": "1"})
     g = shoot.Game("cost-%s" % name)
@@ -62,6 +74,8 @@ def measure(name, demo, t, cam, extra, prof):
         g.load_demo(shoot.resolve_demo(demo), live2)
         g.send("dc clear\n" + "\n".join(cam))
         g.seek(t)
+        if post:
+            g.send(post)   # broadcast state is reset by a seek
         g.send("wait 120")
         time.sleep(3)
         mark = len(g.text())
