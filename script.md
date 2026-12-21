@@ -117,15 +117,15 @@ Footer: measured ms (cg_lightFx +0.57, volumetric +0.13).
 | 06a | Rocket trails, bullet time; the camera flies *through* the volumetric smoke. | `dc key` drone through the trail | Aiden: "Smoke used to be stickers." |
 | 06b | Grid 2×2 on the cold-open freeze: off / lit (1) / volumetric (2), the fourth cell the cvar card with costs. | locked | Aiden: "Now it's lit by what's around it… or a real volume, simulated on the GPU." |
 | 06c | A player runs through an old trail; Flicker of `r_smokeTurbulence`: the trail tears into eddies. | `dc follow` low | Aiden: "Run through it, and it moves out of your way." |
-| 06d | Ambient montage: embers over lava, dust in a beam, bubbles, fish. | slow pushes | Ryan: "Fish." Aiden: "Fish." |
+| 06d | Ambient montage: dust in a beam, then fish. | slow pushes | Ryan: "Fish." Aiden: "Fish." |
 
-### 07 · Screen space: AO, contact shadows, TAA, bounce light (60 s)
+### 07 · Screen space: AO, TAA, bounce light (60 s)
 The subtle chapter: three proofs per effect.
 | Shot | Picture | Camera | VO |
 |---|---|---|---|
 | 07a | Stairwell + player on the floor. Flicker ×4 of `r_ao` (contact shadows cut: only ~2× the noise floor at the feet even in direct sun; engine follow-up). | slow crane down the stairs | Aiden: "Ambient occlusion. Light gets lost in the corners." |
 | 07b | — | `dc roll 8` | Ryan: "I genuinely can't see it." |
-| 07c | Heat: corners and feet glow lime. Then `r_aoDebug 1` buffer alone. | hold | Aiden: "Then look here." |
+| 07c | Heat: corners glow lime. Then `r_aoDebug 1` buffer alone. | hold | Aiden: "Then look here." |
 | 07d | Thin railings and wires, Loupe 4×: crawling jaggies ↔ still edges (`r_taa`). | slow pan | Aiden: "Temporal anti-aliasing. Edges that stop crawling." |
 | 07e | Lava beside a grey wall; Flicker of `r_ssgi`: the wall turns red. Heat confirms. | `dc rack` lava → wall | Aiden: "And light that bounces: the lava paints the rock." |
 
