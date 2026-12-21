@@ -1,0 +1,23 @@
+{
+ "camera": [
+  "dc move 0 99999 -343,2316,784 -343,2316,784 75 linear 4,-90,0",
+  "dc ramp r_ssr 283.60 283.605 0 0 linear",
+  "dc ramp r_ssr 284.40 284.405 1 1 linear",
+  "dc ramp r_ssr 285.20 285.205 0 0 linear",
+  "dc ramp r_ssr 286.00 286.005 1 1 linear",
+  "dc ramp r_ssr 286.80 286.805 0 0 linear"
+ ],
+ "base_cvars": {},
+ "variants": {
+  "flick": {}
+ },
+ "latched": true,
+ "quality": "master",
+ "timescale": 1.0,
+ "id": "12b2-ssr-flick",
+ "map": "okremix",
+ "demo": "steam/CA-j0n3-okremix-2025_05_16-19_27_28.dm_91",
+ "start": 283.6,
+ "end": 287.6,
+ "notes": "12b r_ssr Flicker in ONE take (blood and gibs differ between launches, so two takes cannot be flickered): r_ssr toggles 0/1 every 0.8 s via dc ramp, starting off at 283.6; low camera over the pool."
+}

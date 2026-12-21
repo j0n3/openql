@@ -1,0 +1,16 @@
+{
+ "id": "scout-railkill-eviscerated",
+ "map": "eviscerated",
+ "demo": "steam/CA-j0n3-eviscerated-2026_07_24-02_11_57.dm_91",
+ "start": 301.8,
+ "end": 304.8,
+ "timescale": 1.0,
+ "camera": [],
+ "base_cvars": {},
+ "variants": {
+  "on": {}
+ },
+ "latched": true,
+ "quality": "master",
+ "notes": "chapter 12 scout: ground rail kill at 301.8 by the demo player; low cameras around the victim."
+}

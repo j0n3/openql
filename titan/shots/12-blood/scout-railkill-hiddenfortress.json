@@ -1,0 +1,16 @@
+{
+ "id": "scout-railkill-hiddenfortress",
+ "map": "hiddenfortress",
+ "demo": "steam/CA-j0n3-hiddenfortress-2026_12_01-01_03_47.dm_91",
+ "start": 505.325,
+ "end": 508.325,
+ "timescale": 1.0,
+ "camera": [],
+ "base_cvars": {},
+ "variants": {
+  "on": {}
+ },
+ "latched": true,
+ "quality": "master",
+ "notes": "chapter 12 scout: ground rail kill at 505.325 by the demo player; low cameras around the victim."
+}

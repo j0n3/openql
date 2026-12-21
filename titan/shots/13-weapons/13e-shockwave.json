@@ -1,0 +1,30 @@
+{
+ "camera": [
+  "dc move 0 99999 1080,880,340 1080,880,340 80 linear 13,-135.5,0",
+  "dc shake 79.40 80.70 0.6 1.2"
+ ],
+ "base_cvars": {
+  "cg_gauntletFx": "1",
+  "cg_bulletFx": "1",
+  "cg_shotgunFx": "1",
+  "cg_nailFx": "1",
+  "cg_grenadeFx": "1",
+  "cg_bfgFx": "1",
+  "cg_weaponFxDetail": "2"
+ },
+ "variants": {
+  "sw0": {
+   "r_shockwave": "0"
+  },
+  "sw1": {}
+ },
+ "latched": true,
+ "quality": "lossless",
+ "timescale": 0.5,
+ "id": "13e-shockwave",
+ "map": "deepinside",
+ "demo": "steam/DOM-j0n3-deepinside-2025_10_10-23_14_06.dm_91",
+ "start": 79.4,
+ "end": 80.7,
+ "notes": "13e r_shockwave Flicker: two rockets burst on the floor ~170 u from a handheld camera (79.775 and 80.45), 0.5x."
+}

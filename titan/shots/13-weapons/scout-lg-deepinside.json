@@ -1,0 +1,16 @@
+{
+ "id": "scout-lg-deepinside",
+ "map": "deepinside",
+ "demo": "steam/DOM-j0n3-deepinside-2025_10_10-23_14_06.dm_91",
+ "start": 66.6,
+ "end": 72.4,
+ "timescale": 1.0,
+ "camera": [],
+ "base_cvars": {},
+ "variants": {
+  "on": {}
+ },
+ "latched": true,
+ "quality": "master",
+ "notes": "chapter 13 scout: the demo player's 5.5 s lightning burst (target client 4 ~460 u away)"
+}

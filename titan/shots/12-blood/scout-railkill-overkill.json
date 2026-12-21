@@ -1,0 +1,16 @@
+{
+ "id": "scout-railkill-overkill",
+ "map": "overkill",
+ "demo": "steam/CA-overkill-2026_12_07-18_35_07.dm_91",
+ "start": 81.825,
+ "end": 84.825,
+ "timescale": 1.0,
+ "camera": [],
+ "base_cvars": {},
+ "variants": {
+  "on": {}
+ },
+ "latched": true,
+ "quality": "master",
+ "notes": "chapter 12 scout: ground rail kill at 81.825 by the demo player; low cameras around the victim."
+}

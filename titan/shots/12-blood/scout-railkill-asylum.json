@@ -1,0 +1,16 @@
+{
+ "id": "scout-railkill-asylum",
+ "map": "asylum",
+ "demo": "steam/CA-j0n3-asylum-2026_11_27-01_32_16.dm_91",
+ "start": 503.8,
+ "end": 506.8,
+ "timescale": 1.0,
+ "camera": [],
+ "base_cvars": {},
+ "variants": {
+  "on": {}
+ },
+ "latched": true,
+ "quality": "master",
+ "notes": "chapter 12 scout: ground rail kill at 503.8 by the demo player; low cameras around the victim."
+}

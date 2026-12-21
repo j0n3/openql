@@ -14,7 +14,7 @@ def scan(name):
     pov = None
     runs = {6: [], 8: [], 1: []}
     cur = {}
-    rails, kills, misses, own = [], [], [], {}
+    rails, kills, misses, own, fire_o = [], [], [], {}, {}
     snap = None
     for line in open(os.path.join(IDX, name + ".jsonl")):
         r = json.loads(line)
@@ -35,9 +35,11 @@ def scan(name):
                         runs[w].append(tuple(c) + (c[3],))
                     cur[w] = [t, t, 1, r.get("o")]
             if w == 5:
-                own[t] = True
-        elif e == "missile" and r.get("w") == 5 and t in own:
-            own[t] = r["n"]
+                fire_o[t] = r.get("o")
+        elif e == "missile" and r.get("w") == 5 and t in fire_o and fire_o[t]:
+            d = math.dist(r["o"], fire_o[t])
+            if d < 80 and (t not in own or d < own[t][1]):
+                own[t] = (r["n"], d)
         elif e == "rail" and r.get("c") == pov:
             d = math.dist(r["from"], r["to"])
             rails.append({"t": t / 1000, "from": r["from"], "to": r["to"], "len": round(d)})
@@ -45,7 +47,8 @@ def scan(name):
             kills.append({"t": t / 1000, "mod": r.get("mod"), "target": r.get("target"), "o": r.get("o"),
                           "air": r.get("air"), "height": r.get("height")})
         elif e == "miss" and r.get("w") == 5:
-            if r["n"] in own.values():
+            mine = [ft for ft, (n, _) in own.items() if n == r["n"] and 0 < t - ft < 6000]
+            if mine:
                 p = snap["o"] if snap else None
                 misses.append({"t": t / 1000, "o": r["o"], "pov_dist": round(math.dist(p, r["o"])) if p else None})
     for w, c in cur.items():

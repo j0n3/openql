@@ -1,0 +1,16 @@
+{
+ "id": "scout-railkill-purgatory",
+ "map": "purgatory",
+ "demo": "steam/CA-purgatory-2026_07_23-01_29_42.dm_91",
+ "start": 356.2,
+ "end": 359.2,
+ "timescale": 1.0,
+ "camera": [],
+ "base_cvars": {},
+ "variants": {
+  "on": {}
+ },
+ "latched": true,
+ "quality": "master",
+ "notes": "chapter 12 scout: ground rail kill at 356.2 by the demo player; low cameras around the victim."
+}

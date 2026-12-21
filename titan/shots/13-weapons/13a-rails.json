@@ -1,0 +1,43 @@
+{
+ "camera": [
+  "dc move 0 99999 857,1080,370 857,1080,370 90 linear 7,-84,0"
+ ],
+ "base_cvars": {
+  "cg_gauntletFx": "1",
+  "cg_bulletFx": "1",
+  "cg_shotgunFx": "1",
+  "cg_nailFx": "1",
+  "cg_grenadeFx": "1",
+  "cg_bfgFx": "1",
+  "cg_weaponFxDetail": "2"
+ },
+ "variants": {
+  "rs1": {
+   "cg_railStyle": "1"
+  },
+  "rs2": {
+   "cg_railStyle": "2"
+  },
+  "rs3": {
+   "cg_railStyle": "3"
+  },
+  "rs4": {
+   "cg_railStyle": "4"
+  },
+  "rs5": {
+   "cg_railStyle": "5"
+  },
+  "rs6": {
+   "cg_railStyle": "6"
+  }
+ },
+ "latched": true,
+ "quality": "lossless",
+ "timescale": 1.0,
+ "id": "13a-rails",
+ "map": "deepinside",
+ "demo": "steam/DOM-j0n3-deepinside-2025_10_10-23_14_06.dm_91",
+ "start": 74.45,
+ "end": 75.95,
+ "notes": "13a the six rail styles: the demo player's rail at 74.575 across the arena into the far wall, the same 1.5 s in six captures (cg_railStyle 1-6)."
+}

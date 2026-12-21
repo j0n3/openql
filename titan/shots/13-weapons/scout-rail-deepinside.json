@@ -1,0 +1,16 @@
+{
+ "id": "scout-rail-deepinside",
+ "map": "deepinside",
+ "demo": "steam/DOM-j0n3-deepinside-2025_10_10-23_14_06.dm_91",
+ "start": 74.2,
+ "end": 76.2,
+ "timescale": 1.0,
+ "camera": [],
+ "base_cvars": {},
+ "variants": {
+  "on": {}
+ },
+ "latched": true,
+ "quality": "master",
+ "notes": "chapter 13 scout: the demo player's rail at 74.575 from (354,922,340) into the wall at (1183,664,319)."
+}

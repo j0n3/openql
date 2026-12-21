@@ -1,0 +1,16 @@
+{
+ "id": "scout-pg-deepinside",
+ "map": "deepinside",
+ "demo": "steam/DOM-j0n3-deepinside-2025_10_10-23_14_06.dm_91",
+ "start": 105.3,
+ "end": 111.0,
+ "timescale": 1.0,
+ "camera": [],
+ "base_cvars": {},
+ "variants": {
+  "on": {}
+ },
+ "latched": true,
+ "quality": "master",
+ "notes": "chapter 13 scout: the demo player's 5.5 s plasma burst"
+}

@@ -1,0 +1,18 @@
+{
+ "camera": [
+  "dc move 0 99999 -343,2316,784 -343,2316,784 75 linear 0,-90,0"
+ ],
+ "base_cvars": {},
+ "variants": {
+  "on": {}
+ },
+ "latched": true,
+ "quality": "master",
+ "timescale": 0.25,
+ "id": "12a1-railkill-in",
+ "map": "okremix",
+ "demo": "steam/CA-j0n3-okremix-2025_05_16-19_27_28.dm_91",
+ "start": 280.7,
+ "end": 281.3,
+ "notes": "12a lead-in at 0.25x: a rail kill on the polished okremix corridor floor (victim at -343,2186,796), camera at floor level; ends on the frame where 12a2 freezes."
+}
