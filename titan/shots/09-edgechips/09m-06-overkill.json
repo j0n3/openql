@@ -1,0 +1,18 @@
+{
+ "id": "09m-06-overkill",
+ "map": "overkill",
+ "demo": "steam/CA-overkill-2026_12_07-18_35_07.dm_91",
+ "start": 339.9,
+ "end": 340.9,
+ "timescale": 1.0,
+ "camera": [
+  "dc move 0 99999 574.49,-1762.16,735.37 574.49,-1762.16,735.37 100 linear -346.96,209.70,0"
+ ],
+ "base_cvars": {},
+ "variants": {
+  "on": {}
+ },
+ "latched": true,
+ "quality": "master",
+ "notes": "09 montage '171 maps, 0 holes': overkill, a camera view from the renderer's own edge-chip sweep list (r_edgeChipDebug 2, view overkill_5); 1 s, 0.5 s used."
+}

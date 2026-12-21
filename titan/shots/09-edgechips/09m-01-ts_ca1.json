@@ -1,0 +1,18 @@
+{
+ "id": "09m-01-ts_ca1",
+ "map": "ts_ca1",
+ "demo": "steam/CA-ts_ca1-2026_12_11-21_33_21.dm_91",
+ "start": 408.7,
+ "end": 409.7,
+ "timescale": 1.0,
+ "camera": [
+  "dc move 0 99999 1478.06,104.78,890.60 1478.06,104.78,890.60 100 linear -56.05,278.71,0"
+ ],
+ "base_cvars": {},
+ "variants": {
+  "on": {}
+ },
+ "latched": true,
+ "quality": "master",
+ "notes": "09 montage '171 maps, 0 holes': ts_ca1, a camera view from the renderer's own edge-chip sweep list (r_edgeChipDebug 2, view ts_ca1_3); 1 s, 0.5 s used."
+}

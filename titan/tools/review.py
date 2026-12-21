@@ -19,10 +19,15 @@ LIME = "0xc0ff21"
 X264 = ["-c:v", "libx264", "-preset", "medium", "-crf", "18", "-pix_fmt", "yuv420p", "-movflags", "+faststart"]
 
 
+TAKES_ROOTS = [os.environ.get("SHOWCASE_TAKES", "/mnt/500ssd/showcase/takes"), os.path.join(ROOT, "takes")]
+
+
 def rel_take(path):
     p = os.path.abspath(path)
-    takes = os.path.join(ROOT, "takes") + os.sep
-    return p[len(takes):] if p.startswith(takes) else os.path.basename(p)
+    for root in TAKES_ROOTS:
+        if p.startswith(root + os.sep):
+            return p[len(root) + 1:]
+    return os.path.basename(p)
 
 
 def meta_of(take):
@@ -117,8 +122,19 @@ def heat(a, b, name, gain, floor=2):
     return out
 
 
+def item_note(rel, notes):
+    """The note of the longest key that rel starts with (keys: paths or path prefixes in review/item-notes.json)."""
+    best = ""
+    for k in notes:
+        if rel.startswith(k) and len(k) > len(best):
+            best = k
+    return notes.get(best, "") if best else ""
+
+
 def index():
     items = []
+    p_notes = os.path.join(REVIEW, "item-notes.json")
+    item_notes = json.load(open(p_notes)) if os.path.exists(p_notes) else {}
     for p in sorted(glob.glob(os.path.join(REVIEW, "**", "*"), recursive=True)):
         if os.path.isdir(p) or p.endswith("index.json"):
             continue
@@ -127,11 +143,16 @@ def index():
         ext = os.path.splitext(p)[1]
         if ext not in (".mp4", ".jpg", ".json", ".md"):
             continue
+        if rel == "item-notes.json":
+            continue
         if ext == ".json" and os.path.exists(os.path.splitext(p)[0] + ".mp4") or \
                 ext == ".json" and os.path.exists(os.path.splitext(p)[0] + ".jpg"):
             continue  # sidecars are listed with their media
         it = {"path": rel, "kind": kind, "bytes": os.path.getsize(p),
               "modified": time.strftime("%Y-%m-%dT%H:%M:%S", time.localtime(os.path.getmtime(p)))}
+        note = item_note(rel, item_notes)
+        if note:
+            it["note"] = note
         side = os.path.splitext(p)[0] + ".json"
         if ext in (".mp4", ".jpg") and os.path.exists(side):
             it["sidecar"] = os.path.relpath(side, REVIEW)

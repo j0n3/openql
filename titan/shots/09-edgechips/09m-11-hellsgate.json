@@ -1,0 +1,18 @@
+{
+ "id": "09m-11-hellsgate",
+ "map": "hellsgate",
+ "demo": "steam/FFA-hellsgate-2025_12_04-02_09_35.dm_91",
+ "start": 140.7,
+ "end": 141.7,
+ "timescale": 1.0,
+ "camera": [
+  "dc move 0 99999 -307.74,-816.75,282.86 -307.74,-816.75,282.86 70 linear -29.55,114.57,0"
+ ],
+ "base_cvars": {},
+ "variants": {
+  "on": {}
+ },
+ "latched": true,
+ "quality": "master",
+ "notes": "09 montage '171 maps, 0 holes': hellsgate, a camera view from the renderer's own edge-chip sweep list (r_edgeChipDebug 2, view hellsgate_3); 1 s, 0.5 s used."
+}

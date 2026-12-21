@@ -1,0 +1,470 @@
+{
+ "ts_ca1_0": {
+  "map": "ts_ca1",
+  "demo": "steam/CA-ts_ca1-2026_12_11-21_33_21.dm_91",
+  "time": 408.7,
+  "camera": "dc move 0 99999 27.30,-841.80,-144.94 27.30,-841.80,-144.94 70 linear -321.68,244.65,0"
+ },
+ "ts_ca1_1": {
+  "map": "ts_ca1",
+  "demo": "steam/CA-ts_ca1-2026_12_11-21_33_21.dm_91",
+  "time": 408.7,
+  "camera": "dc move 0 99999 398.09,-1223.54,-187.27 398.09,-1223.54,-187.27 70 linear -312.59,11.67,0"
+ },
+ "ts_ca1_2": {
+  "map": "ts_ca1",
+  "demo": "steam/CA-ts_ca1-2026_12_11-21_33_21.dm_91",
+  "time": 408.7,
+  "camera": "dc move 0 99999 1012.92,-885.95,-138.25 1012.92,-885.95,-138.25 70 linear -68.62,192.61,0"
+ },
+ "ts_ca1_3": {
+  "map": "ts_ca1",
+  "demo": "steam/CA-ts_ca1-2026_12_11-21_33_21.dm_91",
+  "time": 408.7,
+  "camera": "dc move 0 99999 1478.06,104.78,890.60 1478.06,104.78,890.60 100 linear -56.05,278.71,0"
+ },
+ "ts_ca1_4": {
+  "map": "ts_ca1",
+  "demo": "steam/CA-ts_ca1-2026_12_11-21_33_21.dm_91",
+  "time": 408.7,
+  "camera": "dc move 0 99999 -403.54,11.17,538.45 -403.54,11.17,538.45 100 linear -319.10,247.76,0"
+ },
+ "ts_ca1_5": {
+  "map": "ts_ca1",
+  "demo": "steam/CA-ts_ca1-2026_12_11-21_33_21.dm_91",
+  "time": 408.7,
+  "camera": "dc move 0 99999 1547.24,-108.27,-185.67 1547.24,-108.27,-185.67 70 linear -289.41,76.11,0"
+ },
+ "okremix_0": {
+  "map": "okremix",
+  "demo": "steam/CA-okremix-2026_11_18-17_11_48.dm_91",
+  "time": 156.8,
+  "camera": "dc move 0 99999 -2575.98,1797.41,1251.29 -2575.98,1797.41,1251.29 70 linear -47.15,168.95,0"
+ },
+ "okremix_1": {
+  "map": "okremix",
+  "demo": "steam/CA-okremix-2026_11_18-17_11_48.dm_91",
+  "time": 156.8,
+  "camera": "dc move 0 99999 -8.85,3106.40,880.01 -8.85,3106.40,880.01 100 linear -333.54,171.75,0"
+ },
+ "okremix_2": {
+  "map": "okremix",
+  "demo": "steam/CA-okremix-2026_11_18-17_11_48.dm_91",
+  "time": 156.8,
+  "camera": "dc move 0 99999 -1670.98,1773.64,1250.00 -1670.98,1773.64,1250.00 70 linear -354.69,16.27,0"
+ },
+ "okremix_3": {
+  "map": "okremix",
+  "demo": "steam/CA-okremix-2026_11_18-17_11_48.dm_91",
+  "time": 156.8,
+  "camera": "dc move 0 99999 -552.77,2502.41,1370.54 -552.77,2502.41,1370.54 100 linear -77.56,277.52,0"
+ },
+ "okremix_4": {
+  "map": "okremix",
+  "demo": "steam/CA-okremix-2026_11_18-17_11_48.dm_91",
+  "time": 156.8,
+  "camera": "dc move 0 99999 -361.51,3241.13,647.50 -361.51,3241.13,647.50 70 linear -34.17,199.27,0"
+ },
+ "okremix_5": {
+  "map": "okremix",
+  "demo": "steam/CA-okremix-2026_11_18-17_11_48.dm_91",
+  "time": 156.8,
+  "camera": "dc move 0 99999 -68.66,3552.67,633.35 -68.66,3552.67,633.35 70 linear -307.98,41.30,0"
+ },
+ "blackcathedral_0": {
+  "map": "blackcathedral",
+  "demo": "steam/CA-j0n3-blackcathedral-2026_11_03-18_00_36.dm_91",
+  "time": 448.1,
+  "camera": "dc move 0 99999 1968.59,-3016.40,370.67 1968.59,-3016.40,370.67 70 linear -3.69,286.49,0"
+ },
+ "blackcathedral_1": {
+  "map": "blackcathedral",
+  "demo": "steam/CA-j0n3-blackcathedral-2026_11_03-18_00_36.dm_91",
+  "time": 448.1,
+  "camera": "dc move 0 99999 774.57,-1081.35,122.99 774.57,-1081.35,122.99 70 linear -28.73,11.11,0"
+ },
+ "blackcathedral_2": {
+  "map": "blackcathedral",
+  "demo": "steam/CA-j0n3-blackcathedral-2026_11_03-18_00_36.dm_91",
+  "time": 448.1,
+  "camera": "dc move 0 99999 -893.91,-199.20,-63.81 -893.91,-199.20,-63.81 100 linear -336.40,90.99,0"
+ },
+ "blackcathedral_3": {
+  "map": "blackcathedral",
+  "demo": "steam/CA-j0n3-blackcathedral-2026_11_03-18_00_36.dm_91",
+  "time": 448.1,
+  "camera": "dc move 0 99999 -401.73,-211.76,315.43 -401.73,-211.76,315.43 100 linear -4.04,214.16,0"
+ },
+ "blackcathedral_4": {
+  "map": "blackcathedral",
+  "demo": "steam/CA-j0n3-blackcathedral-2026_11_03-18_00_36.dm_91",
+  "time": 448.1,
+  "camera": "dc move 0 99999 2240.60,-1914.63,144.96 2240.60,-1914.63,144.96 100 linear -332.41,177.09,0"
+ },
+ "blackcathedral_5": {
+  "map": "blackcathedral",
+  "demo": "steam/CA-j0n3-blackcathedral-2026_11_03-18_00_36.dm_91",
+  "time": 448.1,
+  "camera": "dc move 0 99999 54.23,213.92,1128.87 54.23,213.92,1128.87 100 linear -25.95,56.18,0"
+ },
+ "campgrounds_0": {
+  "map": "campgrounds",
+  "demo": "steam/FFA-j0n3-campgrounds-2026_02_20-20_29_38.dm_91",
+  "time": 212.2,
+  "camera": "dc move 0 99999 -839.45,-140.24,370.30 -839.45,-140.24,370.30 70 linear -12.52,202.28,0"
+ },
+ "campgrounds_1": {
+  "map": "campgrounds",
+  "demo": "steam/FFA-j0n3-campgrounds-2026_02_20-20_29_38.dm_91",
+  "time": 212.2,
+  "camera": "dc move 0 99999 487.80,-1209.14,271.63 487.80,-1209.14,271.63 100 linear -319.35,66.06,0"
+ },
+ "campgrounds_2": {
+  "map": "campgrounds",
+  "demo": "steam/FFA-j0n3-campgrounds-2026_02_20-20_29_38.dm_91",
+  "time": 212.2,
+  "camera": "dc move 0 99999 -1404.63,-156.29,569.03 -1404.63,-156.29,569.03 70 linear -331.23,269.21,0"
+ },
+ "campgrounds_3": {
+  "map": "campgrounds",
+  "demo": "steam/FFA-j0n3-campgrounds-2026_02_20-20_29_38.dm_91",
+  "time": 212.2,
+  "camera": "dc move 0 99999 767.24,-802.12,705.31 767.24,-802.12,705.31 70 linear -62.16,333.60,0"
+ },
+ "campgrounds_4": {
+  "map": "campgrounds",
+  "demo": "steam/FFA-j0n3-campgrounds-2026_02_20-20_29_38.dm_91",
+  "time": 212.2,
+  "camera": "dc move 0 99999 867.30,-777.14,793.89 867.30,-777.14,793.89 70 linear -68.71,341.84,0"
+ },
+ "campgrounds_5": {
+  "map": "campgrounds",
+  "demo": "steam/FFA-j0n3-campgrounds-2026_02_20-20_29_38.dm_91",
+  "time": 212.2,
+  "camera": "dc move 0 99999 -575.96,928.91,135.44 -575.96,928.91,135.44 70 linear -288.18,355.99,0"
+ },
+ "hiddenfortress_0": {
+  "map": "hiddenfortress",
+  "demo": "steam/CA-j0n3-hiddenfortress-2026_12_01-01_03_47.dm_91",
+  "time": 469.2,
+  "camera": "dc move 0 99999 -671.90,-1825.59,700.49 -671.90,-1825.59,700.49 70 linear -11.13,45.52,0"
+ },
+ "hiddenfortress_1": {
+  "map": "hiddenfortress",
+  "demo": "steam/CA-j0n3-hiddenfortress-2026_12_01-01_03_47.dm_91",
+  "time": 469.2,
+  "camera": "dc move 0 99999 -798.12,-1003.99,413.16 -798.12,-1003.99,413.16 70 linear -69.75,246.33,0"
+ },
+ "hiddenfortress_2": {
+  "map": "hiddenfortress",
+  "demo": "steam/CA-j0n3-hiddenfortress-2026_12_01-01_03_47.dm_91",
+  "time": 469.2,
+  "camera": "dc move 0 99999 -1152.42,120.69,599.02 -1152.42,120.69,599.02 100 linear -30.83,331.59,0"
+ },
+ "hiddenfortress_3": {
+  "map": "hiddenfortress",
+  "demo": "steam/CA-j0n3-hiddenfortress-2026_12_01-01_03_47.dm_91",
+  "time": 469.2,
+  "camera": "dc move 0 99999 317.04,-455.98,694.82 317.04,-455.98,694.82 70 linear -32.52,259.24,0"
+ },
+ "hiddenfortress_4": {
+  "map": "hiddenfortress",
+  "demo": "steam/CA-j0n3-hiddenfortress-2026_12_01-01_03_47.dm_91",
+  "time": 469.2,
+  "camera": "dc move 0 99999 -735.36,-448.86,180.04 -735.36,-448.86,180.04 70 linear -60.51,42.24,0"
+ },
+ "hiddenfortress_5": {
+  "map": "hiddenfortress",
+  "demo": "steam/CA-j0n3-hiddenfortress-2026_12_01-01_03_47.dm_91",
+  "time": 469.2,
+  "camera": "dc move 0 99999 -864.68,-1004.11,419.38 -864.68,-1004.11,419.38 100 linear -17.82,8.96,0"
+ },
+ "deepinside_0": {
+  "map": "deepinside",
+  "demo": "steam/DOM-j0n3-deepinside-2025_10_10-23_14_06.dm_91",
+  "time": 183.7,
+  "camera": "dc move 0 99999 -304.50,-330.10,702.19 -304.50,-330.10,702.19 70 linear -351.53,131.42,0"
+ },
+ "deepinside_1": {
+  "map": "deepinside",
+  "demo": "steam/DOM-j0n3-deepinside-2025_10_10-23_14_06.dm_91",
+  "time": 183.7,
+  "camera": "dc move 0 99999 -250.89,-277.95,734.16 -250.89,-277.95,734.16 70 linear -78.19,314.32,0"
+ },
+ "deepinside_2": {
+  "map": "deepinside",
+  "demo": "steam/DOM-j0n3-deepinside-2025_10_10-23_14_06.dm_91",
+  "time": 183.7,
+  "camera": "dc move 0 99999 1032.12,-803.18,-39.96 1032.12,-803.18,-39.96 70 linear -315.46,224.26,0"
+ },
+ "deepinside_3": {
+  "map": "deepinside",
+  "demo": "steam/DOM-j0n3-deepinside-2025_10_10-23_14_06.dm_91",
+  "time": 183.7,
+  "camera": "dc move 0 99999 -514.24,-169.18,-1.91 -514.24,-169.18,-1.91 70 linear -284.10,36.99,0"
+ },
+ "deepinside_4": {
+  "map": "deepinside",
+  "demo": "steam/DOM-j0n3-deepinside-2025_10_10-23_14_06.dm_91",
+  "time": 183.7,
+  "camera": "dc move 0 99999 1618.84,697.55,319.72 1618.84,697.55,319.72 100 linear -333.99,192.57,0"
+ },
+ "deepinside_5": {
+  "map": "deepinside",
+  "demo": "steam/DOM-j0n3-deepinside-2025_10_10-23_14_06.dm_91",
+  "time": 183.7,
+  "camera": "dc move 0 99999 -21.44,1384.22,105.94 -21.44,1384.22,105.94 100 linear -348.89,22.72,0"
+ },
+ "overkill_0": {
+  "map": "overkill",
+  "demo": "steam/CA-overkill-2026_12_07-18_35_07.dm_91",
+  "time": 339.9,
+  "camera": "dc move 0 99999 -290.02,-1540.62,537.21 -290.02,-1540.62,537.21 70 linear -347.69,208.33,0"
+ },
+ "overkill_1": {
+  "map": "overkill",
+  "demo": "steam/CA-overkill-2026_12_07-18_35_07.dm_91",
+  "time": 339.9,
+  "camera": "dc move 0 99999 -208.38,-123.82,632.03 -208.38,-123.82,632.03 70 linear -61.13,141.39,0"
+ },
+ "overkill_2": {
+  "map": "overkill",
+  "demo": "steam/CA-overkill-2026_12_07-18_35_07.dm_91",
+  "time": 339.9,
+  "camera": "dc move 0 99999 196.04,1104.06,834.36 196.04,1104.06,834.36 70 linear -358.94,262.33,0"
+ },
+ "overkill_3": {
+  "map": "overkill",
+  "demo": "steam/CA-overkill-2026_12_07-18_35_07.dm_91",
+  "time": 339.9,
+  "camera": "dc move 0 99999 833.23,811.33,1313.41 833.23,811.33,1313.41 70 linear -313.50,82.87,0"
+ },
+ "overkill_4": {
+  "map": "overkill",
+  "demo": "steam/CA-overkill-2026_12_07-18_35_07.dm_91",
+  "time": 339.9,
+  "camera": "dc move 0 99999 -683.70,813.70,1313.08 -683.70,813.70,1313.08 70 linear -16.38,296.58,0"
+ },
+ "overkill_5": {
+  "map": "overkill",
+  "demo": "steam/CA-overkill-2026_12_07-18_35_07.dm_91",
+  "time": 339.9,
+  "camera": "dc move 0 99999 574.49,-1762.16,735.37 574.49,-1762.16,735.37 100 linear -346.96,209.70,0"
+ },
+ "asylum_0": {
+  "map": "asylum",
+  "demo": "steam/CA-j0n3-asylum-2026_11_27-01_32_16.dm_91",
+  "time": 279.4,
+  "camera": "dc move 0 99999 -743.03,-26.11,58.72 -743.03,-26.11,58.72 70 linear -2.67,226.54,0"
+ },
+ "asylum_1": {
+  "map": "asylum",
+  "demo": "steam/CA-j0n3-asylum-2026_11_27-01_32_16.dm_91",
+  "time": 279.4,
+  "camera": "dc move 0 99999 -578.78,188.18,648.19 -578.78,188.18,648.19 100 linear -4.21,275.24,0"
+ },
+ "asylum_2": {
+  "map": "asylum",
+  "demo": "steam/CA-j0n3-asylum-2026_11_27-01_32_16.dm_91",
+  "time": 279.4,
+  "camera": "dc move 0 99999 -377.03,474.44,778.21 -377.03,474.44,778.21 100 linear -343.44,164.50,0"
+ },
+ "asylum_3": {
+  "map": "asylum",
+  "demo": "steam/CA-j0n3-asylum-2026_11_27-01_32_16.dm_91",
+  "time": 279.4,
+  "camera": "dc move 0 99999 -771.45,-108.48,783.39 -771.45,-108.48,783.39 100 linear -289.06,204.03,0"
+ },
+ "asylum_4": {
+  "map": "asylum",
+  "demo": "steam/CA-j0n3-asylum-2026_11_27-01_32_16.dm_91",
+  "time": 279.4,
+  "camera": "dc move 0 99999 -162.55,-585.80,552.77 -162.55,-585.80,552.77 100 linear -339.05,78.20,0"
+ },
+ "asylum_5": {
+  "map": "asylum",
+  "demo": "steam/CA-j0n3-asylum-2026_11_27-01_32_16.dm_91",
+  "time": 279.4,
+  "camera": "dc move 0 99999 -119.85,460.99,661.46 -119.85,460.99,661.46 70 linear -20.15,80.56,0"
+ },
+ "trinity_0": {
+  "map": "trinity",
+  "demo": "steam/CA-trinity-2026_09_20-20_40_37.dm_91",
+  "time": 249.2,
+  "camera": "dc move 0 99999 532.88,-419.66,1287.71 532.88,-419.66,1287.71 70 linear -58.76,285.20,0"
+ },
+ "trinity_1": {
+  "map": "trinity",
+  "demo": "steam/CA-trinity-2026_09_20-20_40_37.dm_91",
+  "time": 249.2,
+  "camera": "dc move 0 99999 792.56,-789.20,810.66 792.56,-789.20,810.66 70 linear -336.17,107.81,0"
+ },
+ "trinity_2": {
+  "map": "trinity",
+  "demo": "steam/CA-trinity-2026_09_20-20_40_37.dm_91",
+  "time": 249.2,
+  "camera": "dc move 0 99999 2027.37,-276.91,692.64 2027.37,-276.91,692.64 100 linear -345.68,9.11,0"
+ },
+ "trinity_3": {
+  "map": "trinity",
+  "demo": "steam/CA-trinity-2026_09_20-20_40_37.dm_91",
+  "time": 249.2,
+  "camera": "dc move 0 99999 2069.29,-454.94,1053.53 2069.29,-454.94,1053.53 100 linear -36.67,205.57,0"
+ },
+ "trinity_4": {
+  "map": "trinity",
+  "demo": "steam/CA-trinity-2026_09_20-20_40_37.dm_91",
+  "time": 249.2,
+  "camera": "dc move 0 99999 309.68,-1021.07,765.36 309.68,-1021.07,765.36 70 linear -6.76,152.68,0"
+ },
+ "trinity_5": {
+  "map": "trinity",
+  "demo": "steam/CA-trinity-2026_09_20-20_40_37.dm_91",
+  "time": 249.2,
+  "camera": "dc move 0 99999 1390.32,-698.76,1327.68 1390.32,-698.76,1327.68 100 linear -350.20,356.20,0"
+ },
+ "almostlost_0": {
+  "map": "almostlost",
+  "demo": "steam/FFA-j0n3-almostlost-2026_06_23-03_11_42.dm_91",
+  "time": 151.1,
+  "camera": "dc move 0 99999 -2490.12,197.20,35.54 -2490.12,197.20,35.54 100 linear -347.24,162.18,0"
+ },
+ "almostlost_1": {
+  "map": "almostlost",
+  "demo": "steam/FFA-j0n3-almostlost-2026_06_23-03_11_42.dm_91",
+  "time": 151.1,
+  "camera": "dc move 0 99999 -2510.95,394.06,331.58 -2510.95,394.06,331.58 100 linear -298.41,2.04,0"
+ },
+ "almostlost_2": {
+  "map": "almostlost",
+  "demo": "steam/FFA-j0n3-almostlost-2026_06_23-03_11_42.dm_91",
+  "time": 151.1,
+  "camera": "dc move 0 99999 -2520.00,97.93,513.34 -2520.00,97.93,513.34 70 linear -359.19,164.48,0"
+ },
+ "almostlost_3": {
+  "map": "almostlost",
+  "demo": "steam/FFA-j0n3-almostlost-2026_06_23-03_11_42.dm_91",
+  "time": 151.1,
+  "camera": "dc move 0 99999 -2299.03,192.70,207.21 -2299.03,192.70,207.21 100 linear -330.72,43.13,0"
+ },
+ "almostlost_4": {
+  "map": "almostlost",
+  "demo": "steam/FFA-j0n3-almostlost-2026_06_23-03_11_42.dm_91",
+  "time": 151.1,
+  "camera": "dc move 0 99999 -2233.28,-1113.01,168.74 -2233.28,-1113.01,168.74 70 linear -59.61,191.74,0"
+ },
+ "almostlost_5": {
+  "map": "almostlost",
+  "demo": "steam/FFA-j0n3-almostlost-2026_06_23-03_11_42.dm_91",
+  "time": 151.1,
+  "camera": "dc move 0 99999 -2194.03,-1063.62,272.56 -2194.03,-1063.62,272.56 70 linear -18.06,349.94,0"
+ },
+ "theatreofpain_0": {
+  "map": "theatreofpain",
+  "demo": "steam/CA-theatreofpain-2026_09_17-19_48_33.dm_91",
+  "time": 233.8,
+  "camera": "dc move 0 99999 9.22,147.27,-485.24 9.22,147.27,-485.24 100 linear -321.14,200.35,0"
+ },
+ "theatreofpain_1": {
+  "map": "theatreofpain",
+  "demo": "steam/CA-theatreofpain-2026_09_17-19_48_33.dm_91",
+  "time": 233.8,
+  "camera": "dc move 0 99999 -636.89,-1306.24,298.64 -636.89,-1306.24,298.64 100 linear -22.78,299.77,0"
+ },
+ "theatreofpain_2": {
+  "map": "theatreofpain",
+  "demo": "steam/CA-theatreofpain-2026_09_17-19_48_33.dm_91",
+  "time": 233.8,
+  "camera": "dc move 0 99999 100.51,374.96,-473.47 100.51,374.96,-473.47 100 linear -328.87,187.70,0"
+ },
+ "theatreofpain_3": {
+  "map": "theatreofpain",
+  "demo": "steam/CA-theatreofpain-2026_09_17-19_48_33.dm_91",
+  "time": 233.8,
+  "camera": "dc move 0 99999 -1340.37,-733.44,-292.85 -1340.37,-733.44,-292.85 70 linear -332.90,52.47,0"
+ },
+ "theatreofpain_4": {
+  "map": "theatreofpain",
+  "demo": "steam/CA-theatreofpain-2026_09_17-19_48_33.dm_91",
+  "time": 233.8,
+  "camera": "dc move 0 99999 724.74,817.84,-327.91 724.74,817.84,-327.91 70 linear -31.38,193.80,0"
+ },
+ "theatreofpain_5": {
+  "map": "theatreofpain",
+  "demo": "steam/CA-theatreofpain-2026_09_17-19_48_33.dm_91",
+  "time": 233.8,
+  "camera": "dc move 0 99999 515.82,-1582.80,-55.64 515.82,-1582.80,-55.64 70 linear -289.11,88.57,0"
+ },
+ "hellsgate_0": {
+  "map": "hellsgate",
+  "demo": "steam/FFA-hellsgate-2025_12_04-02_09_35.dm_91",
+  "time": 140.7,
+  "camera": "dc move 0 99999 -4.07,285.76,103.51 -4.07,285.76,103.51 100 linear -337.65,121.59,0"
+ },
+ "hellsgate_1": {
+  "map": "hellsgate",
+  "demo": "steam/FFA-hellsgate-2025_12_04-02_09_35.dm_91",
+  "time": 140.7,
+  "camera": "dc move 0 99999 -553.59,-165.80,342.20 -553.59,-165.80,342.20 70 linear -333.64,17.37,0"
+ },
+ "hellsgate_2": {
+  "map": "hellsgate",
+  "demo": "steam/FFA-hellsgate-2025_12_04-02_09_35.dm_91",
+  "time": 140.7,
+  "camera": "dc move 0 99999 -616.14,-419.44,524.16 -616.14,-419.44,524.16 70 linear -354.63,127.65,0"
+ },
+ "hellsgate_3": {
+  "map": "hellsgate",
+  "demo": "steam/FFA-hellsgate-2025_12_04-02_09_35.dm_91",
+  "time": 140.7,
+  "camera": "dc move 0 99999 -307.74,-816.75,282.86 -307.74,-816.75,282.86 70 linear -29.55,114.57,0"
+ },
+ "hellsgate_4": {
+  "map": "hellsgate",
+  "demo": "steam/FFA-hellsgate-2025_12_04-02_09_35.dm_91",
+  "time": 140.7,
+  "camera": "dc move 0 99999 -161.24,-107.78,-114.32 -161.24,-107.78,-114.32 70 linear -46.80,159.02,0"
+ },
+ "hellsgate_5": {
+  "map": "hellsgate",
+  "demo": "steam/FFA-hellsgate-2025_12_04-02_09_35.dm_91",
+  "time": 140.7,
+  "camera": "dc move 0 99999 235.85,357.70,214.65 235.85,357.70,214.65 100 linear -310.10,32.88,0"
+ },
+ "longestyard_0": {
+  "map": "longestyard",
+  "demo": "steam/CA-j0n3-longestyard-2026_09_08-02_07_40.dm_91",
+  "time": 197.8,
+  "camera": "dc move 0 99999 -509.91,142.95,569.22 -509.91,142.95,569.22 70 linear -25.38,179.39,0"
+ },
+ "longestyard_1": {
+  "map": "longestyard",
+  "demo": "steam/CA-j0n3-longestyard-2026_09_08-02_07_40.dm_91",
+  "time": 197.8,
+  "camera": "dc move 0 99999 799.76,798.21,390.60 799.76,798.21,390.60 70 linear -321.24,214.70,0"
+ },
+ "longestyard_2": {
+  "map": "longestyard",
+  "demo": "steam/CA-j0n3-longestyard-2026_09_08-02_07_40.dm_91",
+  "time": 197.8,
+  "camera": "dc move 0 99999 781.57,-499.47,350.19 781.57,-499.47,350.19 100 linear -11.94,110.31,0"
+ },
+ "longestyard_3": {
+  "map": "longestyard",
+  "demo": "steam/CA-j0n3-longestyard-2026_09_08-02_07_40.dm_91",
+  "time": 197.8,
+  "camera": "dc move 0 99999 350.65,-1023.49,554.10 350.65,-1023.49,554.10 70 linear -359.94,190.01,0"
+ },
+ "longestyard_4": {
+  "map": "longestyard",
+  "demo": "steam/CA-j0n3-longestyard-2026_09_08-02_07_40.dm_91",
+  "time": 197.8,
+  "camera": "dc move 0 99999 607.19,-448.68,272.66 607.19,-448.68,272.66 100 linear -74.71,52.18,0"
+ },
+ "longestyard_5": {
+  "map": "longestyard",
+  "demo": "steam/CA-j0n3-longestyard-2026_09_08-02_07_40.dm_91",
+  "time": 197.8,
+  "camera": "dc move 0 99999 -100.33,-381.18,534.23 -100.33,-381.18,534.23 100 linear -18.19,212.63,0"
+ }
+}

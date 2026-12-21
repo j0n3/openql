@@ -1,0 +1,30 @@
+{
+ "id": "09d2-tvzoom-corner",
+ "map": "longestyard",
+ "demo": "steam/CA-j0n3-longestyard-2026_09_08-02_07_40.dm_91",
+ "start": 197.8,
+ "end": 201.8,
+ "timescale": 1.0,
+ "camera": [
+  "dc move 197.8 201.8 2477,-93,275 2477,-93,275 100 linear",
+  "dc look 197.8 201.8 2493,-120,222",
+  "dc zoom 198.8 198.95 100 45 out",
+  "dc zoom 198.95 201.8 45 45 linear",
+  "dc shake 198.8 199.8 0.4 1.5",
+  "dc focus 197.8 201.8 2493,-120,222"
+ ],
+ "base_cvars": {
+  "r_dofStrength": "0.4"
+ },
+ "variants": {
+  "off": {
+   "r_edgeChip": "0"
+  },
+  "on": {
+   "r_edgeChip": "1"
+  }
+ },
+ "latched": true,
+ "quality": "lossless",
+ "notes": "09 TV zoom + Loupe (retake): snap zoom 100 -> 45 into a corner where planes meet (sweep view longestyard #6); the corner is the look target (frame centre, where the Loupe sits) and dc focus holds it sharp (r_dofStrength 0.4 for this shot)."
+}

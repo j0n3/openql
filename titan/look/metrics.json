@@ -1,0 +1,102 @@
+{
+ "v1": {
+  "cold_pre": {
+   "clipped_pct": 8.73,
+   "mean_luma": 94.7,
+   "p99_luma": 254.0,
+   "file": "/home/j0n3/showcase/scout/look/look-cold-v1ref/v1_t417.65.jpg"
+  },
+  "cold_blast": {
+   "clipped_pct": 11.34,
+   "mean_luma": 104.3,
+   "p99_luma": 254.9,
+   "file": "/home/j0n3/showcase/scout/look/look-cold-v1ref/v1_t417.86.jpg"
+  },
+  "ts_ca1_arch": {
+   "clipped_pct": 0.21,
+   "mean_luma": 18.6,
+   "p99_luma": 93.7,
+   "file": "/home/j0n3/showcase/scout/look/look-ts_ca1-v1ref/v1_t63.jpg"
+  }
+ },
+ "A-tamed": {
+  "cold_pre": {
+   "clipped_pct": 6.89,
+   "mean_luma": 71.6,
+   "p99_luma": 254.9,
+   "file": "/home/j0n3/showcase/scout/look/look-cold/A-tamed_t417.65.jpg"
+  },
+  "cold_blast": {
+   "clipped_pct": 7.81,
+   "mean_luma": 77.8,
+   "p99_luma": 255.0,
+   "file": "/home/j0n3/showcase/scout/look/look-cold/A-tamed_t417.86.jpg"
+  },
+  "ts_ca1_arch": {
+   "clipped_pct": 0.0,
+   "mean_luma": 15.8,
+   "p99_luma": 62.6,
+   "file": "/home/j0n3/showcase/scout/look/look-ts_ca1/A-tamed_t63.jpg"
+  }
+ },
+ "F-white4x": {
+  "cold_pre": {
+   "clipped_pct": 5.69,
+   "mean_luma": 76.7,
+   "p99_luma": 254.0,
+   "file": "/home/j0n3/showcase/scout/look/look-cold/F-white4x_t417.65.jpg"
+  },
+  "cold_blast": {
+   "clipped_pct": 6.28,
+   "mean_luma": 82.1,
+   "p99_luma": 252.4,
+   "file": "/home/j0n3/showcase/scout/look/look-cold/F-white4x_t417.86.jpg"
+  },
+  "ts_ca1_arch": {
+   "clipped_pct": 0.0,
+   "mean_luma": 18.6,
+   "p99_luma": 70.2,
+   "file": "/home/j0n3/showcase/scout/look/look-ts_ca1/F-white4x_t63.jpg"
+  }
+ },
+ "M-ob0-white4x": {
+  "cold_pre": {
+   "clipped_pct": 3.55,
+   "mean_luma": 104.8,
+   "p99_luma": 251.1,
+   "file": "/home/j0n3/showcase/scout/look/look-cold/M-ob0-white4x_t417.65.jpg"
+  },
+  "cold_blast": {
+   "clipped_pct": 3.67,
+   "mean_luma": 107.9,
+   "p99_luma": 248.2,
+   "file": "/home/j0n3/showcase/scout/look/look-cold/M-ob0-white4x_t417.86.jpg"
+  },
+  "ts_ca1_arch": {
+   "clipped_pct": 0.0,
+   "mean_luma": 37.0,
+   "p99_luma": 115.6,
+   "file": "/home/j0n3/showcase/scout/look/look-ts_ca1/M-ob0-white4x_t63.jpg"
+  }
+ },
+ "O-ob0-white4x-contrast": {
+  "cold_pre": {
+   "clipped_pct": 0.55,
+   "mean_luma": 77.7,
+   "p99_luma": 237.9,
+   "file": "/home/j0n3/showcase/scout/look/look-cold/O-ob0-white4x-contrast_t417.65.jpg"
+  },
+  "cold_blast": {
+   "clipped_pct": 0.85,
+   "mean_luma": 81.4,
+   "p99_luma": 224.7,
+   "file": "/home/j0n3/showcase/scout/look/look-cold/O-ob0-white4x-contrast_t417.86.jpg"
+  },
+  "ts_ca1_arch": {
+   "clipped_pct": 0.0,
+   "mean_luma": 24.0,
+   "p99_luma": 83.8,
+   "file": "/home/j0n3/showcase/scout/look/look-ts_ca1/O-ob0-white4x-contrast_t63.jpg"
+  }
+ }
+}

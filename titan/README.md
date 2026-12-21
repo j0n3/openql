@@ -14,6 +14,15 @@ capture never depends on Steam's subscriptions), demos linked under
 `home/baseq3/demos/{steam,broadcast,q3demos}`. Stock maps come from Steam's
 `pak00.pk3` (found by the engine through `fs_steampath`, read-only).
 
+## Session 2 (2026-12-21): what changed
+- **Takes** go to `/mnt/500ssd/showcase/takes/` (SSD; `SHOWCASE_TAKES` overrides). The first tests stay in `/home/j0n3/showcase/takes/`.
+- **`quality`** spec key: `lossless` (HEVC NVENC lossless) for variants that feed Heat/Flicker/Wipe/Grid; `master` (HEVC NVENC constqp 14: mean |dY| 0.78 against lossless, 2 % of pixels off by more than 2, none by more than 8, ~17-35 MB/s against ~100-150) for single-variant shots. Default: lossless when the spec has 2+ variants, else master.
+- **Audio**: 1x takes carry the game sound in the mkv (FLAC 48 kHz; SDL dummy audio device, nothing reaches Titan's speakers); slow-motion takes are silent. `"sound": false` turns it off.
+- **Look**: `showcase-v1` is the default (see `look.md`): everything on in b92d2f24 (r_effectsStatus 29 on, 0 FAIL), `r_enableBloom 0`, and nothing that can name a person (`cg_draw2D 0`, `cg_drawSprites 0` hides the chat balloon and medals).
+- `shoot.py still ... --cam "dc ...; dc ..."` (repeatable): stills from several cameras in one launch; `dc at <t>` inside a cam previews a frozen timeline.
+- Edge-chip cost: `tools/cost_edgechip.py` -> `checks/edgechip-cost.json`.
+- Review server: systemd user unit `showcase-review` (survives the agent's session; not lingering, so it stops if the user logs out).
+
 ## shoot.py
 ```
 tools/shoot.py render shots/<chapter>/<shot>.json [--variants a,b] [--suffix take2] [--codec nvenc-lossless]

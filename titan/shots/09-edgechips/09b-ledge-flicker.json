@@ -1,0 +1,24 @@
+{
+ "id": "09b-ledge-flicker",
+ "map": "okremix",
+ "demo": "steam/CA-j0n3-okremix-2025_12_18-20_26_32.dm_91",
+ "start": 300,
+ "end": 305,
+ "timescale": 1.0,
+ "camera": [
+  "dc move 300 305 -2330,3430,615 -2420,3430,615 70 smooth",
+  "dc look 300 305 -2389,3323,601"
+ ],
+ "base_cvars": {},
+ "variants": {
+  "off": {
+   "r_edgeChip": "0"
+  },
+  "on": {
+   "r_edgeChip": "1"
+  }
+ },
+ "latched": true,
+ "quality": "lossless",
+ "notes": "09 Flicker x4: slow 90-unit truck past a chipped stone block (sweep camera view okremix #3), r_edgeChip 0/1."
+}
