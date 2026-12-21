@@ -106,8 +106,8 @@ line 2 lights up; dive into a dark corridor.
 |---|---|---|---|
 | 05a | Rocket fired down a dark corridor with a pillar. Flicker of `cg_lightFx`: the flash has a temperature now. | `dc chase` behind the rocket, 0.25× | Aiden: "An explosion's light used to be a white flash. Now it cools — white, orange, red." |
 | 05b | Wipe: stock (the wall just brightens) ↔ `r_dlightShadows` (the pillar's shadow sweeps the wall). | locked wide | Aiden: "And it casts shadows. Rockets, plasma, rails — up to four at once." |
-| 05c | Freeze mid-flight. Sweep `r_dlightVolumetricStrength 0 → 0.1`. | `dc orbit` 120° | Aiden: "Light in the air, cut by the walls. With shadows on, it turns into shafts." |
-| 05d | Loupe on a gun beside its own muzzle flash: burnt white → glowing (`r_dlightModelMax`). | TV zoom | — |
+| 05c | Freeze mid-flight. Sweep `r_dlightVolumetricStrength 0 → 0.07` (0.15 washes the frame out). | `dc orbit` 120° | Aiden: "Light in the air, too. The blast lights the dust around it." |
+| ~~05d~~ | **Cut**: the first-person gun is never drawn in demo playback, and `r_dlightModelMax` only bites on it. The cvar stays on the card. | — | — |
 | 05e | — | `dc roll 6` | Ryan: "It's a light. It moves." Aiden: "With shadows, every frame. The bill is in the corner." |
 Footer: measured ms, `cg_lightFx` live, shadows latched.
 
