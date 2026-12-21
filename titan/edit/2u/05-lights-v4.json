@@ -31,13 +31,13 @@
   },
   {
    "name": "hook",
-   "src": "${O}/takes/05-lights/05a5-chase-lightfx-3s/on-next.mkv",
+   "src": "${O}/takes/05-lights/05a6-lightfx-hook/on-next.mkv",
    "in": 0,
    "out": 2.0
   },
   {
    "name": "flicker",
-   "src": "${O}/comp/05-lights/05a5-lightfx_flicker3-next.mov",
+   "src": "${O}/comp/05-lights/05a6-lightfx_flicker3-next.mov",
    "in": 0,
    "out": 4.5,
    "hold": 2.6
@@ -184,5 +184,5 @@
    "at": 0.0
   }
  ],
- "notes": "rough-v4: three-state comparisons STOCK -> OPENQL -> OPENQL + cvar. STOCK = tools/looks/stock.json (build-independent). OPENQL / subject takes on build-next (3e5b7943 lava fix + 2358b389 edge-chip net fix), com_seed 1; retribution lava (11b, 11c) reuses the b27665d3 seed takes (unchanged by the lava fix). Heat and debug views stay subject-only. Steps measured in review/checks/stock/steps/steps-next.md."
+ "notes": "rough-v4: three-state comparisons STOCK -> OPENQL -> OPENQL + cvar. STOCK = tools/looks/stock.json (build-independent). OPENQL / subject takes on build-next (3e5b7943 lava fix + 2358b389 edge-chip net fix), com_seed 1; retribution lava (11b, 11c) reuses the b27665d3 seed takes (unchanged by the lava fix). Heat and debug views stay subject-only. Steps measured in review/checks/stock/steps/steps-next.md. r2 (director's note): 05a hook + flicker re-shot on a moment where shooter, target and rocket are in every snapshot (05a6-lightfx-hook)."
 }

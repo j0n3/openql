@@ -1,0 +1,31 @@
+{
+ "id": "05a6-cand-b",
+ "map": "hiddenfortress",
+ "demo": "steam/CA-j0n3-hiddenfortress-2025_05_10-02_47_42.dm_91",
+ "start": 373.1,
+ "end": 375.0,
+ "timescale": 0.25,
+ "camera": [
+  "dc follow 373.1 375.0 19 140,88,45 85",
+  "dc look 373.1 375.0 19~1~0.55"
+ ],
+ "base_cvars": {
+  "cg_impactDebris": "0",
+  "cg_impactSparks": "0",
+  "cg_ambientParticles": "0",
+  "cg_brassTime": "0",
+  "com_seed": "1"
+ },
+ "variants": {
+  "off": {
+   "cg_lightFx": "0"
+  },
+  "on": {
+   "cg_lightFx": "1"
+  }
+ },
+ "latched": true,
+ "quality": "lossless",
+ "look": "showcase-v3",
+ "notes": "05a re-shoot candidate (director's note: shooter, target and rocket in every snapshot). Index: fire 373.7 -> hit 374.2, missile e158 logged once, shooter 19 and target 1 present from fire-1.5 to hit+1.0."
+}

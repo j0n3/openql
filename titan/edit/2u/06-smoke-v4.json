@@ -47,9 +47,9 @@
   },
   {
    "name": "turb",
-   "src": "${O}/comp/06-smoke/06c3-turbulence_flicker3-next.mov",
+   "src": "${O}/comp/06-smoke/06c4-smoke_wake_flicker3-next.mov",
    "in": 0,
-   "out": 3.9,
+   "out": 6.8,
    "trans": {
     "type": "dissolve",
     "dur": 0.3
@@ -57,7 +57,7 @@
   },
   {
    "name": "turbheat",
-   "src": "${O}/comp/06-smoke/06c-turbulence_heat-next.mov",
+   "src": "${O}/comp/06-smoke/06c4-smoke_wake_heat-next.mov",
    "in": 0,
    "out": 2.5,
    "trans": {
@@ -149,25 +149,13 @@
   {
    "id": "click",
    "clip": "turb",
-   "at": 0.6,
+   "at": 0.8,
    "gain": 0
   },
   {
    "id": "click",
    "clip": "turb",
-   "at": 1.15,
-   "gain": 0
-  },
-  {
-   "id": "click",
-   "clip": "turb",
-   "at": 1.7,
-   "gain": 0
-  },
-  {
-   "id": "click",
-   "clip": "turb",
-   "at": 2.25,
+   "at": 1.8,
    "gain": 0
   },
   {
@@ -179,7 +167,19 @@
   {
    "id": "click",
    "clip": "turb",
-   "at": 3.35,
+   "at": 3.8,
+   "gain": 0
+  },
+  {
+   "id": "click",
+   "clip": "turb",
+   "at": 4.8,
+   "gain": 0
+  },
+  {
+   "id": "click",
+   "clip": "turb",
+   "at": 5.8,
    "gain": 0
   }
  ],
@@ -227,5 +227,5 @@
    "at": 0.0
   }
  ],
- "notes": "rough-v4: three-state comparisons STOCK -> OPENQL -> OPENQL + cvar. STOCK = tools/looks/stock.json (build-independent). OPENQL / subject takes on build-next (3e5b7943 lava fix + 2358b389 edge-chip net fix), com_seed 1; retribution lava (11b, 11c) reuses the b27665d3 seed takes (unchanged by the lava fix). Heat and debug views stay subject-only. Steps measured in review/checks/stock/steps/steps-next.md."
+ "notes": "rough-v4: three-state comparisons STOCK -> OPENQL -> OPENQL + cvar. STOCK = tools/looks/stock.json (build-independent). OPENQL / subject takes on build-next (3e5b7943 lava fix + 2358b389 edge-chip net fix), com_seed 1; retribution lava (11b, 11c) reuses the b27665d3 seed takes (unchanged by the lava fix). Heat and debug views stay subject-only. Steps measured in review/checks/stock/steps/steps-next.md. r2 (director's note): 06c rebuilt on lingering smoke with traffic (06c3-smoke-wake, 0.5x); VO 06-03 is a placeholder until the director's new line."
 }

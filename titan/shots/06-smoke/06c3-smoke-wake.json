@@ -1,0 +1,27 @@
+{
+ "id": "06c3-smoke-wake",
+ "map": "hiddenfortress",
+ "demo": "steam/CA-j0n3-hiddenfortress-2026_12_01-01_03_47.dm_91",
+ "start": 394.2,
+ "end": 398.2,
+ "timescale": 0.5,
+ "camera": [
+  "dc fixed 394.2 398.2 -1476 -414 512 80",
+  "dc look 394.2 398.2 -1250,-188,452"
+ ],
+ "base_cvars": {
+  "com_seed": "1"
+ },
+ "variants": {
+  "turb0": {
+   "r_smokeTurbulence": "0"
+  },
+  "turb1": {
+   "r_smokeTurbulence": "1"
+  }
+ },
+ "latched": true,
+ "quality": "lossless",
+ "look": "showcase-v3",
+ "notes": "06c re-shoot candidate (director's note: lingering smoke with traffic). Index: 16 trails through a 220-unit ball at [-1250, -188, 452] in the 3 s before 394.7; walkers 1, missiles after 6, rails after 0. Final: 0.5x from T-0.5 to T+3.5 (8 s), build-next, com_seed 1; turbulence measured in the smoke region."
+}

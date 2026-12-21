@@ -1,0 +1,8845 @@
+{
+ "05a": [
+  {
+   "kind": "05a",
+   "demo": "CA-6plus-2025_06_19-00_52_14.dm_91",
+   "map": "6plus",
+   "fire": 190.65,
+   "impact": 191.25,
+   "flight": 0.6,
+   "dist": 641,
+   "shooter": 21,
+   "target": 12,
+   "missile": 204,
+   "pov_is_shooter": false,
+   "from": [
+    1658,
+    245,
+    594
+   ],
+   "to": [
+    2211,
+    567,
+    566
+   ],
+   "score": 1.3
+  },
+  {
+   "kind": "05a",
+   "demo": "CA-6plus-2025_06_19-00_52_14.dm_91",
+   "map": "6plus",
+   "fire": 95.175,
+   "impact": 95.725,
+   "flight": 0.55,
+   "dist": 579,
+   "shooter": 28,
+   "target": 9,
+   "missile": 221,
+   "pov_is_shooter": false,
+   "from": [
+    1284,
+    573,
+    561
+   ],
+   "to": [
+    706,
+    544,
+    557
+   ],
+   "score": 1.3
+  },
+  {
+   "kind": "05a",
+   "demo": "CA-6plus-2025_06_19-00_52_14.dm_91",
+   "map": "6plus",
+   "fire": 161.825,
+   "impact": 162.3,
+   "flight": 0.475,
+   "dist": 519,
+   "shooter": 21,
+   "target": 1,
+   "missile": 218,
+   "pov_is_shooter": false,
+   "from": [
+    1201,
+    599,
+    561
+   ],
+   "to": [
+    1672,
+    383,
+    531
+   ],
+   "score": 1.3
+  },
+  {
+   "kind": "05a",
+   "demo": "CA-6plus-2025_07_01-20_44_41.dm_91",
+   "map": "6plus",
+   "fire": 219.35,
+   "impact": 219.875,
+   "flight": 0.525,
+   "dist": 574,
+   "shooter": 3,
+   "target": 4,
+   "missile": 217,
+   "pov_is_shooter": false,
+   "from": [
+    2635,
+    1247,
+    560
+   ],
+   "to": [
+    2598,
+    695,
+    407
+   ],
+   "score": 1.3
+  },
+  {
+   "kind": "05a",
+   "demo": "CA-6plus-2025_07_01-20_44_41.dm_91",
+   "map": "6plus",
+   "fire": 527.775,
+   "impact": 528.5,
+   "flight": 0.725,
+   "dist": 754,
+   "shooter": 14,
+   "target": 4,
+   "missile": 259,
+   "pov_is_shooter": false,
+   "from": [
+    2634,
+    649,
+    470
+   ],
+   "to": [
+    2601,
+    1399,
+    544
+   ],
+   "score": 1.3
+  },
+  {
+   "kind": "05a",
+   "demo": "CA-6plus-2025_05_31-01_07_36.dm_91",
+   "map": "6plus",
+   "fire": 387.625,
+   "impact": 388.475,
+   "flight": 0.85,
+   "dist": 887,
+   "shooter": 23,
+   "target": 2,
+   "missile": 209,
+   "pov_is_shooter": false,
+   "from": [
+    1892,
+    -35,
+    242
+   ],
+   "to": [
+    1873,
+    851,
+    268
+   ],
+   "score": 1.3
+  },
+  {
+   "kind": "05a",
+   "demo": "CA-6plus-2025_05_31-01_07_36.dm_91",
+   "map": "6plus",
+   "fire": 436.125,
+   "impact": 436.725,
+   "flight": 0.6,
+   "dist": 625,
+   "shooter": 18,
+   "target": 5,
+   "missile": 205,
+   "pov_is_shooter": false,
+   "from": [
+    2182,
+    1230,
+    561
+   ],
+   "to": [
+    2242,
+    1851,
+    525
+   ],
+   "score": 1.3
+  },
+  {
+   "kind": "05a",
+   "demo": "CA-6plus-2025_05_31-01_07_36.dm_91",
+   "map": "6plus",
+   "fire": 6.15,
+   "impact": 6.625,
+   "flight": 0.475,
+   "dist": 500,
+   "shooter": 21,
+   "target": 13,
+   "missile": 317,
+   "pov_is_shooter": false,
+   "from": [
+    1822,
+    509,
+    713
+   ],
+   "to": [
+    1350,
+    535,
+    550
+   ],
+   "score": 1.3
+  },
+  {
+   "kind": "05a",
+   "demo": "CA-6plus-2025_05_31-01_07_36.dm_91",
+   "map": "6plus",
+   "fire": 165.5,
+   "impact": 166.05,
+   "flight": 0.55,
+   "dist": 609,
+   "shooter": 18,
+   "target": 7,
+   "missile": 274,
+   "pov_is_shooter": false,
+   "from": [
+    942,
+    1397,
+    307
+   ],
+   "to": [
+    981,
+    837,
+    543
+   ],
+   "score": 1.3
+  },
+  {
+   "kind": "05a",
+   "demo": "CA-6plus-2025_05_31-01_07_36.dm_91",
+   "map": "6plus",
+   "fire": 506.3,
+   "impact": 506.9,
+   "flight": 0.6,
+   "dist": 637,
+   "shooter": 18,
+   "target": 5,
+   "missile": 230,
+   "pov_is_shooter": false,
+   "from": [
+    1236,
+    1210,
+    53
+   ],
+   "to": [
+    1032,
+    857,
+    542
+   ],
+   "score": 1.3
+  },
+  {
+   "kind": "05a",
+   "demo": "CA-6plus-2025_06_05-00_00_29.dm_91",
+   "map": "6plus",
+   "fire": 672.475,
+   "impact": 673.25,
+   "flight": 0.775,
+   "dist": 818,
+   "shooter": 20,
+   "target": 16,
+   "missile": 208,
+   "pov_is_shooter": false,
+   "from": [
+    1133,
+    1623,
+    50
+   ],
+   "to": [
+    1148,
+    2432,
+    170
+   ],
+   "score": 1.3
+  },
+  {
+   "kind": "05a",
+   "demo": "CA-6plus-2025_06_11-20_23_46.dm_91",
+   "map": "6plus",
+   "fire": 166.3,
+   "impact": 166.85,
+   "flight": 0.55,
+   "dist": 598,
+   "shooter": 25,
+   "target": 5,
+   "missile": 216,
+   "pov_is_shooter": false,
+   "from": [
+    562,
+    1707,
+    649
+   ],
+   "to": [
+    345,
+    1161,
+    539
+   ],
+   "score": 1.3
+  },
+  {
+   "kind": "05a",
+   "demo": "CA-6plus-2025_06_11-20_23_46.dm_91",
+   "map": "6plus",
+   "fire": 17.875,
+   "impact": 18.625,
+   "flight": 0.75,
+   "dist": 789,
+   "shooter": 20,
+   "target": 8,
+   "missile": 227,
+   "pov_is_shooter": false,
+   "from": [
+    851,
+    832,
+    305
+   ],
+   "to": [
+    1602,
+    1071,
+    268
+   ],
+   "score": 1.3
+  },
+  {
+   "kind": "05a",
+   "demo": "CA-6plus-2025_06_11-20_23_46.dm_91",
+   "map": "6plus",
+   "fire": 247.75,
+   "impact": 248.575,
+   "flight": 0.825,
+   "dist": 863,
+   "shooter": 4,
+   "target": 24,
+   "missile": 215,
+   "pov_is_shooter": false,
+   "from": [
+    2606,
+    1435,
+    584
+   ],
+   "to": [
+    2599,
+    593,
+    395
+   ],
+   "score": 1.3
+  },
+  {
+   "kind": "05a",
+   "demo": "CA-6plus-2025_06_11-20_23_46.dm_91",
+   "map": "6plus",
+   "fire": 294.325,
+   "impact": 295.1,
+   "flight": 0.775,
+   "dist": 511,
+   "shooter": 0,
+   "target": 5,
+   "missile": 276,
+   "pov_is_shooter": false,
+   "from": [
+    1835,
+    1614,
+    305
+   ],
+   "to": [
+    1325,
+    1619,
+    272
+   ],
+   "score": 1.3
+  },
+  {
+   "kind": "05a",
+   "demo": "CA-6plus-2025_05_21-23_15_09.dm_91",
+   "map": "6plus",
+   "fire": 53.4,
+   "impact": 54.125,
+   "flight": 0.725,
+   "dist": 770,
+   "shooter": 0,
+   "target": 30,
+   "missile": 316,
+   "pov_is_shooter": false,
+   "from": [
+    1395,
+    1358,
+    305
+   ],
+   "to": [
+    1401,
+    589,
+    268
+   ],
+   "score": 1.3
+  },
+  {
+   "kind": "05a",
+   "demo": "CA-6plus-2025_05_23-00_21_33.dm_91",
+   "map": "6plus",
+   "fire": 698.325,
+   "impact": 698.775,
+   "flight": 0.45,
+   "dist": 482,
+   "shooter": 27,
+   "target": 4,
+   "missile": 213,
+   "pov_is_shooter": false,
+   "from": [
+    2396,
+    842,
+    375
+   ],
+   "to": [
+    1923,
+    804,
+    288
+   ],
+   "score": 1.3
+  },
+  {
+   "kind": "05a",
+   "demo": "CA-6plus-2025_05_23-00_21_33.dm_91",
+   "map": "6plus",
+   "fire": 571.475,
+   "impact": 572.225,
+   "flight": 0.75,
+   "dist": 790,
+   "shooter": 1,
+   "target": 13,
+   "missile": 238,
+   "pov_is_shooter": false,
+   "from": [
+    1926,
+    1706,
+    551
+   ],
+   "to": [
+    2640,
+    1368,
+    539
+   ],
+   "score": 1.3
+  },
+  {
+   "kind": "05a",
+   "demo": "CA-6plus-2025_05_23-00_21_33.dm_91",
+   "map": "6plus",
+   "fire": 367.525,
+   "impact": 368.025,
+   "flight": 0.5,
+   "dist": 542,
+   "shooter": 27,
+   "target": 22,
+   "missile": 237,
+   "pov_is_shooter": false,
+   "from": [
+    1139,
+    2403,
+    179
+   ],
+   "to": [
+    943,
+    1921,
+    332
+   ],
+   "score": 1.3
+  },
+  {
+   "kind": "05a",
+   "demo": "CA-6plus-2025_05_23-00_21_33.dm_91",
+   "map": "6plus",
+   "fire": 304.375,
+   "impact": 304.875,
+   "flight": 0.5,
+   "dist": 534,
+   "shooter": 3,
+   "target": 21,
+   "missile": 229,
+   "pov_is_shooter": false,
+   "from": [
+    942,
+    2467,
+    177
+   ],
+   "to": [
+    1475,
+    2444,
+    145
+   ],
+   "score": 1.3
+  },
+  {
+   "kind": "05a",
+   "demo": "CA-6plus-2025_05_23-00_21_33.dm_91",
+   "map": "6plus",
+   "fire": 421.225,
+   "impact": 421.625,
+   "flight": 0.4,
+   "dist": 458,
+   "shooter": 26,
+   "target": 22,
+   "missile": 229,
+   "pov_is_shooter": false,
+   "from": [
+    930,
+    2100,
+    305
+   ],
+   "to": [
+    928,
+    1642,
+    298
+   ],
+   "score": 1.3
+  },
+  {
+   "kind": "05a",
+   "demo": "CA-6plus-2025_05_23-00_21_33.dm_91",
+   "map": "6plus",
+   "fire": 882.05,
+   "impact": 882.475,
+   "flight": 0.425,
+   "dist": 452,
+   "shooter": 29,
+   "target": 10,
+   "missile": 249,
+   "pov_is_shooter": false,
+   "from": [
+    1866,
+    -7,
+    242
+   ],
+   "to": [
+    2166,
+    329,
+    280
+   ],
+   "score": 1.3
+  },
+  {
+   "kind": "05a",
+   "demo": "CA-6plus-2025_05_27-20_21_23.dm_91",
+   "map": "6plus",
+   "fire": 501.425,
+   "impact": 501.925,
+   "flight": 0.5,
+   "dist": 525,
+   "shooter": 5,
+   "target": 4,
+   "missile": 244,
+   "pov_is_shooter": false,
+   "from": [
+    1263,
+    797,
+    561
+   ],
+   "to": [
+    978,
+    358,
+    516
+   ],
+   "score": 1.3
+  },
+  {
+   "kind": "05a",
+   "demo": "CA-6plus-2025_05_27-20_21_23.dm_91",
+   "map": "6plus",
+   "fire": 840.1,
+   "impact": 840.575,
+   "flight": 0.475,
+   "dist": 502,
+   "shooter": 5,
+   "target": 26,
+   "missile": 264,
+   "pov_is_shooter": false,
+   "from": [
+    257,
+    1066,
+    176
+   ],
+   "to": [
+    390,
+    1530,
+    37
+   ],
+   "score": 1.3
+  },
+  {
+   "kind": "05a",
+   "demo": "CA-6plus-2025_05_30-18_14_38.dm_91",
+   "map": "6plus",
+   "fire": 20.7,
+   "impact": 21.325,
+   "flight": 0.625,
+   "dist": 591,
+   "shooter": 15,
+   "target": 22,
+   "missile": 209,
+   "pov_is_shooter": false,
+   "from": [
+    1950,
+    1052,
+    305
+   ],
+   "to": [
+    1448,
+    1364,
+    283
+   ],
+   "score": 1.3
+  },
+  {
+   "kind": "05a",
+   "demo": "CA-6plus-2025_05_30-18_14_38.dm_91",
+   "map": "6plus",
+   "fire": 31.775,
+   "impact": 32.325,
+   "flight": 0.55,
+   "dist": 590,
+   "shooter": 16,
+   "target": 5,
+   "missile": 266,
+   "pov_is_shooter": false,
+   "from": [
+    954,
+    857,
+    561
+   ],
+   "to": [
+    1226,
+    334,
+    528
+   ],
+   "score": 1.3
+  },
+  {
+   "kind": "05a",
+   "demo": "CA-6Plus-2026_09_13-20_34_48.dm_91",
+   "map": "6Plus",
+   "fire": 666.925,
+   "impact": 667.575,
+   "flight": 0.65,
+   "dist": 697,
+   "shooter": 22,
+   "target": 7,
+   "missile": 231,
+   "pov_is_shooter": false,
+   "from": [
+    1318,
+    913,
+    49
+   ],
+   "to": [
+    1954,
+    1197,
+    25
+   ],
+   "score": 1.3
+  },
+  {
+   "kind": "05a",
+   "demo": "CA-6Plus-2026_09_13-20_34_48.dm_91",
+   "map": "6Plus",
+   "fire": 1239.4,
+   "impact": 1239.95,
+   "flight": 0.55,
+   "dist": 589,
+   "shooter": 8,
+   "target": 14,
+   "missile": 231,
+   "pov_is_shooter": false,
+   "from": [
+    1420,
+    1963,
+    561
+   ],
+   "to": [
+    1965,
+    1740,
+    541
+   ],
+   "score": 1.3
+  },
+  {
+   "kind": "05a",
+   "demo": "CA-6Plus-2026_09_13-20_34_48.dm_91",
+   "map": "6Plus",
+   "fire": 969.9,
+   "impact": 970.35,
+   "flight": 0.45,
+   "dist": 535,
+   "shooter": 7,
+   "target": 18,
+   "missile": 224,
+   "pov_is_shooter": false,
+   "from": [
+    2393,
+    594,
+    521
+   ],
+   "to": [
+    1859,
+    560,
+    521
+   ],
+   "score": 1.3
+  },
+  {
+   "kind": "05a",
+   "demo": "CA-6Plus-2026_09_13-20_34_48.dm_91",
+   "map": "6Plus",
+   "fire": 1277.425,
+   "impact": 1278.075,
+   "flight": 0.65,
+   "dist": 690,
+   "shooter": 24,
+   "target": 4,
+   "missile": 259,
+   "pov_is_shooter": false,
+   "from": [
+    2284,
+    1633,
+    561
+   ],
+   "to": [
+    1731,
+    2045,
+    535
+   ],
+   "score": 1.3
+  },
+  {
+   "kind": "05a",
+   "demo": "CA-6Plus-2026_09_13-20_34_48.dm_91",
+   "map": "6Plus",
+   "fire": 909.25,
+   "impact": 910.05,
+   "flight": 0.8,
+   "dist": 824,
+   "shooter": 7,
+   "target": 30,
+   "missile": 243,
+   "pov_is_shooter": false,
+   "from": [
+    1986,
+    581,
+    49
+   ],
+   "to": [
+    1921,
+    1402,
+    23
+   ],
+   "score": 1.3
+  },
+  {
+   "kind": "05a",
+   "demo": "CA-6Plus-2026_09_13-20_34_48.dm_91",
+   "map": "6Plus",
+   "fire": 46.075,
+   "impact": 46.675,
+   "flight": 0.6,
+   "dist": 624,
+   "shooter": 31,
+   "target": 18,
+   "missile": 287,
+   "pov_is_shooter": false,
+   "from": [
+    762,
+    2664,
+    738
+   ],
+   "to": [
+    1238,
+    2305,
+    555
+   ],
+   "score": 1.3
+  },
+  {
+   "kind": "05a",
+   "demo": "CA-6Plus-2026_09_13-20_34_48.dm_91",
+   "map": "6Plus",
+   "fire": 960.375,
+   "impact": 961.2,
+   "flight": 0.825,
+   "dist": 870,
+   "shooter": 1,
+   "target": 14,
+   "missile": 287,
+   "pov_is_shooter": false,
+   "from": [
+    1893,
+    699,
+    560
+   ],
+   "to": [
+    1865,
+    1518,
+    269
+   ],
+   "score": 1.3
+  },
+  {
+   "kind": "05a",
+   "demo": "CA-6plus-2025_05_10-21_17_34.dm_91",
+   "map": "6plus",
+   "fire": 62.25,
+   "impact": 62.675,
+   "flight": 0.425,
+   "dist": 473,
+   "shooter": 6,
+   "target": 25,
+   "missile": 217,
+   "pov_is_shooter": false,
+   "from": [
+    1981,
+    452,
+    561
+   ],
+   "to": [
+    1510,
+    494,
+    554
+   ],
+   "score": 1.3
+  },
+  {
+   "kind": "05a",
+   "demo": "CA-6plus-2025_05_10-21_17_34.dm_91",
+   "map": "6plus",
+   "fire": 64.975,
+   "impact": 65.75,
+   "flight": 0.775,
+   "dist": 800,
+   "shooter": 14,
+   "target": 10,
+   "missile": 275,
+   "pov_is_shooter": false,
+   "from": [
+    2398,
+    549,
+    514
+   ],
+   "to": [
+    1598,
+    549,
+    540
+   ],
+   "score": 1.3
+  },
+  {
+   "kind": "05a",
+   "demo": "CA-6plus-2025_05_10-21_17_34.dm_91",
+   "map": "6plus",
+   "fire": 44.875,
+   "impact": 45.375,
+   "flight": 0.5,
+   "dist": 540,
+   "shooter": 14,
+   "target": 24,
+   "missile": 266,
+   "pov_is_shooter": false,
+   "from": [
+    2397,
+    550,
+    514
+   ],
+   "to": [
+    1857,
+    550,
+    532
+   ],
+   "score": 1.3
+  },
+  {
+   "kind": "05a",
+   "demo": "CA-6plus-2025_05_14-23_47_56.dm_91",
+   "map": "6plus",
+   "fire": 158.75,
+   "impact": 159.275,
+   "flight": 0.525,
+   "dist": 567,
+   "shooter": 19,
+   "target": 23,
+   "missile": 297,
+   "pov_is_shooter": false,
+   "from": [
+    494,
+    1021,
+    176
+   ],
+   "to": [
+    417,
+    1555,
+    3
+   ],
+   "score": 1.3
+  },
+  {
+   "kind": "05a",
+   "demo": "CA-6PLUS-2025_06_16-19_02_38.dm_91",
+   "map": "6PLUS",
+   "fire": 323.35,
+   "impact": 324.15,
+   "flight": 0.8,
+   "dist": 839,
+   "shooter": 1,
+   "target": 21,
+   "missile": 204,
+   "pov_is_shooter": false,
+   "from": [
+    2648,
+    1316,
+    561
+   ],
+   "to": [
+    1988,
+    1834,
+    548
+   ],
+   "score": 1.3
+  },
+  {
+   "kind": "05a",
+   "demo": "CA-6PLUS-2025_06_16-19_02_38.dm_91",
+   "map": "6PLUS",
+   "fire": 1024.55,
+   "impact": 1025.025,
+   "flight": 0.475,
+   "dist": 510,
+   "shooter": 8,
+   "target": 16,
+   "missile": 213,
+   "pov_is_shooter": false,
+   "from": [
+    1215,
+    211,
+    291
+   ],
+   "to": [
+    824,
+    538,
+    265
+   ],
+   "score": 1.3
+  },
+  {
+   "kind": "05a",
+   "demo": "CA-6PLUS-2025_06_16-19_02_38.dm_91",
+   "map": "6PLUS",
+   "fire": 1035.825,
+   "impact": 1036.3,
+   "flight": 0.475,
+   "dist": 512,
+   "shooter": 2,
+   "target": 4,
+   "missile": 216,
+   "pov_is_shooter": false,
+   "from": [
+    1122,
+    1348,
+    49
+   ],
+   "to": [
+    1496,
+    999,
+    35
+   ],
+   "score": 1.3
+  },
+  {
+   "kind": "05a",
+   "demo": "CA-6PLUS-2025_06_16-19_02_38.dm_91",
+   "map": "6PLUS",
+   "fire": 60.05,
+   "impact": 60.9,
+   "flight": 0.85,
+   "dist": 878,
+   "shooter": 18,
+   "target": 14,
+   "missile": 217,
+   "pov_is_shooter": false,
+   "from": [
+    1780,
+    550,
+    307
+   ],
+   "to": [
+    2199,
+    1277,
+    565
+   ],
+   "score": 1.3
+  },
+  {
+   "kind": "05a",
+   "demo": "CA-6PLUS-2025_06_16-19_02_38.dm_91",
+   "map": "6PLUS",
+   "fire": 125.875,
+   "impact": 126.675,
+   "flight": 0.8,
+   "dist": 824,
+   "shooter": 2,
+   "target": 8,
+   "missile": 232,
+   "pov_is_shooter": false,
+   "from": [
+    2200,
+    1608,
+    747
+   ],
+   "to": [
+    2159,
+    802,
+    583
+   ],
+   "score": 1.3
+  },
+  {
+   "kind": "05a",
+   "demo": "CA-6PLUS-2025_06_16-19_02_38.dm_91",
+   "map": "6PLUS",
+   "fire": 674.1,
+   "impact": 674.575,
+   "flight": 0.475,
+   "dist": 506,
+   "shooter": 5,
+   "target": 22,
+   "missile": 313,
+   "pov_is_shooter": false,
+   "from": [
+    1845,
+    585,
+    561
+   ],
+   "to": [
+    1351,
+    479,
+    529
+   ],
+   "score": 1.3
+  },
+  {
+   "kind": "05a",
+   "demo": "CA-6Plus-2025_12_29-19_09_57.dm_91",
+   "map": "6Plus",
+   "fire": 785.9,
+   "impact": 786.4,
+   "flight": 0.5,
+   "dist": 541,
+   "shooter": 33,
+   "target": 3,
+   "missile": 238,
+   "pov_is_shooter": false,
+   "from": [
+    402,
+    1412,
+    638
+   ],
+   "to": [
+    490,
+    921,
+    429
+   ],
+   "score": 1.3
+  },
+  {
+   "kind": "05a",
+   "demo": "CA-6Plus-2025_12_29-19_09_57.dm_91",
+   "map": "6Plus",
+   "fire": 857.2,
+   "impact": 857.65,
+   "flight": 0.45,
+   "dist": 494,
+   "shooter": 21,
+   "target": 22,
+   "missile": 369,
+   "pov_is_shooter": false,
+   "from": [
+    1938,
+    22,
+    288
+   ],
+   "to": [
+    1622,
+    323,
+    520
+   ],
+   "score": 1.3
+  },
+  {
+   "kind": "05a",
+   "demo": "CA-6Plus-2025_12_29-19_09_57.dm_91",
+   "map": "6Plus",
+   "fire": 695.8,
+   "impact": 696.5,
+   "flight": 0.7,
+   "dist": 737,
+   "shooter": 21,
+   "target": 22,
+   "missile": 261,
+   "pov_is_shooter": false,
+   "from": [
+    539,
+    1683,
+    561
+   ],
+   "to": [
+    98,
+    1093,
+    536
+   ],
+   "score": 1.3
+  },
+  {
+   "kind": "05a",
+   "demo": "CA-6Plus-2025_12_29-19_09_57.dm_91",
+   "map": "6Plus",
+   "fire": 160.925,
+   "impact": 161.7,
+   "flight": 0.775,
+   "dist": 821,
+   "shooter": 9,
+   "target": 24,
+   "missile": 301,
+   "pov_is_shooter": false,
+   "from": [
+    2195,
+    2005,
+    561
+   ],
+   "to": [
+    2612,
+    1298,
+    540
+   ],
+   "score": 1.3
+  },
+  {
+   "kind": "05a",
+   "demo": "CA-6Plus-2026_02_04-18_53_31.dm_91",
+   "map": "6Plus",
+   "fire": 375.55,
+   "impact": 376.35,
+   "flight": 0.8,
+   "dist": 837,
+   "shooter": 21,
+   "target": 15,
+   "missile": 220,
+   "pov_is_shooter": false,
+   "from": [
+    1810,
+    282,
+    305
+   ],
+   "to": [
+    997,
+    476,
+    271
+   ],
+   "score": 1.3
+  },
+  {
+   "kind": "05a",
+   "demo": "CA-6Plus-2026_02_04-18_53_31.dm_91",
+   "map": "6Plus",
+   "fire": 254.275,
+   "impact": 254.7,
+   "flight": 0.425,
+   "dist": 467,
+   "shooter": 32,
+   "target": 24,
+   "missile": 222,
+   "pov_is_shooter": false,
+   "from": [
+    926,
+    2590,
+    561
+   ],
+   "to": [
+    1224,
+    2231,
+    542
+   ],
+   "score": 1.3
+  },
+  {
+   "kind": "05a",
+   "demo": "CA-6Plus-2026_02_04-18_53_31.dm_91",
+   "map": "6Plus",
+   "fire": 361.375,
+   "impact": 362.0,
+   "flight": 0.625,
+   "dist": 664,
+   "shooter": 14,
+   "target": 24,
+   "missile": 286,
+   "pov_is_shooter": false,
+   "from": [
+    2055,
+    1579,
+    49
+   ],
+   "to": [
+    1393,
+    1630,
+    24
+   ],
+   "score": 1.3
+  },
+  {
+   "kind": "05a",
+   "demo": "CA-6Plus-2026_02_04-18_53_31.dm_91",
+   "map": "6Plus",
+   "fire": 593.7,
+   "impact": 594.225,
+   "flight": 0.525,
+   "dist": 585,
+   "shooter": 20,
+   "target": 28,
+   "missile": 391,
+   "pov_is_shooter": false,
+   "from": [
+    1887,
+    1644,
+    559
+   ],
+   "to": [
+    2469,
+    1585,
+    560
+   ],
+   "score": 1.3
+  },
+  {
+   "kind": "05a",
+   "demo": "CA-6Plus-2026_02_04-18_53_31.dm_91",
+   "map": "6Plus",
+   "fire": 593.825,
+   "impact": 594.475,
+   "flight": 0.65,
+   "dist": 724,
+   "shooter": 22,
+   "target": 1,
+   "missile": 410,
+   "pov_is_shooter": false,
+   "from": [
+    2133,
+    636,
+    561
+   ],
+   "to": [
+    2166,
+    1358,
+    522
+   ],
+   "score": 1.3
+  },
+  {
+   "kind": "05a",
+   "demo": "CA-6plus-2025_07_12-01_52_22.dm_91",
+   "map": "6plus",
+   "fire": 32.8,
+   "impact": 33.575,
+   "flight": 0.775,
+   "dist": 802,
+   "shooter": 18,
+   "target": 3,
+   "missile": 395,
+   "pov_is_shooter": false,
+   "from": [
+    1659,
+    1956,
+    561
+   ],
+   "to": [
+    2337,
+    1528,
+    546
+   ],
+   "score": 1.3
+  },
+  {
+   "kind": "05a",
+   "demo": "CA-6plus-2025_07_12-01_52_22.dm_91",
+   "map": "6plus",
+   "fire": 521.725,
+   "impact": 522.475,
+   "flight": 0.75,
+   "dist": 779,
+   "shooter": 3,
+   "target": 10,
+   "missile": 216,
+   "pov_is_shooter": false,
+   "from": [
+    1219,
+    460,
+    561
+   ],
+   "to": [
+    1986,
+    591,
+    536
+   ],
+   "score": 1.3
+  },
+  {
+   "kind": "05a",
+   "demo": "CA-6plus-2025_07_12-01_52_22.dm_91",
+   "map": "6plus",
+   "fire": 47.5,
+   "impact": 48.325,
+   "flight": 0.825,
+   "dist": 861,
+   "shooter": 5,
+   "target": 16,
+   "missile": 215,
+   "pov_is_shooter": false,
+   "from": [
+    1867,
+    404,
+    561
+   ],
+   "to": [
+    1025,
+    584,
+    536
+   ],
+   "score": 1.3
+  },
+  {
+   "kind": "05a",
+   "demo": "CA-6plus-2025_07_29-20_15_27.dm_91",
+   "map": "6plus",
+   "fire": 212.075,
+   "impact": 212.65,
+   "flight": 0.575,
+   "dist": 623,
+   "shooter": 2,
+   "target": 22,
+   "missile": 251,
+   "pov_is_shooter": false,
+   "from": [
+    1870,
+    404,
+    605
+   ],
+   "to": [
+    1274,
+    577,
+    549
+   ],
+   "score": 1.3
+  },
+  {
+   "kind": "05a",
+   "demo": "CA-6plus-2025_07_29-20_15_27.dm_91",
+   "map": "6plus",
+   "fire": 1031.95,
+   "impact": 1032.375,
+   "flight": 0.425,
+   "dist": 458,
+   "shooter": 26,
+   "target": 1,
+   "missile": 222,
+   "pov_is_shooter": false,
+   "from": [
+    1029,
+    1783,
+    49
+   ],
+   "to": [
+    1176,
+    1350,
+    19
+   ],
+   "score": 1.3
+  },
+  {
+   "kind": "05a",
+   "demo": "CA-6plus-2025_08_07-19_09_34.dm_91",
+   "map": "6plus",
+   "fire": 183.325,
+   "impact": 183.825,
+   "flight": 0.5,
+   "dist": 533,
+   "shooter": 19,
+   "target": 33,
+   "missile": 204,
+   "pov_is_shooter": false,
+   "from": [
+    1834,
+    679,
+    561
+   ],
+   "to": [
+    2096,
+    1142,
+    536
+   ],
+   "score": 1.3
+  },
+  {
+   "kind": "05a",
+   "demo": "CA-6Plus-2026_02_26-20_33_47.dm_91",
+   "map": "6Plus",
+   "fire": 187.875,
+   "impact": 188.325,
+   "flight": 0.45,
+   "dist": 488,
+   "shooter": 24,
+   "target": 23,
+   "missile": 231,
+   "pov_is_shooter": false,
+   "from": [
+    2193,
+    1397,
+    561
+   ],
+   "to": [
+    1888,
+    1778,
+    554
+   ],
+   "score": 1.3
+  },
+  {
+   "kind": "05a",
+   "demo": "CA-6Plus-2026_02_26-20_33_47.dm_91",
+   "map": "6Plus",
+   "fire": 907.975,
+   "impact": 908.575,
+   "flight": 0.6,
+   "dist": 628,
+   "shooter": 17,
+   "target": 32,
+   "missile": 260,
+   "pov_is_shooter": false,
+   "from": [
+    1748,
+    651,
+    561
+   ],
+   "to": [
+    2368,
+    560,
+    524
+   ],
+   "score": 1.3
+  },
+  {
+   "kind": "05a",
+   "demo": "CA-6Plus-2026_02_26-20_33_47.dm_91",
+   "map": "6Plus",
+   "fire": 892.3,
+   "impact": 892.925,
+   "flight": 0.625,
+   "dist": 581,
+   "shooter": 13,
+   "target": 7,
+   "missile": 230,
+   "pov_is_shooter": false,
+   "from": [
+    1835,
+    1972,
+    561
+   ],
+   "to": [
+    1925,
+    1410,
+    446
+   ],
+   "score": 1.3
+  },
+  {
+   "kind": "05a",
+   "demo": "CA-6Plus-2026_02_26-20_33_47.dm_91",
+   "map": "6Plus",
+   "fire": 1193.425,
+   "impact": 1194.1,
+   "flight": 0.675,
+   "dist": 717,
+   "shooter": 28,
+   "target": 23,
+   "missile": 237,
+   "pov_is_shooter": false,
+   "from": [
+    2096,
+    453,
+    561
+   ],
+   "to": [
+    1380,
+    493,
+    558
+   ],
+   "score": 1.3
+  },
+  {
+   "kind": "05a",
+   "demo": "CA-6Plus-2026_02_26-20_33_47.dm_91",
+   "map": "6Plus",
+   "fire": 19.55,
+   "impact": 20.075,
+   "flight": 0.525,
+   "dist": 562,
+   "shooter": 9,
+   "target": 19,
+   "missile": 353,
+   "pov_is_shooter": false,
+   "from": [
+    1745,
+    526,
+    561
+   ],
+   "to": [
+    1184,
+    531,
+    523
+   ],
+   "score": 1.3
+  },
+  {
+   "kind": "05a",
+   "demo": "CA-6Plus-2026_02_26-20_33_47.dm_91",
+   "map": "6Plus",
+   "fire": 444.25,
+   "impact": 444.725,
+   "flight": 0.475,
+   "dist": 523,
+   "shooter": 4,
+   "target": 10,
+   "missile": 284,
+   "pov_is_shooter": false,
+   "from": [
+    1807,
+    511,
+    307
+   ],
+   "to": [
+    2022,
+    966,
+    451
+   ],
+   "score": 1.3
+  },
+  {
+   "kind": "05a",
+   "demo": "CA-6Plus-2026_02_26-20_33_47.dm_91",
+   "map": "6Plus",
+   "fire": 694.925,
+   "impact": 695.45,
+   "flight": 0.525,
+   "dist": 552,
+   "shooter": 0,
+   "target": 2,
+   "missile": 264,
+   "pov_is_shooter": false,
+   "from": [
+    1261,
+    292,
+    305
+   ],
+   "to": [
+    787,
+    571,
+    261
+   ],
+   "score": 1.3
+  },
+  {
+   "kind": "05a",
+   "demo": "CA-6Plus-2026_02_26-20_33_47.dm_91",
+   "map": "6Plus",
+   "fire": 439.3,
+   "impact": 440.0,
+   "flight": 0.7,
+   "dist": 741,
+   "shooter": 15,
+   "target": 23,
+   "missile": 283,
+   "pov_is_shooter": false,
+   "from": [
+    1815,
+    458,
+    561
+   ],
+   "to": [
+    2122,
+    1132,
+    544
+   ],
+   "score": 1.3
+  },
+  {
+   "kind": "05a",
+   "demo": "CA-6Plus-2026_02_26-20_33_47.dm_91",
+   "map": "6Plus",
+   "fire": 612.5,
+   "impact": 613.2,
+   "flight": 0.7,
+   "dist": 735,
+   "shooter": 0,
+   "target": 23,
+   "missile": 253,
+   "pov_is_shooter": false,
+   "from": [
+    2082,
+    171,
+    194
+   ],
+   "to": [
+    1990,
+    887,
+    334
+   ],
+   "score": 1.3
+  },
+  {
+   "kind": "05a",
+   "demo": "CA-6Plus-2026_02_26-20_33_47.dm_91",
+   "map": "6Plus",
+   "fire": 1197.275,
+   "impact": 1197.925,
+   "flight": 0.65,
+   "dist": 686,
+   "shooter": 27,
+   "target": 21,
+   "missile": 253,
+   "pov_is_shooter": false,
+   "from": [
+    2189,
+    638,
+    561
+   ],
+   "to": [
+    1558,
+    370,
+    525
+   ],
+   "score": 1.3
+  },
+  {
+   "kind": "05a",
+   "demo": "CA-6Plus-2026_02_26-20_33_47.dm_91",
+   "map": "6Plus",
+   "fire": 600.575,
+   "impact": 601.075,
+   "flight": 0.5,
+   "dist": 543,
+   "shooter": 21,
+   "target": 33,
+   "missile": 407,
+   "pov_is_shooter": false,
+   "from": [
+    2273,
+    1828,
+    561
+   ],
+   "to": [
+    2574,
+    1376,
+    560
+   ],
+   "score": 1.3
+  },
+  {
+   "kind": "05a",
+   "demo": "CA-6Plus-2026_03_14-20_09_51.dm_91",
+   "map": "6Plus",
+   "fire": 253.55,
+   "impact": 254.05,
+   "flight": 0.5,
+   "dist": 546,
+   "shooter": 32,
+   "target": 10,
+   "missile": 258,
+   "pov_is_shooter": false,
+   "from": [
+    2363,
+    1843,
+    561
+   ],
+   "to": [
+    2602,
+    1354,
+    524
+   ],
+   "score": 1.3
+  },
+  {
+   "kind": "05a",
+   "demo": "CA-6Plus-2026_03_14-20_09_51.dm_91",
+   "map": "6Plus",
+   "fire": 592.275,
+   "impact": 593.025,
+   "flight": 0.75,
+   "dist": 789,
+   "shooter": 6,
+   "target": 12,
+   "missile": 229,
+   "pov_is_shooter": false,
+   "from": [
+    2172,
+    1400,
+    561
+   ],
+   "to": [
+    1587,
+    1930,
+    558
+   ],
+   "score": 1.3
+  },
+  {
+   "kind": "05a",
+   "demo": "CA-6Plus-2026_03_14-20_09_51.dm_91",
+   "map": "6Plus",
+   "fire": 250.7,
+   "impact": 251.25,
+   "flight": 0.55,
+   "dist": 563,
+   "shooter": 29,
+   "target": 14,
+   "missile": 263,
+   "pov_is_shooter": false,
+   "from": [
+    2446,
+    1484,
+    692
+   ],
+   "to": [
+    2075,
+    1885,
+    556
+   ],
+   "score": 1.3
+  },
+  {
+   "kind": "05a",
+   "demo": "CA-6Plus-2026_03_14-20_09_51.dm_91",
+   "map": "6Plus",
+   "fire": 252.225,
+   "impact": 252.775,
+   "flight": 0.55,
+   "dist": 580,
+   "shooter": 28,
+   "target": 10,
+   "missile": 299,
+   "pov_is_shooter": false,
+   "from": [
+    2676,
+    672,
+    434
+   ],
+   "to": [
+    2611,
+    1242,
+    518
+   ],
+   "score": 1.3
+  },
+  {
+   "kind": "05a",
+   "demo": "CA-6Plus-2026_03_14-20_09_51.dm_91",
+   "map": "6Plus",
+   "fire": 301.3,
+   "impact": 301.8,
+   "flight": 0.5,
+   "dist": 527,
+   "shooter": 0,
+   "target": 10,
+   "missile": 287,
+   "pov_is_shooter": false,
+   "from": [
+    2042,
+    1349,
+    49
+   ],
+   "to": [
+    1668,
+    979,
+    23
+   ],
+   "score": 1.3
+  },
+  {
+   "kind": "05a",
+   "demo": "CA-6Plus-2026_05_02-19_06_18.dm_91",
+   "map": "6Plus",
+   "fire": 95.925,
+   "impact": 96.525,
+   "flight": 0.6,
+   "dist": 626,
+   "shooter": 2,
+   "target": 5,
+   "missile": 232,
+   "pov_is_shooter": false,
+   "from": [
+    1431,
+    1299,
+    348
+   ],
+   "to": [
+    1997,
+    1041,
+    275
+   ],
+   "score": 1.3
+  },
+  {
+   "kind": "05a",
+   "demo": "CA-6Plus-2026_05_02-19_06_18.dm_91",
+   "map": "6Plus",
+   "fire": 80.95,
+   "impact": 81.8,
+   "flight": 0.85,
+   "dist": 881,
+   "shooter": 1,
+   "target": 15,
+   "missile": 325,
+   "pov_is_shooter": false,
+   "from": [
+    779,
+    927,
+    305
+   ],
+   "to": [
+    1638,
+    1118,
+    273
+   ],
+   "score": 1.3
+  },
+  {
+   "kind": "05a",
+   "demo": "CA-6Plus-2026_06_03-18_47_13.dm_91",
+   "map": "6Plus",
+   "fire": 228.8,
+   "impact": 229.45,
+   "flight": 0.65,
+   "dist": 680,
+   "shooter": 13,
+   "target": 10,
+   "missile": 238,
+   "pov_is_shooter": false,
+   "from": [
+    1063,
+    513,
+    561
+   ],
+   "to": [
+    1741,
+    479,
+    529
+   ],
+   "score": 1.3
+  },
+  {
+   "kind": "05a",
+   "demo": "CA-6Plus-2026_06_03-18_47_13.dm_91",
+   "map": "6Plus",
+   "fire": 227.2,
+   "impact": 227.9,
+   "flight": 0.7,
+   "dist": 749,
+   "shooter": 13,
+   "target": 0,
+   "missile": 224,
+   "pov_is_shooter": false,
+   "from": [
+    1038,
+    404,
+    561
+   ],
+   "to": [
+    1769,
+    564,
+    535
+   ],
+   "score": 1.3
+  },
+  {
+   "kind": "05a",
+   "demo": "CA-6plus-2025_12_02-19_20_14.dm_91",
+   "map": "6plus",
+   "fire": 145.275,
+   "impact": 145.825,
+   "flight": 0.55,
+   "dist": 578,
+   "shooter": 12,
+   "target": 31,
+   "missile": 234,
+   "pov_is_shooter": false,
+   "from": [
+    1836,
+    1868,
+    559
+   ],
+   "to": [
+    1913,
+    1365,
+    285
+   ],
+   "score": 1.3
+  },
+  {
+   "kind": "05a",
+   "demo": "CA-6plus-2025_12_02-19_20_14.dm_91",
+   "map": "6plus",
+   "fire": 279.3,
+   "impact": 279.775,
+   "flight": 0.475,
+   "dist": 508,
+   "shooter": 14,
+   "target": 6,
+   "missile": 319,
+   "pov_is_shooter": false,
+   "from": [
+    1746,
+    432,
+    305
+   ],
+   "to": [
+    2064,
+    39,
+    259
+   ],
+   "score": 1.3
+  },
+  {
+   "kind": "05a",
+   "demo": "CA-6plus-2025_12_02-19_20_14.dm_91",
+   "map": "6plus",
+   "fire": 411.675,
+   "impact": 412.3,
+   "flight": 0.625,
+   "dist": 650,
+   "shooter": 2,
+   "target": 18,
+   "missile": 235,
+   "pov_is_shooter": false,
+   "from": [
+    979,
+    2668,
+    561
+   ],
+   "to": [
+    1374,
+    2153,
+    530
+   ],
+   "score": 1.3
+  },
+  {
+   "kind": "05a",
+   "demo": "CA-6plus-2025_12_02-19_20_14.dm_91",
+   "map": "6plus",
+   "fire": 350.875,
+   "impact": 351.675,
+   "flight": 0.8,
+   "dist": 848,
+   "shooter": 1,
+   "target": 28,
+   "missile": 244,
+   "pov_is_shooter": false,
+   "from": [
+    1217,
+    470,
+    561
+   ],
+   "to": [
+    2065,
+    492,
+    550
+   ],
+   "score": 1.3
+  },
+  {
+   "kind": "05a",
+   "demo": "CA-6plus-2025_12_02-19_20_14.dm_91",
+   "map": "6plus",
+   "fire": 410.825,
+   "impact": 411.375,
+   "flight": 0.55,
+   "dist": 593,
+   "shooter": 2,
+   "target": 20,
+   "missile": 244,
+   "pov_is_shooter": false,
+   "from": [
+    929,
+    2428,
+    769
+   ],
+   "to": [
+    1424,
+    2179,
+    558
+   ],
+   "score": 1.3
+  },
+  {
+   "kind": "05a",
+   "demo": "CA-6plus-2025_12_02-19_20_14.dm_91",
+   "map": "6plus",
+   "fire": 143.375,
+   "impact": 143.825,
+   "flight": 0.45,
+   "dist": 484,
+   "shooter": 12,
+   "target": 31,
+   "missile": 281,
+   "pov_is_shooter": false,
+   "from": [
+    1734,
+    2060,
+    561
+   ],
+   "to": [
+    2139,
+    1799,
+    518
+   ],
+   "score": 1.3
+  },
+  {
+   "kind": "05a",
+   "demo": "CA-6plus-2025_12_11-00_35_37.dm_91",
+   "map": "6plus",
+   "fire": 114.15,
+   "impact": 114.75,
+   "flight": 0.6,
+   "dist": 640,
+   "shooter": 10,
+   "target": 3,
+   "missile": 223,
+   "pov_is_shooter": false,
+   "from": [
+    1992,
+    1672,
+    78
+   ],
+   "to": [
+    1898,
+    1042,
+    18
+   ],
+   "score": 1.3
+  },
+  {
+   "kind": "05a",
+   "demo": "CA-6plus-2025_12_11-00_35_37.dm_91",
+   "map": "6plus",
+   "fire": 116.3,
+   "impact": 116.775,
+   "flight": 0.475,
+   "dist": 510,
+   "shooter": 12,
+   "target": 8,
+   "missile": 273,
+   "pov_is_shooter": false,
+   "from": [
+    2539,
+    1425,
+    562
+   ],
+   "to": [
+    2136,
+    1737,
+    562
+   ],
+   "score": 1.3
+  },
+  {
+   "kind": "05a",
+   "demo": "CA-6plus-2025_08_10-20_05_48.dm_91",
+   "map": "6plus",
+   "fire": 461.1,
+   "impact": 461.55,
+   "flight": 0.45,
+   "dist": 497,
+   "shooter": 7,
+   "target": 4,
+   "missile": 258,
+   "pov_is_shooter": false,
+   "from": [
+    1965,
+    1190,
+    307
+   ],
+   "to": [
+    1771,
+    1617,
+    470
+   ],
+   "score": 1.3
+  },
+  {
+   "kind": "05a",
+   "demo": "CA-6plus-2025_09_09-18_47_22.dm_91",
+   "map": "6plus",
+   "fire": 49.6,
+   "impact": 50.075,
+   "flight": 0.475,
+   "dist": 502,
+   "shooter": 26,
+   "target": 5,
+   "missile": 268,
+   "pov_is_shooter": false,
+   "from": [
+    1775,
+    565,
+    561
+   ],
+   "to": [
+    1274,
+    537,
+    556
+   ],
+   "score": 1.3
+  },
+  {
+   "kind": "05a",
+   "demo": "CA-6plus-2025_09_14-21_17_28.dm_91",
+   "map": "6plus",
+   "fire": 8.05,
+   "impact": 8.55,
+   "flight": 0.5,
+   "dist": 535,
+   "shooter": 20,
+   "target": 16,
+   "missile": 216,
+   "pov_is_shooter": false,
+   "from": [
+    2021,
+    479,
+    561
+   ],
+   "to": [
+    1835,
+    -17,
+    489
+   ],
+   "score": 1.3
+  },
+  {
+   "kind": "05a",
+   "demo": "CA-6plus-2025_09_14-21_17_28.dm_91",
+   "map": "6plus",
+   "fire": 886.8,
+   "impact": 887.4,
+   "flight": 0.6,
+   "dist": 632,
+   "shooter": 21,
+   "target": 8,
+   "missile": 248,
+   "pov_is_shooter": false,
+   "from": [
+    1018,
+    1554,
+    338
+   ],
+   "to": [
+    923,
+    2174,
+    261
+   ],
+   "score": 1.3
+  },
+  {
+   "kind": "05a",
+   "demo": "CA-6plus-2025_09_14-21_17_28.dm_91",
+   "map": "6plus",
+   "fire": 10.825,
+   "impact": 11.525,
+   "flight": 0.7,
+   "dist": 748,
+   "shooter": 4,
+   "target": 3,
+   "missile": 242,
+   "pov_is_shooter": false,
+   "from": [
+    2231,
+    1799,
+    561
+   ],
+   "to": [
+    1658,
+    2277,
+    514
+   ],
+   "score": 1.3
+  },
+  {
+   "kind": "05a",
+   "demo": "CA-6plus-2025_09_14-21_17_28.dm_91",
+   "map": "6plus",
+   "fire": 741.65,
+   "impact": 742.425,
+   "flight": 0.775,
+   "dist": 816,
+   "shooter": 17,
+   "target": 18,
+   "missile": 280,
+   "pov_is_shooter": false,
+   "from": [
+    1835,
+    1608,
+    305
+   ],
+   "to": [
+    1935,
+    799,
+    274
+   ],
+   "score": 1.3
+  },
+  {
+   "kind": "05a",
+   "demo": "CA-6plus-2025_09_17-18_13_18.dm_91",
+   "map": "6plus",
+   "fire": 328.375,
+   "impact": 328.9,
+   "flight": 0.525,
+   "dist": 563,
+   "shooter": 25,
+   "target": 1,
+   "missile": 219,
+   "pov_is_shooter": false,
+   "from": [
+    2144,
+    48,
+    242
+   ],
+   "to": [
+    1695,
+    386,
+    271
+   ],
+   "score": 1.3
+  },
+  {
+   "kind": "05a",
+   "demo": "CA-6plus-2025_09_17-18_13_18.dm_91",
+   "map": "6plus",
+   "fire": 623.775,
+   "impact": 624.275,
+   "flight": 0.5,
+   "dist": 546,
+   "shooter": 15,
+   "target": 0,
+   "missile": 207,
+   "pov_is_shooter": false,
+   "from": [
+    548,
+    980,
+    176
+   ],
+   "to": [
+    369,
+    1481,
+    55
+   ],
+   "score": 1.3
+  },
+  {
+   "kind": "05a",
+   "demo": "CA-6plus-2025_09_17-18_13_18.dm_91",
+   "map": "6plus",
+   "fire": 577.625,
+   "impact": 578.2,
+   "flight": 0.575,
+   "dist": 612,
+   "shooter": 24,
+   "target": 6,
+   "missile": 221,
+   "pov_is_shooter": false,
+   "from": [
+    2074,
+    468,
+    561
+   ],
+   "to": [
+    1463,
+    509,
+    555
+   ],
+   "score": 1.3
+  },
+  {
+   "kind": "05a",
+   "demo": "CA-6plus-2025_10_29-19_27_20.dm_91",
+   "map": "6plus",
+   "fire": 60.95,
+   "impact": 61.55,
+   "flight": 0.6,
+   "dist": 637,
+   "shooter": 9,
+   "target": 1,
+   "missile": 255,
+   "pov_is_shooter": false,
+   "from": [
+    1375,
+    2158,
+    645
+   ],
+   "to": [
+    901,
+    2574,
+    552
+   ],
+   "score": 1.3
+  },
+  {
+   "kind": "05a",
+   "demo": "CA-6plus-2025_10_29-19_27_20.dm_91",
+   "map": "6plus",
+   "fire": 19.425,
+   "impact": 19.95,
+   "flight": 0.525,
+   "dist": 569,
+   "shooter": 5,
+   "target": 11,
+   "missile": 390,
+   "pov_is_shooter": false,
+   "from": [
+    2144,
+    1614,
+    561
+   ],
+   "to": [
+    1774,
+    2044,
+    519
+   ],
+   "score": 1.3
+  },
+  {
+   "kind": "05a",
+   "demo": "CA-6plus-2025_10_29-19_27_20.dm_91",
+   "map": "6plus",
+   "fire": 49.65,
+   "impact": 50.275,
+   "flight": 0.625,
+   "dist": 715,
+   "shooter": 6,
+   "target": 4,
+   "missile": 246,
+   "pov_is_shooter": false,
+   "from": [
+    2110,
+    613,
+    561
+   ],
+   "to": [
+    2168,
+    1326,
+    556
+   ],
+   "score": 1.3
+  },
+  {
+   "kind": "05a",
+   "demo": "CA-6plus-2025_10_29-19_27_20.dm_91",
+   "map": "6plus",
+   "fire": 50.2,
+   "impact": 51.0,
+   "flight": 0.8,
+   "dist": 799,
+   "shooter": 7,
+   "target": 4,
+   "missile": 487,
+   "pov_is_shooter": false,
+   "from": [
+    1549,
+    1953,
+    680
+   ],
+   "to": [
+    2209,
+    1531,
+    525
+   ],
+   "score": 1.3
+  },
+  {
+   "kind": "05a",
+   "demo": "CA-6plus-2025_11_12-20_04_55.dm_91",
+   "map": "6plus",
+   "fire": 290.4,
+   "impact": 291.175,
+   "flight": 0.775,
+   "dist": 820,
+   "shooter": 32,
+   "target": 3,
+   "missile": 239,
+   "pov_is_shooter": false,
+   "from": [
+    2203,
+    1247,
+    674
+   ],
+   "to": [
+    1841,
+    1974,
+    563
+   ],
+   "score": 1.3
+  },
+  {
+   "kind": "05a",
+   "demo": "CA-6plus-2025_11_12-20_04_55.dm_91",
+   "map": "6plus",
+   "fire": 234.5,
+   "impact": 234.95,
+   "flight": 0.45,
+   "dist": 491,
+   "shooter": 2,
+   "target": 8,
+   "missile": 228,
+   "pov_is_shooter": false,
+   "from": [
+    1971,
+    1045,
+    58
+   ],
+   "to": [
+    1951,
+    1533,
+    11
+   ],
+   "score": 1.3
+  },
+  {
+   "kind": "05a",
+   "demo": "CA-6plus-2025_11_12-20_04_55.dm_91",
+   "map": "6plus",
+   "fire": 5.2,
+   "impact": 5.775,
+   "flight": 0.575,
+   "dist": 612,
+   "shooter": 25,
+   "target": 8,
+   "missile": 240,
+   "pov_is_shooter": false,
+   "from": [
+    1927,
+    416,
+    562
+   ],
+   "to": [
+    1319,
+    482,
+    565
+   ],
+   "score": 1.3
+  },
+  {
+   "kind": "05a",
+   "demo": "CA-6plus-2025_11_12-20_04_55.dm_91",
+   "map": "6plus",
+   "fire": 59.2,
+   "impact": 59.8,
+   "flight": 0.6,
+   "dist": 645,
+   "shooter": 26,
+   "target": 10,
+   "missile": 242,
+   "pov_is_shooter": false,
+   "from": [
+    1717,
+    2236,
+    561
+   ],
+   "to": [
+    2134,
+    1746,
+    518
+   ],
+   "score": 1.3
+  },
+  {
+   "kind": "05a",
+   "demo": "CA-6plus-2025_11_12-20_04_55.dm_91",
+   "map": "6plus",
+   "fire": 267.075,
+   "impact": 267.825,
+   "flight": 0.75,
+   "dist": 782,
+   "shooter": 16,
+   "target": 25,
+   "missile": 251,
+   "pov_is_shooter": false,
+   "from": [
+    2670,
+    595,
+    434
+   ],
+   "to": [
+    2600,
+    1367,
+    539
+   ],
+   "score": 1.3
+  },
+  {
+   "kind": "05a",
+   "demo": "CA-6plus-2025_11_12-20_04_55.dm_91",
+   "map": "6plus",
+   "fire": 134.95,
+   "impact": 135.725,
+   "flight": 0.775,
+   "dist": 805,
+   "shooter": 26,
+   "target": 29,
+   "missile": 238,
+   "pov_is_shooter": false,
+   "from": [
+    1013,
+    1767,
+    570
+   ],
+   "to": [
+    1757,
+    1590,
+    318
+   ],
+   "score": 1.3
+  },
+  {
+   "kind": "05a",
+   "demo": "CA-6plus-2025_11_12-20_04_55.dm_91",
+   "map": "6plus",
+   "fire": 125.0,
+   "impact": 125.525,
+   "flight": 0.525,
+   "dist": 539,
+   "shooter": 24,
+   "target": 38,
+   "missile": 285,
+   "pov_is_shooter": false,
+   "from": [
+    2216,
+    831,
+    694
+   ],
+   "to": [
+    2024,
+    1204,
+    355
+   ],
+   "score": 1.3
+  },
+  {
+   "kind": "05a",
+   "demo": "CA-6plus-2025_11_12-20_04_55.dm_91",
+   "map": "6plus",
+   "fire": 34.125,
+   "impact": 34.775,
+   "flight": 0.65,
+   "dist": 694,
+   "shooter": 15,
+   "target": 3,
+   "missile": 327,
+   "pov_is_shooter": false,
+   "from": [
+    711,
+    484,
+    561
+   ],
+   "to": [
+    1404,
+    523,
+    548
+   ],
+   "score": 1.3
+  },
+  {
+   "kind": "05a",
+   "demo": "CA-6plus-2025_11_12-20_04_55.dm_91",
+   "map": "6plus",
+   "fire": 220.8,
+   "impact": 221.525,
+   "flight": 0.725,
+   "dist": 750,
+   "shooter": 26,
+   "target": 17,
+   "missile": 246,
+   "pov_is_shooter": false,
+   "from": [
+    1998,
+    606,
+    561
+   ],
+   "to": [
+    2185,
+    1332,
+    535
+   ],
+   "score": 1.3
+  },
+  {
+   "kind": "05a",
+   "demo": "CA-6plus-2025_11_16-18_08_15.dm_91",
+   "map": "6plus",
+   "fire": 383.05,
+   "impact": 383.7,
+   "flight": 0.65,
+   "dist": 697,
+   "shooter": 29,
+   "target": 30,
+   "missile": 250,
+   "pov_is_shooter": false,
+   "from": [
+    2111,
+    502,
+    561
+   ],
+   "to": [
+    1414,
+    512,
+    547
+   ],
+   "score": 1.3
+  },
+  {
+   "kind": "05a",
+   "demo": "CA-6plus-2025_11_21-00_08_50.dm_91",
+   "map": "6plus",
+   "fire": 876.575,
+   "impact": 877.05,
+   "flight": 0.475,
+   "dist": 515,
+   "shooter": 6,
+   "target": 28,
+   "missile": 320,
+   "pov_is_shooter": false,
+   "from": [
+    1217,
+    2232,
+    558
+   ],
+   "to": [
+    963,
+    2416,
+    150
+   ],
+   "score": 1.3
+  },
+  {
+   "kind": "05a",
+   "demo": "CA-6plus-2025_11_21-00_08_50.dm_91",
+   "map": "6plus",
+   "fire": 362.3,
+   "impact": 362.925,
+   "flight": 0.625,
+   "dist": 665,
+   "shooter": 19,
+   "target": 13,
+   "missile": 277,
+   "pov_is_shooter": false,
+   "from": [
+    1270,
+    1669,
+    49
+   ],
+   "to": [
+    608,
+    1606,
+    26
+   ],
+   "score": 1.3
+  },
+  {
+   "kind": "05a",
+   "demo": "CA-6plus-2025_11_21-00_08_50.dm_91",
+   "map": "6plus",
+   "fire": 561.975,
+   "impact": 562.65,
+   "flight": 0.675,
+   "dist": 713,
+   "shooter": 4,
+   "target": 24,
+   "missile": 238,
+   "pov_is_shooter": false,
+   "from": [
+    470,
+    2592,
+    561
+   ],
+   "to": [
+    118,
+    1973,
+    519
+   ],
+   "score": 1.3
+  },
+  {
+   "kind": "05a",
+   "demo": "CA-6plus-2026_01_08-18_51_10.dm_91",
+   "map": "6plus",
+   "fire": 184.55,
+   "impact": 185.0,
+   "flight": 0.45,
+   "dist": 495,
+   "shooter": 22,
+   "target": 5,
+   "missile": 259,
+   "pov_is_shooter": false,
+   "from": [
+    669,
+    1627,
+    94
+   ],
+   "to": [
+    1162,
+    1652,
+    64
+   ],
+   "score": 1.3
+  },
+  {
+   "kind": "05a",
+   "demo": "CA-6plus-2026_01_20-20_06_21.dm_91",
+   "map": "6plus",
+   "fire": 184.375,
+   "impact": 185.225,
+   "flight": 0.85,
+   "dist": 882,
+   "shooter": 6,
+   "target": 15,
+   "missile": 248,
+   "pov_is_shooter": false,
+   "from": [
+    1109,
+    223,
+    305
+   ],
+   "to": [
+    1895,
+    623,
+    290
+   ],
+   "score": 1.3
+  },
+  {
+   "kind": "05a",
+   "demo": "CA-6plus-2026_01_20-20_06_21.dm_91",
+   "map": "6plus",
+   "fire": 538.65,
+   "impact": 539.425,
+   "flight": 0.775,
+   "dist": 806,
+   "shooter": 29,
+   "target": 13,
+   "missile": 229,
+   "pov_is_shooter": false,
+   "from": [
+    2159,
+    195,
+    305
+   ],
+   "to": [
+    1383,
+    411,
+    285
+   ],
+   "score": 1.3
+  },
+  {
+   "kind": "05a",
+   "demo": "CA-6plus-2026_01_20-20_06_21.dm_91",
+   "map": "6plus",
+   "fire": 620.675,
+   "impact": 621.525,
+   "flight": 0.85,
+   "dist": 888,
+   "shooter": 7,
+   "target": 16,
+   "missile": 253,
+   "pov_is_shooter": false,
+   "from": [
+    1982,
+    -30,
+    240
+   ],
+   "to": [
+    2002,
+    838,
+    55
+   ],
+   "score": 1.3
+  },
+  {
+   "kind": "05a",
+   "demo": "CA-6plus-2026_02_05-20_14_13.dm_91",
+   "map": "6plus",
+   "fire": 186.475,
+   "impact": 186.9,
+   "flight": 0.425,
+   "dist": 457,
+   "shooter": 14,
+   "target": 0,
+   "missile": 378,
+   "pov_is_shooter": false,
+   "from": [
+    1956,
+    -36,
+    434
+   ],
+   "to": [
+    2221,
+    310,
+    297
+   ],
+   "score": 1.3
+  },
+  {
+   "kind": "05a",
+   "demo": "CA-6plus-2025_11_25-19_01_50.dm_91",
+   "map": "6plus",
+   "fire": 273.325,
+   "impact": 274.1,
+   "flight": 0.775,
+   "dist": 820,
+   "shooter": 10,
+   "target": 8,
+   "missile": 229,
+   "pov_is_shooter": false,
+   "from": [
+    2637,
+    1343,
+    561
+   ],
+   "to": [
+    2049,
+    1915,
+    545
+   ],
+   "score": 1.3
+  },
+  {
+   "kind": "05a",
+   "demo": "CA-6plus-2025_11_25-19_01_50.dm_91",
+   "map": "6plus",
+   "fire": 989.3,
+   "impact": 989.825,
+   "flight": 0.525,
+   "dist": 556,
+   "shooter": 21,
+   "target": 17,
+   "missile": 244,
+   "pov_is_shooter": false,
+   "from": [
+    1972,
+    465,
+    561
+   ],
+   "to": [
+    1417,
+    496,
+    553
+   ],
+   "score": 1.3
+  },
+  {
+   "kind": "05a",
+   "demo": "CA-6plus-2025_11_25-19_01_50.dm_91",
+   "map": "6plus",
+   "fire": 948.275,
+   "impact": 949.125,
+   "flight": 0.85,
+   "dist": 874,
+   "shooter": 10,
+   "target": 36,
+   "missile": 251,
+   "pov_is_shooter": false,
+   "from": [
+    2023,
+    723,
+    560
+   ],
+   "to": [
+    1841,
+    1534,
+    289
+   ],
+   "score": 1.3
+  },
+  {
+   "kind": "05a",
+   "demo": "CA-6plus-2025_11_25-19_01_50.dm_91",
+   "map": "6plus",
+   "fire": 828.9,
+   "impact": 829.375,
+   "flight": 0.475,
+   "dist": 509,
+   "shooter": 10,
+   "target": 24,
+   "missile": 318,
+   "pov_is_shooter": false,
+   "from": [
+    1986,
+    547,
+    562
+   ],
+   "to": [
+    1477,
+    548,
+    565
+   ],
+   "score": 1.3
+  },
+  {
+   "kind": "05a",
+   "demo": "CA-6plus-2025_11_25-19_01_50.dm_91",
+   "map": "6plus",
+   "fire": 1021.6,
+   "impact": 1022.25,
+   "flight": 0.65,
+   "dist": 691,
+   "shooter": 11,
+   "target": 1,
+   "missile": 266,
+   "pov_is_shooter": false,
+   "from": [
+    1711,
+    328,
+    617
+   ],
+   "to": [
+    2343,
+    586,
+    510
+   ],
+   "score": 1.3
+  },
+  {
+   "kind": "05a",
+   "demo": "CA-6plus-2025_11_25-23_54_54.dm_91",
+   "map": "6plus",
+   "fire": 284.35,
+   "impact": 285.15,
+   "flight": 0.8,
+   "dist": 845,
+   "shooter": 2,
+   "target": 8,
+   "missile": 232,
+   "pov_is_shooter": false,
+   "from": [
+    1973,
+    841,
+    50
+   ],
+   "to": [
+    1960,
+    10,
+    205
+   ],
+   "score": 1.3
+  },
+  {
+   "kind": "05a",
+   "demo": "CA-6plus-2025_11_25-23_54_54.dm_91",
+   "map": "6plus",
+   "fire": 9.55,
+   "impact": 10.05,
+   "flight": 0.5,
+   "dist": 541,
+   "shooter": 22,
+   "target": 6,
+   "missile": 243,
+   "pov_is_shooter": false,
+   "from": [
+    1407,
+    1942,
+    661
+   ],
+   "to": [
+    1226,
+    1577,
+    305
+   ],
+   "score": 1.3
+  },
+  {
+   "kind": "05a",
+   "demo": "CA-6plus-2025_11_25-23_54_54.dm_91",
+   "map": "6plus",
+   "fire": 280.525,
+   "impact": 281.375,
+   "flight": 0.85,
+   "dist": 875,
+   "shooter": 24,
+   "target": 8,
+   "missile": 248,
+   "pov_is_shooter": false,
+   "from": [
+    1963,
+    1246,
+    346
+   ],
+   "to": [
+    1828,
+    384,
+    284
+   ],
+   "score": 1.3
+  },
+  {
+   "kind": "05a",
+   "demo": "CA-6plus-2025_11_26-18_12_19.dm_91",
+   "map": "6plus",
+   "fire": 624.125,
+   "impact": 624.775,
+   "flight": 0.65,
+   "dist": 698,
+   "shooter": 6,
+   "target": 12,
+   "missile": 228,
+   "pov_is_shooter": false,
+   "from": [
+    2403,
+    1522,
+    561
+   ],
+   "to": [
+    1913,
+    2019,
+    551
+   ],
+   "score": 1.3
+  },
+  {
+   "kind": "05a",
+   "demo": "CA-6plus-2025_11_26-18_12_19.dm_91",
+   "map": "6plus",
+   "fire": 553.525,
+   "impact": 554.0,
+   "flight": 0.475,
+   "dist": 504,
+   "shooter": 12,
+   "target": 0,
+   "missile": 306,
+   "pov_is_shooter": false,
+   "from": [
+    2433,
+    1772,
+    561
+   ],
+   "to": [
+    2197,
+    1327,
+    546
+   ],
+   "score": 1.3
+  },
+  {
+   "kind": "05a",
+   "demo": "CA-6plus-2025_11_26-18_12_19.dm_91",
+   "map": "6plus",
+   "fire": 693.125,
+   "impact": 693.9,
+   "flight": 0.775,
+   "dist": 803,
+   "shooter": 12,
+   "target": 16,
+   "missile": 296,
+   "pov_is_shooter": false,
+   "from": [
+    2336,
+    1572,
+    561
+   ],
+   "to": [
+    1725,
+    2092,
+    522
+   ],
+   "score": 1.3
+  },
+  {
+   "kind": "05a",
+   "demo": "CA-6plus-2025_11_26-18_12_19.dm_91",
+   "map": "6plus",
+   "fire": 250.375,
+   "impact": 250.9,
+   "flight": 0.525,
+   "dist": 547,
+   "shooter": 6,
+   "target": 11,
+   "missile": 278,
+   "pov_is_shooter": false,
+   "from": [
+    2631,
+    1405,
+    561
+   ],
+   "to": [
+    2191,
+    1730,
+    545
+   ],
+   "score": 1.3
+  },
+  {
+   "kind": "05a",
+   "demo": "CA-6plus-2025_11_26-18_12_19.dm_91",
+   "map": "6plus",
+   "fire": 556.825,
+   "impact": 557.375,
+   "flight": 0.55,
+   "dist": 589,
+   "shooter": 12,
+   "target": 3,
+   "missile": 223,
+   "pov_is_shooter": false,
+   "from": [
+    2402,
+    1838,
+    561
+   ],
+   "to": [
+    2178,
+    1294,
+    543
+   ],
+   "score": 1.3
+  },
+  {
+   "kind": "05a",
+   "demo": "CA-6plus-2025_11_26-18_12_19.dm_91",
+   "map": "6plus",
+   "fire": 707.775,
+   "impact": 708.6,
+   "flight": 0.825,
+   "dist": 852,
+   "shooter": 12,
+   "target": 6,
+   "missile": 223,
+   "pov_is_shooter": false,
+   "from": [
+    2419,
+    1814,
+    561
+   ],
+   "to": [
+    1626,
+    2125,
+    530
+   ],
+   "score": 1.3
+  },
+  {
+   "kind": "05a",
+   "demo": "CA-6plus-2025_11_26-18_12_19.dm_91",
+   "map": "6plus",
+   "fire": 921.15,
+   "impact": 921.925,
+   "flight": 0.775,
+   "dist": 801,
+   "shooter": 5,
+   "target": 29,
+   "missile": 246,
+   "pov_is_shooter": false,
+   "from": [
+    2163,
+    1359,
+    561
+   ],
+   "to": [
+    2219,
+    561,
+    520
+   ],
+   "score": 1.3
+  },
+  {
+   "kind": "05a",
+   "demo": "CA-6plus-2025_11_26-18_12_19.dm_91",
+   "map": "6plus",
+   "fire": 251.175,
+   "impact": 251.7,
+   "flight": 0.525,
+   "dist": 595,
+   "shooter": 15,
+   "target": 10,
+   "missile": 374,
+   "pov_is_shooter": false,
+   "from": [
+    2080,
+    1629,
+    561
+   ],
+   "to": [
+    1566,
+    1928,
+    531
+   ],
+   "score": 1.3
+  },
+  {
+   "kind": "05a",
+   "demo": "CA-6plus-2026_02_16-23_34_30.dm_91",
+   "map": "6plus",
+   "fire": 469.3,
+   "impact": 469.725,
+   "flight": 0.425,
+   "dist": 473,
+   "shooter": 15,
+   "target": 23,
+   "missile": 247,
+   "pov_is_shooter": false,
+   "from": [
+    805,
+    919,
+    305
+   ],
+   "to": [
+    812,
+    1390,
+    267
+   ],
+   "score": 1.3
+  },
+  {
+   "kind": "05a",
+   "demo": "CA-6plus-2026_02_16-23_34_30.dm_91",
+   "map": "6plus",
+   "fire": 830.35,
+   "impact": 830.825,
+   "flight": 0.475,
+   "dist": 519,
+   "shooter": 33,
+   "target": 30,
+   "missile": 244,
+   "pov_is_shooter": false,
+   "from": [
+    1411,
+    1961,
+    561
+   ],
+   "to": [
+    1905,
+    1805,
+    530
+   ],
+   "score": 1.3
+  },
+  {
+   "kind": "05a",
+   "demo": "CA-6plus-2026_02_16-23_34_30.dm_91",
+   "map": "6plus",
+   "fire": 392.525,
+   "impact": 393.175,
+   "flight": 0.65,
+   "dist": 696,
+   "shooter": 17,
+   "target": 0,
+   "missile": 224,
+   "pov_is_shooter": false,
+   "from": [
+    899,
+    1143,
+    514
+   ],
+   "to": [
+    1562,
+    1161,
+    303
+   ],
+   "score": 1.3
+  },
+  {
+   "kind": "05a",
+   "demo": "CA-6plus-2026_02_16-23_34_30.dm_91",
+   "map": "6plus",
+   "fire": 708.875,
+   "impact": 709.525,
+   "flight": 0.65,
+   "dist": 695,
+   "shooter": 11,
+   "target": 3,
+   "missile": 224,
+   "pov_is_shooter": false,
+   "from": [
+    832,
+    1080,
+    304
+   ],
+   "to": [
+    1479,
+    1021,
+    57
+   ],
+   "score": 1.3
+  },
+  {
+   "kind": "05a",
+   "demo": "CA-6plus-2026_02_16-23_34_30.dm_91",
+   "map": "6plus",
+   "fire": 64.425,
+   "impact": 64.85,
+   "flight": 0.425,
+   "dist": 471,
+   "shooter": 0,
+   "target": 14,
+   "missile": 225,
+   "pov_is_shooter": false,
+   "from": [
+    784,
+    1236,
+    304
+   ],
+   "to": [
+    1218,
+    1114,
+    168
+   ],
+   "score": 1.3
+  },
+  {
+   "kind": "05a",
+   "demo": "CA-6plus-2026_02_16-23_34_30.dm_91",
+   "map": "6plus",
+   "fire": 475.525,
+   "impact": 476.15,
+   "flight": 0.625,
+   "dist": 658,
+   "shooter": 24,
+   "target": 25,
+   "missile": 255,
+   "pov_is_shooter": false,
+   "from": [
+    1337,
+    1411,
+    307
+   ],
+   "to": [
+    1313,
+    799,
+    548
+   ],
+   "score": 1.3
+  },
+  {
+   "kind": "05a",
+   "demo": "CA-6plus-2026_02_16-23_34_30.dm_91",
+   "map": "6plus",
+   "fire": 214.625,
+   "impact": 215.325,
+   "flight": 0.7,
+   "dist": 742,
+   "shooter": 24,
+   "target": 0,
+   "missile": 268,
+   "pov_is_shooter": false,
+   "from": [
+    1924,
+    204,
+    653
+   ],
+   "to": [
+    1293,
+    584,
+    563
+   ],
+   "score": 1.3
+  },
+  {
+   "kind": "05a",
+   "demo": "CA-6plus-2026_02_16-23_34_30.dm_91",
+   "map": "6plus",
+   "fire": 372.35,
+   "impact": 373.05,
+   "flight": 0.7,
+   "dist": 726,
+   "shooter": 10,
+   "target": 21,
+   "missile": 305,
+   "pov_is_shooter": false,
+   "from": [
+    863,
+    951,
+    49
+   ],
+   "to": [
+    1586,
+    1012,
+    49
+   ],
+   "score": 1.3
+  },
+  {
+   "kind": "05a",
+   "demo": "CA-6plus-2026_02_16-23_34_30.dm_91",
+   "map": "6plus",
+   "fire": 752.95,
+   "impact": 753.575,
+   "flight": 0.625,
+   "dist": 672,
+   "shooter": 31,
+   "target": 3,
+   "missile": 348,
+   "pov_is_shooter": false,
+   "from": [
+    1071,
+    1701,
+    777
+   ],
+   "to": [
+    1630,
+    1975,
+    524
+   ],
+   "score": 1.3
+  },
+  {
+   "kind": "05a",
+   "demo": "CA-6plus-2026_02_16-23_34_30.dm_91",
+   "map": "6plus",
+   "fire": 589.4,
+   "impact": 590.175,
+   "flight": 0.775,
+   "dist": 807,
+   "shooter": 22,
+   "target": 17,
+   "missile": 377,
+   "pov_is_shooter": false,
+   "from": [
+    2311,
+    1500,
+    578
+   ],
+   "to": [
+    1770,
+    2097,
+    528
+   ],
+   "score": 1.3
+  },
+  {
+   "kind": "05a",
+   "demo": "CA-6plus-2026_02_22-22_20_38.dm_91",
+   "map": "6plus",
+   "fire": 2.55,
+   "impact": 3.3,
+   "flight": 0.75,
+   "dist": 778,
+   "shooter": 26,
+   "target": 22,
+   "missile": 225,
+   "pov_is_shooter": false,
+   "from": [
+    2098,
+    386,
+    306
+   ],
+   "to": [
+    1320,
+    407,
+    306
+   ],
+   "score": 1.3
+  },
+  {
+   "kind": "05a",
+   "demo": "CA-6plus-2026_02_25-23_53_46.dm_91",
+   "map": "6plus",
+   "fire": 161.525,
+   "impact": 161.95,
+   "flight": 0.425,
+   "dist": 464,
+   "shooter": 24,
+   "target": 27,
+   "missile": 285,
+   "pov_is_shooter": false,
+   "from": [
+    1174,
+    675,
+    562
+   ],
+   "to": [
+    1278,
+    223,
+    566
+   ],
+   "score": 1.3
+  },
+  {
+   "kind": "05a",
+   "demo": "CA-6plus-2026_02_28-19_53_54.dm_91",
+   "map": "6plus",
+   "fire": 78.025,
+   "impact": 78.625,
+   "flight": 0.6,
+   "dist": 630,
+   "shooter": 5,
+   "target": 21,
+   "missile": 305,
+   "pov_is_shooter": false,
+   "from": [
+    551,
+    2636,
+    561
+   ],
+   "to": [
+    163,
+    2141,
+    532
+   ],
+   "score": 1.3
+  },
+  {
+   "kind": "05a",
+   "demo": "CA-6plus-2025_12_25-20_45_22.dm_91",
+   "map": "6plus",
+   "fire": 486.6,
+   "impact": 487.05,
+   "flight": 0.45,
+   "dist": 490,
+   "shooter": 20,
+   "target": 21,
+   "missile": 237,
+   "pov_is_shooter": false,
+   "from": [
+    1928,
+    30,
+    242
+   ],
+   "to": [
+    1617,
+    399,
+    328
+   ],
+   "score": 1.3
+  },
+  {
+   "kind": "05a",
+   "demo": "CA-6plus-2025_12_25-20_45_22.dm_91",
+   "map": "6plus",
+   "fire": 485.95,
+   "impact": 486.75,
+   "flight": 0.8,
+   "dist": 834,
+   "shooter": 9,
+   "target": 17,
+   "missile": 276,
+   "pov_is_shooter": false,
+   "from": [
+    1683,
+    2317,
+    672
+   ],
+   "to": [
+    2111,
+    1609,
+    565
+   ],
+   "score": 1.3
+  },
+  {
+   "kind": "05a",
+   "demo": "CA-6plus-2025_12_25-20_45_22.dm_91",
+   "map": "6plus",
+   "fire": 678.125,
+   "impact": 678.625,
+   "flight": 0.5,
+   "dist": 532,
+   "shooter": 34,
+   "target": 15,
+   "missile": 241,
+   "pov_is_shooter": false,
+   "from": [
+    1546,
+    2200,
+    561
+   ],
+   "to": [
+    1964,
+    1871,
+    547
+   ],
+   "score": 1.3
+  },
+  {
+   "kind": "05a",
+   "demo": "CA-6plus-2025_12_25-20_45_22.dm_91",
+   "map": "6plus",
+   "fire": 159.875,
+   "impact": 160.5,
+   "flight": 0.625,
+   "dist": 668,
+   "shooter": 2,
+   "target": 33,
+   "missile": 232,
+   "pov_is_shooter": false,
+   "from": [
+    2196,
+    1901,
+    561
+   ],
+   "to": [
+    1576,
+    2147,
+    530
+   ],
+   "score": 1.3
+  },
+  {
+   "kind": "05a",
+   "demo": "CA-6plus-2025_12_25-20_45_22.dm_91",
+   "map": "6plus",
+   "fire": 420.05,
+   "impact": 420.475,
+   "flight": 0.425,
+   "dist": 459,
+   "shooter": 0,
+   "target": 33,
+   "missile": 229,
+   "pov_is_shooter": false,
+   "from": [
+    1993,
+    775,
+    95
+   ],
+   "to": [
+    1749,
+    1156,
+    17
+   ],
+   "score": 1.3
+  },
+  {
+   "kind": "05a",
+   "demo": "CA-6plus-2025_12_25-20_45_22.dm_91",
+   "map": "6plus",
+   "fire": 663.525,
+   "impact": 664.3,
+   "flight": 0.775,
+   "dist": 818,
+   "shooter": 29,
+   "target": 15,
+   "missile": 229,
+   "pov_is_shooter": false,
+   "from": [
+    1534,
+    1944,
+    561
+   ],
+   "to": [
+    2310,
+    1690,
+    515
+   ],
+   "score": 1.3
+  },
+  {
+   "kind": "05a",
+   "demo": "CA-6plus-2025_12_25-20_45_22.dm_91",
+   "map": "6plus",
+   "fire": 20.85,
+   "impact": 21.325,
+   "flight": 0.475,
+   "dist": 499,
+   "shooter": 7,
+   "target": 34,
+   "missile": 239,
+   "pov_is_shooter": false,
+   "from": [
+    1969,
+    21,
+    242
+   ],
+   "to": [
+    1618,
+    372,
+    291
+   ],
+   "score": 1.3
+  },
+  {
+   "kind": "05a",
+   "demo": "CA-6plus-2025_12_25-20_45_22.dm_91",
+   "map": "6plus",
+   "fire": 68.925,
+   "impact": 69.425,
+   "flight": 0.5,
+   "dist": 534,
+   "shooter": 3,
+   "target": 15,
+   "missile": 286,
+   "pov_is_shooter": false,
+   "from": [
+    1495,
+    2163,
+    561
+   ],
+   "to": [
+    2008,
+    2021,
+    519
+   ],
+   "score": 1.3
+  },
+  {
+   "kind": "05a",
+   "demo": "CA-6plus-2025_12_25-20_45_22.dm_91",
+   "map": "6plus",
+   "fire": 139.1,
+   "impact": 139.625,
+   "flight": 0.525,
+   "dist": 591,
+   "shooter": 26,
+   "target": 1,
+   "missile": 339,
+   "pov_is_shooter": false,
+   "from": [
+    2105,
+    1678,
+    644
+   ],
+   "to": [
+    1692,
+    2096,
+    580
+   ],
+   "score": 1.3
+  },
+  {
+   "kind": "05a",
+   "demo": "CA-6plus-2025_12_27-19_34_33.dm_91",
+   "map": "6plus",
+   "fire": 151.625,
+   "impact": 152.45,
+   "flight": 0.825,
+   "dist": 869,
+   "shooter": 1,
+   "target": 37,
+   "missile": 245,
+   "pov_is_shooter": false,
+   "from": [
+    742,
+    982,
+    305
+   ],
+   "to": [
+    1602,
+    1105,
+    272
+   ],
+   "score": 1.3
+  },
+  {
+   "kind": "05a",
+   "demo": "CA-6plus-2025_12_27-19_34_33.dm_91",
+   "map": "6plus",
+   "fire": 489.0,
+   "impact": 489.725,
+   "flight": 0.725,
+   "dist": 760,
+   "shooter": 9,
+   "target": 28,
+   "missile": 257,
+   "pov_is_shooter": false,
+   "from": [
+    833,
+    906,
+    305
+   ],
+   "to": [
+    1571,
+    1086,
+    277
+   ],
+   "score": 1.3
+  },
+  {
+   "kind": "05a",
+   "demo": "CA-6plus-2025_12_27-19_34_33.dm_91",
+   "map": "6plus",
+   "fire": 43.175,
+   "impact": 43.75,
+   "flight": 0.575,
+   "dist": 624,
+   "shooter": 37,
+   "target": 1,
+   "missile": 290,
+   "pov_is_shooter": false,
+   "from": [
+    1327,
+    836,
+    575
+   ],
+   "to": [
+    1242,
+    220,
+    528
+   ],
+   "score": 1.3
+  },
+  {
+   "kind": "05a",
+   "demo": "CA-6plus-2025_12_27-19_34_33.dm_91",
+   "map": "6plus",
+   "fire": 494.7,
+   "impact": 495.55,
+   "flight": 0.85,
+   "dist": 885,
+   "shooter": 0,
+   "target": 18,
+   "missile": 279,
+   "pov_is_shooter": false,
+   "from": [
+    1292,
+    1429,
+    305
+   ],
+   "to": [
+    1439,
+    557,
+    273
+   ],
+   "score": 1.3
+  },
+  {
+   "kind": "05a",
+   "demo": "CA-6plus-2025_12_30-18_01_27.dm_91",
+   "map": "6plus",
+   "fire": 913.1,
+   "impact": 913.6,
+   "flight": 0.5,
+   "dist": 535,
+   "shooter": 9,
+   "target": 15,
+   "missile": 296,
+   "pov_is_shooter": false,
+   "from": [
+    305,
+    1893,
+    561
+   ],
+   "to": [
+    287,
+    2427,
+    529
+   ],
+   "score": 1.3
+  },
+  {
+   "kind": "05a",
+   "demo": "CA-6plus-2025_12_30-18_01_27.dm_91",
+   "map": "6plus",
+   "fire": 40.625,
+   "impact": 41.05,
+   "flight": 0.425,
+   "dist": 461,
+   "shooter": 18,
+   "target": 17,
+   "missile": 290,
+   "pov_is_shooter": false,
+   "from": [
+    1186,
+    446,
+    654
+   ],
+   "to": [
+    744,
+    493,
+    533
+   ],
+   "score": 1.3
+  },
+  {
+   "kind": "05a",
+   "demo": "CA-6plus-2025_12_30-18_01_27.dm_91",
+   "map": "6plus",
+   "fire": 46.675,
+   "impact": 47.15,
+   "flight": 0.475,
+   "dist": 510,
+   "shooter": 2,
+   "target": 7,
+   "missile": 251,
+   "pov_is_shooter": false,
+   "from": [
+    1437,
+    1313,
+    305
+   ],
+   "to": [
+    983,
+    1544,
+    280
+   ],
+   "score": 1.3
+  },
+  {
+   "kind": "05a",
+   "demo": "CA-6plus-2026_01_02-00_35_32.dm_91",
+   "map": "6plus",
+   "fire": 235.775,
+   "impact": 236.2,
+   "flight": 0.425,
+   "dist": 466,
+   "shooter": 2,
+   "target": 22,
+   "missile": 231,
+   "pov_is_shooter": false,
+   "from": [
+    1594,
+    1037,
+    49
+   ],
+   "to": [
+    1950,
+    1335,
+    13
+   ],
+   "score": 1.3
+  },
+  {
+   "kind": "05a",
+   "demo": "CA-6plus-2025_09_20-17_16_27.dm_91",
+   "map": "6plus",
+   "fire": 288.875,
+   "impact": 289.35,
+   "flight": 0.475,
+   "dist": 513,
+   "shooter": 11,
+   "target": 9,
+   "missile": 216,
+   "pov_is_shooter": false,
+   "from": [
+    828,
+    1676,
+    49
+   ],
+   "to": [
+    340,
+    1523,
+    6
+   ],
+   "score": 1.3
+  },
+  {
+   "kind": "05a",
+   "demo": "CA-6plus-2025_09_20-17_16_27.dm_91",
+   "map": "6plus",
+   "fire": 444.425,
+   "impact": 445.025,
+   "flight": 0.6,
+   "dist": 642,
+   "shooter": 2,
+   "target": 3,
+   "missile": 222,
+   "pov_is_shooter": false,
+   "from": [
+    2293,
+    1589,
+    697
+   ],
+   "to": [
+    2074,
+    995,
+    591
+   ],
+   "score": 1.3
+  },
+  {
+   "kind": "05a",
+   "demo": "CA-6plus-2025_09_20-17_16_27.dm_91",
+   "map": "6plus",
+   "fire": 272.075,
+   "impact": 272.575,
+   "flight": 0.5,
+   "dist": 531,
+   "shooter": 31,
+   "target": 15,
+   "missile": 212,
+   "pov_is_shooter": false,
+   "from": [
+    819,
+    530,
+    308
+   ],
+   "to": [
+    415,
+    758,
+    567
+   ],
+   "score": 1.3
+  },
+  {
+   "kind": "05a",
+   "demo": "CA-6plus-2025_09_20-17_16_27.dm_91",
+   "map": "6plus",
+   "fire": 1226.075,
+   "impact": 1226.625,
+   "flight": 0.55,
+   "dist": 587,
+   "shooter": 11,
+   "target": 9,
+   "missile": 255,
+   "pov_is_shooter": false,
+   "from": [
+    1939,
+    909,
+    49
+   ],
+   "to": [
+    1851,
+    1489,
+    33
+   ],
+   "score": 1.3
+  },
+  {
+   "kind": "05a",
+   "demo": "CA-6plus-2025_09_20-17_16_27.dm_91",
+   "map": "6plus",
+   "fire": 461.25,
+   "impact": 461.75,
+   "flight": 0.5,
+   "dist": 548,
+   "shooter": 11,
+   "target": 30,
+   "missile": 226,
+   "pov_is_shooter": false,
+   "from": [
+    2129,
+    1134,
+    605
+   ],
+   "to": [
+    2167,
+    1679,
+    566
+   ],
+   "score": 1.3
+  },
+  {
+   "kind": "05a",
+   "demo": "CA-6plus-2025_09_22-18_25_22.dm_91",
+   "map": "6plus",
+   "fire": 688.6,
+   "impact": 689.075,
+   "flight": 0.475,
+   "dist": 508,
+   "shooter": 20,
+   "target": 18,
+   "missile": 225,
+   "pov_is_shooter": false,
+   "from": [
+    2182,
+    1989,
+    561
+   ],
+   "to": [
+    1694,
+    2131,
+    550
+   ],
+   "score": 1.3
+  },
+  {
+   "kind": "05a",
+   "demo": "CA-6plus-2025_09_22-18_25_22.dm_91",
+   "map": "6plus",
+   "fire": 1164.125,
+   "impact": 1164.7,
+   "flight": 0.575,
+   "dist": 577,
+   "shooter": 22,
+   "target": 37,
+   "missile": 207,
+   "pov_is_shooter": false,
+   "from": [
+    2132,
+    1136,
+    561
+   ],
+   "to": [
+    2254,
+    1698,
+    515
+   ],
+   "score": 1.3
+  },
+  {
+   "kind": "05a",
+   "demo": "CA-6plus-2025_09_22-18_25_22.dm_91",
+   "map": "6plus",
+   "fire": 1035.2,
+   "impact": 1035.8,
+   "flight": 0.6,
+   "dist": 649,
+   "shooter": 12,
+   "target": 27,
+   "missile": 206,
+   "pov_is_shooter": false,
+   "from": [
+    1938,
+    1440,
+    49
+   ],
+   "to": [
+    1970,
+    792,
+    32
+   ],
+   "score": 1.3
+  },
+  {
+   "kind": "05a",
+   "demo": "CA-6plus-2025_09_22-18_25_22.dm_91",
+   "map": "6plus",
+   "fire": 51.05,
+   "impact": 51.675,
+   "flight": 0.625,
+   "dist": 649,
+   "shooter": 27,
+   "target": 0,
+   "missile": 272,
+   "pov_is_shooter": false,
+   "from": [
+    2134,
+    1964,
+    561
+   ],
+   "to": [
+    1520,
+    2173,
+    528
+   ],
+   "score": 1.3
+  },
+  {
+   "kind": "05a",
+   "demo": "CA-6plus-2025_09_22-18_25_22.dm_91",
+   "map": "6plus",
+   "fire": 477.9,
+   "impact": 478.375,
+   "flight": 0.475,
+   "dist": 522,
+   "shooter": 23,
+   "target": 15,
+   "missile": 233,
+   "pov_is_shooter": false,
+   "from": [
+    1645,
+    1654,
+    49
+   ],
+   "to": [
+    2081,
+    1370,
+    5
+   ],
+   "score": 1.3
+  },
+  {
+   "kind": "05a",
+   "demo": "CA-6plus-2025_09_22-18_25_22.dm_91",
+   "map": "6plus",
+   "fire": 200.375,
+   "impact": 201.225,
+   "flight": 0.85,
+   "dist": 892,
+   "shooter": 18,
+   "target": 31,
+   "missile": 255,
+   "pov_is_shooter": false,
+   "from": [
+    1949,
+    996,
+    49
+   ],
+   "to": [
+    1063,
+    1100,
+    39
+   ],
+   "score": 1.3
+  },
+  {
+   "kind": "05a",
+   "demo": "CA-6plus-2025_09_22-18_25_22.dm_91",
+   "map": "6plus",
+   "fire": 447.8,
+   "impact": 448.525,
+   "flight": 0.725,
+   "dist": 762,
+   "shooter": 12,
+   "target": 34,
+   "missile": 321,
+   "pov_is_shooter": false,
+   "from": [
+    1079,
+    1643,
+    50
+   ],
+   "to": [
+    1188,
+    2393,
+    133
+   ],
+   "score": 1.3
+  },
+  {
+   "kind": "05a",
+   "demo": "CA-6plus-2025_09_25-15_29_27.dm_91",
+   "map": "6plus",
+   "fire": 39.225,
+   "impact": 39.775,
+   "flight": 0.55,
+   "dist": 594,
+   "shooter": 1,
+   "target": 25,
+   "missile": 206,
+   "pov_is_shooter": false,
+   "from": [
+    93,
+    1128,
+    580
+   ],
+   "to": [
+    415,
+    1624,
+    524
+   ],
+   "score": 1.3
+  },
+  {
+   "kind": "05a",
+   "demo": "CA-6plus-2025_09_25-15_29_27.dm_91",
+   "map": "6plus",
+   "fire": 553.125,
+   "impact": 553.55,
+   "flight": 0.425,
+   "dist": 460,
+   "shooter": 21,
+   "target": 2,
+   "missile": 238,
+   "pov_is_shooter": false,
+   "from": [
+    1371,
+    864,
+    49
+   ],
+   "to": [
+    1095,
+    1230,
+    8
+   ],
+   "score": 1.3
+  },
+  {
+   "kind": "05a",
+   "demo": "CA-6plus-2025_09_25-15_29_27.dm_91",
+   "map": "6plus",
+   "fire": 141.0,
+   "impact": 141.55,
+   "flight": 0.55,
+   "dist": 582,
+   "shooter": 12,
+   "target": 2,
+   "missile": 229,
+   "pov_is_shooter": false,
+   "from": [
+    1982,
+    397,
+    629
+   ],
+   "to": [
+    2010,
+    -23,
+    227
+   ],
+   "score": 1.3
+  },
+  {
+   "kind": "05a",
+   "demo": "CA-6plus-2025_10_18-20_31_59.dm_91",
+   "map": "6plus",
+   "fire": 554.525,
+   "impact": 555.225,
+   "flight": 0.7,
+   "dist": 741,
+   "shooter": 23,
+   "target": 19,
+   "missile": 310,
+   "pov_is_shooter": false,
+   "from": [
+    1426,
+    2214,
+    681
+   ],
+   "to": [
+    780,
+    2569,
+    604
+   ],
+   "score": 1.3
+  },
+  {
+   "kind": "05a",
+   "demo": "CA-6plus-2025_10_18-20_31_59.dm_91",
+   "map": "6plus",
+   "fire": 36.05,
+   "impact": 36.675,
+   "flight": 0.625,
+   "dist": 692,
+   "shooter": 13,
+   "target": 7,
+   "missile": 281,
+   "pov_is_shooter": false,
+   "from": [
+    343,
+    1705,
+    561
+   ],
+   "to": [
+    262,
+    2392,
+    549
+   ],
+   "score": 1.3
+  },
+  {
+   "kind": "05a",
+   "demo": "CA-6plus-2025_10_18-20_31_59.dm_91",
+   "map": "6plus",
+   "fire": 576.8,
+   "impact": 577.6,
+   "flight": 0.8,
+   "dist": 837,
+   "shooter": 24,
+   "target": 27,
+   "missile": 318,
+   "pov_is_shooter": false,
+   "from": [
+    2600,
+    1422,
+    561
+   ],
+   "to": [
+    2615,
+    602,
+    395
+   ],
+   "score": 1.3
+  },
+  {
+   "kind": "05a",
+   "demo": "CA-6plus-2025_10_18-20_31_59.dm_91",
+   "map": "6plus",
+   "fire": 577.5,
+   "impact": 578.15,
+   "flight": 0.65,
+   "dist": 688,
+   "shooter": 27,
+   "target": 18,
+   "missile": 260,
+   "pov_is_shooter": false,
+   "from": [
+    2596,
+    583,
+    434
+   ],
+   "to": [
+    2611,
+    1262,
+    541
+   ],
+   "score": 1.3
+  },
+  {
+   "kind": "05a",
+   "demo": "CA-6plus-2026_05_28-20_23_05.dm_91",
+   "map": "6plus",
+   "fire": 272.475,
+   "impact": 273.325,
+   "flight": 0.85,
+   "dist": 885,
+   "shooter": 22,
+   "target": 13,
+   "missile": 241,
+   "pov_is_shooter": false,
+   "from": [
+    1301,
+    763,
+    560
+   ],
+   "to": [
+    1332,
+    1606,
+    294
+   ],
+   "score": 1.3
+  },
+  {
+   "kind": "05a",
+   "demo": "CA-6plus-2026_05_28-20_23_05.dm_91",
+   "map": "6plus",
+   "fire": 27.4,
+   "impact": 27.9,
+   "flight": 0.5,
+   "dist": 538,
+   "shooter": 21,
+   "target": 12,
+   "missile": 229,
+   "pov_is_shooter": false,
+   "from": [
+    1268,
+    856,
+    559
+   ],
+   "to": [
+    805,
+    888,
+    287
+   ],
+   "score": 1.3
+  },
+  {
+   "kind": "05a",
+   "demo": "CA-6plus-2026_05_28-20_23_05.dm_91",
+   "map": "6plus",
+   "fire": 79.075,
+   "impact": 79.575,
+   "flight": 0.5,
+   "dist": 587,
+   "shooter": 7,
+   "target": 27,
+   "missile": 291,
+   "pov_is_shooter": false,
+   "from": [
+    2568,
+    1419,
+    561
+   ],
+   "to": [
+    2140,
+    1819,
+    523
+   ],
+   "score": 1.3
+  },
+  {
+   "kind": "05a",
+   "demo": "CA-6plus-2026_05_28-20_23_05.dm_91",
+   "map": "6plus",
+   "fire": 168.175,
+   "impact": 168.85,
+   "flight": 0.675,
+   "dist": 712,
+   "shooter": 25,
+   "target": 29,
+   "missile": 289,
+   "pov_is_shooter": false,
+   "from": [
+    573,
+    510,
+    561
+   ],
+   "to": [
+    1284,
+    478,
+    537
+   ],
+   "score": 1.3
+  },
+  {
+   "kind": "05a",
+   "demo": "CA-6plus-2026_05_28-20_23_05.dm_91",
+   "map": "6plus",
+   "fire": 78.05,
+   "impact": 78.7,
+   "flight": 0.65,
+   "dist": 683,
+   "shooter": 4,
+   "target": 5,
+   "missile": 225,
+   "pov_is_shooter": false,
+   "from": [
+    2088,
+    1265,
+    49
+   ],
+   "to": [
+    1640,
+    1780,
+    17
+   ],
+   "score": 1.3
+  },
+  {
+   "kind": "05a",
+   "demo": "CA-6plus-2026_06_02-19_02_33.dm_91",
+   "map": "6plus",
+   "fire": 68.8,
+   "impact": 69.625,
+   "flight": 0.825,
+   "dist": 869,
+   "shooter": 10,
+   "target": 7,
+   "missile": 321,
+   "pov_is_shooter": false,
+   "from": [
+    1803,
+    1912,
+    560
+   ],
+   "to": [
+    1964,
+    1095,
+    311
+   ],
+   "score": 1.3
+  },
+  {
+   "kind": "05a",
+   "demo": "CA-6plus-2026_06_02-19_02_33.dm_91",
+   "map": "6plus",
+   "fire": 1500.175,
+   "impact": 1500.825,
+   "flight": 0.65,
+   "dist": 681,
+   "shooter": 0,
+   "target": 6,
+   "missile": 265,
+   "pov_is_shooter": false,
+   "from": [
+    419,
+    1162,
+    568
+   ],
+   "to": [
+    337,
+    1838,
+    541
+   ],
+   "score": 1.3
+  },
+  {
+   "kind": "05a",
+   "demo": "CA-6plus-2026_06_02-19_02_33.dm_91",
+   "map": "6plus",
+   "fire": 1485.475,
+   "impact": 1485.9,
+   "flight": 0.425,
+   "dist": 457,
+   "shooter": 9,
+   "target": 11,
+   "missile": 266,
+   "pov_is_shooter": false,
+   "from": [
+    1286,
+    1632,
+    64
+   ],
+   "to": [
+    1735,
+    1714,
+    48
+   ],
+   "score": 1.3
+  },
+  {
+   "kind": "05a",
+   "demo": "CA-6plus-2026_06_02-19_02_33.dm_91",
+   "map": "6plus",
+   "fire": 957.375,
+   "impact": 958.25,
+   "flight": 0.875,
+   "dist": 899,
+   "shooter": 12,
+   "target": 14,
+   "missile": 319,
+   "pov_is_shooter": false,
+   "from": [
+    1747,
+    704,
+    561
+   ],
+   "to": [
+    2610,
+    898,
+    401
+   ],
+   "score": 1.3
+  },
+  {
+   "kind": "05a",
+   "demo": "CA-6plus-2026_06_09-20_16_18.dm_91",
+   "map": "6plus",
+   "fire": 108.575,
+   "impact": 109.25,
+   "flight": 0.675,
+   "dist": 715,
+   "shooter": 17,
+   "target": 6,
+   "missile": 247,
+   "pov_is_shooter": false,
+   "from": [
+    986,
+    2570,
+    560
+   ],
+   "to": [
+    991,
+    1903,
+    302
+   ],
+   "score": 1.3
+  },
+  {
+   "kind": "05a",
+   "demo": "CA-6plus-2026_03_03-23_57_51.dm_91",
+   "map": "6plus",
+   "fire": 917.9,
+   "impact": 918.4,
+   "flight": 0.5,
+   "dist": 538,
+   "shooter": 21,
+   "target": 14,
+   "missile": 236,
+   "pov_is_shooter": false,
+   "from": [
+    2022,
+    77,
+    586
+   ],
+   "to": [
+    2090,
+    610,
+    567
+   ],
+   "score": 1.3
+  },
+  {
+   "kind": "05a",
+   "demo": "CA-6plus-2026_03_03-23_57_51.dm_91",
+   "map": "6plus",
+   "fire": 1104.175,
+   "impact": 1104.725,
+   "flight": 0.55,
+   "dist": 593,
+   "shooter": 2,
+   "target": 33,
+   "missile": 230,
+   "pov_is_shooter": false,
+   "from": [
+    2231,
+    1730,
+    562
+   ],
+   "to": [
+    1792,
+    2128,
+    582
+   ],
+   "score": 1.3
+  },
+  {
+   "kind": "05a",
+   "demo": "CA-6plus-2026_03_03-23_57_51.dm_91",
+   "map": "6plus",
+   "fire": 820.175,
+   "impact": 820.7,
+   "flight": 0.525,
+   "dist": 550,
+   "shooter": 25,
+   "target": 3,
+   "missile": 233,
+   "pov_is_shooter": false,
+   "from": [
+    1444,
+    822,
+    305
+   ],
+   "to": [
+    1323,
+    1358,
+    277
+   ],
+   "score": 1.3
+  },
+  {
+   "kind": "05a",
+   "demo": "CA-6plus-2026_03_03-23_57_51.dm_91",
+   "map": "6plus",
+   "fire": 685.45,
+   "impact": 685.975,
+   "flight": 0.525,
+   "dist": 557,
+   "shooter": 0,
+   "target": 11,
+   "missile": 249,
+   "pov_is_shooter": false,
+   "from": [
+    2383,
+    1363,
+    561
+   ],
+   "to": [
+    2049,
+    1808,
+    548
+   ],
+   "score": 1.3
+  },
+  {
+   "kind": "05a",
+   "demo": "CA-6plus-2026_03_03-23_57_51.dm_91",
+   "map": "6plus",
+   "fire": 154.7,
+   "impact": 155.525,
+   "flight": 0.825,
+   "dist": 866,
+   "shooter": 17,
+   "target": 3,
+   "missile": 239,
+   "pov_is_shooter": false,
+   "from": [
+    324,
+    1097,
+    751
+   ],
+   "to": [
+    729,
+    510,
+    259
+   ],
+   "score": 1.3
+  },
+  {
+   "kind": "05a",
+   "demo": "CA-6plus-2026_03_03-23_57_51.dm_91",
+   "map": "6plus",
+   "fire": 668.425,
+   "impact": 668.85,
+   "flight": 0.425,
+   "dist": 453,
+   "shooter": 2,
+   "target": 11,
+   "missile": 227,
+   "pov_is_shooter": false,
+   "from": [
+    2210,
+    1588,
+    561
+   ],
+   "to": [
+    1873,
+    1890,
+    536
+   ],
+   "score": 1.3
+  },
+  {
+   "kind": "05a",
+   "demo": "CA-6plus-2026_03_03-23_57_51.dm_91",
+   "map": "6plus",
+   "fire": 1017.125,
+   "impact": 1017.6,
+   "flight": 0.475,
+   "dist": 503,
+   "shooter": 29,
+   "target": 0,
+   "missile": 231,
+   "pov_is_shooter": false,
+   "from": [
+    2371,
+    599,
+    530
+   ],
+   "to": [
+    1870,
+    558,
+    536
+   ],
+   "score": 1.3
+  },
+  {
+   "kind": "05a",
+   "demo": "CA-6plus-2026_03_03-23_57_51.dm_91",
+   "map": "6plus",
+   "fire": 1104.075,
+   "impact": 1104.95,
+   "flight": 0.875,
+   "dist": 899,
+   "shooter": 29,
+   "target": 33,
+   "missile": 298,
+   "pov_is_shooter": false,
+   "from": [
+    2296,
+    1442,
+    561
+   ],
+   "to": [
+    1685,
+    2101,
+    544
+   ],
+   "score": 1.3
+  }
+ ],
+ "06c": [
+  {
+   "kind": "06c",
+   "demo": "CA-j0n3-ra3map13-2026_03_01-23_44_13.dm_91",
+   "map": "ra3map13",
+   "T": 839.425,
+   "centre": [
+    -404,
+    2002,
+    257
+   ],
+   "trails": 4,
+   "walkers": [
+    20,
+    28,
+    31,
+    21
+   ],
+   "missiles_after": 107,
+   "rails_after": 1,
+   "pov_dist": 404,
+   "score": 174.0
+  },
+  {
+   "kind": "06c",
+   "demo": "CA-ts_ca1-2026_04_01-20_55_40.dm_91",
+   "map": "ts_ca1",
+   "T": 71.175,
+   "centre": [
+    104,
+    493,
+    257
+   ],
+   "trails": 6,
+   "walkers": [
+    6,
+    7,
+    11,
+    12,
+    19,
+    28,
+    30
+   ],
+   "missiles_after": 82,
+   "rails_after": 1,
+   "pov_dist": 207,
+   "score": 144.5
+  },
+  {
+   "kind": "06c",
+   "demo": "CA-j0n3-ra3map13-2026_11_13-19_24_32.dm_91",
+   "map": "ra3map13",
+   "T": 438.15,
+   "centre": [
+    -382,
+    1906,
+    282
+   ],
+   "trails": 9,
+   "walkers": [
+    14,
+    15
+   ],
+   "missiles_after": 87,
+   "rails_after": 0,
+   "pov_dist": 1022,
+   "score": 143.5
+  },
+  {
+   "kind": "06c",
+   "demo": "CA-j0n3-ra3map13-2026_04_25-01_06_42.dm_91",
+   "map": "ra3map13",
+   "T": 23.25,
+   "centre": [
+    -699,
+    2478,
+    283
+   ],
+   "trails": 7,
+   "walkers": [
+    4,
+    23,
+    27
+   ],
+   "missiles_after": 74,
+   "rails_after": 4,
+   "pov_dist": 1323,
+   "score": 130.0
+  },
+  {
+   "kind": "06c",
+   "demo": "CA-j0n3-flyonrocket-2025_11_23-19_24_45.dm_91",
+   "map": "flyonrocket",
+   "T": 25.7,
+   "centre": [
+    76,
+    513,
+    257
+   ],
+   "trails": 6,
+   "walkers": [
+    16,
+    23,
+    36
+   ],
+   "missiles_after": 75,
+   "rails_after": 2,
+   "pov_dist": 451,
+   "score": 127.5
+  },
+  {
+   "kind": "06c",
+   "demo": "CA-j0n3-ra3map13-2026_04_19-17_17_22.dm_91",
+   "map": "ra3map13",
+   "T": 133.975,
+   "centre": [
+    -598,
+    2269,
+    282
+   ],
+   "trails": 4,
+   "walkers": [
+    34
+   ],
+   "missiles_after": 78,
+   "rails_after": 2,
+   "pov_dist": 65,
+   "score": 126.0
+  },
+  {
+   "kind": "06c",
+   "demo": "CA-j0n3-ra3map13-2026_08_06-20_46_01.dm_91",
+   "map": "ra3map13",
+   "T": 1055.475,
+   "centre": [
+    -537,
+    2254,
+    257
+   ],
+   "trails": 9,
+   "walkers": [
+    37,
+    23
+   ],
+   "missiles_after": 71,
+   "rails_after": 4,
+   "pov_dist": 971,
+   "score": 125.5
+  },
+  {
+   "kind": "06c",
+   "demo": "CA-j0n3-okremix-2026_04_25-20_32_15.dm_91",
+   "map": "okremix",
+   "T": 446.925,
+   "centre": [
+    -1506,
+    1844,
+    1028
+   ],
+   "trails": 5,
+   "walkers": [
+    7
+   ],
+   "missiles_after": 76,
+   "rails_after": 2,
+   "pov_dist": 703,
+   "score": 124.0
+  },
+  {
+   "kind": "06c",
+   "demo": "CA-j0n3-ra3map13pro-2026_01_19-19_04_02.dm_91",
+   "map": "ra3map13pro",
+   "T": 487.325,
+   "centre": [
+    -604,
+    2268,
+    258
+   ],
+   "trails": 9,
+   "walkers": [
+    9
+   ],
+   "missiles_after": 74,
+   "rails_after": 1,
+   "pov_dist": 632,
+   "score": 123.5
+  },
+  {
+   "kind": "06c",
+   "demo": "CA-j0n3-OKREMIX-2025_05_23-22_55_32.dm_91",
+   "map": "OKREMIX",
+   "T": 108.225,
+   "centre": [
+    -1170,
+    4164,
+    577
+   ],
+   "trails": 4,
+   "walkers": [
+    13,
+    30,
+    32,
+    7
+   ],
+   "missiles_after": 67,
+   "rails_after": 3,
+   "pov_dist": 1376,
+   "score": 117.0
+  },
+  {
+   "kind": "06c",
+   "demo": "CA-j0n3-ra3map13-2026_11_13-19_24_32.dm_91",
+   "map": "ra3map13",
+   "T": 499.675,
+   "centre": [
+    -602,
+    1995,
+    272
+   ],
+   "trails": 24,
+   "walkers": [
+    1,
+    17
+   ],
+   "missiles_after": 57,
+   "rails_after": 0,
+   "pov_dist": 225,
+   "score": 113.5
+  },
+  {
+   "kind": "06c",
+   "demo": "CA-j0n3-okremix-2025_12_02-20_57_24.dm_91",
+   "map": "okremix",
+   "T": 714.225,
+   "centre": [
+    -1456,
+    2008,
+    1025
+   ],
+   "trails": 6,
+   "walkers": [
+    2,
+    5,
+    19
+   ],
+   "missiles_after": 66,
+   "rails_after": 1,
+   "pov_dist": 1044,
+   "score": 112.5
+  },
+  {
+   "kind": "06c",
+   "demo": "CA-j0n3-overkill-2025_06_12-20_50_08.dm_91",
+   "map": "overkill",
+   "T": 819.5,
+   "centre": [
+    86,
+    1449,
+    577
+   ],
+   "trails": 7,
+   "walkers": [
+    12,
+    13,
+    29,
+    28
+   ],
+   "missiles_after": 63,
+   "rails_after": 1,
+   "pov_dist": 340,
+   "score": 111.0
+  },
+  {
+   "kind": "06c",
+   "demo": "CA-j0n3-campgrounds-2026_01_04-02_24_12.dm_91",
+   "map": "campgrounds",
+   "T": 443.925,
+   "centre": [
+    -91,
+    -837,
+    547
+   ],
+   "trails": 5,
+   "walkers": [
+    10,
+    2
+   ],
+   "missiles_after": 65,
+   "rails_after": 1,
+   "pov_dist": 147,
+   "score": 108.0
+  },
+  {
+   "kind": "06c",
+   "demo": "CA-j0n3-ra3map13-2026_03_01-23_44_13.dm_91",
+   "map": "ra3map13",
+   "T": 1154.775,
+   "centre": [
+    -630,
+    2498,
+    257
+   ],
+   "trails": 7,
+   "walkers": [
+    7,
+    12
+   ],
+   "missiles_after": 62,
+   "rails_after": 2,
+   "pov_dist": 722,
+   "score": 107.0
+  },
+  {
+   "kind": "06c",
+   "demo": "CA-j0n3-6plus-2026_11_02-19_40_18.dm_91",
+   "map": "6plus",
+   "T": 820.175,
+   "centre": [
+    1700,
+    383,
+    513
+   ],
+   "trails": 5,
+   "walkers": [
+    1,
+    28,
+    30,
+    0,
+    35
+   ],
+   "missiles_after": 54,
+   "rails_after": 4,
+   "pov_dist": 194,
+   "score": 102.0
+  },
+  {
+   "kind": "06c",
+   "demo": "CA-j0n3-okremix-2025_05_13-22_49_57.dm_91",
+   "map": "okremix",
+   "T": 22.225,
+   "centre": [
+    -559,
+    4083,
+    648
+   ],
+   "trails": 7,
+   "walkers": [
+    0,
+    4,
+    26,
+    27
+   ],
+   "missiles_after": 55,
+   "rails_after": 2,
+   "pov_dist": 1730,
+   "score": 100.5
+  },
+  {
+   "kind": "06c",
+   "demo": "CA-6Plus-2026_02_04-18_53_31.dm_91",
+   "map": "6Plus",
+   "T": 591.275,
+   "centre": [
+    2379,
+    1397,
+    513
+   ],
+   "trails": 4,
+   "walkers": [
+    0,
+    1,
+    7,
+    9,
+    11,
+    20,
+    28,
+    26
+   ],
+   "missiles_after": 52,
+   "rails_after": 1,
+   "pov_dist": 1022,
+   "score": 99.5
+  },
+  {
+   "kind": "06c",
+   "demo": "CA-j0n3-ts_ca1-2026_08_11-20_00_30.dm_91",
+   "map": "ts_ca1",
+   "T": 197.375,
+   "centre": [
+    547,
+    -355,
+    321
+   ],
+   "trails": 4,
+   "walkers": [
+    21
+   ],
+   "missiles_after": 62,
+   "rails_after": 0,
+   "pov_dist": 871,
+   "score": 99.0
+  },
+  {
+   "kind": "06c",
+   "demo": "CA-okremix-2026_06_02-23_39_33.dm_91",
+   "map": "okremix",
+   "T": 193.775,
+   "centre": [
+    -1428,
+    2878,
+    1057
+   ],
+   "trails": 7,
+   "walkers": [
+    19,
+    23
+   ],
+   "missiles_after": 57,
+   "rails_after": 1,
+   "pov_dist": 955,
+   "score": 98.0
+  },
+  {
+   "kind": "06c",
+   "demo": "CA-j0n3-okremix-2026_09_29-23_32_40.dm_91",
+   "map": "okremix",
+   "T": 1176.375,
+   "centre": [
+    -1395,
+    2473,
+    1070
+   ],
+   "trails": 10,
+   "walkers": [
+    22,
+    23,
+    2
+   ],
+   "missiles_after": 54,
+   "rails_after": 0,
+   "pov_dist": 641,
+   "score": 97.0
+  },
+  {
+   "kind": "06c",
+   "demo": "CA-j0n3-okremix-2026_02_03-00_00_00.dm_91",
+   "map": "okremix",
+   "T": 163.1,
+   "centre": [
+    -1559,
+    4113,
+    577
+   ],
+   "trails": 7,
+   "walkers": [
+    23,
+    14
+   ],
+   "missiles_after": 56,
+   "rails_after": 0,
+   "pov_dist": 1090,
+   "score": 95.0
+  },
+  {
+   "kind": "06c",
+   "demo": "CA-j0n3-ra3map13pro-2025_06_07-22_01_16.dm_91",
+   "map": "ra3map13pro",
+   "T": 464.075,
+   "centre": [
+    -2157,
+    1148,
+    52
+   ],
+   "trails": 6,
+   "walkers": [
+    16
+   ],
+   "missiles_after": 58,
+   "rails_after": 0,
+   "pov_dist": 941,
+   "score": 95.0
+  },
+  {
+   "kind": "06c",
+   "demo": "CA-j0n3-ts_ca1-2026_02_22-22_57_59.dm_91",
+   "map": "ts_ca1",
+   "T": 1230.85,
+   "centre": [
+    513,
+    -1098,
+    307
+   ],
+   "trails": 5,
+   "walkers": [
+    5,
+    34
+   ],
+   "missiles_after": 56,
+   "rails_after": 1,
+   "pov_dist": 1196,
+   "score": 94.5
+  },
+  {
+   "kind": "06c",
+   "demo": "CA-j0n3-okremix-2026_07_05-19_25_19.dm_91",
+   "map": "okremix",
+   "T": 622.575,
+   "centre": [
+    -1438,
+    2187,
+    1026
+   ],
+   "trails": 4,
+   "walkers": [
+    12,
+    7,
+    6
+   ],
+   "missiles_after": 55,
+   "rails_after": 1,
+   "pov_dist": 793,
+   "score": 94.0
+  },
+  {
+   "kind": "06c",
+   "demo": "CA-okremix-2026_01_03-20_11_10.dm_91",
+   "map": "okremix",
+   "T": 929.975,
+   "centre": [
+    -271,
+    2036,
+    780
+   ],
+   "trails": 6,
+   "walkers": [
+    16,
+    29
+   ],
+   "missiles_after": 54,
+   "rails_after": 2,
+   "pov_dist": 578,
+   "score": 94.0
+  },
+  {
+   "kind": "06c",
+   "demo": "CA-j0n3-ra3map13-2026_08_06-20_46_01.dm_91",
+   "map": "ra3map13",
+   "T": 501.75,
+   "centre": [
+    -1360,
+    2599,
+    265
+   ],
+   "trails": 16,
+   "walkers": [
+    3
+   ],
+   "missiles_after": 50,
+   "rails_after": 0,
+   "pov_dist": 405,
+   "score": 93.0
+  },
+  {
+   "kind": "06c",
+   "demo": "CA-OKREMIX-2025_07_08-19_29_48.dm_91",
+   "map": "OKREMIX",
+   "T": 805.2,
+   "centre": [
+    -1487,
+    1998,
+    1054
+   ],
+   "trails": 6,
+   "walkers": [
+    9,
+    26,
+    10
+   ],
+   "missiles_after": 52,
+   "rails_after": 1,
+   "pov_dist": 1197,
+   "score": 91.5
+  },
+  {
+   "kind": "06c",
+   "demo": "CA-j0n3-okremix-2025_11_17-18_32_42.dm_91",
+   "map": "okremix",
+   "T": 585.25,
+   "centre": [
+    -1363,
+    2414,
+    1059
+   ],
+   "trails": 5,
+   "walkers": [
+    21
+   ],
+   "missiles_after": 53,
+   "rails_after": 3,
+   "pov_dist": 949,
+   "score": 91.0
+  },
+  {
+   "kind": "06c",
+   "demo": "CA-j0n3-ra3map13-2026_03_24-20_13_56.dm_91",
+   "map": "ra3map13",
+   "T": 747.675,
+   "centre": [
+    -1389,
+    2713,
+    341
+   ],
+   "trails": 24,
+   "walkers": [
+    16,
+    0
+   ],
+   "missiles_after": 40,
+   "rails_after": 2,
+   "pov_dist": 304,
+   "score": 91.0
+  },
+  {
+   "kind": "06c",
+   "demo": "CA-j0n3-6plus-2026_06_28-18_41_35.dm_91",
+   "map": "6plus",
+   "T": 1133.075,
+   "centre": [
+    2060,
+    1723,
+    519
+   ],
+   "trails": 15,
+   "walkers": [
+    25
+   ],
+   "missiles_after": 48,
+   "rails_after": 1,
+   "pov_dist": 662,
+   "score": 90.5
+  },
+  {
+   "kind": "06c",
+   "demo": "CA-j0n3-ra3map13-2026_11_20-20_47_37.dm_91",
+   "map": "ra3map13",
+   "T": 613.675,
+   "centre": [
+    -475,
+    2025,
+    257
+   ],
+   "trails": 6,
+   "walkers": [
+    28
+   ],
+   "missiles_after": 49,
+   "rails_after": 6,
+   "pov_dist": 599,
+   "score": 90.5
+  },
+  {
+   "kind": "06c",
+   "demo": "CA-j0n3-hiddenfortress-2026_01_02-01_22_31.dm_91",
+   "map": "hiddenfortress",
+   "T": 1229.4,
+   "centre": [
+    -1383,
+    -161,
+    401
+   ],
+   "trails": 7,
+   "walkers": [
+    2,
+    9,
+    3,
+    6
+   ],
+   "missiles_after": 50,
+   "rails_after": 0,
+   "pov_dist": 203,
+   "score": 90.0
+  },
+  {
+   "kind": "06c",
+   "demo": "CA-6plus-2026_10_06-20_18_44.dm_91",
+   "map": "6plus",
+   "T": 302.75,
+   "centre": [
+    1900,
+    1909,
+    513
+   ],
+   "trails": 4,
+   "walkers": [
+    6,
+    13,
+    28
+   ],
+   "missiles_after": 51,
+   "rails_after": 2,
+   "pov_dist": 646,
+   "score": 89.5
+  },
+  {
+   "kind": "06c",
+   "demo": "CA-j0n3-drunkenmummy-2025_08_09-17_16_37.dm_91",
+   "map": "drunkenmummy",
+   "T": 487.475,
+   "centre": [
+    296,
+    -2382,
+    1221
+   ],
+   "trails": 11,
+   "walkers": [
+    3,
+    18,
+    15
+   ],
+   "missiles_after": 45,
+   "rails_after": 3,
+   "pov_dist": 1749,
+   "score": 89.0
+  },
+  {
+   "kind": "06c",
+   "demo": "CA-j0n3-okremix-2025_10_29-19_43_47.dm_91",
+   "map": "okremix",
+   "T": 1076.0,
+   "centre": [
+    -1435,
+    2887,
+    1053
+   ],
+   "trails": 11,
+   "walkers": [
+    11,
+    17
+   ],
+   "missiles_after": 46,
+   "rails_after": 3,
+   "pov_dist": 631,
+   "score": 88.5
+  },
+  {
+   "kind": "06c",
+   "demo": "CA-j0n3-okremix-2025_12_04-20_59_03.dm_91",
+   "map": "okremix",
+   "T": 592.2,
+   "centre": [
+    -1381,
+    2976,
+    963
+   ],
+   "trails": 7,
+   "walkers": [
+    32,
+    9,
+    33
+   ],
+   "missiles_after": 49,
+   "rails_after": 1,
+   "pov_dist": 250,
+   "score": 88.0
+  },
+  {
+   "kind": "06c",
+   "demo": "CA-j0n3-quarantine-2025_12_16-17_05_38.dm_91",
+   "map": "quarantine",
+   "T": 777.875,
+   "centre": [
+    1000,
+    481,
+    661
+   ],
+   "trails": 8,
+   "walkers": [
+    1,
+    2,
+    25
+   ],
+   "missiles_after": 49,
+   "rails_after": 0,
+   "pov_dist": 208,
+   "score": 87.5
+  },
+  {
+   "kind": "06c",
+   "demo": "CA-ra3map13-2026_09_10-23_54_38.dm_91",
+   "map": "ra3map13",
+   "T": 68.475,
+   "centre": [
+    -194,
+    1555,
+    273
+   ],
+   "trails": 18,
+   "walkers": [
+    6,
+    13,
+    21,
+    30
+   ],
+   "missiles_after": 40,
+   "rails_after": 1,
+   "pov_dist": 471,
+   "score": 87.5
+  },
+  {
+   "kind": "06c",
+   "demo": "CA-j0n3-6plus-2025_07_10-20_54_15.dm_91",
+   "map": "6plus",
+   "T": 577.175,
+   "centre": [
+    1896,
+    416,
+    513
+   ],
+   "trails": 6,
+   "walkers": [
+    2,
+    25,
+    29
+   ],
+   "missiles_after": 50,
+   "rails_after": 0,
+   "pov_dist": 353,
+   "score": 87.0
+  },
+  {
+   "kind": "06c",
+   "demo": "CA-j0n3-aadm2-2026_12_07-18_50_47.dm_91",
+   "map": "aadm2",
+   "T": 1140.8,
+   "centre": [
+    560,
+    -850,
+    295
+   ],
+   "trails": 13,
+   "walkers": [
+    13
+   ],
+   "missiles_after": 48,
+   "rails_after": 0,
+   "pov_dist": 249,
+   "score": 87.0
+  },
+  {
+   "kind": "06c",
+   "demo": "CA-j0n3-ra3map13-2026_08_06-20_46_01.dm_91",
+   "map": "ra3map13",
+   "T": 514.475,
+   "centre": [
+    -282,
+    2015,
+    335
+   ],
+   "trails": 7,
+   "walkers": [
+    19
+   ],
+   "missiles_after": 50,
+   "rails_after": 2,
+   "pov_dist": 1473,
+   "score": 87.0
+  },
+  {
+   "kind": "06c",
+   "demo": "CA-j0n3-ra3map13pro-2026_01_19-19_04_02.dm_91",
+   "map": "ra3map13pro",
+   "T": 399.45,
+   "centre": [
+    -908,
+    2764,
+    257
+   ],
+   "trails": 5,
+   "walkers": [
+    9,
+    18
+   ],
+   "missiles_after": 50,
+   "rails_after": 2,
+   "pov_dist": 525,
+   "score": 87.0
+  },
+  {
+   "kind": "06c",
+   "demo": "CA-j0n3-okremix-2026_06_22-20_23_02.dm_91",
+   "map": "okremix",
+   "T": 208.55,
+   "centre": [
+    -1459,
+    1900,
+    1027
+   ],
+   "trails": 8,
+   "walkers": [
+    25
+   ],
+   "missiles_after": 51,
+   "rails_after": 0,
+   "pov_dist": 811,
+   "score": 86.5
+  },
+  {
+   "kind": "06c",
+   "demo": "CA-j0n3-okremix-2026_05_12-21_17_34.dm_91",
+   "map": "okremix",
+   "T": 889.5,
+   "centre": [
+    -2209,
+    3008,
+    578
+   ],
+   "trails": 8,
+   "walkers": [
+    5
+   ],
+   "missiles_after": 49,
+   "rails_after": 2,
+   "pov_dist": 719,
+   "score": 86.5
+  },
+  {
+   "kind": "06c",
+   "demo": "CA-j0n3-quarantine-2026_12_08-23_34_18.dm_91",
+   "map": "quarantine",
+   "T": 358.2,
+   "centre": [
+    816,
+    52,
+    686
+   ],
+   "trails": 5,
+   "walkers": [
+    12
+   ],
+   "missiles_after": 53,
+   "rails_after": 0,
+   "pov_dist": 632,
+   "score": 86.5
+  },
+  {
+   "kind": "06c",
+   "demo": "CA-j0n3-ra3map1-2026_06_07-20_20_52.dm_91",
+   "map": "ra3map1",
+   "T": 367.825,
+   "centre": [
+    1575,
+    502,
+    -133
+   ],
+   "trails": 5,
+   "walkers": [
+    12
+   ],
+   "missiles_after": 53,
+   "rails_after": 0,
+   "pov_dist": 2189,
+   "score": 86.5
+  },
+  {
+   "kind": "06c",
+   "demo": "CA-j0n3-ra3map13-2026_11_13-19_24_32.dm_91",
+   "map": "ra3map13",
+   "T": 532.225,
+   "centre": [
+    -515,
+    2228,
+    257
+   ],
+   "trails": 5,
+   "walkers": [
+    15
+   ],
+   "missiles_after": 52,
+   "rails_after": 1,
+   "pov_dist": 80,
+   "score": 86.5
+  },
+  {
+   "kind": "06c",
+   "demo": "CA-j0n3-okremix-2026_05_12-21_17_34.dm_91",
+   "map": "okremix",
+   "T": 886.45,
+   "centre": [
+    -2236,
+    3193,
+    587
+   ],
+   "trails": 6,
+   "walkers": [
+    5
+   ],
+   "missiles_after": 48,
+   "rails_after": 4,
+   "pov_dist": 573,
+   "score": 86.0
+  },
+  {
+   "kind": "06c",
+   "demo": "CA-j0n3-campgrounds-2025_09_22-23_22_00.dm_91",
+   "map": "campgrounds",
+   "T": 849.65,
+   "centre": [
+    163,
+    -792,
+    513
+   ],
+   "trails": 4,
+   "walkers": [
+    4,
+    10,
+    11,
+    12
+   ],
+   "missiles_after": 47,
+   "rails_after": 2,
+   "pov_dist": 717,
+   "score": 85.5
+  },
+  {
+   "kind": "06c",
+   "demo": "CA-j0n3-okremix-2025_12_02-20_57_24.dm_91",
+   "map": "okremix",
+   "T": 308.05,
+   "centre": [
+    -1357,
+    2682,
+    1042
+   ],
+   "trails": 5,
+   "walkers": [
+    25
+   ],
+   "missiles_after": 51,
+   "rails_after": 1,
+   "pov_dist": 1159,
+   "score": 85.0
+  },
+  {
+   "kind": "06c",
+   "demo": "CA-j0n3-asylumplus-2026_01_14-00_41_44.dm_91",
+   "map": "asylumplus",
+   "T": 159.25,
+   "centre": [
+    -279,
+    -743,
+    409
+   ],
+   "trails": 6,
+   "walkers": [
+    11,
+    13,
+    1
+   ],
+   "missiles_after": 48,
+   "rails_after": 0,
+   "pov_dist": 75,
+   "score": 84.0
+  },
+  {
+   "kind": "06c",
+   "demo": "CA-okremix-2025_09_10-20_40_01.dm_91",
+   "map": "okremix",
+   "T": 575.1,
+   "centre": [
+    -1482,
+    1982,
+    1026
+   ],
+   "trails": 5,
+   "walkers": [
+    2,
+    14
+   ],
+   "missiles_after": 50,
+   "rails_after": 0,
+   "pov_dist": 762,
+   "score": 84.0
+  },
+  {
+   "kind": "06c",
+   "demo": "CA-j0n3-okremix-2026_06_29-21_09_03.dm_91",
+   "map": "okremix",
+   "T": 1386.1,
+   "centre": [
+    -1591,
+    1856,
+    1221
+   ],
+   "trails": 10,
+   "walkers": [
+    10,
+    15,
+    4
+   ],
+   "missiles_after": 43,
+   "rails_after": 2,
+   "pov_dist": 997,
+   "score": 83.5
+  },
+  {
+   "kind": "06c",
+   "demo": "CA-j0n3-ra3map13-2026_05_25-20_02_05.dm_91",
+   "map": "ra3map13",
+   "T": 821.725,
+   "centre": [
+    -542,
+    1920,
+    257
+   ],
+   "trails": 14,
+   "walkers": [
+    11
+   ],
+   "missiles_after": 41,
+   "rails_after": 4,
+   "pov_dist": 363,
+   "score": 83.5
+  },
+  {
+   "kind": "06c",
+   "demo": "CA-j0n3-ra3map13-2026_10_25-01_47_07.dm_91",
+   "map": "ra3map13",
+   "T": 739.425,
+   "centre": [
+    -1392,
+    2691,
+    367
+   ],
+   "trails": 17,
+   "walkers": [
+    11
+   ],
+   "missiles_after": 42,
+   "rails_after": 1,
+   "pov_dist": 674,
+   "score": 83.5
+  },
+  {
+   "kind": "06c",
+   "demo": "CA-j0n3-6plus-2026_01_05-19_59_26.dm_91",
+   "map": "6plus",
+   "T": 892.2,
+   "centre": [
+    2004,
+    673,
+    513
+   ],
+   "trails": 5,
+   "walkers": [
+    6,
+    19,
+    22,
+    24,
+    0,
+    9
+   ],
+   "missiles_after": 43,
+   "rails_after": 1,
+   "pov_dist": 461,
+   "score": 83.0
+  },
+  {
+   "kind": "06c",
+   "demo": "CA-j0n3-proverek2-2025_05_19-20_12_04.dm_91",
+   "map": "proverek2",
+   "T": 222.7,
+   "centre": [
+    -1272,
+    -1610,
+    544
+   ],
+   "trails": 4,
+   "walkers": [
+    5,
+    3
+   ],
+   "missiles_after": 49,
+   "rails_after": 1,
+   "pov_dist": 1392,
+   "score": 83.0
+  },
+  {
+   "kind": "06c",
+   "demo": "CA-j0n3-ra3map13-2026_08_06-20_46_01.dm_91",
+   "map": "ra3map13",
+   "T": 92.45,
+   "centre": [
+    -554,
+    2201,
+    328
+   ],
+   "trails": 12,
+   "walkers": [
+    35,
+    12,
+    19,
+    24
+   ],
+   "missiles_after": 42,
+   "rails_after": 0,
+   "pov_dist": 1047,
+   "score": 83.0
+  },
+  {
+   "kind": "06c",
+   "demo": "CA-j0n3-6plus-2026_09_17-20_17_50.dm_91",
+   "map": "6plus",
+   "T": 19.85,
+   "centre": [
+    2274,
+    1661,
+    513
+   ],
+   "trails": 4,
+   "walkers": [
+    2,
+    12,
+    22,
+    6,
+    16,
+    17,
+    25
+   ],
+   "missiles_after": 40,
+   "rails_after": 3,
+   "pov_dist": 990,
+   "score": 82.5
+  },
+  {
+   "kind": "06c",
+   "demo": "CA-j0n3-okremix-2025_11_17-18_32_42.dm_91",
+   "map": "okremix",
+   "T": 521.325,
+   "centre": [
+    -1338,
+    2153,
+    1064
+   ],
+   "trails": 7,
+   "walkers": [
+    3
+   ],
+   "missiles_after": 48,
+   "rails_after": 1,
+   "pov_dist": 1124,
+   "score": 82.5
+  },
+  {
+   "kind": "06c",
+   "demo": "CA-j0n3-ts_ca1-2026_05_14-00_22_49.dm_91",
+   "map": "ts_ca1",
+   "T": 559.425,
+   "centre": [
+    837,
+    -956,
+    341
+   ],
+   "trails": 4,
+   "walkers": [
+    27
+   ],
+   "missiles_after": 50,
+   "rails_after": 1,
+   "pov_dist": 1018,
+   "score": 82.5
+  },
+  {
+   "kind": "06c",
+   "demo": "CA-j0n3-campgrounds-2025_11_26-01_01_54.dm_91",
+   "map": "campgrounds",
+   "T": 971.45,
+   "centre": [
+    -602,
+    -826,
+    513
+   ],
+   "trails": 5,
+   "walkers": [
+    5
+   ],
+   "missiles_after": 50,
+   "rails_after": 0,
+   "pov_dist": 80,
+   "score": 82.0
+  },
+  {
+   "kind": "06c",
+   "demo": "CA-j0n3-okremix-2025_11_12-20_13_19.dm_91",
+   "map": "okremix",
+   "T": 1275.2,
+   "centre": [
+    -1442,
+    1670,
+    1025
+   ],
+   "trails": 8,
+   "walkers": [
+    1
+   ],
+   "missiles_after": 48,
+   "rails_after": 0,
+   "pov_dist": 1093,
+   "score": 82.0
+  },
+  {
+   "kind": "06c",
+   "demo": "CA-j0n3-okremix-2026_07_01-01_00_19.dm_91",
+   "map": "okremix",
+   "T": 1223.875,
+   "centre": [
+    -1567,
+    2127,
+    1027
+   ],
+   "trails": 5,
+   "walkers": [
+    24
+   ],
+   "missiles_after": 49,
+   "rails_after": 1,
+   "pov_dist": 874,
+   "score": 82.0
+  },
+  {
+   "kind": "06c",
+   "demo": "CA-j0n3-on_xra3map1-2026_11_17-19_16_50.dm_91",
+   "map": "on_xra3map1",
+   "T": 1170.8,
+   "centre": [
+    -3896,
+    577,
+    28
+   ],
+   "trails": 9,
+   "walkers": [
+    12
+   ],
+   "missiles_after": 45,
+   "rails_after": 2,
+   "pov_dist": 610,
+   "score": 81.5
+  },
+  {
+   "kind": "06c",
+   "demo": "CA-j0n3-hiddenfortress-2026_01_02-01_22_31.dm_91",
+   "map": "hiddenfortress",
+   "T": 1233.55,
+   "centre": [
+    -1032,
+    98,
+    498
+   ],
+   "trails": 6,
+   "walkers": [
+    2,
+    8,
+    11
+   ],
+   "missiles_after": 45,
+   "rails_after": 1,
+   "pov_dist": 315,
+   "score": 81.0
+  },
+  {
+   "kind": "06c",
+   "demo": "CA-j0n3-okremix-2026_06_11-19_51_45.dm_91",
+   "map": "okremix",
+   "T": 542.275,
+   "centre": [
+    -1436,
+    2726,
+    1028
+   ],
+   "trails": 4,
+   "walkers": [
+    1
+   ],
+   "missiles_after": 47,
+   "rails_after": 3,
+   "pov_dist": 1015,
+   "score": 81.0
+  },
+  {
+   "kind": "06c",
+   "demo": "CA-deadofwinter-2026_11_23-17_52_21.dm_91",
+   "map": "deadofwinter",
+   "T": 328.725,
+   "centre": [
+    -19,
+    257,
+    577
+   ],
+   "trails": 4,
+   "walkers": [
+    3,
+    18,
+    20
+   ],
+   "missiles_after": 46,
+   "rails_after": 1,
+   "pov_dist": 929,
+   "score": 80.5
+  },
+  {
+   "kind": "06c",
+   "demo": "CA-j0n3-okremix-2026_02_16-17_58_19.dm_91",
+   "map": "okremix",
+   "T": 1288.15,
+   "centre": [
+    -2140,
+    3314,
+    286
+   ],
+   "trails": 8,
+   "walkers": [
+    13
+   ],
+   "missiles_after": 45,
+   "rails_after": 2,
+   "pov_dist": 1135,
+   "score": 80.5
+  },
+  {
+   "kind": "06c",
+   "demo": "CA-j0n3-ra3map13-2026_02_23-20_18_49.dm_91",
+   "map": "ra3map13",
+   "T": 24.55,
+   "centre": [
+    -384,
+    2487,
+    267
+   ],
+   "trails": 5,
+   "walkers": [
+    28
+   ],
+   "missiles_after": 49,
+   "rails_after": 0,
+   "pov_dist": 1710,
+   "score": 80.5
+  },
+  {
+   "kind": "06c",
+   "demo": "CA-j0n3-okremix-2026_09_22-19_20_32.dm_91",
+   "map": "okremix",
+   "T": 1127.675,
+   "centre": [
+    -1547,
+    2400,
+    1069
+   ],
+   "trails": 4,
+   "walkers": [
+    3,
+    5
+   ],
+   "missiles_after": 48,
+   "rails_after": 0,
+   "pov_dist": 409,
+   "score": 80.0
+  },
+  {
+   "kind": "06c",
+   "demo": "CA-j0n3-supplice-2026_06_03-00_05_21.dm_91",
+   "map": "supplice",
+   "T": 615.975,
+   "centre": [
+    -2266,
+    -1663,
+    712
+   ],
+   "trails": 20,
+   "walkers": [
+    6,
+    17,
+    15
+   ],
+   "missiles_after": 32,
+   "rails_after": 4,
+   "pov_dist": 712,
+   "score": 80.0
+  },
+  {
+   "kind": "06c",
+   "demo": "CA-overkill-2025_12_14-18_35_08.dm_91",
+   "map": "overkill",
+   "T": 362.575,
+   "centre": [
+    673,
+    1303,
+    922
+   ],
+   "trails": 8,
+   "walkers": [
+    1,
+    2,
+    15
+   ],
+   "missiles_after": 44,
+   "rails_after": 0,
+   "pov_dist": 289,
+   "score": 80.0
+  },
+  {
+   "kind": "06c",
+   "demo": "CA-j0n3-blackcathedral-2026_07_06-20_51_26.dm_91",
+   "map": "blackcathedral",
+   "T": 780.975,
+   "centre": [
+    -895,
+    541,
+    74
+   ],
+   "trails": 4,
+   "walkers": [
+    2,
+    4,
+    7,
+    26
+   ],
+   "missiles_after": 45,
+   "rails_after": 0,
+   "pov_dist": 570,
+   "score": 79.5
+  },
+  {
+   "kind": "06c",
+   "demo": "CA-j0n3-ra3map13-2026_11_20-20_47_37.dm_91",
+   "map": "ra3map13",
+   "T": 776.825,
+   "centre": [
+    -1392,
+    2684,
+    332
+   ],
+   "trails": 7,
+   "walkers": [
+    7
+   ],
+   "missiles_after": 46,
+   "rails_after": 1,
+   "pov_dist": 491,
+   "score": 79.5
+  },
+  {
+   "kind": "06c",
+   "demo": "CA-ra3map13-2026_06_08-19_39_39.dm_91",
+   "map": "ra3map13",
+   "T": 230.55,
+   "centre": [
+    -1392,
+    2673,
+    263
+   ],
+   "trails": 15,
+   "walkers": [
+    15,
+    26
+   ],
+   "missiles_after": 39,
+   "rails_after": 1,
+   "pov_dist": 665,
+   "score": 79.0
+  },
+  {
+   "kind": "06c",
+   "demo": "CA-deepinside-2026_11_04-20_30_36.dm_91",
+   "map": "deepinside",
+   "T": 229.775,
+   "centre": [
+    -1184,
+    -163,
+    210
+   ],
+   "trails": 7,
+   "walkers": [
+    4,
+    11,
+    27,
+    33,
+    23
+   ],
+   "missiles_after": 40,
+   "rails_after": 1,
+   "pov_dist": 250,
+   "score": 78.5
+  },
+  {
+   "kind": "06c",
+   "demo": "CA-ra3map13-2026_06_10-20_49_38.dm_91",
+   "map": "ra3map13",
+   "T": 571.75,
+   "centre": [
+    -1297,
+    2585,
+    330
+   ],
+   "trails": 15,
+   "walkers": [
+    26
+   ],
+   "missiles_after": 35,
+   "rails_after": 6,
+   "pov_dist": 390,
+   "score": 78.5
+  },
+  {
+   "kind": "06c",
+   "demo": "CA-j0n3-ra3map13-2026_04_27-00_19_01.dm_91",
+   "map": "ra3map13",
+   "T": 540.3,
+   "centre": [
+    -654,
+    2515,
+    257
+   ],
+   "trails": 4,
+   "walkers": [
+    17
+   ],
+   "missiles_after": 47,
+   "rails_after": 1,
+   "pov_dist": 601,
+   "score": 78.0
+  },
+  {
+   "kind": "06c",
+   "demo": "CA-j0n3-ra3map13-2026_08_06-20_46_01.dm_91",
+   "map": "ra3map13",
+   "T": 713.925,
+   "centre": [
+    -431,
+    1997,
+    299
+   ],
+   "trails": 7,
+   "walkers": [
+    27,
+    28,
+    34,
+    33
+   ],
+   "missiles_after": 41,
+   "rails_after": 1,
+   "pov_dist": 244,
+   "score": 78.0
+  },
+  {
+   "kind": "06c",
+   "demo": "CA-j0n3-ra3map13-2026_11_13-19_24_32.dm_91",
+   "map": "ra3map13",
+   "T": 911.6,
+   "centre": [
+    -1484,
+    2692,
+    246
+   ],
+   "trails": 19,
+   "walkers": [
+    18
+   ],
+   "missiles_after": 37,
+   "rails_after": 1,
+   "pov_dist": 322,
+   "score": 78.0
+  },
+  {
+   "kind": "06c",
+   "demo": "CA-ra3map13-2026_06_14-20_15_41.dm_91",
+   "map": "ra3map13",
+   "T": 887.2,
+   "centre": [
+    -473,
+    2452,
+    263
+   ],
+   "trails": 10,
+   "walkers": [
+    18
+   ],
+   "missiles_after": 44,
+   "rails_after": 0,
+   "pov_dist": 292,
+   "score": 78.0
+  },
+  {
+   "kind": "06c",
+   "demo": "CA-6plus-2025_12_12-00_22_53.dm_91",
+   "map": "6plus",
+   "T": 185.75,
+   "centre": [
+    2519,
+    1594,
+    568
+   ],
+   "trails": 5,
+   "walkers": [
+    5,
+    8,
+    11,
+    15
+   ],
+   "missiles_after": 42,
+   "rails_after": 1,
+   "pov_dist": 273,
+   "score": 77.5
+  },
+  {
+   "kind": "06c",
+   "demo": "CA-j0n3-okremix-2026_05_11-18_58_47.dm_91",
+   "map": "okremix",
+   "T": 586.025,
+   "centre": [
+    -1342,
+    2862,
+    1033
+   ],
+   "trails": 6,
+   "walkers": [
+    2,
+    32
+   ],
+   "missiles_after": 43,
+   "rails_after": 2,
+   "pov_dist": 746,
+   "score": 77.5
+  },
+  {
+   "kind": "06c",
+   "demo": "CA-j0n3-6plus-2025_06_04-20_49_32.dm_91",
+   "map": "6plus",
+   "T": 1229.475,
+   "centre": [
+    1994,
+    479,
+    513
+   ],
+   "trails": 4,
+   "walkers": [
+    6,
+    30
+   ],
+   "missiles_after": 46,
+   "rails_after": 0,
+   "pov_dist": 356,
+   "score": 77.0
+  },
+  {
+   "kind": "06c",
+   "demo": "CA-j0n3-ra3map13-2026_03_01-23_44_13.dm_91",
+   "map": "ra3map13",
+   "T": 1000.525,
+   "centre": [
+    -280,
+    1873,
+    257
+   ],
+   "trails": 4,
+   "walkers": [
+    8,
+    11,
+    14,
+    19,
+    6
+   ],
+   "missiles_after": 40,
+   "rails_after": 2,
+   "pov_dist": 360,
+   "score": 77.0
+  },
+  {
+   "kind": "06c",
+   "demo": "CA-j0n3-ra3map13-2026_08_06-20_46_01.dm_91",
+   "map": "ra3map13",
+   "T": 107.2,
+   "centre": [
+    -1240,
+    2459,
+    291
+   ],
+   "trails": 8,
+   "walkers": [
+    3,
+    26,
+    7
+   ],
+   "missiles_after": 39,
+   "rails_after": 3,
+   "pov_dist": 785,
+   "score": 77.0
+  },
+  {
+   "kind": "06c",
+   "demo": "CA-j0n3-supplice-2026_06_10-19_37_18.dm_91",
+   "map": "supplice",
+   "T": 1213.025,
+   "centre": [
+    -128,
+    -1656,
+    635
+   ],
+   "trails": 12,
+   "walkers": [
+    13
+   ],
+   "missiles_after": 38,
+   "rails_after": 4,
+   "pov_dist": 2348,
+   "score": 77.0
+  },
+  {
+   "kind": "06c",
+   "demo": "CA-j0n3-overkill-2025_05_15-00_22_02.dm_91",
+   "map": "overkill",
+   "T": 125.175,
+   "centre": [
+    172,
+    1311,
+    949
+   ],
+   "trails": 11,
+   "walkers": [
+    4,
+    23
+   ],
+   "missiles_after": 40,
+   "rails_after": 1,
+   "pov_dist": 370,
+   "score": 76.5
+  },
+  {
+   "kind": "06c",
+   "demo": "CA-j0n3-quarantine-2026_03_01-23_22_44.dm_91",
+   "map": "quarantine",
+   "T": 943.15,
+   "centre": [
+    1064,
+    56,
+    641
+   ],
+   "trails": 4,
+   "walkers": [
+    22
+   ],
+   "missiles_after": 46,
+   "rails_after": 1,
+   "pov_dist": 515,
+   "score": 76.5
+  },
+  {
+   "kind": "06c",
+   "demo": "CA-j0n3-ts_ca1-2025_09_04-23_26_09.dm_91",
+   "map": "ts_ca1",
+   "T": 312.45,
+   "centre": [
+    -126,
+    508,
+    259
+   ],
+   "trails": 5,
+   "walkers": [
+    11,
+    15
+   ],
+   "missiles_after": 45,
+   "rails_after": 0,
+   "pov_dist": 2300,
+   "score": 76.5
+  },
+  {
+   "kind": "06c",
+   "demo": "CA-OkRemix-2026_05_11-20_38_53.dm_91",
+   "map": "OkRemix",
+   "T": 628.45,
+   "centre": [
+    -1457,
+    2940,
+    999
+   ],
+   "trails": 4,
+   "walkers": [
+    5,
+    12,
+    16
+   ],
+   "missiles_after": 44,
+   "rails_after": 0,
+   "pov_dist": 312,
+   "score": 76.0
+  },
+  {
+   "kind": "06c",
+   "demo": "CA-OKREMIX-2025_07_08-19_29_48.dm_91",
+   "map": "OKREMIX",
+   "T": 796.025,
+   "centre": [
+    -1542,
+    2051,
+    1025
+   ],
+   "trails": 4,
+   "walkers": [
+    9,
+    15,
+    4
+   ],
+   "missiles_after": 41,
+   "rails_after": 3,
+   "pov_dist": 1496,
+   "score": 76.0
+  },
+  {
+   "kind": "06c",
+   "demo": "CA-j0n3-asylum-2025_11_27-01_12_51.dm_91",
+   "map": "asylum",
+   "T": 381.725,
+   "centre": [
+    -675,
+    -835,
+    449
+   ],
+   "trails": 4,
+   "walkers": [
+    3,
+    8,
+    9
+   ],
+   "missiles_after": 44,
+   "rails_after": 0,
+   "pov_dist": 122,
+   "score": 76.0
+  },
+  {
+   "kind": "06c",
+   "demo": "CA-j0n3-okremix-2025_06_15-21_30_13.dm_91",
+   "map": "okremix",
+   "T": 786.425,
+   "centre": [
+    -1422,
+    2431,
+    193
+   ],
+   "trails": 8,
+   "walkers": [
+    2
+   ],
+   "missiles_after": 44,
+   "rails_after": 0,
+   "pov_dist": 888,
+   "score": 76.0
+  },
+  {
+   "kind": "06c",
+   "demo": "CA-j0n3-okremix-2025_08_12-00_48_11.dm_91",
+   "map": "okremix",
+   "T": 948.625,
+   "centre": [
+    -380,
+    4063,
+    577
+   ],
+   "trails": 6,
+   "walkers": [
+    15,
+    0
+   ],
+   "missiles_after": 40,
+   "rails_after": 4,
+   "pov_dist": 1656,
+   "score": 76.0
+  },
+  {
+   "kind": "06c",
+   "demo": "CA-j0n3-ra3map13-2025_09_08-20_47_37.dm_91",
+   "map": "ra3map13",
+   "T": 932.6,
+   "centre": [
+    -531,
+    1927,
+    264
+   ],
+   "trails": 27,
+   "walkers": [
+    4,
+    25
+   ],
+   "missiles_after": 29,
+   "rails_after": 1,
+   "pov_dist": 951,
+   "score": 76.0
+  },
+  {
+   "kind": "06c",
+   "demo": "CA-j0n3-6plus-2025_11_16-14_11_50.dm_91",
+   "map": "6plus",
+   "T": 488.375,
+   "centre": [
+    457,
+    1603,
+    15
+   ],
+   "trails": 6,
+   "walkers": [
+    12
+   ],
+   "missiles_after": 42,
+   "rails_after": 3,
+   "pov_dist": 871,
+   "score": 75.5
+  },
+  {
+   "kind": "06c",
+   "demo": "CA-j0n3-6plus-2026_11_27-19_46_21.dm_91",
+   "map": "6plus",
+   "T": 952.475,
+   "centre": [
+    1675,
+    486,
+    513
+   ],
+   "trails": 4,
+   "walkers": [
+    13,
+    29
+   ],
+   "missiles_after": 43,
+   "rails_after": 2,
+   "pov_dist": 181,
+   "score": 75.5
+  },
+  {
+   "kind": "06c",
+   "demo": "CA-j0n3-blackcathedral-2025_06_01-20_29_03.dm_91",
+   "map": "blackcathedral",
+   "T": 1137.9,
+   "centre": [
+    749,
+    -1363,
+    115
+   ],
+   "trails": 6,
+   "walkers": [
+    32
+   ],
+   "missiles_after": 43,
+   "rails_after": 2,
+   "pov_dist": 894,
+   "score": 75.5
+  },
+  {
+   "kind": "06c",
+   "demo": "CA-j0n3-overchad-2026_08_24-20_19_14.dm_91",
+   "map": "overchad",
+   "T": 424.575,
+   "centre": [
+    1059,
+    1267,
+    913
+   ],
+   "trails": 7,
+   "walkers": [
+    2,
+    6,
+    25,
+    31,
+    27
+   ],
+   "missiles_after": 38,
+   "rails_after": 1,
+   "pov_dist": 1204,
+   "score": 75.5
+  },
+  {
+   "kind": "06c",
+   "demo": "CA-j0n3-quarantine-2026_04_10-00_40_02.dm_91",
+   "map": "quarantine",
+   "T": 173.925,
+   "centre": [
+    589,
+    274,
+    641
+   ],
+   "trails": 14,
+   "walkers": [
+    12,
+    24
+   ],
+   "missiles_after": 37,
+   "rails_after": 1,
+   "pov_dist": 655,
+   "score": 75.0
+  },
+  {
+   "kind": "06c",
+   "demo": "CA-j0n3-ra3map1-2025_11_25-19_42_13.dm_91",
+   "map": "ra3map1",
+   "T": 662.9,
+   "centre": [
+    972,
+    1156,
+    -82
+   ],
+   "trails": 4,
+   "walkers": [
+    36,
+    28,
+    17,
+    16
+   ],
+   "missiles_after": 42,
+   "rails_after": 0,
+   "pov_dist": 659,
+   "score": 75.0
+  },
+  {
+   "kind": "06c",
+   "demo": "CA-j0n3-ra3map13-2026_11_25-00_35_55.dm_91",
+   "map": "ra3map13",
+   "T": 1105.65,
+   "centre": [
+    -1392,
+    2706,
+    325
+   ],
+   "trails": 11,
+   "walkers": [
+    13,
+    20
+   ],
+   "missiles_after": 40,
+   "rails_after": 0,
+   "pov_dist": 818,
+   "score": 75.0
+  },
+  {
+   "kind": "06c",
+   "demo": "CA-j0n3-ra3map13-2026_11_13-19_24_32.dm_91",
+   "map": "ra3map13",
+   "T": 444.375,
+   "centre": [
+    -722,
+    2417,
+    300
+   ],
+   "trails": 7,
+   "walkers": [
+    11,
+    22,
+    23,
+    12
+   ],
+   "missiles_after": 40,
+   "rails_after": 0,
+   "pov_dist": 754,
+   "score": 75.0
+  },
+  {
+   "kind": "06c",
+   "demo": "CA-j0n3-ra3map13-2026_10_03-20_02_47.dm_91",
+   "map": "ra3map13",
+   "T": 359.7,
+   "centre": [
+    -1312,
+    2619,
+    268
+   ],
+   "trails": 10,
+   "walkers": [
+    13,
+    18,
+    31
+   ],
+   "missiles_after": 37,
+   "rails_after": 2,
+   "pov_dist": 750,
+   "score": 74.5
+  },
+  {
+   "kind": "06c",
+   "demo": "CA-j0n3-ra3map13-2026_10_03-20_02_47.dm_91",
+   "map": "ra3map13",
+   "T": 355.45,
+   "centre": [
+    -1358,
+    2615,
+    276
+   ],
+   "trails": 13,
+   "walkers": [
+    13,
+    18,
+    14
+   ],
+   "missiles_after": 33,
+   "rails_after": 4,
+   "pov_dist": 961,
+   "score": 74.5
+  },
+  {
+   "kind": "06c",
+   "demo": "CA-j0n3-ra3map13pro-2026_01_19-19_04_02.dm_91",
+   "map": "ra3map13pro",
+   "T": 1041.25,
+   "centre": [
+    -1392,
+    2691,
+    304
+   ],
+   "trails": 5,
+   "walkers": [
+    12
+   ],
+   "missiles_after": 45,
+   "rails_after": 0,
+   "pov_dist": 377,
+   "score": 74.5
+  },
+  {
+   "kind": "06c",
+   "demo": "CA-j0n3-ts_Ca1-2025_06_15-20_53_27.dm_91",
+   "map": "ts_Ca1",
+   "T": 151.1,
+   "centre": [
+    1279,
+    116,
+    242
+   ],
+   "trails": 5,
+   "walkers": [
+    9
+   ],
+   "missiles_after": 45,
+   "rails_after": 0,
+   "pov_dist": 678,
+   "score": 74.5
+  },
+  {
+   "kind": "06c",
+   "demo": "CA-j0n3-blackcathedral-2025_06_05-00_46_21.dm_91",
+   "map": "blackcathedral",
+   "T": 889.1,
+   "centre": [
+    -542,
+    -1720,
+    106
+   ],
+   "trails": 4,
+   "walkers": [
+    0,
+    8
+   ],
+   "missiles_after": 44,
+   "rails_after": 0,
+   "pov_dist": 159,
+   "score": 74.0
+  },
+  {
+   "kind": "06c",
+   "demo": "CA-j0n3-quarantine-2026_06_29-20_55_31.dm_91",
+   "map": "quarantine",
+   "T": 107.05,
+   "centre": [
+    712,
+    1076,
+    670
+   ],
+   "trails": 4,
+   "walkers": [
+    13,
+    18
+   ],
+   "missiles_after": 44,
+   "rails_after": 0,
+   "pov_dist": 1250,
+   "score": 74.0
+  },
+  {
+   "kind": "06c",
+   "demo": "CA-j0n3-ra3map13-2026_02_23-20_18_49.dm_91",
+   "map": "ra3map13",
+   "T": 29.75,
+   "centre": [
+    -1294,
+    2540,
+    295
+   ],
+   "trails": 7,
+   "walkers": [
+    12,
+    23
+   ],
+   "missiles_after": 41,
+   "rails_after": 1,
+   "pov_dist": 347,
+   "score": 74.0
+  },
+  {
+   "kind": "06c",
+   "demo": "CA-j0n3-ra3map13-2026_03_02-19_18_07.dm_91",
+   "map": "ra3map13",
+   "T": 213.9,
+   "centre": [
+    -601,
+    2228,
+    298
+   ],
+   "trails": 4,
+   "walkers": [
+    19,
+    31
+   ],
+   "missiles_after": 43,
+   "rails_after": 1,
+   "pov_dist": 545,
+   "score": 74.0
+  },
+  {
+   "kind": "06c",
+   "demo": "CA-j0n3-ra3map13-2026_11_13-19_24_32.dm_91",
+   "map": "ra3map13",
+   "T": 502.95,
+   "centre": [
+    -266,
+    1793,
+    257
+   ],
+   "trails": 16,
+   "walkers": [
+    1,
+    23
+   ],
+   "missiles_after": 35,
+   "rails_after": 1,
+   "pov_dist": 564,
+   "score": 74.0
+  },
+  {
+   "kind": "06c",
+   "demo": "CA-j0n3-6plus-2026_02_04-21_04_42.dm_91",
+   "map": "6plus",
+   "T": 765.675,
+   "centre": [
+    1372,
+    487,
+    539
+   ],
+   "trails": 4,
+   "walkers": [
+    32
+   ],
+   "missiles_after": 45,
+   "rails_after": 0,
+   "pov_dist": 539,
+   "score": 73.5
+  },
+  {
+   "kind": "06c",
+   "demo": "CA-j0n3-ra3map13-2025_05_21-20_51_12.dm_91",
+   "map": "ra3map13",
+   "T": 681.95,
+   "centre": [
+    -680,
+    2586,
+    257
+   ],
+   "trails": 5,
+   "walkers": [
+    2,
+    8
+   ],
+   "missiles_after": 42,
+   "rails_after": 1,
+   "pov_dist": 1359,
+   "score": 73.5
+  },
+  {
+   "kind": "06c",
+   "demo": "CA-j0n3-ts_ca1-2025_12_29-19_55_29.dm_91",
+   "map": "ts_ca1",
+   "T": 782.675,
+   "centre": [
+    1318,
+    275,
+    153
+   ],
+   "trails": 5,
+   "walkers": [
+    14,
+    1
+   ],
+   "missiles_after": 42,
+   "rails_after": 1,
+   "pov_dist": 1123,
+   "score": 73.5
+  },
+  {
+   "kind": "06c",
+   "demo": "CA-overchad-2025_11_08-19_54_08.dm_91",
+   "map": "overchad",
+   "T": 331.35,
+   "centre": [
+    -1282,
+    894,
+    257
+   ],
+   "trails": 7,
+   "walkers": [
+    8
+   ],
+   "missiles_after": 40,
+   "rails_after": 3,
+   "pov_dist": 712,
+   "score": 73.5
+  },
+  {
+   "kind": "06c",
+   "demo": "CA-j0n3-ra3map1-2026_03_23-21_18_40.dm_91",
+   "map": "ra3map1",
+   "T": 688.35,
+   "centre": [
+    601,
+    1421,
+    -439
+   ],
+   "trails": 4,
+   "walkers": [
+    11,
+    16,
+    25
+   ],
+   "missiles_after": 42,
+   "rails_after": 0,
+   "pov_dist": 874,
+   "score": 73.0
+  },
+  {
+   "kind": "06c",
+   "demo": "CA-j0n3-ra3map13-2025_12_21-21_31_29.dm_91",
+   "map": "ra3map13",
+   "T": 262.825,
+   "centre": [
+    -280,
+    1799,
+    257
+   ],
+   "trails": 11,
+   "walkers": [
+    27
+   ],
+   "missiles_after": 39,
+   "rails_after": 1,
+   "pov_dist": 370,
+   "score": 73.0
+  },
+  {
+   "kind": "06c",
+   "demo": "CA-j0n3-ra3map13-2026_11_13-19_24_32.dm_91",
+   "map": "ra3map13",
+   "T": 441.35,
+   "centre": [
+    -582,
+    2258,
+    257
+   ],
+   "trails": 18,
+   "walkers": [
+    2,
+    12
+   ],
+   "missiles_after": 33,
+   "rails_after": 1,
+   "pov_dist": 400,
+   "score": 73.0
+  },
+  {
+   "kind": "06c",
+   "demo": "CA-j0n3-verticalvengeance-2026_03_24-19_58_24.dm_91",
+   "map": "verticalvengeance",
+   "T": 119.925,
+   "centre": [
+    -227,
+    -718,
+    479
+   ],
+   "trails": 6,
+   "walkers": [
+    1,
+    10
+   ],
+   "missiles_after": 38,
+   "rails_after": 4,
+   "pov_dist": 425,
+   "score": 73.0
+  },
+  {
+   "kind": "06c",
+   "demo": "CA-j0n3-okremix-2025_06_14-18_36_00.dm_91",
+   "map": "okremix",
+   "T": 534.625,
+   "centre": [
+    -342,
+    1925,
+    792
+   ],
+   "trails": 11,
+   "walkers": [
+    6,
+    7,
+    32
+   ],
+   "missiles_after": 36,
+   "rails_after": 1,
+   "pov_dist": 426,
+   "score": 72.5
+  },
+  {
+   "kind": "06c",
+   "demo": "CA-okremix-2026_05_10-14_17_34.dm_91",
+   "map": "okremix",
+   "T": 361.225,
+   "centre": [
+    -1582,
+    2037,
+    1072
+   ],
+   "trails": 9,
+   "walkers": [
+    19
+   ],
+   "missiles_after": 41,
+   "rails_after": 0,
+   "pov_dist": 311,
+   "score": 72.5
+  },
+  {
+   "kind": "06c",
+   "demo": "CA-j0n3-campgrounds-2026_11_27-01_17_36.dm_91",
+   "map": "campgrounds",
+   "T": 28.3,
+   "centre": [
+    -264,
+    -878,
+    257
+   ],
+   "trails": 4,
+   "walkers": [
+    6
+   ],
+   "missiles_after": 41,
+   "rails_after": 3,
+   "pov_dist": 591,
+   "score": 72.0
+  },
+  {
+   "kind": "06c",
+   "demo": "CA-j0n3-okremix-2026_05_11-18_58_47.dm_91",
+   "map": "okremix",
+   "T": 855.85,
+   "centre": [
+    -1466,
+    2448,
+    1026
+   ],
+   "trails": 13,
+   "walkers": [
+    0
+   ],
+   "missiles_after": 38,
+   "rails_after": 0,
+   "pov_dist": 468,
+   "score": 72.0
+  },
+  {
+   "kind": "06c",
+   "demo": "CA-j0n3-proverek2-2026_03_02-00_09_13.dm_91",
+   "map": "proverek2",
+   "T": 791.2,
+   "centre": [
+    -1173,
+    -832,
+    513
+   ],
+   "trails": 5,
+   "walkers": [
+    25,
+    27
+   ],
+   "missiles_after": 40,
+   "rails_after": 2,
+   "pov_dist": 1186,
+   "score": 72.0
+  },
+  {
+   "kind": "06c",
+   "demo": "CA-j0n3-ra3map1-2025_12_10-19_42_12.dm_91",
+   "map": "ra3map1",
+   "T": 1001.975,
+   "centre": [
+    1530,
+    -910,
+    -153
+   ],
+   "trails": 7,
+   "walkers": [
+    11
+   ],
+   "missiles_after": 41,
+   "rails_after": 1,
+   "pov_dist": 313,
+   "score": 72.0
+  },
+  {
+   "kind": "06c",
+   "demo": "CA-j0n3-ra3map13-2025_05_21-23_44_03.dm_91",
+   "map": "ra3map13",
+   "T": 27.15,
+   "centre": [
+    -612,
+    2645,
+    297
+   ],
+   "trails": 7,
+   "walkers": [
+    27,
+    18,
+    8,
+    33
+   ],
+   "missiles_after": 38,
+   "rails_after": 0,
+   "pov_dist": 1040,
+   "score": 72.0
+  },
+  {
+   "kind": "06c",
+   "demo": "CA-j0n3-ra3map13-2026_03_24-20_13_56.dm_91",
+   "map": "ra3map13",
+   "T": 743.325,
+   "centre": [
+    -1484,
+    2538,
+    295
+   ],
+   "trails": 8,
+   "walkers": [
+    14,
+    0
+   ],
+   "missiles_after": 38,
+   "rails_after": 2,
+   "pov_dist": 264,
+   "score": 72.0
+  },
+  {
+   "kind": "06c",
+   "demo": "CA-j0n3-ra3map13-2026_07_13-19_28_55.dm_91",
+   "map": "ra3map13",
+   "T": 20.025,
+   "centre": [
+    -440,
+    1997,
+    257
+   ],
+   "trails": 4,
+   "walkers": [
+    15,
+    20,
+    4,
+    11
+   ],
+   "missiles_after": 35,
+   "rails_after": 5,
+   "pov_dist": 698,
+   "score": 72.0
+  },
+  {
+   "kind": "06c",
+   "demo": "CA-j0n3-ra3map13pro-2025_06_07-22_01_16.dm_91",
+   "map": "ra3map13pro",
+   "T": 536.175,
+   "centre": [
+    -950,
+    2437,
+    307
+   ],
+   "trails": 4,
+   "walkers": [
+    17
+   ],
+   "missiles_after": 42,
+   "rails_after": 2,
+   "pov_dist": 1213,
+   "score": 72.0
+  },
+  {
+   "kind": "06c",
+   "demo": "CA-6Plus-2025_12_29-19_09_57.dm_91",
+   "map": "6Plus",
+   "T": 452.125,
+   "centre": [
+    1473,
+    453,
+    604
+   ],
+   "trails": 8,
+   "walkers": [
+    33
+   ],
+   "missiles_after": 40,
+   "rails_after": 1,
+   "pov_dist": 430,
+   "score": 71.5
+  },
+  {
+   "kind": "06c",
+   "demo": "CA-j0n3-6Plus-2026_03_04-21_59_45.dm_91",
+   "map": "6Plus",
+   "T": 1065.65,
+   "centre": [
+    1742,
+    452,
+    513
+   ],
+   "trails": 14,
+   "walkers": [
+    13
+   ],
+   "missiles_after": 35,
+   "rails_after": 2,
+   "pov_dist": 527,
+   "score": 71.5
+  },
+  {
+   "kind": "06c",
+   "demo": "CA-j0n3-overchad-2026_02_28-20_24_51.dm_91",
+   "map": "overchad",
+   "T": 475.575,
+   "centre": [
+    -173,
+    1104,
+    577
+   ],
+   "trails": 9,
+   "walkers": [
+    30,
+    31
+   ],
+   "missiles_after": 35,
+   "rails_after": 4,
+   "pov_dist": 1273,
+   "score": 71.5
+  },
+  {
+   "kind": "06c",
+   "demo": "CA-j0n3-quarantine-2025_05_09-19_09_19.dm_91",
+   "map": "quarantine",
+   "T": 948.3,
+   "centre": [
+    808,
+    198,
+    641
+   ],
+   "trails": 9,
+   "walkers": [
+    19,
+    5
+   ],
+   "missiles_after": 39,
+   "rails_after": 0,
+   "pov_dist": 299,
+   "score": 71.5
+  },
+  {
+   "kind": "06c",
+   "demo": "CA-j0n3-ra3map13-2026_03_01-23_44_13.dm_91",
+   "map": "ra3map13",
+   "T": 1147.525,
+   "centre": [
+    -461,
+    1915,
+    257
+   ],
+   "trails": 12,
+   "walkers": [
+    0,
+    10
+   ],
+   "missiles_after": 36,
+   "rails_after": 1,
+   "pov_dist": 457,
+   "score": 71.5
+  },
+  {
+   "kind": "06c",
+   "demo": "CA-j0n3-ts_Ca1-2025_12_09-20_06_05.dm_91",
+   "map": "ts_Ca1",
+   "T": 1450.35,
+   "centre": [
+    723,
+    -961,
+    321
+   ],
+   "trails": 5,
+   "walkers": [
+    27
+   ],
+   "missiles_after": 43,
+   "rails_after": 0,
+   "pov_dist": 1166,
+   "score": 71.5
+  },
+  {
+   "kind": "06c",
+   "demo": "CA-j0n3-TS_cA1-2025_05_09-19_51_08.dm_91",
+   "map": "TS_cA1",
+   "T": 380.325,
+   "centre": [
+    703,
+    -855,
+    335
+   ],
+   "trails": 4,
+   "walkers": [
+    23,
+    30
+   ],
+   "missiles_after": 42,
+   "rails_after": 0,
+   "pov_dist": 986,
+   "score": 71.0
+  },
+  {
+   "kind": "06c",
+   "demo": "CA-j0n3-drunkenmummy-2025_08_09-17_16_37.dm_91",
+   "map": "drunkenmummy",
+   "T": 355.425,
+   "centre": [
+    389,
+    -2416,
+    1166
+   ],
+   "trails": 21,
+   "walkers": [
+    20
+   ],
+   "missiles_after": 32,
+   "rails_after": 0,
+   "pov_dist": 1215,
+   "score": 71.0
+  },
+  {
+   "kind": "06c",
+   "demo": "CA-j0n3-6plus-2026_11_02-19_40_18.dm_91",
+   "map": "6plus",
+   "T": 986.875,
+   "centre": [
+    1539,
+    515,
+    513
+   ],
+   "trails": 5,
+   "walkers": [
+    6,
+    28
+   ],
+   "missiles_after": 36,
+   "rails_after": 5,
+   "pov_dist": 560,
+   "score": 70.5
+  },
+  {
+   "kind": "06c",
+   "demo": "CA-j0n3-okremix-2026_07_05-19_25_19.dm_91",
+   "map": "okremix",
+   "T": 1026.325,
+   "centre": [
+    -1568,
+    3003,
+    978
+   ],
+   "trails": 7,
+   "walkers": [
+    8,
+    9,
+    15,
+    18
+   ],
+   "missiles_after": 34,
+   "rails_after": 3,
+   "pov_dist": 18,
+   "score": 70.5
+  },
+  {
+   "kind": "06c",
+   "demo": "CA-j0n3-okremix-2026_12_11-18_16_37.dm_91",
+   "map": "okremix",
+   "T": 401.875,
+   "centre": [
+    -379,
+    2046,
+    814
+   ],
+   "trails": 5,
+   "walkers": [
+    25,
+    26
+   ],
+   "missiles_after": 40,
+   "rails_after": 1,
+   "pov_dist": 726,
+   "score": 70.5
+  },
+  {
+   "kind": "06c",
+   "demo": "CA-j0n3-overchad-2026_10_20-20_14_16.dm_91",
+   "map": "overchad",
+   "T": 287.9,
+   "centre": [
+    629,
+    2148,
+    262
+   ],
+   "trails": 19,
+   "walkers": [
+    19
+   ],
+   "missiles_after": 31,
+   "rails_after": 2,
+   "pov_dist": 1028,
+   "score": 70.5
+  },
+  {
+   "kind": "06c",
+   "demo": "CA-j0n3-ra3map13-2026_08_06-20_46_01.dm_91",
+   "map": "ra3map13",
+   "T": 429.55,
+   "centre": [
+    -816,
+    2571,
+    298
+   ],
+   "trails": 7,
+   "walkers": [
+    28,
+    36,
+    37,
+    5
+   ],
+   "missiles_after": 37,
+   "rails_after": 0,
+   "pov_dist": 1359,
+   "score": 70.5
+  },
+  {
+   "kind": "06c",
+   "demo": "CA-j0n3-ra3map13-2026_08_06-20_46_01.dm_91",
+   "map": "ra3map13",
+   "T": 917.6,
+   "centre": [
+    -538,
+    2471,
+    257
+   ],
+   "trails": 8,
+   "walkers": [
+    10,
+    28
+   ],
+   "missiles_after": 38,
+   "rails_after": 1,
+   "pov_dist": 1185,
+   "score": 70.5
+  },
+  {
+   "kind": "06c",
+   "demo": "CA-j0n3-ra3map13-2026_11_20-18_42_24.dm_91",
+   "map": "ra3map13",
+   "T": 42.125,
+   "centre": [
+    -1358,
+    2665,
+    285
+   ],
+   "trails": 13,
+   "walkers": [
+    26
+   ],
+   "missiles_after": 35,
+   "rails_after": 2,
+   "pov_dist": 825,
+   "score": 70.5
+  },
+  {
+   "kind": "06c",
+   "demo": "CA-j0n3-ts_ca1-2025_11_11-19_45_20.dm_91",
+   "map": "ts_ca1",
+   "T": 1237.8,
+   "centre": [
+    709,
+    -970,
+    321
+   ],
+   "trails": 19,
+   "walkers": [
+    36
+   ],
+   "missiles_after": 33,
+   "rails_after": 0,
+   "pov_dist": 568,
+   "score": 70.5
+  },
+  {
+   "kind": "06c",
+   "demo": "CA-6plus-2026_09_23-19_11_21.dm_91",
+   "map": "6plus",
+   "T": 419.3,
+   "centre": [
+    1497,
+    2161,
+    513
+   ],
+   "trails": 10,
+   "walkers": [
+    8,
+    18,
+    2
+   ],
+   "missiles_after": 36,
+   "rails_after": 0,
+   "pov_dist": 256,
+   "score": 70.0
+  },
+  {
+   "kind": "06c",
+   "demo": "CA-j0n3-6plus-2026_06_28-18_41_35.dm_91",
+   "map": "6plus",
+   "T": 1130.05,
+   "centre": [
+    2317,
+    1525,
+    513
+   ],
+   "trails": 10,
+   "walkers": [
+    9,
+    13,
+    24,
+    30,
+    17,
+    20
+   ],
+   "missiles_after": 31,
+   "rails_after": 1,
+   "pov_dist": 875,
+   "score": 70.0
+  },
+  {
+   "kind": "06c",
+   "demo": "CA-ts_ca1-2026_07_30-18_17_22.dm_91",
+   "map": "ts_ca1",
+   "T": 447.025,
+   "centre": [
+    -86,
+    533,
+    264
+   ],
+   "trails": 6,
+   "walkers": [
+    10,
+    17
+   ],
+   "missiles_after": 40,
+   "rails_after": 0,
+   "pov_dist": 815,
+   "score": 70.0
+  },
+  {
+   "kind": "06c",
+   "demo": "CA-6plus-2025_12_12-00_22_53.dm_91",
+   "map": "6plus",
+   "T": 230.95,
+   "centre": [
+    2089,
+    1912,
+    513
+   ],
+   "trails": 6,
+   "walkers": [
+    23,
+    29,
+    26,
+    24
+   ],
+   "missiles_after": 35,
+   "rails_after": 2,
+   "pov_dist": 262,
+   "score": 69.5
+  },
+  {
+   "kind": "06c",
+   "demo": "CA-j0n3-6plus-2026_03_22-22_13_47.dm_91",
+   "map": "6plus",
+   "T": 479.125,
+   "centre": [
+    1907,
+    431,
+    537
+   ],
+   "trails": 11,
+   "walkers": [
+    32,
+    7,
+    5
+   ],
+   "missiles_after": 33,
+   "rails_after": 2,
+   "pov_dist": 416,
+   "score": 69.5
+  },
+  {
+   "kind": "06c",
+   "demo": "CA-j0n3-drunkenmummy-2025_08_09-17_16_37.dm_91",
+   "map": "drunkenmummy",
+   "T": 98.775,
+   "centre": [
+    58,
+    -2658,
+    1161
+   ],
+   "trails": 6,
+   "walkers": [
+    18
+   ],
+   "missiles_after": 38,
+   "rails_after": 3,
+   "pov_dist": 1166,
+   "score": 69.5
+  },
+  {
+   "kind": "06c",
+   "demo": "CA-j0n3-overkill-2026_03_30-20_51_43.dm_91",
+   "map": "overkill",
+   "T": 371.55,
+   "centre": [
+    118,
+    708,
+    544
+   ],
+   "trails": 9,
+   "walkers": [
+    4
+   ],
+   "missiles_after": 37,
+   "rails_after": 2,
+   "pov_dist": 1044,
+   "score": 69.5
+  },
+  {
+   "kind": "06c",
+   "demo": "CA-j0n3-quarantine-2026_02_09-00_04_51.dm_91",
+   "map": "quarantine",
+   "T": 421.225,
+   "centre": [
+    1217,
+    617,
+    610
+   ],
+   "trails": 10,
+   "walkers": [
+    20,
+    33
+   ],
+   "missiles_after": 37,
+   "rails_after": 0,
+   "pov_dist": 457,
+   "score": 69.5
+  },
+  {
+   "kind": "06c",
+   "demo": "CA-j0n3-ra3map13-2025_05_10-21_52_13.dm_91",
+   "map": "ra3map13",
+   "T": 711.125,
+   "centre": [
+    -1147,
+    2830,
+    257
+   ],
+   "trails": 16,
+   "walkers": [
+    10,
+    32
+   ],
+   "missiles_after": 30,
+   "rails_after": 3,
+   "pov_dist": 334,
+   "score": 69.5
+  },
+  {
+   "kind": "06c",
+   "demo": "CA-j0n3-ra3map13-2026_03_02-19_18_07.dm_91",
+   "map": "ra3map13",
+   "T": 674.775,
+   "centre": [
+    -536,
+    2238,
+    267
+   ],
+   "trails": 18,
+   "walkers": [
+    26
+   ],
+   "missiles_after": 32,
+   "rails_after": 1,
+   "pov_dist": 563,
+   "score": 69.5
+  },
+  {
+   "kind": "06c",
+   "demo": "CA-ts_ca1-2026_04_26-23_57_58.dm_91",
+   "map": "ts_ca1",
+   "T": 621.35,
+   "centre": [
+    271,
+    1124,
+    257
+   ],
+   "trails": 5,
+   "walkers": [
+    1,
+    4,
+    24
+   ],
+   "missiles_after": 39,
+   "rails_after": 0,
+   "pov_dist": 2374,
+   "score": 69.5
+  },
+  {
+   "kind": "06c",
+   "demo": "CA-ts_ca1-2025_12_15-20_03_38.dm_91",
+   "map": "ts_ca1",
+   "T": 338.4,
+   "centre": [
+    915,
+    689,
+    87
+   ],
+   "trails": 4,
+   "walkers": [
+    13,
+    0
+   ],
+   "missiles_after": 41,
+   "rails_after": 0,
+   "pov_dist": 1470,
+   "score": 69.5
+  },
+  {
+   "kind": "06c",
+   "demo": "CA-j0n3-OkRemix-2026_01_19-19_24_11.dm_91",
+   "map": "OkRemix",
+   "T": 173.075,
+   "centre": [
+    -601,
+    4304,
+    626
+   ],
+   "trails": 4,
+   "walkers": [
+    7,
+    30,
+    35,
+    4
+   ],
+   "missiles_after": 38,
+   "rails_after": 0,
+   "pov_dist": 2442,
+   "score": 69.0
+  },
+  {
+   "kind": "06c",
+   "demo": "CA-j0n3-ra3map13-2025_12_29-20_17_40.dm_91",
+   "map": "ra3map13",
+   "T": 260.9,
+   "centre": [
+    -1504,
+    2712,
+    227
+   ],
+   "trails": 10,
+   "walkers": [
+    28
+   ],
+   "missiles_after": 37,
+   "rails_after": 1,
+   "pov_dist": 485,
+   "score": 69.0
+  },
+  {
+   "kind": "06c",
+   "demo": "CA-j0n3-ra3map13pro-2025_11_13-19_52_27.dm_91",
+   "map": "ra3map13pro",
+   "T": 590.825,
+   "centre": [
+    -757,
+    1901,
+    257
+   ],
+   "trails": 10,
+   "walkers": [
+    8
+   ],
+   "missiles_after": 38,
+   "rails_after": 0,
+   "pov_dist": 256,
+   "score": 69.0
+  },
+  {
+   "kind": "06c",
+   "demo": "CA-j0n3-ts_ca1-2026_03_05-18_11_44.dm_91",
+   "map": "ts_ca1",
+   "T": 857.7,
+   "centre": [
+    808,
+    863,
+    111
+   ],
+   "trails": 14,
+   "walkers": [
+    28,
+    23
+   ],
+   "missiles_after": 34,
+   "rails_after": 0,
+   "pov_dist": 1887,
+   "score": 69.0
+  },
+  {
+   "kind": "06c",
+   "demo": "CA-ra3map13-2026_01_07-20_05_29.dm_91",
+   "map": "ra3map13",
+   "T": 735.775,
+   "centre": [
+    -605,
+    2612,
+    257
+   ],
+   "trails": 6,
+   "walkers": [
+    9,
+    19,
+    32
+   ],
+   "missiles_after": 35,
+   "rails_after": 3,
+   "pov_dist": 1661,
+   "score": 69.0
+  },
+  {
+   "kind": "06c",
+   "demo": "CA-6plus-2026_07_21-19_45_48.dm_91",
+   "map": "6plus",
+   "T": 247.45,
+   "centre": [
+    305,
+    2094,
+    515
+   ],
+   "trails": 9,
+   "walkers": [
+    1,
+    3
+   ],
+   "missiles_after": 36,
+   "rails_after": 1,
+   "pov_dist": 778,
+   "score": 68.5
+  },
+  {
+   "kind": "06c",
+   "demo": "CA-j0n3-6plus-2025_12_10-20_07_47.dm_91",
+   "map": "6plus",
+   "T": 1136.15,
+   "centre": [
+    2036,
+    653,
+    66
+   ],
+   "trails": 5,
+   "walkers": [
+    25
+   ],
+   "missiles_after": 41,
+   "rails_after": 0,
+   "pov_dist": 349,
+   "score": 68.5
+  },
+  {
+   "kind": "06c",
+   "demo": "CA-j0n3-drunkenmummy-2025_08_09-17_16_37.dm_91",
+   "map": "drunkenmummy",
+   "T": 349.525,
+   "centre": [
+    252,
+    -2498,
+    1161
+   ],
+   "trails": 14,
+   "walkers": [
+    20
+   ],
+   "missiles_after": 32,
+   "rails_after": 3,
+   "pov_dist": 1470,
+   "score": 68.5
+  },
+  {
+   "kind": "06c",
+   "demo": "CA-j0n3-okremix-2026_05_11-18_58_47.dm_91",
+   "map": "okremix",
+   "T": 849.5,
+   "centre": [
+    -1334,
+    2711,
+    1050
+   ],
+   "trails": 6,
+   "walkers": [
+    0,
+    23
+   ],
+   "missiles_after": 39,
+   "rails_after": 0,
+   "pov_dist": 524,
+   "score": 68.5
+  },
+  {
+   "kind": "06c",
+   "demo": "CA-j0n3-overkill-2026_07_13-19_11_14.dm_91",
+   "map": "overkill",
+   "T": 639.1,
+   "centre": [
+    96,
+    1693,
+    577
+   ],
+   "trails": 13,
+   "walkers": [
+    16,
+    6,
+    22
+   ],
+   "missiles_after": 31,
+   "rails_after": 2,
+   "pov_dist": 812,
+   "score": 68.5
+  },
+  {
+   "kind": "06c",
+   "demo": "CA-j0n3-ra3map13-2026_02_23-20_18_49.dm_91",
+   "map": "ra3map13",
+   "T": 1094.575,
+   "centre": [
+    -816,
+    1854,
+    287
+   ],
+   "trails": 5,
+   "walkers": [
+    27
+   ],
+   "missiles_after": 41,
+   "rails_after": 0,
+   "pov_dist": 524,
+   "score": 68.5
+  },
+  {
+   "kind": "06c",
+   "demo": "CA-j0n3-ra3map13pro-2026_01_19-19_04_02.dm_91",
+   "map": "ra3map13pro",
+   "T": 541.1,
+   "centre": [
+    -622,
+    1890,
+    257
+   ],
+   "trails": 9,
+   "walkers": [
+    2,
+    14
+   ],
+   "missiles_after": 35,
+   "rails_after": 2,
+   "pov_dist": 357,
+   "score": 68.5
+  },
+  {
+   "kind": "06c",
+   "demo": "CA-ra3map13-2026_03_23-21_00_38.dm_91",
+   "map": "ra3map13",
+   "T": 245.575,
+   "centre": [
+    -726,
+    2717,
+    257
+   ],
+   "trails": 6,
+   "walkers": [
+    6,
+    1
+   ],
+   "missiles_after": 37,
+   "rails_after": 2,
+   "pov_dist": 250,
+   "score": 68.5
+  },
+  {
+   "kind": "06c",
+   "demo": "CA-OkRemix-2026_05_11-20_38_53.dm_91",
+   "map": "OkRemix",
+   "T": 488.375,
+   "centre": [
+    -1344,
+    2314,
+    1034
+   ],
+   "trails": 12,
+   "walkers": [
+    19
+   ],
+   "missiles_after": 35,
+   "rails_after": 1,
+   "pov_dist": 437,
+   "score": 68.0
+  },
+  {
+   "kind": "06c",
+   "demo": "CA-j0n3-okremix-2026_07_05-19_25_19.dm_91",
+   "map": "okremix",
+   "T": 829.1,
+   "centre": [
+    -1332,
+    2909,
+    1023
+   ],
+   "trails": 9,
+   "walkers": [
+    15
+   ],
+   "missiles_after": 38,
+   "rails_after": 0,
+   "pov_dist": 1404,
+   "score": 68.0
+  },
+  {
+   "kind": "06c",
+   "demo": "CA-j0n3-okremix-2026_09_29-23_32_40.dm_91",
+   "map": "okremix",
+   "T": 1180.3,
+   "centre": [
+    -1575,
+    2120,
+    1025
+   ],
+   "trails": 21,
+   "walkers": [
+    0
+   ],
+   "missiles_after": 30,
+   "rails_after": 0,
+   "pov_dist": 859,
+   "score": 68.0
+  },
+  {
+   "kind": "06c",
+   "demo": "CA-j0n3-ra3map13-2025_05_21-20_51_12.dm_91",
+   "map": "ra3map13",
+   "T": 167.05,
+   "centre": [
+    -603,
+    1917,
+    259
+   ],
+   "trails": 9,
+   "walkers": [
+    7
+   ],
+   "missiles_after": 36,
+   "rails_after": 2,
+   "pov_dist": 778,
+   "score": 68.0
+  },
+  {
+   "kind": "06c",
+   "demo": "CA-j0n3-ts_CA1-2026_06_28-18_19_38.dm_91",
+   "map": "ts_CA1",
+   "T": 1057.6,
+   "centre": [
+    659,
+    -960,
+    321
+   ],
+   "trails": 4,
+   "walkers": [
+    17,
+    5
+   ],
+   "missiles_after": 39,
+   "rails_after": 1,
+   "pov_dist": 920,
+   "score": 68.0
+  },
+  {
+   "kind": "06c",
+   "demo": "CA-j0n3-ts_Ca1-2026_06_11-01_12_43.dm_91",
+   "map": "ts_Ca1",
+   "T": 217.85,
+   "centre": [
+    903,
+    -803,
+    321
+   ],
+   "trails": 4,
+   "walkers": [
+    12,
+    13
+   ],
+   "missiles_after": 39,
+   "rails_after": 1,
+   "pov_dist": 1453,
+   "score": 68.0
+  },
+  {
+   "kind": "06c",
+   "demo": "CA-on_xra3map1-2025_06_04-20_14_11.dm_91",
+   "map": "on_xra3map1",
+   "T": 61.125,
+   "centre": [
+    -2046,
+    -704,
+    513
+   ],
+   "trails": 9,
+   "walkers": [
+    12,
+    20,
+    8,
+    14
+   ],
+   "missiles_after": 30,
+   "rails_after": 4,
+   "pov_dist": 479,
+   "score": 68.0
+  },
+  {
+   "kind": "06c",
+   "demo": "CA-quarantine-2026_01_28-23_48_26.dm_91",
+   "map": "quarantine",
+   "T": 51.625,
+   "centre": [
+    577,
+    811,
+    605
+   ],
+   "trails": 4,
+   "walkers": [
+    0,
+    3,
+    11,
+    20,
+    30
+   ],
+   "missiles_after": 36,
+   "rails_after": 0,
+   "pov_dist": 437,
+   "score": 68.0
+  },
+  {
+   "kind": "06c",
+   "demo": "CA-j0n3-okremix-2025_12_15-20_38_02.dm_91",
+   "map": "okremix",
+   "T": 1169.025,
+   "centre": [
+    -2453,
+    3043,
+    577
+   ],
+   "trails": 4,
+   "walkers": [
+    6
+   ],
+   "missiles_after": 41,
+   "rails_after": 0,
+   "pov_dist": 1292,
+   "score": 67.5
+  },
+  {
+   "kind": "06c",
+   "demo": "CA-j0n3-okremix-2026_05_11-18_58_47.dm_91",
+   "map": "okremix",
+   "T": 481.825,
+   "centre": [
+    -1482,
+    1965,
+    1026
+   ],
+   "trails": 13,
+   "walkers": [
+    35
+   ],
+   "missiles_after": 35,
+   "rails_after": 0,
+   "pov_dist": 422,
+   "score": 67.5
+  },
+  {
+   "kind": "06c",
+   "demo": "CA-j0n3-quarantine-2025_09_04-22_38_42.dm_91",
+   "map": "quarantine",
+   "T": 1103.4,
+   "centre": [
+    829,
+    934,
+    609
+   ],
+   "trails": 10,
+   "walkers": [
+    9
+   ],
+   "missiles_after": 37,
+   "rails_after": 0,
+   "pov_dist": 762,
+   "score": 67.5
+  },
+  {
+   "kind": "06c",
+   "demo": "CA-j0n3-ra3map13-2026_01_11-18_33_15.dm_91",
+   "map": "ra3map13",
+   "T": 378.4,
+   "centre": [
+    -1584,
+    1958,
+    257
+   ],
+   "trails": 7,
+   "walkers": [
+    20,
+    35,
+    5,
+    8
+   ],
+   "missiles_after": 31,
+   "rails_after": 4,
+   "pov_dist": 512,
+   "score": 67.5
+  },
+  {
+   "kind": "06c",
+   "demo": "CA-theatreofpain-2025_09_04-22_13_05.dm_91",
+   "map": "theatreofpain",
+   "T": 317.15,
+   "centre": [
+    1453,
+    136,
+    -199
+   ],
+   "trails": 4,
+   "walkers": [
+    6
+   ],
+   "missiles_after": 40,
+   "rails_after": 1,
+   "pov_dist": 2204,
+   "score": 67.5
+  },
+  {
+   "kind": "06c",
+   "demo": "CA-j0n3-overkill-2025_06_12-18_55_31.dm_91",
+   "map": "overkill",
+   "T": 1072.925,
+   "centre": [
+    -17,
+    935,
+    577
+   ],
+   "trails": 11,
+   "walkers": [
+    12
+   ],
+   "missiles_after": 34,
+   "rails_after": 2,
+   "pov_dist": 1182,
+   "score": 67.0
+  },
+  {
+   "kind": "06c",
+   "demo": "CA-j0n3-ra3map13-2026_03_01-23_44_13.dm_91",
+   "map": "ra3map13",
+   "T": 1220.025,
+   "centre": [
+    -744,
+    2491,
+    297
+   ],
+   "trails": 8,
+   "walkers": [
+    12
+   ],
+   "missiles_after": 38,
+   "rails_after": 0,
+   "pov_dist": 1441,
+   "score": 67.0
+  },
+  {
+   "kind": "06c",
+   "demo": "CA-j0n3-ts_Ca1-2026_04_13-19_16_33.dm_91",
+   "map": "ts_Ca1",
+   "T": 360.975,
+   "centre": [
+    -1,
+    -967,
+    363
+   ],
+   "trails": 5,
+   "walkers": [
+    6
+   ],
+   "missiles_after": 40,
+   "rails_after": 0,
+   "pov_dist": 618,
+   "score": 67.0
+  },
+  {
+   "kind": "06c",
+   "demo": "CA-ra3map13-2025_09_29-18_27_59.dm_91",
+   "map": "ra3map13",
+   "T": 633.2,
+   "centre": [
+    -648,
+    2751,
+    305
+   ],
+   "trails": 9,
+   "walkers": [
+    27,
+    22
+   ],
+   "missiles_after": 35,
+   "rails_after": 1,
+   "pov_dist": 222,
+   "score": 67.0
+  },
+  {
+   "kind": "06c",
+   "demo": "CA-6plus-2026_09_19-20_12_50.dm_91",
+   "map": "6plus",
+   "T": 995.95,
+   "centre": [
+    358,
+    1899,
+    522
+   ],
+   "trails": 8,
+   "walkers": [
+    19,
+    13,
+    27
+   ],
+   "missiles_after": 33,
+   "rails_after": 2,
+   "pov_dist": 635,
+   "score": 66.5
+  },
+  {
+   "kind": "06c",
+   "demo": "CA-j0n3-campgrounds-2026_01_04-02_24_12.dm_91",
+   "map": "campgrounds",
+   "T": 447.275,
+   "centre": [
+    -147,
+    -890,
+    513
+   ],
+   "trails": 13,
+   "walkers": [
+    6,
+    10
+   ],
+   "missiles_after": 32,
+   "rails_after": 1,
+   "pov_dist": 426,
+   "score": 66.5
+  },
+  {
+   "kind": "06c",
+   "demo": "CA-j0n3-quarantine-2025_05_09-19_09_19.dm_91",
+   "map": "quarantine",
+   "T": 800.075,
+   "centre": [
+    1406,
+    589,
+    609
+   ],
+   "trails": 9,
+   "walkers": [
+    19
+   ],
+   "missiles_after": 37,
+   "rails_after": 0,
+   "pov_dist": 1012,
+   "score": 66.5
+  },
+  {
+   "kind": "06c",
+   "demo": "CA-j0n3-ra3map13-2025_09_20-19_33_12.dm_91",
+   "map": "ra3map13",
+   "T": 1268.175,
+   "centre": [
+    -729,
+    2420,
+    279
+   ],
+   "trails": 20,
+   "walkers": [
+    3,
+    5,
+    20
+   ],
+   "missiles_after": 26,
+   "rails_after": 1,
+   "pov_dist": 341,
+   "score": 66.5
+  },
+  {
+   "kind": "06c",
+   "demo": "CA-j0n3-ra3map13-2026_03_03-18_58_31.dm_91",
+   "map": "ra3map13",
+   "T": 847.375,
+   "centre": [
+    -1429,
+    2862,
+    193
+   ],
+   "trails": 10,
+   "walkers": [
+    5,
+    15
+   ],
+   "missiles_after": 35,
+   "rails_after": 0,
+   "pov_dist": 191,
+   "score": 66.5
+  },
+  {
+   "kind": "06c",
+   "demo": "CA-j0n3-ra3map13-2026_06_26-19_45_23.dm_91",
+   "map": "ra3map13",
+   "T": 589.525,
+   "centre": [
+    -1358,
+    2659,
+    319
+   ],
+   "trails": 12,
+   "walkers": [
+    24
+   ],
+   "missiles_after": 32,
+   "rails_after": 3,
+   "pov_dist": 234,
+   "score": 66.5
+  },
+  {
+   "kind": "06c",
+   "demo": "CA-j0n3-ra3map13pro-2025_11_13-19_52_27.dm_91",
+   "map": "ra3map13pro",
+   "T": 281.475,
+   "centre": [
+    -1160,
+    2684,
+    257
+   ],
+   "trails": 12,
+   "walkers": [
+    5
+   ],
+   "missiles_after": 33,
+   "rails_after": 2,
+   "pov_dist": 396,
+   "score": 66.5
+  },
+  {
+   "kind": "06c",
+   "demo": "CA-j0n3-ra3map13pro-2026_01_29-20_19_36.dm_91",
+   "map": "ra3map13pro",
+   "T": 815.8,
+   "centre": [
+    -2123,
+    2824,
+    193
+   ],
+   "trails": 4,
+   "walkers": [
+    5,
+    35
+   ],
+   "missiles_after": 38,
+   "rails_after": 1,
+   "pov_dist": 720,
+   "score": 66.5
+  },
+  {
+   "kind": "06c",
+   "demo": "CA-okremix-2025_09_15-19_50_29.dm_91",
+   "map": "okremix",
+   "T": 971.825,
+   "centre": [
+    -1474,
+    2317,
+    1026
+   ],
+   "trails": 12,
+   "walkers": [
+    6
+   ],
+   "missiles_after": 35,
+   "rails_after": 0,
+   "pov_dist": 368,
+   "score": 66.5
+  }
+ ],
+ "counts": {
+  "05a": 18939,
+  "06c": 136476,
+  "demos": 1946
+ }
+}
