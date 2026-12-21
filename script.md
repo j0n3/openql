@@ -71,7 +71,7 @@ Countdown pill top-right: **5 fixes · 15 s**.
 | 01a | Shotgun at a wall, Flicker: puff from the floor → puff from the barrel. | Ryan: "Five fixes. Fifteen seconds. Go." |
 | 01b | Water seen from above, Heat: the double pass gone. | Aiden: "Water drawn once, not twice." |
 | 01c | Code crawl of `tr_texunits.h`, lime highlight on the table. | Aiden: "Every texture unit in one table, checked when it compiles." |
-| 01d | Three quick text cards: macOS fixes · long console lines · solo games keep running with the menu open. | Aiden: "And three that only your Mac would notice." |
+| 01d | Three quick text cards: macOS fixes · long console lines · solo games keep running with the menu open. | Aiden: "Then the Mac, the console, and the menu." |
 | 01e | Countdown hits 0. | Ryan: "That's it?" Aiden: "Fixes get merged. Effects get explained." |
 
 ### 02 · Demo and video tools (45 s)
