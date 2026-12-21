@@ -1,0 +1,18 @@
+{
+ "id": "09m3-07-hiddenfortress",
+ "map": "hiddenfortress",
+ "demo": "steam/CA-j0n3-hiddenfortress-2026_12_01-01_03_47.dm_91",
+ "start": 468.7,
+ "end": 469.7,
+ "timescale": 1.0,
+ "camera": [
+  "dc move 0 99999 -753.26,-1421.64,792.64 -753.26,-1421.64,792.64 70 linear -13.03,212.37,0"
+ ],
+ "base_cvars": {},
+ "variants": {
+  "on": {}
+ },
+ "latched": true,
+ "quality": "master",
+ "notes": "09 montage v3: hiddenfortress, sweep view 1, bright daylight frame with the chipped edge against sky or a light wall (scout still mean luma 62.9); 1 s, 0.5 s used."
+}

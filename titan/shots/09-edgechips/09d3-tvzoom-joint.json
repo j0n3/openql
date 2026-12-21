@@ -1,0 +1,30 @@
+{
+ "id": "09d3-tvzoom-joint",
+ "map": "deepinside",
+ "demo": "steam/DOM-j0n3-deepinside-2025_10_10-23_14_06.dm_91",
+ "start": 183.7,
+ "end": 187.7,
+ "timescale": 1.0,
+ "camera": [
+  "dc move 183.7 187.7 -73,-799,845 -73,-799,845 100 linear",
+  "dc look 183.7 187.7 -135,-848,825",
+  "dc zoom 184.7 184.85 100 40 out",
+  "dc zoom 184.85 187.7 40 40 linear",
+  "dc shake 184.7 185.7 0.4 1.5",
+  "dc focus 183.7 187.7 -135,-848,825"
+ ],
+ "base_cvars": {
+  "r_dofStrength": "0.3"
+ },
+ "variants": {
+  "off": {
+   "r_edgeChip": "0"
+  },
+  "on": {
+   "r_edgeChip": "1"
+  }
+ },
+ "latched": true,
+ "quality": "lossless",
+ "notes": "09 TV zoom + Loupe (retake 2): daylight, two stone blocks of deepinside meeting under the sky (sweep view deepinside #0); snap zoom 100 -> 40 onto the joint where the two chipped stretches meet (the look target, frame centre), dc focus on it (r_dofStrength 0.3 for this shot)."
+}

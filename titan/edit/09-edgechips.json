@@ -1,0 +1,194 @@
+{
+  "id": "09-edgechips",
+  "title": "09 · Edge chips",
+  "vars": {
+    "T": "/mnt/500ssd/showcase/takes/09-edgechips",
+    "C": "comp/09-edgechips"
+  },
+  "output": {
+    "master": "edit/09-edgechips/09-edgechips-rough-v2.mkv",
+    "proxy": "review/edit/09-edgechips-rough-v2.mp4"
+  },
+  "audio": {
+    "game_db": 0,
+    "duck_db": -9
+  },
+  "clips": [
+    {
+      "name": "card",
+      "src": "${C}/09-card.mov",
+      "in": 0,
+      "out": 3.0,
+      "marker": "09 · Edge chips"
+    },
+    {
+      "name": "hook",
+      "src": "${T}/09b2-ledge-flicker/on.mkv",
+      "in": 0,
+      "out": 3.5,
+      "game": true
+    },
+    {
+      "name": "flicker",
+      "src": "${C}/09b2-ledge_flicker-take2.mov",
+      "in": 0,
+      "out": 4.8,
+      "game": {
+        "src": "${T}/09b2-ledge-flicker/on.mkv",
+        "in": 0
+      },
+      "trans": {
+        "type": "dissolve",
+        "dur": 0.3
+      }
+    },
+    {
+      "name": "heat",
+      "src": "${C}/09b2-ledge_heat.mov",
+      "in": 0.5,
+      "out": 4.5,
+      "game": {
+        "src": "${T}/09b2-ledge-flicker/on.mkv",
+        "in": 1.0
+      }
+    },
+    {
+      "name": "wipe",
+      "src": "${C}/09c2-silhouette_wipe.mov",
+      "in": 0,
+      "out": 5.0,
+      "game": {
+        "src": "${T}/09c2-silhouette-wipe/on.mkv",
+        "in": 0
+      },
+      "trans": {
+        "type": "dissolve",
+        "dur": 0.4
+      },
+      "hold": 0.8
+    },
+    {
+      "name": "zoom",
+      "src": "${T}/09d3-tvzoom-joint/on.mkv",
+      "in": 0,
+      "out": 1.3,
+      "game": true
+    },
+    {
+      "name": "loupe",
+      "src": "${C}/09d3-joint_loupe-take3.mov",
+      "in": 0,
+      "out": 2.7,
+      "hold": 2.0,
+      "game": {
+        "src": "${T}/09d3-tvzoom-joint/on.mkv",
+        "in": 1.3
+      }
+    },
+    {
+      "name": "rack",
+      "src": "${T}/09e3-rack-player/on.mkv",
+      "in": 0,
+      "out": 3.0,
+      "game": true
+    },
+    {
+      "name": "lines",
+      "src": "${C}/09f2-lines_counter.mov",
+      "in": 0,
+      "out": 7.0
+    },
+    {
+      "name": "grid",
+      "src": "${C}/09g2-depth_grid.mov",
+      "in": 0,
+      "out": 4.0,
+      "game": {
+        "src": "${T}/09g2-grid-edge/chip1.mkv",
+        "in": 0
+      },
+      "game_db": 8,
+      "hold": 0.5
+    },
+    {
+      "name": "montage",
+      "src": "${C}/09m3-montage_counter.mov",
+      "in": 0,
+      "out": 6.0,
+      "game": {
+        "src": "${T}/09m3-montage-cut/cut.mkv",
+        "in": 0
+      }
+    },
+    {
+      "name": "footer",
+      "src": "${C}/09z2-cost_footer.mov",
+      "in": 0,
+      "out": 3.0,
+      "game": {
+        "src": "${T}/09c2-silhouette-wipe/on.mkv",
+        "in": 1.0
+      },
+      "trans": {
+        "type": "dissolve",
+        "dur": 0.4
+      }
+    }
+  ],
+  "end": {
+    "type": "fade",
+    "dur": 0.6
+  },
+  "voice": [
+    {
+      "id": "09-01",
+      "clip": "flicker",
+      "at": 0.5
+    },
+    {
+      "id": "09-02",
+      "clip": "heat",
+      "at": 0.5
+    },
+    {
+      "id": "09-03",
+      "clip": "wipe",
+      "at": 2.5
+    },
+    {
+      "id": "09-04",
+      "clip": "zoom",
+      "at": 0.7
+    },
+    {
+      "id": "09-05",
+      "clip": "rack",
+      "at": 1.0
+    },
+    {
+      "id": "09-06",
+      "clip": "lines",
+      "at": 0.35
+    },
+    {
+      "id": "09-07",
+      "clip": "lines",
+      "at": 4.3
+    },
+    {
+      "id": "09-08",
+      "clip": "lines",
+      "at": 5.75
+    },
+    {
+      "id": "09-09",
+      "clip": "grid",
+      "at": 0.7
+    },
+    {
+      "id": "09-10",
+      "clip": "montage",
+      "at": 0.8
+    }
+  ]
+}

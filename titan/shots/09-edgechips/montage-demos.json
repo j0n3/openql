@@ -50,5 +50,45 @@
  "longestyard": {
   "demo": "steam/CA-j0n3-longestyard-2026_09_08-02_07_40.dm_91",
   "len": 494.52
+ },
+ "6plus": {
+  "demo": "steam/CA-j0n3-6plus-2026_12_11-22_22_52.dm_91",
+  "len": 1038.45
+ },
+ "ra3map13": {
+  "demo": "steam/CA-ra3map13-2026_11_27-19_22_16.dm_91",
+  "len": 1324.95
+ },
+ "aerowalk": {
+  "demo": "steam/CA-j0n3-aerowalk-2025_10_10-01_17_41.dm_91",
+  "len": 767.77
+ },
+ "eviscerated": {
+  "demo": "steam/CA-j0n3-eviscerated-2026_07_24-02_11_57.dm_91",
+  "len": 1036.22
+ },
+ "quarantine": {
+  "demo": "steam/FFA-j0n3-quarantine-2025_05_25-04_22_04.dm_91",
+  "len": 544.62
+ },
+ "thunderstruck": {
+  "demo": "steam/CA-j0n3-thunderstruck-2026_07_11-03_11_28.dm_91",
+  "len": 369.45
+ },
+ "purgatory": {
+  "demo": "steam/CA-purgatory-2026_07_23-01_29_42.dm_91",
+  "len": 842.55
+ },
+ "smash": {
+  "demo": "steam/CA-smash-2026_01_15-01_12_51.dm_91",
+  "len": 567.6
+ },
+ "japanesecastles": {
+  "demo": "steam/CTF-j0n3-japanesecastles-2025_10_10-23_55_25.dm_91",
+  "len": 914.17
+ },
+ "sinister": {
+  "demo": "steam/FFA-j0n3-sinister-2025_05_25-04_13_38.dm_91",
+  "len": 430.43
  }
 }
