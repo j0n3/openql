@@ -5,8 +5,8 @@
     "T": "/mnt/500ssd/showcase/takes/00-cold"
   },
   "output": {
-    "master": "edit/00-cold/00-cold-rough-v1.mkv",
-    "proxy": "review/edit/00-cold-rough-v1.mp4"
+    "master": "edit/00-cold/00-cold-rough-v2.mkv",
+    "proxy": "review/edit/00-cold-rough-v2.mp4"
   },
   "audio": {
     "game_db": 0,
@@ -106,9 +106,9 @@
     },
     {
       "name": "title",
-      "src": "comp/title/title.mov",
+      "src": "comp/title/title-6s.mov",
       "in": 0,
-      "out": 10.0,
+      "out": 6.0,
       "marker": "Title"
     }
   ],
@@ -211,6 +211,99 @@
       "clip": "L9",
       "until_clip": "00d",
       "slot": 8
+    }
+  ],
+  "sfx": [
+    {
+      "id": "whoosh",
+      "clip": "00a",
+      "at": 0.4,
+      "gain": -9
+    },
+    {
+      "id": "subdrop",
+      "clip": "L0",
+      "at": 0.0,
+      "gain": -3
+    },
+    {
+      "id": "hit",
+      "clip": "L1",
+      "at": 0.0,
+      "gain": -16
+    },
+    {
+      "id": "hit",
+      "clip": "L2",
+      "at": 0.0,
+      "gain": -16
+    },
+    {
+      "id": "hit",
+      "clip": "L3",
+      "at": 0.0,
+      "gain": -16
+    },
+    {
+      "id": "hit",
+      "clip": "L4",
+      "at": 0.0,
+      "gain": -16
+    },
+    {
+      "id": "hit",
+      "clip": "L5",
+      "at": 0.0,
+      "gain": -16
+    },
+    {
+      "id": "hit",
+      "clip": "L6",
+      "at": 0.0,
+      "gain": -16
+    },
+    {
+      "id": "hit",
+      "clip": "L7",
+      "at": 0.0,
+      "gain": -16
+    },
+    {
+      "id": "hit",
+      "clip": "L8",
+      "at": 0.0,
+      "gain": -16
+    },
+    {
+      "id": "hit",
+      "clip": "L9",
+      "at": 0.0,
+      "gain": -16
+    },
+    {
+      "id": "riser",
+      "clip": "00d",
+      "at": 0.0,
+      "end_on": true,
+      "gain": -8
+    },
+    {
+      "id": "hit",
+      "clip": "00d",
+      "at": 0.0,
+      "gain": -5
+    },
+    {
+      "id": "whoosh",
+      "clip": "00e",
+      "at": 0.1,
+      "gain": -10
+    },
+    {
+      "id": "hit",
+      "clip": "title",
+      "at": 0.05,
+      "gain": -2
     }
   ]
 }

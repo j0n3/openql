@@ -1,0 +1,16 @@
+{
+ "id": "scout-rack-deepinside",
+ "map": "deepinside",
+ "demo": "steam/DOM-j0n3-deepinside-2025_10_10-23_14_06.dm_91",
+ "start": 147.0,
+ "end": 149.0,
+ "timescale": 1.0,
+ "camera": [],
+ "base_cvars": {},
+ "variants": {
+  "on": {}
+ },
+ "latched": true,
+ "quality": "master",
+ "notes": "Rack retake scout (round 5): daylight deepinside slab with chipped edges; a player passes behind it at 147.5-148.5 (and the demo POV at 194.0-194.5)."
+}

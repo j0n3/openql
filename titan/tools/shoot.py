@@ -116,15 +116,23 @@ class GpuLock:
         if not os.path.isdir(os.path.dirname(GPU_LOCK)):
             return self
         self.f = open(GPU_LOCK, "a")
-        end = time.time() + self.wait
-        while True:
-            try:
-                fcntl.flock(self.f, fcntl.LOCK_EX | fcntl.LOCK_NB)
-                return self
-            except BlockingIOError:
-                if time.time() > end:
-                    raise SystemExit("GPU lock busy for %d s: %s" % (self.wait, GPU_LOCK))
-                time.sleep(2)
+        # Block in the kernel instead of polling: a waiter is woken the moment the lock is
+        # released, so back-to-back jobs of another agent no longer starve a queued one.
+        import signal
+
+        def _timeout(*_):
+            raise TimeoutError
+
+        old = signal.signal(signal.SIGALRM, _timeout)
+        signal.alarm(int(self.wait))
+        try:
+            fcntl.flock(self.f, fcntl.LOCK_EX)
+            return self
+        except TimeoutError:
+            raise SystemExit("GPU lock busy for %d s: %s" % (self.wait, GPU_LOCK))
+        finally:
+            signal.alarm(0)
+            signal.signal(signal.SIGALRM, old)
 
     def __exit__(self, *a):
         if self.f:

@@ -131,26 +131,73 @@ def item_note(rel, notes):
     return notes.get(best, "") if best else ""
 
 
+class _ReviewLock:
+    """review/index.json and review/item-notes.json are shared with other units: every
+    read-modify-write of them holds this lock and writes atomically."""
+
+    def __enter__(self):
+        import fcntl
+        self.f = open(os.path.join(REVIEW, ".index.lock"), "a")
+        fcntl.flock(self.f, fcntl.LOCK_EX)
+        return self
+
+    def __exit__(self, *a):
+        import fcntl
+        fcntl.flock(self.f, fcntl.LOCK_UN)
+        self.f.close()
+
+
+def _write_json(path, obj):
+    tmp = path + ".tmp%d" % os.getpid()
+    with open(tmp, "w") as f:
+        json.dump(obj, f, indent=1, ensure_ascii=False)
+    os.replace(tmp, path)
+
+
+def add_notes(pairs):
+    """pairs: [(path prefix, note)] -> review/item-notes.json (merged under the lock)"""
+    with _ReviewLock():
+        p = os.path.join(REVIEW, "item-notes.json")
+        d = json.load(open(p)) if os.path.exists(p) else {}
+        d.update(dict(pairs))
+        _write_json(p, d)
+
+
 def index():
+    with _ReviewLock():
+        _index()
+
+
+def _index():
     items = []
     p_notes = os.path.join(REVIEW, "item-notes.json")
     item_notes = json.load(open(p_notes)) if os.path.exists(p_notes) else {}
+    p_index = os.path.join(REVIEW, "index.json")
+    old = {}
+    old_notes = {}
+    if os.path.exists(p_index):
+        try:
+            o = json.load(open(p_index))
+            old = {i["path"]: i.get("note") for i in o.get("items", []) if i.get("note")}
+            old_notes = o.get("notes", {})
+        except (ValueError, KeyError):
+            pass
     for p in sorted(glob.glob(os.path.join(REVIEW, "**", "*"), recursive=True)):
-        if os.path.isdir(p) or p.endswith("index.json"):
+        if os.path.isdir(p) or p.endswith("index.json") or os.path.basename(p).startswith("."):
             continue
         rel = os.path.relpath(p, REVIEW)
         kind = rel.split(os.sep)[0]
         ext = os.path.splitext(p)[1]
-        if ext not in (".mp4", ".jpg", ".json", ".md"):
+        if ext not in (".mp4", ".jpg", ".json", ".md", ".mp3"):
             continue
-        if rel == "item-notes.json":
+        if rel == "item-notes.json" or ".tmp" in rel:
             continue
         if ext == ".json" and os.path.exists(os.path.splitext(p)[0] + ".mp4") or \
                 ext == ".json" and os.path.exists(os.path.splitext(p)[0] + ".jpg"):
             continue  # sidecars are listed with their media
         it = {"path": rel, "kind": kind, "bytes": os.path.getsize(p),
               "modified": time.strftime("%Y-%m-%dT%H:%M:%S", time.localtime(os.path.getmtime(p)))}
-        note = item_note(rel, item_notes)
+        note = item_note(rel, item_notes) or old.get(rel)   # keep notes others wrote into index.json
         if note:
             it["note"] = note
         side = os.path.splitext(p)[0] + ".json"
@@ -158,9 +205,11 @@ def index():
             it["sidecar"] = os.path.relpath(side, REVIEW)
         items.append(it)
     notes_p = os.path.join(REVIEW, "notes.json")
-    notes = json.load(open(notes_p)) if os.path.exists(notes_p) else {}
-    json.dump({"generated": time.strftime("%Y-%m-%dT%H:%M:%S%z"), "base_url": "http://titan.local:8765/",
-               "notes": notes, "items": items}, open(os.path.join(REVIEW, "index.json"), "w"), indent=1)
+    notes = dict(old_notes)
+    if os.path.exists(notes_p):
+        notes.update(json.load(open(notes_p)))
+    _write_json(p_index, {"generated": time.strftime("%Y-%m-%dT%H:%M:%S%z"), "base_url": "http://titan.local:8765/",
+                          "notes": notes, "items": items})
     print("%d items" % len(items))
 
 
@@ -174,6 +223,8 @@ def main():
     x = s.add_parser("heat"); x.add_argument("a"); x.add_argument("b"); x.add_argument("name")
     x.add_argument("--gain", type=float, default=8)
     s.add_parser("index")
+    x = s.add_parser("note", help="add/replace item notes (path prefix + text) under the shared lock, then reindex")
+    x.add_argument("pairs", nargs="+", help="prefix=note text ...")
     a = p.parse_args()
     if a.cmd == "proxy":
         for t in a.takes:
@@ -182,6 +233,9 @@ def main():
         print(flicker(a.a, a.b, a.name, a.a_label, a.b_label, a.period))
     elif a.cmd == "heat":
         print(heat(a.a, a.b, a.name, a.gain))
+    elif a.cmd == "note":
+        add_notes([tuple(x.split("=", 1)) for x in a.pairs])
+        index()
     else:
         index()
 

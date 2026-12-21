@@ -116,6 +116,19 @@ def load(path):
         v["t0"] = base + v.get("at", 0.0)
         v["t1"] = v["t0"] + v["dur"]
         voices.append(v)
+    sfx = []
+    sdir = expand(edl.get("sfx_dir", "audio/sfx"), env)
+    for x in edl.get("sfx", []):
+        x = dict(x)
+        x["src"] = os.path.join(sdir, x["id"] + ".wav")
+        if not os.path.exists(x["src"]):
+            raise SystemExit(f"sfx {x['id']}: no {x['src']}")
+        x["dur"] = probe_duration(x["src"])
+        base = names[x["clip"]]["start"] / FPS if "clip" in x else 0.0
+        x["t0"] = base + x.get("at", 0.0)
+        if x.get("end_on"):                  # place it so it ENDS at `at` (risers into a cut)
+            x["t0"] -= x["dur"]
+        sfx.append(x)
     overlays = []
     for o in edl.get("overlays", []):
         o = dict(o)
@@ -127,7 +140,7 @@ def load(path):
             b = a + o.get("dur", 3.0)
         o["t0"], o["t1"] = a, b
         overlays.append(o)
-    edl.update(clips=clips, voices=voices, overlays=overlays, total=total, env=env, path=path, end=end)
+    edl.update(clips=clips, voices=voices, sfx=sfx, overlays=overlays, total=total, env=env, path=path, end=end)
     return edl
 
 
@@ -165,6 +178,12 @@ def plan(edl, out=sys.stdout):
             warn.append(f"voice {v['id']} starts {v['t0'] - vs[i - 1]['t1']:+.2f} s after {vs[i - 1]['id']} ends")
         if v["t1"] > edl["total"] / FPS:
             warn.append(f"voice {v['id']} runs past the end")
+    if edl["sfx"]:
+        p("sfx:")
+        for x in sorted(edl["sfx"], key=lambda x: x["t0"]):
+            p(f"  {mmss(max(0, x['t0'])):>8} {x['id']:<8} {x.get('gain', 0):+.0f} dB")
+            if x["t0"] < 0:
+                warn.append(f"sfx {x['id']} starts before 0")
     talk = sum(v["dur"] for v in vs)
     p(f"voice covers {talk:.1f} s of {edl['total'] / FPS:.1f} s ({100 * talk / max(1e-6, edl['total'] / FPS):.0f}%)")
     if markers(edl):
@@ -235,14 +254,17 @@ def dissolve_alpha(c, k):
 
 class TagOverlay:
     """A PR tag stacked on the right edge (cold-open build-up): '#11  lava'.
-    On screen at full strength on its first frame; a lime flash fades after it."""
+    Slides in from the right edge over `slide` frames (default 6) starting on its
+    first frame, a lime flash fades after it; `scale` (default 1.25) sizes it."""
 
     def __init__(self, o):
         self.o = o
-        f = sc.font(True, 46)
-        fr_ = sc.font(False, 46)
+        k = o.get("scale", 1.25)           # round 5: tags 25% bigger
+        fs = round(46 * k)
+        f = sc.font(True, fs)
+        fr_ = sc.font(False, fs)
         txt, sub = o["text"], o.get("sub", "")
-        h, padx, gap = 84, 34, 16
+        h, padx, gap = round(84 * k), round(34 * k), round(16 * k)
         w = padx * 2 + sc.text_w(txt, f) + (gap + sc.text_w(sub, fr_) if sub else 0)
         pad = 46
         self.size = (w, h, pad)
@@ -262,9 +284,9 @@ class TagOverlay:
                          width=int((2 + 1.5 * flash) * ss))
                 cy = (pad + h / 2) * ss
                 x = (pad + padx) * ss
-                sc.draw_text(d, x, cy, txt, sc.font(True, 46 * ss), (*sc.LIME, 255))
+                sc.draw_text(d, x, cy, txt, sc.font(True, fs * ss), (*sc.LIME, 255))
                 if sub:
-                    sc.draw_text(d, x + (sc.text_w(txt, f) + gap) * ss, cy, sub, sc.font(False, 46 * ss),
+                    sc.draw_text(d, x + (sc.text_w(txt, f) + gap) * ss, cy, sub, sc.font(False, fs * ss),
                                  (*sc.OFFWHITE, 255))
             return np.asarray(sc.tile(w + 2 * pad, h + 2 * pad, paint))
         self.make = make
@@ -279,7 +301,12 @@ class TagOverlay:
         w, h, pad = self.size
         slot = o.get("slot", 0)
         x = W - sc.M - w - pad
-        y = sc.M + slot * (h + 18) - pad
+        y = sc.M + slot * (h + round(h * 0.21)) - pad
+        # slide in from the right edge over `slide` frames (round 5: 6)
+        n = o.get("slide", 6)
+        if n:
+            q = min(1.0, (u * FPS + 1) / n)
+            x += (1 - sc.ease_out(q)) * (W - x)
         out = 1.0
         if o.get("fade_out", True):
             out = min(1.0, (o["t1"] - t) / (8 / FPS))
@@ -340,6 +367,17 @@ def build_audio(edl, wav, t_from=0.0, t_to=None):
         chains.append(f"[{idx}:a]aformat=sample_fmts=fltp:sample_rates={SR}:channel_layouts=stereo,"
                       f"volume={voice_db + v.get('db', 0.0):.2f}dB,adelay={ms}|{ms}[v{idx}]")
         vl.append(f"[v{idx}]")
+    xl = []
+    sfx_db = a.get("sfx_db", 0.0)
+    for x in edl["sfx"]:
+        idx, nin = nin, nin + 1
+        inputs += ["-i", x["src"]]
+        t0 = x["t0"]
+        trim = f"atrim=start={-t0:.4f},asetpts=PTS-STARTPTS," if t0 < 0 else ""
+        ms = int(round(max(0.0, t0) * 1000))
+        chains.append(f"[{idx}:a]aformat=sample_fmts=fltp:sample_rates={SR}:channel_layouts=stereo,{trim}"
+                      f"volume={sfx_db + x.get('gain', 0.0):.2f}dB,adelay={ms}|{ms}[x{idx}]")
+        xl.append(f"[x{idx}]")
     # duck envelope: 1 - (1-g) * max_i ramp_i(t)
     g = 10 ** (duck_db / 20)
     ramps = [f"clip(min((t-{v['t0'] - att:.3f})/{att},({v['t1'] + rel:.3f}-t)/{rel}),0,1)" for v in edl["voices"]]
@@ -355,8 +393,11 @@ def build_audio(edl, wav, t_from=0.0, t_to=None):
     chains.append(f"{sil}[s1]")
     vl.append("[s1]")
     chains.append(f"{''.join(vl)}amix=inputs={len(vl)}:normalize=0:duration=longest[voice]")
+    chains.append(f"{sil}[s2]")
+    xl.append("[s2]")
+    chains.append(f"{''.join(xl)}amix=inputs={len(xl)}:normalize=0:duration=longest[sfx]")
     tt = total if t_to is None else t_to
-    chains.append(f"[game][voice]amix=inputs=2:normalize=0:duration=longest,"
+    chains.append(f"[game][voice][sfx]amix=inputs=3:normalize=0:duration=longest,"
                   f"alimiter=limit=0.89:level=false,atrim={t_from:.4f}:{tt:.4f},asetpts=PTS-STARTPTS[out]")
     cmd = ["ffmpeg", "-v", "error", "-y", *inputs, "-filter_complex", ";".join(chains),
            "-map", "[out]", "-c:a", "pcm_s24le", "-ar", str(SR), wav]
