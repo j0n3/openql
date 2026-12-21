@@ -1,0 +1,188 @@
+{
+ "id": "05-lights",
+ "title": "05 \u00b7 Effect lights, volumetric light",
+ "vars": {
+  "T": "/mnt/500ssd/showcase/takes",
+  "C": "/home/j0n3/showcase/comp",
+  "D": "/mnt/500ssd/showcase/comp",
+  "O": "/home/j0n3/showcase/overflow-2u"
+ },
+ "voice_dir": "/home/j0n3/showcase/overflow-2u/kit-2u/vo/film",
+ "output": {
+  "master": "/home/j0n3/showcase/overflow-2u/edit/05-lights/05-lights-rough-v4.mkv",
+  "proxy": "review/2u/edit/05-lights-rough-v4.mp4"
+ },
+ "audio": {
+  "game_db": 0,
+  "duck_db": -9,
+  "voice_db": 1.0
+ },
+ "end": {
+  "type": "fade",
+  "dur": 0.6
+ },
+ "clips": [
+  {
+   "name": "card",
+   "src": "${D}/05-lights/05-card-v2.mov",
+   "in": 0,
+   "out": 3,
+   "marker": "05 \u00b7 Effect lights, volumetric light"
+  },
+  {
+   "name": "hook",
+   "src": "${O}/takes/05-lights/05a5-chase-lightfx-3s/on-next.mkv",
+   "in": 0,
+   "out": 2.0
+  },
+  {
+   "name": "flicker",
+   "src": "${O}/comp/05-lights/05a5-lightfx_flicker3-next.mov",
+   "in": 0,
+   "out": 4.5,
+   "hold": 2.6
+  },
+  {
+   "name": "freeze",
+   "src": "${O}/comp/05-lights/05c6-volumetric_ramp3-next.mov",
+   "in": 0,
+   "out": 5.6,
+   "trans": {
+    "type": "dissolve",
+    "dur": 0.3
+   }
+  },
+  {
+   "name": "roll",
+   "src": "${T}/05-lights/05e-roll/on.mkv",
+   "in": 0.3,
+   "out": 4.8,
+   "trans": {
+    "type": "dissolve",
+    "dur": 0.3
+   }
+  },
+  {
+   "name": "footer",
+   "src": "${D}/05-lights/05z-cost_footer.mov",
+   "in": 0,
+   "out": 2.5,
+   "hold": 1.0,
+   "trans": {
+    "type": "dissolve",
+    "dur": 0.4
+   }
+  }
+ ],
+ "voice": [
+  {
+   "id": "05-01",
+   "clip": "flicker",
+   "at": 0.2
+  },
+  {
+   "id": "05-03",
+   "clip": "freeze",
+   "at": 1.2
+  },
+  {
+   "id": "05-04",
+   "clip": "roll",
+   "at": 0.6
+  },
+  {
+   "id": "05-05",
+   "clip": "roll",
+   "at": 2.8
+  }
+ ],
+ "sfx": [
+  {
+   "id": "hit",
+   "clip": "card",
+   "at": 0,
+   "gain": -2
+  },
+  {
+   "id": "whoosh",
+   "clip": "hook",
+   "at": 0,
+   "gain": -12
+  },
+  {
+   "id": "subdrop",
+   "clip": "freeze",
+   "at": 0,
+   "gain": -8
+  },
+  {
+   "id": "hit",
+   "clip": "footer",
+   "at": 0,
+   "gain": -10
+  },
+  {
+   "id": "click",
+   "clip": "flicker",
+   "at": 0.75,
+   "gain": 0
+  },
+  {
+   "id": "click",
+   "clip": "flicker",
+   "at": 1.5,
+   "gain": 0
+  },
+  {
+   "id": "click",
+   "clip": "flicker",
+   "at": 2.25,
+   "gain": 0
+  },
+  {
+   "id": "click",
+   "clip": "flicker",
+   "at": 3.0,
+   "gain": 0
+  },
+  {
+   "id": "click",
+   "clip": "flicker",
+   "at": 3.75,
+   "gain": 0
+  }
+ ],
+ "music_cues": [
+  {
+   "kind": "hit",
+   "note": "card slam",
+   "clip": "card",
+   "at": 0.0
+  },
+  {
+   "kind": "swell",
+   "note": "rocket away: the light now has a temperature",
+   "clip": "hook",
+   "at": 0.0
+  },
+  {
+   "kind": "drop",
+   "note": "world freezes, volumetric sweep",
+   "clip": "freeze",
+   "at": 0.0
+  },
+  {
+   "kind": "hit",
+   "note": "dutch angle, Ryan's line",
+   "clip": "roll",
+   "at": 0.0
+  },
+  {
+   "kind": "out",
+   "note": "the bill in the corner, chapter out",
+   "clip": "footer",
+   "at": 0.0
+  }
+ ],
+ "notes": "rough-v4: three-state comparisons STOCK -> OPENQL -> OPENQL + cvar. STOCK = tools/looks/stock.json (build-independent). OPENQL / subject takes on build-next (3e5b7943 lava fix + 2358b389 edge-chip net fix), com_seed 1; retribution lava (11b, 11c) reuses the b27665d3 seed takes (unchanged by the lava fix). Heat and debug views stay subject-only. Steps measured in review/checks/stock/steps/steps-next.md."
+}

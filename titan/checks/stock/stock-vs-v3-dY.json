@@ -1,0 +1,32 @@
+{
+ "okremix-pit": {
+  "mean_abs_dY": 35.33,
+  "pct_px_gt8": 87.0,
+  "meanY_stock": 87.2,
+  "meanY_v3": 58.6
+ },
+ "retribution-lava": {
+  "mean_abs_dY": 31.22,
+  "pct_px_gt8": 82.9,
+  "meanY_stock": 64.5,
+  "meanY_v3": 40.8
+ },
+ "hiddenfortress-corridor": {
+  "mean_abs_dY": 25.27,
+  "pct_px_gt8": 80.6,
+  "meanY_stock": 47.4,
+  "meanY_v3": 25.8
+ },
+ "japanesecastles": {
+  "mean_abs_dY": 26.49,
+  "pct_px_gt8": 75.7,
+  "meanY_stock": 41.6,
+  "meanY_v3": 51.6
+ },
+ "coldopen-freeze": {
+  "mean_abs_dY": 26.96,
+  "pct_px_gt8": 78.7,
+  "meanY_stock": 70.1,
+  "meanY_v3": 58.0
+ }
+}

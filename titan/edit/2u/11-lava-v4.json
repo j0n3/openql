@@ -1,0 +1,318 @@
+{
+ "id": "11-lava",
+ "title": "11 \u00b7 Lava and water",
+ "vars": {
+  "T": "/mnt/500ssd/showcase/takes",
+  "C": "/home/j0n3/showcase/comp",
+  "D": "/mnt/500ssd/showcase/comp",
+  "O": "/home/j0n3/showcase/overflow-2u"
+ },
+ "voice_dir": "/home/j0n3/showcase/overflow-2u/kit-2u/vo/film",
+ "output": {
+  "master": "/home/j0n3/showcase/overflow-2u/edit/11-lava/11-lava-rough-v4.mkv",
+  "proxy": "review/2u/edit/11-lava-rough-v4.mp4"
+ },
+ "audio": {
+  "game_db": 0,
+  "duck_db": -9,
+  "voice_db": 1.0
+ },
+ "end": {
+  "type": "fade",
+  "dur": 0.6
+ },
+ "clips": [
+  {
+   "name": "card",
+   "src": "${D}/11-lava/11-card-v2.mov",
+   "in": 0,
+   "out": 3,
+   "marker": "11 \u00b7 Lava and water"
+  },
+  {
+   "name": "drone",
+   "src": "${T}/11-lava/11a3-drone-entry-clean/on.mkv",
+   "in": 0,
+   "out": 6.0,
+   "game": true
+  },
+  {
+   "name": "grid",
+   "src": "${O}/comp/11-lava/11b4-lava_grid3-next.mov",
+   "in": 0,
+   "out": 3.5,
+   "game": {
+    "src": "${T}/11-lava/11b2-lava-grid-clean/lava3.mkv",
+    "in": 0
+   },
+   "trans": {
+    "type": "dissolve",
+    "dur": 0.3
+   }
+  },
+  {
+   "name": "full",
+   "src": "${C}/11-lava/11b-lava3_full-clean.mov",
+   "in": 0,
+   "out": 3.0,
+   "game": {
+    "src": "${T}/11-lava/11b2-lava-grid-clean/lava3.mkv",
+    "in": 0
+   },
+   "trans": {
+    "type": "dissolve",
+    "dur": 0.3
+   }
+  },
+  {
+   "name": "bubbles",
+   "src": "${C}/11-lava/11e-bubbles_pill-clean.mov",
+   "in": 0,
+   "out": 3.0,
+   "game": {
+    "src": "${T}/11-lava/11e-bubbles-clean/on.mkv",
+    "in": 0
+   },
+   "trans": {
+    "type": "dissolve",
+    "dur": 0.3
+   }
+  },
+  {
+   "name": "haze",
+   "src": "${O}/comp/11-lava/11c4-heathaze_flicker3-next.mov",
+   "in": 0,
+   "out": 5.0,
+   "game": {
+    "src": "${T}/11-lava/11c-heathaze-flicker-clean/on.mkv",
+    "in": 0
+   },
+   "trans": {
+    "type": "dissolve",
+    "dur": 0.3
+   }
+  },
+  {
+   "name": "hazeheat",
+   "src": "${C}/11-lava/11c3-heathaze_heat-g2-clean.mov",
+   "in": 0,
+   "out": 3.0,
+   "trans": {
+    "type": "dissolve",
+    "dur": 0.3
+   }
+  },
+  {
+   "name": "caustics",
+   "src": "${O}/comp/11-lava/11d3-caustics_flicker3-next.mov",
+   "in": 0,
+   "out": 5.0,
+   "game": {
+    "src": "${O}/takes/11-lava/11d3-caustics-flicker-3s/on-next.mkv",
+    "in": 0
+   },
+   "trans": {
+    "type": "dissolve",
+    "dur": 0.3
+   }
+  },
+  {
+   "name": "caustheat",
+   "src": "${O}/comp/11-lava/11d3-caustics_heat-g2-next.mov",
+   "in": 0,
+   "out": 2.5,
+   "trans": {
+    "type": "dissolve",
+    "dur": 0.3
+   }
+  },
+  {
+   "name": "footer",
+   "src": "${D}/11-lava/11z-cost_footer.mov",
+   "in": 0,
+   "out": 2.5,
+   "hold": 0.8,
+   "trans": {
+    "type": "dissolve",
+    "dur": 0.4
+   }
+  }
+ ],
+ "voice": [
+  {
+   "id": "11-01",
+   "clip": "drone",
+   "at": 0.8
+  },
+  {
+   "id": "11-02",
+   "clip": "grid",
+   "at": 0.3
+  },
+  {
+   "id": "11-03",
+   "clip": "haze",
+   "at": 0.4
+  },
+  {
+   "id": "11-04",
+   "clip": "caustics",
+   "at": 0.5
+  }
+ ],
+ "sfx": [
+  {
+   "id": "hit",
+   "clip": "card",
+   "at": 0,
+   "gain": -2
+  },
+  {
+   "id": "whoosh",
+   "clip": "drone",
+   "at": 0,
+   "gain": -12
+  },
+  {
+   "id": "hit",
+   "clip": "footer",
+   "at": 0,
+   "gain": -10
+  },
+  {
+   "id": "click",
+   "clip": "haze",
+   "at": 0.6,
+   "gain": 0
+  },
+  {
+   "id": "click",
+   "clip": "haze",
+   "at": 1.15,
+   "gain": 0
+  },
+  {
+   "id": "click",
+   "clip": "haze",
+   "at": 1.7,
+   "gain": 0
+  },
+  {
+   "id": "click",
+   "clip": "haze",
+   "at": 2.25,
+   "gain": 0
+  },
+  {
+   "id": "click",
+   "clip": "haze",
+   "at": 2.8,
+   "gain": 0
+  },
+  {
+   "id": "click",
+   "clip": "haze",
+   "at": 3.35,
+   "gain": 0
+  },
+  {
+   "id": "click",
+   "clip": "haze",
+   "at": 3.9,
+   "gain": 0
+  },
+  {
+   "id": "click",
+   "clip": "haze",
+   "at": 4.45,
+   "gain": 0
+  },
+  {
+   "id": "click",
+   "clip": "caustics",
+   "at": 0.6,
+   "gain": 0
+  },
+  {
+   "id": "click",
+   "clip": "caustics",
+   "at": 1.15,
+   "gain": 0
+  },
+  {
+   "id": "click",
+   "clip": "caustics",
+   "at": 1.7,
+   "gain": 0
+  },
+  {
+   "id": "click",
+   "clip": "caustics",
+   "at": 2.25,
+   "gain": 0
+  },
+  {
+   "id": "click",
+   "clip": "caustics",
+   "at": 2.8,
+   "gain": 0
+  },
+  {
+   "id": "click",
+   "clip": "caustics",
+   "at": 3.35,
+   "gain": 0
+  },
+  {
+   "id": "click",
+   "clip": "caustics",
+   "at": 3.9,
+   "gain": 0
+  },
+  {
+   "id": "click",
+   "clip": "caustics",
+   "at": 4.45,
+   "gain": 0
+  }
+ ],
+ "music_cues": [
+  {
+   "kind": "hit",
+   "note": "card slam",
+   "clip": "card",
+   "at": 0.0
+  },
+  {
+   "kind": "swell",
+   "note": "drone entry over the lava",
+   "clip": "drone",
+   "at": 0.0
+  },
+  {
+   "kind": "hit",
+   "note": "full-screen lava reveal",
+   "clip": "full",
+   "at": 0.0
+  },
+  {
+   "kind": "drop",
+   "note": "heat haze, quieter",
+   "clip": "haze",
+   "at": 0.0
+  },
+  {
+   "kind": "drop",
+   "note": "under water",
+   "clip": "caustics",
+   "at": 0.0
+  },
+  {
+   "kind": "out",
+   "note": "chapter out",
+   "clip": "footer",
+   "at": 0.0
+  }
+ ],
+ "notes": "rough-v4: three-state comparisons STOCK -> OPENQL -> OPENQL + cvar. STOCK = tools/looks/stock.json (build-independent). OPENQL / subject takes on build-next (3e5b7943 lava fix + 2358b389 edge-chip net fix), com_seed 1; retribution lava (11b, 11c) reuses the b27665d3 seed takes (unchanged by the lava fix). Heat and debug views stay subject-only. Steps measured in review/checks/stock/steps/steps-next.md."
+}

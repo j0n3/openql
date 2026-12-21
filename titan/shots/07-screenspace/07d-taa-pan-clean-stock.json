@@ -1,0 +1,23 @@
+{
+ "id": "07d-taa-pan-clean-stock",
+ "map": "hiddenfortress",
+ "demo": "steam/CA-hiddenfortress-2025_06_01-14_05_49.dm_91",
+ "start": 252.2,
+ "end": 256.2,
+ "timescale": 1.0,
+ "latched": true,
+ "quality": "lossless",
+ "base_cvars": {
+  "com_seed": "1"
+ },
+ "variants": {
+  "stock": {}
+ },
+ "camera": [
+  "dc key 252.2 -1340 -140 492 24 -140 0 60",
+  "dc key 256.2 -1340 -140 492 24 -112 0 60"
+ ],
+ "notes": "Three-state round: STOCK state (tools/looks/stock.json) matched to 07d-taa-pan-clean/taa1 (240 frames, build b27665d3): same camera, frames and base cvars; the subject's live ramps removed. Shot on build-lavaswirl (3e5b7943 = fork-build 5dfa161 + com_seed), home-seed-clean.",
+ "look": "stock",
+ "frames": 240
+}

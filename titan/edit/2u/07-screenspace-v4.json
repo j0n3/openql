@@ -1,0 +1,339 @@
+{
+ "id": "07-screenspace",
+ "title": "07 \u00b7 Screen space: AO, TAA, bounce light",
+ "vars": {
+  "T": "/mnt/500ssd/showcase/takes",
+  "C": "/home/j0n3/showcase/comp",
+  "D": "/mnt/500ssd/showcase/comp",
+  "O": "/home/j0n3/showcase/overflow-2u"
+ },
+ "voice_dir": "/home/j0n3/showcase/overflow-2u/kit-2u/vo/film",
+ "output": {
+  "master": "/home/j0n3/showcase/overflow-2u/edit/07-screenspace/07-screenspace-rough-v4.mkv",
+  "proxy": "review/2u/edit/07-screenspace-rough-v4.mp4"
+ },
+ "audio": {
+  "game_db": 0,
+  "duck_db": -9,
+  "voice_db": 1.0
+ },
+ "end": {
+  "type": "fade",
+  "dur": 0.6
+ },
+ "clips": [
+  {
+   "name": "card",
+   "src": "${D}/07-screenspace/07-card-v2.mov",
+   "in": 0,
+   "out": 3,
+   "marker": "07 \u00b7 Screen space: AO, TAA, bounce light"
+  },
+  {
+   "name": "ao",
+   "src": "${O}/comp/07-screenspace/07a3-ao_flicker3-next.mov",
+   "in": 0,
+   "out": 4.95,
+   "game": {
+    "src": "${O}/takes/07-screenspace/07a2-ao-contact-clean/on-next.mkv",
+    "in": 0
+   }
+  },
+  {
+   "name": "roll",
+   "src": "${D}/07-screenspace/07b2-roll.mov",
+   "in": 0,
+   "out": 3.0,
+   "game": {
+    "src": "${T}/07-screenspace/07b2-roll/on.mkv",
+    "in": 0
+   },
+   "trans": {
+    "type": "dissolve",
+    "dur": 0.3
+   }
+  },
+  {
+   "name": "heat",
+   "src": "${O}/comp/07-screenspace/07a2-ao_heat-next.mov",
+   "in": 0,
+   "out": 3.0,
+   "trans": {
+    "type": "dissolve",
+    "dur": 0.3
+   }
+  },
+  {
+   "name": "buffer",
+   "src": "${C}/07-screenspace/07a2-ao_buffer-clean.mov",
+   "in": 0,
+   "out": 3.0,
+   "trans": {
+    "type": "dissolve",
+    "dur": 0.3
+   }
+  },
+  {
+   "name": "taa",
+   "src": "${O}/comp/07-screenspace/07d3-taa_loupe3-next.mov",
+   "in": 0,
+   "out": 1.5,
+   "hold": 1.6,
+   "game": {
+    "src": "${O}/takes/07-screenspace/07d-taa-pan-clean/taa1-next.mkv",
+    "in": 2.5
+   },
+   "trans": {
+    "type": "dissolve",
+    "dur": 0.3
+   }
+  },
+  {
+   "name": "ssgi",
+   "src": "${O}/comp/07-screenspace/07e3-ssgi_flicker3-next.mov",
+   "in": 0,
+   "out": 4.95,
+   "game": {
+    "src": "${O}/takes/07-screenspace/07e-ssgi-rack-clean/ssgi1-next.mkv",
+    "in": 0
+   },
+   "trans": {
+    "type": "dissolve",
+    "dur": 0.3
+   }
+  },
+  {
+   "name": "ssgiheat",
+   "src": "${O}/comp/07-screenspace/07e-ssgi_heat-next.mov",
+   "in": 0,
+   "out": 2.5,
+   "trans": {
+    "type": "dissolve",
+    "dur": 0.3
+   }
+  },
+  {
+   "name": "footer",
+   "src": "${D}/07-screenspace/07z-cost_footer.mov",
+   "in": 0,
+   "out": 2.5,
+   "hold": 0.8,
+   "trans": {
+    "type": "dissolve",
+    "dur": 0.4
+   }
+  }
+ ],
+ "voice": [
+  {
+   "id": "07-01",
+   "clip": "ao",
+   "at": 0.3
+  },
+  {
+   "id": "07-02",
+   "clip": "roll",
+   "at": 0.5
+  },
+  {
+   "id": "07-03",
+   "clip": "heat",
+   "at": 0.2
+  },
+  {
+   "id": "07-04",
+   "clip": "taa",
+   "at": 0.0
+  },
+  {
+   "id": "07-05",
+   "clip": "ssgi",
+   "at": 1.2
+  }
+ ],
+ "sfx": [
+  {
+   "id": "hit",
+   "clip": "card",
+   "at": 0,
+   "gain": -2
+  },
+  {
+   "id": "hit",
+   "clip": "footer",
+   "at": 0,
+   "gain": -10
+  },
+  {
+   "id": "click",
+   "clip": "ao",
+   "at": 0.55,
+   "gain": 0
+  },
+  {
+   "id": "click",
+   "clip": "ao",
+   "at": 1.1,
+   "gain": 0
+  },
+  {
+   "id": "click",
+   "clip": "ao",
+   "at": 1.65,
+   "gain": 0
+  },
+  {
+   "id": "click",
+   "clip": "ao",
+   "at": 2.2,
+   "gain": 0
+  },
+  {
+   "id": "click",
+   "clip": "ao",
+   "at": 2.75,
+   "gain": 0
+  },
+  {
+   "id": "click",
+   "clip": "ao",
+   "at": 3.3,
+   "gain": 0
+  },
+  {
+   "id": "click",
+   "clip": "ao",
+   "at": 3.85,
+   "gain": 0
+  },
+  {
+   "id": "click",
+   "clip": "ao",
+   "at": 4.4,
+   "gain": 0
+  },
+  {
+   "id": "click",
+   "clip": "taa",
+   "at": 0.25,
+   "gain": 0
+  },
+  {
+   "id": "click",
+   "clip": "taa",
+   "at": 0.5,
+   "gain": 0
+  },
+  {
+   "id": "click",
+   "clip": "taa",
+   "at": 0.75,
+   "gain": 0
+  },
+  {
+   "id": "click",
+   "clip": "taa",
+   "at": 1.0,
+   "gain": 0
+  },
+  {
+   "id": "click",
+   "clip": "taa",
+   "at": 1.25,
+   "gain": 0
+  },
+  {
+   "id": "click",
+   "clip": "ssgi",
+   "at": 0.55,
+   "gain": 0
+  },
+  {
+   "id": "click",
+   "clip": "ssgi",
+   "at": 1.1,
+   "gain": 0
+  },
+  {
+   "id": "click",
+   "clip": "ssgi",
+   "at": 1.65,
+   "gain": 0
+  },
+  {
+   "id": "click",
+   "clip": "ssgi",
+   "at": 2.2,
+   "gain": 0
+  },
+  {
+   "id": "click",
+   "clip": "ssgi",
+   "at": 2.75,
+   "gain": 0
+  },
+  {
+   "id": "click",
+   "clip": "ssgi",
+   "at": 3.3,
+   "gain": 0
+  },
+  {
+   "id": "click",
+   "clip": "ssgi",
+   "at": 3.85,
+   "gain": 0
+  },
+  {
+   "id": "click",
+   "clip": "ssgi",
+   "at": 4.4,
+   "gain": 0
+  }
+ ],
+ "music_cues": [
+  {
+   "kind": "hit",
+   "note": "card slam",
+   "clip": "card",
+   "at": 0.0
+  },
+  {
+   "kind": "swell",
+   "note": "AO flicker",
+   "clip": "ao",
+   "at": 0.0
+  },
+  {
+   "kind": "drop",
+   "note": "Ryan can't see it: let it breathe",
+   "clip": "roll",
+   "at": 0.0
+  },
+  {
+   "kind": "hit",
+   "note": "'Then look here.' heat map lands",
+   "clip": "heat",
+   "at": 0.0
+  },
+  {
+   "kind": "hit",
+   "note": "loupe on the railing",
+   "clip": "taa",
+   "at": 0.0
+  },
+  {
+   "kind": "swell",
+   "note": "the lava paints the rock",
+   "clip": "ssgi",
+   "at": 0.0
+  },
+  {
+   "kind": "out",
+   "note": "chapter out",
+   "clip": "footer",
+   "at": 0.0
+  }
+ ],
+ "notes": "rough-v4: three-state comparisons STOCK -> OPENQL -> OPENQL + cvar. STOCK = tools/looks/stock.json (build-independent). OPENQL / subject takes on build-next (3e5b7943 lava fix + 2358b389 edge-chip net fix), com_seed 1; retribution lava (11b, 11c) reuses the b27665d3 seed takes (unchanged by the lava fix). Heat and debug views stay subject-only. Steps measured in review/checks/stock/steps/steps-next.md."
+}

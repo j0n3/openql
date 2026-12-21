@@ -1,0 +1,23 @@
+{
+ "id": "06c-turbulence-flicker-clean-stock",
+ "map": "hiddenfortress",
+ "demo": "steam/CA-j0n3-hiddenfortress-2025_12_03-00_36_50.dm_91",
+ "start": 221.7,
+ "end": 222.95,
+ "timescale": 0.25,
+ "latched": true,
+ "quality": "lossless",
+ "base_cvars": {
+  "com_seed": "1"
+ },
+ "variants": {
+  "stock": {}
+ },
+ "camera": [
+  "dc follow 221.70 222.95 1 60,-170,14 60,-170,14 80",
+  "dc look 221.70 222.95 1"
+ ],
+ "notes": "Three-state round: STOCK state (tools/looks/stock.json) matched to 06c-turbulence-flicker-clean/turb1 (300 frames, build b27665d3): same camera, frames and base cvars; the subject's live ramps removed. Shot on build-lavaswirl (3e5b7943 = fork-build 5dfa161 + com_seed), home-seed-clean.",
+ "look": "stock",
+ "frames": 300
+}
