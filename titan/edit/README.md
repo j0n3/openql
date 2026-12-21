@@ -34,6 +34,8 @@ the voice lines.
   ],
   "end": {"type": "fade", "dur": 0.6},         // optional fade to black at the very end
   "voice": [ {"id": "09-01", "clip": "flicker", "at": 0.5} ],    // vo/pilot/<id>-*.flac, at = s after clip start
+  "sfx": [ {"id": "click", "clip": "flicker", "at": 0.8, "gain": 0},           // audio/sfx/<id>.wav
+           {"id": "riser", "clip": "lines", "at": 0, "end_on": true, "gain": -12} ], // end_on: ends AT the time
   "overlays": [ {"type": "tag", "text": "#11", "sub": "lava", "clip": "L1", "until_clip": "00d", "slot": 0} ]
 }
 ```
@@ -45,7 +47,10 @@ the voice lines.
   none), absent = silent (slow motion, freezes, cards). `game_db` per clip trims a quiet take.
 - **voice**: ducking is automatic: game sound drops `duck_db` from `duck_attack` s before a
   line to `duck_release` s after it.
+- **sfx**: one-shots from `audio/sfx/` (made by `tools/sfx.py`: hit, click, whoosh, riser, subdrop,
+  tick), not ducked; `end_on` places a riser so it ends on the given time (a cut).
 - **marker**: a chapter starts at this clip (written to `.chapters.txt`, `.chapters.json`
   and into the master/proxy).
-- **overlays**: `tag` = PR tag stacked on the right edge (`slot` = row). It appears at full
-  strength on its first frame; the lime flash fades after it (no lag behind the cut).
+- **overlays**: `tag` = PR tag stacked on the right edge (`slot` = row, `scale` default 1.25),
+  sliding in from the right edge over `slide` frames (default 6) from its first frame; a lime
+  flash fades after it.
