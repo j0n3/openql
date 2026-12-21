@@ -169,7 +169,7 @@ a sum of the pose hashes of the models in its pyramid, when it was drawn.
 typedef struct {
     qboolean used;
     vec3_t origin;        // the lifted origin its faces were drawn from
-    float far;            // and their far plane
+    float farDist;            // and their far plane
     int valid;            // faces whose tile holds that light's depth
     int vol;              // faces that drew a surface changing with time: drawn every frame
     uint64_t casters[6];  // the models in each valid face when it was drawn
@@ -189,7 +189,7 @@ typedef struct {
 typedef struct {
     const void* world;
     int tile, drawEntities, drawWorld, noCull, facePlaneCull, noCurves, lodBias;
-    float near, gap, lodScale;
+    float nearDist, gap, lodScale;
 } dsCacheKey_t;
 
 static dsRow_t dsRows[DSHADOW_MAX_LIGHTS];
@@ -1027,7 +1027,7 @@ static void R_DlightShadowCacheCheckKey(void) {
     k.noCurves = r_nocurves->integer;
     k.lodBias = r_lodbias->integer;
     k.lodScale = r_lodscale->value;
-    k.near = r_dlightShadowsNear->value;
+    k.nearDist = r_dlightShadowsNear->value;
     k.gap = r_dlightShadowsCasterGap->value;
     if (memcmp(&k, &dsCacheKey, sizeof(k))) {
         R_DlightShadowCacheReset();
@@ -1131,8 +1131,8 @@ static int R_DlightShadowTakeRow(const vec3_t origin, float radius, int taken, q
         if (!(taken & (1 << r)) && dsRows[r].used && VectorCompare(dsRows[r].origin, origin)) {
             row = &dsRows[r];
             // grown past its far plane, or shrunk well inside it: drawn again
-            if (radius > row->far || radius < row->far * DSHADOW_REFIT) {
-                row->far = radius;
+            if (radius > row->farDist || radius < row->farDist * DSHADOW_REFIT) {
+                row->farDist = radius;
                 row->valid = 0;
                 row->vol = 0;
             }
@@ -1155,7 +1155,7 @@ static int R_DlightShadowTakeRow(const vec3_t origin, float radius, int taken, q
     row = &dsRows[best];
     row->used = qtrue;
     VectorCopy(origin, row->origin);
-    row->far = radius;
+    row->farDist = radius;
     row->valid = 0;
     row->vol = 0;
     row->lastFrame = tr.frameCount;
@@ -1332,7 +1332,7 @@ static void R_DlightShadowMap(void) {
 // the light whose world is looked up
 typedef struct {
     vec3_t origin;
-    float far, t;  // t: half the width of a face at distance one
+    float farDist, t;  // t: half the width of a face at distance one
 } dsLight_t;
 
 /*
@@ -1347,10 +1347,10 @@ static ID_INLINE int R_DlightShadowBoxFaces(const dsLight_t* l, const vec3_t min
     const float zp = maxs[2] - l->origin[2] + slack, zn = l->origin[2] - mins[2] + slack;
     const float x = MIN(xp, xn), y = MIN(yp, yn), z = MIN(zp, zn);
     const float yz = MIN(y, z), xz = MIN(x, z), xy = MIN(x, y);
-    const float far = -l->far, t = l->t;
+    const float farDist = -l->farDist, t = l->t;
 
-    return ((xn >= far) & (t * xp + yz >= 0.0f)) | ((xp >= far) & (t * xn + yz >= 0.0f)) << 1 | ((yn >= far) & (t * yp + xz >= 0.0f)) << 2 |
-           ((yp >= far) & (t * yn + xz >= 0.0f)) << 3 | ((zn >= far) & (t * zp + xy >= 0.0f)) << 4 | ((zp >= far) & (t * zn + xy >= 0.0f)) << 5;
+    return ((xn >= farDist) & (t * xp + yz >= 0.0f)) | ((xp >= farDist) & (t * xn + yz >= 0.0f)) << 1 | ((yn >= farDist) & (t * yp + xz >= 0.0f)) << 2 |
+           ((yp >= farDist) & (t * yn + xz >= 0.0f)) << 3 | ((zn >= farDist) & (t * zp + xy >= 0.0f)) << 4 | ((zp >= farDist) & (t * zn + xy >= 0.0f)) << 5;
 }
 
 // the faces a light may draw a surface in, by its plane and its bounds
@@ -1427,7 +1427,7 @@ The surfaces of the world the faces of a light draw, once for all six, the
 ones that share a shader together, for the faces asked for.  Too many of
 them: dsWorldFull.
 */
-static void R_DlightShadowLightWorld(const vec3_t origin, float far, int faces) {
+static void R_DlightShadowLightWorld(const vec3_t origin, float farDist, int faces) {
     shader_t* plain[DSHADOW_OWN] = {NULL};
     int start[DSHADOW_GROUPS + 1] = {0};
     dsLight_t l;
@@ -1444,7 +1444,7 @@ static void R_DlightShadowLightWorld(const vec3_t origin, float far, int faces) 
         return;
     }
     VectorCopy(origin, l.origin);
-    l.far = far;
+    l.farDist = farDist;
     l.t = (float)dsTileSize / (float)(dsTileSize - 2 * DSHADOW_GUARD);
     dsStamp++;
     if (dsNumNodes) {
@@ -1660,7 +1660,7 @@ static void R_DlightShadowScene(const refdef_t* fd) {
     qboolean slotSame[DSHADOW_MAX_LIGHTS];  // the light has not moved since its row was drawn
     float drawFar[DSHADOW_MAX_LIGHTS];    // the far plane its faces are drawn and read with
     uint64_t faceCasters[DSHADOW_MAX_LIGHTS * 6];
-    float near;
+    float nearDist;
     viewParms_t view;
     viewParms_t faceViews[DSHADOW_MAX_LIGHTS * 6];
     float fov;
@@ -1745,7 +1745,7 @@ static void R_DlightShadowScene(const refdef_t* fd) {
         R_DlightShadowLift(slotOrigin[j]);
     }
 
-    near = r_dlightShadowsNear->value;
+    nearDist = r_dlightShadowsNear->value;
     fov = 2.0f * RAD2DEG(atan((float)dsTileSize / (float)(dsTileSize - 2 * DSHADOW_GUARD)));
 
     /*
@@ -1761,7 +1761,7 @@ static void R_DlightShadowScene(const refdef_t* fd) {
         for (j = 0; j < numSlots; j++) {
             slotRow[j] = R_DlightShadowTakeRow(slotOrigin[j], slotRadius[j], taken, &slotSame[j]);
             taken |= 1 << slotRow[j];
-            drawFar[j] = dsRows[slotRow[j]].far;
+            drawFar[j] = dsRows[slotRow[j]].farDist;
         }
     } else {
         // the faces drawn without the cache go to the slots' rows: what it held is gone
@@ -1828,7 +1828,7 @@ static void R_DlightShadowScene(const refdef_t* fd) {
             p->targetFbo = tr.dlightShadowFbo;
             p->fovX = p->fovY = fov;
             p->zFar = drawFar[j];
-            p->zNear = near;
+            p->zNear = nearDist;
             p->flags = VPF_DEPTHSHADOW | VPF_NOVIEWMODEL | VPF_FARPLANEFRUSTUM | VPF_NOCUBEMAPS | VPF_DLIGHTSHADOW;
             p->dlightShadowLight = j;  // for now: the slot
             VectorCopy(slotOrigin[j], p->or.origin);
@@ -1937,7 +1937,7 @@ static void R_DlightShadowScene(const refdef_t* fd) {
             continue;
         }
         dl->shadowFaces = slotFaces[slot];
-        dl->shadowNear = near;
+        dl->shadowNear = nearDist;
         dl->shadowFar = drawFar[slot];
         if (!dl->shadowFaces) {
             dl->shadowSlot = -1;

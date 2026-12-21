@@ -1350,9 +1350,9 @@ static void EC_MarkHulls(void) {
         const ecEdge_t* E = &ec.edges[e];
         float deep = MAX(E->vmax[0], E->vmax[1]), reach = deep + 2.0f;
         // one of the edge's planes, the one that needs the least: in by the other face's deepest cut
-        int near = (E->vmax[1] <= E->vmax[0]) ? 0 : 1;
-        int pn = ec.bsides[E->side[near]].planeNum;
-        float inset = E->vmax[near ^ 1] + EC_HULL_MARGIN;
+        int nearSide = (E->vmax[1] <= E->vmax[0]) ? 0 : 1;
+        int pn = ec.bsides[E->side[nearSide]].planeNum;
+        float inset = E->vmax[nearSide ^ 1] + EC_HULL_MARGIN;
         vec3_t mins, maxs, p;
 
         ClearBounds(mins, maxs);
@@ -7920,9 +7920,9 @@ static int EC_Seal(qboolean drop) {
         len = sqrt(len2);
         if (ec_redoCells) {
             // away from all that was built again: as the last pass found it (closed, or a leak no stretch reaches)
-            qboolean near = qfalse;
-            EC_FOR_CELLS(E->a, E->b, near |= ec_redoCells[cell]);
-            if (!near)
+            qboolean isNear = qfalse;
+            EC_FOR_CELLS(E->a, E->b, isNear |= ec_redoCells[cell]);
+            if (!isNear)
                 continue;
         }
         EC_FOR_CELLS(E->a, E->b, {

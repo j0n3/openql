@@ -1847,7 +1847,7 @@ static void Smoke_UpdateObstacles(const int gridOrigin[3], float voxel, const ve
                     int wb[3], slot[3], index;
                     int* key;
                     smokeBrickUpload_t* up;
-                    qboolean near;
+                    qboolean isNear;
 
                     wb[0] = base[0] + x;
                     wb[1] = base[1] + y;
@@ -1859,13 +1859,13 @@ static void Smoke_UpdateObstacles(const int gridOrigin[3], float voxel, const ve
                     if (key[3] && key[0] == wb[0] && key[1] == wb[1] && key[2] == wb[2])
                         continue;
 
-                    near = !activeEmpty;
-                    for (i = 0; i < 3 && near; i++) {
+                    isNear = !activeEmpty;
+                    for (i = 0; i < 3 && isNear; i++) {
                         float lo = wb[i] * SMOKE_BRICK * voxel, hi = lo + SMOKE_BRICK * voxel;
                         if (hi < activeMin[i] - 64.0f || lo > activeMax[i] + 64.0f)
-                            near = qfalse;
+                            isNear = qfalse;
                     }
-                    if (pass == 0 ? !near : budget <= 0)
+                    if (pass == 0 ? !isNear : budget <= 0)
                         continue;
                     if (smoke.numPending >= SMOKE_MAX_PENDING_BRICKS)
                         return;

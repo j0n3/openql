@@ -475,7 +475,7 @@ static qboolean CausticsMainView(void) {
 // The water boxes in front of the camera and near it, nearest first.
 static void CausticsPickVolumes(void) {
     const float above = MAX(r_causticsAbove->value, 0.0f);
-    const float far = MAX(r_causticsDistance->value, 64.0f);
+    const float farDist = MAX(r_causticsDistance->value, 64.0f);
     float dist[MAX_CAUSTIC_VIEW];
     int i, j, k;
 
@@ -501,7 +501,7 @@ static void CausticsPickVolumes(void) {
         for (k = 0; k < 3; k++)
             d[k] = MAX(MAX(mins[k] - backEnd.viewParms.or.origin[k], backEnd.viewParms.or.origin[k] - maxs[k]), 0.0f);
         dd = VectorLength(d);
-        if (dd > far)
+        if (dd > farDist)
             continue;
 
         for (k = 0; k < 4; k++) {
@@ -682,7 +682,7 @@ shaderProgram_t* RB_CausticsProgram(void) {
 // The pass constants, on each of the programs.
 static void CausticsSetConstants(void) {
     const double t = backEnd.refdef.floatTime * MAX(r_causticsSpeed->value, 0.0f);
-    const float far = MAX(r_causticsDistance->value, 64.0f);
+    const float farDist = MAX(r_causticsDistance->value, 64.0f);
     float consts[16];
     float *scroll = &consts[0], *params = &consts[4], *fade = &consts[8], *info = &consts[12];
     int i, k;
@@ -692,7 +692,7 @@ static void CausticsSetConstants(void) {
     VectorSet4(scroll, (float)fmod(t * 0.031, 1.0), (float)fmod(t * 0.017, 1.0), (float)fmod(t * -0.022, 1.0), (float)fmod(t * 0.027, 1.0));
     VectorSet4(params, 1.0f / MAX(r_causticsScale->value, 8.0f), MAX(r_causticsIntensity->value, 0.0f), MAX(r_causticsAbove->value, 0.0f),
                (float)fmod(t * 0.9, 2.0 * M_PI));
-    VectorSet4(fade, 1.0f / MAX(r_causticsDepth->value, 1.0f), far * 0.5f, 2.0f / far, Com_Clamp(0.0f, 1.0f, r_causticsShadow->value));
+    VectorSet4(fade, 1.0f / MAX(r_causticsDepth->value, 1.0f), farDist * 0.5f, 2.0f / farDist, Com_Clamp(0.0f, 1.0f, r_causticsShadow->value));
     VectorSet4(info, (float)view.count, (float)r_causticsDebug->integer, 0.0f, 0.0f);
 
     for (i = 0; i < CAUSTICSDEF_COUNT; i++) {
