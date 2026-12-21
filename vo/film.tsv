@@ -1,0 +1,68 @@
+T-01	Aiden	calm, precise documentary narrator, slight warmth, unhurried	Fourteen pull requests. Each one stands alone, or says exactly what it stands on.
+01-01	Ryan	energetic, quick countdown	Five fixes. Fifteen seconds. Go.
+01-02	Aiden	calm, precise documentary narrator, slight warmth, unhurried	Water drawn once, not twice.
+01-03	Aiden	calm, precise documentary narrator, slight warmth, unhurried	Every texture unit in one table, checked when it compiles.
+01-04	Aiden	calm, precise documentary narrator, slight warmth, unhurried	And three that only your Mac would notice.
+01-05	Ryan	surprised, a little offended	That's it?
+01-06	Aiden	deadpan, tiny smile	Fixes get merged. Effects get explained.
+02-01	Aiden	calm, precise documentary narrator, slight warmth, unhurried	Jumping through a demo used to mean watching it. Now it just lands.
+02-02	Aiden	calm, precise documentary narrator, slight warmth, unhurried	Video capture with real motion blur. A film shutter, in degrees.
+02-03	Ryan	quick, curious, a bit cheeky sports caster	So everything in this video...
+02-04	Aiden	calm, precise documentary narrator, slight warmth, unhurried	...was captured with this.
+02-05	Ryan	suspicious, playful	Including me?
+02-06	Aiden	deadpan, tiny smile	You were recorded separately. Thankfully.
+03-01	Aiden	calm, precise documentary narrator, slight warmth, unhurried	An explosion is a flat picture. Where it meets a wall, it used to show the cut.
+03-02	Aiden	calm, precise documentary narrator, slight warmth, unhurried	Now it fades into the wall, by depth.
+03-03	Aiden	calm, precise documentary narrator, slight warmth, unhurried	HD materials, and depth that stops smearing at low angles.
+04-01	Aiden	calm, precise documentary narrator, slight warmth, unhurried	Ten looks for the whole image.
+04-02	Aiden	calm, precise documentary narrator, slight warmth, unhurried	Blend them in as far as you like.
+04-03	Ryan	incredulous	Three hundred and fifty-nine thousand lines?
+04-04	Aiden	calm, precise documentary narrator, slight warmth, unhurried	Colour tables. The code is seven hundred and forty-nine.
+04-05	Ryan	quick, curious, a bit cheeky sports caster	Most of this PR is numbers.
+04-06	Aiden	deadpan, tiny smile	Most of every PR is numbers. These are honest about it.
+05-01	Aiden	calm, precise documentary narrator, slight warmth, unhurried	An explosion's light used to be a white flash. Now it cools. White, orange, red.
+05-02	Aiden	calm, precise documentary narrator, slight warmth, unhurried	And it casts shadows. Rockets, plasma, rails. Up to four at once.
+05-03	Aiden	calm, precise documentary narrator, slight warmth, unhurried	Light in the air, cut by the walls. With shadows on, it turns into shafts.
+05-04	Ryan	unimpressed, teasing	It's a light. It moves.
+05-05	Aiden	deadpan, tiny smile	With shadows, every frame. The bill is in the corner.
+06-01	Aiden	calm, precise documentary narrator, slight warmth, unhurried	Smoke used to be stickers.
+06-02	Aiden	calm, precise documentary narrator, slight warmth, unhurried	Now it's lit by what's around it. Or a real volume, simulated on the GPU.
+06-03	Aiden	calm, precise documentary narrator, slight warmth, unhurried	Run through it, and it moves out of your way.
+06-04	Ryan	delighted, disbelieving	Fish.
+06-05	Aiden	deadpan, tiny smile	Fish.
+07-01	Aiden	calm, precise documentary narrator, slight warmth, unhurried	Ambient occlusion. Light gets lost in corners. Players touch the floor.
+07-02	Ryan	squinting, honest	I genuinely can't see it.
+07-03	Aiden	deadpan, tiny smile	Then look here.
+07-04	Aiden	calm, precise documentary narrator, slight warmth, unhurried	Temporal anti-aliasing. Edges that stop crawling.
+07-05	Aiden	calm, precise documentary narrator, slight warmth, unhurried	And light that bounces. The lava paints the rock.
+08-01	Aiden	calm, precise documentary narrator, slight warmth, unhurried	Sunlight you can see in the air.
+08-02	Aiden	calm, precise documentary narrator, slight warmth, unhurried	Light beams that fade where they meet the world.
+08-03	Aiden	calm, precise documentary narrator, slight warmth, unhurried	And a lens that reacts to it.
+08-04	Ryan	amused, disbelieving	Somebody modelled moths.
+08-05	Aiden	deadpan, tiny smile	Somebody modelled moths.
+10-01	Aiden	calm, precise documentary narrator, slight warmth, unhurried	A camera language. Twenty-six commands, in demo time.
+10-02	Aiden	calm, precise documentary narrator, slight warmth, unhurried	Orbits. Dolly zooms. Focus pulls. And time, stopped.
+10-03	Ryan	sudden realisation	Wait. Every shot in this video...
+10-04	Aiden	calm, precise documentary narrator, slight warmth, unhurried	...was directed with this.
+10-05	Ryan	curious	By whom?
+10-06	Aiden	deadpan, tiny smile	Next chapter.
+11-01	Aiden	calm, precise documentary narrator, slight warmth, unhurried	Lava used to be a scrolling texture.
+11-02	Aiden	calm, precise documentary narrator, slight warmth, unhurried	Now it has a crust. Cracks that glow. Bubbles that burst, and light the room.
+11-03	Aiden	calm, precise documentary narrator, slight warmth, unhurried	Hot air bends the light, then fades a few metres up.
+11-04	Aiden	calm, precise documentary narrator, slight warmth, unhurried	And under water, the light ripples.
+12-01	Ryan	mock serious, warning	Viewer discretion.
+12-02	Aiden	deadpan, tiny smile	Physics discretion.
+12-03	Aiden	calm, precise documentary narrator, slight warmth, unhurried	Liquid blood, reflections that follow the surface...
+12-04	Aiden	calm, precise documentary narrator, slight warmth, unhurried	...and floors that stay wet, then dry.
+13-01	Aiden	calm, precise documentary narrator, slight warmth, unhurried	Six rails.
+13-02	Ryan	incredulous, excited	Twenty-one lightning guns?
+13-03	Aiden	deadpan, tiny smile	Twenty-one styles. One gun.
+13-04	Aiden	calm, precise documentary narrator, slight warmth, unhurried	Hits break the wall. A little.
+14-01	Aiden	calm, precise documentary narrator, slight warmth, unhurried	Two players, two cameras, one client. No server help.
+14-02	Aiden	calm, precise documentary narrator, slight warmth, unhurried	Each camera adapts to its own light.
+14-03	Ryan	eager	Can we see all of it?
+14-04	Aiden	calm, a hint of grandeur	All of it.
+F-01	Aiden	calm, precise documentary narrator, slight warmth, unhurried	Every effect you saw is off by default.
+F-02	Aiden	calm, precise documentary narrator, slight warmth, unhurried	Every one is a setting. Every one shows its cost.
+F-03	Ryan	grinning, enthusiastic	And every one is ridiculous.
+F-04	Aiden	deadpan, tiny smile	That's not a technical term.
