@@ -3,12 +3,14 @@
  "title": "14 \u00b7 Spectator views, exposure per camera",
  "vars": {
   "T": "/mnt/500ssd/showcase/takes/14-spectator",
-  "C": "/mnt/500ssd/showcase/comp/14-spectator"
+  "C": "/mnt/500ssd/showcase/comp/14-spectator",
+  "C2": "/home/j0n3/showcase/overflow/comp/14-spectator",
+  "T2": "/home/j0n3/showcase/overflow/takes/14-spectator"
  },
  "voice_dir": "tmp/kit-git/vo/film",
  "output": {
-  "master": "/mnt/500ssd/showcase/edit/14-spectator/14-spectator-rough-v3.mkv",
-  "proxy": "review/edit/14-spectator-rough-v3.mp4"
+  "master": "/home/j0n3/showcase/overflow/edit/14-spectator/14-spectator-rough-v4.mkv",
+  "proxy": "review/edit/14-spectator-rough-v4.mp4"
  },
  "audio": {
   "game_db": 0,
@@ -29,22 +31,22 @@
   },
   {
    "name": "split",
-   "src": "${C}/14a-split.mov",
+   "src": "${C2}/14a-split-v2.mov",
    "in": 0,
    "out": 4.0,
    "hold": 0.6,
    "game": {
-    "src": "${T}/14a-split/on.mkv",
+    "src": "${T2}/14a2-split/on.mkv",
     "in": 0
    }
   },
   {
    "name": "exposure",
-   "src": "${C}/14b-exposure_flicker.mov",
+   "src": "${C2}/14b-exposure_flicker-v2.mov",
    "in": 0,
    "out": 4.0,
    "game": {
-    "src": "${T}/14a-split/on.mkv",
+    "src": "${T2}/14a2-split/on.mkv",
     "in": 0.6
    },
    "trans": {
@@ -54,11 +56,11 @@
   },
   {
    "name": "footer",
-   "src": "${C}/14z-cost_footer-v3.mov",
+   "src": "${C2}/14z-cost_footer-v4.mov",
    "in": 0,
    "out": 2.5,
    "game": {
-    "src": "${T}/14a-split/on.mkv",
+    "src": "${T2}/14a2-split/on.mkv",
     "in": 3.5
    },
    "trans": {
@@ -68,11 +70,11 @@
   },
   {
    "name": "pip",
-   "src": "${C}/14c-pip_wipe.mov",
+   "src": "${C2}/14c-pip_wipe-v2.mov",
    "in": 0,
    "out": 4.5,
    "game": {
-    "src": "${T}/14c2-pip-wipe/on.mkv",
+    "src": "${T2}/14c3-pip-wipe/on.mkv",
     "in": 0
    },
    "trans": {
@@ -166,5 +168,6 @@
    "at": 4.5,
    "note": "into the finale"
   }
- ]
+ ],
+ "notes": "round 8c: the 14a/14b/14c takes are r_znear 4 retakes (base_cvars, off-screen; stock ioq3 default, the look has 1) against the edge-chip safety-net z-fight on the okremix far wall at ~1500 u (film 7:29-7:30). Both halves and both states share it, so the comparison is unchanged. Engine fix: fx/69-edgechip-net-zfight (verified)."
 }

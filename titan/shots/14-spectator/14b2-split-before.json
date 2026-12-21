@@ -1,0 +1,28 @@
+{
+ "map": "okremix",
+ "demo": "steam/CA-j0n3-okremix-2025_05_16-19_27_28.dm_91",
+ "start": 549.5,
+ "end": 555.5,
+ "timescale": 1.0,
+ "base_cvars": {
+  "r_forceAutoExposure": "1",
+  "r_forceAutoExposureMin": "-2",
+  "r_forceAutoExposureMax": "5",
+  "r_znear": "4"
+ },
+ "variants": {
+  "on": {}
+ },
+ "latched": true,
+ "quality": "master",
+ "look": "showcase-v3",
+ "id": "14b2-split-before",
+ "camera": [],
+ "notes": "ch14b BEFORE: 14a on b92d2f24 with 4ed5157d reverted (throwaway build-ch14before): one exposure for both views. Render with SHOWCASE_BUILD/SHOWCASE_GAME_DIR=build-ch14before. | 14b2-split-before (round 8c): r_znear 4 (stock ioq3 default; the look has 1) against the edge-chip net z-fight on the okremix far wall at ~1500 u (film 7:29-7:30). Off-screen: both halves and both states share it.",
+ "timed": [
+  [
+   0.2,
+   "broadcast split 0"
+  ]
+ ]
+}

@@ -1,0 +1,42 @@
+{
+ "map": "okremix",
+ "demo": "steam/CA-j0n3-okremix-2025_05_16-19_27_28.dm_91",
+ "start": 552.6,
+ "end": 553.8,
+ "timescale": 1.0,
+ "base_cvars": {
+  "r_forceAutoExposure": "1",
+  "r_forceAutoExposureMin": "-2",
+  "r_forceAutoExposureMax": "5"
+ },
+ "variants": {
+  "dist4096": {
+   "r_edgeChipDistance": "4096"
+  },
+  "dist512": {
+   "r_edgeChipDistance": "512"
+  },
+  "dist0": {
+   "r_edgeChipDistance": "0"
+  },
+  "curves0": {
+   "r_edgeChipCurves": "0"
+  },
+  "prepass1": {
+   "r_depthPrepass": "1"
+  },
+  "dbgpoint": {
+   "r_edgeChipDebug": "1",
+   "r_edgeChipDebugPoint": "-2520 4343 720 420"
+  }
+ },
+ "latched": true,
+ "quality": "lossless",
+ "look": "showcase-v3",
+ "id": "probe-14-wallband3",
+ "camera": [],
+ "notes": "14b far-wall band, director's round: edge-chip distance switch, curves, depth prepass, debug point on the wall (writes edgechip/okremix_near.obj in the home).",
+ "after_seek": [
+  "broadcast split 0"
+ ]
+}
