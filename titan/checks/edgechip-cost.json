@@ -1,0 +1,242 @@
+{
+ "gpu": "NVIDIA GeForce RTX 4070, 620.70.06",
+ "size": "2560x1440",
+ "look": "showcase-v1",
+ "frames_per_sample": 500,
+ "results": [
+  {
+   "scene": "okremix-block",
+   "r_edgeChip": 0,
+   "lines": [
+    "edgechip profile gpu: 5.844 ms best, 5.915 median, 7.282 worst, 5.977 average, 6.914 p99 over 500 frames",
+    "edgechip profile back end cpu: 5.288 ms best, 5.489 median, 6.828 worst, 5.545 average, 6.464 p99 over 503 frames",
+    "edgechip profile frame interval: 5.713 ms best, 5.921 median, 7.267 worst, 5.981 average, 6.894 p99 over 503 frames"
+   ],
+   "edgechip_status": [
+    "effect edgechips off r_edgeChip=0 : off"
+   ],
+   "rep": 0
+  },
+  {
+   "scene": "okremix-block",
+   "r_edgeChip": 1,
+   "lines": [
+    "edgechip profile gpu: 6.366 ms best, 6.418 median, 7.967 worst, 6.485 average, 7.416 p99 over 500 frames",
+    "edgechip profile back end cpu: 5.769 ms best, 5.966 median, 7.511 worst, 6.025 average, 6.901 p99 over 503 frames",
+    "edgechip profile frame interval: 6.265 ms best, 6.427 median, 8.051 worst, 6.488 average, 7.391 p99 over 503 frames"
+   ],
+   "edgechip_status": [
+    "effect edgechips on r_edgeChip=1 : 2282 surfaces chipped"
+   ],
+   "rep": 0
+  },
+  {
+   "scene": "okremix-block",
+   "r_edgeChip": 0,
+   "lines": [
+    "edgechip profile gpu: 5.798 ms best, 5.855 median, 8.764 worst, 5.919 average, 6.934 p99 over 500 frames",
+    "edgechip profile back end cpu: 5.253 ms best, 5.431 median, 8.297 worst, 5.490 average, 6.483 p99 over 503 frames",
+    "edgechip profile frame interval: 5.760 ms best, 5.861 median, 8.738 worst, 5.923 average, 6.908 p99 over 503 frames"
+   ],
+   "edgechip_status": [
+    "effect edgechips off r_edgeChip=0 : off"
+   ],
+   "rep": 1
+  },
+  {
+   "scene": "okremix-block",
+   "r_edgeChip": 1,
+   "lines": [
+    "edgechip profile gpu: 6.374 ms best, 6.429 median, 7.797 worst, 6.494 average, 7.540 p99 over 500 frames",
+    "edgechip profile back end cpu: 5.812 ms best, 5.978 median, 7.350 worst, 6.039 average, 7.063 p99 over 503 frames",
+    "edgechip profile frame interval: 6.325 ms best, 6.435 median, 7.819 worst, 6.498 average, 7.553 p99 over 503 frames"
+   ],
+   "edgechip_status": [
+    "effect edgechips on r_edgeChip=1 : 2282 surfaces chipped"
+   ],
+   "rep": 1
+  },
+  {
+   "scene": "okremix-block",
+   "r_edgeChip": 0,
+   "lines": [
+    "edgechip profile gpu: 5.769 ms best, 5.827 median, 8.402 worst, 5.890 average, 6.899 p99 over 500 frames",
+    "edgechip profile back end cpu: 5.267 ms best, 5.404 median, 7.975 worst, 5.464 average, 6.429 p99 over 503 frames",
+    "edgechip profile frame interval: 5.703 ms best, 5.832 median, 8.436 worst, 5.895 average, 6.867 p99 over 503 frames"
+   ],
+   "edgechip_status": [
+    "effect edgechips off r_edgeChip=0 : off"
+   ],
+   "rep": 2
+  },
+  {
+   "scene": "okremix-block",
+   "r_edgeChip": 1,
+   "lines": [
+    "edgechip profile gpu: 6.392 ms best, 6.437 median, 8.359 worst, 6.493 average, 7.490 p99 over 500 frames",
+    "edgechip profile back end cpu: 5.850 ms best, 5.986 median, 7.902 worst, 6.038 average, 6.938 p99 over 503 frames",
+    "edgechip profile frame interval: 6.312 ms best, 6.443 median, 8.357 worst, 6.498 average, 7.483 p99 over 503 frames"
+   ],
+   "edgechip_status": [
+    "effect edgechips on r_edgeChip=1 : 2282 surfaces chipped"
+   ],
+   "rep": 2
+  },
+  {
+   "scene": "okremix-wide",
+   "r_edgeChip": 0,
+   "lines": [
+    "edgechip profile gpu: 6.978 ms best, 7.035 median, 9.417 worst, 7.098 average, 8.100 p99 over 500 frames",
+    "edgechip profile back end cpu: 5.970 ms best, 6.232 median, 8.424 worst, 6.286 average, 7.291 p99 over 503 frames",
+    "edgechip profile frame interval: 6.781 ms best, 7.039 median, 9.332 worst, 7.102 average, 8.098 p99 over 503 frames"
+   ],
+   "edgechip_status": [
+    "effect edgechips off r_edgeChip=0 : off"
+   ],
+   "rep": 0
+  },
+  {
+   "scene": "okremix-wide",
+   "r_edgeChip": 1,
+   "lines": [
+    "edgechip profile gpu: 8.146 ms best, 8.195 median, 9.522 worst, 8.280 average, 9.279 p99 over 500 frames",
+    "edgechip profile back end cpu: 6.840 ms best, 7.310 median, 8.598 worst, 7.376 average, 8.348 p99 over 503 frames",
+    "edgechip profile frame interval: 7.938 ms best, 8.200 median, 9.623 worst, 8.283 average, 9.304 p99 over 503 frames"
+   ],
+   "edgechip_status": [
+    "effect edgechips on r_edgeChip=1 : 2282 surfaces chipped"
+   ],
+   "rep": 0
+  },
+  {
+   "scene": "okremix-wide",
+   "r_edgeChip": 0,
+   "lines": [
+    "edgechip profile gpu: 7.024 ms best, 7.077 median, 9.215 worst, 7.227 average, 8.517 p99 over 500 frames",
+    "edgechip profile back end cpu: 5.715 ms best, 6.245 median, 8.254 worst, 6.378 average, 7.476 p99 over 503 frames",
+    "edgechip profile frame interval: 6.560 ms best, 7.084 median, 9.227 worst, 7.232 average, 8.460 p99 over 503 frames"
+   ],
+   "edgechip_status": [
+    "effect edgechips off r_edgeChip=0 : off"
+   ],
+   "rep": 1
+  },
+  {
+   "scene": "okremix-wide",
+   "r_edgeChip": 1,
+   "lines": [
+    "edgechip profile gpu: 8.143 ms best, 8.196 median, 9.619 worst, 8.275 average, 9.289 p99 over 500 frames",
+    "edgechip profile back end cpu: 7.068 ms best, 7.291 median, 8.686 worst, 7.358 average, 8.351 p99 over 503 frames",
+    "edgechip profile frame interval: 8.043 ms best, 8.204 median, 9.818 worst, 8.278 average, 9.282 p99 over 503 frames"
+   ],
+   "edgechip_status": [
+    "effect edgechips on r_edgeChip=1 : 2282 surfaces chipped"
+   ],
+   "rep": 1
+  },
+  {
+   "scene": "okremix-wide",
+   "r_edgeChip": 0,
+   "lines": [
+    "edgechip profile gpu: 7.005 ms best, 7.065 median, 10.104 worst, 7.141 average, 8.304 p99 over 500 frames",
+    "edgechip profile back end cpu: 5.422 ms best, 6.234 median, 9.154 worst, 6.299 average, 7.359 p99 over 503 frames",
+    "edgechip profile frame interval: 6.243 ms best, 7.068 median, 10.020 worst, 7.145 average, 8.313 p99 over 503 frames"
+   ],
+   "edgechip_status": [
+    "effect edgechips off r_edgeChip=0 : off"
+   ],
+   "rep": 2
+  },
+  {
+   "scene": "okremix-wide",
+   "r_edgeChip": 1,
+   "lines": [
+    "edgechip profile gpu: 8.052 ms best, 8.099 median, 9.587 worst, 8.175 average, 9.225 p99 over 500 frames",
+    "edgechip profile back end cpu: 6.991 ms best, 7.205 median, 8.660 worst, 7.269 average, 8.306 p99 over 503 frames",
+    "edgechip profile frame interval: 7.905 ms best, 8.106 median, 9.598 worst, 8.179 average, 9.239 p99 over 503 frames"
+   ],
+   "edgechip_status": [
+    "effect edgechips on r_edgeChip=1 : 2282 surfaces chipped"
+   ],
+   "rep": 2
+  },
+  {
+   "scene": "ts_ca1-arch",
+   "r_edgeChip": 0,
+   "lines": [
+    "edgechip profile gpu: 5.943 ms best, 5.994 median, 7.546 worst, 6.056 average, 7.073 p99 over 500 frames",
+    "edgechip profile back end cpu: 4.258 ms best, 5.474 median, 6.923 worst, 5.485 average, 6.520 p99 over 502 frames",
+    "edgechip profile frame interval: 4.860 ms best, 6.036 median, 7.570 worst, 6.060 average, 7.123 p99 over 502 frames"
+   ],
+   "edgechip_status": [
+    "effect edgechips off r_edgeChip=0 : off"
+   ],
+   "rep": 0
+  },
+  {
+   "scene": "ts_ca1-arch",
+   "r_edgeChip": 1,
+   "lines": [
+    "edgechip profile gpu: 7.661 ms best, 7.711 median, 9.722 worst, 7.790 average, 8.864 p99 over 500 frames",
+    "edgechip profile back end cpu: 5.879 ms best, 7.132 median, 9.677 worst, 7.176 average, 8.258 p99 over 502 frames",
+    "edgechip profile frame interval: 6.546 ms best, 7.747 median, 10.338 worst, 7.793 average, 8.930 p99 over 502 frames"
+   ],
+   "edgechip_status": [
+    "effect edgechips on r_edgeChip=1 : 1050 surfaces chipped"
+   ],
+   "rep": 0
+  },
+  {
+   "scene": "ts_ca1-arch",
+   "r_edgeChip": 0,
+   "lines": [
+    "edgechip profile gpu: 5.944 ms best, 5.994 median, 7.329 worst, 6.052 average, 7.186 p99 over 500 frames",
+    "edgechip profile back end cpu: 4.256 ms best, 5.456 median, 6.911 worst, 5.469 average, 6.458 p99 over 502 frames",
+    "edgechip profile frame interval: 4.832 ms best, 6.038 median, 7.660 worst, 6.055 average, 7.065 p99 over 502 frames"
+   ],
+   "edgechip_status": [
+    "effect edgechips off r_edgeChip=0 : off"
+   ],
+   "rep": 1
+  },
+  {
+   "scene": "ts_ca1-arch",
+   "r_edgeChip": 1,
+   "lines": [
+    "edgechip profile gpu: 7.655 ms best, 7.708 median, 9.113 worst, 7.776 average, 8.791 p99 over 500 frames",
+    "edgechip profile back end cpu: 5.750 ms best, 7.142 median, 8.702 worst, 7.160 average, 8.305 p99 over 502 frames",
+    "edgechip profile frame interval: 6.312 ms best, 7.760 median, 9.294 worst, 7.778 average, 8.962 p99 over 502 frames"
+   ],
+   "edgechip_status": [
+    "effect edgechips on r_edgeChip=1 : 1050 surfaces chipped"
+   ],
+   "rep": 1
+  },
+  {
+   "scene": "ts_ca1-arch",
+   "r_edgeChip": 0,
+   "lines": [
+    "edgechip profile gpu: 5.943 ms best, 5.989 median, 7.415 worst, 6.044 average, 7.059 p99 over 500 frames",
+    "edgechip profile back end cpu: 4.296 ms best, 5.458 median, 6.998 worst, 5.474 average, 6.603 p99 over 502 frames",
+    "edgechip profile frame interval: 4.827 ms best, 6.024 median, 7.550 worst, 6.050 average, 7.182 p99 over 502 frames"
+   ],
+   "edgechip_status": [
+    "effect edgechips off r_edgeChip=0 : off"
+   ],
+   "rep": 2
+  },
+  {
+   "scene": "ts_ca1-arch",
+   "r_edgeChip": 1,
+   "lines": [
+    "edgechip profile gpu: 7.648 ms best, 7.709 median, 9.825 worst, 7.800 average, 9.000 p99 over 500 frames",
+    "edgechip profile back end cpu: 5.800 ms best, 7.152 median, 9.634 worst, 7.193 average, 8.525 p99 over 502 frames",
+    "edgechip profile frame interval: 6.487 ms best, 7.756 median, 10.209 worst, 7.804 average, 9.084 p99 over 502 frames"
+   ],
+   "edgechip_status": [
+    "effect edgechips on r_edgeChip=1 : 1050 surfaces chipped"
+   ],
+   "rep": 2
+  }
+ ]
+}

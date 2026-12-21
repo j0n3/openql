@@ -1,0 +1,182 @@
+{
+ "id": "look-cold",
+ "map": "okremix",
+ "demo": "steam/CA-j0n3-okremix-2025_05_16-19_27_28.dm_91",
+ "start": 417.65,
+ "end": 417.9,
+ "camera": [
+  "dc move 0 99999 -233,2160,860 -233,2160,860 80 linear",
+  "dc look 0 99999 -315,2386,800"
+ ],
+ "base_cvars": {},
+ "variants": {
+  "A-tamed": {
+   "r_lensFlareStrength": "0.1",
+   "r_dlightVolumetricStrength": "0.02",
+   "cg_lightFxPeak": "1.0",
+   "cg_lightFxIntensity": "0.7",
+   "r_ambientScale": "1.5"
+  },
+  "B-tamed-minus-third-stop": {
+   "r_lensFlareStrength": "0.1",
+   "r_dlightVolumetricStrength": "0.02",
+   "cg_lightFxPeak": "1.0",
+   "cg_lightFxIntensity": "0.7",
+   "r_ambientScale": "1.5",
+   "r_cameraExposure": "0.67",
+   "r_filmContrast": "0.15"
+  },
+  "C-tamed-exposure-clamp": {
+   "r_lensFlareStrength": "0.1",
+   "r_dlightVolumetricStrength": "0.02",
+   "cg_lightFxPeak": "1.0",
+   "cg_lightFxIntensity": "0.7",
+   "r_ambientScale": "1.5",
+   "r_forceAutoExposure": "1",
+   "r_forceAutoExposureMin": "-2",
+   "r_forceAutoExposureMax": "0"
+  },
+  "D-crisp": {
+   "r_lensFlareStrength": "0.1",
+   "r_dlightVolumetricStrength": "0.02",
+   "cg_lightFxPeak": "1.0",
+   "cg_lightFxIntensity": "0.7",
+   "r_ambientScale": "1.5",
+   "r_cameraExposure": "0.67",
+   "r_filmContrast": "0.15",
+   "r_taa": "0",
+   "r_filmSharpen": "0.5"
+  },
+  "E-white2x": {
+   "r_lensFlareStrength": "0.1",
+   "r_dlightVolumetricStrength": "0.02",
+   "cg_lightFxPeak": "1.0",
+   "cg_lightFxIntensity": "0.7",
+   "r_ambientScale": "1.5",
+   "r_forceToneMap": "1",
+   "r_forceToneMapMin": "-8",
+   "r_forceToneMapAvg": "-1.5",
+   "r_forceToneMapMax": "1"
+  },
+  "F-white4x": {
+   "r_lensFlareStrength": "0.1",
+   "r_dlightVolumetricStrength": "0.02",
+   "cg_lightFxPeak": "1.0",
+   "cg_lightFxIntensity": "0.7",
+   "r_ambientScale": "1.5",
+   "r_forceToneMap": "1",
+   "r_forceToneMapMin": "-8",
+   "r_forceToneMapAvg": "-1.1",
+   "r_forceToneMapMax": "2"
+  },
+  "G-white4x-crisp": {
+   "r_lensFlareStrength": "0.1",
+   "r_dlightVolumetricStrength": "0.02",
+   "cg_lightFxPeak": "1.0",
+   "cg_lightFxIntensity": "0.7",
+   "r_ambientScale": "1.5",
+   "r_forceToneMap": "1",
+   "r_forceToneMapMin": "-8",
+   "r_forceToneMapAvg": "-1.1",
+   "r_forceToneMapMax": "2",
+   "r_taa": "0",
+   "r_filmSharpen": "0.5"
+  },
+  "H-diag-nolightfx": {
+   "r_lensFlareStrength": "0.1",
+   "r_dlightVolumetricStrength": "0.02",
+   "cg_lightFxPeak": "1.0",
+   "cg_lightFxIntensity": "0.7",
+   "r_ambientScale": "1.5",
+   "r_forceToneMap": "1",
+   "r_forceToneMapMin": "-8",
+   "r_forceToneMapAvg": "-1.1",
+   "r_forceToneMapMax": "2",
+   "cg_lightFx": "0"
+  },
+  "I-white4x-lights035": {
+   "r_lensFlareStrength": "0.1",
+   "r_dlightVolumetricStrength": "0.02",
+   "cg_lightFxPeak": "0.7",
+   "cg_lightFxIntensity": "0.35",
+   "r_ambientScale": "1.5",
+   "r_forceToneMap": "1",
+   "r_forceToneMapMin": "-8",
+   "r_forceToneMapAvg": "-1.1",
+   "r_forceToneMapMax": "2"
+  },
+  "J-white8x": {
+   "r_lensFlareStrength": "0.1",
+   "r_dlightVolumetricStrength": "0.02",
+   "cg_lightFxPeak": "1.0",
+   "cg_lightFxIntensity": "0.7",
+   "r_ambientScale": "1.5",
+   "r_forceToneMap": "1",
+   "r_forceToneMapMin": "-8",
+   "r_forceToneMapAvg": "-0.8",
+   "r_forceToneMapMax": "3"
+  },
+  "K-diag-white8x-nofilm": {
+   "r_lensFlareStrength": "0.1",
+   "r_dlightVolumetricStrength": "0.02",
+   "cg_lightFxPeak": "1.0",
+   "cg_lightFxIntensity": "0.7",
+   "r_ambientScale": "1.5",
+   "r_forceToneMap": "1",
+   "r_forceToneMapMin": "-8",
+   "r_forceToneMapAvg": "-0.8",
+   "r_forceToneMapMax": "3",
+   "r_filmLutStrength": "0",
+   "r_filmContrast": "0",
+   "r_filmSharpen": "0"
+  },
+  "L-diag-white8x-notonemapforce-exp05": {
+   "r_lensFlareStrength": "0.1",
+   "r_dlightVolumetricStrength": "0.02",
+   "cg_lightFxPeak": "1.0",
+   "cg_lightFxIntensity": "0.7",
+   "r_ambientScale": "1.5",
+   "r_cameraExposure": "0.5"
+  },
+  "M-ob0-white4x": {
+   "r_lensFlareStrength": "0.1",
+   "r_dlightVolumetricStrength": "0.02",
+   "cg_lightFxPeak": "1.0",
+   "cg_lightFxIntensity": "0.7",
+   "r_ambientScale": "1.5",
+   "r_overBrightBits": "0",
+   "r_forceToneMap": "1",
+   "r_forceToneMapMin": "-8",
+   "r_forceToneMapAvg": "-0.1",
+   "r_forceToneMapMax": "2"
+  },
+  "N-ob0-white2x": {
+   "r_lensFlareStrength": "0.1",
+   "r_dlightVolumetricStrength": "0.02",
+   "cg_lightFxPeak": "1.0",
+   "cg_lightFxIntensity": "0.7",
+   "r_ambientScale": "1.5",
+   "r_overBrightBits": "0",
+   "r_forceToneMap": "1",
+   "r_forceToneMapMin": "-8",
+   "r_forceToneMapAvg": "-0.5",
+   "r_forceToneMapMax": "1"
+  },
+  "O-ob0-white4x-contrast": {
+   "r_lensFlareStrength": "0.1",
+   "r_dlightVolumetricStrength": "0.02",
+   "cg_lightFxPeak": "1.0",
+   "cg_lightFxIntensity": "0.7",
+   "r_ambientScale": "1.5",
+   "r_overBrightBits": "0",
+   "r_forceToneMap": "1",
+   "r_forceToneMapMin": "-8",
+   "r_forceToneMapAvg": "-0.6",
+   "r_forceToneMapMax": "2",
+   "r_filmContrast": "0.15"
+  }
+ },
+ "latched": true,
+ "look": "showcase-v2-base",
+ "notes": "look candidates: cold-open frame before impact (417.65) and mid-explosion (417.86)"
+}

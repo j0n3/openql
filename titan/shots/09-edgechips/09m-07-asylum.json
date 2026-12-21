@@ -1,0 +1,18 @@
+{
+ "id": "09m-07-asylum",
+ "map": "asylum",
+ "demo": "steam/CA-j0n3-asylum-2026_11_27-01_32_16.dm_91",
+ "start": 279.4,
+ "end": 280.4,
+ "timescale": 1.0,
+ "camera": [
+  "dc move 0 99999 -578.78,188.18,648.19 -578.78,188.18,648.19 100 linear -4.21,275.24,0"
+ ],
+ "base_cvars": {},
+ "variants": {
+  "on": {}
+ },
+ "latched": true,
+ "quality": "master",
+ "notes": "09 montage '171 maps, 0 holes': asylum, a camera view from the renderer's own edge-chip sweep list (r_edgeChipDebug 2, view asylum_1); 1 s, 0.5 s used."
+}

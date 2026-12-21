@@ -1,0 +1,25 @@
+{
+ "id": "09f-xray",
+ "map": "okremix",
+ "demo": "steam/CA-j0n3-okremix-2025_12_18-20_26_32.dm_91",
+ "start": 300,
+ "end": 305,
+ "timescale": 1.0,
+ "camera": [
+  "dc orbit 300 305 -2389,3323,601 150 40 50 120 75 150 40 smooth"
+ ],
+ "base_cvars": {},
+ "variants": {
+  "tris-off": {
+   "r_edgeChip": "0",
+   "r_showtris": "1"
+  },
+  "tris-on": {
+   "r_edgeChip": "1",
+   "r_showtris": "1"
+  }
+ },
+ "latched": true,
+ "quality": "lossless",
+ "notes": "09 x-ray: no dedicated chip-mesh view exists (r_edgeChipDebug only prints/audits), so r_showtris 1 draws every triangle: the chipped edges are the dense part (6190 -> 247747 triangles on ts_ca1). Orbit around the block. Tint in compositing."
+}

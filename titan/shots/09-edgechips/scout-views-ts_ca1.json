@@ -1,0 +1,19 @@
+{
+ "id": "scout-views-ts_ca1",
+ "map": "ts_ca1",
+ "demo": "steam/CA-j0n3-ts_ca1-2026_01_01-19_36_56.dm_91",
+ "start": 61,
+ "end": 62,
+ "camera": [],
+ "base_cvars": {},
+ "variants": {
+  "on": {
+   "r_edgeChip": "1"
+  },
+  "off": {
+   "r_edgeChip": "0"
+  }
+ },
+ "latched": true,
+ "notes": "scouting: stills from the sweep camera list"
+}

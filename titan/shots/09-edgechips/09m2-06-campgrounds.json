@@ -1,0 +1,18 @@
+{
+ "id": "09m2-06-campgrounds",
+ "map": "campgrounds",
+ "demo": "steam/FFA-j0n3-campgrounds-2026_02_20-20_29_38.dm_91",
+ "start": 212.2,
+ "end": 213.2,
+ "timescale": 1.0,
+ "camera": [
+  "dc move 0 99999 -1298.43,-765.41,781.75 -1298.43,-765.41,781.75 70 linear -60.19,329.55,0"
+ ],
+ "base_cvars": {},
+ "variants": {
+  "on": {}
+ },
+ "latched": true,
+ "quality": "master",
+ "notes": "09 montage v2: campgrounds, sweep view 6 picked from off/on pairs for a bright frame where the chipped edges read in silhouette; 1 s, 0.5 s used."
+}

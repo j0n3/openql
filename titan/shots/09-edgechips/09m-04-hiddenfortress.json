@@ -1,0 +1,18 @@
+{
+ "id": "09m-04-hiddenfortress",
+ "map": "hiddenfortress",
+ "demo": "steam/CA-j0n3-hiddenfortress-2026_12_01-01_03_47.dm_91",
+ "start": 469.2,
+ "end": 470.2,
+ "timescale": 1.0,
+ "camera": [
+  "dc move 0 99999 -671.90,-1825.59,700.49 -671.90,-1825.59,700.49 70 linear -11.13,45.52,0"
+ ],
+ "base_cvars": {},
+ "variants": {
+  "on": {}
+ },
+ "latched": true,
+ "quality": "master",
+ "notes": "09 montage '171 maps, 0 holes': hiddenfortress, a camera view from the renderer's own edge-chip sweep list (r_edgeChipDebug 2, view hiddenfortress_0); 1 s, 0.5 s used."
+}

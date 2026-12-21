@@ -1,0 +1,22 @@
+{
+ "id": "09a-drone-ledge",
+ "map": "okremix",
+ "demo": "steam/CA-j0n3-okremix-2025_12_18-20_26_32.dm_91",
+ "start": 300,
+ "end": 306,
+ "timescale": 1.0,
+ "camera": [
+  "dc key 300 -2560 3975 600 12 346 0 80",
+  "dc key 301.8 -2440 3955 596 18 346 0 80",
+  "dc key 303.4 -2347 3933 606 26 348 0 80",
+  "dc key 304.8 -2210 3893 612 16 355 0 80",
+  "dc key 306 -2080 3862 640 8 2 0 80"
+ ],
+ "base_cvars": {},
+ "variants": {
+  "on": {}
+ },
+ "latched": true,
+ "quality": "master",
+ "notes": "09 hook / drone entry: low dc key spline over the floor, skimming the curved stone rim of the pit, out over it. Full look."
+}

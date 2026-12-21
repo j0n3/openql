@@ -1,0 +1,18 @@
+{
+ "id": "09m2-12-longestyard",
+ "map": "longestyard",
+ "demo": "steam/CA-j0n3-longestyard-2026_09_08-02_07_40.dm_91",
+ "start": 197.8,
+ "end": 198.8,
+ "timescale": 1.0,
+ "camera": [
+  "dc move 0 99999 660.88,-448.34,475.64 660.88,-448.34,475.64 100 linear -278.33,235.03,0"
+ ],
+ "base_cvars": {},
+ "variants": {
+  "on": {}
+ },
+ "latched": true,
+ "quality": "master",
+ "notes": "09 montage v2: longestyard, sweep view 7 picked from off/on pairs for a bright frame where the chipped edges read in silhouette; 1 s, 0.5 s used."
+}

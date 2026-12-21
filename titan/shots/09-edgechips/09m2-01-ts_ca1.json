@@ -1,0 +1,18 @@
+{
+ "id": "09m2-01-ts_ca1",
+ "map": "ts_ca1",
+ "demo": "steam/CA-ts_ca1-2026_12_11-21_33_21.dm_91",
+ "start": 408.7,
+ "end": 409.7,
+ "timescale": 1.0,
+ "camera": [
+  "dc move 0 99999 1232.73,-220.79,144.84 1232.73,-220.79,144.84 70 linear -47.78,305.36,0"
+ ],
+ "base_cvars": {},
+ "variants": {
+  "on": {}
+ },
+ "latched": true,
+ "quality": "master",
+ "notes": "09 montage v2: ts_ca1, sweep view 15 picked from off/on pairs for a bright frame where the chipped edges read in silhouette; 1 s, 0.5 s used."
+}
