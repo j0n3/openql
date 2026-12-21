@@ -1,0 +1,16 @@
+{
+ "id": "scout-railkill-blackcathedral",
+ "map": "blackcathedral",
+ "demo": "steam/CA-j0n3-blackcathedral-2026_11_03-18_00_36.dm_91",
+ "start": 713.85,
+ "end": 716.85,
+ "timescale": 1.0,
+ "camera": [],
+ "base_cvars": {},
+ "variants": {
+  "on": {}
+ },
+ "latched": true,
+ "quality": "master",
+ "notes": "chapter 12 scout: ground rail kill at 713.85 by the demo player; low cameras around the victim."
+}

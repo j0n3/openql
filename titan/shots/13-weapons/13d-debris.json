@@ -1,0 +1,30 @@
+{
+ "camera": [
+  "dc freeze 81.05 5",
+  "dc orbit 80.70 86.05 1183,1114,426 250 20 215 160 75 200 40 smooth"
+ ],
+ "base_cvars": {
+  "cg_gauntletFx": "1",
+  "cg_bulletFx": "1",
+  "cg_shotgunFx": "1",
+  "cg_nailFx": "1",
+  "cg_grenadeFx": "1",
+  "cg_bfgFx": "1",
+  "cg_weaponFxDetail": "2"
+ },
+ "variants": {
+  "debris0": {
+   "cg_impactDebris": "0"
+  },
+  "debris1": {}
+ },
+ "latched": true,
+ "quality": "lossless",
+ "timescale": 1.0,
+ "id": "13d-debris",
+ "map": "deepinside",
+ "demo": "steam/DOM-j0n3-deepinside-2025_10_10-23_14_06.dm_91",
+ "start": 80.7,
+ "end": 81.06,
+ "notes": "13d impact debris in bullet time: a rocket into the stone wall at (1183,1114,426), frozen 0.225 s after the hit when the chips have flown out, orbit 215->160 deg at 250->200 u (take3; take2 froze at 0.035 s, too early, too close)."
+}

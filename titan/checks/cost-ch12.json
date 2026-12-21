@@ -1,0 +1,135 @@
+{
+ "gpu": "NVIDIA GeForce RTX 4070",
+ "size": "2560x1440",
+ "look": "showcase-v2",
+ "frames_per_sample": 400,
+ "median_of_medians_ms": {
+  "pool-ssr": {
+   "off": 22.066,
+   "on": 22.655
+  },
+  "pool-gore": {
+   "off": 19.939,
+   "on": 21.443
+  }
+ },
+ "results": [
+  {
+   "median_ms": 21.784,
+   "avg_ms": 23.185,
+   "p99_ms": 43.3,
+   "profiler": [],
+   "scene": "pool-ssr",
+   "variant": "off",
+   "rep": 0
+  },
+  {
+   "median_ms": 23.484,
+   "avg_ms": 24.232,
+   "p99_ms": 39.094,
+   "profiler": [
+    "ssr: 0.385 ms best, 0.389 ms median, 14.292 ms worst over 256 frames (material pass 0.114 ms median; 2560x1440, 24 steps)",
+    "ssr: 0.385 ms best, 0.390 ms median, 4.845 ms worst over 256 frames (material pass 0.114 ms median; 2560x1440, 24 steps)"
+   ],
+   "scene": "pool-ssr",
+   "variant": "on",
+   "rep": 0
+  },
+  {
+   "median_ms": 22.066,
+   "avg_ms": 22.615,
+   "p99_ms": 32.338,
+   "profiler": [],
+   "scene": "pool-ssr",
+   "variant": "off",
+   "rep": 1
+  },
+  {
+   "median_ms": 22.655,
+   "avg_ms": 24.289,
+   "p99_ms": 53.122,
+   "profiler": [
+    "ssr: 0.382 ms best, 0.388 ms median, 3.956 ms worst over 256 frames (material pass 0.110 ms median; 2560x1440, 24 steps)",
+    "ssr: 0.383 ms best, 0.387 ms median, 10.236 ms worst over 256 frames (material pass 0.110 ms median; 2560x1440, 24 steps)"
+   ],
+   "scene": "pool-ssr",
+   "variant": "on",
+   "rep": 1
+  },
+  {
+   "median_ms": 23.161,
+   "avg_ms": 23.981,
+   "p99_ms": 47.746,
+   "profiler": [],
+   "scene": "pool-ssr",
+   "variant": "off",
+   "rep": 2
+  },
+  {
+   "median_ms": 21.95,
+   "avg_ms": 23.298,
+   "p99_ms": 39.352,
+   "profiler": [
+    "ssr: 0.396 ms best, 0.401 ms median, 14.865 ms worst over 256 frames (material pass 0.116 ms median; 2560x1440, 24 steps)",
+    "ssr: 0.397 ms best, 0.401 ms median, 19.577 ms worst over 256 frames (material pass 0.116 ms median; 2560x1440, 24 steps)"
+   ],
+   "scene": "pool-ssr",
+   "variant": "on",
+   "rep": 2
+  },
+  {
+   "median_ms": 19.939,
+   "avg_ms": 20.113,
+   "p99_ms": 22.221,
+   "profiler": [],
+   "scene": "pool-gore",
+   "variant": "off",
+   "rep": 0
+  },
+  {
+   "median_ms": 21.443,
+   "avg_ms": 22.233,
+   "p99_ms": 36.319,
+   "profiler": [],
+   "scene": "pool-gore",
+   "variant": "on",
+   "rep": 0
+  },
+  {
+   "median_ms": 21.269,
+   "avg_ms": 21.837,
+   "p99_ms": 34.034,
+   "profiler": [],
+   "scene": "pool-gore",
+   "variant": "off",
+   "rep": 1
+  },
+  {
+   "median_ms": 21.022,
+   "avg_ms": 21.147,
+   "p99_ms": 23.378,
+   "profiler": [],
+   "scene": "pool-gore",
+   "variant": "on",
+   "rep": 1
+  },
+  {
+   "median_ms": 19.86,
+   "avg_ms": 19.868,
+   "p99_ms": 22.361,
+   "profiler": [],
+   "scene": "pool-gore",
+   "variant": "off",
+   "rep": 2
+  },
+  {
+   "median_ms": 21.798,
+   "avg_ms": 21.893,
+   "p99_ms": 25.353,
+   "profiler": [],
+   "scene": "pool-gore",
+   "variant": "on",
+   "rep": 2
+  }
+ ]
+}

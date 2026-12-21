@@ -1,0 +1,19 @@
+{
+ "camera": [
+  "dc freeze 281.30 6",
+  "dc orbit 281.30 287.30 -343,2186,790 130 -6 90 140 75 110 -6 smooth"
+ ],
+ "base_cvars": {},
+ "variants": {
+  "on": {}
+ },
+ "latched": true,
+ "quality": "master",
+ "timescale": 1.0,
+ "id": "12a2-railkill-freeze",
+ "map": "okremix",
+ "demo": "steam/CA-j0n3-okremix-2025_05_16-19_27_28.dm_91",
+ "start": 281.3,
+ "end": 281.3,
+ "notes": "12a bullet time: frozen 0.1 s after the rail kill, gibs and blood in the air, low orbit 90->140 deg tightening 130->110 at floor level. (end = start: the 6 s are all freeze; the first render ran 6 s past the freeze, only its first 6 s are used.)"
+}

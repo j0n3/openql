@@ -5,12 +5,13 @@
     "T": "/mnt/500ssd/showcase/takes/00-cold"
   },
   "output": {
-    "master": "edit/00-cold/00-cold-rough-v2.mkv",
-    "proxy": "review/edit/00-cold-rough-v2.mp4"
+    "master": "edit/00-cold/00-cold-rough-v3.mkv",
+    "proxy": "review/edit/00-cold-rough-v3.mp4"
   },
   "audio": {
     "game_db": 0,
-    "duck_db": -9
+    "duck_db": -9,
+    "voice_db": 1.0
   },
   "clips": [
     {
@@ -32,47 +33,29 @@
       "name": "L0",
       "src": "${T}/00b-orbit-ends-v2/L0-stock.mkv",
       "in": 0.0,
-      "out": 3.0
-    },
-    {
-      "name": "L1",
-      "src": "${T}/00c-orbit-layers-v2/L1-lava.mkv",
-      "in": 3.0,
-      "out": 4.75
+      "out": 8.25
     },
     {
       "name": "L2",
       "src": "${T}/00c-orbit-layers-v2/L2-lights.mkv",
-      "in": 4.75,
-      "out": 6.5
-    },
-    {
-      "name": "L3",
-      "src": "${T}/00c-orbit-layers-v2/L3-smoke.mkv",
-      "in": 6.5,
-      "out": 8.25
-    },
-    {
-      "name": "L4",
-      "src": "${T}/00c-orbit-layers-v2/L4-ao.mkv",
       "in": 8.25,
       "out": 10.0
     },
     {
-      "name": "L5",
-      "src": "${T}/00c-orbit-layers-v2/L5-blood.mkv",
+      "name": "L3",
+      "src": "${T}/00c-orbit-layers-v2/L3-smoke.mkv",
       "in": 10.0,
       "out": 11.75
     },
     {
-      "name": "L6",
-      "src": "${T}/00c-orbit-layers-v2/L6-weapons.mkv",
+      "name": "L4",
+      "src": "${T}/00c-orbit-layers-v2/L4-ao.mkv",
       "in": 11.75,
       "out": 13.5
     },
     {
-      "name": "L7",
-      "src": "${T}/00c-orbit-layers-v2/L7-flare.mkv",
+      "name": "L5",
+      "src": "${T}/00c-orbit-layers-v2/L5-blood.mkv",
       "in": 13.5,
       "out": 15.25
     },
@@ -120,13 +103,13 @@
     },
     {
       "id": "00-02",
-      "clip": "L1",
-      "at": 0.75
+      "clip": "L0",
+      "at": 3.2
     },
     {
       "id": "00-03",
-      "clip": "L3",
-      "at": 0.35
+      "clip": "L0",
+      "at": 6.0
     },
     {
       "id": "00-04",
@@ -142,75 +125,69 @@
   "overlays": [
     {
       "type": "tag",
-      "text": "#11",
-      "sub": "lava",
-      "clip": "L1",
-      "until_clip": "00d",
-      "slot": 0
-    },
-    {
-      "type": "tag",
       "text": "#5",
       "sub": "light and shadows",
       "clip": "L2",
-      "until_clip": "00d",
-      "slot": 1
+      "until_clip": "00e",
+      "slot": 0
     },
     {
       "type": "tag",
       "text": "#6",
       "sub": "smoke",
       "clip": "L3",
-      "until_clip": "00d",
-      "slot": 2
+      "until_clip": "00e",
+      "slot": 1
     },
     {
       "type": "tag",
       "text": "#7",
       "sub": "AO, bounce light",
       "clip": "L4",
-      "until_clip": "00d",
-      "slot": 3
+      "until_clip": "00e",
+      "slot": 2
     },
     {
       "type": "tag",
       "text": "#12",
       "sub": "blood, wet floor",
       "clip": "L5",
-      "until_clip": "00d",
-      "slot": 4
-    },
-    {
-      "type": "tag",
-      "text": "#13",
-      "sub": "rocket, shockwave",
-      "clip": "L6",
-      "until_clip": "00d",
-      "slot": 5
-    },
-    {
-      "type": "tag",
-      "text": "#8",
-      "sub": "flare, dirt",
-      "clip": "L7",
-      "until_clip": "00d",
-      "slot": 6
+      "until_clip": "00e",
+      "slot": 3
     },
     {
       "type": "tag",
       "text": "#9",
       "sub": "edges",
       "clip": "L8",
-      "until_clip": "00d",
-      "slot": 7
+      "until_clip": "00e",
+      "slot": 4
     },
     {
       "type": "tag",
       "text": "#4",
       "sub": "grade",
       "clip": "L9",
-      "until_clip": "00d",
-      "slot": 8
+      "until_clip": "00e",
+      "slot": 5
+    },
+    {
+      "type": "tag",
+      "text": "#13",
+      "sub": "rocket, shockwave",
+      "clip": "00e",
+      "at": 0.25,
+      "until_clip": "00e",
+      "slot": 6
+    },
+    {
+      "type": "tag",
+      "text": "#8",
+      "sub": "flare, dirt",
+      "clip": "00e",
+      "at": 0.45,
+      "until_clip": "00e",
+      "slot": 7
     }
   ],
   "sfx": [
@@ -228,12 +205,6 @@
     },
     {
       "id": "hit",
-      "clip": "L1",
-      "at": 0.0,
-      "gain": -16
-    },
-    {
-      "id": "hit",
       "clip": "L2",
       "at": 0.0,
       "gain": -16
@@ -253,18 +224,6 @@
     {
       "id": "hit",
       "clip": "L5",
-      "at": 0.0,
-      "gain": -16
-    },
-    {
-      "id": "hit",
-      "clip": "L6",
-      "at": 0.0,
-      "gain": -16
-    },
-    {
-      "id": "hit",
-      "clip": "L7",
       "at": 0.0,
       "gain": -16
     },
@@ -296,8 +255,20 @@
     {
       "id": "whoosh",
       "clip": "00e",
-      "at": 0.1,
+      "at": 0.05,
       "gain": -10
+    },
+    {
+      "id": "hit",
+      "clip": "00e",
+      "at": 0.25,
+      "gain": -8
+    },
+    {
+      "id": "hit",
+      "clip": "00e",
+      "at": 0.45,
+      "gain": -16
     },
     {
       "id": "hit",

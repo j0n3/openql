@@ -1,0 +1,18 @@
+{
+ "camera": [
+  "dc move 0 99999 -343,2316,784 -343,2316,784 75 linear 4,-90,0"
+ ],
+ "base_cvars": {},
+ "variants": {
+  "on": {}
+ },
+ "latched": true,
+ "quality": "master",
+ "timescale": 8.0,
+ "id": "12c-wet-timelapse",
+ "map": "okremix",
+ "demo": "steam/CA-j0n3-okremix-2025_05_16-19_27_28.dm_91",
+ "start": 283.0,
+ "end": 307.0,
+ "notes": "12c time-lapse 8x: the stain dries and the wet sheen fades (cg_goreMarkTime 20000, r_wetness 1), 24 s of demo in 3 s."
+}

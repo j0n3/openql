@@ -1,0 +1,16 @@
+{
+ "id": "scout-railkill-okremix-d",
+ "map": "okremix",
+ "demo": "steam/CA-okremix-2026_11_18-17_11_48.dm_91",
+ "start": 285.65,
+ "end": 289.65,
+ "timescale": 1.0,
+ "camera": [],
+ "base_cvars": {},
+ "variants": {
+  "on": {}
+ },
+ "latched": true,
+ "quality": "master",
+ "notes": "chapter 12 scout: ground rail kill at 285.65 on the polished okremix corridor floor; low cameras."
+}

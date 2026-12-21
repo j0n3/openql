@@ -1,0 +1,16 @@
+{
+ "id": "scout-railkill-japanesecastles",
+ "map": "japanesecastles",
+ "demo": "steam/CTF-j0n3-japanesecastles-2025_10_10-23_55_25.dm_91",
+ "start": 882.725,
+ "end": 885.725,
+ "timescale": 1.0,
+ "camera": [],
+ "base_cvars": {},
+ "variants": {
+  "on": {}
+ },
+ "latched": true,
+ "quality": "master",
+ "notes": "chapter 12 scout: ground rail kill at 882.725 by the demo player; low cameras around the victim."
+}

@@ -1,0 +1,62 @@
+[
+ {
+  "layer": "#5 light and shadows",
+  "orbit_t": 8.25,
+  "mean_dY": 26.39,
+  "pct_gt8": 83.0
+ },
+ {
+  "layer": "#6 smoke",
+  "orbit_t": 10.0,
+  "mean_dY": 8.79,
+  "pct_gt8": 30.3
+ },
+ {
+  "layer": "#7 AO, bounce light",
+  "orbit_t": 11.75,
+  "mean_dY": 7.21,
+  "pct_gt8": 16.5
+ },
+ {
+  "layer": "#12 blood, wet floor",
+  "orbit_t": 13.5,
+  "mean_dY": 9.63,
+  "pct_gt8": 31.5
+ },
+ {
+  "layer": "#9 edges (incl. #13, #8 static)",
+  "orbit_t": 15.25,
+  "mean_dY": 3.82,
+  "pct_gt8": 8.4
+ },
+ {
+  "layer": "#4 grade",
+  "orbit_t": 17.0,
+  "mean_dY": 5.01,
+  "pct_gt8": 11.9
+ },
+ {
+  "layer": "(dropped) #11 lava",
+  "orbit_t": 3.0,
+  "mean_dY": 1.0,
+  "pct_gt8": 0.4
+ },
+ {
+  "layer": "(moved) #13 rocket, shockwave",
+  "orbit_t": 15.25,
+  "mean_dY": 3.15,
+  "pct_gt8": 5.9
+ },
+ {
+  "layer": "(moved) #8 flare, dirt",
+  "orbit_t": 15.25,
+  "mean_dY": 3.16,
+  "pct_gt8": 7.3
+ },
+ {
+  "layer": "#9 edges alone",
+  "orbit_t": 15.25,
+  "mean_dY": 3.48,
+  "pct_gt8": 7.7
+ }
+]
