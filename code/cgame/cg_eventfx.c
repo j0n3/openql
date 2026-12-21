@@ -794,6 +794,7 @@ void CG_EventFxPain(centity_t* cent) {
     VectorSubtract(centre, efxRails[bestRail].start, p);
     VectorMA(efxRails[bestRail].start, DotProduct(p, d) - 12.0f, d, p);
     CG_GoreSplash(p, d, clientNum);
+    CG_ImpactDebrisFlesh(WP_RAILGUN, p, d, clientNum); // FX-70: flesh and bone out along the shot
 }
 
 /*

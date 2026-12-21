@@ -2440,6 +2440,7 @@ qboolean CG_WfxHiddenFrame(void);
 
 // cg_impactdebris.c (FX-41)
 void CG_ImpactDebris(int weapon, const vec3_t origin, const vec3_t dir, int soundType);
+void CG_ImpactDebrisFlesh(int weapon, const vec3_t origin, const vec3_t dir, int entityNum);
 void CG_ImpactDebrisLights(void);
 void CG_ImpactDebrisDraw(void);
 void CG_ImpactDebrisInit(void);
@@ -2481,6 +2482,7 @@ void CG_Bleed(vec3_t origin, int entityNum);
 void CG_BloodSplatEffect(vec3_t origin, int entityNum);
 void CG_BloodSplatEffectDir(vec3_t origin, const vec3_t dir, int entityNum);
 void CG_GoreSplash(const vec3_t origin, const vec3_t dir, int entityNum);
+void CG_GoreHitChunks(const vec3_t origin, const vec3_t dir, int entityNum, float amount);
 void CG_SpawnParticleEffect(vec3_t origin, vec3_t vel, float size, float r, float g, float b, float a, float lifetime, int startTime, int flags, qhandle_t shader);
 void CG_SpecAutoFollow(int clientNum, int mode);
 void CG_AddGameEvent(int clientNum, qhandle_t icon, const char* what);

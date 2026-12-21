@@ -2556,6 +2556,7 @@ void CG_MissileHitPlayer(int weapon, vec3_t origin, vec3_t dir, int entityNum) {
         case WP_ROCKET_LAUNCHER:
         case WP_BFG:
         case WP_PROX_LAUNCHER:
+            CG_ImpactDebrisFlesh(weapon, origin, dir, entityNum); // FX-70: flesh and bone, not stone
             CG_MissileHitWall(weapon, 0, origin, dir, IMPACTSOUND_FLESH);
             break;
         case WP_PLASMAGUN:

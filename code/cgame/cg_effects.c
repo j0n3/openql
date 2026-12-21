@@ -1260,6 +1260,7 @@ typedef struct {
     qhandle_t bolt;
     qhandle_t chunks[4];  // FX-17: broken pieces of the dark corpse
     qhandle_t corpse;
+    qhandle_t bone;       // FX-70: the bone splinters of a hit (impact/bone)
 } goreMedia_t;
 
 static goreMedia_t goreMedia;
@@ -1282,6 +1283,7 @@ void CG_RegisterGore(void) {
         goreMedia.chunks[i] = trap_R_RegisterModel(va("models/gore/chunk%d.md3", i + 1));
     }
     goreMedia.corpse = trap_R_RegisterShader("models/gore/corpse");
+    goreMedia.bone = trap_R_RegisterShader("impact/bone");
     CG_GoreStainRegister();
 }
 
@@ -1446,13 +1448,13 @@ static void CG_GoreSparkBurst(const vec3_t origin, const vec3_t normal, int coun
     }
 }
 
-static void CG_GoreChunk(const vec3_t origin, const vec3_t velocity, qhandle_t model, float scale,
-                         int life, int flags, float light) {
+static localEntity_t* CG_GoreChunk(const vec3_t origin, const vec3_t velocity, qhandle_t model, float scale,
+                                   int life, int flags, float light) {
     localEntity_t* le;
     refEntity_t* re;
 
     if (!model) {
-        return;
+        return NULL;
     }
 
     le = CG_AllocLocalEntity();
@@ -1490,6 +1492,7 @@ static void CG_GoreChunk(const vec3_t origin, const vec3_t velocity, qhandle_t m
     VectorScale(re->axis[0], scale, re->axis[0]);
     VectorScale(re->axis[1], scale, re->axis[1]);
     VectorScale(re->axis[2], scale, re->axis[2]);
+    return le;
 }
 
 void CG_AddGoreBlood(localEntity_t* le) {
@@ -2575,4 +2578,71 @@ static void CG_GoreHitSplash(const vec3_t origin, const vec3_t dir, int entityNu
                      (qboolean)(random() < 0.3f), cg.time);
     }
     CG_GoreBlood(origin, vec3_origin, 6.0f + 4.0f * level, 500, 0.45f, light, qtrue, qfalse, cg.time);
+}
+
+/*
+FX-70: a rocket, grenade or prox that hits a player, or a rail through one,
+knocks small flesh and bone chunks off him (cg_impactDebrisFlesh; the impact
+debris decides when, cg_impactdebris.c CG_ImpactDebrisFlesh).  dir: where
+they fly (out of the wound); amount: 1 for a direct explosive hit, less for a
+rail.  The gore chunks with their bounce, roll, blood trail and stains, only
+smaller and shorter lived: pieces of flesh (the broken corpse pieces with
+the liquid gore), and bone splinters (the bolt model in impact/bone).
+Robots (cg_goreMetal) lose bolts and metal shards in a shower of sparks.
+Nothing without gore (cg_gore 0 or cg_blood 0), nor on our own body in
+first person.
+*/
+void CG_GoreHitChunks(const vec3_t origin, const vec3_t dir, int entityNum, float amount) {
+    vec3_t out, vel;
+    float level, light, speed;
+    qboolean metal, fluid;
+    int i, flesh, bones;
+
+    if (!CG_GoreActive() || amount <= 0.0f) {
+        return;
+    }
+    if (cg.snap && entityNum == cg.snap->ps.clientNum && !cg.renderingThirdPerson && !cgs.freecam) {
+        return;
+    }
+    VectorCopy(dir, out);
+    if (VectorNormalize(out) < 0.1f) {
+        VectorSet(out, 0.0f, 0.0f, 1.0f);
+    }
+    level = CG_GoreLevelScale(); // 1 with cg_gore 2, 0.45 with cg_gore 1
+    metal = CG_GoreIsRobot(entityNum);
+    fluid = CG_GoreFluidOn();
+    light = CG_GoreLight(origin);
+    speed = 240.0f + 120.0f * amount;
+    flesh = (int)(amount * (2.0f + 4.0f * level) + random());
+    bones = (int)(amount * (0.6f + 1.6f * level) + random());
+    if (metal) {
+        for (i = 0; i < flesh + bones; i++) {
+            CG_GoreConeVelocity(out, speed, 0.9f, vel);
+            vel[2] += 120.0f;
+            CG_GoreChunk(origin, vel, (i & 1) ? goreMedia.bolt : goreMedia.shard, 0.3f + random() * 0.25f,
+                         2500 + (rand() & 1023), LEF_GORE_METAL, light);
+        }
+        CG_GoreSparkBurst(origin, out, (int)(10 * amount * level) + 3);
+        return;
+    }
+    for (i = 0; i < flesh; i++) {
+        qhandle_t model = (fluid && goreMedia.chunks[i & 3]) ? goreMedia.chunks[(i + rand()) & 3] : goreMedia.flesh[i & 1];
+
+        CG_GoreConeVelocity(out, speed, 0.85f, vel);
+        vel[2] += 140.0f;
+        CG_GoreChunk(origin, vel, model, 0.32f + random() * 0.26f, 3000 + (rand() & 1023), 0, light);
+    }
+    for (i = 0; i < bones && goreMedia.bone && goreMedia.bolt; i++) {
+        localEntity_t* le;
+
+        CG_GoreConeVelocity(out, speed * 1.15f, 0.7f, vel);
+        vel[2] += 120.0f;
+        le = CG_GoreChunk(origin, vel, goreMedia.bolt, 0.28f + random() * 0.2f, 3000 + (rand() & 1023), 0, light);
+        if (le) {
+            le->refEntity.customShader = goreMedia.bone;
+            le->bounceFactor = 0.4f;            // bone is harder than flesh
+            le->leMarkType = LEMT_NONE;         // and leaves no smear of its own
+            le->leBounceSoundType = LEBS_NONE;
+        }
+    }
 }

@@ -1246,6 +1246,48 @@ void CG_ImpactDebris(int weapon, const vec3_t origin, const vec3_t dir, int soun
     }
 }
 
+/*
+FX-70: a rocket, grenade or prox that hits a player (CG_MissileHitPlayer), or
+a rail through one (CG_EventFxPain): flesh and bone chunks instead of stone
+chips (cg_impactDebrisFlesh), thrown by the gore (CG_GoreHitChunks), so only
+with cg_gore and cg_blood on.  dir: where they fly.  The same fairness as the
+debris: nothing from an impact cg_occludedFx hides, nor farther than
+DBR_DISTANCE in live play.
+*/
+void CG_ImpactDebrisFlesh(int weapon, const vec3_t origin, const vec3_t dir, int entityNum) {
+    float amount;
+
+    DBR_Register();
+    if (!DBR_On() || !cg_impactDebrisFlesh.integer) {
+        return;
+    }
+    switch (weapon) {
+        case WP_ROCKET_LAUNCHER:
+        case WP_GRENADE_LAUNCHER:
+        case WP_PROX_LAUNCHER:
+            amount = 1.0f;
+            break;
+        case WP_RAILGUN:
+            amount = 0.55f;
+            break;
+        default:
+            return;
+    }
+    if (!cg.demoPlayback && DistanceSquared(origin, cg.refdef.vieworg) > DBR_DISTANCE * DBR_DISTANCE) {
+        return;
+    }
+    if (CG_LightOccluded(origin)) {
+        return;
+    }
+    CG_GoreHitChunks(origin, dir, entityNum, amount * (cg_impactDebrisScale.value < 0.0f ? 0.0f
+                                                       : cg_impactDebrisScale.value > 2.0f ? 2.0f
+                                                                                           : cg_impactDebrisScale.value));
+    if (cg_impactDebrisProfile.integer > 1) {
+        Com_Printf("impactdebris: flesh at %d, weapon %d, player %d, %.0f units away\n", cg.time, weapon, entityNum,
+                   Distance(origin, cg.refdef.vieworg));
+    }
+}
+
 /* ----------------------------------------------------------------------- */
 /* Drawing                                                                  */
 
