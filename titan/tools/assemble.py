@@ -33,7 +33,7 @@ PIECES = [  # (chapter name, master or ("slate", seconds, title, subtitle))
     ("Wave 2 · Light and matter", E + "/00-graphics/g-w12-rough-v1.mkv"),
     ("05 · Effect lights, shadows, volumetric light", E + "/05-lights/05-lights-rough-v2.mkv"),
     ("06 · Particles and smoke", E + "/06-smoke/06-smoke-rough-v2.mkv"),
-    ("07 · Screen space: AO, TAA, bounce light", E + "/07-screenspace/07-screenspace-rough-v2.mkv"),
+    ("07 · Screen space: AO, TAA, bounce light", "/home/j0n3/showcase/overflow-2u/edit/07-screenspace/07-screenspace-rough-v3.mkv"),   # 07e lava arcs fixed (build-lavaswirl)
     ("08 · Map lights", E + "/08-lights/08-lights-rough-v2.mkv"),
     ("09 · Edge chips", H + "/09-edgechips/09-edgechips-rough-v3.mkv"),
     ("10 · Demo camera director", E + "/10-director/10-director-rough-v2.mkv"),
@@ -41,7 +41,7 @@ PIECES = [  # (chapter name, master or ("slate", seconds, title, subtitle))
     ("11 · Lava and water", E + "/11-lava/11-lava-rough-v2.mkv"),
     ("12 · Blood, reflections, wet floors", E + "/12-blood/12-blood-rough-v2.mkv"),
     ("13 · Weapons", E + "/13-weapons/13-weapons-rough-v3.mkv"),
-    ("14 · Spectator views, exposure per camera", E + "/14-spectator/14-spectator-rough-v3.mkv"),
+    ("14 · Spectator views, exposure per camera", "/home/j0n3/showcase/overflow/edit/14-spectator/14-spectator-rough-v4.mkv"),   # r_znear 4 retakes
     ("Finale", "/home/j0n3/showcase/overflow-2u/edit/15-finale/15-finale-rough-v2.mkv"),   # second unit, on /home (SSD < 15 GB)
     ("End card", E + "/00-graphics/g-endcard-a-rough-v2.mkv"),
 ]

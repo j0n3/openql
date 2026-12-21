@@ -1,0 +1,23 @@
+{
+ "id": "fx69-09b2-audit-seed",
+ "map": "longestyard",
+ "demo": "steam/CA-j0n3-longestyard-2026_09_08-02_07_40.dm_91",
+ "start": 197.8,
+ "end": 202.8,
+ "timescale": 1.0,
+ "camera": [
+  "dc move 197.8 202.8 -770,929,694 -750,895,694 100 smooth 48.3,30.4,0"
+ ],
+ "base_cvars": {
+  "com_seed": "1",
+  "r_edgeChip": "1"
+ },
+ "variants": {
+  "on": {
+   "r_edgeChipDebug": "16"
+  }
+ },
+ "latched": true,
+ "quality": "lossless",
+ "notes": "fx/69 verification on the 09b2 hero ledge"
+}
