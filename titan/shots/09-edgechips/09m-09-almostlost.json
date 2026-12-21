@@ -1,0 +1,18 @@
+{
+ "id": "09m-09-almostlost",
+ "map": "almostlost",
+ "demo": "steam/FFA-j0n3-almostlost-2026_06_23-03_11_42.dm_91",
+ "start": 151.1,
+ "end": 152.1,
+ "timescale": 1.0,
+ "camera": [
+  "dc move 0 99999 -2299.03,192.70,207.21 -2299.03,192.70,207.21 100 linear -330.72,43.13,0"
+ ],
+ "base_cvars": {},
+ "variants": {
+  "on": {}
+ },
+ "latched": true,
+ "quality": "master",
+ "notes": "09 montage '171 maps, 0 holes': almostlost, a camera view from the renderer's own edge-chip sweep list (r_edgeChipDebug 2, view almostlost_3); 1 s, 0.5 s used."
+}

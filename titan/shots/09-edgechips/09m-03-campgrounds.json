@@ -1,0 +1,18 @@
+{
+ "id": "09m-03-campgrounds",
+ "map": "campgrounds",
+ "demo": "steam/FFA-j0n3-campgrounds-2026_02_20-20_29_38.dm_91",
+ "start": 212.2,
+ "end": 213.2,
+ "timescale": 1.0,
+ "camera": [
+  "dc move 0 99999 867.30,-777.14,793.89 867.30,-777.14,793.89 70 linear -68.71,341.84,0"
+ ],
+ "base_cvars": {},
+ "variants": {
+  "on": {}
+ },
+ "latched": true,
+ "quality": "master",
+ "notes": "09 montage '171 maps, 0 holes': campgrounds, a camera view from the renderer's own edge-chip sweep list (r_edgeChipDebug 2, view campgrounds_4); 1 s, 0.5 s used."
+}

@@ -1,0 +1,2 @@
+{"id":"scout-cams-ts_ca1","map":"ts_ca1","demo":"steam/CA-j0n3-ts_ca1-2026_01_01-19_36_56.dm_91","start":61,"end":62,
+ "camera":[],"base_cvars":{},"variants":{"cams":{"r_edgeChipDebug":"2"}},"latched":true,"notes":"scouting: write the edge chip camera list"}

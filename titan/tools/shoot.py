@@ -41,26 +41,29 @@ HOME = os.path.join(ROOT, "home")
 BASEQ3 = os.path.join(HOME, "baseq3")
 TOOLS = os.path.dirname(os.path.abspath(__file__))
 GPU_LOCK = "/mnt/500ssd/ioquakelive/work/gpu-bench.lock"
-MIN_FREE_GB = 8.0  # /home is the system disk: never let captures fill it
+TAKES = os.environ.get("SHOWCASE_TAKES", "/mnt/500ssd/showcase/takes")  # SSD with room; /home is the system disk
+MIN_FREE_GB = 8.0  # never let captures fill a disk
 
 CODECS = {
     # true lossless 4:2:0 (the engine hands over BT.709 limited-range I420)
     "nvenc-lossless": "-c:v hevc_nvenc -preset p7 -tune lossless -g 60",
-    # near-lossless: constant QP 4 (error <= ~1 code value; A/B noise far below any effect)
-    "nvenc-nl": "-c:v hevc_nvenc -preset p7 -tune hq -rc constqp -qp 4 -bf 0 -g 60",
+    # master (visually transparent, for single-variant shots): constant QP 14. Measured on a lossless take:
+    # mean |dY| 0.78, 2 % of pixels off by more than 2, none by more than 8; ~17 MB/s against ~97 lossless
+    "nvenc-master": "-c:v hevc_nvenc -preset p7 -tune hq -rc constqp -qp 14 -bf 0 -g 60",
     "ffv1": "-c:v ffv1 -level 3 -g 1 -slices 24 -slicecrc 0 -threads 16",
     "x264-lossless": "-c:v libx264 -preset ultrafast -qp 0 -threads 16",
     # scouting only
     "x264-scout": "-c:v libx264 -preset veryfast -crf 20",
 }
-DEFAULT_CODEC = "nvenc-lossless"
+QUALITY = {"lossless": "nvenc-lossless", "master": "nvenc-master"}
+DEFAULT_LOOK = "showcase-v1"
 
 
 def log(*a):
     print(time.strftime("%H:%M:%S"), *a, flush=True)
 
 
-def free_gb(path=ROOT):
+def free_gb(path=TAKES):
     st = os.statvfs(path)
     return st.f_bavail * st.f_frsize / 1e9
 
@@ -144,7 +147,7 @@ class Game:
         self.argv = None
         self.sent = []
 
-    def start(self, latched):
+    def start(self, latched, sound=False):
         for cfg in ("qzconfig.cfg", "repconfig.cfg", "autoexec.cfg"):
             with open(os.path.join(BASEQ3, cfg), "w") as f:
                 f.write("// showcase: intentionally empty, every launch starts from defaults + shoot.py's cvars\n")
@@ -161,13 +164,15 @@ class Game:
                 "+set", "r_fullscreen", "0", "+set", "r_mode", "-1",
                 "+set", "r_customWidth", str(w), "+set", "r_customHeight", str(h),
                 "+set", "r_windowedMode", "-1", "+set", "r_windowedWidth", str(w), "+set", "r_windowedHeight", str(h),
-                "+set", "s_initsound", "0", "+set", "com_maxfps", "125", "+set", "r_swapInterval", "0",
+                "+set", "s_initsound", "1" if sound else "0", "+set", "s_sdlSpeed", "48000",
+                "+set", "s_volume", "0.7" if sound else "0", "+set", "s_musicvolume", "0", "+set", "com_maxfps", "125", "+set", "r_swapInterval", "0",
                 "+set", "com_hunkMegs", "512", "+set", "cl_videoFrameRate", "60", "+set", "cl_aviPipeYUV", "1",
                 "+set", "cg_draw2D", "0"]
         for k, v in latched.items():
             args += ["+set", k, str(v)]
         self.argv = args
-        env = dict(os.environ, SHOWCASE_CTL=self.ctl)
+        # sound is mixed for the capture only: SDL's dummy device, nothing reaches the desktop's speakers
+        env = dict(os.environ, SHOWCASE_CTL=self.ctl, SDL_AUDIO_DRIVER="dummy")
         rw = os.open(self.fifo, os.O_RDWR)
         self.logf = open(self.log, "w")
         self.proc = subprocess.Popen(["stdbuf", "-oL", "-eL"] + args, cwd=GAME_DIR, stdin=rw, stdout=self.logf,
@@ -318,23 +323,23 @@ def shot_frames(spec):
 def take_paths(spec_path, spec, variant, suffix, scout):
     chapter = spec.get("chapter") or os.path.basename(os.path.dirname(os.path.abspath(spec_path)))
     shot = spec.get("id") or os.path.splitext(os.path.basename(spec_path))[0]
-    base = os.path.join(ROOT, "scout" if scout else "takes", chapter, shot)
+    base = os.path.join(ROOT, "scout", chapter, shot) if scout else os.path.join(TAKES, chapter, shot)
     os.makedirs(base, exist_ok=True)
     name = variant + ("-" + suffix if suffix else "")
     return chapter, shot, os.path.join(base, name + ".mkv"), os.path.join(base, name + ".json")
 
 
-def capture(game, spec, variant, vcvars, out, codec_name, fps):
+def capture(game, spec, variant, vcvars, out, codec_name, fps, sound=False):
     """One take: the demo is loaded, cvars set; seek, camera, record exactly N frames."""
     ts = float(spec.get("timescale", 1.0))
     preroll = float(spec.get("preroll", 1.0))
     start, end = float(spec["start"]), float(spec["end"])
     n = shot_frames(spec)
     trim = int(round(preroll / ts * fps))
-    est = n * {"nvenc-lossless": 1.6e6, "nvenc-nl": 0.6e6, "ffv1": 3.5e6, "x264-lossless": 1.8e6}.get(codec_name, 0.3e6)
+    est = n * {"nvenc-lossless": 1.7e6, "nvenc-master": 0.5e6, "ffv1": 1.7e6, "x264-lossless": 2.0e6}.get(codec_name, 0.3e6)
     if free_gb() - est / 1e9 < MIN_FREE_GB:
         raise SystemExit("disk: %.1f GB free on %s, take needs ~%.1f GB, floor %.0f GB: not capturing"
-                         % (free_gb(), ROOT, est / 1e9, MIN_FREE_GB))
+                         % (free_gb(), TAKES, est / 1e9, MIN_FREE_GB))
     if spec.get("commands"):
         game.send("\n".join(spec["commands"]))
     game.send("dc clear")
@@ -344,6 +349,9 @@ def capture(game, spec, variant, vcvars, out, codec_name, fps):
     with open(game.ctl, "w") as f:
         f.write("OUT=%s\nCODEC=%s\nFRAMES=%d\nTRIM=%d\nARGS_LOG=%s\n" % (
             shlex.quote(out), shlex.quote(CODECS[codec_name]), n, trim, shlex.quote(out + ".ffmpeg-args")))
+        if sound:
+            # game sound, 48 kHz FLAC in the mkv; the pre-roll is cut from it too
+            f.write("AUDIO=%s\nATRIM=%s\n" % (shlex.quote("-c:a flac -ar 48000"), "%.6f" % (trim / float(fps))))
     mark = len(game.text())
     t0 = time.time()
     game.send("cl_videoFrameRate %d; timescale %s; cl_freezeDemo 0; video showcase_%d" % (fps, ts, os.getpid()))
@@ -390,8 +398,13 @@ def cmd_render(a):
     size = tuple(spec.get("size", (2560, 1440)))
     if a.size:
         size = tuple(int(x) for x in a.size.split("x"))
-    codec = a.codec or ("x264-scout" if a.scout else DEFAULT_CODEC)
-    look_latched, look_live = load_look(spec.get("look", "showcase-v0"))
+    quality = spec.get("quality") or ("lossless" if len(spec["variants"]) > 1 else "master")
+    if quality not in QUALITY:
+        raise SystemExit("quality must be lossless or master")
+    codec = a.codec or ("x264-scout" if a.scout else QUALITY[quality])
+    # game sound for 1x takes (slow motion stays silent: sound design covers it); "sound": false turns it off
+    sound = float(spec.get("timescale", 1.0)) == 1.0 and spec.get("sound", True) and not a.scout
+    look_latched, look_live = load_look(spec.get("look", DEFAULT_LOOK))
     base = {k: str(v) for k, v in spec.get("base_cvars", {}).items()}
     variants = spec["variants"]
     names = a.variants.split(",") if a.variants else list(variants)
@@ -424,7 +437,7 @@ def cmd_render(a):
         for launch, items in groups:
             game = Game(items[0][2] + "-" + items[0][0], size)
             try:
-                game.start(launch)
+                game.start(launch, sound=sound)
                 for (v, chapter, shot, out, meta) in items:
                     live = cvars_for(v)
                     log("%s/%s %s: loading %s" % (chapter, shot, v, demo))
@@ -437,17 +450,17 @@ def cmd_render(a):
                     if problems:
                         raise RuntimeError("; ".join(problems))
                     log("%s: capturing %d frames (%s)" % (v, shot_frames(spec), codec))
-                    r = capture(game, spec, v, live, out, codec, fps)
+                    r = capture(game, spec, v, live, out, codec, fps, sound=sound)
                     rec = {"shot": shot, "chapter": chapter, "variant": v, "spec": os.path.abspath(a.spec),
                            "spec_content": spec, "demo": demo, "start": spec["start"], "end": spec["end"],
                            "timescale": float(spec.get("timescale", 1.0)), "fps": fps, "size": list(size),
                            "slowmo_method": "game timescale %s with a %d fps capture: each video frame advances "
                                             "1000/%d*timescale ms of demo time (cl_main.c); no retime" %
                                             (spec.get("timescale", 1.0), fps, fps),
-                           "look": spec.get("look", "showcase-v0"), "cvars": live, "cvars_actual": actual,
+                           "look": spec.get("look", DEFAULT_LOOK), "cvars": live, "cvars_actual": actual,
                            "launch_cvars": launch, "build": commit, "game_dir": GAME_DIR,
                            "command_line": game.argv, "console": game.sent, "codec": codec,
-                           "codec_args": CODECS[codec], "log": game.log,
+                           "codec_args": CODECS[codec], "quality": quality, "sound": bool(sound), "log": game.log,
                            "time": time.strftime("%Y-%m-%dT%H:%M:%S%z")}
                     rec.update(r)
                     if os.path.exists(out + ".ffmpeg-args"):
@@ -488,7 +501,7 @@ def cmd_still(a):
     """Stills of one variant at demo times (camera applied), for scouting."""
     spec = json.load(open(a.spec))
     demo = resolve_demo(spec["demo"])
-    look_latched, look_live = load_look(spec.get("look", "showcase-v0"))
+    look_latched, look_live = load_look(spec.get("look", DEFAULT_LOOK))
     cv = dict(look_latched)
     cv.update(look_live)
     cv.update({k: str(v) for k, v in spec.get("base_cvars", {}).items()})
@@ -500,22 +513,25 @@ def cmd_still(a):
         try:
             game.start(cv)
             game.load_demo(demo, cv)
-            game.send("dc clear")
-            if spec.get("camera"):
-                game.send("\n".join(spec["camera"]))
-            for t in a.times:
-                game.seek(float(t))
-                name = "still_%d_%s" % (os.getpid(), str(t).replace(".", "_"))
-                game.send("wait 30; screenshotJPEG " + name)
-                src = os.path.join(BASEQ3, "screenshots", name + ".jpg")
-                end = time.time() + 20
-                while not os.path.exists(src) and time.time() < end:
-                    time.sleep(0.1)
-                time.sleep(0.5)
-                dst = os.path.join(os.path.dirname(out), "%s_t%s.jpg" % (a.variant, t))
-                shutil.move(src, dst)
-                shots.append(dst)
-                print(dst)
+            cams = [[x.strip() for x in c.split(";") if x.strip()] for c in a.cam] or [spec.get("camera", [])]
+            for ci, cam in enumerate(cams):
+                game.send("dc clear")
+                if cam:
+                    game.send("\n".join(cam))
+                for t in a.times:
+                    game.seek(float(t))
+                    name = "still_%d_%d_%s" % (os.getpid(), ci, str(t).replace(".", "_"))
+                    game.send("wait 30; screenshotJPEG " + name)
+                    src = os.path.join(BASEQ3, "screenshots", name + ".jpg")
+                    end = time.time() + 20
+                    while not os.path.exists(src) and time.time() < end:
+                        time.sleep(0.1)
+                    time.sleep(0.5)
+                    tag = ("_cam%d" % ci) if a.cam else ""
+                    dst = os.path.join(os.path.dirname(out), "%s%s_t%s.jpg" % (a.variant, tag, t))
+                    shutil.move(src, dst)
+                    shots.append(dst)
+                    print(dst)
         finally:
             game.stop()
 
@@ -535,11 +551,13 @@ def main():
     c.add_argument("demo")
     c.add_argument("time")
     c.add_argument("commands", nargs="*")
-    c.add_argument("--look", default="showcase-v0")
+    c.add_argument("--look", default=DEFAULT_LOOK)
     s = sub.add_parser("still")
     s.add_argument("spec")
     s.add_argument("variant")
     s.add_argument("times", nargs="+")
+    s.add_argument("--cam", action="append", default=[],
+                   help="camera commands for one set of stills (repeatable; ';'-separated dc lines), instead of the spec's")
     a = p.parse_args()
     {"render": cmd_render, "console": cmd_console, "still": cmd_still}[a.cmd](a)
 

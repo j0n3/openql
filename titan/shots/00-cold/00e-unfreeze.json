@@ -1,0 +1,18 @@
+{
+ "id": "00e-unfreeze",
+ "map": "okremix",
+ "demo": "steam/CA-j0n3-okremix-2025_05_16-19_27_28.dm_91",
+ "start": 417.78,
+ "end": 418.5,
+ "timescale": 0.25,
+ "quality": "master",
+ "latched": true,
+ "camera": [
+  "dc vertigo 417.0 419.0 -315,2386,800 300 300 46.9 270 15 linear"
+ ],
+ "base_cvars": {},
+ "variants": {
+  "L9-grade": {}
+ },
+ "notes": "Cold open 00e: the explosion completes at 0.25x from the vertigo's end pose (dist 300, fov 46.9), full look."
+}
