@@ -66,6 +66,7 @@ cvar_t* r_edgeChipDebugPoint;
 cvar_t* r_edgeChipSafety;
 static cvar_t* r_edgeChipVerify;
 static cvar_t* r_edgeChipCurves;
+static cvar_t* r_edgeChipNetOffset;
 
 static void R_EdgeChipSweep_f(void);
 static void R_EdgeChipView_f(void);
@@ -87,6 +88,8 @@ void R_EdgeChipInit(void) {
     ri.Cvar_SetDescription(r_edgeChipSafety, "r_edgeChip: safety nets under the chips (a sunk copy of each chipped face, a V under each stretch, an inner hull in every solid brush near a chip), never seen while the chipped geometry is whole. 0 off, 1 on. Needs vid_restart.");
     r_edgeChipDebugPoint = ri.Cvar_Get("r_edgeChipDebugPoint", "", CVAR_TEMP);
     ri.Cvar_SetDescription(r_edgeChipDebugPoint, "Checking aid: \"x y z radius\": at load, writes edgechip/<map>_near.obj, the plain and the chipped triangles of the surfaces there, and prints the stretches and brushes there.");
+    r_edgeChipNetOffset = ri.Cvar_Get("r_edgeChipNetOffset", "1 8", CVAR_TEMP);
+    ri.Cvar_SetDescription(r_edgeChipNetOffset, "Checking aid: \"factor units\", the polygon offset the safety nets are drawn with, so they stay behind their faces in the depth buffer at any distance (units: steps of the depth buffer). \"0 0\" draws them as before FX-69, to see them fight.");
     r_edgeChipCurves = ri.Cvar_Get("r_edgeChipCurves", "1", CVAR_ARCHIVE | CVAR_LATCH);
     ri.Cvar_SetDescription(r_edgeChipCurves, "r_edgeChip: also chips the sharp edge between two curves (the rim of a rounded corner or of a round pillar's top), which no brush owns. 0 off, 1 on. Needs vid_restart.");
     ri.Cmd_AddCommand("edgechip_sweep", R_EdgeChipSweep_f);
@@ -462,6 +465,8 @@ typedef struct {
     int numFaceIndexes;  // the cut faces; the chamfers follow
     int* safe[2];        // safety nets (sunk face, V): outside the sealing proof
     int numSafe[2], maxSafe[2];
+    int* lid;  // face pieces a rim lid cut after the chamfers were built: face, drawn with the faces
+    int numLid, maxLid;
     int hullFrom;  // safe[1] from here on: inner hulls (before: the Vs)
     int* hash;
     int hashSize;
@@ -3510,6 +3515,7 @@ static void EC_BuildFree(ecBuild_t* b) {
     EC_FREE(b->hash);
     EC_FREE(b->safe[0]);
     EC_FREE(b->safe[1]);
+    EC_FREE(b->lid);
     Com_Memset(b, 0, sizeof(*b));
 }
 
@@ -5689,10 +5695,11 @@ static void EC_RimLids(void) {
                             if (fresh) {
                                 EC_BuildTri(b, first, prev, cur);
                             } else {
-                                EC_GROW(b->safe[0], b->numSafe[0], b->maxSafe[0], 3);
-                                b->safe[0][b->numSafe[0]++] = first;
-                                b->safe[0][b->numSafe[0]++] = prev;
-                                b->safe[0][b->numSafe[0]++] = cur;
+                                // (the chamfers follow the faces in b->indexes: kept apart, drawn as face)
+                                EC_GROW(b->lid, b->numLid, b->maxLid, 3);
+                                b->lid[b->numLid++] = first;
+                                b->lid[b->numLid++] = prev;
+                                b->lid[b->numLid++] = cur;
                             }
                         }
                         prev = cur;
@@ -6313,15 +6320,21 @@ static void EC_FinishSurface(int surfNum, int* addedTris) {
     srfEdgeChip_t* chip;
     srfVert_t* verts;
     unsigned* idx;
-    int i, base, total, numFace, numChamfer;
+    int i, base, total, numFace, numChamfer, numStrip;
 
     if (!b->numIndexes)
         return;
 
-    // faces, sunk faces | chamfers, Vs: the chamfer range drawn for a neighbour is the end
-    numFace = b->numFaceIndexes + b->numSafe[0];
-    numChamfer = b->numIndexes - b->numFaceIndexes + b->numSafe[1];
-    total = numFace + numChamfer;
+    /*
+    faces, lid pieces | chamfers, Vs, inner hulls | sunk faces.  The chamfer
+    range drawn for a neighbour starts at the chamfers and stops before the
+    sunk faces; the safety nets (Vs, hulls, sunk faces) are the end of either
+    range, drawn pushed back in depth (RB_EdgeChipDraw).
+    */
+    numFace = b->numFaceIndexes + b->numLid;
+    numStrip = b->numIndexes - b->numFaceIndexes;
+    numChamfer = numStrip + b->numSafe[1];
+    total = numFace + numChamfer + b->numSafe[0];
 
     base = ecv_numVerts;
     EC_GROW(ecv_verts, ecv_numVerts, ecv_maxVerts, b->numVerts);
@@ -6330,9 +6343,10 @@ static void EC_FinishSurface(int surfNum, int* addedTris) {
     Com_Memcpy(verts, b->verts, b->numVerts * sizeof(*verts));
     idx = ecv_indexes + ecv_numIndexes;
     Com_Memcpy(idx, b->indexes, b->numFaceIndexes * sizeof(int));
-    Com_Memcpy(idx + b->numFaceIndexes, b->safe[0], b->numSafe[0] * sizeof(int));
-    Com_Memcpy(idx + numFace, b->indexes + b->numFaceIndexes, (b->numIndexes - b->numFaceIndexes) * sizeof(int));
-    Com_Memcpy(idx + numFace + b->numIndexes - b->numFaceIndexes, b->safe[1], b->numSafe[1] * sizeof(int));
+    Com_Memcpy(idx + b->numFaceIndexes, b->lid, b->numLid * sizeof(int));
+    Com_Memcpy(idx + numFace, b->indexes + b->numFaceIndexes, numStrip * sizeof(int));
+    Com_Memcpy(idx + numFace + numStrip, b->safe[1], b->numSafe[1] * sizeof(int));
+    Com_Memcpy(idx + numFace + numChamfer, b->safe[0], b->numSafe[0] * sizeof(int));
 
     for (i = 0; i + 2 < total; i += 3) {
         srfVert_t* dv[3];
@@ -6357,6 +6371,7 @@ static void EC_FinishSurface(int surfNum, int* addedTris) {
     chip->surfaceType = SF_EDGECHIP;
     chip->firstIndex = ecv_numIndexes;
     chip->numIndexes = total;
+    chip->numNetIndexes = b->numSafe[1] + b->numSafe[0];
     chip->numVerts = b->numVerts;
     for (i = 0; i < total; i++)
         idx[i] += (unsigned)base;
@@ -6373,6 +6388,7 @@ static void EC_FinishSurface(int surfNum, int* addedTris) {
         chip->chamfers->surfaceType = SF_EDGECHIP;
         chip->chamfers->firstIndex = chip->firstIndex + numFace;
         chip->chamfers->numIndexes = numChamfer;
+        chip->chamfers->numNetIndexes = b->numSafe[1];
         chip->chamfers->numVerts = b->numVerts;
         chip->chamfers->drawnView = -1;
         VectorCopy(chip->bounds[0], chip->chamfers->bounds[0]);
@@ -6457,24 +6473,49 @@ drawn after whatever else the batch holds, with the same stage state
 =============================================================================
 */
 
+/*
+The safety nets stand a quarter unit behind the faces they back (sunk faces,
+inner hulls).  With r_znear 1 that is under two steps of a 24 bit depth
+buffer from 1500 units on (a step is about z * z / (znear * 2^24)), and the
+depth of two triangles that do not share vertexes differs by a few steps of
+rounding at any distance (the window depth is a float near 1, of 24 bits,
+and the TAA jitter moves the samples every frame): from there on a net won
+the depth test on some frames and flickered through its face.  Sinking the
+nets deeper would only move the distance (a quarter unit is a step at 1400,
+a unit at 2800) and lose the nets of thin brushes.  So the nets are drawn
+apart, after the faces, with a polygon offset of a few steps: an offset in
+steps of the depth buffer is a distance that grows with z * z exactly as the
+rounding does, so they stay behind at any distance, and the faces, drawn
+first, leave the hidden nets to the early depth test.  Each pass draws them
+with the same offset (depth prepass, GL_EQUAL stages, caustics), so the
+depths agree between passes.  Through a crack a net is still nearer than
+whatever is behind its brush, by the brush's thickness, less those few steps.
+*/
+
 #define ECD_MAX_RANGES 4096
 
-static struct {
+typedef struct {
     GLsizei counts[ECD_MAX_RANGES];
     const void* offsets[ECD_MAX_RANGES];
     int numRanges;
     int lastEnd;  // index after the last range, to merge neighbours
+} ecdRanges_t;
+
+static struct {
+    ecdRanges_t solid, net;  // chips, chamfers | safety nets
     int numIndexes, numVerts;
+    float netFactor, netUnits;
 } ecd;
+static int ecd_netModified = -1;  // r_edgeChipNetOffset's modificationCount when parsed
 
 void RB_EdgeChipReset(void) {
-    ecd.numRanges = 0;
-    ecd.lastEnd = -1;
+    ecd.solid.numRanges = ecd.net.numRanges = 0;
+    ecd.solid.lastEnd = ecd.net.lastEnd = -1;
     ecd.numIndexes = ecd.numVerts = 0;
 }
 
 qboolean RB_EdgeChipPending(void) {
-    return ecd.numRanges > 0;
+    return ecd.solid.numRanges > 0 || ecd.net.numRanges > 0;
 }
 
 int RB_EdgeChipPendingIndexes(void) {
@@ -6485,11 +6526,26 @@ int RB_EdgeChipPendingVerts(void) {
     return ecd.numVerts;
 }
 
+static void ECD_AddRange(ecdRanges_t* r, int first, int num) {
+    if (num <= 0)
+        return;
+    if (r->numRanges && r->lastEnd == first) {
+        r->counts[r->numRanges - 1] += num;
+    } else {
+        r->counts[r->numRanges] = num;
+        r->offsets[r->numRanges] = BUFFER_OFFSET(first * sizeof(unsigned));
+        r->numRanges++;
+    }
+    r->lastEnd = first + num;
+}
+
 void RB_SurfaceEdgeChip(srfEdgeChip_t* surf) {
+    int numSolid;
+
     if (!ec_vao || !surf->numIndexes)
         return;
 
-    if (ecd.numRanges >= ECD_MAX_RANGES) {
+    if (ecd.solid.numRanges >= ECD_MAX_RANGES || ecd.net.numRanges >= ECD_MAX_RANGES) {
         RB_EndSurface();
         RB_BeginSurface(tess.shader, tess.fogNum, tess.cubemapIndex);
     }
@@ -6497,34 +6553,54 @@ void RB_SurfaceEdgeChip(srfEdgeChip_t* surf) {
     tess.dlightBits |= surf->dlightBits;
     tess.pshadowBits |= surf->pshadowBits;
 
-    if (ecd.numRanges && ecd.lastEnd == surf->firstIndex) {
-        ecd.counts[ecd.numRanges - 1] += surf->numIndexes;
-    } else {
-        ecd.counts[ecd.numRanges] = surf->numIndexes;
-        ecd.offsets[ecd.numRanges] = BUFFER_OFFSET(surf->firstIndex * sizeof(unsigned));
-        ecd.numRanges++;
-    }
-    ecd.lastEnd = surf->firstIndex + surf->numIndexes;
+    numSolid = surf->numIndexes - surf->numNetIndexes;
+    ECD_AddRange(&ecd.solid, surf->firstIndex, numSolid);
+    ECD_AddRange(&ecd.net, surf->firstIndex + numSolid, surf->numNetIndexes);
     ecd.numIndexes += surf->numIndexes;
     ecd.numVerts += surf->numVerts;
 }
 
-void RB_EdgeChipDraw(void) {
-    vao_t* prev = glState.currentVao;
+static void ECD_Draw(const ecdRanges_t* r) {
     int i;
 
-    if (!ecd.numRanges || !ec_vao)
+    if (!r->numRanges)
+        return;
+    if (ec_qglMultiDrawElements) {
+        ec_qglMultiDrawElements(GL_TRIANGLES, r->counts, GL_UNSIGNED_INT, r->offsets, r->numRanges);
+    } else {
+        for (i = 0; i < r->numRanges; i++)
+            qglDrawElements(GL_TRIANGLES, r->counts[i], GL_UNSIGNED_INT, r->offsets[i]);
+    }
+}
+
+void RB_EdgeChipDraw(void) {
+    vao_t* prev = glState.currentVao;
+
+    if (!RB_EdgeChipPending() || !ec_vao)
         return;
 
     R_BindVao(ec_vao);
     if (glRefConfig.intelGraphics || !glRefConfig.vertexArrayObject)
         qglBindBuffer(GL_ELEMENT_ARRAY_BUFFER, ec_vao->indexesIBO);
 
-    if (ec_qglMultiDrawElements) {
-        ec_qglMultiDrawElements(GL_TRIANGLES, ecd.counts, GL_UNSIGNED_INT, ecd.offsets, ecd.numRanges);
-    } else {
-        for (i = 0; i < ecd.numRanges; i++)
-            qglDrawElements(GL_TRIANGLES, ecd.counts[i], GL_UNSIGNED_INT, ecd.offsets[i]);
+    ECD_Draw(&ecd.solid);
+
+    if (ecd.net.numRanges) {
+        if (ecd_netModified != r_edgeChipNetOffset->modificationCount) {
+            ecd_netModified = r_edgeChipNetOffset->modificationCount;
+            ecd.netFactor = ecd.netUnits = 0.0f;
+            sscanf(r_edgeChipNetOffset->string, "%f %f", &ecd.netFactor, &ecd.netUnits);
+        }
+        if (ecd.netFactor != 0.0f || ecd.netUnits != 0.0f) {
+            // (no chipped surface has a polygonOffset shader, and no pass that draws one leaves the offset on)
+            qglEnable(GL_POLYGON_OFFSET_FILL);
+            qglPolygonOffset(ecd.netFactor, ecd.netUnits);
+            ECD_Draw(&ecd.net);
+            qglPolygonOffset(r_offsetFactor->value, r_offsetUnits->value);
+            qglDisable(GL_POLYGON_OFFSET_FILL);
+        } else {
+            ECD_Draw(&ecd.net);
+        }
     }
 
     if (prev && prev != ec_vao)
@@ -6906,11 +6982,11 @@ static void EC_DumpNear(void) {
             for (i = lo; i <= hi && size < maxSize - 256; i++)
                 size += Com_sprintf(buf + size, maxSize - size, "v %.4f %.4f %.4f\n", ecv_verts[i].xyz[0], ecv_verts[i].xyz[1], ecv_verts[i].xyz[2]);
             {
-                // in the order EC_FinishSurface wrote them: cut faces, sunk faces, chamfers, Vs, inner hulls
+                // in the order EC_FinishSurface wrote them: cut faces and lid pieces, chamfers, Vs, inner hulls, sunk faces
                 const ecBuild_t* b = &ec.builds[s];
-                int part[4] = {b->numFaceIndexes, b->numFaceIndexes + b->numSafe[0], b->numIndexes + b->numSafe[0],
-                               b->numIndexes + b->numSafe[0] + b->hullFrom};
-                static const char* partName[4] = {"sunk", "chamfer", "v", "hull"};
+                int chamfer = b->numFaceIndexes + b->numLid, v = chamfer + b->numIndexes - b->numFaceIndexes;
+                int part[4] = {chamfer, v, v + b->hullFrom, v + b->numSafe[1]};
+                static const char* partName[4] = {"chamfer", "v", "hull", "sunk"};
 
                 for (i = 0; i + 2 < chip->numIndexes && size < maxSize - 256; i += 3) {
                     for (k = 0; k < 4; k++) {
@@ -7206,7 +7282,10 @@ chipped surface sunk a quarter unit into its brush, without the strips its
 chips cut (cracks across the face show it, in the face's own texture), and
 under every chipped stretch a V deeper than the chamfer, closed at both ends
 (cracks in or around the chamfer show that).  Either way nothing behind the
-wall can be seen through the chipped edges.
+wall can be seen through the chipped edges.  They are drawn after the faces
+with a polygon offset (RB_EdgeChipDraw): a quarter unit is under two steps
+of the depth buffer far off, where a net would win over its face on some
+frames.
 */
 #define EC_BACKSTOP_SINK 0.25f
 #define EC_BACKSTOP_MARGIN 0.25f
