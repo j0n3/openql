@@ -1,0 +1,21 @@
+{
+ "camera": [
+  "dc move 0 99999 857,1080,370 857,1080,370 90 linear 7,-84,0"
+ ],
+ "base_cvars": {
+  "com_seed": "1"
+ },
+ "variants": {
+  "stock": {}
+ },
+ "latched": true,
+ "quality": "master",
+ "timescale": 1.0,
+ "id": "13a-rails-stock3",
+ "map": "deepinside",
+ "demo": "steam/DOM-j0n3-deepinside-2025_10_10-23_14_06.dm_91",
+ "start": 74.45,
+ "end": 75.95,
+ "notes": "three-state round: STOCK state of 13a-rails (look stock = engine defaults + the 18 default-on fork cvars off + capture settings; subject ramps removed; com_seed 1, build-lavaswirl).",
+ "look": "stock"
+}

@@ -1,0 +1,21 @@
+{
+ "map": "ra3map13",
+ "demo": "steam/CA-j0n3-ra3map13-2026_08_06-20_46_01.dm_91",
+ "start": 106.4,
+ "end": 109.0,
+ "timescale": 1.0,
+ "camera": [],
+ "latched": true,
+ "quality": "master",
+ "id": "13p-plasma-pov-stock",
+ "look": "stock",
+ "base_cvars": {
+  "com_seed": "1",
+  "cg_drawGun": "1",
+  "cg_fov": "90"
+ },
+ "variants": {
+  "stock": {}
+ },
+ "notes": "ch13 rebuild, plasma, STOCK state of the pov angle (look stock, same camera, com_seed 1)."
+}

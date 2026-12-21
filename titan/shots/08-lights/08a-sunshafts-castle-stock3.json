@@ -1,0 +1,22 @@
+{
+ "camera": [
+  "dc key 362.0 -560 600 -150 -21 237 0 88",
+  "dc key 370.0 -505 555 -136 -22 231 0 88"
+ ],
+ "base_cvars": {
+  "com_seed": "1"
+ },
+ "variants": {
+  "stock": {}
+ },
+ "latched": true,
+ "quality": "master",
+ "timescale": 1.0,
+ "look": "stock",
+ "id": "08a-sunshafts-castle-stock3",
+ "map": "japanesecastles",
+ "demo": "steam/CTF-j0n3-japanesecastles-2025_10_10-23_55_25.dm_91",
+ "start": 362.0,
+ "end": 370.0,
+ "notes": "three-state round: STOCK state of 08a-sunshafts-castle (look stock = engine defaults + the 18 default-on fork cvars off + capture settings; subject ramps removed; com_seed 1, build-lavaswirl)."
+}

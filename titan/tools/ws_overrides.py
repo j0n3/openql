@@ -79,6 +79,10 @@ def offenders(baseq3, own_prefix="zz_showcase_"):
         if not f.lower().endswith(".pk3") or f.startswith(own_prefix):
             continue
         p = os.path.join(baseq3, f)
+        if os.path.islink(p) and not os.path.exists(p):
+            # dangling link: its workshop item left Steam's folder (20 items on 2026-12-21). The engine
+            # cannot open it, so it loads nothing and overrides nothing
+            continue
         try:
             c = _contents(p, cache, "pk3")
         except (zipfile.BadZipFile, OSError) as e:

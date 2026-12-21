@@ -1,0 +1,41 @@
+{
+ "map": "ra3map13",
+ "demo": "steam/CA-j0n3-ra3map13-2026_08_06-20_46_01.dm_91",
+ "start": 106.4,
+ "end": 109.0,
+ "timescale": 1.0,
+ "camera": [],
+ "latched": true,
+ "quality": "master",
+ "id": "13p-plasma-pov",
+ "look": "showcase-v3",
+ "base_cvars": {
+  "com_seed": "1",
+  "cg_drawGun": "1",
+  "cg_fov": "90"
+ },
+ "variants": {
+  "s1": {
+   "cg_plasmaStyle": "1"
+  },
+  "s2": {
+   "cg_plasmaStyle": "2"
+  },
+  "s3": {
+   "cg_plasmaStyle": "3"
+  },
+  "s4": {
+   "cg_plasmaStyle": "4"
+  },
+  "s5": {
+   "cg_plasmaStyle": "5"
+  },
+  "s6": {
+   "cg_plasmaStyle": "6"
+  },
+  "s7": {
+   "cg_plasmaStyle": "7"
+  }
+ },
+ "notes": "ch13 rebuild, plasma: CA ra3map13 2026_08_06 106.4-109.0, demo player vs client 26 at 180-410 u (47 bolts, 33 hits). first person: demo POV, cg_drawGun 1, cg_fov 90 (at the default 100 the centred plasma gun sits below the frame). build-next, look v3, com_seed 1."
+}

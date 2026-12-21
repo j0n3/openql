@@ -1,0 +1,22 @@
+{
+ "camera": [
+  "dc move 0 99999 1080,880,340 1080,880,340 80 linear 13,-135.5,0",
+  "dc shake 79.40 80.70 0.6 1.2"
+ ],
+ "base_cvars": {
+  "com_seed": "1"
+ },
+ "variants": {
+  "stock": {}
+ },
+ "latched": true,
+ "quality": "master",
+ "timescale": 0.5,
+ "id": "13e-shockwave-stock3",
+ "map": "deepinside",
+ "demo": "steam/DOM-j0n3-deepinside-2025_10_10-23_14_06.dm_91",
+ "start": 79.4,
+ "end": 80.7,
+ "notes": "three-state round: STOCK state of 13e-shockwave (look stock = engine defaults + the 18 default-on fork cvars off + capture settings; subject ramps removed; com_seed 1, build-lavaswirl).",
+ "look": "stock"
+}

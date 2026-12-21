@@ -1,0 +1,108 @@
+{
+ "map": "okremix",
+ "demo": "steam/CA-j0n3-okremix-2025_05_16-19_27_28.dm_91",
+ "start": 417.74,
+ "end": 417.741,
+ "frames": 1200,
+ "timescale": 1.0,
+ "camera": [
+  "dc freeze 417.74 20",
+  "dc orbit 417.74 434.74 -288,2412,810 150 45 300 100 75 120 35 smooth",
+  "dc vertigo 434.74 437.74 -288,2412,810 125 280 75 280 15 smooth"
+ ],
+ "base_cvars": {
+  "com_seed": "1"
+ },
+ "latched": true,
+ "layers": {
+  "lava": {
+   "pr": "#11",
+   "off": {
+    "r_lava": "0",
+    "cg_lavaBubbles": "0",
+    "cg_lavaSmoke": "0",
+    "cg_lavaLights": "0",
+    "r_heatHaze": "0",
+    "r_caustics": "0"
+   }
+  },
+  "lights": {
+   "pr": "#5",
+   "off": {
+    "cg_lightFx": "0",
+    "cg_lightFxRailBeam": "0",
+    "r_dlightShadows": "0",
+    "r_dlightVolumetric": "0"
+   }
+  },
+  "smoke": {
+   "pr": "#6",
+   "off": {
+    "cg_smoke": "0",
+    "cg_muzzleSmoke": "0",
+    "cg_shotSmoke": "0",
+    "r_smokeTurbulence": "0",
+    "cg_ambientParticles": "0",
+    "cg_eventFxTeleport": "0",
+    "cg_eventFxImpacts": "0",
+    "cg_eventFxRail": "0",
+    "cg_eventFxLightning": "0",
+    "cg_eventFxJumpPad": "0"
+   }
+  },
+  "ao": {
+   "pr": "#7",
+   "off": {
+    "r_ao": "0",
+    "r_contactShadows": "0",
+    "r_taa": "0",
+    "r_ssgi": "0"
+   }
+  },
+  "blood": {
+   "pr": "#12",
+   "off": {
+    "cg_gore": "0",
+    "r_ssr": "0",
+    "r_wetness": "0"
+   }
+  },
+  "weapons": {
+   "pr": "#13",
+   "off": {
+    "r_shockwave": "0",
+    "cg_impactDebris": "0"
+   }
+  },
+  "flare": {
+   "pr": "#8",
+   "off": {
+    "r_lensFlare": "0",
+    "r_lensDirt": "0",
+    "r_sunShafts": "0",
+    "r_softBeams": "0",
+    "r_beamLights": "0",
+    "cg_lampInsects": "0"
+   }
+  },
+  "edges": {
+   "pr": "#9",
+   "off": {
+    "r_edgeChip": "0"
+   }
+  },
+  "grade": {
+   "pr": "#4",
+   "off": {
+    "r_filmLut": ""
+   }
+  }
+ },
+ "id": "00b-orbit-ends-v2-stock3",
+ "quality": "master",
+ "variants": {
+  "stock": {}
+ },
+ "notes": "three-state round: STOCK state of 00b-orbit-ends-v2 (look stock = engine defaults + the 18 default-on fork cvars off + capture settings; subject ramps removed; com_seed 1, build-lavaswirl).",
+ "look": "stock"
+}

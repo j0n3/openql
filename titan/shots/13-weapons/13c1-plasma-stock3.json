@@ -1,0 +1,21 @@
+{
+ "camera": [
+  "dc ride 105.3 111.0 hpov 110 25 40 80"
+ ],
+ "base_cvars": {
+  "com_seed": "1"
+ },
+ "variants": {
+  "stock": {}
+ },
+ "latched": true,
+ "quality": "master",
+ "timescale": 1.0,
+ "id": "13c1-plasma-stock3",
+ "map": "deepinside",
+ "demo": "steam/DOM-j0n3-deepinside-2025_10_10-23_14_06.dm_91",
+ "start": 105.3,
+ "end": 111.0,
+ "notes": "three-state round: STOCK state of 13c1-plasma (look stock = engine defaults + the 18 default-on fork cvars off + capture settings; subject ramps removed; com_seed 1, build-lavaswirl).",
+ "look": "stock"
+}

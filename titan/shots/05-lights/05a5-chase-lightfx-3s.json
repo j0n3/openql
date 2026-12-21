@@ -1,0 +1,31 @@
+{
+ "id": "05a5-chase-lightfx-3s",
+ "map": "hiddenfortress",
+ "demo": "steam/CA-hiddenfortress-2026_07_11-03_00_46.dm_91",
+ "start": 173.12,
+ "end": 174.62,
+ "timescale": 0.25,
+ "camera": [
+  "dc move 173.12 173.72 -193.8,-1073.7,430.9 -737.4,-823.5,395.5 80 linear 15.39,155.29,0",
+  "dc move 173.72 174.62 -737.4,-823.5,395.5 -628.6,-873.6,402.6 80 out 15.39,155.29,0"
+ ],
+ "base_cvars": {
+  "cg_impactDebris": "0",
+  "cg_impactSparks": "0",
+  "cg_ambientParticles": "0",
+  "cg_brassTime": "0",
+  "com_seed": "1"
+ },
+ "variants": {
+  "off": {
+   "cg_lightFx": "0"
+  },
+  "on": {
+   "cg_lightFx": "1"
+  }
+ },
+ "latched": true,
+ "quality": "lossless",
+ "notes": "Three-state round: 05a4-chase-lightfx re-shot on look v3 with com_seed 1 on build-lavaswirl (the old pair was look v2, b92d2f24, no seed, so it cannot be matched with a STOCK take). Same camera. Variants off/on; the STOCK state is 05a5-chase-lightfx-3s-stock.",
+ "look": "showcase-v3"
+}

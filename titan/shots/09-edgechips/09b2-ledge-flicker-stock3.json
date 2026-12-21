@@ -1,0 +1,21 @@
+{
+ "id": "09b2-ledge-flicker-stock3",
+ "map": "longestyard",
+ "demo": "steam/CA-j0n3-longestyard-2026_09_08-02_07_40.dm_91",
+ "start": 197.8,
+ "end": 202.8,
+ "timescale": 1.0,
+ "camera": [
+  "dc move 197.8 202.8 -770,929,694 -750,895,694 100 smooth 48.3,30.4,0"
+ ],
+ "base_cvars": {
+  "com_seed": "1"
+ },
+ "variants": {
+  "stock": {}
+ },
+ "latched": true,
+ "quality": "master",
+ "notes": "three-state round: STOCK state of 09b2-ledge-flicker (look stock = engine defaults + the 18 default-on fork cvars off + capture settings; subject ramps removed; com_seed 1, build-lavaswirl).",
+ "look": "stock"
+}
