@@ -1,0 +1,19 @@
+{
+ "map": "okremix",
+ "demo": "steam/CA-j0n3-okremix-2025_05_16-19_27_28.dm_91",
+ "base_cvars": {
+  "com_seed": "1"
+ },
+ "variants": {
+  "on": {}
+ },
+ "latched": true,
+ "quality": "master",
+ "look": "showcase-v3",
+ "camera": [],
+ "id": "02a2-seek-walk",
+ "start": 5.0,
+ "end": 552.0,
+ "timescale": 60.0,
+ "notes": "02a left half: what the old seek (cl_demoFastSeek 0) puts on screen: one drawn frame per demo second from 0:05 to 9:12 (CAP-04 commit: 'a seek walked one second of demo per rendered frame'), filmed as playback at timescale 60 = 1 s of demo per captured frame. Its real duration is measured separately (tools/seek_time.py, review/checks/seek-02a.json: 6.11 s)."
+}

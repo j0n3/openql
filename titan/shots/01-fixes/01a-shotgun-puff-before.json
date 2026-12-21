@@ -1,0 +1,26 @@
+{
+ "map": "trinity",
+ "demo": "steam/CA-j0n3-trinity-2025_08_07-01_17_27.dm_91",
+ "start": 554.5,
+ "end": 554.7,
+ "timescale": 1.0,
+ "base_cvars": {
+  "cg_smoke_SG": "1",
+  "cg_muzzleSmoke": "0",
+  "cg_shotSmoke": "0",
+  "com_seed": "1"
+ },
+ "variants": {
+  "on": {}
+ },
+ "latched": true,
+ "quality": "lossless",
+ "look": "showcase-v3",
+ "camera": [
+  "dc freeze 554.70 3",
+  "dc move 554.50 557.70 860,-600,1082 868,-614,1078 70 smooth",
+  "dc look 554.50 557.70 905,-712,1050"
+ ],
+ "id": "01a-shotgun-puff-before",
+ "notes": "01a classic shotgun puff, trinity CA 2025_08_07, shot at 554.65 (fire event), frozen at 554.70 for 3 s, side camera pushing in. cg_muzzleSmoke 0 (the classic puff path; the look's muzzle smoke replaces it) and cg_shotSmoke 0 (thin shot trails hide the puff). throwaway build: b27665d3 with FX-53 (35f11807) reverted, puff at the map origin"
+}

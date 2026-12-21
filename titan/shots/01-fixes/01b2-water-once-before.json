@@ -1,0 +1,22 @@
+{
+ "map": "dredwerkz",
+ "demo": "steam/CA-j0n3-dredwerkz-2025_05_28-01_38_52.dm_91",
+ "start": 100,
+ "end": 103,
+ "timescale": 1.0,
+ "base_cvars": {
+  "com_seed": "1",
+  "cg_ambientParticles": "0"
+ },
+ "variants": {
+  "on": {}
+ },
+ "latched": true,
+ "quality": "lossless",
+ "look": "showcase-v3",
+ "camera": [
+  "dc move 100 103 100,-1000,-60 100,-960,-70 80 smooth 70,70,0"
+ ],
+ "id": "01b2-water-once-before",
+ "notes": "01b dredwerkz pool from above, r_waterRefraction 1 (look). throwaway build: b27665d3 with FX-31 (7d433ae4) reverted: the mask drawn twice cg_ambientParticles 0 (random motes and drips)."
+}

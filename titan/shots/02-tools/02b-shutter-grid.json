@@ -1,0 +1,33 @@
+{
+ "id": "02b-shutter-grid",
+ "map": "okremix",
+ "demo": "steam/CA-j0n3-okremix-2025_05_16-19_27_28.dm_91",
+ "start": 29.2,
+ "end": 33.2,
+ "timescale": 1.0,
+ "base_cvars": {
+  "com_seed": "1",
+  "cl_aviMotionBlur": "16"
+ },
+ "variants": {
+  "s000": {
+   "cl_aviShutter": "0"
+  },
+  "s090": {
+   "cl_aviShutter": "90"
+  },
+  "s180": {
+   "cl_aviShutter": "180"
+  },
+  "s360": {
+   "cl_aviShutter": "360"
+  }
+ },
+ "latched": true,
+ "quality": "master",
+ "look": "showcase-v3",
+ "camera": [
+  "dc orbit 29.2 33.2 pov 170 30 60 -480 80 smooth"
+ ],
+ "notes": "02b motion blur for capture: okremix CA 2025_05_16, the demo player's rails at 29.75 and 31.33, a fast 540-degree orbit around him; cl_aviMotionBlur 16 sub-frames, cl_aviShutter 0/90/180/360. Seed build b27665d3 + com_seed 1 so the four launches replay the same effects."
+}

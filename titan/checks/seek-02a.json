@@ -1,0 +1,57 @@
+{
+ "demo": "okremix",
+ "from_s": 5.0,
+ "to_s": 552.0,
+ "size": "2560x1440",
+ "look": "showcase-v3",
+ "com_maxfpsUnfocused": 0,
+ "results": [
+  {
+   "rep": 0,
+   "cl_demoFastSeek": 0,
+   "cl_demoSeekMsec": 6114.0,
+   "wall_s_incl_poll": 6.283
+  },
+  {
+   "rep": 0,
+   "cl_demoFastSeek": 1,
+   "cl_demoSeekMsec": 213.0,
+   "wall_s_incl_poll": 0.363
+  },
+  {
+   "rep": 1,
+   "cl_demoFastSeek": 0,
+   "cl_demoSeekMsec": 6109.0,
+   "wall_s_incl_poll": 6.285
+  },
+  {
+   "rep": 1,
+   "cl_demoFastSeek": 1,
+   "cl_demoSeekMsec": 216.0,
+   "wall_s_incl_poll": 0.376
+  },
+  {
+   "rep": 2,
+   "cl_demoFastSeek": 0,
+   "cl_demoSeekMsec": 6119.0,
+   "wall_s_incl_poll": 6.255
+  },
+  {
+   "rep": 2,
+   "cl_demoFastSeek": 1,
+   "cl_demoSeekMsec": 212.0,
+   "wall_s_incl_poll": 0.371
+  }
+ ],
+ "summary": {
+  "0": {
+   "median_seek_ms": 6114.0,
+   "median_wall_s": 6.283
+  },
+  "1": {
+   "median_seek_ms": 213.0,
+   "median_wall_s": 0.371
+  }
+ },
+ "note": "wall time includes shoot.py's 50 ms polling and a 20-frame wait after landing"
+}

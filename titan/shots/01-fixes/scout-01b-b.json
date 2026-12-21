@@ -1,0 +1,20 @@
+{
+ "map": "dredwerkz",
+ "demo": "steam/CA-j0n3-dredwerkz-2025_05_28-01_38_52.dm_91",
+ "start": 100,
+ "end": 105,
+ "timescale": 1.0,
+ "base_cvars": {
+  "com_seed": "1"
+ },
+ "variants": {
+  "on": {}
+ },
+ "latched": true,
+ "look": "showcase-v3",
+ "camera": [
+  "dc fixed 0 99999 100 -1000 -60 80 70,70,0"
+ ],
+ "notes": "scout 01b water from above",
+ "id": "scout-01b-b"
+}
