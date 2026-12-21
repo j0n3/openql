@@ -56,7 +56,6 @@ costs; eventFxProfile prints it, as does the end of a demo.
 #include "cg_fx_compat.h"
 
 #ifndef Q3_VM
-#include <time.h>
 #endif
 
 #define EFX_SCRIPT_DIR "scripts/events"
@@ -297,13 +296,7 @@ typedef struct {
 } efxExtra_t;
 
 static double CG_EventFxMicroseconds(void) {
-#ifndef Q3_VM
-    struct timespec ts;
-    clock_gettime(CLOCK_MONOTONIC, &ts);
-    return ts.tv_sec * 1e6 + ts.tv_nsec * 1e-3;
-#else
-    return trap_Milliseconds() * 1000.0;
-#endif
+    return CG_Microseconds();
 }
 
 /*

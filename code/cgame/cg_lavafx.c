@@ -51,7 +51,6 @@ with lava_common.glsl.
 #include "cg_mem.h"
 #include "../qcommon/qfiles.h"
 #include "cg_fx_scripts.h"
-#include <time.h>
 
 #define LFX_BUBBLE_SMALL 18.0f
 #define LFX_BUBBLE_BIG 48.0f
@@ -731,13 +730,7 @@ static void LavaFx_Lights(double t) {
 }
 
 static double LavaFx_Microseconds(void) {
-#ifndef Q3_VM
-    struct timespec ts;
-    clock_gettime(CLOCK_MONOTONIC, &ts);
-    return ts.tv_sec * 1e6 + ts.tv_nsec * 1e-3;
-#else
-    return trap_Milliseconds() * 1000.0;
-#endif
+    return CG_Microseconds();
 }
 
 // cg_lavaBubbles 2: what this file costs, every two seconds

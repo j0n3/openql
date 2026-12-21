@@ -2000,6 +2000,7 @@ endif
 
 Q3CGOBJ_ = \
   $(B)/$(BASEGAME)/cgame/cg_main.o \
+  $(B)/$(BASEGAME)/cgame/cg_clock.o \
   $(B)/$(BASEGAME)/cgame/cg_mem.o \
   $(B)/$(BASEGAME)/cgame/cg_fx_scripts.o \
   $(B)/$(BASEGAME)/cgame/cg_fx_compat.o \

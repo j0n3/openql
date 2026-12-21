@@ -43,6 +43,19 @@
     <ClCompile Include="..\..\code\renderergl2\tr_surface.c" />
     <ClCompile Include="..\..\code\renderergl2\tr_vbo.c" />
     <ClCompile Include="..\..\code\renderergl2\tr_world.c" />
+    <ClCompile Include="..\..\code\renderergl2\tr_dlightshadow.c" />
+    <ClCompile Include="..\..\code\renderergl2\tr_effects.c" />
+    <ClCompile Include="..\..\code\renderergl2\tr_lava.c" />
+    <ClCompile Include="..\..\code\renderergl2\tr_beamfx.c" />
+    <ClCompile Include="..\..\code\renderergl2\tr_plasma.c" />
+    <ClCompile Include="..\..\code\renderergl2\tr_fluid.c" />
+    <ClCompile Include="..\..\code\renderergl2\tr_ssr.c" />
+    <ClCompile Include="..\..\code\renderergl2\tr_ssgi.c" />
+    <ClCompile Include="..\..\code\renderergl2\tr_taa.c" />
+    <ClCompile Include="..\..\code\renderergl2\tr_ao.c" />
+    <ClCompile Include="..\..\code\renderergl2\tr_contactshadow.c" />
+    <ClCompile Include="..\..\code\renderergl2\tr_edgechip.c" />
+    <ClCompile Include="..\..\code\renderergl2\tr_lensflare.c" />
     <ClCompile Include="..\..\code\sdl\sdl_gamma.c" />
     <ClCompile Include="..\..\code\sdl\sdl_glimp.c" />
     <ClCompile Include="..\..\code\jpeg-8c\jaricom.c">
@@ -280,6 +293,111 @@
       <Filter>dynamic</Filter>
     </ClCompile>
     <ClCompile Include="..\..\build\dynamic\renderergl2\qlcombine_fp.c">
+      <Filter>dynamic</Filter>
+    </ClCompile>
+    <ClCompile Include="..\..\build\dynamic\renderergl2\dshadow_common.c">
+      <Filter>dynamic</Filter>
+    </ClCompile>
+    <ClCompile Include="..\..\build\dynamic\renderergl2\lava_common.c">
+      <Filter>dynamic</Filter>
+    </ClCompile>
+    <ClCompile Include="..\..\build\dynamic\renderergl2\lava_fp.c">
+      <Filter>dynamic</Filter>
+    </ClCompile>
+    <ClCompile Include="..\..\build\dynamic\renderergl2\lava_sim_fp.c">
+      <Filter>dynamic</Filter>
+    </ClCompile>
+    <ClCompile Include="..\..\build\dynamic\renderergl2\lava_sim_vp.c">
+      <Filter>dynamic</Filter>
+    </ClCompile>
+    <ClCompile Include="..\..\build\dynamic\renderergl2\lava_vp.c">
+      <Filter>dynamic</Filter>
+    </ClCompile>
+    <ClCompile Include="..\..\build\dynamic\renderergl2\fluid_common_fp.c">
+      <Filter>dynamic</Filter>
+    </ClCompile>
+    <ClCompile Include="..\..\build\dynamic\renderergl2\fluid_composite_fp.c">
+      <Filter>dynamic</Filter>
+    </ClCompile>
+    <ClCompile Include="..\..\build\dynamic\renderergl2\fluid_drop_fp.c">
+      <Filter>dynamic</Filter>
+    </ClCompile>
+    <ClCompile Include="..\..\build\dynamic\renderergl2\fluid_drop_vp.c">
+      <Filter>dynamic</Filter>
+    </ClCompile>
+    <ClCompile Include="..\..\build\dynamic\renderergl2\fluid_mist_fp.c">
+      <Filter>dynamic</Filter>
+    </ClCompile>
+    <ClCompile Include="..\..\build\dynamic\renderergl2\fluid_mist_vp.c">
+      <Filter>dynamic</Filter>
+    </ClCompile>
+    <ClCompile Include="..\..\build\dynamic\renderergl2\fluid_smooth_fp.c">
+      <Filter>dynamic</Filter>
+    </ClCompile>
+    <ClCompile Include="..\..\build\dynamic\renderergl2\fluid_stain_fp.c">
+      <Filter>dynamic</Filter>
+    </ClCompile>
+    <ClCompile Include="..\..\build\dynamic\renderergl2\fluid_wet_fp.c">
+      <Filter>dynamic</Filter>
+    </ClCompile>
+    <ClCompile Include="..\..\build\dynamic\renderergl2\fluid_wet_vp.c">
+      <Filter>dynamic</Filter>
+    </ClCompile>
+    <ClCompile Include="..\..\build\dynamic\renderergl2\ssr_fp.c">
+      <Filter>dynamic</Filter>
+    </ClCompile>
+    <ClCompile Include="..\..\build\dynamic\renderergl2\ao_fp.c">
+      <Filter>dynamic</Filter>
+    </ClCompile>
+    <ClCompile Include="..\..\build\dynamic\renderergl2\ao_vp.c">
+      <Filter>dynamic</Filter>
+    </ClCompile>
+    <ClCompile Include="..\..\build\dynamic\renderergl2\contactshadow_fp.c">
+      <Filter>dynamic</Filter>
+    </ClCompile>
+    <ClCompile Include="..\..\build\dynamic\renderergl2\ssr_vp.c">
+      <Filter>dynamic</Filter>
+    </ClCompile>
+    <ClCompile Include="..\..\build\dynamic\renderergl2\ssgi_fp.c">
+      <Filter>dynamic</Filter>
+    </ClCompile>
+    <ClCompile Include="..\..\build\dynamic\renderergl2\ssgi_vp.c">
+      <Filter>dynamic</Filter>
+    </ClCompile>
+    <ClCompile Include="..\..\build\dynamic\renderergl2\ssrgbuffer_fp.c">
+      <Filter>dynamic</Filter>
+    </ClCompile>
+    <ClCompile Include="..\..\build\dynamic\renderergl2\ssrgbuffer_vp.c">
+      <Filter>dynamic</Filter>
+    </ClCompile>
+    <ClCompile Include="..\..\build\dynamic\renderergl2\taa_fp.c">
+      <Filter>dynamic</Filter>
+    </ClCompile>
+    <ClCompile Include="..\..\build\dynamic\renderergl2\taa_vp.c">
+      <Filter>dynamic</Filter>
+    </ClCompile>
+    <ClCompile Include="..\..\build\dynamic\renderergl2\taavelocity_fp.c">
+      <Filter>dynamic</Filter>
+    </ClCompile>
+    <ClCompile Include="..\..\build\dynamic\renderergl2\taavelocity_vp.c">
+      <Filter>dynamic</Filter>
+    </ClCompile>
+    <ClCompile Include="..\..\build\dynamic\renderergl2\lensflare_fp.c">
+      <Filter>dynamic</Filter>
+    </ClCompile>
+    <ClCompile Include="..\..\build\dynamic\renderergl2\lensflare_vp.c">
+      <Filter>dynamic</Filter>
+    </ClCompile>
+    <ClCompile Include="..\..\build\dynamic\renderergl2\beamfx_vp.c">
+      <Filter>dynamic</Filter>
+    </ClCompile>
+    <ClCompile Include="..\..\build\dynamic\renderergl2\beamfx_fp.c">
+      <Filter>dynamic</Filter>
+    </ClCompile>
+    <ClCompile Include="..\..\build\dynamic\renderergl2\plasma_vp.c">
+      <Filter>dynamic</Filter>
+    </ClCompile>
+    <ClCompile Include="..\..\build\dynamic\renderergl2\plasma_fp.c">
       <Filter>dynamic</Filter>
     </ClCompile>
     <ClCompile Include="..\..\code\zlib\adler32.c">

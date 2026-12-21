@@ -97,7 +97,6 @@ teleport), where the particle is born at the script's origin.
 #include "../qcommon/qfiles.h"
 
 #ifndef Q3_VM
-#include <time.h>
 #endif
 
 #define AMB_MAX_MOTES 2400
@@ -4090,13 +4089,7 @@ static void Amb_Frame(void) {
 }
 
 static double Amb_Microseconds(void) {
-#ifndef Q3_VM
-    struct timespec ts;
-    clock_gettime(CLOCK_MONOTONIC, &ts);
-    return ts.tv_sec * 1e6 + ts.tv_nsec * 1e-3;
-#else
-    return trap_Milliseconds() * 1000.0;
-#endif
+    return CG_Microseconds();
 }
 
 void CG_AddAmbientParticles(void) {

@@ -99,7 +99,6 @@ or sv_cheats 1).
 
 #include "cg_local.h"
 
-#include <time.h>
 
 #define DBR_MAX_PARTS 1024       // live particles at most (the oldest go first)
 #define DBR_MAX_BURSTS 64
@@ -264,10 +263,7 @@ static qboolean DBR_On(void) {
 }
 
 static double DBR_Clock(void) {
-    struct timespec ts;
-
-    clock_gettime(CLOCK_MONOTONIC, &ts);
-    return ts.tv_sec * 1e6 + ts.tv_nsec * 1e-3;
+    return CG_Microseconds();
 }
 
 static float DBR_Rand(unsigned* s) {

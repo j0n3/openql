@@ -450,6 +450,22 @@
     <ClCompile Include="..\..\code\cgame\cg_fx_scripts.c" />
     <ClCompile Include="..\..\code\cgame\cg_fx_compat.c" />
     <ClCompile Include="..\..\code\cgame\cg_fx_commands.c" />
+    <ClCompile Include="..\..\code\cgame\cg_clock.c" />
+    <ClCompile Include="..\..\code\cgame\cg_gorestain.c" />
+    <ClCompile Include="..\..\code\cgame\cg_gorefluid.c" />
+    <ClCompile Include="..\..\code\cgame\cg_wetness.c" />
+    <ClCompile Include="..\..\code\cgame\cg_shockwave.c" />
+    <ClCompile Include="..\..\code\cgame\cg_lightningfx.c" />
+    <ClCompile Include="..\..\code\cgame\cg_railstyles.c" />
+    <ClCompile Include="..\..\code\cgame\cg_plasma.c" />
+    <ClCompile Include="..\..\code\cgame\cg_lightfx.c" />
+    <ClCompile Include="..\..\code\cgame\cg_eventfx.c" />
+    <ClCompile Include="..\..\code\cgame\cg_weaponfx.c" />
+    <ClCompile Include="..\..\code\cgame\cg_impactdebris.c" />
+    <ClCompile Include="..\..\code\cgame\cg_ambient.c" />
+    <ClCompile Include="..\..\code\cgame\cg_lampinsects.c" />
+    <ClCompile Include="..\..\code\cgame\cg_lavafx.c" />
+    <ClCompile Include="..\..\code\cgame\cg_occlusion.c" />
     <ClCompile Include="..\..\code\cgame\cg_main.c">
       <Optimization Condition="'$(Configuration)|$(Platform)'=='Debug|Win32'">Disabled</Optimization>
       <PreprocessorDefinitions Condition="'$(Configuration)|$(Platform)'=='Debug|Win32'">WIN32;_DEBUG;_WINDOWS;MISSIONPACK;%(PreprocessorDefinitions)</PreprocessorDefinitions>

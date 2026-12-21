@@ -76,7 +76,6 @@ the view (demos or sv_cheats 1).
 
 #include "cg_local.h"
 
-#include <time.h>
 
 #define WFX_MAX_PARTS 2048
 #define WFX_MAX_ARCS 128
@@ -315,10 +314,7 @@ static qboolean wfxABHide, wfxABPrevHide;
 
 /* Microseconds, for cg_weaponFxProfile. */
 static double WFX_Clock(void) {
-    struct timespec ts;
-
-    clock_gettime(CLOCK_MONOTONIC, &ts);
-    return ts.tv_sec * 1e6 + ts.tv_nsec * 1e-3;
+    return CG_Microseconds();
 }
 static int wfxFrameEnts;
 

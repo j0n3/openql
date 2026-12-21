@@ -2334,6 +2334,9 @@ void CG_GoreFluidMark(const vec3_t origin, const vec3_t normal, float radius, in
 void CG_GoreFluidMarkLit(const vec3_t origin, const vec3_t normal, float radius, int kind, float light);
 int CG_GoreNextBit(const unsigned int* bits, int words, int i);
 
+// cg_clock.c
+double CG_Microseconds(void);
+
 // cg_gorefluid.c
 qboolean CG_GoreFluidOn(void);
 qboolean CG_GoreStainLayerOn(void);

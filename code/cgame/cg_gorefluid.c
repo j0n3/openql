@@ -22,7 +22,6 @@ Foundation, Inc., 51 Franklin St, Fifth Floor, Boston, MA  02110-1301  USA
 #include "cg_local.h"
 
 #ifndef Q3_VM
-#include <time.h>
 #endif
 
 /*
@@ -220,13 +219,7 @@ void CG_GoreFluidClear(void) {
 }
 
 double CG_GoreMicroseconds(void) {
-#ifndef Q3_VM
-    struct timespec ts;
-    clock_gettime(CLOCK_MONOTONIC, &ts);
-    return ts.tv_sec * 1e6 + ts.tv_nsec * 1e-3;
-#else
-    return trap_Milliseconds() * 1000.0;
-#endif
+    return CG_Microseconds();
 }
 
 /* cg_goreStats: CPU time spent making a burst (CG_GoreExplode and friends). */
