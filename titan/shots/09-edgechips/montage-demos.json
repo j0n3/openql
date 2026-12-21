@@ -1,0 +1,54 @@
+{
+ "ts_ca1": {
+  "demo": "steam/CA-ts_ca1-2026_12_11-21_33_21.dm_91",
+  "len": 1021.83
+ },
+ "okremix": {
+  "demo": "steam/CA-okremix-2026_11_18-17_11_48.dm_91",
+  "len": 391.88
+ },
+ "blackcathedral": {
+  "demo": "steam/CA-j0n3-blackcathedral-2026_11_03-18_00_36.dm_91",
+  "len": 1120.35
+ },
+ "campgrounds": {
+  "demo": "steam/FFA-j0n3-campgrounds-2026_02_20-20_29_38.dm_91",
+  "len": 530.48
+ },
+ "hiddenfortress": {
+  "demo": "steam/CA-j0n3-hiddenfortress-2026_12_01-01_03_47.dm_91",
+  "len": 1172.9
+ },
+ "deepinside": {
+  "demo": "steam/DOM-j0n3-deepinside-2025_10_10-23_14_06.dm_91",
+  "len": 459.27
+ },
+ "overkill": {
+  "demo": "steam/CA-overkill-2026_12_07-18_35_07.dm_91",
+  "len": 849.83
+ },
+ "asylum": {
+  "demo": "steam/CA-j0n3-asylum-2026_11_27-01_32_16.dm_91",
+  "len": 698.52
+ },
+ "trinity": {
+  "demo": "steam/CA-trinity-2026_09_20-20_40_37.dm_91",
+  "len": 623.1
+ },
+ "almostlost": {
+  "demo": "steam/FFA-j0n3-almostlost-2026_06_23-03_11_42.dm_91",
+  "len": 377.85
+ },
+ "theatreofpain": {
+  "demo": "steam/CA-theatreofpain-2026_09_17-19_48_33.dm_91",
+  "len": 584.62
+ },
+ "hellsgate": {
+  "demo": "steam/FFA-hellsgate-2025_12_04-02_09_35.dm_91",
+  "len": 351.65
+ },
+ "longestyard": {
+  "demo": "steam/CA-j0n3-longestyard-2026_09_08-02_07_40.dm_91",
+  "len": 494.52
+ }
+}

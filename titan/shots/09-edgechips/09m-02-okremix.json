@@ -1,0 +1,18 @@
+{
+ "id": "09m-02-okremix",
+ "map": "okremix",
+ "demo": "steam/CA-okremix-2026_11_18-17_11_48.dm_91",
+ "start": 156.8,
+ "end": 157.8,
+ "timescale": 1.0,
+ "camera": [
+  "dc move 0 99999 -552.77,2502.41,1370.54 -552.77,2502.41,1370.54 100 linear -77.56,277.52,0"
+ ],
+ "base_cvars": {},
+ "variants": {
+  "on": {}
+ },
+ "latched": true,
+ "quality": "master",
+ "notes": "09 montage '171 maps, 0 holes': okremix, a camera view from the renderer's own edge-chip sweep list (r_edgeChipDebug 2, view okremix_3); 1 s, 0.5 s used."
+}

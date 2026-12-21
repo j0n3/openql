@@ -1,0 +1,20 @@
+{
+ "id": "09e-rack-player",
+ "map": "okremix",
+ "demo": "steam/CA-j0n3-okremix-2025_12_18-20_26_32.dm_91",
+ "start": 780.6,
+ "end": 782.6,
+ "timescale": 1.0,
+ "camera": [
+  "dc move 780.6 782.6 -1000,3800,1100 -985,3780,1095 80 linear",
+  "dc look 780.6 782.6 -824,3564,928",
+  "dc rack 780.9 781.5 h18 -812,3548,916 smooth"
+ ],
+ "base_cvars": {},
+ "variants": {
+  "on": {}
+ },
+ "latched": true,
+ "quality": "master",
+ "notes": "09 rack focus: from a player climbing the tower to the chipped pillar corner behind him (just before he is hit at 781.725). Full look."
+}

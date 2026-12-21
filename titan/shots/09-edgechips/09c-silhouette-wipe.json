@@ -1,0 +1,23 @@
+{
+ "id": "09c-silhouette-wipe",
+ "map": "okremix",
+ "demo": "steam/CA-j0n3-okremix-2025_12_18-20_26_32.dm_91",
+ "start": 300,
+ "end": 305,
+ "timescale": 1.0,
+ "camera": [
+  "dc orbit 300 305 -900,4320,1550 120 -21 -31 -1 90 120 -21 smooth"
+ ],
+ "base_cvars": {},
+ "variants": {
+  "off": {
+   "r_edgeChip": "0"
+  },
+  "on": {
+   "r_edgeChip": "1"
+  }
+ },
+ "latched": true,
+ "quality": "lossless",
+ "notes": "09 Wipe: chipped wall tops and pillars against the sky with the spires behind, dc orbit 30 deg around an air point in front of the wall (take2: take1 orbited a point inside a brush, camera against the wall) (sweep view okremix #8), r_edgeChip 0/1."
+}

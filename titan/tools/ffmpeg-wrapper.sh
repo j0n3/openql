@@ -11,6 +11,7 @@
 #
 # Control file: shell assignments, sourced here:
 #   OUT=/abs/path.mkv  CODEC="-c:v ..."  FRAMES=N  TRIM=K  ARGS_LOG=/abs/path
+#   AUDIO="-c:a flac -ar 48000" ATRIM=seconds   (optional: keep the game sound, pre-roll cut)
 REAL=/usr/bin/ffmpeg
 if [ -z "$SHOWCASE_CTL" ] || [ ! -r "$SHOWCASE_CTL" ]; then
   exec "$REAL" "$@"
@@ -33,6 +34,13 @@ cmd=("$REAL" -hide_banner -loglevel warning "${in_args[@]}")
 [ -n "$vf" ] && cmd+=(-vf "$vf")
 [ -n "$FRAMES" ] && cmd+=(-frames:v "$FRAMES")
 # shellcheck disable=SC2206
-cmd+=($CODEC -colorspace bt709 -color_primaries bt709 -color_trc bt709 -an -y "$OUT")
+cmd+=($CODEC -colorspace bt709 -color_primaries bt709 -color_trc bt709)
+if [ -n "$AUDIO" ]; then
+  # shellcheck disable=SC2206
+  cmd+=(-af "atrim=start=${ATRIM:-0},asetpts=PTS-STARTPTS" $AUDIO -shortest)
+else
+  cmd+=(-an)
+fi
+cmd+=(-y "$OUT")
 [ -n "$ARGS_LOG" ] && printf '%q ' "${cmd[@]}" > "$ARGS_LOG"
 exec "${cmd[@]}"

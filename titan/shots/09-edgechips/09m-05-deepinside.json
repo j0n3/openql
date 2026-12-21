@@ -1,0 +1,18 @@
+{
+ "id": "09m-05-deepinside",
+ "map": "deepinside",
+ "demo": "steam/DOM-j0n3-deepinside-2025_10_10-23_14_06.dm_91",
+ "start": 183.7,
+ "end": 184.7,
+ "timescale": 1.0,
+ "camera": [
+  "dc move 0 99999 -514.24,-169.18,-1.91 -514.24,-169.18,-1.91 70 linear -284.10,36.99,0"
+ ],
+ "base_cvars": {},
+ "variants": {
+  "on": {}
+ },
+ "latched": true,
+ "quality": "master",
+ "notes": "09 montage '171 maps, 0 holes': deepinside, a camera view from the renderer's own edge-chip sweep list (r_edgeChipDebug 2, view deepinside_3); 1 s, 0.5 s used."
+}

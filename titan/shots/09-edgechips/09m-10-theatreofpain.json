@@ -1,0 +1,18 @@
+{
+ "id": "09m-10-theatreofpain",
+ "map": "theatreofpain",
+ "demo": "steam/CA-theatreofpain-2026_09_17-19_48_33.dm_91",
+ "start": 233.8,
+ "end": 234.8,
+ "timescale": 1.0,
+ "camera": [
+  "dc move 0 99999 515.82,-1582.80,-55.64 515.82,-1582.80,-55.64 70 linear -289.11,88.57,0"
+ ],
+ "base_cvars": {},
+ "variants": {
+  "on": {}
+ },
+ "latched": true,
+ "quality": "master",
+ "notes": "09 montage '171 maps, 0 holes': theatreofpain, a camera view from the renderer's own edge-chip sweep list (r_edgeChipDebug 2, view theatreofpain_5); 1 s, 0.5 s used."
+}

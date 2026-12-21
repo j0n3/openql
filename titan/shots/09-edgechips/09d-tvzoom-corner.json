@@ -1,0 +1,27 @@
+{
+ "id": "09d-tvzoom-corner",
+ "map": "okremix",
+ "demo": "steam/CA-j0n3-okremix-2025_12_18-20_26_32.dm_91",
+ "start": 300,
+ "end": 304,
+ "timescale": 1.0,
+ "camera": [
+  "dc move 300 304 -69,3553,633 -69,3553,633 90 linear",
+  "dc look 300 304 -37,3597,576",
+  "dc zoom 301 301.15 90 45 out",
+  "dc zoom 301.15 304 45 45 linear",
+  "dc shake 301 302 0.4 1.5"
+ ],
+ "base_cvars": {},
+ "variants": {
+  "off": {
+   "r_edgeChip": "0"
+  },
+  "on": {
+   "r_edgeChip": "1"
+  }
+ },
+ "latched": true,
+ "quality": "lossless",
+ "notes": "09 TV zoom into the crenellations where the blocks meet (fov 90 -> 45 in 9 frames, ease out, handheld shake 1 s), then a Loupe. r_edgeChip 0/1. take2: dc zoom does not hold its end value, so a second zoom item holds 45; aim moved onto the middle piece's corner."
+}

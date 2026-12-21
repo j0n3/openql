@@ -1,0 +1,18 @@
+{
+ "id": "09m-12-longestyard",
+ "map": "longestyard",
+ "demo": "steam/CA-j0n3-longestyard-2026_09_08-02_07_40.dm_91",
+ "start": 197.8,
+ "end": 198.8,
+ "timescale": 1.0,
+ "camera": [
+  "dc move 0 99999 799.76,798.21,390.60 799.76,798.21,390.60 70 linear -321.24,214.70,0"
+ ],
+ "base_cvars": {},
+ "variants": {
+  "on": {}
+ },
+ "latched": true,
+ "quality": "master",
+ "notes": "09 montage '171 maps, 0 holes': longestyard, a camera view from the renderer's own edge-chip sweep list (r_edgeChipDebug 2, view longestyard_1); 1 s, 0.5 s used."
+}
