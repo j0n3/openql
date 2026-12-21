@@ -53,7 +53,7 @@ Lines are short on purpose: TTS sounds best under ~15 words.
 
 ## Title (10 s)
 Wordmark assembles from chipped-stone fragments; subtitle types in:
-**"14 pull requests · ~82,000 lines · one frame at a time"**.
+**"14 pull requests · ~N lines · one frame at a time"** (N = code lines from edit/cards-sources.txt, rounded; data files excluded)****.
 
 ## The map (10 s)
 Metro map: three lines (Foundations · Light and matter · Built on top), 14
@@ -192,5 +192,5 @@ player to the chipped corner at 0:22.
 | F3 | — | — | Aiden: "Every one is a setting. Every one shows its cost." Ryan: "And every one is ridiculous." Aiden: "That's not a technical term." |
 
 ## End card (8 s)
-Wordmark · "Fourteen pull requests" · repository URL.
+Wordmark · "Fourteen pull requests". No URL or handle: the film names nobody.
 *(Optional line, pending decision: "Written, directed, captured, edited and voiced by AI agents.")*
