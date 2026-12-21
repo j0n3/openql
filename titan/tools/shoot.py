@@ -35,8 +35,8 @@ still describes the older inverted behaviour; the code is what counts.)
 import argparse, fcntl, json, os, re, shlex, shutil, struct, subprocess, sys, termios, time
 
 ROOT = "/home/j0n3/showcase"
-BUILD = os.path.join(ROOT, "build")
-GAME_DIR = os.path.join(BUILD, "build/showcase/release-linux-x86_64")
+BUILD = os.environ.get("SHOWCASE_BUILD") or os.path.join(ROOT, "build")   # probes only: another worktree
+GAME_DIR = os.environ.get("SHOWCASE_GAME_DIR") or os.path.join(BUILD, "build/showcase/release-linux-x86_64")
 HOME = os.environ.get("SHOWCASE_HOME") or os.path.join(ROOT, "home-clean")  # round 6: the only capture home; home/ kept untouched
 BASEQ3 = os.path.join(HOME, "baseq3")
 TOOLS = os.path.dirname(os.path.abspath(__file__))

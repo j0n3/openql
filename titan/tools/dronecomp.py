@@ -57,8 +57,9 @@ def adelta(b, a):
 class Path:
     """the engine's CG_PathAt"""
 
-    def __init__(self, keys):
+    def __init__(self, keys, look=None, rolls=()):
         self.k = sorted(keys, key=lambda k: k["t"])
+        self.look, self.rolls = look, list(rolls)
 
     def at(self, t):
         k = self.k
@@ -73,7 +74,38 @@ class Path:
         e = smooth(f)
         a = [k[i]["a"][j] + adelta(k[i + 1]["a"][j], k[i]["a"][j]) * e for j in range(3)]
         fov = k[i]["fov"] + (k[i + 1]["fov"] - k[i]["fov"]) * e
+        if self.look and self.look[0] <= t <= self.look[1]:       # the engine's dc look (no blend)
+            a = aim_angles(o, self.look[2])
+        act = [r for r in self.rolls if r[0] <= t <= r[1]]
+        if act:
+            r = act[-1]
+            a[2] += r[2] + (r[3] - r[2]) * ease((t - r[0]) / max(r[1] - r[0], 0.001), r[4])
         return o, a, fov, i
+
+
+def parse_mods(spec):
+    """dc look <t0> <t1> x,y,z [blend] (a fixed point only) and dc roll <t0> <t1> r0 r1 [ease]"""
+    look, rolls = None, []
+    for c in spec["camera"]:
+        for ln in c.split(";"):
+            v = ln.split()
+            if len(v) >= 5 and v[:2] == ["dc", "look"] and v[4].count(",") == 2:
+                look = (float(v[2]), float(v[3]), np.array([float(x) for x in v[4].split(",")]))
+            elif len(v) >= 6 and v[:2] == ["dc", "roll"]:
+                rolls.append((float(v[2]), float(v[3]), float(v[4]), float(v[5]), v[6] if len(v) > 6 else "smooth"))
+    return look, rolls
+
+
+def ease(f, kind):
+    f = min(max(f, 0.0), 1.0)
+    return {"linear": f, "in": f * f, "out": 1 - (1 - f) * (1 - f)}.get(kind, smooth(f))
+
+
+def aim_angles(frm, at):
+    d = np.asarray(at, float) - np.asarray(frm, float)
+    yaw = math.degrees(math.atan2(d[1], d[0]))
+    pitch = -math.degrees(math.atan2(d[2], math.hypot(d[0], d[1])))
+    return [pitch, yaw, 0.0]
 
 
 def parse_keys(spec):
@@ -100,11 +132,12 @@ def parse_move(spec):
 
 def short_line(ln):
     v = ln.split()           # dc key t x y z pitch yaw roll fov -> keep it readable
-    return "dc key %s  %s %s %s  %s %s  %s" % (v[2], v[3], v[4], v[5], v[6], v[7], v[10] if len(v) > 10 else v[-1])
+    return "dc key %s  %s %s %s  fov %s" % (v[2], v[3], v[4], v[5], v[9] if len(v) > 9 else v[-1])
 
 
 class DroneComp(S.Clip):
-    def __init__(self, obs_clip, drone_clip, obs_cam, path, lines, t0, pip_in=0.6, glyph=26.0):
+    def __init__(self, obs_clip, drone_clip, obs_cam, path, lines, t0, pip_in=0.6, glyph=26.0, extra=()):
+        self.extra = list(extra)
         self.obs, self.drone, self.cam, self.path, self.lines = obs_clip, drone_clip, obs_cam, path, lines
         self.t0, self.pip_in, self.glyph = t0, pip_in, glyph
         self.duration = min(obs_clip.duration, drone_clip.duration)
@@ -198,8 +231,9 @@ class DroneComp(S.Clip):
         fm = S.font(False, 30)
         fb = S.font(True, 30)
         lh = 46
-        w = max(S.text_w(short_line(l), fb) for l in self.lines) + 64
-        h = lh * len(self.lines) + 40
+        rows = [short_line(l) for l in self.lines] + self.extra
+        w = max(S.text_w(r, fb) for r in rows) + 64
+        h = lh * len(rows) + 40
         x0, y0 = S.M, H - S.M - h
 
         def paint(d, ss):
@@ -212,6 +246,9 @@ class DroneComp(S.Clip):
                 fnt = S.font(live, 30 * ss)
                 col = S.LIME + (255,) if live else (246, 247, 250, 150)
                 S.draw_text(d, 32 * ss, cy, short_line(l), fnt, col)
+            for n, r in enumerate(self.extra):
+                cy = (20 + lh * (len(self.lines) + n) + lh / 2) * ss
+                S.draw_text(d, 32 * ss, cy, r, S.font(False, 30 * ss), (246, 247, 250, 150))
         S.blit(f, S.tile(w, h, paint), x0, y0)
 
     def _pip(self, f, t):
@@ -252,9 +289,13 @@ def main():
     os_, ds = json.load(open(a.observer_spec)), json.load(open(a.drone_spec))
     pos, ang, fov = parse_move(os_)
     keys, lines = parse_keys(ds)
+    look, rolls = parse_mods(ds)
+    extra = [" ".join(c.split()) for c in ds["camera"] if c.split()[:2] == ["dc", "look"]]
+    if rolls:
+        extra.append("dc roll  %s" % "  ".join("%g" % r[3] for r in rolls[:-1]) + "  (banking)")
     if abs(os_["start"] - ds["start"]) > 1e-3:
         raise SystemExit("takes start at different demo times")
-    c = DroneComp(S.clip(a.observer), S.clip(a.drone), Cam(pos, ang, fov), Path(keys), lines, os_["start"], a.pip_in)
+    c = DroneComp(S.clip(a.observer), S.clip(a.drone), Cam(pos, ang, fov), Path(keys, look, rolls), lines, os_["start"], a.pip_in, extra=extra)
     if a.snap is not None:
         Image.fromarray(c.frame(a.snap)).save(a.o, quality=92)
         return

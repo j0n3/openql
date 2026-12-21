@@ -1,0 +1,21 @@
+{
+ "camera": [
+  "dc key 304.0 -40 15 78 -14 161.7 0 42"
+ ],
+ "base_cvars": {
+  "developer": "1"
+ },
+ "variants": {
+  "on": {}
+ },
+ "latched": true,
+ "quality": "master",
+ "timescale": 1.0,
+ "look": "showcase-v3",
+ "id": "probe-insects-dev",
+ "map": "eviscerated",
+ "demo": "steam/CA-j0n3-eviscerated-2026_07_24-02_11_57.dm_91",
+ "start": 304.0,
+ "end": 310.0,
+ "notes": "probe: lamp insect count at load (developer 1)."
+}

@@ -1,0 +1,25 @@
+{
+ "camera": [],
+ "base_cvars": {
+  "cg_gauntletFx": "1",
+  "cg_bulletFx": "1",
+  "cg_shotgunFx": "1",
+  "cg_nailFx": "1",
+  "cg_grenadeFx": "1",
+  "cg_bfgFx": "1",
+  "cg_weaponFxDetail": "2"
+ },
+ "variants": {
+  "on": {}
+ },
+ "latched": true,
+ "quality": "lossless",
+ "timescale": 1.0,
+ "id": "scout-beams-di",
+ "map": "deepinside",
+ "demo": "steam/DOM-j0n3-deepinside-2025_10_10-23_14_06.dm_91",
+ "start": 80.7,
+ "end": 81.06,
+ "notes": "ch08 scout: deepinside wall-lamp beams (textures/sfx/beam) meeting the floor, r_softBeams 0/1/3.",
+ "look": "showcase-v3"
+}

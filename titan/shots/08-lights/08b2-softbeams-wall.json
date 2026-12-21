@@ -1,0 +1,30 @@
+{
+ "camera": [
+  "dc move 0 99999 700,528,72 700,528,72 75 linear 5,180,0",
+  "dc ramp r_softBeams 78.0 78.01 0 0",
+  "dc ramp r_softBeams 80.0 80.01 0 1",
+  "dc ramp r_softBeams 82.0 82.01 1 3"
+ ],
+ "base_cvars": {
+  "cg_gauntletFx": "1",
+  "cg_bulletFx": "1",
+  "cg_shotgunFx": "1",
+  "cg_nailFx": "1",
+  "cg_grenadeFx": "1",
+  "cg_bfgFx": "1",
+  "cg_weaponFxDetail": "2"
+ },
+ "variants": {
+  "on": {}
+ },
+ "latched": true,
+ "quality": "lossless",
+ "timescale": 1.0,
+ "id": "08b2-softbeams-wall",
+ "map": "deepinside",
+ "demo": "steam/DOM-j0n3-deepinside-2025_10_10-23_14_06.dm_91",
+ "start": 78.0,
+ "end": 84.0,
+ "notes": "ch08b: deepinside wall lamp (textures/sfx/beam at 480,528), static camera at the scout spot (08b at x 640 sat under an overhang: top half black), one take: r_softBeams 0 (0-2 s), 1 (2-4 s), 3 debug (4-6 s). Scout: 0->1 mean dY 1.57, 5.1% px >8, max tile 7.7 (review/checks/scout-beams-di.jpg).",
+ "look": "showcase-v3"
+}

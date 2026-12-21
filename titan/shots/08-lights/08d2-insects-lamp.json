@@ -1,0 +1,22 @@
+{
+ "camera": [
+  "dc key 304.0 -128 47 94 -24 165.2 0 38",
+  "dc key 310.0 -150 52 104 -26 165.2 0 30",
+  "dc ramp cg_lampInsects 304.0 304.01 0 0",
+  "dc ramp cg_lampInsects 306.0 306.01 0 1"
+ ],
+ "base_cvars": {},
+ "variants": {
+  "on": {}
+ },
+ "latched": true,
+ "quality": "master",
+ "timescale": 1.0,
+ "look": "showcase-v3",
+ "id": "08d2-insects-lamp",
+ "map": "eviscerated",
+ "demo": "steam/CA-j0n3-eviscerated-2026_07_24-02_11_57.dm_91",
+ "start": 304.0,
+ "end": 310.0,
+ "notes": "ch08d v2: eviscerated ceiling lamp (beamList cone 17), camera INSIDE the room's vis (08d sat outside it: the cgame PVS cull hid the insects there; see review/checks/insects/). Push-in; cg_lampInsects 0 (0-2 s), 1 (2-6 s). Stock build."
+}

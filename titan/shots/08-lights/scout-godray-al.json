@@ -1,0 +1,17 @@
+{
+ "id": "scout-godray-al",
+ "map": "almostlost",
+ "demo": "steam/FFA-j0n3-almostlost-2026_06_23-03_11_42.dm_91",
+ "start": 150.6,
+ "end": 151.6,
+ "timescale": 1.0,
+ "camera": [],
+ "base_cvars": {},
+ "variants": {
+  "on": {}
+ },
+ "latched": true,
+ "quality": "master",
+ "notes": "ch08 scout: almostlost god ray plane (se_godray at x -1484), r_softBeams 0/1/3.",
+ "look": "showcase-v3"
+}

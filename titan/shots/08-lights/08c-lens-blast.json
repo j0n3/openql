@@ -1,0 +1,32 @@
+{
+ "camera": [
+  "dc freeze 81.05 5",
+  "dc orbit 80.70 86.05 1183,1114,426 250 20 215 160 75 200 40 smooth",
+  "dc ramp r_lensFlare 80.70 80.71 0 0",
+  "dc ramp r_lensDirt 80.70 80.71 0 0",
+  "dc ramp r_lensFlare 82.5 82.51 0 1",
+  "dc ramp r_lensDirt 84.0 84.01 0 1"
+ ],
+ "base_cvars": {
+  "cg_gauntletFx": "1",
+  "cg_bulletFx": "1",
+  "cg_shotgunFx": "1",
+  "cg_nailFx": "1",
+  "cg_grenadeFx": "1",
+  "cg_bfgFx": "1",
+  "cg_weaponFxDetail": "2"
+ },
+ "variants": {
+  "on": {}
+ },
+ "latched": true,
+ "quality": "lossless",
+ "timescale": 1.0,
+ "id": "08c-lens-blast",
+ "map": "deepinside",
+ "demo": "steam/DOM-j0n3-deepinside-2025_10_10-23_14_06.dm_91",
+ "start": 80.7,
+ "end": 81.06,
+ "notes": "ch08c: the 13d rocket blast frozen at 81.05, orbit; one take: no lens effects, r_lensFlare 1 at +1.8 s (stock), r_lensDirt 1 at +3.3 s (off in the look; shown as the option). Scout: flare 0->1 mean dY ~4.5, dirt 0->1 ~7.3 (review/checks/scout-lens.jpg).",
+ "look": "showcase-v3"
+}

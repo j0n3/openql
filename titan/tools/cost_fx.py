@@ -4,7 +4,7 @@ same camera, full look, uncapped (com_maxfps 0, r_swapInterval 0, r_finish 1 so 
 the GPU). Each sample: r_frameStats N (median frame interval) plus the effect's own profiler when it has one.
 Alternates the variants, REPS times. Writes review/checks/cost-<name>.json.
 
-usage: cost_fx.py ch12|ch13
+usage: cost_fx.py ch08|ch12|ch13
 """
 import json, os, re, sys, time
 
@@ -15,7 +15,20 @@ OK = "steam/CA-j0n3-okremix-2025_05_16-19_27_28.dm_91"
 DI = "steam/DOM-j0n3-deepinside-2025_10_10-23_14_06.dm_91"
 WFX = {"cg_gauntletFx": "1", "cg_bulletFx": "1", "cg_shotgunFx": "1", "cg_nailFx": "1", "cg_grenadeFx": "1",
        "cg_bfgFx": "1", "cg_weaponFxDetail": "2"}
+JC = "steam/CTF-j0n3-japanesecastles-2025_10_10-23_55_25.dm_91"
+EV = "steam/CA-j0n3-eviscerated-2026_07_24-02_11_57.dm_91"
 SETS = {
+    "ch08": [  # the chapter 08 shot cameras
+        ("sunshafts", JC, 365.7, ["dc move 0 99999 -533,579,-142 -533,579,-142 90 linear -21.8,234.1,0"],
+         {"off": {"r_sunShafts": "0"}, "on": {}}, "r_sunShaftsProfile"),
+        ("softbeams", DI, 80.0, ["dc move 0 99999 -284,16,72 -284,16,72 75 linear 5,0,0"],
+         {"off": {"r_softBeams": "0"}, "on": {}}, None),
+        ("lens", DI, 81.05, ["dc orbit 80.70 86.05 1183,1114,426 250 20 215 160 75 200 40 smooth"],
+         {"off": {"r_lensFlare": "0", "r_lensDirt": "0"}, "flare": {}, "flare+dirt": {"r_lensDirt": "1"}},
+         "r_lensFlareProfile"),
+        ("insects", EV, 305.0, ["dc move 0 99999 -140,50,100 -140,50,100 30 linear -7.3,165.2,0"],
+         {"off": {"cg_lampInsects": "0"}, "on": {}}, None),
+    ],
     "ch12": [  # the blood pool on the polished floor (12b camera)
         ("pool-ssr", OK, 284.2, ["dc move 0 99999 -343,2316,784 -343,2316,784 75 linear 4,-90,0"],
          {"off": {"r_ssr": "0"}, "on": {}}, "r_ssrProfile"),
@@ -64,8 +77,8 @@ def measure(name, demo, t, cam, extra, prof):
             time.sleep(1)
         g.send("r_frameStats 0")
         fs = re.search(r"framestats: (\d+) frames avg ([\d.]+) ms median ([\d.]+) ms p99 ([\d.]+)", out)
-        plines = [l for l in out.splitlines() if prof and prof.replace("r_", "").replace("Profile", "").lower() in l.lower()
-                  and "ms" in l]
+        plines = [l for l in out.splitlines() if prof and prof.replace("r_", "").replace("Profile", "").lower()
+                  in l.lower().replace(" ", "") and "ms" in l]
         return {"median_ms": float(fs.group(3)) if fs else None, "avg_ms": float(fs.group(2)) if fs else None,
                 "p99_ms": float(fs.group(4)) if fs else None, "profiler": plines[:3]}
     finally:
