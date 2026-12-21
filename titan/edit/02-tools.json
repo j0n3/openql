@@ -7,8 +7,8 @@
  },
  "voice_dir": "tmp/kit-git/vo/film",
  "output": {
-  "master": "/mnt/500ssd/showcase/edit/02-tools/02-tools-rough-v1.mkv",
-  "proxy": "review/edit/02-tools-rough-v1.mp4"
+  "master": "/mnt/500ssd/showcase/edit/02-tools/02-tools-rough-v2.mkv",
+  "proxy": "review/edit/02-tools-rough-v2.mp4"
  },
  "audio": {
   "game_db": -2,
@@ -41,11 +41,7 @@
    "name": "grid",
    "src": "${C}/02b-shutter_grid.mov",
    "in": 0,
-   "out": 4.0,
-   "game": {
-    "src": "${T}/02b-shutter-grid/s180.mkv",
-    "in": 0
-   },
+   "out": 3.4,
    "trans": {
     "type": "dissolve",
     "dur": 0.3

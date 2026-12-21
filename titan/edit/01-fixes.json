@@ -7,8 +7,8 @@
  },
  "voice_dir": "tmp/kit-git/vo/film",
  "output": {
-  "master": "/mnt/500ssd/showcase/edit/01-fixes/01-fixes-rough-v1.mkv",
-  "proxy": "review/edit/01-fixes-rough-v1.mp4"
+  "master": "/mnt/500ssd/showcase/edit/01-fixes/01-fixes-rough-v2.mkv",
+  "proxy": "review/edit/01-fixes-rough-v2.mp4"
  },
  "audio": {
   "game_db": 0,
@@ -41,12 +41,12 @@
    "name": "list",
    "src": "${C}/01-speedrun.mov",
    "in": 3.0,
-   "out": 13.4
+   "out": 14.0
   },
   {
    "name": "zero",
    "src": "${C}/01-speedrun.mov",
-   "in": 13.4,
+   "in": 14.0,
    "out": 19.6
   }
  ],
@@ -74,12 +74,12 @@
   {
    "id": "01-05",
    "clip": "zero",
-   "at": 1.75
+   "at": 1.05
   },
   {
    "id": "01-06",
    "clip": "zero",
-   "at": 2.85
+   "at": 2.15
   }
  ],
  "sfx": [
@@ -140,13 +140,13 @@
   {
    "id": "tick",
    "clip": "zero",
-   "at": 0.6,
+   "at": 0.0,
    "gain": -12
   },
   {
    "id": "hit",
    "clip": "zero",
-   "at": 1.6,
+   "at": 1.0,
    "gain": -4
   }
  ],
@@ -165,13 +165,13 @@
   },
   {
    "clip": "zero",
-   "at": 1.6,
+   "at": 1.0,
    "kind": "drop",
    "note": "the clock hits 0"
   },
   {
    "clip": "zero",
-   "at": 2.85,
+   "at": 2.15,
    "kind": "out",
    "note": "dry for 'Fixes get merged. Effects get explained.'"
   }

@@ -1,0 +1,111 @@
+{
+ "gpu": "NVIDIA GeForce RTX 4070",
+ "size": "2560x1440",
+ "look": "showcase-v3",
+ "frames_per_sample": 400,
+ "scene": "okremix 550.5",
+ "summary": {
+  "single_median_ms": 7.854,
+  "split_median_ms": 6.763,
+  "pair_diffs_ms": [
+   -0.901,
+   -0.478,
+   -1.461,
+   -1.765,
+   -1.039
+  ],
+  "median_pair_diff_ms": -1.039
+ },
+ "results": [
+  {
+   "median_ms": 7.854,
+   "avg_ms": 8.276,
+   "p99_ms": 11.4,
+   "rep": 0,
+   "variant": "single",
+   "layout_before": "main",
+   "layout_after": "main"
+  },
+  {
+   "median_ms": 6.953,
+   "avg_ms": 7.169,
+   "p99_ms": 9.205,
+   "rep": 0,
+   "variant": "split",
+   "layout_before": "split",
+   "layout_after": "split"
+  },
+  {
+   "median_ms": 7.583,
+   "avg_ms": 7.643,
+   "p99_ms": 8.815,
+   "rep": 1,
+   "variant": "single",
+   "layout_before": "main",
+   "layout_after": "main"
+  },
+  {
+   "median_ms": 7.105,
+   "avg_ms": 7.346,
+   "p99_ms": 9.451,
+   "rep": 1,
+   "variant": "split",
+   "layout_before": "split",
+   "layout_after": "split"
+  },
+  {
+   "median_ms": 8.224,
+   "avg_ms": 8.421,
+   "p99_ms": 10.919,
+   "rep": 2,
+   "variant": "single",
+   "layout_before": "main",
+   "layout_after": "main"
+  },
+  {
+   "median_ms": 6.763,
+   "avg_ms": 6.93,
+   "p99_ms": 8.344,
+   "rep": 2,
+   "variant": "split",
+   "layout_before": "split",
+   "layout_after": "split"
+  },
+  {
+   "median_ms": 8.463,
+   "avg_ms": 8.51,
+   "p99_ms": 12.536,
+   "rep": 3,
+   "variant": "single",
+   "layout_before": "main",
+   "layout_after": "main"
+  },
+  {
+   "median_ms": 6.698,
+   "avg_ms": 6.786,
+   "p99_ms": 8.036,
+   "rep": 3,
+   "variant": "split",
+   "layout_before": "split",
+   "layout_after": "split"
+  },
+  {
+   "median_ms": 7.769,
+   "avg_ms": 8.18,
+   "p99_ms": 10.43,
+   "rep": 4,
+   "variant": "single",
+   "layout_before": "main",
+   "layout_after": "main"
+  },
+  {
+   "median_ms": 6.73,
+   "avg_ms": 6.858,
+   "p99_ms": 8.092,
+   "rep": 4,
+   "variant": "split",
+   "layout_before": "split",
+   "layout_after": "split"
+  }
+ ]
+}

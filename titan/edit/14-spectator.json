@@ -7,8 +7,8 @@
  },
  "voice_dir": "tmp/kit-git/vo/film",
  "output": {
-  "master": "/mnt/500ssd/showcase/edit/14-spectator/14-spectator-rough-v2.mkv",
-  "proxy": "review/edit/14-spectator-rough-v2.mp4"
+  "master": "/mnt/500ssd/showcase/edit/14-spectator/14-spectator-rough-v3.mkv",
+  "proxy": "review/edit/14-spectator-rough-v3.mp4"
  },
  "audio": {
   "game_db": 0,
@@ -54,7 +54,7 @@
   },
   {
    "name": "footer",
-   "src": "${C}/14z-cost_footer-v2.mov",
+   "src": "${C}/14z-cost_footer-v3.mov",
    "in": 0,
    "out": 2.5,
    "game": {
