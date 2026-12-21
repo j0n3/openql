@@ -188,7 +188,7 @@ player to the chipped corner at 0:22.
 | Shot | Picture | Camera | VO |
 |---|---|---|---|
 | F1 | Best moment of the best demo, everything on, full speed, music peak. | drone + TV zooms, fast cuts on the beat | — |
-| F2 | The same moment, Wipe everything off ↔ on, then bullet time orbit. | `dc freeze` + `dc vertigo` | Aiden: "Every effect you saw is off by default." |
+| F2 | The same moment, Wipe everything off ↔ on, then bullet time orbit. | `dc freeze` + `dc vertigo` | Aiden: "Almost every effect you saw is off by default." |
 | F3 | — | — | Aiden: "Every one is a setting. Every one shows its cost." Ryan: "And every one is ridiculous." Aiden: "That's not a technical term." |
 
 ## End card (8 s)
