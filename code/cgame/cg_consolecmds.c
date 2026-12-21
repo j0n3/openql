@@ -1036,6 +1036,7 @@ static consoleCommand_t commands[] = {
     {"weaponFxProfile", CG_WeaponFxProfile_f},
     {"impactDebrisTest", CG_ImpactDebrisTest_f},
     {"impactDebrisProfile", CG_ImpactDebrisProfile_f},
+    {"damageDecalsProfile", CG_DamageDecalsProfile_f},
     {"railtrailtest", CG_RailTrailTest_f},
     {"lightfxtest", CG_LightFxTest_f},
     {"lightfxstats", CG_LightFxStats_f},

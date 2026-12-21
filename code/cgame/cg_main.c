@@ -3671,6 +3671,7 @@ void CG_Init(int serverMessageNum, int serverCommandSequence, int clientNum) {
     CG_EventFxInit();
     CG_WeaponFxInit();
     CG_ImpactDebrisInit();
+    CG_DamageDecalsInit();
 
     cg.infoScreenText[0] = 0;
 
@@ -3698,6 +3699,7 @@ void CG_Shutdown(void) {
     CG_EventFxShutdown();
     CG_WeaponFxShutdown();
     CG_ImpactDebrisShutdown();
+    CG_DamageDecalsShutdown();
     CG_FX_LogClose();
     trap_Cvar_Set("cg_weaponAvailability", "0");
 }

@@ -174,6 +174,7 @@ void CG_AddMarks(void) {
 
     CG_AddGoreStains();
     CG_AddWetPatches();  // FX-42: water splashes' wet patches (r_wetness)
+    CG_DamageDecalsDraw(); // FX-70: dents, cracks, scrapes and scorches (cg_damageDecals)
 
     if (!cg_addMarks.integer || !cg_impactMarkTime.integer) {
         return;

@@ -151,6 +151,50 @@ static void EF_Beams(void) {
     }
 }
 
+/*
+The impact debris and the damage marks of the cgame (FX-41, FX-70): cgame
+cvars, read by name; the textured chips are this renderer's "#chip" shaders
+(RE_RegisterChipShader), counted here.
+*/
+static void EF_ImpactEffects(void) {
+    int value, demo = ri.Cvar_VariableIntegerValue("cl_demoPlaying"), chips = 0, i;
+    const char* flesh;
+
+    for (i = 0; i < tr.numShaders; i++) {
+        if (strstr(tr.shaders[i]->name, "#chip")) {
+            chips++;
+        }
+    }
+    value = ri.Cvar_VariableIntegerValue("cg_impactDebris");
+    if (value <= 0 || (value == 2 && !demo)) {
+        EF_IntLine("impactdebris", EF_OFF, "cg_impactDebris", value, value == 2 ? "demos only, no demo playing" : "off");
+    } else {
+        if (!ri.Cvar_VariableIntegerValue("cg_impactDebrisFlesh")) {
+            flesh = "no flesh on player hits (cg_impactDebrisFlesh 0)";
+        } else if (ri.Cvar_VariableIntegerValue("cg_gore") > 0 && ri.Cvar_VariableIntegerValue("cg_blood")) {
+            flesh = "flesh and bone on player hits";
+        } else {
+            flesh = "no flesh on player hits: it needs cg_gore and cg_blood";
+        }
+        if (ri.Cvar_VariableIntegerValue("cg_impactDebrisChips")) {
+            EF_Line("impactdebris", EF_ON, "cg_impactDebris", va("%d", value),
+                    "chips of the surface hit, in its texture (%d materials made so far); %s", chips, flesh);
+        } else {
+            EF_Line("impactdebris", EF_ON, "cg_impactDebris", va("%d", value), "flat chips (cg_impactDebrisChips 0); %s",
+                    flesh);
+        }
+    }
+    value = ri.Cvar_VariableIntegerValue("cg_damageDecals");
+    if (value <= 0 || (value == 2 && !demo)) {
+        EF_IntLine("damagedecals", EF_OFF, "cg_damageDecals", value, value == 2 ? "demos only, no demo playing" : "off");
+    } else {
+        EF_Line("damagedecals", EF_ON, "cg_damageDecals", va("%d", value),
+                "%d marks at most, %d ms each, %s", ri.Cvar_VariableIntegerValue("cg_damageDecalsMax"),
+                ri.Cvar_VariableIntegerValue("cg_damageDecalsTime"),
+                ri.Cvar_VariableIntegerValue("cg_damageDecalsBullets") ? "bullets too" : "no bullet marks");
+    }
+}
+
 void R_EffectsStatus_f(void) {
     const char* why;
     const char* lutFile;
@@ -399,6 +443,8 @@ void R_EffectsStatus_f(void) {
     } else {
         EF_IntLine("gore", EF_ON, "cg_goreQuality", value, "liquid gore");
     }
+
+    EF_ImpactEffects();
 
     if (!r_caustics->integer) {
         EF_Line("caustics", EF_OFF, "r_caustics", r_caustics->string, "off");

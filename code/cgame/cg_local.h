@@ -2441,6 +2441,12 @@ qboolean CG_WfxHiddenFrame(void);
 // cg_impactdebris.c (FX-41)
 void CG_ImpactDebris(int weapon, const vec3_t origin, const vec3_t dir, int soundType);
 void CG_ImpactDebrisFlesh(int weapon, const vec3_t origin, const vec3_t dir, int entityNum);
+int CG_ImpactMaterial(const vec3_t origin, const vec3_t normal, int soundType);
+qboolean CG_DamageDecal(int weapon, const vec3_t origin, const vec3_t dir, int soundType);
+void CG_DamageDecalsDraw(void);
+void CG_DamageDecalsInit(void);
+void CG_DamageDecalsShutdown(void);
+void CG_DamageDecalsProfile_f(void);
 void CG_ImpactDebrisLights(void);
 void CG_ImpactDebrisDraw(void);
 void CG_ImpactDebrisInit(void);

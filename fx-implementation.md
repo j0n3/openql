@@ -880,6 +880,110 @@ reproducible; it can also write the height and normal maps for a future
 GLSL decal path). With decals on, the stock burn mark of rockets, grenades
 and prox is not added (the decals have their own scorches).
 
+### Cvars
+
+| cvar | default | what |
+|---|---|---|
+| `cg_impactDebrisChips` | 1 | with `cg_impactDebris` on: 1 chips are textured chunks of the surface hit (renderergl2), 0 the FX-41 flat chips |
+| `cg_impactDebrisChipLight` | 1 | brightness of those chunks, 0.25..4 (for tuning against the walls) |
+| `cg_impactDebrisFlesh` | 1 | with `cg_impactDebris` and `cg_gore` + `cg_blood` on: flesh and bone chunks on rocket, grenade, prox and rail hits on players |
+| `cg_damageDecals` | 0 | damage marks: 0 off, 1 on, 2 only during demo playback |
+| `cg_damageDecalsBullets` | 0 | 1: machinegun, HMG, chaingun and shotgun impacts leave small pits too |
+| `cg_damageDecalsTime` | 9000 | ms a mark lasts (1000..60000): full for two thirds, then fades |
+| `cg_damageDecalsMax` | 256 | marks at most (16..1024), the oldest go first |
+| `cg_damageDecalsStrength` | 1 | depth of the relief and darkness of the soot, 0..2 |
+| `cg_damageDecalsProfile` | 0 | 1: measure; `damageDecalsProfile [reset]` prints marks alive, polys a frame, CPU |
+
+Every debris and decal cvar now has a description for `help <cvar>` (new
+cgame import `trap_Cvar_SetDescription`). `r_effectsStatus` (renderergl2)
+has an `impactdebris` and a `damagedecals` line: textured or flat chips and
+how many chip materials were made, whether flesh is on and why not, the
+decal pool, life and bullets. `impactDebrisTest` prints the shader at the
+point and whether it gives textured chips; `impactDebrisProfile` adds the
+chunks and triangles a frame, chips drawn flat for want of room and the chip
+shaders made or refused.
+
+### Files
+
+- `code/qcommon/cm_trace.c`, `cm_load.c`, `cm_local.h`, `cm_public.h`:
+  `CM_BoxTraceShader`.
+- `code/client/cl_cgame.c`, `code/cgame/cg_public.h`, `cg_syscalls.c`: the
+  three imports (appended to `cgameImport_t`).
+- `code/renderercommon/tr_public.h`, `code/renderergl2/tr_shader.c`,
+  `tr_init.c`, `tr_effects.c`: `RegisterChipShader`, the status lines.
+- `code/cgame/cg_impactdebris.c`, `cg_impactmesh.h`: textured chips, flesh hook.
+- `code/cgame/cg_effects.c`: `CG_GoreHitChunks`.
+- `code/cgame/cg_damagedecals.c`, `cg_damagedecal_logic.h`: the decals.
+- `code/cgame/cg_weapons.c` (hooks in `CG_MissileHitWall`,
+  `CG_MissileHitPlayer`), `cg_eventfx.c` (rail through a body), `cg_marks.c`
+  (drawn from `CG_AddMarks`), `cg_main.c`, `cg_consolecmds.c`, `Makefile`
+  (the MSVC cgame project does not list the FX-41 files either).
+- `code/tools/gen_impact_assets.py` -> `content/pak01/gfx/impact/`
+  (`bone.png`, `dmg_dark.png`, `dmg_light.png`), shaders in
+  `content/pak01/scripts/ioql_impact.shader`.
+- `tests/impactfx_regression.c`: chip meshes (closed, wound, convex), decal
+  fade, pool (free first, then oldest; seek back frees; 300 marks through a
+  pool of 256), light direction tiles, variant sets, sizes, atlas
+  coordinates. `cc -O1 -o impactfx-regression tests/impactfx_regression.c -lm`.
+
+### Cost
+
+Not measured on a GPU yet (built and unit tested on macOS only). Estimates:
+CPU, a textured chunk is 6 to 12 triangles transformed and lit a frame (a
+cross product, a normalise, a dot per face): the 512 chunk cap is about 5000
+faces, tens of microseconds; the material lookup is the same trace FX-41
+already made plus a string copy, and a chip shader is made once per material
+per map (no disk access). GPU, one draw per material in view, at most 3072
+small opaque triangles, so below the FX-41 blended quads they replace in
+overdraw. A decal is spawned with one `trap_CM_MarkFragments` and one light
+grid sample (like a stock mark); drawn, two blended polys per fragment (two
+draws for all the marks, one per shader), so its cost is the fill of two
+multiply passes over the marks' area, under the stock burn mark plus the
+gore stains it sits among. The atlas is two 1024 x 1024 RGBA images (about
+11 MB with mipmaps), loaded with the map only when `cg_damageDecals` is on.
+`impactDebrisProfile` and `damageDecalsProfile` measure the CPU side;
+`cg_weaponFxProfile 2` (the in-process A/B of FX-52, drawing every other
+block of 8 frames) now leaves the textured chunks and the damage marks out
+of its hidden frames too, so its difference is the GPU cost of the weapon
+effects, the debris and the marks together.
+
+### To check on the Linux / NVIDIA machine
+
+Settings: `cl_renderer opengl2`, `cg_impactDebris 1`, `cg_damageDecals 1`,
+`cg_gore 2`, `cg_blood 1`; then `r_effectsStatus` (lines `impactdebris` and
+`damagedecals` on). In a demo (or `sv_cheats 1`):
+
+1. `impactDebrisTest rocket auto 1 6` on a plain concrete wall, a metal
+   floor, a wooden surface and a dirt/grass floor: the chips are 3D chunks
+   in the colour and grain of that surface (not grey flakes), tumble, land
+   on a face, shrink away; they are about as bright as the wall beside them
+   (else tune `cg_impactDebrisChipLight` and report the value). The console
+   line names the shader and says "textured chips"; surfaces that say "flat
+   chips" (grates, glass, skies, deformed shaders) are expected.
+2. Same through a weapon clip (e.g. near a jump pad): the chips take the
+   wall behind it.
+3. `cg_impactDebrisChips 0` and back: the flat FX-41 chips return.
+4. A demo with rocket and rail frags (fx49_16p or a Clan Arena demo): direct
+   rocket hits and rails through bodies throw small flesh and bone bits that
+   bounce and stain; nothing with `cg_gore 0` or `cg_blood 0`; metal bits
+   off keel/orbb/tankjr/visor (`cg_goreMetal 2`); none on yourself in first
+   person.
+5. Rocket and grenade spam on floor, wall and ceiling: dents, cracks,
+   scorches, scrapes on metal, gouges on wood; never two the same in a row
+   (turned, scaled, mirrored); the relief's lit side faces the map's light
+   (compare with a lamp or the sun); dark in dark corners, coloured by
+   coloured light; marks fade from 6 s and are gone at 9 s; spam more than
+   256 marks: the oldest go, nothing pops elsewhere. No stock burn mark under
+   them. Not on glass or water.
+6. `cg_damageDecalsBullets 1` with the machinegun: small pits.
+7. Seek back and forth in a demo: no marks or chips left from the future;
+   `impactDebrisProfile` checksums still match over seeks.
+8. Costs: `cg_impactDebrisProfile 1`, `cg_damageDecalsProfile 1` over the
+   demo, then `impactDebrisProfile` and `damageDecalsProfile`;
+   `cg_weaponFxProfile 2` (then `weaponFxProfile`) for the GPU A/B with
+   everything on, against the same demo with `cg_impactDebris 0` and
+   `cg_damageDecals 0`.
+
 Decisions open for the user: the look of the decals (strength, which
 variants, how many scorches), the lifetimes (`cg_damageDecalsTime` 9 s, the
 pool 256), whether bullets should leave marks by default, and whether a real

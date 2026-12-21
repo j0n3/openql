@@ -1153,6 +1153,11 @@ static int DBR_Material(const vec3_t origin, const vec3_t n, int soundType) {
     return DBR_Surface(origin, n, soundType, NULL, NULL, 0);
 }
 
+/* FX-70: the material at an impact for the damage decals (dbrMatId_t, -1 none). */
+int CG_ImpactMaterial(const vec3_t origin, const vec3_t normal, int soundType) {
+    return DBR_Material(origin, normal, soundType);
+}
+
 static int DBR_WeaponClass(int weapon) {
     switch (weapon) {
         case WP_ROCKET_LAUNCHER:
@@ -1653,6 +1658,12 @@ static void DBR_FlushMeshChips(void) {
     int i, start = 0, nv = 0;
 
     if (!dbrMeshQueued) {
+        return;
+    }
+    if (CG_WfxHiddenFrame()) {
+        // cg_weaponFxProfile 2 leaves this frame out: the chunks with the rest
+        dbrMeshQueued = 0;
+        dbrMeshQueuedTris = 0;
         return;
     }
     qsort(dbrMeshQueue, dbrMeshQueued, sizeof(dbrMeshQueue[0]), DBR_MeshCompare);

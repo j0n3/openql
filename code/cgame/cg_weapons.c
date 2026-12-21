@@ -2319,6 +2319,7 @@ void CG_MissileHitWall(int weapon, int clientNum, vec3_t origin, vec3_t dir, imp
     vec3_t sprOrg;
     vec3_t sprVel;
     qboolean lightFx;
+    qboolean ownScorch; // FX-70: the damage decal brings its own
 
     CG_SmokeExplosion(weapon, origin);
 
@@ -2339,6 +2340,7 @@ void CG_MissileHitWall(int weapon, int clientNum, vec3_t origin, vec3_t dir, imp
         }
         CG_WeaponFxImpact(weapon, origin, dir, soundType);
         CG_ImpactDebris(weapon, origin, dir, soundType);
+        ownScorch = CG_DamageDecal(weapon, origin, dir, soundType);
     }
 
     if (weapon >= 0 && weapon < WP_MAX_NUM_WEAPONS_ALL_PROTOCOLS &&
@@ -2521,7 +2523,7 @@ void CG_MissileHitWall(int weapon, int clientNum, vec3_t origin, vec3_t dir, imp
             color = cgs.clientinfo[clientNum].color1;
         }
         CG_ImpactMark(mark, origin, dir, random() * 360, color[0], color[1], color[2], 1, alphaFade, radius, qfalse);
-    } else {
+    } else if (!(ownScorch && mark == cgs.media.burnMarkShader)) {
         CG_ImpactMark(mark, origin, dir, random() * 360, 1, 1, 1, 1, alphaFade, radius, qfalse);
     }
 }
