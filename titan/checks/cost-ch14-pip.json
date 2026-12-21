@@ -1,0 +1,111 @@
+{
+ "gpu": "NVIDIA GeForce RTX 4070",
+ "size": "2560x1440",
+ "look": "showcase-v3",
+ "frames_per_sample": 400,
+ "scene": "okremix 550.5",
+ "summary": {
+  "single_median_ms": 7.87,
+  "pip_median_ms": 10.22,
+  "pair_diffs_ms": [
+   2.171,
+   1.91,
+   1.534,
+   3.254,
+   1.571
+  ],
+  "median_pair_diff_ms": 1.91
+ },
+ "results": [
+  {
+   "median_ms": 8.394,
+   "avg_ms": 8.567,
+   "p99_ms": 11.621,
+   "rep": 0,
+   "variant": "single",
+   "layout_before": "main",
+   "layout_after": "main"
+  },
+  {
+   "median_ms": 10.565,
+   "avg_ms": 10.607,
+   "p99_ms": 13.47,
+   "rep": 0,
+   "variant": "pip",
+   "layout_before": "pip",
+   "layout_after": "pip"
+  },
+  {
+   "median_ms": 8.31,
+   "avg_ms": 8.329,
+   "p99_ms": 10.495,
+   "rep": 1,
+   "variant": "single",
+   "layout_before": "main",
+   "layout_after": "main"
+  },
+  {
+   "median_ms": 10.22,
+   "avg_ms": 10.198,
+   "p99_ms": 12.672,
+   "rep": 1,
+   "variant": "pip",
+   "layout_before": "pip",
+   "layout_after": "pip"
+  },
+  {
+   "median_ms": 7.87,
+   "avg_ms": 8.059,
+   "p99_ms": 9.96,
+   "rep": 2,
+   "variant": "single",
+   "layout_before": "main",
+   "layout_after": "main"
+  },
+  {
+   "median_ms": 9.404,
+   "avg_ms": 9.659,
+   "p99_ms": 12.76,
+   "rep": 2,
+   "variant": "pip",
+   "layout_before": "pip",
+   "layout_after": "pip"
+  },
+  {
+   "median_ms": 7.627,
+   "avg_ms": 7.837,
+   "p99_ms": 9.969,
+   "rep": 3,
+   "variant": "single",
+   "layout_before": "main",
+   "layout_after": "main"
+  },
+  {
+   "median_ms": 10.881,
+   "avg_ms": 10.766,
+   "p99_ms": 13.438,
+   "rep": 3,
+   "variant": "pip",
+   "layout_before": "pip",
+   "layout_after": "pip"
+  },
+  {
+   "median_ms": 7.764,
+   "avg_ms": 8.239,
+   "p99_ms": 10.592,
+   "rep": 4,
+   "variant": "single",
+   "layout_before": "main",
+   "layout_after": "main"
+  },
+  {
+   "median_ms": 9.335,
+   "avg_ms": 9.434,
+   "p99_ms": 10.758,
+   "rep": 4,
+   "variant": "pip",
+   "layout_before": "pip",
+   "layout_after": "pip"
+  }
+ ]
+}

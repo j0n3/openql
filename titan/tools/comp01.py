@@ -3,8 +3,8 @@
 
   0.0 - 3.0   01a flicker: classic shotgun puff before (FX-53 reverted: spawned at the map origin) / after
               (32 u in front of the muzzle), frozen 50 ms after the shot, a lens loupe on the muzzle.
-  3.0 - 13.4  list card: the five fixes tick in as the voice names them.
- 13.4 - end   the countdown hits 0 big, then the two closing lines.
+  3.0 - 14.0  list card: the five fixes tick in as the voice names them.
+ 14.0 - end   the countdown hits 0 big (15.0), the two closing lines, 0.5 s.
 
 A countdown pill top-right ("5 FIXES · 15 S") runs in real seconds from the start of the clip and reads 0 at
 15.0. 01b (water mask drawn once) was cut, round 8b: before/after differ only by launch noise (the fix saves a
@@ -26,7 +26,7 @@ W, H, M = S.W, S.H, S.M
 T = "/mnt/500ssd/showcase/takes/01-fixes"
 O = "/mnt/500ssd/showcase/comp/01-fixes"
 CLOCK = 15.0
-A_END, LIST_END, TOTAL = 3.0, 13.4, 19.6
+A_END, LIST_END, TOTAL = 3.0, 14.0, 19.6   # round 8b: the big digits only for 1 -> 0 and the two closing lines
 
 ROWS = [  # (time the row appears, title, detail)
     (3.0, "Shotgun puff at the barrel", "it spawned at the map origin"),

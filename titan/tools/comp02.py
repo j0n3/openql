@@ -6,7 +6,7 @@
                 right cl_demoFastSeek 1: 'seeking 9:12' for the measured 0.213 s, then the demo plays. Stopwatches
                 show the measured cl_demoSeekMsec medians (review/checks/seek-02a.json, 3 runs each, film build,
                 1440p, showcase look); each half then plays the demo from 9:12 from the moment it landed.
-02b-shutter_grid  2x2: cl_aviMotionBlur 16 with cl_aviShutter 0 / 90 / 180 / 360, a fast orbit over two rails.
+02b-shutter_grid  2x2: cl_aviMotionBlur 16 with cl_aviShutter 0 / 90 / 180 / 360, a fast orbit over a rail, 0.5x.
 02c-rocket_flyby  rocket chase at 0.25x, cl_aviMotionBlur 16, cl_aviShutter 360.
 02d-dutch         orbit with an 8-degree dutch roll, cl_aviMotionBlur 16, cl_aviShutter 180.
 """
@@ -119,10 +119,10 @@ class CenterChip(S.Clip):
 
 def jobs():
     v = lambda name, d=None, st=0.0: S.VideoClip("%s/%s.mkv" % (T, name), start=st, duration=d)
-    g = "02b-shutter-grid"
-    grid = S.grid([v(g + "/s000", 4.0), v(g + "/s090", 4.0), v(g + "/s180", 4.0), v(g + "/s360", 4.0)],
+    g = "02b3-shutter-grid"   # round 8b: the clean part of the 02b orbit at 0.5x
+    grid = S.grid([v(g + "/s000", 3.4), v(g + "/s090", 3.4), v(g + "/s180", 3.4), v(g + "/s360", 3.4)],
                   labels=["cl_aviShutter 0", "cl_aviShutter 90", "cl_aviShutter 180", "cl_aviShutter 360"], cols=2,
-                  duration=4.0)
+                  duration=3.4)
     return {
         "02a-seek_split": lambda: SeekSplit(),
         "02b-shutter_grid": lambda: CenterChip(grid, "cl_aviMotionBlur 16"),
