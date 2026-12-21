@@ -1,0 +1,14 @@
+{
+ "build": "showcase-build worktree at b92d2f24 (origin/fork-build), release-linux-x86_64, unmodified",
+ "takes": "raw takes stay on Titan: /home/j0n3/showcase/takes/<chapter>/<shot>/<variant>.mkv (HEVC NVENC lossless 4:2:0, ~97 MB/s of footage); here only 1280x720 h264 proxies",
+ "checks": {
+  "determinism": "checks/determinism-v3.json: edgechip-ab on-v3 vs on-v3rep (two launches): mean |dY| 0.031 (max 0.057) code values, 0.20% of pixels > 2; residue = ambient particles. comp/00-tests/determinism-on-v3-vs-rep_heat.mp4 shows it",
+  "latched_ab": "checks/edgechip-v3-off-vs-on.json: r_edgeChip 0 vs 1: mean |dY| 0.222 (max 1.086), 1.79% px > 2 (max 8.9%); heat: comp/00-tests/edgechip-ab-v3-take3_heat.mp4, flicker: comp/00-tests/edgechip-ab-v3_flicker.mp4",
+  "live_sweep": "checks/lut-sweep-vs-lut1.json: dc ramp r_filmLutStrength 0->1 over 5 s vs a take at 1: diff falls 1.78 -> 0.057 (noise floor) by the last frame",
+  "slowmo": "checks/slowmo-025-consecutive.json: timescale 0.25 at 60 fps, 360 frames, no repeated frame (min consecutive |dY| 1.70, median 2.6); checks/slowmo-timebase-match.json: 0.25x frame 4k vs 1x frame k mean |dY| 0.76, vs 4k+1 3.30: the time base is exact",
+  "codecs": "checks/codec-*.json: ffv1 and x264 qp0 match nvenc-lossless within run noise (0.032); nvenc constqp 4 adds 0.94 mean error (more than the edge-chip effect): not usable for A/B",
+  "speed": "checks/speed-and-size.json"
+ },
+ "superseded": "edgechip-ab off/on (v1): camera started inside solid (dc trace startsolid 1); v2: view had no chipped brush edges. Takes kept on Titan, no proxies.",
+ "demos": "demos.json (inventory + 120 ranked moments, time_s = seekdemo seconds) and demos-summary.md"
+}

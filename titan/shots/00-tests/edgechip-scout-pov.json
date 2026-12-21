@@ -1,0 +1,20 @@
+{
+ "id": "edgechip-scout-pov",
+ "map": "ts_ca1",
+ "demo": "steam/CA-j0n3-ts_ca1-2026_01_01-19_36_56.dm_91",
+ "start": 61.0,
+ "end": 66.0,
+ "timescale": 1.0,
+ "camera": [],
+ "base_cvars": {
+  "r_edgeChip": "0"
+ },
+ "variants": {
+  "off": {},
+  "on": {
+   "r_edgeChip": "1"
+  }
+ },
+ "latched": true,
+ "notes": "Capture-chain test (not a film shot): latched A/B of edge chips, slow dolly past the vertical edge (256 640 64)-(256 640 128) that FX-62 used."
+}
