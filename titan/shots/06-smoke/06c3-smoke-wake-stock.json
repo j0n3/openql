@@ -1,0 +1,22 @@
+{
+ "id": "06c3-smoke-wake-stock",
+ "map": "hiddenfortress",
+ "demo": "steam/CA-j0n3-hiddenfortress-2026_12_01-01_03_47.dm_91",
+ "start": 394.2,
+ "end": 398.2,
+ "timescale": 0.5,
+ "camera": [
+  "dc fixed 394.2 398.2 -1476 -414 512 80",
+  "dc look 394.2 398.2 -1250,-188,452"
+ ],
+ "base_cvars": {
+  "com_seed": "1"
+ },
+ "variants": {
+  "stock": {}
+ },
+ "latched": true,
+ "quality": "lossless",
+ "look": "stock",
+ "notes": "STOCK state (tools/looks/stock.json) of 06c3-smoke-wake: same camera."
+}

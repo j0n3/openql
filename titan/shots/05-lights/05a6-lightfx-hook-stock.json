@@ -1,0 +1,26 @@
+{
+ "id": "05a6-lightfx-hook-stock",
+ "map": "hiddenfortress",
+ "demo": "steam/CA-j0n3-hiddenfortress-2025_05_10-02_47_42.dm_91",
+ "start": 373.2,
+ "end": 375.0,
+ "timescale": 0.25,
+ "camera": [
+  "dc follow 373.2 375.0 19 182,114,60 85",
+  "dc look 373.2 375.0 19~1~0.55"
+ ],
+ "base_cvars": {
+  "cg_impactDebris": "0",
+  "cg_impactSparks": "0",
+  "cg_ambientParticles": "0",
+  "cg_brassTime": "0",
+  "com_seed": "1"
+ },
+ "variants": {
+  "stock": {}
+ },
+ "latched": true,
+ "quality": "lossless",
+ "look": "stock",
+ "notes": "STOCK state (tools/looks/stock.json) of 05a6-lightfx-hook: same camera and base cvars."
+}

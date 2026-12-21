@@ -1,0 +1,13 @@
+{
+ "about": "Second unit, director's notes on 05a (rocket + shooter + target in every snapshot) and 06c (lingering smoke with traffic). Scout: overflow-2u/tools/scout_2u_r2.py over 1946 playable Steam demos (index_raw read only): 18939 05a and 136476 06c moments pass the presence rules. Candidates shot on build-next, com_seed 1; |dY| luma 1280x720 every 15th frame (r2_measure.py). Candidate takes deleted afterwards (cleanup TSV); specs kept in shots/05-lights/05a6-cand-*.json, shots/06-smoke/06c2-cand-*.json.",
+ "05a cg_lightFx off->on (mean |dY| min-max over the take)": {
+  "a CA-hiddenfortress-2025_06_12-01_25_57 fire 457.050": "0.91-4.60; camera ends behind a pillar",
+  "b CA-j0n3-hiddenfortress-2025_05_10-02_47_42 fire 373.700": "1.00-11.36; dim corridor, light runs along floor and walls; PICKED (camera pulled back: first frame clipped the shooter)",
+  "c CA-j0n3-hiddenfortress-2025_07_09-01_14_23 fire 696.850": "0.90-7.43; strong but busy (rails, smoke, several fights)"
+ },
+ "06c r_smokeTurbulence 0->1, centre region (subject / floor turb1 vs repeat, per frame)": {
+  "a CA-j0n3-hiddenfortress-2026_04_10-01_36_44 T 582.900": "subject 1.19-6.69, floor 0.34-1.04: >= 3.0x",
+  "b CA-j0n3-hiddenfortress-2026_12_01-01_03_47 T 394.700": "subject 2.79-10.07, floor 0.38-1.48: >= 4.6x; PICKED (player in the cloud, rail and rockets through it)",
+  "c CA-j0n3-hiddenfortress-2025_09_21-15_55_54 T 172.100": "subject 2.18-8.36, floor 0.53-1.31: >= 2.6x"
+ }
+}

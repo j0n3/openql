@@ -123,6 +123,13 @@ jobs["11-lava/11c4-heathaze_flicker3-next"] = lambda: F3s([S("11-lava", "11c-hea
 jobs["11-lava/11d3-caustics_flicker3-next"] = lambda: F3s([S("11-lava", "11d3-caustics-flicker-3s"), N("11-lava", "11d3-caustics-flicker-3s", "off"), N("11-lava", "11d3-caustics-flicker-3s", "on")], "r_caustics", 0.55, 4)
 jobs["11-lava/11d3-caustics_heat-g2-next"] = lambda: sc.pill(sc.heat(N("11-lava", "11d3-caustics-flicker-3s", "off"), N("11-lava", "11d3-caustics-flicker-3s", "on"), 2.0, 2.5), [(0, "r_caustics 0 -> 1")])
 
+# ---- r2 (director's notes): 05a new moment, 06c lingering smoke ----
+H05 = [S("05-lights", "05a6-lightfx-hook"), N("05-lights", "05a6-lightfx-hook", "off"), N("05-lights", "05a6-lightfx-hook", "on")]
+jobs["05-lights/05a6-lightfx_flicker3-next"] = lambda: F3(H05, "cg_lightFx", 0.75, 2, start=2.0)
+W06 = [S("06-smoke", "06c3-smoke-wake"), N("06-smoke", "06c3-smoke-wake", "turb0"), N("06-smoke", "06c3-smoke-wake", "turb1")]
+jobs["06-smoke/06c4-smoke_wake_flicker3-next"] = lambda: F3s(W06, "r_smokeTurbulence", 1.0, 3, stock_s=0.8, start=0.6)
+jobs["06-smoke/06c4-smoke_wake_heat-next"] = lambda: sc.pill(sc.heat(V(W06[1], 1.5, 5.0), V(W06[2], 1.5, 5.0), 1.0, 5.0), [(0, "r_smokeTurbulence 0 -> 1")])
+
 if __name__ == "__main__":
     sel = sys.argv[1:] or list(jobs)
     for name in sel:

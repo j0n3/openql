@@ -1,0 +1,27 @@
+{
+ "id": "06c2-cand-c",
+ "map": "hiddenfortress",
+ "demo": "steam/CA-j0n3-hiddenfortress-2025_09_21-15_55_54.dm_91",
+ "start": 171.6,
+ "end": 174.6,
+ "timescale": 0.5,
+ "camera": [
+  "dc fixed 171.6 174.6 -1507 -384 509 80",
+  "dc look 171.6 174.6 -1281,-158,449"
+ ],
+ "base_cvars": {
+  "com_seed": "1"
+ },
+ "variants": {
+  "turb0": {
+   "r_smokeTurbulence": "0"
+  },
+  "turb1": {
+   "r_smokeTurbulence": "1"
+  }
+ },
+ "latched": true,
+ "quality": "lossless",
+ "look": "showcase-v3",
+ "notes": "06c re-shoot candidate (director's note: lingering smoke with traffic). Index: 16 trails through a 220-unit ball at [-1281, -158, 449] in the 3 s before 172.1; walkers 1, missiles after 5, rails after 0."
+}
