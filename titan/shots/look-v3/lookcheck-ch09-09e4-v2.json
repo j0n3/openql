@@ -1,0 +1,22 @@
+{
+ "id": "lookcheck-ch09-09e4-v2",
+ "map": "deepinside",
+ "demo": "steam/DOM-j0n3-deepinside-2025_10_10-23_14_06.dm_91",
+ "start": 193.6,
+ "end": 196.6,
+ "timescale": 1.0,
+ "camera": [
+  "dc move 193.6 196.6 -46,-832,928 -62,-830,918 55 linear 50.9,-177.4,0",
+  "dc rack 194.7 195.7 h2 -135,-848,825 smooth"
+ ],
+ "base_cvars": {
+  "r_dofStrength": "0.5"
+ },
+ "variants": {
+  "on": {}
+ },
+ "latched": true,
+ "quality": "master",
+ "notes": "look v2 vs v3 check (round 6): copy of shots/09-edgechips/09e4-rack-daylight.json (read only), variant on, still at 194.2.",
+ "look": "showcase-v2"
+}

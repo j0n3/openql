@@ -1,0 +1,19 @@
+{
+ "id": "lookcheck-cold-00e-v2",
+ "map": "okremix",
+ "demo": "steam/CA-j0n3-okremix-2025_05_16-19_27_28.dm_91",
+ "start": 417.74,
+ "end": 418.6,
+ "timescale": 0.25,
+ "quality": "master",
+ "latched": true,
+ "camera": [
+  "dc vertigo 417.0 419.0 -288,2412,810 280 280 37.8 280 15 linear"
+ ],
+ "base_cvars": {},
+ "variants": {
+  "L9-grade": {}
+ },
+ "notes": "look v2 vs v3 check (round 6): copy of shots/00-cold/00e-unfreeze-v2.json (read only), variant L9-grade, still at 417.95.",
+ "look": "showcase-v2"
+}

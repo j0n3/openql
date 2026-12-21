@@ -1,0 +1,27 @@
+{
+ "map": "okremix",
+ "demo": "steam/CA-j0n3-okremix-2025_05_16-19_27_28.dm_91",
+ "start": 281.2,
+ "end": 282.0,
+ "timescale": 1.0,
+ "camera": [
+  "dc move 0 99999 -343,2316,784 -343,2316,784 75 linear 0,-90,0"
+ ],
+ "base_cvars": {},
+ "latched": true,
+ "quality": "master",
+ "id": "scout-gore-magenta",
+ "variants": {
+  "look": {},
+  "impacts0": {
+   "cg_eventFxImpacts": "0"
+  },
+  "q1": {
+   "cg_goreQuality": "1"
+  },
+  "gore0": {
+   "cg_gore": "0"
+  }
+ },
+ "notes": "ch12 magenta blood diagnosis: kill frame 281.32 with the look, without event impacts, gore quality 1, gore off."
+}

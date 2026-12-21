@@ -1,0 +1,32 @@
+{
+ "cold-freeze": {
+  "mean_dY": 5.36,
+  "pct_gt8": 12.15,
+  "polluted": "scout/ws-check/wscheck-cold-freeze-polluted/L9-grade_t417.74.jpg",
+  "clean": "scout/ws-check/wscheck-cold-freeze-clean/L9-grade_t417.74.jpg"
+ },
+ "lg1": {
+  "mean_dY": 1.41,
+  "pct_gt8": 1.95,
+  "polluted": "scout/ws-check/wscheck-lg1-polluted/on_t66.9.jpg",
+  "clean": "scout/ws-check/wscheck-lg1-clean/on_t66.9.jpg"
+ },
+ "plasma": {
+  "mean_dY": 0.61,
+  "pct_gt8": 0.53,
+  "polluted": "scout/ws-check/wscheck-plasma-polluted/on_t105.9.jpg",
+  "clean": "scout/ws-check/wscheck-plasma-clean/on_t105.9.jpg"
+ },
+ "rail1": {
+  "mean_dY": 0.68,
+  "pct_gt8": 0.85,
+  "polluted": "scout/ws-check/wscheck-rail1-polluted/rs1_t74.7.jpg",
+  "clean": "scout/ws-check/wscheck-rail1-clean/rs1_t74.7.jpg"
+ },
+ "railkill": {
+  "mean_dY": 0.89,
+  "pct_gt8": 1.61,
+  "polluted": "scout/ws-check/wscheck-railkill-polluted/on_t281.25.jpg",
+  "clean": "scout/ws-check/wscheck-railkill-clean/on_t281.25.jpg"
+ }
+}

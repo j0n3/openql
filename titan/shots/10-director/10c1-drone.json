@@ -1,0 +1,23 @@
+{
+ "map": "okremix",
+ "demo": "steam/CA-j0n3-okremix-2025_05_16-19_27_28.dm_91",
+ "start": 414.0,
+ "end": 420.0,
+ "timescale": 1.0,
+ "base_cvars": {},
+ "variants": {
+  "on": {}
+ },
+ "latched": true,
+ "quality": "master",
+ "look": "showcase-v3",
+ "id": "10c1-drone",
+ "camera": [
+  "dc key 414.0 -236 2080 900 11.2 82.0 0 80",
+  "dc key 415.5 -215 2230 870 9.1 106.3 0 80",
+  "dc key 417.0 -250 2350 850 -10.1 116.6 0 80",
+  "dc key 418.5 -300 2450 870 -18.3 96.3 0 80",
+  "dc key 420.0 -310 2540 900 -0.0 102.5 0 80"
+ ],
+ "notes": "10c drone flight: dc key spline (5 keys) down the cold-open corridor at 1x, through the 417.8 kill. Keys: [[414.0, [-236, 2080, 900]], [415.5, [-215, 2230, 870]], [417.0, [-250, 2350, 850]], [418.5, [-300, 2450, 870]], [420.0, [-310, 2540, 900]]]"
+}

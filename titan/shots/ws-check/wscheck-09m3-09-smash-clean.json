@@ -1,0 +1,18 @@
+{
+ "id": "wscheck-09m3-09-smash-clean",
+ "map": "smash",
+ "demo": "steam/CA-smash-2026_01_15-01_12_51.dm_91",
+ "start": 226.5,
+ "end": 227.5,
+ "timescale": 1.0,
+ "camera": [
+  "dc move 0 99999 -4.55,1381.03,1801.12 -4.55,1381.03,1801.12 100 linear -309.77,295.20,0"
+ ],
+ "base_cvars": {},
+ "variants": {
+  "on": {}
+ },
+ "latched": true,
+ "quality": "master",
+ "notes": "workshop-pack A/B (round 6): shots/09-edgechips/09m3-09-smash.json, clean home."
+}

@@ -1,0 +1,18 @@
+{
+ "id": "wscheck-09m3-02-okremix-clean",
+ "map": "okremix",
+ "demo": "steam/CA-okremix-2026_11_18-17_11_48.dm_91",
+ "start": 156.3,
+ "end": 157.3,
+ "timescale": 1.0,
+ "camera": [
+  "dc move 0 99999 -1107.09,2565.93,1381.89 -1107.09,2565.93,1381.89 70 linear -44.70,4.92,0"
+ ],
+ "base_cvars": {},
+ "variants": {
+  "on": {}
+ },
+ "latched": true,
+ "quality": "master",
+ "notes": "workshop-pack A/B (round 6): shots/09-edgechips/09m3-02-okremix.json, clean home."
+}

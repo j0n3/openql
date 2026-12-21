@@ -1,0 +1,23 @@
+{
+ "id": "lookcheck-su-11a3-v2",
+ "map": "retribution",
+ "demo": "steam/CA-retribution-2026_02_23-23_35_40.dm_91",
+ "start": 30,
+ "end": 36,
+ "timescale": 1.0,
+ "variants": {
+  "on": {}
+ },
+ "quality": "master",
+ "base_cvars": {},
+ "latched": true,
+ "camera": [
+  "dc key 30 -40 -800 -350 8 0 0 80",
+  "dc key 32 140 -800 -350 7 0 0 80",
+  "dc key 34 330 -800 -344 2 0 0 80",
+  "dc key 35.2 430 -800 -336 -12 0 0 80",
+  "dc key 36 470 -800 -330 -24 0 0 80"
+ ],
+ "notes": "look v2 vs v3 check (round 6): copy of shots/11-lava/11a3-drone-entry.json (read only), variant on, still at 33.0.",
+ "look": "showcase-v2"
+}

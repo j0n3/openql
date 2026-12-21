@@ -26,5 +26,6 @@
  "demo": "steam/DOM-j0n3-deepinside-2025_10_10-23_14_06.dm_91",
  "start": 80.7,
  "end": 81.06,
- "notes": "13d impact debris in bullet time: a rocket into the stone wall at (1183,1114,426), frozen 0.225 s after the hit when the chips have flown out, orbit 215->160 deg at 250->200 u (take3; take2 froze at 0.035 s, too early, too close)."
+ "notes": "13d impact debris in bullet time: a rocket into the stone wall at (1183,1114,426), frozen 0.225 s after the hit when the chips have flown out, orbit 215->160 deg at 250->200 u (take3; take2 froze at 0.035 s, too early, too close). [r7] retaken in home-clean (no stock-overriding workshop packs: the r6 takes still had a pink weapon reskin and replaced explosion sprites); takes suffixed -r7.",
+ "look": "showcase-v3"
 }

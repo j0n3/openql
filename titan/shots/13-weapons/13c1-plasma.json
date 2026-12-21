@@ -30,5 +30,6 @@
  "demo": "steam/DOM-j0n3-deepinside-2025_10_10-23_14_06.dm_91",
  "start": 105.3,
  "end": 111.0,
- "notes": "13c plasma styles 1..7, 0.785 s each over the demo player's 5.5 s plasma burst, over-the-shoulder camera."
+ "notes": "13c plasma styles 1..7, 0.785 s each over the demo player's 5.5 s plasma burst, over-the-shoulder camera. [r7] retaken in home-clean (no stock-overriding workshop packs: the r6 takes still had a pink weapon reskin and replaced explosion sprites); takes suffixed -r7.",
+ "look": "showcase-v3"
 }

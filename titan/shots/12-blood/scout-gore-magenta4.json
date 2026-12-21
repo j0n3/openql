@@ -1,0 +1,26 @@
+{
+ "map": "okremix",
+ "demo": "steam/CA-j0n3-okremix-2025_05_16-19_27_28.dm_91",
+ "start": 281.2,
+ "end": 282.0,
+ "timescale": 1.0,
+ "camera": [
+  "dc move 0 99999 -343,2316,784 -343,2316,784 75 linear 0,-90,0"
+ ],
+ "base_cvars": {},
+ "latched": true,
+ "quality": "master",
+ "id": "scout-gore-magenta4",
+ "variants": {
+  "soft0": {
+   "r_softSprites": "0"
+  },
+  "ob1": {
+   "r_overBrightBits": "1"
+  },
+  "gq0": {
+   "cg_goreQuality": "0"
+  }
+ },
+ "notes": "ch12 magenta diagnosis, round 2: the burst survives cg_gore 0; which effect draws it."
+}

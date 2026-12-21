@@ -26,5 +26,6 @@
  "demo": "steam/DOM-j0n3-deepinside-2025_10_10-23_14_06.dm_91",
  "start": 79.4,
  "end": 80.7,
- "notes": "13e r_shockwave Flicker: two rockets burst on the floor ~170 u from a handheld camera (79.775 and 80.45), 0.5x."
+ "notes": "13e r_shockwave Flicker: two rockets burst on the floor ~170 u from a handheld camera (79.775 and 80.45), 0.5x. [r7] retaken in home-clean (no stock-overriding workshop packs: the r6 takes still had a pink weapon reskin and replaced explosion sprites); takes suffixed -r7.",
+ "look": "showcase-v3"
 }

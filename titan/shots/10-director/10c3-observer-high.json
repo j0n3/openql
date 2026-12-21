@@ -1,0 +1,19 @@
+{
+ "map": "okremix",
+ "demo": "steam/CA-j0n3-okremix-2025_05_16-19_27_28.dm_91",
+ "start": 414.0,
+ "end": 420.0,
+ "timescale": 1.0,
+ "base_cvars": {},
+ "variants": {
+  "on": {}
+ },
+ "latched": true,
+ "quality": "master",
+ "look": "showcase-v3",
+ "id": "10c3-observer-high",
+ "camera": [
+  "dc move 0 99999 -290,1850,1120 -290,1850,1120 85 linear 25,86,0"
+ ],
+ "notes": "10c observer v2: high, behind K1, looking down the drone path so the spline spreads up the frame (10c2 folded K5 onto K1)."
+}

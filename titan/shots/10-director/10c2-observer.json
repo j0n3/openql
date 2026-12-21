@@ -1,0 +1,19 @@
+{
+ "map": "okremix",
+ "demo": "steam/CA-j0n3-okremix-2025_05_16-19_27_28.dm_91",
+ "start": 414.0,
+ "end": 420.0,
+ "timescale": 1.0,
+ "base_cvars": {},
+ "variants": {
+  "on": {}
+ },
+ "latched": true,
+ "quality": "master",
+ "look": "showcase-v3",
+ "id": "10c2-observer",
+ "camera": [
+  "dc move 0 99999 -335,2678,900 -335,2678,900 80 linear 4.7,-81,0"
+ ],
+ "notes": "10c observer: fixed camera at the far end of the corridor looking back along the drone path (for the spline overlay)."
+}

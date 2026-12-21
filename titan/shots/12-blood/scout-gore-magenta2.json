@@ -1,0 +1,34 @@
+{
+ "map": "okremix",
+ "demo": "steam/CA-j0n3-okremix-2025_05_16-19_27_28.dm_91",
+ "start": 281.2,
+ "end": 282.0,
+ "timescale": 1.0,
+ "camera": [
+  "dc move 0 99999 -343,2316,784 -343,2316,784 75 linear 0,-90,0"
+ ],
+ "base_cvars": {},
+ "latched": true,
+ "quality": "master",
+ "id": "scout-gore-magenta2",
+ "variants": {
+  "railfx0": {
+   "cg_eventFxRail": "0"
+  },
+  "blood0": {
+   "cg_blood": "0",
+   "com_blood": "0"
+  },
+  "q3gibs0": {
+   "cg_useQ3gibs": "0"
+  },
+  "debris0": {
+   "cg_impactDebris": "0"
+  },
+  "lightfx0": {
+   "cg_lightFx": "0",
+   "cg_lightFxRailBeam": "0"
+  }
+ },
+ "notes": "ch12 magenta diagnosis, round 2: the burst survives cg_gore 0; which effect draws it."
+}

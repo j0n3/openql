@@ -27,5 +27,6 @@
  "demo": "steam/FFA-j0n3-quarantine-2025_05_25-04_22_04.dm_91",
  "start": 362.6,
  "end": 364.15,
- "notes": "13c gauntlet styles 0..3 at 0.35x: a gauntlet duel (demo player and an opponent), orbit around the pair, ~1 s of video per style."
+ "notes": "13c gauntlet styles 0..3 at 0.35x: a gauntlet duel (demo player and an opponent), orbit around the pair, ~1 s of video per style. [r7] retaken in home-clean (no stock-overriding workshop packs: the r6 takes still had a pink weapon reskin and replaced explosion sprites); takes suffixed -r7.",
+ "look": "showcase-v3"
 }

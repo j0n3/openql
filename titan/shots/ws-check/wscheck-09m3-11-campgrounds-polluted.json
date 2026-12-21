@@ -1,0 +1,18 @@
+{
+ "id": "wscheck-09m3-11-campgrounds-polluted",
+ "map": "campgrounds",
+ "demo": "steam/FFA-j0n3-campgrounds-2026_02_20-20_29_38.dm_91",
+ "start": 211.7,
+ "end": 212.7,
+ "timescale": 1.0,
+ "camera": [
+  "dc move 0 99999 390.97,-885.17,803.06 390.97,-885.17,803.06 100 linear -52.77,13.17,0"
+ ],
+ "base_cvars": {},
+ "variants": {
+  "on": {}
+ },
+ "latched": true,
+ "quality": "master",
+ "notes": "workshop-pack A/B (round 6): shots/09-edgechips/09m3-11-campgrounds.json, polluted home."
+}

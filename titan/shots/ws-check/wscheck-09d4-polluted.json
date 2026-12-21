@@ -1,0 +1,27 @@
+{
+ "id": "wscheck-09d4-polluted",
+ "map": "deepinside",
+ "demo": "steam/DOM-j0n3-deepinside-2025_10_10-23_14_06.dm_91",
+ "start": 183.7,
+ "end": 191.7,
+ "timescale": 1.0,
+ "camera": [
+  "dc move 183.7 191.7 -73,-799,845 -79,-805,843 100 linear",
+  "dc look 183.7 191.7 -135,-848,825",
+  "dc zoom 184.7 184.85 100 40 out",
+  "dc zoom 184.85 191.7 40 40 linear",
+  "dc shake 184.7 185.7 0.4 1.5",
+  "dc focus 183.7 191.7 -135,-848,825"
+ ],
+ "base_cvars": {
+  "r_dofStrength": "0.3"
+ },
+ "variants": {
+  "on": {
+   "r_edgeChip": "1"
+  }
+ },
+ "latched": true,
+ "quality": "lossless",
+ "notes": "workshop-pack A/B (round 6): shots/09-edgechips/09d4-tvzoom-joint-long.json, polluted home."
+}

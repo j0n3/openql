@@ -1,0 +1,164 @@
+{
+ "00a": {
+  "src": "shots/00-cold/00a-approach-v2.json",
+  "t": 417.17,
+  "mean_dY": 0.0,
+  "pct_gt8": 0.0,
+  "max_tile_dY": 0.0,
+  "polluted": "scout/ws-check/wscheck-00a-polluted/L0-stock_t417.17.jpg",
+  "clean": "scout/ws-check/wscheck-00a-clean/L0-stock_t417.17.jpg"
+ },
+ "09b2": {
+  "src": "shots/09-edgechips/09b2-ledge-flicker.json",
+  "t": 200.3,
+  "mean_dY": 0.5,
+  "pct_gt8": 0.28,
+  "max_tile_dY": 1.08,
+  "polluted": "scout/ws-check/wscheck-09b2-polluted/on_t200.3.jpg",
+  "clean": "scout/ws-check/wscheck-09b2-clean/on_t200.3.jpg"
+ },
+ "09c2": {
+  "src": "shots/09-edgechips/09c2-silhouette-wipe.json",
+  "t": 411.2,
+  "mean_dY": 0.41,
+  "pct_gt8": 0.2,
+  "max_tile_dY": 0.98,
+  "polluted": "scout/ws-check/wscheck-09c2-polluted/on_t411.2.jpg",
+  "clean": "scout/ws-check/wscheck-09c2-clean/on_t411.2.jpg"
+ },
+ "09d4": {
+  "src": "shots/09-edgechips/09d4-tvzoom-joint-long.json",
+  "t": 187.7,
+  "mean_dY": 0.39,
+  "pct_gt8": 0.5,
+  "max_tile_dY": 2.21,
+  "polluted": "scout/ws-check/wscheck-09d4-polluted/on_t187.7.jpg",
+  "clean": "scout/ws-check/wscheck-09d4-clean/on_t187.7.jpg"
+ },
+ "09e4": {
+  "src": "shots/09-edgechips/09e4-rack-daylight.json",
+  "t": 195.1,
+  "mean_dY": 0.31,
+  "pct_gt8": 0.22,
+  "max_tile_dY": 0.62,
+  "polluted": "scout/ws-check/wscheck-09e4-polluted/on_t195.1.jpg",
+  "clean": "scout/ws-check/wscheck-09e4-clean/on_t195.1.jpg"
+ },
+ "09g2": {
+  "src": "shots/09-edgechips/09g2-grid-edge.json",
+  "t": 410.7,
+  "mean_dY": 0.27,
+  "pct_gt8": 0.42,
+  "max_tile_dY": 1.39,
+  "polluted": "scout/ws-check/wscheck-09g2-polluted/chip1_t410.7.jpg",
+  "clean": "scout/ws-check/wscheck-09g2-clean/chip1_t410.7.jpg"
+ },
+ "09m3-01-japanesecastles": {
+  "src": "shots/09-edgechips/09m3-01-japanesecastles.json",
+  "t": 365.7,
+  "mean_dY": 0.38,
+  "pct_gt8": 0.13,
+  "max_tile_dY": 1.23,
+  "polluted": "scout/ws-check/wscheck-09m3-01-japanesecastles-polluted/on_t365.7.jpg",
+  "clean": "scout/ws-check/wscheck-09m3-01-japanesecastles-clean/on_t365.7.jpg"
+ },
+ "09m3-02-okremix": {
+  "src": "shots/09-edgechips/09m3-02-okremix.json",
+  "t": 156.8,
+  "mean_dY": 0.25,
+  "pct_gt8": 0.22,
+  "max_tile_dY": 0.46,
+  "polluted": "scout/ws-check/wscheck-09m3-02-okremix-polluted/on_t156.8.jpg",
+  "clean": "scout/ws-check/wscheck-09m3-02-okremix-clean/on_t156.8.jpg"
+ },
+ "09m3-03-eviscerated": {
+  "src": "shots/09-edgechips/09m3-03-eviscerated.json",
+  "t": 414.5,
+  "mean_dY": 0.23,
+  "pct_gt8": 0.26,
+  "max_tile_dY": 0.54,
+  "polluted": "scout/ws-check/wscheck-09m3-03-eviscerated-polluted/on_t414.5.jpg",
+  "clean": "scout/ws-check/wscheck-09m3-03-eviscerated-clean/on_t414.5.jpg"
+ },
+ "09m3-04-theatreofpain": {
+  "src": "shots/09-edgechips/09m3-04-theatreofpain.json",
+  "t": 233.8,
+  "mean_dY": 0.26,
+  "pct_gt8": 0.16,
+  "max_tile_dY": 0.64,
+  "polluted": "scout/ws-check/wscheck-09m3-04-theatreofpain-polluted/on_t233.8.jpg",
+  "clean": "scout/ws-check/wscheck-09m3-04-theatreofpain-clean/on_t233.8.jpg"
+ },
+ "09m3-05-deepinside": {
+  "src": "shots/09-edgechips/09m3-05-deepinside.json",
+  "t": 183.7,
+  "mean_dY": 0.54,
+  "pct_gt8": 0.16,
+  "max_tile_dY": 1.74,
+  "polluted": "scout/ws-check/wscheck-09m3-05-deepinside-polluted/on_t183.7.jpg",
+  "clean": "scout/ws-check/wscheck-09m3-05-deepinside-clean/on_t183.7.jpg"
+ },
+ "09m3-06-longestyard": {
+  "src": "shots/09-edgechips/09m3-06-longestyard.json",
+  "t": 197.8,
+  "mean_dY": 0.55,
+  "pct_gt8": 0.28,
+  "max_tile_dY": 1.26,
+  "polluted": "scout/ws-check/wscheck-09m3-06-longestyard-polluted/on_t197.8.jpg",
+  "clean": "scout/ws-check/wscheck-09m3-06-longestyard-clean/on_t197.8.jpg"
+ },
+ "09m3-07-hiddenfortress": {
+  "src": "shots/09-edgechips/09m3-07-hiddenfortress.json",
+  "t": 469.2,
+  "mean_dY": 0.27,
+  "pct_gt8": 0.12,
+  "max_tile_dY": 0.86,
+  "polluted": "scout/ws-check/wscheck-09m3-07-hiddenfortress-polluted/on_t469.2.jpg",
+  "clean": "scout/ws-check/wscheck-09m3-07-hiddenfortress-clean/on_t469.2.jpg"
+ },
+ "09m3-08-thunderstruck": {
+  "src": "shots/09-edgechips/09m3-08-thunderstruck.json",
+  "t": 147.8,
+  "mean_dY": 0.52,
+  "pct_gt8": 0.49,
+  "max_tile_dY": 1.86,
+  "polluted": "scout/ws-check/wscheck-09m3-08-thunderstruck-polluted/on_t147.8.jpg",
+  "clean": "scout/ws-check/wscheck-09m3-08-thunderstruck-clean/on_t147.8.jpg"
+ },
+ "09m3-09-smash": {
+  "src": "shots/09-edgechips/09m3-09-smash.json",
+  "t": 227.0,
+  "mean_dY": 0.38,
+  "pct_gt8": 0.1,
+  "max_tile_dY": 0.6,
+  "polluted": "scout/ws-check/wscheck-09m3-09-smash-polluted/on_t227.0.jpg",
+  "clean": "scout/ws-check/wscheck-09m3-09-smash-clean/on_t227.0.jpg"
+ },
+ "09m3-10-quarantine": {
+  "src": "shots/09-edgechips/09m3-10-quarantine.json",
+  "t": 217.8,
+  "mean_dY": 0.58,
+  "pct_gt8": 0.09,
+  "max_tile_dY": 1.46,
+  "polluted": "scout/ws-check/wscheck-09m3-10-quarantine-polluted/on_t217.8.jpg",
+  "clean": "scout/ws-check/wscheck-09m3-10-quarantine-clean/on_t217.8.jpg"
+ },
+ "09m3-11-campgrounds": {
+  "src": "shots/09-edgechips/09m3-11-campgrounds.json",
+  "t": 212.2,
+  "mean_dY": 0.5,
+  "pct_gt8": 0.09,
+  "max_tile_dY": 2.55,
+  "polluted": "scout/ws-check/wscheck-09m3-11-campgrounds-polluted/on_t212.2.jpg",
+  "clean": "scout/ws-check/wscheck-09m3-11-campgrounds-clean/on_t212.2.jpg"
+ },
+ "09m3-12-almostlost": {
+  "src": "shots/09-edgechips/09m3-12-almostlost.json",
+  "t": 151.1,
+  "mean_dY": 0.53,
+  "pct_gt8": 0.35,
+  "max_tile_dY": 2.38,
+  "polluted": "scout/ws-check/wscheck-09m3-12-almostlost-polluted/on_t151.1.jpg",
+  "clean": "scout/ws-check/wscheck-09m3-12-almostlost-clean/on_t151.1.jpg"
+ }
+}

@@ -39,5 +39,6 @@
  "demo": "steam/DOM-j0n3-deepinside-2025_10_10-23_14_06.dm_91",
  "start": 74.45,
  "end": 75.95,
- "notes": "13a the six rail styles: the demo player's rail at 74.575 across the arena into the far wall, the same 1.5 s in six captures (cg_railStyle 1-6)."
+ "notes": "13a the six rail styles: the demo player's rail at 74.575 across the arena into the far wall, the same 1.5 s in six captures (cg_railStyle 1-6). [r7] retaken in home-clean (no stock-overriding workshop packs: the r6 takes still had a pink weapon reskin and replaced explosion sprites); takes suffixed -r7.",
+ "look": "showcase-v3"
 }

@@ -1,0 +1,28 @@
+{
+ "camera": [
+  "dc ride 66.6 72.2 hpov 95 18 50 72"
+ ],
+ "base_cvars": {
+  "cg_gauntletFx": "1",
+  "cg_bulletFx": "1",
+  "cg_shotgunFx": "1",
+  "cg_nailFx": "1",
+  "cg_grenadeFx": "1",
+  "cg_bfgFx": "1",
+  "cg_weaponFxDetail": "2",
+  "cg_lightningStyle": "1"
+ },
+ "variants": {
+  "on": {}
+ },
+ "latched": true,
+ "quality": "master",
+ "timescale": 0.65,
+ "id": "wscheck-lg1-polluted",
+ "map": "deepinside",
+ "demo": "steam/DOM-j0n3-deepinside-2025_10_10-23_14_06.dm_91",
+ "start": 66.65,
+ "end": 72.11,
+ "notes": "workshop-pack A/B (round 6): shots/13-weapons/13b2-lg-catalogue-ride.json with the polluted capture home.",
+ "look": "showcase-v3"
+}

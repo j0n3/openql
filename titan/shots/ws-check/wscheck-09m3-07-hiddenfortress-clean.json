@@ -1,0 +1,18 @@
+{
+ "id": "wscheck-09m3-07-hiddenfortress-clean",
+ "map": "hiddenfortress",
+ "demo": "steam/CA-j0n3-hiddenfortress-2026_12_01-01_03_47.dm_91",
+ "start": 468.7,
+ "end": 469.7,
+ "timescale": 1.0,
+ "camera": [
+  "dc move 0 99999 -753.26,-1421.64,792.64 -753.26,-1421.64,792.64 70 linear -13.03,212.37,0"
+ ],
+ "base_cvars": {},
+ "variants": {
+  "on": {}
+ },
+ "latched": true,
+ "quality": "master",
+ "notes": "workshop-pack A/B (round 6): shots/09-edgechips/09m3-07-hiddenfortress.json, clean home."
+}
