@@ -266,12 +266,16 @@ void main()
 	vec2 uv0 = uv - flow * ph0 * period + jump0;
 	vec2 uv1 = uv - flow * ph1 * period + jump1;
 
-	// falls and rivers are stretched along the flow
+	// falls and rivers are stretched along the flow.  The direction is that of
+	// the river and the fall alone: they are the same across a surface, while
+	// the pool convection turns from place to place, and rotating the world
+	// plane by an angle that changes across it swirls the pattern into arcs.
 	vec2 stretch = vec2(1.0);
 	mat2 toFlow = mat2(1.0);
-	if (fast > 0.3 && dot(flow, flow) > 1.0)
+	vec2 along = river + down * 55.0 * steep;
+	if (fast > 0.3 && dot(along, along) > 1.0)
 	{
-		vec2 fd = normalize(flow);
+		vec2 fd = normalize(along);
 		toFlow = mat2(fd.y, fd.x, -fd.x, fd.y);
 		stretch = vec2(1.0, mix(1.0, 0.45, fast));
 	}
