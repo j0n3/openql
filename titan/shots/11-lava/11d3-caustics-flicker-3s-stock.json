@@ -1,0 +1,22 @@
+{
+ "id": "11d3-caustics-flicker-3s-stock",
+ "map": "dredwerkz",
+ "demo": "steam/CA-j0n3-dredwerkz-2025_05_28-01_38_52.dm_91",
+ "start": 100,
+ "end": 105,
+ "timescale": 1.0,
+ "latched": true,
+ "quality": "lossless",
+ "camera": [
+  "dc move 100 105 100,-1060,-300 100,-930,-300 90 linear 20.15,66.57,0"
+ ],
+ "base_cvars": {
+  "cg_ambientParticles": "0",
+  "com_seed": "1"
+ },
+ "variants": {
+  "stock": {}
+ },
+ "notes": "Three-state round: STOCK state (tools/looks/stock.json) for 11d3-caustics-flicker-3s, same camera and base cvars.",
+ "look": "stock"
+}

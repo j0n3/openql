@@ -1,0 +1,25 @@
+{
+ "id": "05c4-freeze-volumetric-clean-stock",
+ "map": "hiddenfortress",
+ "demo": "steam/CA-hiddenfortress-2025_06_01-14_05_49.dm_91",
+ "start": 220.85,
+ "end": 221.1,
+ "timescale": 1.0,
+ "camera": [
+  "dc freeze 221.00 5",
+  "dc orbit 220.85 221.00 -427.8,-1005.5,353.9 140 18 334.08 334.08 80",
+  "dc orbit 221.00 226.00 -427.8,-1005.5,353.9 140 18 334.08 454.08 80 140 18 smooth"
+ ],
+ "base_cvars": {
+  "r_dlightVolumetricStrength": "0",
+  "com_seed": "1"
+ },
+ "variants": {
+  "stock": {}
+ },
+ "latched": true,
+ "quality": "master",
+ "notes": "Three-state round: STOCK state (tools/looks/stock.json) matched to 05c4-freeze-volumetric-clean/ramp (315 frames, build b27665d3): same camera, frames and base cvars; the subject's live ramps removed. Shot on build-lavaswirl (3e5b7943 = fork-build 5dfa161 + com_seed), home-seed-clean.",
+ "look": "stock",
+ "frames": 315
+}

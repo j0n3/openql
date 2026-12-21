@@ -1,0 +1,193 @@
+{
+ "id": "04-grading",
+ "title": "04 \u00b7 Colour grading",
+ "vars": {
+  "T": "/mnt/500ssd/showcase/takes",
+  "C": "/home/j0n3/showcase/comp",
+  "D": "/mnt/500ssd/showcase/comp",
+  "O": "/home/j0n3/showcase/overflow-2u"
+ },
+ "voice_dir": "/home/j0n3/showcase/overflow-2u/kit-2u/vo/film",
+ "output": {
+  "master": "/home/j0n3/showcase/overflow-2u/edit/04-grading/04-grading-rough-v4.mkv",
+  "proxy": "review/2u/edit/04-grading-rough-v4.mp4"
+ },
+ "audio": {
+  "game_db": 0,
+  "duck_db": -9,
+  "voice_db": 1.0
+ },
+ "end": {
+  "type": "fade",
+  "dur": 0.6
+ },
+ "clips": [
+  {
+   "name": "card",
+   "src": "${D}/04-grading/04-card.mov",
+   "in": 0,
+   "out": 3,
+   "marker": "04 \u00b7 Colour grading"
+  },
+  {
+   "name": "grid",
+   "src": "${O}/comp/04-grading/04a3-lut_grid4x3-next.mov",
+   "in": 0,
+   "out": 3.5,
+   "hold": 0.5
+  },
+  {
+   "name": "sweep",
+   "src": "${D}/04-grading/04b3-lut_strength.mov",
+   "in": 0,
+   "out": 5.0,
+   "trans": {
+    "type": "dissolve",
+    "dur": 0.4
+   }
+  },
+  {
+   "name": "tables",
+   "src": "${D}/04-grading/04c-counter_tables-v2.mov",
+   "in": 0,
+   "out": 3.5,
+   "hold": 0.6,
+   "trans": {
+    "type": "dissolve",
+    "dur": 0.3
+   }
+  },
+  {
+   "name": "code",
+   "src": "${D}/04-grading/04c-counter_code-v2.mov",
+   "in": 0,
+   "out": 3.0,
+   "hold": 4.0,
+   "trans": {
+    "type": "dissolve",
+    "dur": 0.3
+   }
+  },
+  {
+   "name": "footer",
+   "src": "${D}/04-grading/04z-cost_footer.mov",
+   "in": 0,
+   "out": 2.5,
+   "hold": 1.6,
+   "trans": {
+    "type": "dissolve",
+    "dur": 0.4
+   }
+  }
+ ],
+ "voice": [
+  {
+   "id": "04-01",
+   "clip": "grid",
+   "at": 0.5
+  },
+  {
+   "id": "04-02",
+   "clip": "sweep",
+   "at": 1.0
+  },
+  {
+   "id": "04-03",
+   "clip": "tables",
+   "at": 0.6
+  },
+  {
+   "id": "04-04",
+   "clip": "code",
+   "at": 0.1
+  },
+  {
+   "id": "04-05",
+   "clip": "code",
+   "at": 4.1
+  },
+  {
+   "id": "04-06",
+   "clip": "code",
+   "at": 6.4
+  }
+ ],
+ "sfx": [
+  {
+   "id": "hit",
+   "clip": "card",
+   "at": 0,
+   "gain": -2
+  },
+  {
+   "id": "whoosh",
+   "clip": "sweep",
+   "at": 0,
+   "gain": -12
+  },
+  {
+   "id": "riser",
+   "clip": "tables",
+   "at": 0,
+   "end_on": true,
+   "gain": -12
+  },
+  {
+   "id": "hit",
+   "clip": "tables",
+   "at": 0,
+   "gain": -4
+  },
+  {
+   "id": "tick",
+   "clip": "code",
+   "at": 0,
+   "gain": -6
+  },
+  {
+   "id": "hit",
+   "clip": "footer",
+   "at": 0,
+   "gain": -10
+  }
+ ],
+ "music_cues": [
+  {
+   "kind": "hit",
+   "note": "card slam",
+   "clip": "card",
+   "at": 0.0
+  },
+  {
+   "kind": "swell",
+   "note": "nine looks",
+   "clip": "grid",
+   "at": 0.0
+  },
+  {
+   "kind": "swell",
+   "note": "strength 0 -> 1",
+   "clip": "sweep",
+   "at": 0.5
+  },
+  {
+   "kind": "hit",
+   "note": "359,420 lands",
+   "clip": "tables",
+   "at": 0.0
+  },
+  {
+   "kind": "drop",
+   "note": "the code is small: comic beat",
+   "clip": "code",
+   "at": 0.0
+  },
+  {
+   "kind": "out",
+   "note": "chapter out",
+   "clip": "footer",
+   "at": 0.0
+  }
+ ],
+ "notes": "rough-v4: three-state comparisons STOCK -> OPENQL -> OPENQL + cvar. STOCK = tools/looks/stock.json (build-independent). OPENQL / subject takes on build-next (3e5b7943 lava fix + 2358b389 edge-chip net fix), com_seed 1; retribution lava (11b, 11c) reuses the b27665d3 seed takes (unchanged by the lava fix). Heat and debug views stay subject-only. Steps measured in review/checks/stock/steps/steps-next.md."
+}

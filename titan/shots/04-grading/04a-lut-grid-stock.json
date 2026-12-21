@@ -1,0 +1,25 @@
+{
+ "id": "04a-lut-grid-stock",
+ "map": "okremix",
+ "demo": "steam/CA-j0n3-okremix-2025_05_16-19_27_28.dm_91",
+ "start": 417.74,
+ "end": 417.75,
+ "timescale": 1.0,
+ "latched": true,
+ "quality": "lossless",
+ "base_cvars": {
+  "com_seed": "1",
+  "r_filmLutStrength": "1"
+ },
+ "variants": {
+  "stock": {}
+ },
+ "camera": [
+  "dc freeze 417.74 3.5",
+  "dc move 417.74 421.24 -200,2564,865 -218,2533,855 75 smooth",
+  "dc look 417.74 421.24 -288,2412,800"
+ ],
+ "notes": "Three-state round: STOCK state (tools/looks/stock.json) matched to 04a-lut-grid/lut_natural (211 frames, build b27665d3): same camera, frames and base cvars; the subject's live ramps removed. Shot on build-lavaswirl (3e5b7943 = fork-build 5dfa161 + com_seed), home-seed-clean.",
+ "look": "stock",
+ "frames": 211
+}

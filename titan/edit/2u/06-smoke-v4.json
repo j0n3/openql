@@ -1,0 +1,231 @@
+{
+ "id": "06-smoke",
+ "title": "06 \u00b7 Particles and smoke",
+ "vars": {
+  "T": "/mnt/500ssd/showcase/takes",
+  "C": "/home/j0n3/showcase/comp",
+  "D": "/mnt/500ssd/showcase/comp",
+  "O": "/home/j0n3/showcase/overflow-2u"
+ },
+ "voice_dir": "/home/j0n3/showcase/overflow-2u/kit-2u/vo/film",
+ "output": {
+  "master": "/home/j0n3/showcase/overflow-2u/edit/06-smoke/06-smoke-rough-v4.mkv",
+  "proxy": "review/2u/edit/06-smoke-rough-v4.mp4"
+ },
+ "audio": {
+  "game_db": 0,
+  "duck_db": -9,
+  "voice_db": 1.0
+ },
+ "end": {
+  "type": "fade",
+  "dur": 0.6
+ },
+ "clips": [
+  {
+   "name": "card",
+   "src": "${D}/06-smoke/06-card-v2.mov",
+   "in": 0,
+   "out": 3,
+   "marker": "06 \u00b7 Particles and smoke"
+  },
+  {
+   "name": "trail",
+   "src": "${T}/06-smoke/06a2-drone-trail-clean/on.mkv",
+   "in": 0,
+   "out": 4.0
+  },
+  {
+   "name": "grid",
+   "src": "${O}/comp/06-smoke/06b4-smoke_grid3-next.mov",
+   "in": 0,
+   "out": 5.5,
+   "trans": {
+    "type": "dissolve",
+    "dur": 0.3
+   }
+  },
+  {
+   "name": "turb",
+   "src": "${O}/comp/06-smoke/06c3-turbulence_flicker3-next.mov",
+   "in": 0,
+   "out": 3.9,
+   "trans": {
+    "type": "dissolve",
+    "dur": 0.3
+   }
+  },
+  {
+   "name": "turbheat",
+   "src": "${O}/comp/06-smoke/06c-turbulence_heat-next.mov",
+   "in": 0,
+   "out": 2.5,
+   "trans": {
+    "type": "dissolve",
+    "dur": 0.3
+   }
+  },
+  {
+   "name": "beam",
+   "src": "${T}/06-smoke/06d2-beam-dust-clean/on.mkv",
+   "in": 1.0,
+   "out": 3.0,
+   "game": true,
+   "trans": {
+    "type": "dissolve",
+    "dur": 0.4
+   }
+  },
+  {
+   "name": "fish",
+   "src": "${T}/06-smoke/06d4-fish-push/on.mkv",
+   "in": 0.5,
+   "out": 2.5,
+   "hold": 1.0,
+   "game": true,
+   "trans": {
+    "type": "dissolve",
+    "dur": 0.4
+   }
+  },
+  {
+   "name": "footer",
+   "src": "${D}/06-smoke/06z-cost_footer.mov",
+   "in": 0,
+   "out": 2.5,
+   "hold": 0.6,
+   "trans": {
+    "type": "dissolve",
+    "dur": 0.4
+   }
+  }
+ ],
+ "voice": [
+  {
+   "id": "06-01",
+   "clip": "trail",
+   "at": 1.0
+  },
+  {
+   "id": "06-02",
+   "clip": "grid",
+   "at": 0.3
+  },
+  {
+   "id": "06-03",
+   "clip": "turb",
+   "at": 0.4
+  },
+  {
+   "id": "06-04",
+   "clip": "fish",
+   "at": 1.3
+  },
+  {
+   "id": "06-05",
+   "clip": "fish",
+   "at": 2.2
+  }
+ ],
+ "sfx": [
+  {
+   "id": "hit",
+   "clip": "card",
+   "at": 0,
+   "gain": -2
+  },
+  {
+   "id": "whoosh",
+   "clip": "trail",
+   "at": 0,
+   "gain": -12
+  },
+  {
+   "id": "hit",
+   "clip": "footer",
+   "at": 0,
+   "gain": -10
+  },
+  {
+   "id": "click",
+   "clip": "turb",
+   "at": 0.6,
+   "gain": 0
+  },
+  {
+   "id": "click",
+   "clip": "turb",
+   "at": 1.15,
+   "gain": 0
+  },
+  {
+   "id": "click",
+   "clip": "turb",
+   "at": 1.7,
+   "gain": 0
+  },
+  {
+   "id": "click",
+   "clip": "turb",
+   "at": 2.25,
+   "gain": 0
+  },
+  {
+   "id": "click",
+   "clip": "turb",
+   "at": 2.8,
+   "gain": 0
+  },
+  {
+   "id": "click",
+   "clip": "turb",
+   "at": 3.35,
+   "gain": 0
+  }
+ ],
+ "music_cues": [
+  {
+   "kind": "hit",
+   "note": "card slam",
+   "clip": "card",
+   "at": 0.0
+  },
+  {
+   "kind": "swell",
+   "note": "drone in the frozen smoke",
+   "clip": "trail",
+   "at": 0.0
+  },
+  {
+   "kind": "hit",
+   "note": "stickers / lit / volume grid lands",
+   "clip": "grid",
+   "at": 0.0
+  },
+  {
+   "kind": "swell",
+   "note": "turbulence flicker",
+   "clip": "turb",
+   "at": 0.0
+  },
+  {
+   "kind": "drop",
+   "note": "fish swim in",
+   "clip": "fish",
+   "at": 1.0
+  },
+  {
+   "kind": "hit",
+   "note": "Ryan: Fish.",
+   "clip": "fish",
+   "at": 1.3
+  },
+  {
+   "kind": "out",
+   "note": "chapter out",
+   "clip": "footer",
+   "at": 0.0
+  }
+ ],
+ "notes": "rough-v4: three-state comparisons STOCK -> OPENQL -> OPENQL + cvar. STOCK = tools/looks/stock.json (build-independent). OPENQL / subject takes on build-next (3e5b7943 lava fix + 2358b389 edge-chip net fix), com_seed 1; retribution lava (11b, 11c) reuses the b27665d3 seed takes (unchanged by the lava fix). Heat and debug views stay subject-only. Steps measured in review/checks/stock/steps/steps-next.md."
+}

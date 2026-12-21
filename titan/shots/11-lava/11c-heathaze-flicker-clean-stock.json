@@ -1,0 +1,22 @@
+{
+ "id": "11c-heathaze-flicker-clean-stock",
+ "map": "retribution",
+ "demo": "steam/CA-retribution-2026_02_23-23_35_40.dm_91",
+ "base_cvars": {
+  "com_seed": "1"
+ },
+ "latched": false,
+ "start": 30,
+ "end": 35,
+ "timescale": 1.0,
+ "quality": "lossless",
+ "variants": {
+  "stock": {}
+ },
+ "camera": [
+  "dc move 30 35 -30,-800,-340 -30,-800,-340 40 linear 2.53,0,0"
+ ],
+ "notes": "Three-state round: STOCK state (tools/looks/stock.json) matched to 11c-heathaze-flicker-clean/on (300 frames, build b27665d3): same camera, frames and base cvars; the subject's live ramps removed. Shot on build-lavaswirl (3e5b7943 = fork-build 5dfa161 + com_seed), home-seed-clean.",
+ "look": "stock",
+ "frames": 300
+}
