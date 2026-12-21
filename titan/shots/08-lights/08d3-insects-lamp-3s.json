@@ -1,0 +1,25 @@
+{
+ "camera": [
+  "dc key 304.0 -140 50 100 0 165 0 50",
+  "dc key 310.0 -160 64 82 0 180 0 40",
+  "dc look 304.0 310.0 -193,64,110",
+  "dc ramp cg_lampInsects 304.0 304.01 0 0",
+  "dc ramp cg_lampInsects 306.0 306.01 0 1"
+ ],
+ "base_cvars": {
+  "com_seed": "1"
+ },
+ "variants": {
+  "on": {}
+ },
+ "latched": true,
+ "quality": "master",
+ "timescale": 1.0,
+ "look": "showcase-v3",
+ "id": "08d3-insects-lamp-3s",
+ "map": "eviscerated",
+ "demo": "steam/CA-j0n3-eviscerated-2026_07_24-02_11_57.dm_91",
+ "start": 304.0,
+ "end": 310.0,
+ "notes": "ch08d v3: eviscerated ceiling lamp (beamList cone 17), camera path between two points checked to have a PVS cluster (in the room), aimed at the insects' home (dc look), fov 50->40; cg_lampInsects 0 (0-2 s), 1 (2-6 s). Stock build. | three-state round: OPENQL/subject states on build-next (b27665d3 seed + 1f366a0 lava fix + 19a6012 net z-fight fix), look v3, com_seed 1."
+}

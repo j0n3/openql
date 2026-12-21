@@ -1,0 +1,33 @@
+{
+ "camera": [
+  "dc orbit 362.6 364.2 370,270,690 150 20 200 250 70",
+  "dc ramp cg_gauntletStyle 362.650 362.655 0 0 linear",
+  "dc ramp cg_gauntletStyle 363.020 363.025 1 1 linear",
+  "dc ramp cg_gauntletStyle 363.390 363.395 2 2 linear",
+  "dc ramp cg_gauntletStyle 363.760 363.765 3 3 linear"
+ ],
+ "base_cvars": {
+  "cg_gauntletFx": "1",
+  "cg_bulletFx": "1",
+  "cg_shotgunFx": "1",
+  "cg_nailFx": "1",
+  "cg_grenadeFx": "1",
+  "cg_bfgFx": "1",
+  "cg_weaponFxDetail": "2",
+  "cg_gauntletStyle": "0",
+  "com_seed": "1"
+ },
+ "variants": {
+  "on": {}
+ },
+ "latched": true,
+ "quality": "master",
+ "timescale": 0.35,
+ "id": "13c2-gauntlet-3s",
+ "map": "quarantine",
+ "demo": "steam/FFA-j0n3-quarantine-2025_05_25-04_22_04.dm_91",
+ "start": 362.6,
+ "end": 364.15,
+ "notes": "13c gauntlet styles 0..3 at 0.35x: a gauntlet duel (demo player and an opponent), orbit around the pair, ~1 s of video per style. [r7] retaken in home-clean (no stock-overriding workshop packs: the r6 takes still had a pink weapon reskin and replaced explosion sprites); takes suffixed -r7. | three-state round: OPENQL/subject states on build-next (b27665d3 seed + 1f366a0 lava fix + 19a6012 net z-fight fix), look v3, com_seed 1.",
+ "look": "showcase-v3"
+}

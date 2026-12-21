@@ -1,0 +1,32 @@
+{
+ "camera": [
+  "dc move 0 99999 1080,880,340 1080,880,340 80 linear 13,-135.5,0",
+  "dc shake 79.40 80.70 0.6 1.2"
+ ],
+ "base_cvars": {
+  "cg_gauntletFx": "1",
+  "cg_bulletFx": "1",
+  "cg_shotgunFx": "1",
+  "cg_nailFx": "1",
+  "cg_grenadeFx": "1",
+  "cg_bfgFx": "1",
+  "cg_weaponFxDetail": "2",
+  "com_seed": "1"
+ },
+ "variants": {
+  "sw0": {
+   "r_shockwave": "0"
+  },
+  "sw1": {}
+ },
+ "latched": true,
+ "quality": "lossless",
+ "timescale": 0.5,
+ "id": "13e-shockwave-3s",
+ "map": "deepinside",
+ "demo": "steam/DOM-j0n3-deepinside-2025_10_10-23_14_06.dm_91",
+ "start": 79.4,
+ "end": 80.7,
+ "notes": "13e r_shockwave Flicker: two rockets burst on the floor ~170 u from a handheld camera (79.775 and 80.45), 0.5x. [r7] retaken in home-clean (no stock-overriding workshop packs: the r6 takes still had a pink weapon reskin and replaced explosion sprites); takes suffixed -r7. | three-state round: OPENQL/subject states on build-next (b27665d3 seed + 1f366a0 lava fix + 19a6012 net z-fight fix), look v3, com_seed 1.",
+ "look": "showcase-v3"
+}

@@ -1,0 +1,50 @@
+{
+ "camera": [
+  "dc ride 66.6 72.2 hpov 95 18 50 72",
+  "dc ramp cg_lightningStyle 66.650 66.655 1 1 linear",
+  "dc ramp cg_lightningStyle 66.910 66.915 2 2 linear",
+  "dc ramp cg_lightningStyle 67.170 67.175 3 3 linear",
+  "dc ramp cg_lightningStyle 67.430 67.435 4 4 linear",
+  "dc ramp cg_lightningStyle 67.690 67.695 5 5 linear",
+  "dc ramp cg_lightningStyle 67.950 67.955 6 6 linear",
+  "dc ramp cg_lightningStyle 68.210 68.215 7 7 linear",
+  "dc ramp cg_lightningStyle 68.470 68.475 8 8 linear",
+  "dc ramp cg_lightningStyle 68.730 68.735 9 9 linear",
+  "dc ramp cg_lightningStyle 68.990 68.995 10 10 linear",
+  "dc ramp cg_lightningStyle 69.250 69.255 11 11 linear",
+  "dc ramp cg_lightningStyle 69.510 69.515 12 12 linear",
+  "dc ramp cg_lightningStyle 69.770 69.775 13 13 linear",
+  "dc ramp cg_lightningStyle 70.030 70.035 14 14 linear",
+  "dc ramp cg_lightningStyle 70.290 70.295 15 15 linear",
+  "dc ramp cg_lightningStyle 70.550 70.555 16 16 linear",
+  "dc ramp cg_lightningStyle 70.810 70.815 17 17 linear",
+  "dc ramp cg_lightningStyle 71.070 71.075 18 18 linear",
+  "dc ramp cg_lightningStyle 71.330 71.335 19 19 linear",
+  "dc ramp cg_lightningStyle 71.590 71.595 20 20 linear",
+  "dc ramp cg_lightningStyle 71.850 71.855 21 21 linear"
+ ],
+ "base_cvars": {
+  "cg_gauntletFx": "1",
+  "cg_bulletFx": "1",
+  "cg_shotgunFx": "1",
+  "cg_nailFx": "1",
+  "cg_grenadeFx": "1",
+  "cg_bfgFx": "1",
+  "cg_weaponFxDetail": "2",
+  "cg_lightningStyle": "1",
+  "com_seed": "1"
+ },
+ "variants": {
+  "on": {}
+ },
+ "latched": true,
+ "quality": "master",
+ "timescale": 0.65,
+ "id": "13b2-lg-catalogue-ride-3s",
+ "map": "deepinside",
+ "demo": "steam/DOM-j0n3-deepinside-2025_10_10-23_14_06.dm_91",
+ "start": 66.65,
+ "end": 72.11,
+ "notes": "13b lightning catalogue: the demo player's 5.5 s lightning burst at 0.65x, cg_lightningStyle stepping 1..21 every 0.26 s of demo (0.4 s of video), over-the-shoulder ride camera so the beam is big near the gun (the side view, 13b, read too small and dark). [r7] retaken in home-clean (no stock-overriding workshop packs: the r6 takes still had a pink weapon reskin and replaced explosion sprites); takes suffixed -r7. | three-state round: OPENQL/subject states on build-next (b27665d3 seed + 1f366a0 lava fix + 19a6012 net z-fight fix), look v3, com_seed 1.",
+ "look": "showcase-v3"
+}

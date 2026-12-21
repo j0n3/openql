@@ -1,0 +1,26 @@
+{
+ "id": "09c2-silhouette-wipe-3s",
+ "map": "ts_ca1",
+ "demo": "steam/CA-ts_ca1-2026_12_11-21_33_21.dm_91",
+ "start": 408.7,
+ "end": 413.7,
+ "timescale": 1.0,
+ "camera": [
+  "dc orbit 408.7 413.7 1456,-466,865 150 -9 302 272 70 150 -9 smooth"
+ ],
+ "base_cvars": {
+  "com_seed": "1"
+ },
+ "variants": {
+  "off": {
+   "r_edgeChip": "0"
+  },
+  "on": {
+   "r_edgeChip": "1"
+  }
+ },
+ "latched": true,
+ "quality": "lossless",
+ "notes": "09 Wipe (retake): a straight stone pillar against the red sky (sweep view ts_ca1 #10), 30 deg orbit; OFF is a ruler-straight line. | three-state round: OPENQL/subject states on build-next (b27665d3 seed + 1f366a0 lava fix + 19a6012 net z-fight fix), look v3, com_seed 1.",
+ "look": "showcase-v3"
+}

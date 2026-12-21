@@ -1,0 +1,23 @@
+{
+ "camera": [
+  "dc key 304.0 -140 50 100 0 165 0 50",
+  "dc key 310.0 -160 64 82 0 180 0 40",
+  "dc look 304.0 310.0 -193,64,110"
+ ],
+ "base_cvars": {
+  "com_seed": "1"
+ },
+ "variants": {
+  "stock": {}
+ },
+ "latched": true,
+ "quality": "master",
+ "timescale": 1.0,
+ "look": "stock",
+ "id": "08d3-insects-lamp-stock3",
+ "map": "eviscerated",
+ "demo": "steam/CA-j0n3-eviscerated-2026_07_24-02_11_57.dm_91",
+ "start": 304.0,
+ "end": 310.0,
+ "notes": "three-state round: STOCK state of 08d3-insects-lamp (look stock = engine defaults + the 18 default-on fork cvars off + capture settings; subject ramps removed; com_seed 1, build-lavaswirl)."
+}

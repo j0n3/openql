@@ -1,0 +1,21 @@
+{
+ "camera": [
+  "dc ride 66.6 72.2 hpov 95 18 50 72"
+ ],
+ "base_cvars": {
+  "com_seed": "1"
+ },
+ "variants": {
+  "stock": {}
+ },
+ "latched": true,
+ "quality": "master",
+ "timescale": 0.65,
+ "id": "13b2-lg-catalogue-ride-stock3",
+ "map": "deepinside",
+ "demo": "steam/DOM-j0n3-deepinside-2025_10_10-23_14_06.dm_91",
+ "start": 66.65,
+ "end": 72.11,
+ "notes": "three-state round: STOCK state of 13b2-lg-catalogue-ride (look stock = engine defaults + the 18 default-on fork cvars off + capture settings; subject ramps removed; com_seed 1, build-lavaswirl).",
+ "look": "stock"
+}

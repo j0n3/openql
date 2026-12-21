@@ -1,0 +1,27 @@
+{
+ "id": "11d3-caustics-flicker-3s",
+ "map": "dredwerkz",
+ "demo": "steam/CA-j0n3-dredwerkz-2025_05_28-01_38_52.dm_91",
+ "start": 100,
+ "end": 105,
+ "timescale": 1.0,
+ "latched": true,
+ "quality": "lossless",
+ "camera": [
+  "dc move 100 105 100,-1060,-300 100,-930,-300 90 linear 20.15,66.57,0"
+ ],
+ "base_cvars": {
+  "cg_ambientParticles": "0",
+  "com_seed": "1"
+ },
+ "variants": {
+  "off": {
+   "r_caustics": "0"
+  },
+  "on": {
+   "r_caustics": "1"
+  }
+ },
+ "notes": "Three-state round: 11d2-caustics-flicker re-shot on look v3 with com_seed 1 on build-lavaswirl (the old pair was look v2, b92d2f24, no seed, so it cannot be matched with a STOCK take). Same camera. Variants off/on; the STOCK state is 11d3-caustics-flicker-3s-stock.",
+ "look": "showcase-v3"
+}

@@ -1,0 +1,36 @@
+{
+ "camera": [
+  "dc ride 105.3 111.0 hpov 110 25 40 80",
+  "dc ramp cg_plasmaStyle 105.350 105.355 1 1 linear",
+  "dc ramp cg_plasmaStyle 106.135 106.140 2 2 linear",
+  "dc ramp cg_plasmaStyle 106.920 106.925 3 3 linear",
+  "dc ramp cg_plasmaStyle 107.705 107.710 4 4 linear",
+  "dc ramp cg_plasmaStyle 108.490 108.495 5 5 linear",
+  "dc ramp cg_plasmaStyle 109.275 109.280 6 6 linear",
+  "dc ramp cg_plasmaStyle 110.060 110.065 7 7 linear"
+ ],
+ "base_cvars": {
+  "cg_gauntletFx": "1",
+  "cg_bulletFx": "1",
+  "cg_shotgunFx": "1",
+  "cg_nailFx": "1",
+  "cg_grenadeFx": "1",
+  "cg_bfgFx": "1",
+  "cg_weaponFxDetail": "2",
+  "cg_plasmaStyle": "1",
+  "com_seed": "1"
+ },
+ "variants": {
+  "on": {}
+ },
+ "latched": true,
+ "quality": "master",
+ "timescale": 1.0,
+ "id": "13c1-plasma-3s",
+ "map": "deepinside",
+ "demo": "steam/DOM-j0n3-deepinside-2025_10_10-23_14_06.dm_91",
+ "start": 105.3,
+ "end": 111.0,
+ "notes": "13c plasma styles 1..7, 0.785 s each over the demo player's 5.5 s plasma burst, over-the-shoulder camera. [r7] retaken in home-clean (no stock-overriding workshop packs: the r6 takes still had a pink weapon reskin and replaced explosion sprites); takes suffixed -r7. | three-state round: OPENQL/subject states on build-next (b27665d3 seed + 1f366a0 lava fix + 19a6012 net z-fight fix), look v3, com_seed 1.",
+ "look": "showcase-v3"
+}

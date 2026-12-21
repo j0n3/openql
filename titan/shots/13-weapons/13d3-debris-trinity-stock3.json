@@ -1,0 +1,22 @@
+{
+ "camera": [
+  "dc freeze 327.65 5",
+  "dc orbit 327.15 332.65 1100,-725,513 170 20 165 110 70 130 34 smooth"
+ ],
+ "base_cvars": {
+  "com_seed": "1"
+ },
+ "variants": {
+  "stock": {}
+ },
+ "latched": true,
+ "quality": "master",
+ "timescale": 1.0,
+ "id": "13d3-debris-trinity-stock3",
+ "map": "trinity",
+ "demo": "steam/CA-j0n3-trinity-2025_08_07-01_17_27.dm_91",
+ "start": 327.15,
+ "end": 327.66,
+ "notes": "three-state round: STOCK state of 13d3-debris-trinity (look stock = engine defaults + the 18 default-on fork cvars off + capture settings; subject ramps removed; com_seed 1, build-lavaswirl).",
+ "look": "stock"
+}
