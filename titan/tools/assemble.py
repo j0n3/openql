@@ -42,7 +42,7 @@ PIECES = [  # (chapter name, master or ("slate", seconds, title, subtitle))
     ("12 · Blood, reflections, wet floors", E + "/12-blood/12-blood-rough-v2.mkv"),
     ("13 · Weapons", E + "/13-weapons/13-weapons-rough-v3.mkv"),
     ("14 · Spectator views, exposure per camera", E + "/14-spectator/14-spectator-rough-v3.mkv"),
-    ("Finale", ("slate", 40.0, "FINALE", "second unit · in production · slate of the script length (40 s)")),
+    ("Finale", "/home/j0n3/showcase/overflow-2u/edit/15-finale/15-finale-rough-v2.mkv"),   # second unit, on /home (SSD < 15 GB)
     ("End card", E + "/00-graphics/g-endcard-a-rough-v2.mkv"),
 ]
 
