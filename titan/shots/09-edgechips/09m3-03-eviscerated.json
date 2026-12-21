@@ -1,0 +1,18 @@
+{
+ "id": "09m3-03-eviscerated",
+ "map": "eviscerated",
+ "demo": "steam/CA-j0n3-eviscerated-2026_07_24-02_11_57.dm_91",
+ "start": 414.0,
+ "end": 415.0,
+ "timescale": 1.0,
+ "camera": [
+  "dc move 0 99999 -524.50,1294.09,324.62 -524.50,1294.09,324.62 100 linear -46.76,241.72,0"
+ ],
+ "base_cvars": {},
+ "variants": {
+  "on": {}
+ },
+ "latched": true,
+ "quality": "master",
+ "notes": "09 montage v3: eviscerated, sweep view 2, bright daylight frame with the chipped edge against sky or a light wall (scout still mean luma 98.7); 1 s, 0.5 s used."
+}

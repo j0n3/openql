@@ -1086,7 +1086,7 @@ def _wrap_add(base, fn, d):
 
 
 def counter(clip_=None, start=0, end=171, label="", sub="", prefix="", suffix="", decimals=0,
-            t0=0.3, dur=1.6, duration=None, pos="center", size=420, fmt=None):
+            t0=0.3, dur=1.6, duration=None, pos="center", size=420, fmt=None, dim_=0.55, scrim=0.0):
     """Big animated number start -> end (ease-out), cells fixed so digits do not
     jitter; turns lime when it lands.  Over a clip (dimmed) or the dark backdrop."""
     base = clip(clip_, duration or 4.0) if clip_ is not None else Solid(gradient=True, duration=duration or 3.5)
@@ -1104,6 +1104,15 @@ def counter(clip_=None, start=0, end=171, label="", sub="", prefix="", suffix=""
     total = sum(w for _, w in layout(prefix + fin + suffix))
     cx, cy = (W / 2, H / 2 - 40) if pos == "center" else pos
     sub_tiles = {}
+    scrim_tile = None
+    if scrim > 0:
+        # soft dark ellipse behind a corner counter, so it reads over a bright, undimmed clip
+        sw_, sh_ = int(total + size * 1.6), int(size * 2.6)
+        yy, xx = np.mgrid[0:sh_, 0:sw_]
+        r2 = ((xx - sw_ / 2) / (sw_ / 2)) ** 2 + ((yy - sh_ / 2) / (sh_ / 2)) ** 2
+        al = np.clip(1 - r2, 0, 1) ** 1.6 * 255 * scrim
+        scrim_tile = np.zeros((sh_, sw_, 4), np.uint8)
+        scrim_tile[..., 3] = al.astype(np.uint8)
 
     def fn(frame, t):
         a_in = ease_out(seg(t, 0, 10 * FR))
@@ -1111,8 +1120,10 @@ def counter(clip_=None, start=0, end=171, label="", sub="", prefix="", suffix=""
         a = a_in * a_out
         if a <= 0.002:
             return
-        if over:
-            dim(frame, 0.55 * a)
+        if over and dim_ > 0:
+            dim(frame, dim_ * a)
+        if scrim_tile is not None:
+            blit(frame, scrim_tile, cx - scrim_tile.shape[1] / 2, cy + size * 0.25 - scrim_tile.shape[0] / 2, alpha=a)
         u = ease_out5(seg(t, t0, dur))
         v = lerp(start, end, u)
         s = (fmt(v) if fmt else f"{v:,.{decimals}f}")
@@ -1606,6 +1617,12 @@ def main(argv=None):
     p.add_argument("--prefix", default="")
     p.add_argument("--suffix", default="")
     p.add_argument("--decimals", type=int, default=0)
+    p.add_argument("--count-start", type=float, default=0.3, help="s when the count starts")
+    p.add_argument("--count-dur", type=float, default=1.6, help="s the count takes")
+    p.add_argument("--size", type=int, default=420, help="number height, px")
+    p.add_argument("--pos", help="x,y centre of the number (default: frame centre)")
+    p.add_argument("--dim", type=float, default=0.55, help="dim the clip behind (0 = keep it bright)")
+    p.add_argument("--scrim", type=float, default=0.0, help="soft dark ellipse behind the number (0..1)")
 
     p = sub.add_parser("title", help="wordmark + subtitle")
     common(p)
@@ -1643,7 +1660,8 @@ def main(argv=None):
         c = footer(a.clip, a.cost, a.default, a.mode, a.note, duration=d or 2.0)
     elif a.cmd == "counter":
         c = counter(a.clip, a.start_v, a.end_v, a.label, a.sub, a.prefix, a.suffix, a.decimals,
-                    duration=d)
+                    duration=d, t0=a.count_start, dur=a.count_dur, size=a.size, dim_=a.dim, scrim=a.scrim,
+                    pos=tuple(float(v) for v in a.pos.split(",")) if a.pos else "center")
     elif a.cmd == "title":
         c = title(a.subtitle, d or 5.0, a.bg)
     elif a.cmd == "spec":

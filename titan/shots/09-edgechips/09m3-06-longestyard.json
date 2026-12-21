@@ -1,0 +1,18 @@
+{
+ "id": "09m3-06-longestyard",
+ "map": "longestyard",
+ "demo": "steam/CA-j0n3-longestyard-2026_09_08-02_07_40.dm_91",
+ "start": 197.3,
+ "end": 198.3,
+ "timescale": 1.0,
+ "camera": [
+  "dc move 0 99999 -760.28,911.73,694.07 -760.28,911.73,694.07 100 linear -311.67,30.38,0"
+ ],
+ "base_cvars": {},
+ "variants": {
+  "on": {}
+ },
+ "latched": true,
+ "quality": "master",
+ "notes": "09 montage v3: longestyard, sweep view 3, bright daylight frame with the chipped edge against sky or a light wall (scout still mean luma 76.3); 1 s, 0.5 s used."
+}

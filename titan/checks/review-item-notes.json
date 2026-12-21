@@ -73,6 +73,18 @@
  "comp/09-edgechips/09c2-silhouette_wipe": "09 v2 Wipe off | on across the ruler-straight pillar against the sky",
  "comp/09-edgechips/09d2-corner_loupe": "09 v2 Loupe 2.5x at the frame centre = the corner the zoom and dc focus target",
  "comp/09-edgechips/09g2-depth_grid": "09 v2 Grid 1x3 close on one edge: r_edgeChip 1 / 2 / r_edgeChipDepth 3",
- "comp/09-edgechips/09m2-montage_counter": "09 v2 montage of 12 bright maps with the 0 -> 171 maps counter, '0 holes'",
- "comp/09-edgechips/09z2-cost_footer": "09 v2 footer over the silhouette: +0.6 to 1.7 ms/frame (RTX 4070, 1440p), off by default, latched"
+ "comp/09-edgechips/09m2-montage_counter": "SUPERSEDED by 09m3 (too dark).",
+ "comp/09-edgechips/09z2-cost_footer": "09 v2 footer over the silhouette: +0.6 to 1.7 ms/frame (RTX 4070, 1440p), off by default, latched",
+ "edit/00-cold-rough-v1": "ROUND 4 ROUGH CUT, cold open + title (40.6 s). 00a approach (0.25x, fade in from black) -> frozen orbit cross-cut L0 stock (3 s) -> L1..L8 every 1.75 s, each layer's PR tag stacks on the right edge on the exact cut frame (lime flash after) -> L9 grade with the vertigo (3 s) -> 00d heat v3 (gain 1, 1.5 s) -> 00e unfreeze (0.25x) -> 0.5 s black -> title (10 s). VO 00-01..00-05 placed on the orbit, Ryan's line on the vertigo, 'That too.' on the heat. No game sound: every picture here is slow or frozen. EDL edit/00-cold.json.",
+ "edit/09-edgechips-rough-v2": "ROUND 4 ROUGH CUT, chapter 09 (49.5 s). Card -> hook (ledge move, game sound) -> same move Flicker x3 (09-01) -> Heat (09-02) -> Wipe on the ts_ca1 pillar with a 0.8 s hold (09-03) -> deepinside TV zoom into the joint Loupe 2.2x, 2 s hold (09-04) -> rack player->corner (09-05 'How many lines...') -> hard cut to 9,477 (09-06..09-08) -> Grid 1x3 (09-09) -> montage v3, 12 bright maps, corner counter to 171 (09-10) -> cost footer, fade out. Game sound under every 1x shot, ducked 9 dB under the voice. EDL edit/09-edgechips.json.",
+ "edit/09-edgechips-rough-v1": "SUPERSEDED by rough-v2 (v1 still had the dark 09m2 montage).",
+ "comp/09-edgechips/09d3-joint_loupe-take3": "ROUND 4 loupe retake (CHOSEN): deepinside in daylight, off is straight / on chipped at 1x; the lens (2.2x) sits on the notch where the slab's chipped top edge meets the chipped vertical edge. take1 sat on a top-edge notch, take2 on a dark underside.",
+ "comp/09-edgechips/09d3-joint_loupe-take2": "Rejected: the lens magnified a dark underside.",
+ "comp/09-edgechips/09d3-joint_loupe": "Rejected: lens on a single notch, not on a joint.",
+ "comp/09-edgechips/09m3-montage_counter": "ROUND 4 montage v3 (CHOSEN): 12 maps re-picked for bright daylight views with the chipped edge against sky or a light wall (japanesecastles, okremix, eviscerated, theatreofpain, deepinside, longestyard, hiddenfortress, thunderstruck, smash, quarantine, campgrounds, almostlost), 0.5 s each. Counter moved to the lower-right corner without dimming the picture (the old one dimmed it 55%).",
+ "comp/09-edgechips/09f2-lines_counter": "ROUND 4: 9,477 lines card for the off-script exchange (count 0.3-1.9 s, then lime).",
+ "comp/title/title": "ROUND 4: OpenQL title, 10 s, subtitle '14 pull requests · ~82,000 lines · one frame at a time'.",
+ "comp/00-cold/00d-full_heat-v3": "ROUND 4 heat v3 (CHOSEN): gain 1 instead of 6; a lime x-ray with structure (walls, players, explosion readable) instead of a flat lime frame.",
+ "comp/09-edgechips/09b2-ledge_flicker-take2": "ROUND 4 (CHOSEN): showcomp fix, the ON/OFF tag and the pill change on the same frame as the picture (checked at frames 47/48 and 95/96, and in the edit at frame 420).",
+ "proxies/09-edgechips/09m3": "ROUND 4 montage v3 takes and cut (1 s master takes, 0.5 s used)."
 }

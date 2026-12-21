@@ -1,0 +1,18 @@
+{
+ "id": "09m3-04-theatreofpain",
+ "map": "theatreofpain",
+ "demo": "steam/CA-theatreofpain-2026_09_17-19_48_33.dm_91",
+ "start": 233.3,
+ "end": 234.3,
+ "timescale": 1.0,
+ "camera": [
+  "dc move 0 99999 43.52,-339.33,505.34 43.52,-339.33,505.34 100 linear -71.79,18.45,0"
+ ],
+ "base_cvars": {},
+ "variants": {
+  "on": {}
+ },
+ "latched": true,
+ "quality": "master",
+ "notes": "09 montage v3: theatreofpain, sweep view 0, bright daylight frame with the chipped edge against sky or a light wall (scout still mean luma 98.6); 1 s, 0.5 s used."
+}

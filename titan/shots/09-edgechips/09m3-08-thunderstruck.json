@@ -1,0 +1,18 @@
+{
+ "id": "09m3-08-thunderstruck",
+ "map": "thunderstruck",
+ "demo": "steam/CA-j0n3-thunderstruck-2026_07_11-03_11_28.dm_91",
+ "start": 147.3,
+ "end": 148.3,
+ "timescale": 1.0,
+ "camera": [
+  "dc move 0 99999 154.76,605.82,128.51 154.76,605.82,128.51 70 linear -359.80,160.44,0"
+ ],
+ "base_cvars": {},
+ "variants": {
+  "on": {}
+ },
+ "latched": true,
+ "quality": "master",
+ "notes": "09 montage v3: thunderstruck, sweep view 8, bright daylight frame with the chipped edge against sky or a light wall (scout still mean luma 71.4); 1 s, 0.5 s used."
+}
