@@ -1031,7 +1031,7 @@ static void CL_MenuDemoCue(void) {
     }
     f = &mcClips[mcClip];
 
-    speed = Com_Clamp(0.05f, 1.0f, cl_menuDemoSpeed->value * CL_MenuDemoRandom(0.6f, 1.6f));
+    speed = Com_Clamp(0.005f, 1.0f, cl_menuDemoSpeed->value * CL_MenuDemoRandom(0.6f, 1.6f));
     len = camTime * speed;
     if (cl_menuDemoReplay->integer) {
         // every camera has the frag in it, late in its time
@@ -1144,7 +1144,7 @@ void CL_MenuDemoChildFrame(void) {
 void CL_MenuDemoInit(void) {
     cl_menuDemo = Cvar_Get("cl_menuDemo", "1", CVAR_ARCHIVE);
     Cvar_SetDescription(cl_menuDemo, "Behind the main menu, your own frags in slow motion from the recent demos");
-    cl_menuDemoSpeed = Cvar_Get("cl_menuDemoSpeed", "0.2", CVAR_ARCHIVE);
+    cl_menuDemoSpeed = Cvar_Get("cl_menuDemoSpeed", "0.01", CVAR_ARCHIVE);
     Cvar_SetDescription(cl_menuDemoSpeed, "How slow the menu's frags play, around this (each camera its own)");
     cl_menuDemoReplay = Cvar_Get("cl_menuDemoReplay", "1", CVAR_ARCHIVE);
     Cvar_SetDescription(cl_menuDemoReplay, "1: every camera shows the frag again; 0: the cameras follow one another through it");

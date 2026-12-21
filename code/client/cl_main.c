@@ -3489,22 +3489,34 @@ qboolean CL_SubMsecFrames(void) {
     return qtrue;
 }
 
+static double clDemoRest;  // the part of a millisecond the demo clock is ahead in slow motion
+
+// for the cgame: a demo in slow motion moves on by less than a millisecond a frame
+float CL_DemoTimeFraction(void) {
+    return (float)clDemoRest;
+}
+
 static int CL_DemoFrameMsec(int msec) {
     static int lastFrameTime;
-    static double rest;
     int real = com_frameTime - lastFrameTime;
     double scaled;
 
     lastFrameTime = com_frameTime;
     if (!clc.demoplaying || cl_timedemo->integer || cl_avidemo->integer || CL_VideoRecording() ||
-        com_timescale->value <= 0 || com_timescale->value == 1.0f || real <= 0 || real > 5000 ||
+        com_timescale->value <= 0 || com_timescale->value == 1.0f || real < 0 || real > 5000 ||
         Cvar_VariableIntegerValue("fixedtime")) {
-        rest = 0;
+        clDemoRest = 0;
         return msec;
     }
-    scaled = real * (double)com_timescale->value + rest;
+    if (real == 0) {
+        // another frame in the same millisecond (a window drawing over a thousand a second): the demo stays where
+        // it is, not the whole millisecond the engine gives a frame at the least (at 0.01 that is a hundred times
+        // too fast)
+        return 0;
+    }
+    scaled = real * (double)com_timescale->value + clDemoRest;
     msec = (int)scaled;
-    rest = scaled - msec;
+    clDemoRest = scaled - msec;
     return msec;
 }
 

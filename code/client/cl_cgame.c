@@ -1236,6 +1236,9 @@ void CL_SetCGameTime(void) {
                ahead, so the cgame interpolates entities smoothly. */
             if (clc.demoplaying && !cl_freezeDemo->integer && CL_VideoRecording()) {
                 cl.serverTimeFraction = clc.aviVideoFrameRemainder;
+            } else if (clc.demoplaying && !cl_freezeDemo->integer && com_timescale->value > 0 && com_timescale->value < 1.0f) {
+                // and so can a frame of a demo played slow (at 0.01 a millisecond is a tenth of a second)
+                cl.serverTimeFraction = CL_DemoTimeFraction();
             }
         }
         prevTimeNudge = tn;

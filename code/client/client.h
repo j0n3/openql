@@ -583,6 +583,7 @@ qboolean CL_DemoWindowIsBackdrop(void);
 void CL_DemoWindowBackdropReport(int state, qboolean live);
 
 void CL_MenuDemoInit(void);
+float CL_DemoTimeFraction(void);
 void CL_MenuDemoFrame(void);
 void CL_MenuDemoDraw(void);
 void CL_MenuDemoChildFrame(void);

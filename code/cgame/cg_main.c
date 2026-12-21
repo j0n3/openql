@@ -771,7 +771,7 @@ static cvarTable_t cvarTable[] = {
     {&cg_cameraOrbitDelay, "cg_cameraOrbitDelay", "50", CVAR_CHEAT},
     {&cg_timescaleFadeEnd, "cg_timescaleFadeEnd", "1", 0},
     {&cg_timescaleFadeSpeed, "cg_timescaleFadeSpeed", "0", 0},
-    {&cg_timescale, "timescale", "1", CVAR_VM_CREATED, "0.1", "10"},
+    {&cg_timescale, "timescale", "1", CVAR_VM_CREATED, "0.001", "10"},
     {&cg_scorePlum, "cg_scorePlums", "0", CVAR_USERSAVE | CVAR_VM_CREATED | CVAR_REPLICATE | CVAR_ARCHIVE, "0", "1"},
     {&cg_cameraMode, "com_cameraMode", "0", CVAR_CHEAT},
 
