@@ -759,7 +759,7 @@ static void UI_Home_LoadRetail(void) {
     hr.brand = trap_R_RegisterShaderNoMip("gfx/openql/openql.png");
     hr.ranger = trap_R_RegisterShaderNoMip("webui/img/characters/ranger.png");
     // the OpenQL word mark on the startup splash: 1024x320 with a transparent margin
-    hr.splash = trap_R_RegisterShaderNoMip("gfx/openql/overtake.png");
+    hr.splash = trap_R_RegisterShaderNoMip("gfx/openql/openql-white.png");
 
     trap_Cvar_Register(NULL, "ui_legalsViewed", "0", CVAR_TEMP | CVAR_NORESTART);
     trap_Cvar_Register(NULL, "ui_updateNotesSeen", "", CVAR_TEMP | CVAR_NORESTART);

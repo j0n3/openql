@@ -341,7 +341,7 @@ static void SCR_DrawBrand(void) {
         if (scr_brandExiting) Cbuf_AddText("quit\n");
         return;
     }
-    qhandle_t logo = re.RegisterShaderNoMip("gfx/openql/overtake.png");
+    qhandle_t logo = re.RegisterShaderNoMip("gfx/openql/openql-white.png");
     if (!logo) return;
     float width = cls.glconfig.vidWidth, height = cls.glconfig.vidHeight;
     float w = MIN(width * 0.62f, height * 2.0f), h = w * 320.0f / 1024.0f;
