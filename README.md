@@ -137,7 +137,7 @@ The exact commands used by CI, including packaging, are in [`.github/workflows/m
 
 - During demo playback or while spectating, run `broadcast status` to see which players are available for a second view. The [local camera guide](tests/broadcast.md) covers split screen, picture-in-picture, transitions and round previews. Both cameras share the original audio listener and the same snapshot data.
 - Run `r_effectsStatus` to check which effects are active on your renderer. For example, on OpenGL 2 you can try `cg_smoke 2` for volumetric smoke.
-- The menu, app icons and broadcast transitions use Overtake artwork. Set `ui_background retail` to use the original menu background.
+- The menus use the light look of [openql.net](https://openql.net): the OpenQL logo, the Geist font, white panels and near-black type. `seta ui_look retail` brings back Quake Live's own look. The brand files and how to make them again are in [`misc/brand`](misc/brand/README.md).
 - OpenGL, OpenGL 2 and Vulkan renderers, with NVIDIA Reflex and AMD Anti-Lag 2 support in Vulkan.
 - Multi-threaded resource loading and uncapped FPS (Fixed footstep sounds).
 - Improved demo player.

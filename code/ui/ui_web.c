@@ -21,25 +21,61 @@ Foundation, Inc., 51 Franklin St, Fifth Floor, Boston, MA  02110-1301  USA
 */
 #include "ui_web.h"
 
-const vec4_t smPage = SM_RGB(0, 0, 0);
-const vec4_t smPanel = {0.0f, 0.0f, 0.0f, 0.8f};
-const vec4_t smRaised = SM_RGB(15, 15, 15);
-const vec4_t smRaisedHover = SM_RGB(30, 30, 30);
-const vec4_t smBorder = SM_RGB(51, 51, 51);
-const vec4_t smField = SM_RGB(34, 34, 34);
-const vec4_t smText = SM_RGB(221, 221, 221);
-const vec4_t smTextSoft = SM_RGB(204, 204, 204);
-const vec4_t smMuted = SM_RGB(153, 153, 153);
-const vec4_t smSubtle = SM_RGB(102, 102, 102);
-const vec4_t smPrimary = SM_RGB(247, 209, 0);
-const vec4_t smOnPrimary = SM_RGB(0, 0, 0);
-const vec4_t smGold = SM_RGB(247, 209, 0);
-const vec4_t smRing = SM_RGB(247, 209, 0);
-const vec4_t smDanger = SM_RGB(204, 51, 51);
-const vec4_t smSuccess = SM_RGB(32, 181, 51);
-const vec4_t smShadow = {0.0f, 0.0f, 0.0f, 0.48f};
+/*
+The front end's colours come in two looks. Retail is Quake Live's own web UI.
+OpenQL is the light theme of openql.net: #f2f2f2 page, white panels, #0a0a0a
+text, a near-black accent (#171717 with #fafafa on it), red #e40014 for what
+ends something. Parts of an OpenQL screen drawn over pictures (training
+cards) use the dark variant of openql.net instead (SM_DarkBegin/SM_DarkEnd).
+Every text colour of the OpenQL palettes reaches 4.5:1 on the panels it is
+drawn on. SM_SetLook and SM_DarkBegin copy one column into the colours below.
+*/
+#define SM_SWATCHES \
+    X(smPage, SM_RGB(0, 0, 0), SM_HEX(0xf2f2f2), SM_HEX(0x0a0a0a)) \
+    X(smPanel, SM_HEXA(0x000000, 0.8f), SM_HEXA(0xffffff, 0.96f), SM_HEXA(0x0a0a0a, 0.8f)) \
+    X(smPanelAlt, SM_HEXA(0x000000, 0.75f), SM_HEXA(0xe8e8e8, 0.96f), SM_HEXA(0x171717, 0.85f)) \
+    X(smHover, SM_HEXA(0x000000, 0.3f), SM_HEXA(0x000000, 0.06f), SM_HEXA(0xffffff, 0.08f)) \
+    X(smScrim, SM_HEXA(0x000000, 0.2f), SM_HEXA(0x000000, 0.2f), SM_HEXA(0x000000, 0.2f)) \
+    X(smRaised, SM_RGB(15, 15, 15), SM_HEX(0xffffff), SM_HEX(0x171717)) \
+    X(smRaisedHover, SM_RGB(30, 30, 30), SM_HEX(0xe8e8e8), SM_HEX(0x262626)) \
+    X(smBorder, SM_RGB(51, 51, 51), SM_HEX(0xd4d4d4), SM_HEXA(0xffffff, 0.1f)) \
+    X(smField, SM_RGB(34, 34, 34), SM_HEX(0xe8e8e8), SM_HEX(0x262626)) \
+    X(smText, SM_RGB(221, 221, 221), SM_HEX(0x0a0a0a), SM_HEX(0xfafafa)) \
+    X(smTextStrong, SM_RGB(255, 255, 255), SM_HEX(0x0a0a0a), SM_HEX(0xfafafa)) \
+    X(smTextSoft, SM_RGB(204, 204, 204), SM_HEX(0x262626), SM_HEX(0xe5e5e5)) \
+    X(smMuted, SM_RGB(153, 153, 153), SM_HEX(0x555555), SM_HEX(0xa1a1a1)) \
+    X(smSubtle, SM_RGB(102, 102, 102), SM_HEX(0x5f5f5f), SM_HEX(0xa1a1a1)) \
+    X(smPrimary, SM_RGB(247, 209, 0), SM_HEX(0x171717), SM_HEX(0xe5e5e5)) \
+    X(smOnPrimary, SM_RGB(0, 0, 0), SM_HEX(0xfafafa), SM_HEX(0x171717)) \
+    X(smGold, SM_RGB(247, 209, 0), SM_HEX(0x171717), SM_HEX(0xe5e5e5)) \
+    X(smRing, SM_RGB(247, 209, 0), SM_HEX(0x171717), SM_HEX(0xe5e5e5)) \
+    X(smDanger, SM_RGB(204, 51, 51), SM_HEX(0xe40014), SM_HEX(0xff6568)) \
+    X(smSuccess, SM_RGB(32, 181, 51), SM_HEX(0x15803d), SM_HEX(0x15803d)) \
+    X(smShadow, SM_HEXA(0x000000, 0.48f), SM_HEXA(0x000000, 0.12f), SM_HEXA(0x000000, 0.48f)) \
+    X(smWebButton, SM_RGB(61, 61, 61), SM_HEX(0xffffff), SM_HEX(0x171717)) \
+    X(smWebButtonBorder, SM_RGB(77, 77, 77), SM_HEX(0xd4d4d4), SM_HEXA(0xffffff, 0.1f)) \
+    X(smWebButtonHover, SM_RGB(93, 93, 93), SM_HEX(0xe8e8e8), SM_HEX(0x262626)) \
+    X(smWebButtonHoverBorder, SM_RGB(153, 153, 153), SM_HEX(0x8f8f8f), SM_HEX(0xa1a1a1)) \
+    X(smWebButtonOff, SM_RGB(34, 34, 34), SM_HEX(0xf2f2f2), SM_HEX(0x0a0a0a)) \
+    X(smWebButtonOffBorder, SM_RGB(17, 17, 17), SM_HEX(0xe8e8e8), SM_HEX(0x171717)) \
+    X(smWebButtonOffText, SM_RGB(51, 51, 51), SM_HEX(0x5f5f5f), SM_HEX(0x8a8a8a)) \
+    X(smWebYellow, SM_RGB(247, 209, 0), SM_HEX(0x0a0a0a), SM_HEX(0xfafafa))
+
+#define X(name, retail, light, dark) vec4_t name = retail;
+SM_SWATCHES
+#undef X
+
+static const struct {
+    float* color;
+    vec4_t palette[SM_NUM_PALETTES];
+} smSwatches[] = {
+#define X(name, retail, light, dark) {name, {retail, light, dark}},
+    SM_SWATCHES
+#undef X
+};
 
 smLook_t smLook;
+smPalette_t smPalette;
 float smScale;
 float smTop;
 float smVW;
@@ -284,8 +320,38 @@ static struct {
     int arial;
 } smFonts = {qfalse, -1, -1, -1, -1, -1, -1, -1, -1, -1};
 
+static void SM_SetPalette(smPalette_t palette) {
+    int i;
+
+    smPalette = palette;
+    for (i = 0; i < (int)ARRAY_LEN(smSwatches); i++) {
+        Vector4Copy(smSwatches[i].palette[palette], smSwatches[i].color);
+    }
+}
+
 void SM_SetLook(smLook_t look) {
     smLook = look;
+    SM_SetPalette(look == SM_LOOK_OPENQL ? SM_PALETTE_LIGHT : SM_PALETTE_RETAIL);
+}
+
+void SM_DarkBegin(void) {
+    if (smLook == SM_LOOK_OPENQL) {
+        SM_SetPalette(SM_PALETTE_DARK);
+    }
+}
+
+void SM_DarkEnd(void) {
+    if (smLook == SM_LOOK_OPENQL) {
+        SM_SetPalette(SM_PALETTE_LIGHT);
+    }
+}
+
+smLook_t SM_PreferredLook(void) {
+    return Q_stricmp(ui_look.string, "retail") ? SM_LOOK_OPENQL : SM_LOOK_RETAIL;
+}
+
+qboolean SM_Light(void) {
+    return (qboolean)(smLook == SM_LOOK_OPENQL);
 }
 
 void SM_LoadFonts(void) {
@@ -293,10 +359,10 @@ void SM_LoadFonts(void) {
         return;
     }
     smFonts.tried = qtrue;
-    smFonts.regular = trap_R_Font_Register("fonts/Barlow-Regular.ttf");
-    smFonts.strong = trap_R_Font_Register("fonts/Barlow-Bold.ttf");
+    smFonts.regular = trap_R_Font_Register("fonts/Geist-Medium.ttf");
+    smFonts.strong = trap_R_Font_Register("fonts/Geist-SemiBold.ttf");
     if (smFonts.regular < 0 || smFonts.strong < 0) {
-        Com_Printf("^3front end: Barlow not found in pak01, falling back to pak00's fonts\n");
+        Com_Printf("^3front end: Geist not found in pak01, falling back to pak00's fonts\n");
         smFonts.regular = -1;
         smFonts.strong = -1;
     }
@@ -318,7 +384,7 @@ static int SM_Face(int font, qboolean bold) {
     if (font != FONT_SANS && font != FONT_DEFAULT) {
         return font;
     }
-    if (smLook == SM_LOOK_OURS && smFonts.regular >= 0) {
+    if (smLook == SM_LOOK_OPENQL && smFonts.regular >= 0) {
         return (bold || font == FONT_DEFAULT) ? smFonts.strong : smFonts.regular;
     }
     if (smLook == SM_LOOK_RETAIL && smFonts.sans >= 0) {
@@ -338,7 +404,7 @@ static qboolean SM_IsWebHandel(int face) {
     return face >= 0 && (face == smFonts.handel || face == smFonts.handelBold);
 }
 
-static qboolean SM_IsBarlow(int face) {
+static qboolean SM_IsGeist(int face) {
     return face >= 0 && (face == smFonts.regular || face == smFonts.strong);
 }
 
@@ -349,8 +415,8 @@ static float SM_FaceEm(int face) {
     if (face >= 0 && face == smFonts.arial) {
         return SM_ARIAL_EM;
     }
-    if (SM_IsBarlow(face)) {
-        return SM_BARLOW_EM;
+    if (SM_IsGeist(face)) {
+        return SM_GEIST_EM;
     }
     if (SM_IsWebHandel(face)) {
         return face == smFonts.handelBold ? SM_WEB_HANDEL_BOLD_EM : SM_WEB_HANDEL_EM;
@@ -384,8 +450,8 @@ static void SM_FaceMetrics(int face, float size, int* ascent, int* descent) {
         base = SM_AWESOME_BASE;
     } else if (face >= 0 && face == smFonts.arial) {
         base = SM_ARIAL_BASE;
-    } else if (SM_IsBarlow(face)) {
-        base = SM_BARLOW_BASE;
+    } else if (SM_IsGeist(face)) {
+        base = SM_GEIST_BASE;
     } else if (SM_IsWebHandel(face)) {
         base = face == smFonts.handelBold ? SM_WEB_HANDEL_BOLD_BASE : SM_WEB_HANDEL_BASE;
     } else {
@@ -584,15 +650,6 @@ void SM_Text(float x, float baseline, int font, float size, const float* color, 
     }
     SM_DrawFace(x, baseline, SM_Face(font, bold), size, color, text, limit, bold, 0);
 }
-
-const vec4_t smWebButton = SM_RGB(61, 61, 61);
-static const vec4_t smWebButtonBorder = SM_RGB(77, 77, 77);
-const vec4_t smWebButtonHover = SM_RGB(93, 93, 93);
-static const vec4_t smWebButtonHoverBorder = SM_RGB(153, 153, 153);
-static const vec4_t smWebButtonOff = SM_RGB(34, 34, 34);
-static const vec4_t smWebButtonOffBorder = SM_RGB(17, 17, 17);
-static const vec4_t smWebButtonOffText = SM_RGB(51, 51, 51);
-const vec4_t smWebYellow = SM_RGB(247, 209, 0);
 
 void SM_Border(float x, float y, float w, float h, float t, const float* color, const smRect_t* clip) {
     t = SM_LenBorder(t);
@@ -984,7 +1041,7 @@ qboolean SM_Over(int type, int index) {
 void SM_BeginFrameView(float viewH) {
     const smHit_t* under;
 
-    smLook = SM_LOOK_RETAIL;
+    SM_SetLook(SM_PreferredLook());
     SM_FrameView(viewH);
     under = SM_HitAt(smMX, smMY);
     smHasUnder = under != NULL;

@@ -284,15 +284,24 @@ static struct {
 
 static char mtBuffer[0x100000];
 
-static const vec4_t mtBlack80 = {0.0f, 0.0f, 0.0f, 0.8f};
-static const vec4_t mtOdd = SM_RGB(36, 33, 33);
-static const vec4_t mtEven = SM_RGB(28, 25, 25);
-static const vec4_t mtHead = SM_RGB(34, 34, 34);
-static const vec4_t mtYellow = SM_RGB(247, 209, 0);
-static const vec4_t mtLight = SM_RGB(238, 238, 238);
-static const vec4_t mtGrey = SM_RGB(153, 153, 153);
-static const vec4_t mtMedalGrey = SM_RGB(170, 170, 170);
-static const vec4_t mtLink = SM_RGB(30, 174, 219);
+static const smPair_t mtBlack80_ = {{0.0f, 0.0f, 0.0f, 0.8f}, SM_HEXA(0xffffff, 0.96f)};
+#define mtBlack80 SM_C(mtBlack80_)
+static const smPair_t mtOdd_ = {SM_RGB(36, 33, 33), SM_HEX(0xebebeb)};
+#define mtOdd SM_C(mtOdd_)
+static const smPair_t mtEven_ = {SM_RGB(28, 25, 25), SM_HEX(0xefefef)};
+#define mtEven SM_C(mtEven_)
+static const smPair_t mtHead_ = {SM_RGB(34, 34, 34), SM_HEX(0xebebeb)};
+#define mtHead SM_C(mtHead_)
+static const smPair_t mtYellow_ = {SM_RGB(247, 209, 0), SM_HEX(0x171717)};
+#define mtYellow SM_C(mtYellow_)
+static const smPair_t mtLight_ = {SM_RGB(238, 238, 238), SM_HEX(0x0a0a0a)};
+#define mtLight SM_C(mtLight_)
+static const smPair_t mtGrey_ = {SM_RGB(153, 153, 153), SM_HEX(0x555555)};
+#define mtGrey SM_C(mtGrey_)
+static const smPair_t mtMedalGrey_ = {SM_RGB(170, 170, 170), SM_HEX(0x404040)};
+#define mtMedalGrey SM_C(mtMedalGrey_)
+static const smPair_t mtLink_ = {SM_RGB(30, 174, 219), SM_HEX(0x0b5cad)};
+#define mtLink SM_C(mtLink_)
 static const vec4_t mtRed = SM_RGB(204, 51, 51);
 static const vec4_t mtBlue = SM_RGB(0, 102, 153);
 static const vec4_t mtNoTeam = SM_RGB(100, 100, 100);
@@ -726,8 +735,10 @@ static void MT_Shadowed(float x, float baseline, int font, float size, const flo
     if (!SM_TextInside(baseline, size, clip)) {
         return;
     }
+    SM_DarkBegin();  // over a screenshot: light text, whatever the look (color may be a palette colour)
     SM_Text(x + 2, baseline + 2, font, size, mtBlack, text, -1, bold);
     SM_Text(x, baseline, font, size, color, text, -1, bold);
+    SM_DarkEnd();
 }
 
 static void MT_Line(float x, float lineTop, float lineH, int font, float size, const float* color, const char* text,
@@ -960,7 +971,7 @@ static float MT_RowButton(float x, float y, const char* label, int glyph, int ty
         SM_Fill(x, y, w, SM_WEB_BUTTON_H, mtYellow, clip);
     }
     if (SM_TextInside(baseline, 11, clip)) {
-        const float* color = chosen ? mtBlack : over ? mtYellow : smText;
+        const float* color = chosen ? smOnPrimary : over ? mtYellow : smText;
 
         if (glyph) {
             SM_Icon(x + pad, y + SM_WEB_BUTTON_H * 0.5f + 18.667f * SM_AWESOME_BASE, 18.667f, color, glyph);
