@@ -1,0 +1,21 @@
+{
+ "map": "campgrounds",
+ "demo": "botfx-20261222c.dm_91",
+ "start": 2.1,
+ "end": 3.6,
+ "timescale": 1.0,
+ "camera": [],
+ "latched": true,
+ "quality": "master",
+ "id": "13b-bfg-pov-stock",
+ "look": "stock",
+ "base_cvars": {
+  "com_seed": "1",
+  "cg_drawGun": "1",
+  "cg_fov": "90"
+ },
+ "variants": {
+  "stock": {}
+ },
+ "notes": "ch13 bot-match demo, STOCK state: BFG: 3 shots from 2.25 s, wall hits 2.4-3.0 s, pov angle."
+}

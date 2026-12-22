@@ -1,0 +1,22 @@
+{
+ "map": "Campgrounds",
+ "demo": "steam/FFA-j0n3-Campgrounds-2026_10_08-23_45_51.dm_91",
+ "start": 383.6,
+ "end": 384.6,
+ "timescale": 1.0,
+ "camera": [
+  "dc move 0 99999 -837,-125,370 -837,-125,370 80 linear",
+  "dc look 0 99999 -594,-335,50"
+ ],
+ "latched": true,
+ "quality": "master",
+ "id": "13fx-mg-wide-stock",
+ "look": "stock",
+ "base_cvars": {
+  "com_seed": "1"
+ },
+ "variants": {
+  "stock": {}
+ },
+ "notes": "ch13 rebuild, weapon fx (mg), STOCK state of the wide angle."
+}

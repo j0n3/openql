@@ -1,0 +1,22 @@
+{
+ "map": "overkill",
+ "demo": "steam/CA-j0n3-overkill-2026_02_05-01_06_31.dm_91",
+ "start": 102.8,
+ "end": 104.4,
+ "timescale": 0.5,
+ "camera": [
+  "dc move 0 99999 176,-80,330 176,-80,330 70 linear",
+  "dc look 0 99999 290,-34,300"
+ ],
+ "latched": true,
+ "quality": "master",
+ "id": "13fx-gauntlet-side-stock",
+ "look": "stock",
+ "base_cvars": {
+  "com_seed": "1"
+ },
+ "variants": {
+  "stock": {}
+ },
+ "notes": "ch13 rebuild, weapon fx (gauntlet), STOCK state of the side angle."
+}

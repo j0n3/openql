@@ -1,0 +1,21 @@
+{
+ "map": "campgrounds",
+ "demo": "botfx-20261222c.dm_91",
+ "start": 17.8,
+ "end": 20.4,
+ "timescale": 1.0,
+ "camera": [],
+ "latched": true,
+ "quality": "master",
+ "id": "13b-chaingun-pov-stock",
+ "look": "stock",
+ "base_cvars": {
+  "com_seed": "1",
+  "cg_drawGun": "1",
+  "cg_fov": "90"
+ },
+ "variants": {
+  "stock": {}
+ },
+ "notes": "ch13 bot-match demo, STOCK state: chaingun: 35 rounds 17.95-20.15 s, pov angle."
+}

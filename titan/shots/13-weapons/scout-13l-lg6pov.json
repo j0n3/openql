@@ -1,0 +1,25 @@
+{
+ "map": "deepinside",
+ "demo": "steam/DOM-j0n3-deepinside-2025_10_10-23_14_06.dm_91",
+ "start": 68.4,
+ "end": 69.4,
+ "timescale": 1.0,
+ "base_cvars": {
+  "com_seed": "1",
+  "cg_drawGun": "1",
+  "cg_fov": "90"
+ },
+ "variants": {
+  "lg06": {
+   "cg_lightningStyle": "6"
+  },
+  "lg01": {
+   "cg_lightningStyle": "1"
+  }
+ },
+ "latched": true,
+ "look": "showcase-v3",
+ "id": "scout-13l-lg6pov",
+ "camera": [],
+ "notes": "ch13 LG: does style 6 draw its beam in first person? (no beam from the side camera)"
+}

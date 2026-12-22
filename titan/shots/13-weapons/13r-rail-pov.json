@@ -1,0 +1,38 @@
+{
+ "map": "deepinside",
+ "demo": "steam/DOM-j0n3-deepinside-2025_10_10-23_14_06.dm_91",
+ "start": 74.2,
+ "end": 75.6,
+ "timescale": 1.0,
+ "camera": [],
+ "latched": true,
+ "quality": "master",
+ "id": "13r-rail-pov",
+ "look": "showcase-v3",
+ "base_cvars": {
+  "com_seed": "1",
+  "cg_drawGun": "1",
+  "cg_fov": "90"
+ },
+ "variants": {
+  "rs1": {
+   "cg_railStyle": "1"
+  },
+  "rs2": {
+   "cg_railStyle": "2"
+  },
+  "rs3": {
+   "cg_railStyle": "3"
+  },
+  "rs4": {
+   "cg_railStyle": "4"
+  },
+  "rs5": {
+   "cg_railStyle": "5"
+  },
+  "rs6": {
+   "cg_railStyle": "6"
+  }
+ },
+ "notes": "ch13 rebuild, rail: DOM deepinside 2025_10_10, the demo player's rail at 74.575 hitting at 364 u. first person: demo POV, cg_drawGun 1, cg_fov 90. Wide angle = the 13a three-state takes. build-next, look v3, com_seed 1."
+}

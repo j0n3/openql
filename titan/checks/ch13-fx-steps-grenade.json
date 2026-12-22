@@ -1,0 +1,15 @@
+{
+ "reference": "/mnt/500ssd/showcase/takes/13-weapons/13fx-grenade-side/fx0.mkv",
+ "steps": {
+  "stock": {
+   "mean": 30.7,
+   "px8": 75.32,
+   "roi95": 129.54
+  },
+  "fx1": {
+   "mean": 0.85,
+   "px8": 0.98,
+   "roi95": 4.08
+  }
+ }
+}

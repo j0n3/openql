@@ -1,0 +1,22 @@
+{
+ "map": "deepinside",
+ "demo": "steam/DOM-j0n3-deepinside-2025_10_10-23_14_06.dm_91",
+ "start": 74.3,
+ "end": 75.2,
+ "timescale": 1.0,
+ "base_cvars": {
+  "com_seed": "1",
+  "cg_railStyle": "1"
+ },
+ "variants": {
+  "on": {}
+ },
+ "latched": true,
+ "look": "showcase-v3",
+ "id": "scout-13r-wideC",
+ "camera": [
+  "dc move 74.3 75.2 90,1080,520 90,1080,520 80 linear",
+  "dc look 74.3 75.2 760,800,330"
+ ],
+ "notes": "ch13 rail scouting: wideC"
+}

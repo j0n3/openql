@@ -1,0 +1,27 @@
+{
+ "map": "overkill",
+ "demo": "steam/CA-j0n3-overkill-2026_02_05-01_06_31.dm_91",
+ "start": 102.8,
+ "end": 104.4,
+ "timescale": 0.5,
+ "camera": [
+  "dc move 0 99999 176,-80,330 176,-80,330 70 linear",
+  "dc look 0 99999 290,-34,300"
+ ],
+ "latched": true,
+ "quality": "master",
+ "id": "13fx-gauntlet-side",
+ "look": "showcase-v3",
+ "base_cvars": {
+  "com_seed": "1"
+ },
+ "variants": {
+  "fx0": {
+   "cg_gauntletFx": "0"
+  },
+  "fx1": {
+   "cg_gauntletFx": "1"
+  }
+ },
+ "notes": "ch13 rebuild, weapon fx (cg_gauntletFx): overkill 2026_02_05, the demo player's gauntlet kill at 104.075 (several swings from 102.85, target at 30 u). side angle, camera position cleared with tools/cam_probe.py. OPENQL = look v3 with cg_gauntletFx 0; lime = cg_gauntletFx 1. build-next, com_seed 1. Moment from scout v2 (the recording client's own kill)."
+}

@@ -1,0 +1,20 @@
+0:00.00  00 · Cold open
+0:38.78  The map
+0:48.78  01 · Fixes and housekeeping
+1:10.28  02 · Demo and video tools
+1:36.78  03 · Sprites and HD materials
+1:52.53  04 · Colour grading
+2:18.33  Wave 2 · Light and matter
+2:25.63  05 · Effect lights, shadows, volumetric light
+2:50.33  06 · Particles and smoke
+3:18.13  07 · Screen space: AO, TAA, bounce light
+3:46.73  08 · Map lights
+4:24.78  09 · Edge chips
+5:14.38  10 · Demo camera director
+5:42.43  Wave 3 · Built on top
+5:47.73  11 · Lava and water
+6:22.53  12 · Blood, reflections, wet floors
+6:43.03  13 · Weapons
+8:19.38  14 · Spectator views, exposure per camera
+8:37.08  Finale
+9:07.08  End card

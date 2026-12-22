@@ -1,0 +1,35 @@
+{
+ "reference": "/mnt/500ssd/showcase/takes/13-weapons/13r-rail-pov/rs1.mkv",
+ "steps": {
+  "stock": {
+   "mean": 27.55,
+   "px8": 79.44,
+   "roi95": 69.82
+  },
+  "rs2": {
+   "mean": 1.17,
+   "px8": 1.0,
+   "roi95": 4.11
+  },
+  "rs3": {
+   "mean": 4.38,
+   "px8": 12.28,
+   "roi95": 10.0
+  },
+  "rs4": {
+   "mean": 2.03,
+   "px8": 4.13,
+   "roi95": 6.51
+  },
+  "rs5": {
+   "mean": 2.6,
+   "px8": 3.84,
+   "roi95": 8.83
+  },
+  "rs6": {
+   "mean": 1.92,
+   "px8": 3.48,
+   "roi95": 5.67
+  }
+ }
+}

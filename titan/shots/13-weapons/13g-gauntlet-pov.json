@@ -1,0 +1,32 @@
+{
+ "map": "overkill",
+ "demo": "steam/CA-j0n3-overkill-2026_02_05-01_06_31.dm_91",
+ "start": 102.8,
+ "end": 104.4,
+ "timescale": 1.0,
+ "camera": [],
+ "latched": true,
+ "quality": "master",
+ "id": "13g-gauntlet-pov",
+ "look": "showcase-v3",
+ "base_cvars": {
+  "com_seed": "1",
+  "cg_drawGun": "1",
+  "cg_fov": "90"
+ },
+ "variants": {
+  "gs0": {
+   "cg_gauntletStyle": "0"
+  },
+  "gs1": {
+   "cg_gauntletStyle": "1"
+  },
+  "gs2": {
+   "cg_gauntletStyle": "2"
+  },
+  "gs3": {
+   "cg_gauntletStyle": "3"
+  }
+ },
+ "notes": "ch13 rebuild, gauntlet styles 0 Stock / 1 Plasma Saw / 2 Arc Disc / 3 Inferno: overkill 2026_02_05, the demo player's gauntlet kill at 104.075 (swings from 102.85, 30 u). pov angle. build-next, look v3, com_seed 1."
+}

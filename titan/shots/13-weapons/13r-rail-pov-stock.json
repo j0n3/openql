@@ -1,0 +1,21 @@
+{
+ "map": "deepinside",
+ "demo": "steam/DOM-j0n3-deepinside-2025_10_10-23_14_06.dm_91",
+ "start": 74.2,
+ "end": 75.6,
+ "timescale": 1.0,
+ "camera": [],
+ "latched": true,
+ "quality": "master",
+ "id": "13r-rail-pov-stock",
+ "look": "stock",
+ "base_cvars": {
+  "com_seed": "1",
+  "cg_drawGun": "1",
+  "cg_fov": "90"
+ },
+ "variants": {
+  "stock": {}
+ },
+ "notes": "ch13 rebuild, rail, STOCK state of the pov angle."
+}

@@ -232,6 +232,13 @@ class Source:
             self.v = sc.StillClip(c["src"], duration=c["frames"] / FPS)
         elif c["src"] is not None:
             self.v = sc.VideoClip(c["src"], start=c["in"], duration=c["out"] - c["in"])
+        self.raw = self.v
+        # "state": [kind, text] or "states": [[t, kind, text], ...] - the three-state pill
+        # (stock / openql / on) over a raw take, so a cut can tag takes without a comp
+        ev = [(0.0, (c["state"][0], c["state"][1]))] if c.get("state") else \
+             [(float(e[0]), (e[1], e[2])) for e in c.get("states", [])]
+        if self.v is not None and ev:
+            self.v = sc.states(self.v, ev)
 
     def frame(self, k):
         """k = frame index inside the clip; past out it holds the last frame."""
@@ -241,8 +248,8 @@ class Source:
         return self.v.frame(min(k, n - 1) / FPS)
 
     def close(self):
-        if self.v is not None and hasattr(self.v, "_close"):
-            self.v._close()
+        if self.raw is not None and hasattr(self.raw, "_close"):
+            self.raw._close()
 
 
 def fade_mul(img, a):

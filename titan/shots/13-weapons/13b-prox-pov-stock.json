@@ -1,0 +1,21 @@
+{
+ "map": "campgrounds",
+ "demo": "botfx-20261222c.dm_91",
+ "start": 12.35,
+ "end": 14.3,
+ "timescale": 1.0,
+ "camera": [],
+ "latched": true,
+ "quality": "master",
+ "id": "13b-prox-pov-stock",
+ "look": "stock",
+ "base_cvars": {
+  "com_seed": "1",
+  "cg_drawGun": "1",
+  "cg_fov": "90"
+ },
+ "variants": {
+  "stock": {}
+ },
+ "notes": "ch13 bot-match demo, STOCK state: prox launcher: 2 mines at 12.475 and 13.275 s, pov angle."
+}

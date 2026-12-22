@@ -1,0 +1,22 @@
+{
+ "map": "deepinside",
+ "demo": "steam/DOM-j0n3-deepinside-2025_10_10-23_14_06.dm_91",
+ "start": 68.5,
+ "end": 69.3,
+ "timescale": 0.5,
+ "camera": [
+  "dc follow 68.5 69.3 pov~5 -250,-80,20 -250,-80,20 80 linear",
+  "dc look 68.5 69.3 pov~5"
+ ],
+ "latched": true,
+ "quality": "master",
+ "id": "13l-lg-side-stock",
+ "look": "stock",
+ "base_cvars": {
+  "com_seed": "1"
+ },
+ "variants": {
+  "stock": {}
+ },
+ "notes": "ch13 rebuild, LG, STOCK state of the side angle."
+}

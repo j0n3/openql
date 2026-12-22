@@ -1,0 +1,35 @@
+{
+ "reference": "/mnt/500ssd/showcase/takes/13-weapons/13r-rail-side/rs1.mkv",
+ "steps": {
+  "stock": {
+   "mean": 21.41,
+   "px8": 68.52,
+   "roi95": 79.17
+  },
+  "rs2": {
+   "mean": 0.92,
+   "px8": 0.61,
+   "roi95": 6.98
+  },
+  "rs3": {
+   "mean": 4.44,
+   "px8": 13.82,
+   "roi95": 27.24
+  },
+  "rs4": {
+   "mean": 2.31,
+   "px8": 4.11,
+   "roi95": 26.2
+  },
+  "rs5": {
+   "mean": 3.66,
+   "px8": 5.39,
+   "roi95": 47.23
+  },
+  "rs6": {
+   "mean": 2.24,
+   "px8": 4.28,
+   "roi95": 23.32
+  }
+ }
+}

@@ -1,0 +1,21 @@
+{
+ "map": "6plus",
+ "demo": "steam/CA-j0n3-6plus-2025_09_10-20_57_54.dm_91",
+ "start": 531.66,
+ "end": 533.26,
+ "timescale": 1.0,
+ "camera": [
+  "dc move 0 99999 1407,521,330 1407,521,330 85 linear",
+  "dc look 0 99999 1260,344,320"
+ ],
+ "base_cvars": {
+  "com_seed": "1"
+ },
+ "variants": {
+  "on": {}
+ },
+ "latched": true,
+ "look": "showcase-v3",
+ "id": "scout-13fx-grenade-wide",
+ "notes": "ch13 weapon fx scouting: grenade wide (cam_probe-cleared position)"
+}

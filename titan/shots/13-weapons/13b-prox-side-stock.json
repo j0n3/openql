@@ -1,0 +1,22 @@
+{
+ "map": "campgrounds",
+ "demo": "botfx-20261222c.dm_91",
+ "start": 12.35,
+ "end": 14.3,
+ "timescale": 0.5,
+ "camera": [
+  "dc move 0 99999 -340,-130,120 -340,-130,120 85 linear",
+  "dc look 0 99999 -580,-160,60"
+ ],
+ "latched": true,
+ "quality": "master",
+ "id": "13b-prox-side-stock",
+ "look": "stock",
+ "base_cvars": {
+  "com_seed": "1"
+ },
+ "variants": {
+  "stock": {}
+ },
+ "notes": "ch13 bot-match demo, STOCK state: prox launcher: 2 mines at 12.475 and 13.275 s, side angle."
+}
