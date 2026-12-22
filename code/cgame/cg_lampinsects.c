@@ -283,6 +283,7 @@ void CG_AddLampInsects(void) {
     int nearLamp[LI_MAX_NEAR];
     float nearDist[LI_MAX_NEAR];
     int numNear = 0, i, j, numQuads = 0;
+    qboolean viewHasPVS;
     float projScale;
     double t;
 
@@ -292,6 +293,8 @@ void CG_AddLampInsects(void) {
     if (cg.refdef.rdflags & RDF_NOWORLDMODEL)
         return;
 
+    // Outside a visibility cluster the renderer draws the world without PVS culling.
+    viewHasPVS = trap_R_inPVS(cg.refdef.vieworg, cg.refdef.vieworg);
     // the nearest lamps the view can see into
     for (i = 0; i < liNumLamps; i++) {
         const liLamp_t* l = &liLamps[i];
@@ -304,7 +307,7 @@ void CG_AddLampInsects(void) {
             continue;
         if (numNear == LI_MAX_NEAR && dist >= nearDist[numNear - 1])
             continue;
-        if (!trap_R_inPVS(cg.refdef.vieworg, l->home))
+        if (viewHasPVS && !trap_R_inPVS(cg.refdef.vieworg, l->home))
             continue;
         for (j = MIN(numNear, LI_MAX_NEAR - 1); j > 0 && nearDist[j - 1] > dist; j--) {
             nearDist[j] = nearDist[j - 1];
