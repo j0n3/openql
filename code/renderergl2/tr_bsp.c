@@ -2374,7 +2374,8 @@ void RE_LoadWorldMap(const char* name) {
     VectorNormalize(tr.sunDirection);
 
     tr.autoExposureMinMax[0] = -2.0f;
-    tr.autoExposureMinMax[1] = 2.0f;
+    // Give dark views more room to adapt while limiting highlight clipping.
+    tr.autoExposureMinMax[1] = 2.5f;
 
     tr.toneMinAvgMaxLevel[0] = -8.0f;
     tr.toneMinAvgMaxLevel[1] = -2.0f;

@@ -1159,10 +1159,9 @@ static void CG_AutoAction(void) {
 }
 
 void CG_DrawActiveFrame(int serverTime, stereoFrame_t stereoView, qboolean demoPlayback) {
-    // a seek that prewarms the missile smoke walks the last seconds before
-    // its target in short steps: as quiet as any other seek.  Most of those
-    // frames (cl_demoPrewarming 2) only run the smoke and draw nothing.
-    float prewarming = demoPlayback && cg_smoke.integer > 0 ? trap_Cvar_VariableValue("cl_demoPrewarming") : 0.0f;
+    // Replay recent effects in short, quiet steps when seeking.  Level 2
+    // advances the simulation without drawing.
+    float prewarming = demoPlayback ? trap_Cvar_VariableValue("cl_demoPrewarming") : 0.0f;
 
     cg.seeking = demoPlayback && (serverTime < cg.time || serverTime - cg.time > 1000 || prewarming > 0.0f);
     cg.prewarmSimulate = prewarming >= 2.0f;
