@@ -1,0 +1,42 @@
+{
+ "name": "lowest",
+ "about": "LOWEST SETTINGS (second unit, cold open, 2026-12-21): what a player on the lowest settings sees. Base: tools/looks/stock.json (engine defaults, every default-on OpenQL cvar off, no-HUD capture settings). On top, per the director: r_picmip 10 (textures 1/1024 of their pixels), r_vertexLight 1 (no lightmaps), r_dynamicLight 0 (no dynamic lights), cg_shadows 0 (no player shadows), and low detail: r_lodBias 2 (lowest model LOD; engine default -2 = highest), r_detailtextures 0, r_ext_max_anisotropy 0, r_textureMode GL_LINEAR_MIPMAP_NEAREST (bilinear), cg_simpleItems 1. Already at their lowest by default: r_normalMapping 0, r_specularMapping 0, r_ext_multisample 0, r_hdr 0. r_subdivisions is read-only in this engine (curves keep 4). No enhanced texture packs: the capture home holds only workshop map links and the game dir only the fork's pak01 (gore, menus, models).",
+ "latched": {
+  "r_softSprites": "0",
+  "r_mergeSprites": "0",
+  "r_picmip": "10",
+  "r_vertexLight": "1",
+  "r_detailtextures": "0",
+  "r_ext_max_anisotropy": "0"
+ },
+ "live": {
+  "cg_draw2D": "0",
+  "cg_drawGun": "0",
+  "cg_drawSprites": "0",
+  "cg_drawCrosshair": "0",
+  "cg_teammateNames": "0",
+  "cg_enemyCrosshairNames": "0",
+  "cg_drawDemoHUD": "0",
+  "r_dlightModelMax": "0",
+  "cg_occludedFx": "1",
+  "r_beamFx": "0",
+  "cg_shockwave": "0",
+  "cg_ambientEmbers": "0",
+  "cg_lavaBubbles": "0",
+  "cg_lavaLights": "0",
+  "r_lavaSlime": "0",
+  "cg_plasmaLight": "0",
+  "cg_plasmaTrail": "0",
+  "r_plasma": "0",
+  "r_plasmaLens": "0",
+  "cg_impactDebrisBullets": "0",
+  "cg_goreStainLayer": "0",
+  "r_lensFlareSun": "0",
+  "r_lensFlareExplosions": "0",
+  "r_dynamicLight": "0",
+  "cg_shadows": "0",
+  "r_lodBias": "2",
+  "r_textureMode": "GL_LINEAR_MIPMAP_NEAREST",
+  "cg_simpleItems": "1"
+ }
+}

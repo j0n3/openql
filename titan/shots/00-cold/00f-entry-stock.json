@@ -1,0 +1,30 @@
+{
+ "id": "00f-entry-stock",
+ "map": "okremix",
+ "demo": "steam/CA-j0n3-okremix-2025_05_16-19_27_28.dm_91",
+ "start": 415.55,
+ "end": 417.741,
+ "frames": 480,
+ "timescale": 1.0,
+ "camera": [
+  "dc fp 415.55 417.74",
+  "dc ramp timescale 416.90 417.74 1 0.15 smooth",
+  "dc freeze 417.74 4",
+  "dc ramp timescale 417.74 417.75 0.15 1 linear",
+  "dc key 417.74 -237.9 2553.5 822.1 10.3 -109.1 0 90",
+  "dc key 418.64 -261 2487 882 42 -109.8 0 86",
+  "dc key 419.49 -170 2360 900 35 -204 0 80",
+  "dc key 420.24 -213 2282.1 855 16.7 -240 0 75",
+  "dc key 421.74 -213 2282.1 855 16.7 -240 0 75"
+ ],
+ "base_cvars": {
+  "com_seed": "1"
+ },
+ "variants": {
+  "stock": {}
+ },
+ "latched": true,
+ "quality": "master",
+ "look": "stock",
+ "notes": "cold open v4 entry (director): the demo's own first person (spectating client 18, who fires a rocket at 417.675), slowing to 0.15x into the freeze at 417.74, then the camera leaves the eye and ends on the exact start pose of the 00b3 orbit (C -288,2412,810, yaw 300, r 150, h 45, fov 75) for a seamless cut. Look stock. Eye at the freeze from 'dc where 18' (origin+16; eye = origin+26). v2: timescale back to 1 at the freeze (the freeze clock runs at the timescale); the camera leaves forward and up over the action so the shooter's own head stays behind it."
+}
