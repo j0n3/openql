@@ -1,0 +1,25 @@
+{
+ "id": "00f-unfreeze",
+ "map": "okremix",
+ "demo": "steam/CA-j0n3-okremix-2025_05_16-19_27_28.dm_91",
+ "start": 417.74,
+ "end": 418.6,
+ "timescale": 0.25,
+ "quality": "master",
+ "latched": true,
+ "camera": [
+  "dc vertigo 417.0 419.0 -288,2412,810 280 280 37.8 280 15 linear"
+ ],
+ "base_cvars": {
+  "com_seed": "1"
+ },
+ "variants": {
+  "L9-grade": {},
+  "no13": {
+   "r_shockwave": "0",
+   "cg_impactDebris": "0"
+  }
+ },
+ "notes": "cold open v4: 00e unfreeze re-shot on build-next, look v3, com_seed 1 (the v2 take was look v2, b92d2f24, no seed). Same camera: the dolly zoom's end pose, 0.25x, the rocket lands at 417.8.",
+ "look": "showcase-v3"
+}

@@ -1,0 +1,574 @@
+{
+ "id": "00-cold-showcase",
+ "title": "Cold open, layer by layer (standalone)",
+ "output": {
+  "master": "/home/j0n3/showcase/overflow-2u/edit/00-cold/00-cold-showcase-rough-v4.mkv",
+  "proxy": "review/2u/edit/00-cold-showcase-rough-v4.mp4"
+ },
+ "audio": {
+  "game_db": 0,
+  "duck_db": -9,
+  "voice_db": 1.0
+ },
+ "end": {
+  "type": "fade",
+  "dur": 0.8
+ },
+ "clips": [
+  {
+   "name": "black-in",
+   "black": 0.5,
+   "marker": "Cold open, layer by layer"
+  },
+  {
+   "name": "entry",
+   "src": "/home/j0n3/showcase/overflow-2u/comp/00-cold/sa-01-entry.mp4",
+   "in": 0,
+   "out": 7.0,
+   "trans": {
+    "type": "fade",
+    "dur": 0.8
+   }
+  },
+  {
+   "name": "sa-02-lowest-stock",
+   "src": "/home/j0n3/showcase/overflow-2u/comp/00-cold/sa-02-lowest-stock.mp4",
+   "in": 0,
+   "out": 21.0,
+   "trans": {
+    "type": "dissolve",
+    "dur": 0.4
+   }
+  },
+  {
+   "name": "sa-03-stock-openql",
+   "src": "/home/j0n3/showcase/overflow-2u/comp/00-cold/sa-03-stock-openql.mp4",
+   "in": 0,
+   "out": 21.0,
+   "trans": {
+    "type": "dissolve",
+    "dur": 0.4
+   }
+  },
+  {
+   "name": "sa-04-lights",
+   "src": "/home/j0n3/showcase/overflow-2u/comp/00-cold/sa-04-lights.mp4",
+   "in": 0,
+   "out": 21.0,
+   "trans": {
+    "type": "dissolve",
+    "dur": 0.4
+   }
+  },
+  {
+   "name": "sa-05-smoke",
+   "src": "/home/j0n3/showcase/overflow-2u/comp/00-cold/sa-05-smoke.mp4",
+   "in": 0,
+   "out": 21.0,
+   "trans": {
+    "type": "dissolve",
+    "dur": 0.4
+   }
+  },
+  {
+   "name": "sa-06-ao",
+   "src": "/home/j0n3/showcase/overflow-2u/comp/00-cold/sa-06-ao.mp4",
+   "in": 0,
+   "out": 21.0,
+   "trans": {
+    "type": "dissolve",
+    "dur": 0.4
+   }
+  },
+  {
+   "name": "sa-07-blood",
+   "src": "/home/j0n3/showcase/overflow-2u/comp/00-cold/sa-07-blood.mp4",
+   "in": 0,
+   "out": 21.0,
+   "trans": {
+    "type": "dissolve",
+    "dur": 0.4
+   }
+  },
+  {
+   "name": "sa-08-flare",
+   "src": "/home/j0n3/showcase/overflow-2u/comp/00-cold/sa-08-flare.mp4",
+   "in": 0,
+   "out": 21.0,
+   "trans": {
+    "type": "dissolve",
+    "dur": 0.4
+   }
+  },
+  {
+   "name": "sa-09-grade",
+   "src": "/home/j0n3/showcase/overflow-2u/comp/00-cold/sa-09-grade.mp4",
+   "in": 0,
+   "out": 21.0,
+   "trans": {
+    "type": "dissolve",
+    "dur": 0.4
+   }
+  },
+  {
+   "name": "sa-10-unfreeze",
+   "src": "/home/j0n3/showcase/overflow-2u/comp/00-cold/sa-10-unfreeze.mp4",
+   "in": 0,
+   "out": 11.36,
+   "trans": {
+    "type": "dissolve",
+    "dur": 0.4
+   }
+  }
+ ],
+ "voice": [],
+ "sfx": [
+  {
+   "id": "whoosh",
+   "clip": "entry",
+   "at": 0.3,
+   "gain": -10
+  },
+  {
+   "id": "subdrop",
+   "clip": "entry",
+   "at": 3.0,
+   "gain": -4
+  },
+  {
+   "id": "hit",
+   "clip": "sa-02-lowest-stock",
+   "at": 0.0,
+   "gain": -14
+  },
+  {
+   "id": "click",
+   "clip": "sa-02-lowest-stock",
+   "at": 3.0,
+   "gain": -2
+  },
+  {
+   "id": "click",
+   "clip": "sa-02-lowest-stock",
+   "at": 6.0,
+   "gain": -2
+  },
+  {
+   "id": "click",
+   "clip": "sa-02-lowest-stock",
+   "at": 9.0,
+   "gain": -2
+  },
+  {
+   "id": "click",
+   "clip": "sa-02-lowest-stock",
+   "at": 12.0,
+   "gain": -2
+  },
+  {
+   "id": "click",
+   "clip": "sa-02-lowest-stock",
+   "at": 15.0,
+   "gain": -2
+  },
+  {
+   "id": "tick",
+   "clip": "sa-02-lowest-stock",
+   "at": 18.0,
+   "gain": -6
+  },
+  {
+   "id": "hit",
+   "clip": "sa-03-stock-openql",
+   "at": 0.0,
+   "gain": -14
+  },
+  {
+   "id": "click",
+   "clip": "sa-03-stock-openql",
+   "at": 3.0,
+   "gain": -2
+  },
+  {
+   "id": "click",
+   "clip": "sa-03-stock-openql",
+   "at": 6.0,
+   "gain": -2
+  },
+  {
+   "id": "click",
+   "clip": "sa-03-stock-openql",
+   "at": 9.0,
+   "gain": -2
+  },
+  {
+   "id": "click",
+   "clip": "sa-03-stock-openql",
+   "at": 12.0,
+   "gain": -2
+  },
+  {
+   "id": "click",
+   "clip": "sa-03-stock-openql",
+   "at": 15.0,
+   "gain": -2
+  },
+  {
+   "id": "tick",
+   "clip": "sa-03-stock-openql",
+   "at": 18.0,
+   "gain": -6
+  },
+  {
+   "id": "hit",
+   "clip": "sa-04-lights",
+   "at": 0.0,
+   "gain": -14
+  },
+  {
+   "id": "click",
+   "clip": "sa-04-lights",
+   "at": 3.0,
+   "gain": -2
+  },
+  {
+   "id": "click",
+   "clip": "sa-04-lights",
+   "at": 6.0,
+   "gain": -2
+  },
+  {
+   "id": "click",
+   "clip": "sa-04-lights",
+   "at": 9.0,
+   "gain": -2
+  },
+  {
+   "id": "click",
+   "clip": "sa-04-lights",
+   "at": 12.0,
+   "gain": -2
+  },
+  {
+   "id": "click",
+   "clip": "sa-04-lights",
+   "at": 15.0,
+   "gain": -2
+  },
+  {
+   "id": "tick",
+   "clip": "sa-04-lights",
+   "at": 18.0,
+   "gain": -6
+  },
+  {
+   "id": "hit",
+   "clip": "sa-05-smoke",
+   "at": 0.0,
+   "gain": -14
+  },
+  {
+   "id": "click",
+   "clip": "sa-05-smoke",
+   "at": 3.0,
+   "gain": -2
+  },
+  {
+   "id": "click",
+   "clip": "sa-05-smoke",
+   "at": 6.0,
+   "gain": -2
+  },
+  {
+   "id": "click",
+   "clip": "sa-05-smoke",
+   "at": 9.0,
+   "gain": -2
+  },
+  {
+   "id": "click",
+   "clip": "sa-05-smoke",
+   "at": 12.0,
+   "gain": -2
+  },
+  {
+   "id": "click",
+   "clip": "sa-05-smoke",
+   "at": 15.0,
+   "gain": -2
+  },
+  {
+   "id": "tick",
+   "clip": "sa-05-smoke",
+   "at": 18.0,
+   "gain": -6
+  },
+  {
+   "id": "hit",
+   "clip": "sa-06-ao",
+   "at": 0.0,
+   "gain": -14
+  },
+  {
+   "id": "click",
+   "clip": "sa-06-ao",
+   "at": 3.0,
+   "gain": -2
+  },
+  {
+   "id": "click",
+   "clip": "sa-06-ao",
+   "at": 6.0,
+   "gain": -2
+  },
+  {
+   "id": "click",
+   "clip": "sa-06-ao",
+   "at": 9.0,
+   "gain": -2
+  },
+  {
+   "id": "click",
+   "clip": "sa-06-ao",
+   "at": 12.0,
+   "gain": -2
+  },
+  {
+   "id": "click",
+   "clip": "sa-06-ao",
+   "at": 15.0,
+   "gain": -2
+  },
+  {
+   "id": "tick",
+   "clip": "sa-06-ao",
+   "at": 18.0,
+   "gain": -6
+  },
+  {
+   "id": "hit",
+   "clip": "sa-07-blood",
+   "at": 0.0,
+   "gain": -14
+  },
+  {
+   "id": "click",
+   "clip": "sa-07-blood",
+   "at": 3.0,
+   "gain": -2
+  },
+  {
+   "id": "click",
+   "clip": "sa-07-blood",
+   "at": 6.0,
+   "gain": -2
+  },
+  {
+   "id": "click",
+   "clip": "sa-07-blood",
+   "at": 9.0,
+   "gain": -2
+  },
+  {
+   "id": "click",
+   "clip": "sa-07-blood",
+   "at": 12.0,
+   "gain": -2
+  },
+  {
+   "id": "click",
+   "clip": "sa-07-blood",
+   "at": 15.0,
+   "gain": -2
+  },
+  {
+   "id": "tick",
+   "clip": "sa-07-blood",
+   "at": 18.0,
+   "gain": -6
+  },
+  {
+   "id": "hit",
+   "clip": "sa-08-flare",
+   "at": 0.0,
+   "gain": -14
+  },
+  {
+   "id": "click",
+   "clip": "sa-08-flare",
+   "at": 3.0,
+   "gain": -2
+  },
+  {
+   "id": "click",
+   "clip": "sa-08-flare",
+   "at": 6.0,
+   "gain": -2
+  },
+  {
+   "id": "click",
+   "clip": "sa-08-flare",
+   "at": 9.0,
+   "gain": -2
+  },
+  {
+   "id": "click",
+   "clip": "sa-08-flare",
+   "at": 12.0,
+   "gain": -2
+  },
+  {
+   "id": "click",
+   "clip": "sa-08-flare",
+   "at": 15.0,
+   "gain": -2
+  },
+  {
+   "id": "tick",
+   "clip": "sa-08-flare",
+   "at": 18.0,
+   "gain": -6
+  },
+  {
+   "id": "hit",
+   "clip": "sa-09-grade",
+   "at": 0.0,
+   "gain": -14
+  },
+  {
+   "id": "click",
+   "clip": "sa-09-grade",
+   "at": 3.0,
+   "gain": -2
+  },
+  {
+   "id": "click",
+   "clip": "sa-09-grade",
+   "at": 6.0,
+   "gain": -2
+  },
+  {
+   "id": "click",
+   "clip": "sa-09-grade",
+   "at": 9.0,
+   "gain": -2
+  },
+  {
+   "id": "click",
+   "clip": "sa-09-grade",
+   "at": 12.0,
+   "gain": -2
+  },
+  {
+   "id": "click",
+   "clip": "sa-09-grade",
+   "at": 15.0,
+   "gain": -2
+  },
+  {
+   "id": "tick",
+   "clip": "sa-09-grade",
+   "at": 18.0,
+   "gain": -6
+  },
+  {
+   "id": "hit",
+   "clip": "sa-10-unfreeze",
+   "at": 0.25,
+   "gain": -10
+  },
+  {
+   "id": "click",
+   "clip": "sa-10-unfreeze",
+   "at": 3.43,
+   "gain": -2
+  },
+  {
+   "id": "tick",
+   "clip": "sa-10-unfreeze",
+   "at": 6.86,
+   "gain": -6
+  }
+ ],
+ "music_cues": [
+  {
+   "kind": "swell",
+   "clip": "entry",
+   "at": 0.0,
+   "note": "first person, lowest settings"
+  },
+  {
+   "kind": "drop",
+   "clip": "entry",
+   "at": 3.0,
+   "note": "freeze, camera leaves the eye"
+  },
+  {
+   "kind": "hit",
+   "clip": "sa-02-lowest-stock",
+   "at": 0.0,
+   "note": "lowest-stock: new step"
+  },
+  {
+   "kind": "hit",
+   "clip": "sa-03-stock-openql",
+   "at": 0.0,
+   "note": "stock-openql: new step"
+  },
+  {
+   "kind": "hit",
+   "clip": "sa-04-lights",
+   "at": 0.0,
+   "note": "lights: new step"
+  },
+  {
+   "kind": "hit",
+   "clip": "sa-05-smoke",
+   "at": 0.0,
+   "note": "smoke: new step"
+  },
+  {
+   "kind": "hit",
+   "clip": "sa-06-ao",
+   "at": 0.0,
+   "note": "ao: new step"
+  },
+  {
+   "kind": "hit",
+   "clip": "sa-07-blood",
+   "at": 0.0,
+   "note": "blood: new step"
+  },
+  {
+   "kind": "hit",
+   "clip": "sa-08-flare",
+   "at": 0.0,
+   "note": "flare: new step"
+  },
+  {
+   "kind": "hit",
+   "clip": "sa-09-grade",
+   "at": 0.0,
+   "note": "grade: new step"
+  },
+  {
+   "kind": "swell",
+   "clip": "sa-09-grade",
+   "at": 0.0,
+   "note": "last layer"
+  },
+  {
+   "kind": "hit",
+   "clip": "sa-10-unfreeze",
+   "at": 0.25,
+   "note": "the blast"
+  },
+  {
+   "kind": "out",
+   "clip": "sa-10-unfreeze",
+   "at": 9.86,
+   "note": "out"
+  }
+ ],
+ "notes": "cold open v4 (director's brief, user-approved): first person on real Lowest settings (tools/looks/lowest.json), slowing into the freeze, camera out to the orbit; Lowest -> STOCK -> OPENQL -> layers on the frozen 00b3 orbit (build-next 2358b389, com_seed 1). Visible layers measured against launch-to-launch floors in review/checks/stock/cold-v4-steps.json and cold-v4-unfreeze-13.json; not visible here: #9 edge chips, lava (not in frame); #13 only in the unfreeze. Notes: review/checks/stock/cold-v4-results.md"
+}
