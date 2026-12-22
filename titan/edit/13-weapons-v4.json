@@ -1,0 +1,923 @@
+{
+ "id": "13-weapons",
+ "title": "13 \u00b7 Weapons",
+ "vars": {
+  "T": "/mnt/500ssd/showcase/takes/13-weapons",
+  "O": "/home/j0n3/showcase/overflow/comp3s",
+  "CO": "/mnt/500ssd/showcase/comp/13-weapons",
+  "OT": "/home/j0n3/showcase/overflow/takes/13-weapons"
+ },
+ "voice_dir": "tmp/kit-git/vo/film",
+ "output": {
+  "master": "/mnt/500ssd/showcase/edit/13-weapons/13-weapons-rough-v4.mkv",
+  "proxy": "review/edit/13-weapons-rough-v4.mp4"
+ },
+ "audio": {
+  "game_db": -3,
+  "duck_db": -9,
+  "voice_db": 1.0
+ },
+ "end": {
+  "type": "fade",
+  "dur": 0.6
+ },
+ "notes": "v4 (ch13 rebuild): per weapon STOCK first person -> OPENQL first person -> every style on the side angle at half speed -> wide recap grid. Takes on build-next, look v3 / stock, com_seed 1. Moments from scout v2. Out: 13d3 debris (flat chips, FX-70 pending), 13-04 line with it. Plasma 2 labelled subtle; LG 6 'Transparent' labelled as the own beam hidden by design. LG: full treatment for 1,3,5,6,17,18,20, all 21 in the 13b2 ride. Bot weapons (BFG, nailgun, prox, chaingun): local demo botfx-20261222c recorded on Titan (tools/botdemo.py, build-next, campgrounds; the demo player alone in warmup - the bot could not be set up, the map's AAS failed), STOCK -> fx 0 -> fx 1, all first person at real speed (the side angle missed the wall the shots hit).",
+ "clips": [
+  {
+   "name": "card",
+   "src": "/mnt/500ssd/showcase/comp/13-weapons/13-card-v3.mov",
+   "in": 0,
+   "out": 3.0,
+   "marker": "13 \u00b7 Weapons"
+  },
+  {
+   "name": "rail-st",
+   "src": "${T}/13r-rail-pov-stock/stock.mkv",
+   "in": 0,
+   "out": 1.4,
+   "state": [
+    "stock",
+    "STOCK \u00b7 rail"
+   ],
+   "game": true
+  },
+  {
+   "name": "rail-oq",
+   "src": "${T}/13r-rail-pov/rs1.mkv",
+   "in": 0,
+   "out": 1.4,
+   "state": [
+    "openql",
+    "OPENQL \u00b7 cg_railStyle 1 \u00b7 Beam"
+   ],
+   "game": true
+  },
+  {
+   "name": "rail-side-st",
+   "src": "${T}/13r-rail-side-stock/stock.mkv",
+   "in": 0.1,
+   "out": 1.3,
+   "state": [
+    "stock",
+    "STOCK \u00b7 side, half speed"
+   ],
+   "trans": {
+    "type": "dissolve",
+    "dur": 0.2
+   }
+  },
+  {
+   "name": "rail-side-1",
+   "src": "${T}/13r-rail-side/rs1.mkv",
+   "in": 0.1,
+   "out": 1.7,
+   "state": [
+    "openql",
+    "cg_railStyle 1 \u00b7 Beam"
+   ]
+  },
+  {
+   "name": "rail-side-2",
+   "src": "${T}/13r-rail-side/rs2.mkv",
+   "in": 0.1,
+   "out": 1.7,
+   "state": [
+    "on",
+    "cg_railStyle 2 \u00b7 Spiral"
+   ]
+  },
+  {
+   "name": "rail-side-3",
+   "src": "${T}/13r-rail-side/rs3.mkv",
+   "in": 0.1,
+   "out": 1.7,
+   "state": [
+    "on",
+    "cg_railStyle 3 \u00b7 Hypersonic"
+   ]
+  },
+  {
+   "name": "rail-side-4",
+   "src": "${T}/13r-rail-side/rs4.mkv",
+   "in": 0.1,
+   "out": 1.7,
+   "state": [
+    "on",
+    "cg_railStyle 4 \u00b7 Quantum Spiral"
+   ]
+  },
+  {
+   "name": "rail-side-5",
+   "src": "${T}/13r-rail-side/rs5.mkv",
+   "in": 0.1,
+   "out": 1.7,
+   "state": [
+    "on",
+    "cg_railStyle 5 \u00b7 Frozen Lightning"
+   ]
+  },
+  {
+   "name": "rail-side-6",
+   "src": "${T}/13r-rail-side/rs6.mkv",
+   "in": 0.1,
+   "out": 1.7,
+   "state": [
+    "on",
+    "cg_railStyle 6 \u00b7 Reality Tear"
+   ]
+  },
+  {
+   "name": "rail-grid",
+   "src": "${O}/13a-rails_grid3.mp4",
+   "in": 0,
+   "out": 1.5,
+   "trans": {
+    "type": "dissolve",
+    "dur": 0.2
+   },
+   "hold": 0.6
+  },
+  {
+   "name": "pl-st",
+   "src": "${T}/13p-plasma-pov-stock/stock.mkv",
+   "in": 0,
+   "out": 1.4,
+   "state": [
+    "stock",
+    "STOCK \u00b7 plasma"
+   ],
+   "game": true,
+   "trans": {
+    "type": "dip",
+    "dur": 0.4
+   }
+  },
+  {
+   "name": "pl-oq",
+   "src": "${T}/13p-plasma-pov/s1.mkv",
+   "in": 0,
+   "out": 1.4,
+   "state": [
+    "openql",
+    "OPENQL \u00b7 cg_plasmaStyle 1 \u00b7 No trail"
+   ],
+   "game": true
+  },
+  {
+   "name": "pl-side-st",
+   "src": "${T}/13p-plasma-side-stock/stock.mkv",
+   "in": 0.6,
+   "out": 1.9,
+   "state": [
+    "stock",
+    "STOCK \u00b7 side, half speed"
+   ],
+   "trans": {
+    "type": "dissolve",
+    "dur": 0.2
+   }
+  },
+  {
+   "name": "pl-side-1",
+   "src": "${T}/13p-plasma-side/s1.mkv",
+   "in": 0.6,
+   "out": 2.0,
+   "state": [
+    "openql",
+    "cg_plasmaStyle 1 \u00b7 No trail"
+   ]
+  },
+  {
+   "name": "pl-side-2",
+   "src": "${T}/13p-plasma-side/s2.mkv",
+   "in": 0.6,
+   "out": 2.0,
+   "state": [
+    "on",
+    "cg_plasmaStyle 2 \u00b7 Particle trails (subtle)"
+   ]
+  },
+  {
+   "name": "pl-side-3",
+   "src": "${T}/13p-plasma-side/s3.mkv",
+   "in": 0.6,
+   "out": 2.0,
+   "state": [
+    "on",
+    "cg_plasmaStyle 3 \u00b7 Goo"
+   ]
+  },
+  {
+   "name": "pl-side-4",
+   "src": "${T}/13p-plasma-side/s4.mkv",
+   "in": 0.6,
+   "out": 2.0,
+   "state": [
+    "on",
+    "cg_plasmaStyle 4 \u00b7 Star"
+   ]
+  },
+  {
+   "name": "pl-side-5",
+   "src": "${T}/13p-plasma-side/s5.mkv",
+   "in": 0.6,
+   "out": 2.0,
+   "state": [
+    "on",
+    "cg_plasmaStyle 5 \u00b7 Electric jelly"
+   ]
+  },
+  {
+   "name": "pl-side-6",
+   "src": "${T}/13p-plasma-side/s6.mkv",
+   "in": 0.6,
+   "out": 2.0,
+   "state": [
+    "on",
+    "cg_plasmaStyle 6 \u00b7 Mercury"
+   ]
+  },
+  {
+   "name": "pl-side-7",
+   "src": "${T}/13p-plasma-side/s7.mkv",
+   "in": 0.6,
+   "out": 2.0,
+   "state": [
+    "on",
+    "cg_plasmaStyle 7 \u00b7 Void"
+   ]
+  },
+  {
+   "name": "pl-grid",
+   "src": "${CO}/13p-plasma_wide_grid.mp4",
+   "in": 0,
+   "out": 1.8,
+   "trans": {
+    "type": "dissolve",
+    "dur": 0.2
+   },
+   "hold": 0.4
+  },
+  {
+   "name": "lg-st",
+   "src": "${T}/13l-lg-pov-stock/stock.mkv",
+   "in": 0.4,
+   "out": 1.8,
+   "state": [
+    "stock",
+    "STOCK \u00b7 lightning gun"
+   ],
+   "game": true,
+   "trans": {
+    "type": "dip",
+    "dur": 0.4
+   }
+  },
+  {
+   "name": "lg-oq",
+   "src": "${T}/13l-lg-pov/lg01.mkv",
+   "in": 0.4,
+   "out": 1.8,
+   "state": [
+    "openql",
+    "OPENQL \u00b7 cg_lightningStyle 1 \u00b7 Quake Live"
+   ],
+   "game": true
+  },
+  {
+   "name": "lg-side-st",
+   "src": "${T}/13l-lg-side-stock/stock.mkv",
+   "in": 0.2,
+   "out": 1.4,
+   "state": [
+    "stock",
+    "STOCK \u00b7 side, half speed"
+   ],
+   "trans": {
+    "type": "dissolve",
+    "dur": 0.2
+   }
+  },
+  {
+   "name": "lg-side-1",
+   "src": "${T}/13l-lg-side/lg01.mkv",
+   "in": 0.2,
+   "out": 1.5,
+   "state": [
+    "openql",
+    "cg_lightningStyle 1 \u00b7 Quake Live"
+   ]
+  },
+  {
+   "name": "lg-side-3",
+   "src": "${T}/13l-lg-side/lg03.mkv",
+   "in": 0.2,
+   "out": 1.5,
+   "state": [
+    "on",
+    "cg_lightningStyle 3 \u00b7 Team Arena"
+   ]
+  },
+  {
+   "name": "lg-side-5",
+   "src": "${T}/13l-lg-side/lg05.mkv",
+   "in": 0.2,
+   "out": 1.5,
+   "state": [
+    "on",
+    "cg_lightningStyle 5 \u00b7 Wide"
+   ]
+  },
+  {
+   "name": "lg-side-6",
+   "src": "${T}/13l-lg-side/lg06.mkv",
+   "in": 0.2,
+   "out": 1.5,
+   "state": [
+    "on",
+    "cg_lightningStyle 6 \u00b7 Transparent: own beam hidden, by design"
+   ]
+  },
+  {
+   "name": "lg-side-17",
+   "src": "${T}/13l-lg-side/lg17.mkv",
+   "in": 0.2,
+   "out": 1.5,
+   "state": [
+    "on",
+    "cg_lightningStyle 17 \u00b7 Tesla Helix"
+   ]
+  },
+  {
+   "name": "lg-side-18",
+   "src": "${T}/13l-lg-side/lg18.mkv",
+   "in": 0.2,
+   "out": 1.5,
+   "state": [
+    "on",
+    "cg_lightningStyle 18 \u00b7 Ion Beam"
+   ]
+  },
+  {
+   "name": "lg-side-20",
+   "src": "${T}/13l-lg-side/lg20.mkv",
+   "in": 0.2,
+   "out": 1.5,
+   "state": [
+    "on",
+    "cg_lightningStyle 20 \u00b7 Lumen Beam"
+   ]
+  },
+  {
+   "name": "lg-ride",
+   "src": "${OT}/13b2-lg-catalogue-ride-3s/on.mkv",
+   "in": 0,
+   "out": 5.6,
+   "states": [
+    [
+     0.05,
+     "openql",
+     "cg_lightningStyle 1"
+    ],
+    [
+     0.31,
+     "on",
+     "cg_lightningStyle 2"
+    ],
+    [
+     0.57,
+     "on",
+     "cg_lightningStyle 3"
+    ],
+    [
+     0.83,
+     "on",
+     "cg_lightningStyle 4"
+    ],
+    [
+     1.09,
+     "on",
+     "cg_lightningStyle 5"
+    ],
+    [
+     1.35,
+     "on",
+     "cg_lightningStyle 6"
+    ],
+    [
+     1.61,
+     "on",
+     "cg_lightningStyle 7"
+    ],
+    [
+     1.87,
+     "on",
+     "cg_lightningStyle 8"
+    ],
+    [
+     2.13,
+     "on",
+     "cg_lightningStyle 9"
+    ],
+    [
+     2.39,
+     "on",
+     "cg_lightningStyle 10"
+    ],
+    [
+     2.65,
+     "on",
+     "cg_lightningStyle 11"
+    ],
+    [
+     2.91,
+     "on",
+     "cg_lightningStyle 12"
+    ],
+    [
+     3.17,
+     "on",
+     "cg_lightningStyle 13"
+    ],
+    [
+     3.43,
+     "on",
+     "cg_lightningStyle 14"
+    ],
+    [
+     3.69,
+     "on",
+     "cg_lightningStyle 15"
+    ],
+    [
+     3.95,
+     "on",
+     "cg_lightningStyle 16"
+    ],
+    [
+     4.21,
+     "on",
+     "cg_lightningStyle 17"
+    ],
+    [
+     4.47,
+     "on",
+     "cg_lightningStyle 18"
+    ],
+    [
+     4.73,
+     "on",
+     "cg_lightningStyle 19"
+    ],
+    [
+     4.99,
+     "on",
+     "cg_lightningStyle 20"
+    ],
+    [
+     5.25,
+     "on",
+     "cg_lightningStyle 21"
+    ]
+   ],
+   "trans": {
+    "type": "dissolve",
+    "dur": 0.2
+   }
+  },
+  {
+   "name": "lg-grid",
+   "src": "${CO}/13l-lg_wide_grid.mp4",
+   "in": 0,
+   "out": 1.2,
+   "trans": {
+    "type": "dissolve",
+    "dur": 0.2
+   },
+   "hold": 0.4
+  },
+  {
+   "name": "ga-st",
+   "src": "${T}/13g-gauntlet-pov-stock/stock.mkv",
+   "in": 0,
+   "out": 1.6,
+   "state": [
+    "stock",
+    "STOCK \u00b7 gauntlet"
+   ],
+   "game": true,
+   "trans": {
+    "type": "dip",
+    "dur": 0.4
+   }
+  },
+  {
+   "name": "ga-oq",
+   "src": "${T}/13g-gauntlet-pov/gs0.mkv",
+   "in": 0,
+   "out": 1.6,
+   "state": [
+    "openql",
+    "OPENQL \u00b7 cg_gauntletStyle 0 \u00b7 Stock"
+   ],
+   "game": true
+  },
+  {
+   "name": "ga-side-1",
+   "src": "${T}/13g-gauntlet-side/gs1.mkv",
+   "in": 0.0,
+   "out": 1.8,
+   "state": [
+    "on",
+    "cg_gauntletStyle 1 \u00b7 Plasma Saw"
+   ],
+   "trans": {
+    "type": "dissolve",
+    "dur": 0.15
+   }
+  },
+  {
+   "name": "ga-side-2",
+   "src": "${T}/13g-gauntlet-side/gs2.mkv",
+   "in": 0.0,
+   "out": 1.8,
+   "state": [
+    "on",
+    "cg_gauntletStyle 2 \u00b7 Arc Disc"
+   ]
+  },
+  {
+   "name": "ga-side-3",
+   "src": "${T}/13g-gauntlet-side/gs3.mkv",
+   "in": 0.0,
+   "out": 1.8,
+   "state": [
+    "on",
+    "cg_gauntletStyle 3 \u00b7 Inferno"
+   ]
+  },
+  {
+   "name": "ga-fx0",
+   "src": "${T}/13fx-gauntlet-side/fx0.mkv",
+   "in": 0.6,
+   "out": 2.2,
+   "state": [
+    "openql",
+    "OPENQL \u00b7 cg_gauntletFx 0"
+   ],
+   "trans": {
+    "type": "dissolve",
+    "dur": 0.2
+   }
+  },
+  {
+   "name": "ga-fx1",
+   "src": "${T}/13fx-gauntlet-side/fx1.mkv",
+   "in": 0.6,
+   "out": 2.2,
+   "state": [
+    "on",
+    "cg_gauntletFx 1 \u00b7 impact sparks and light"
+   ]
+  },
+  {
+   "name": "sg-st",
+   "src": "${T}/13fx-shotgun-wide-stock/stock.mkv",
+   "in": 0.0,
+   "out": 0.9,
+   "state": [
+    "stock",
+    "STOCK \u00b7 shotgun"
+   ],
+   "trans": {
+    "type": "dip",
+    "dur": 0.4
+   },
+   "game": true,
+   "hold": 0.25
+  },
+  {
+   "name": "sg-fx0",
+   "src": "${T}/13fx-shotgun-wide/fx0.mkv",
+   "in": 0.0,
+   "out": 0.9,
+   "state": [
+    "openql",
+    "OPENQL \u00b7 cg_shotgunFx 0"
+   ],
+   "game": true,
+   "hold": 0.25
+  },
+  {
+   "name": "sg-fx1",
+   "src": "${T}/13fx-shotgun-wide/fx1.mkv",
+   "in": 0.0,
+   "out": 0.9,
+   "state": [
+    "on",
+    "cg_shotgunFx 1"
+   ],
+   "game": true,
+   "hold": 0.25
+  },
+  {
+   "name": "gl-st",
+   "src": "${T}/13fx-grenade-side-stock/stock.mkv",
+   "in": 1.2,
+   "out": 2.8,
+   "state": [
+    "stock",
+    "STOCK \u00b7 grenade launcher, half speed"
+   ],
+   "trans": {
+    "type": "dip",
+    "dur": 0.4
+   }
+  },
+  {
+   "name": "gl-fx0",
+   "src": "${T}/13fx-grenade-side/fx0.mkv",
+   "in": 1.2,
+   "out": 2.8,
+   "state": [
+    "openql",
+    "OPENQL \u00b7 cg_grenadeFx 0"
+   ]
+  },
+  {
+   "name": "gl-fx1",
+   "src": "${T}/13fx-grenade-side/fx1.mkv",
+   "in": 1.2,
+   "out": 2.8,
+   "state": [
+    "on",
+    "cg_grenadeFx 1"
+   ]
+  },
+  {
+   "name": "gl-wide",
+   "src": "${T}/13fx-grenade-wide/fx1.mkv",
+   "in": 0.4,
+   "out": 1.4,
+   "state": [
+    "on",
+    "cg_grenadeFx 1 \u00b7 wide"
+   ],
+   "game": true,
+   "trans": {
+    "type": "dissolve",
+    "dur": 0.15
+   }
+  },
+  {
+   "name": "b-bfg-st",
+   "src": "${T}/13b-bfg-pov-stock/stock.mkv",
+   "in": 0.0,
+   "out": 1.4,
+   "state": [
+    "stock",
+    "STOCK \u00b7 BFG"
+   ],
+   "game": true,
+   "trans": {
+    "type": "dip",
+    "dur": 0.4
+   }
+  },
+  {
+   "name": "b-bfg-fx0",
+   "src": "${T}/13b-bfg-pov/fx0.mkv",
+   "in": 0.0,
+   "out": 1.4,
+   "state": [
+    "openql",
+    "OPENQL \u00b7 cg_bfgFx 0"
+   ],
+   "game": true
+  },
+  {
+   "name": "b-bfg-fx1",
+   "src": "${T}/13b-bfg-pov/fx1.mkv",
+   "in": 0.0,
+   "out": 1.4,
+   "state": [
+    "on",
+    "cg_bfgFx 1"
+   ],
+   "game": true
+  },
+  {
+   "name": "b-nail-st",
+   "src": "${T}/13b-nail-pov-stock/stock.mkv",
+   "in": 0.0,
+   "out": 1.4,
+   "state": [
+    "stock",
+    "STOCK \u00b7 nailgun"
+   ],
+   "game": true,
+   "trans": {
+    "type": "dip",
+    "dur": 0.4
+   }
+  },
+  {
+   "name": "b-nail-fx0",
+   "src": "${T}/13b-nail-pov/fx0.mkv",
+   "in": 0.0,
+   "out": 1.4,
+   "state": [
+    "openql",
+    "OPENQL \u00b7 cg_nailFx 0"
+   ],
+   "game": true
+  },
+  {
+   "name": "b-nail-fx1",
+   "src": "${T}/13b-nail-pov/fx1.mkv",
+   "in": 0.0,
+   "out": 1.4,
+   "state": [
+    "on",
+    "cg_nailFx 1"
+   ],
+   "game": true
+  },
+  {
+   "name": "b-prox-st",
+   "src": "${T}/13b-prox-pov-stock/stock.mkv",
+   "in": 0.0,
+   "out": 1.4,
+   "state": [
+    "stock",
+    "STOCK \u00b7 prox launcher"
+   ],
+   "game": true,
+   "trans": {
+    "type": "dip",
+    "dur": 0.4
+   }
+  },
+  {
+   "name": "b-prox-fx0",
+   "src": "${T}/13b-prox-pov/fx0.mkv",
+   "in": 0.0,
+   "out": 1.4,
+   "state": [
+    "openql",
+    "OPENQL \u00b7 cg_proxFx 0"
+   ],
+   "game": true
+  },
+  {
+   "name": "b-prox-fx1",
+   "src": "${T}/13b-prox-pov/fx1.mkv",
+   "in": 0.0,
+   "out": 1.4,
+   "state": [
+    "on",
+    "cg_proxFx 1"
+   ],
+   "game": true
+  },
+  {
+   "name": "b-chaingun-st",
+   "src": "${T}/13b-chaingun-pov-stock/stock.mkv",
+   "in": 0.2,
+   "out": 1.6,
+   "state": [
+    "stock",
+    "STOCK \u00b7 chaingun"
+   ],
+   "game": true,
+   "trans": {
+    "type": "dip",
+    "dur": 0.4
+   }
+  },
+  {
+   "name": "b-chaingun-fx0",
+   "src": "${T}/13b-chaingun-pov/fx0.mkv",
+   "in": 0.2,
+   "out": 1.6,
+   "state": [
+    "openql",
+    "OPENQL \u00b7 cg_bulletFx 0"
+   ],
+   "game": true
+  },
+  {
+   "name": "b-chaingun-fx1",
+   "src": "${T}/13b-chaingun-pov/fx1.mkv",
+   "in": 0.2,
+   "out": 1.6,
+   "state": [
+    "on",
+    "cg_bulletFx 1"
+   ],
+   "game": true
+  },
+  {
+   "name": "shock",
+   "src": "${O}/13e-shockwave_split3.mp4",
+   "in": 0,
+   "out": 2.6,
+   "trans": {
+    "type": "dip",
+    "dur": 0.4
+   }
+  },
+  {
+   "name": "footer",
+   "src": "/mnt/500ssd/showcase/comp/13-weapons/13z-cost_footer-r7b.mov",
+   "in": 0,
+   "out": 2.6,
+   "trans": {
+    "type": "dissolve",
+    "dur": 0.4
+   },
+   "hold": 0.5
+  }
+ ],
+ "voice": [
+  {
+   "id": "13-01",
+   "clip": "rail-side-2",
+   "at": 0.2
+  },
+  {
+   "id": "13-02",
+   "clip": "lg-ride",
+   "at": 0.6
+  },
+  {
+   "id": "13-03",
+   "clip": "lg-ride",
+   "at": 2.9
+  }
+ ],
+ "sfx": [
+  {
+   "id": "hit",
+   "clip": "card",
+   "at": 0,
+   "gain": -2
+  },
+  {
+   "id": "whoosh",
+   "clip": "rail-side-st",
+   "at": 0,
+   "gain": -14
+  },
+  {
+   "id": "subdrop",
+   "clip": "shock",
+   "at": 0.3,
+   "gain": -8
+  }
+ ],
+ "music_cues": [
+  {
+   "kind": "hit",
+   "clip": "card",
+   "at": 0,
+   "note": "card slam"
+  },
+  {
+   "kind": "hit",
+   "clip": "rail-st",
+   "at": 0.375,
+   "note": "first rail"
+  },
+  {
+   "kind": "hit",
+   "clip": "pl-st",
+   "at": 0,
+   "note": "plasma stream"
+  },
+  {
+   "kind": "swell",
+   "clip": "lg-ride",
+   "at": 0,
+   "note": "21 styles, one gun (0.26 s per style)"
+  },
+  {
+   "kind": "hit",
+   "clip": "shock",
+   "at": 0.3,
+   "note": "shockwave ring"
+  },
+  {
+   "kind": "out",
+   "clip": "footer",
+   "at": 3.1,
+   "note": "chapter out"
+  },
+  {
+   "kind": "hit",
+   "clip": "b-bfg-st",
+   "at": 0.15,
+   "note": "BFG"
+  }
+ ]
+}

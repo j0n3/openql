@@ -1,0 +1,144 @@
+{
+ "id": "12-blood",
+ "title": "12 \u00b7 Blood, reflections, wet floors",
+ "vars": {
+  "T": "/mnt/500ssd/showcase/takes/12-blood",
+  "C": "/mnt/500ssd/showcase/comp/12-blood"
+ },
+ "voice_dir": "tmp/kit-git/vo/film",
+ "output": {
+  "master": "/mnt/500ssd/showcase/edit/12-blood/12-blood-rough-v3.mkv",
+  "proxy": "review/edit/12-blood-rough-v3.mp4"
+ },
+ "audio": {
+  "game_db": 0,
+  "duck_db": -9,
+  "voice_db": 1.0
+ },
+ "end": {
+  "type": "fade",
+  "dur": 0.6
+ },
+ "clips": [
+  {
+   "name": "card",
+   "src": "/mnt/500ssd/showcase/comp/12-blood/12-card-v2.mov",
+   "in": 0,
+   "out": 3.0,
+   "marker": "12 \u00b7 Blood, reflections, wet floors"
+  },
+  {
+   "name": "in",
+   "src": "${T}/12a1-railkill-in/on--r7.mkv",
+   "in": 0,
+   "out": 2.4
+  },
+  {
+   "name": "freeze",
+   "src": "${C}/12a2-railkill_freeze-r7.mov",
+   "in": 0,
+   "out": 6.0,
+   "game": {
+    "src": "${T}/12a2-railkill-freeze/on--r7.mkv",
+    "in": 0
+   }
+  },
+  {
+   "name": "out",
+   "src": "${T}/12a3-railkill-out/on--r7.mkv",
+   "in": 0,
+   "out": 3.2
+  },
+  {
+   "name": "dry",
+   "src": "${C}/12c-wet_timelapse-r7.mov",
+   "in": 0,
+   "out": 2.5,
+   "hold": 1.0,
+   "trans": {
+    "type": "dissolve",
+    "dur": 0.3
+   }
+  },
+  {
+   "name": "footer",
+   "src": "${C}/12z-cost_footer-r7b.mov",
+   "in": 0,
+   "out": 2.5,
+   "hold": 0.6,
+   "trans": {
+    "type": "dissolve",
+    "dur": 0.4
+   }
+  }
+ ],
+ "voice": [
+  {
+   "id": "12-01",
+   "clip": "freeze",
+   "at": 0.6
+  },
+  {
+   "id": "12-02",
+   "clip": "freeze",
+   "at": 2.15
+  },
+  {
+   "id": "12-03",
+   "clip": "out",
+   "at": 0.0
+  },
+  {
+   "id": "12-04",
+   "clip": "dry",
+   "at": 0.95
+  }
+ ],
+ "sfx": [
+  {
+   "id": "hit",
+   "clip": "card",
+   "at": 0,
+   "gain": -2
+  },
+  {
+   "id": "subdrop",
+   "clip": "freeze",
+   "at": 0.0,
+   "gain": -6
+  },
+  {
+   "id": "whoosh",
+   "clip": "out",
+   "at": 0.0,
+   "gain": -12
+  }
+ ],
+ "music_cues": [
+  {
+   "kind": "hit",
+   "clip": "card",
+   "at": 0.0,
+   "note": "card slam"
+  },
+  {
+   "kind": "drop",
+   "clip": "freeze",
+   "at": 0.0,
+   "note": "bullet-time freeze: strip down"
+  },
+  {
+   "kind": "swell",
+   "clip": "out",
+   "at": 0.0,
+   "note": "time resumes"
+  },
+  {
+   "kind": "out",
+   "clip": "footer",
+   "at": 3.1,
+   "note": "chapter out"
+  }
+ ],
+ "notes": "v3: the 12b2 SSR shot is out (it carries the flat impact debris; FX-70 not validated). 12-03 moved onto the exit shot."
+}

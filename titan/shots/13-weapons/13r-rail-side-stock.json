@@ -1,0 +1,22 @@
+{
+ "map": "deepinside",
+ "demo": "steam/DOM-j0n3-deepinside-2025_10_10-23_14_06.dm_91",
+ "start": 74.45,
+ "end": 75.45,
+ "timescale": 0.5,
+ "camera": [
+  "dc move 74.45 75.45 601,1076,350 601,1076,350 85 linear",
+  "dc look 74.45 75.45 600,845,335"
+ ],
+ "latched": true,
+ "quality": "master",
+ "id": "13r-rail-side-stock",
+ "look": "stock",
+ "base_cvars": {
+  "com_seed": "1"
+ },
+ "variants": {
+  "stock": {}
+ },
+ "notes": "ch13 rebuild, rail, STOCK state of the side angle."
+}

@@ -1,0 +1,21 @@
+{
+ "map": "campgrounds",
+ "demo": "botfx-20261222c.dm_91",
+ "start": 7.0,
+ "end": 8.9,
+ "timescale": 1.0,
+ "camera": [],
+ "latched": true,
+ "quality": "master",
+ "id": "13b-nail-pov-stock",
+ "look": "stock",
+ "base_cvars": {
+  "com_seed": "1",
+  "cg_drawGun": "1",
+  "cg_fov": "90"
+ },
+ "variants": {
+  "stock": {}
+ },
+ "notes": "ch13 bot-match demo, STOCK state: nailgun: 2 volleys at 7.125 and 8.125 s, nails hit the wall and ricochet, pov angle."
+}

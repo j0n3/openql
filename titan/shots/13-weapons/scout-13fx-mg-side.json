@@ -1,0 +1,21 @@
+{
+ "map": "Campgrounds",
+ "demo": "steam/FFA-j0n3-Campgrounds-2026_10_08-23_45_51.dm_91",
+ "start": 383.3,
+ "end": 384.90000000000003,
+ "timescale": 1.0,
+ "camera": [
+  "dc move 0 99999 -375,-317,90 -375,-317,90 75 linear",
+  "dc look 0 99999 -594,-335,60"
+ ],
+ "base_cvars": {
+  "com_seed": "1"
+ },
+ "variants": {
+  "on": {}
+ },
+ "latched": true,
+ "look": "showcase-v3",
+ "id": "scout-13fx-mg-side",
+ "notes": "ch13 weapon fx scouting: mg side (cam_probe-cleared position)"
+}

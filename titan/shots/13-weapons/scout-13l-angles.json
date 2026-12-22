@@ -1,0 +1,26 @@
+{
+ "map": "deepinside",
+ "demo": "steam/DOM-j0n3-deepinside-2025_10_10-23_14_06.dm_91",
+ "start": 68.4,
+ "end": 69.4,
+ "timescale": 1.0,
+ "base_cvars": {
+  "com_seed": "1",
+  "cg_lightningStyle": "1"
+ },
+ "variants": {
+  "pov80": {
+   "cg_drawGun": "1",
+   "cg_fov": "80"
+  },
+  "pov70": {
+   "cg_drawGun": "1",
+   "cg_fov": "70"
+  }
+ },
+ "latched": true,
+ "look": "showcase-v3",
+ "id": "scout-13l-angles",
+ "camera": [],
+ "notes": "ch13 LG: first-person fov for the LG gun"
+}

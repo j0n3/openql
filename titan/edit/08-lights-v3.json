@@ -1,0 +1,272 @@
+{
+ "id": "08-lights",
+ "title": "08 \u00b7 Map lights",
+ "vars": {
+  "T": "/mnt/500ssd/showcase/takes/08-lights",
+  "C": "/mnt/500ssd/showcase/comp/08-lights"
+ },
+ "voice_dir": "tmp/kit-git/vo/film",
+ "output": {
+  "master": "/mnt/500ssd/showcase/edit/08-lights/08-lights-rough-v3.mkv",
+  "proxy": "review/edit/08-lights-rough-v3.mp4"
+ },
+ "audio": {
+  "game_db": 0,
+  "duck_db": -9,
+  "voice_db": 1.0
+ },
+ "end": {
+  "type": "fade",
+  "dur": 0.6
+ },
+ "clips": [
+  {
+   "name": "card",
+   "src": "${C}/08-card-v2.mov",
+   "in": 0,
+   "out": 3.0,
+   "marker": "08 \u00b7 Map lights"
+  },
+  {
+   "name": "sun-st",
+   "src": "/home/j0n3/showcase/overflow/takes/08-lights/08a-sunshafts-castle-stock3/stock.mkv",
+   "in": 0,
+   "out": 1.2,
+   "state": [
+    "stock",
+    "STOCK"
+   ],
+   "game": true
+  },
+  {
+   "name": "sun",
+   "src": "/home/j0n3/showcase/overflow/comp3s/08a-sunshafts_3s.mp4",
+   "in": 1.2,
+   "out": 9.2,
+   "game": {
+    "src": "/home/j0n3/showcase/overflow/takes/08-lights/08a-sunshafts-castle-3s/on.mkv",
+    "in": 0
+   }
+  },
+  {
+   "name": "beams-st",
+   "src": "/home/j0n3/showcase/overflow/takes/08-lights/08b3-softbeams-wall-stock3/stock.mkv",
+   "in": 0,
+   "out": 1.2,
+   "state": [
+    "stock",
+    "STOCK"
+   ],
+   "game": true,
+   "trans": {
+    "type": "dissolve",
+    "dur": 0.3
+   }
+  },
+  {
+   "name": "beams",
+   "src": "/home/j0n3/showcase/overflow/comp3s/08b3-softbeams_3s.mp4",
+   "in": 1.2,
+   "out": 7.2,
+   "game": {
+    "src": "/home/j0n3/showcase/overflow/takes/08-lights/08b3-softbeams-wall-3s/on.mkv",
+    "in": 0
+   }
+  },
+  {
+   "name": "heat",
+   "src": "${C}/08b3-softbeams_heat.mov",
+   "in": 0,
+   "out": 1.7,
+   "hold": 0.6
+  },
+  {
+   "name": "lens-st",
+   "src": "/home/j0n3/showcase/overflow/takes/08-lights/08c-lens-blast-stock3/stock.mkv",
+   "in": 0,
+   "out": 1.2,
+   "state": [
+    "stock",
+    "STOCK"
+   ],
+   "game": true,
+   "trans": {
+    "type": "dissolve",
+    "dur": 0.3
+   }
+  },
+  {
+   "name": "lens",
+   "src": "/home/j0n3/showcase/overflow/comp3s/08c-lens_3s.mp4",
+   "in": 1.2,
+   "out": 6.55,
+   "game": {
+    "src": "/home/j0n3/showcase/overflow/takes/08-lights/08c-lens-blast-3s/on.mkv",
+    "in": 0
+   }
+  },
+  {
+   "name": "moths-st",
+   "src": "/home/j0n3/showcase/overflow/takes/08-lights/08d3-insects-lamp-stock3/stock.mkv",
+   "in": 0,
+   "out": 1.2,
+   "state": [
+    "stock",
+    "STOCK"
+   ],
+   "game": true,
+   "trans": {
+    "type": "dissolve",
+    "dur": 0.3
+   }
+  },
+  {
+   "name": "moths",
+   "src": "/mnt/500ssd/showcase/comp/08-lights/08d3-insects_loupe.mov",
+   "in": 0,
+   "out": 6.0,
+   "game": {
+    "src": "/home/j0n3/showcase/overflow/takes/08-lights/08d3-insects-lamp-3s/on.mkv",
+    "in": 0
+   },
+   "hold": 1.2
+  },
+  {
+   "name": "footer",
+   "src": "${C}/08z-cost_footer-v3.mov",
+   "in": 0,
+   "out": 1.5,
+   "game": {
+    "src": "${T}/08a-sunshafts-castle/on.mkv",
+    "in": 6.5
+   },
+   "hold": 1.2,
+   "trans": {
+    "type": "dissolve",
+    "dur": 0.4
+   }
+  }
+ ],
+ "voice": [
+  {
+   "id": "08-01",
+   "clip": "sun",
+   "at": 0.8
+  },
+  {
+   "id": "08-02",
+   "clip": "beams",
+   "at": 0.6
+  },
+  {
+   "id": "08-03",
+   "clip": "lens",
+   "at": 1.0
+  },
+  {
+   "id": "08-04",
+   "clip": "moths",
+   "at": 2.4
+  },
+  {
+   "id": "08-05",
+   "clip": "moths",
+   "at": 4.9
+  }
+ ],
+ "sfx": [
+  {
+   "id": "hit",
+   "clip": "card",
+   "at": 0,
+   "gain": -2
+  },
+  {
+   "id": "whoosh",
+   "clip": "sun",
+   "at": 0.0,
+   "gain": -10
+  },
+  {
+   "id": "click",
+   "clip": "sun",
+   "at": 2.5,
+   "gain": 0
+  },
+  {
+   "id": "click",
+   "clip": "sun",
+   "at": 5.0,
+   "gain": 0
+  },
+  {
+   "id": "click",
+   "clip": "sun",
+   "at": 6.5,
+   "gain": 0
+  },
+  {
+   "id": "click",
+   "clip": "beams",
+   "at": 2.0,
+   "gain": 0
+  },
+  {
+   "id": "click",
+   "clip": "beams",
+   "at": 4.0,
+   "gain": 0
+  },
+  {
+   "id": "click",
+   "clip": "lens",
+   "at": 1.8,
+   "gain": 0
+  },
+  {
+   "id": "click",
+   "clip": "lens",
+   "at": 3.3,
+   "gain": 0
+  },
+  {
+   "id": "click",
+   "clip": "moths",
+   "at": 2.0,
+   "gain": 0
+  }
+ ],
+ "music_cues": [
+  {
+   "kind": "hit",
+   "clip": "card",
+   "at": 0.0,
+   "note": "card slam"
+  },
+  {
+   "kind": "swell",
+   "clip": "sun",
+   "at": 2.5,
+   "note": "sun shafts fade in"
+  },
+  {
+   "kind": "hit",
+   "clip": "lens",
+   "at": 3.3,
+   "note": "lens dirt pops on the blast"
+  },
+  {
+   "kind": "drop",
+   "clip": "moths",
+   "at": 0.0,
+   "note": "quiet for the moths gag"
+  },
+  {
+   "kind": "out",
+   "clip": "footer",
+   "at": 2.7,
+   "note": "chapter out"
+  }
+ ],
+ "notes": "v3: three-state round - every shot opens on a 1.2 s STOCK beat (look stock, same camera, com_seed 1), then the OPENQL/subject take (build-next) with state pills (comp3s)."
+}

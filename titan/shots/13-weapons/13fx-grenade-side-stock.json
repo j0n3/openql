@@ -1,0 +1,22 @@
+{
+ "map": "6plus",
+ "demo": "steam/CA-j0n3-6plus-2025_09_10-20_57_54.dm_91",
+ "start": 531.6,
+ "end": 533.0,
+ "timescale": 0.5,
+ "camera": [
+  "dc move 0 99999 1230,494,330 1230,494,330 75 linear",
+  "dc look 0 99999 1225,344,300"
+ ],
+ "latched": true,
+ "quality": "master",
+ "id": "13fx-grenade-side-stock",
+ "look": "stock",
+ "base_cvars": {
+  "com_seed": "1"
+ },
+ "variants": {
+  "stock": {}
+ },
+ "notes": "ch13 rebuild, weapon fx (grenade), STOCK state of the side angle."
+}

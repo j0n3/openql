@@ -1,0 +1,41 @@
+{
+ "map": "deepinside",
+ "demo": "steam/DOM-j0n3-deepinside-2025_10_10-23_14_06.dm_91",
+ "start": 67.9,
+ "end": 69.9,
+ "timescale": 1.0,
+ "camera": [],
+ "latched": true,
+ "quality": "master",
+ "id": "13l-lg-pov",
+ "look": "showcase-v3",
+ "base_cvars": {
+  "com_seed": "1",
+  "cg_drawGun": "1",
+  "cg_fov": "90"
+ },
+ "variants": {
+  "lg01": {
+   "cg_lightningStyle": "1"
+  },
+  "lg03": {
+   "cg_lightningStyle": "3"
+  },
+  "lg05": {
+   "cg_lightningStyle": "5"
+  },
+  "lg17": {
+   "cg_lightningStyle": "17"
+  },
+  "lg18": {
+   "cg_lightningStyle": "18"
+  },
+  "lg20": {
+   "cg_lightningStyle": "20"
+  },
+  "lg06": {
+   "cg_lightningStyle": "6"
+  }
+ },
+ "notes": "ch13 rebuild, LG full treatment: deepinside 2025_10_10, the demo player's sustained beam on one target at 520-640 u (68.5-69.25). Styles 1 (default) + 3,5,17,18,20, picked from the 21-style probe (review/checks/ch13-lg-probe.json) by eye: 6 draws no beam, 19/21 score on lighting only. first person: demo POV, cg_drawGun 1, cg_fov 90 (the LG beam's bloom covers the gun). build-next, look v3, com_seed 1. | lg06 added: 'Transparent' (cvar help) - the own beam is invisible by design; shot so the cut can label it."
+}

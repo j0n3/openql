@@ -1,0 +1,27 @@
+{
+ "map": "6plus",
+ "demo": "steam/CA-j0n3-6plus-2025_09_10-20_57_54.dm_91",
+ "start": 531.6,
+ "end": 533.0,
+ "timescale": 0.5,
+ "camera": [
+  "dc move 0 99999 1230,494,330 1230,494,330 75 linear",
+  "dc look 0 99999 1225,344,300"
+ ],
+ "latched": true,
+ "quality": "master",
+ "id": "13fx-grenade-side",
+ "look": "showcase-v3",
+ "base_cvars": {
+  "com_seed": "1"
+ },
+ "variants": {
+  "fx0": {
+   "cg_grenadeFx": "0"
+  },
+  "fx1": {
+   "cg_grenadeFx": "1"
+  }
+ },
+ "notes": "ch13 rebuild, weapon fx (cg_grenadeFx): 6plus 2025_09_10, the demo player's grenades bursting at (1196,344,271) at 531.825 and 532.625. side angle, camera position cleared with tools/cam_probe.py. OPENQL = look v3 with cg_grenadeFx 0; lime = cg_grenadeFx 1. build-next, com_seed 1. Moment from scout v2 (the recording client's own kill)."
+}

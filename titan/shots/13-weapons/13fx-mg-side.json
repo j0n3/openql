@@ -1,0 +1,27 @@
+{
+ "map": "Campgrounds",
+ "demo": "steam/FFA-j0n3-Campgrounds-2026_10_08-23_45_51.dm_91",
+ "start": 383.6,
+ "end": 384.6,
+ "timescale": 0.5,
+ "camera": [
+  "dc move 0 99999 -375,-317,90 -375,-317,90 75 linear",
+  "dc look 0 99999 -594,-335,60"
+ ],
+ "latched": true,
+ "quality": "master",
+ "id": "13fx-mg-side",
+ "look": "showcase-v3",
+ "base_cvars": {
+  "com_seed": "1"
+ },
+ "variants": {
+  "fx0": {
+   "cg_bulletFx": "0"
+  },
+  "fx1": {
+   "cg_bulletFx": "1"
+  }
+ },
+ "notes": "ch13 rebuild, weapon fx (cg_bulletFx): Campgrounds 2026_10_08 (FFA), the demo player's MG burst and kill at 384.375 (260->184 u). side angle, camera position cleared with tools/cam_probe.py. OPENQL = look v3 with cg_bulletFx 0; lime = cg_bulletFx 1. build-next, com_seed 1. Moment from scout v2 (the recording client's own kill)."
+}

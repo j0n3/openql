@@ -1,0 +1,21 @@
+{
+ "map": "overkill",
+ "demo": "steam/CA-j0n3-overkill-2026_02_05-01_06_31.dm_91",
+ "start": 103.1,
+ "end": 104.69999999999999,
+ "timescale": 1.0,
+ "camera": [
+  "dc move 0 99999 176,-80,330 176,-80,330 70 linear",
+  "dc look 0 99999 290,-34,300"
+ ],
+ "base_cvars": {
+  "com_seed": "1"
+ },
+ "variants": {
+  "on": {}
+ },
+ "latched": true,
+ "look": "showcase-v3",
+ "id": "scout-13fx-gauntlet-side",
+ "notes": "ch13 weapon fx scouting: gauntlet side (cam_probe-cleared position)"
+}

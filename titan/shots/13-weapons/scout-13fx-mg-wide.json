@@ -1,0 +1,21 @@
+{
+ "map": "Campgrounds",
+ "demo": "steam/FFA-j0n3-Campgrounds-2026_10_08-23_45_51.dm_91",
+ "start": 383.3,
+ "end": 384.90000000000003,
+ "timescale": 1.0,
+ "camera": [
+  "dc move 0 99999 -837,-125,370 -837,-125,370 80 linear",
+  "dc look 0 99999 -594,-335,50"
+ ],
+ "base_cvars": {
+  "com_seed": "1"
+ },
+ "variants": {
+  "on": {}
+ },
+ "latched": true,
+ "look": "showcase-v3",
+ "id": "scout-13fx-mg-wide",
+ "notes": "ch13 weapon fx scouting: mg wide (cam_probe-cleared position)"
+}

@@ -1,0 +1,21 @@
+{
+ "map": "overkill",
+ "demo": "steam/CA-j0n3-overkill-2026_02_05-01_06_31.dm_91",
+ "start": 102.8,
+ "end": 104.4,
+ "timescale": 1.0,
+ "camera": [],
+ "latched": true,
+ "quality": "master",
+ "id": "13g-gauntlet-pov-stock",
+ "look": "stock",
+ "base_cvars": {
+  "com_seed": "1",
+  "cg_drawGun": "1",
+  "cg_fov": "90"
+ },
+ "variants": {
+  "stock": {}
+ },
+ "notes": "ch13 rebuild, gauntlet styles, STOCK state of the pov angle."
+}

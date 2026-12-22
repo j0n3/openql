@@ -1,0 +1,84 @@
+{
+ "map": "deepinside",
+ "demo": "steam/DOM-j0n3-deepinside-2025_10_10-23_14_06.dm_91",
+ "start": 68.6,
+ "end": 69.2,
+ "timescale": 1.0,
+ "base_cvars": {
+  "com_seed": "1",
+  "cg_lightningStyle": "1"
+ },
+ "variants": {
+  "lg01": {
+   "cg_lightningStyle": "1"
+  },
+  "lg02": {
+   "cg_lightningStyle": "2"
+  },
+  "lg03": {
+   "cg_lightningStyle": "3"
+  },
+  "lg04": {
+   "cg_lightningStyle": "4"
+  },
+  "lg05": {
+   "cg_lightningStyle": "5"
+  },
+  "lg06": {
+   "cg_lightningStyle": "6"
+  },
+  "lg07": {
+   "cg_lightningStyle": "7"
+  },
+  "lg08": {
+   "cg_lightningStyle": "8"
+  },
+  "lg09": {
+   "cg_lightningStyle": "9"
+  },
+  "lg10": {
+   "cg_lightningStyle": "10"
+  },
+  "lg11": {
+   "cg_lightningStyle": "11"
+  },
+  "lg12": {
+   "cg_lightningStyle": "12"
+  },
+  "lg13": {
+   "cg_lightningStyle": "13"
+  },
+  "lg14": {
+   "cg_lightningStyle": "14"
+  },
+  "lg15": {
+   "cg_lightningStyle": "15"
+  },
+  "lg16": {
+   "cg_lightningStyle": "16"
+  },
+  "lg17": {
+   "cg_lightningStyle": "17"
+  },
+  "lg18": {
+   "cg_lightningStyle": "18"
+  },
+  "lg19": {
+   "cg_lightningStyle": "19"
+  },
+  "lg20": {
+   "cg_lightningStyle": "20"
+  },
+  "lg21": {
+   "cg_lightningStyle": "21"
+  }
+ },
+ "latched": true,
+ "look": "showcase-v3",
+ "id": "probe-13l-styles",
+ "camera": [
+  "dc follow 68.6 69.2 pov~5 -250,-80,20 -250,-80,20 80 linear",
+  "dc look 68.6 69.2 pov~5"
+ ],
+ "notes": "ch13 LG probe: all 21 cg_lightningStyle values on one side angle, to pick the 6 strongest for the full treatment (measured against style 1)"
+}

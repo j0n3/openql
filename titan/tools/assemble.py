@@ -47,6 +47,31 @@ PIECES = [  # (chapter name, master or ("slate", seconds, title, subtitle))
 ]
 
 
+U = "/home/j0n3/showcase/overflow-2u/edit"
+PIECES_V4 = [  # film-rough-v4: the second unit's v4 chapters + the new cold open (it ends on the title), ch13 rebuild,
+    # three-state chapters 08/09/12 (12 without 12b2: flat debris, FX-70 not validated); v3 pieces where nothing replaced them
+    ("00 · Cold open", U + "/00-cold/00-cold-rough-v4.mkv"),   # layer-by-layer open, ends on the title
+    ("The map", E + "/00-graphics/g-map-rough-v1.mkv"),
+    ("01 · Fixes and housekeeping", E + "/01-fixes/01-fixes-rough-v2.mkv"),
+    ("02 · Demo and video tools", E + "/02-tools/02-tools-rough-v2.mkv"),
+    ("03 · Sprites and HD materials", U + "/03-sprites/03-sprites-rough-v4.mkv"),
+    ("04 · Colour grading", U + "/04-grading/04-grading-rough-v4.mkv"),
+    ("Wave 2 · Light and matter", E + "/00-graphics/g-w12-rough-v1.mkv"),
+    ("05 · Effect lights, shadows, volumetric light", U + "/05-lights/05-lights-rough-v4.mkv"),
+    ("06 · Particles and smoke", U + "/06-smoke/06-smoke-rough-v4.mkv"),
+    ("07 · Screen space: AO, TAA, bounce light", "/home/j0n3/showcase/overflow/edit/07-screenspace/07-screenspace-rough-v4b.mkv"),   # 2u v4, line 07-04 trimmed
+    ("08 · Map lights", E + "/08-lights/08-lights-rough-v3.mkv"),
+    ("09 · Edge chips", E + "/09-edgechips/09-edgechips-rough-v4.mkv"),
+    ("10 · Demo camera director", E + "/10-director/10-director-rough-v2.mkv"),
+    ("Wave 3 · Built on top", E + "/00-graphics/g-w23-rough-v1.mkv"),
+    ("11 · Lava and water", U + "/11-lava/11-lava-rough-v4.mkv"),
+    ("12 · Blood, reflections, wet floors", E + "/12-blood/12-blood-rough-v3.mkv"),
+    ("13 · Weapons", E + "/13-weapons/13-weapons-rough-v4.mkv"),
+    ("14 · Spectator views, exposure per camera", "/home/j0n3/showcase/overflow/edit/14-spectator/14-spectator-rough-v4.mkv"),
+    ("Finale", U + "/15-finale/15-finale-rough-v2.mkv"),
+    ("End card", E + "/00-graphics/g-endcard-a-rough-v2.mkv"),
+]
+
 def probe(path):
     r = subprocess.run(["ffprobe", "-v", "error", "-show_entries", "format=duration:stream=codec_name,width,height,"
                         "r_frame_rate,pix_fmt,sample_rate,channels,profile,color_space,color_primaries,color_transfer",
@@ -79,9 +104,12 @@ def slate(seconds, title, sub, out, ref):
 def main():
     ver = sys.argv[1] if len(sys.argv) > 1 else "v1"
     os.makedirs(OUT, exist_ok=True)
-    ref = probe(PIECES[3][1])
+    pieces = PIECES_V4 if ver == "v4" else PIECES
+    if os.path.exists(os.path.join(OUT, "film-rough-%s.mkv" % ver)) and "--force" not in sys.argv:
+        raise SystemExit("film-rough-%s.mkv already exists in %s (never overwritten without --force)" % (ver, OUT))
+    ref = probe(pieces[2][1])
     files, chapters, t = [], [], 0.0
-    for name, src in PIECES:
+    for name, src in pieces:
         if isinstance(src, tuple):
             src = slate(src[1], src[2], src[3], os.path.join(OUT, "slate-%s.mkv" % name.lower()), ref)
         p = probe(src)

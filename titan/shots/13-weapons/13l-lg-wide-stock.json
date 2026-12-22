@@ -1,0 +1,22 @@
+{
+ "map": "deepinside",
+ "demo": "steam/DOM-j0n3-deepinside-2025_10_10-23_14_06.dm_91",
+ "start": 68.3,
+ "end": 69.5,
+ "timescale": 1.0,
+ "camera": [
+  "dc follow 68.3 69.5 pov~5 -520,-170,280 -520,-170,280 85 linear",
+  "dc look 68.3 69.5 pov~5"
+ ],
+ "latched": true,
+ "quality": "master",
+ "id": "13l-lg-wide-stock",
+ "look": "stock",
+ "base_cvars": {
+  "com_seed": "1"
+ },
+ "variants": {
+  "stock": {}
+ },
+ "notes": "ch13 rebuild, LG, STOCK state of the wide angle."
+}
