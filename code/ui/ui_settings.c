@@ -140,31 +140,54 @@ static struct {
     qboolean fromIngame;
 } st;
 
-static const vec4_t strBlack80 = {0.0f, 0.0f, 0.0f, 0.8f};
-static const vec4_t strRowOdd = SM_RGB(36, 33, 33);
-static const vec4_t strRowEven = SM_RGB(28, 25, 25);
-static const vec4_t strBindHover = SM_RGB(60, 57, 57);
-static const vec4_t strYellow = SM_RGB(247, 209, 0);
-static const vec4_t strSelect = SM_RGB(51, 51, 51);
-static const vec4_t strSelectHover = SM_RGB(68, 68, 68);
-static const vec4_t strSelectValue = SM_RGB(204, 204, 204);
-static const vec4_t strPlaceholder = SM_RGB(170, 170, 170);
-static const vec4_t strOption = SM_RGB(187, 187, 187);
-static const vec4_t strOptionFocus = SM_RGB(34, 34, 34);
-static const vec4_t strInput = SM_RGB(15, 15, 15);
+static const smPair_t strBlack80_ = {{0.0f, 0.0f, 0.0f, 0.8f}, SM_HEXA(0xffffff, 0.96f)};
+#define strBlack80 SM_C(strBlack80_)
+static const smPair_t strRowOdd_ = {SM_RGB(36, 33, 33), SM_HEX(0xebebeb)};
+#define strRowOdd SM_C(strRowOdd_)
+static const smPair_t strRowEven_ = {SM_RGB(28, 25, 25), SM_HEX(0xefefef)};
+#define strRowEven SM_C(strRowEven_)
+static const smPair_t strBindHover_ = {SM_RGB(60, 57, 57), SM_HEX(0xdcdcdc)};
+#define strBindHover SM_C(strBindHover_)
+static const smPair_t strYellow_ = {SM_RGB(247, 209, 0), SM_HEX(0x171717)};
+#define strYellow SM_C(strYellow_)
+static const smPair_t strSelect_ = {SM_RGB(51, 51, 51), SM_HEX(0xe0e0e0)};
+#define strSelect SM_C(strSelect_)
+static const smPair_t strSelectHover_ = {SM_RGB(68, 68, 68), SM_HEX(0xd6d6d6)};
+#define strSelectHover SM_C(strSelectHover_)
+static const smPair_t strSelectValue_ = {SM_RGB(204, 204, 204), SM_HEX(0x262626)};
+#define strSelectValue SM_C(strSelectValue_)
+static const smPair_t strPlaceholder_ = {SM_RGB(170, 170, 170), SM_HEX(0x404040)};
+#define strPlaceholder SM_C(strPlaceholder_)
+static const smPair_t strOption_ = {SM_RGB(187, 187, 187), SM_HEX(0x404040)};
+#define strOption SM_C(strOption_)
+static const smPair_t strOptionFocus_ = {SM_RGB(34, 34, 34), SM_HEX(0xebebeb)};
+#define strOptionFocus SM_C(strOptionFocus_)
+static const smPair_t strInput_ = {SM_RGB(15, 15, 15), SM_HEX(0xffffff)};
+#define strInput SM_C(strInput_)
 static const vec4_t strInputMark = SM_RGB(40, 90, 190);
-static const vec4_t strBorder = SM_RGB(51, 51, 51);
-static const vec4_t strRange = SM_RGB(34, 34, 34);
-static const vec4_t strHover = SM_RGB(68, 68, 68);
-static const vec4_t strLink = SM_RGB(30, 174, 219);
-static const vec4_t strLinkHover = SM_RGB(15, 160, 206);
-static const vec4_t strOff = SM_RGB(153, 153, 153);
-static const vec4_t strOn = SM_RGB(221, 221, 221);
+static const smPair_t strBorder_ = {SM_RGB(51, 51, 51), SM_HEX(0xd4d4d4)};
+#define strBorder SM_C(strBorder_)
+static const smPair_t strRange_ = {SM_RGB(34, 34, 34), SM_HEX(0xebebeb)};
+#define strRange SM_C(strRange_)
+static const smPair_t strHover_ = {SM_RGB(68, 68, 68), SM_HEX(0xd6d6d6)};
+#define strHover SM_C(strHover_)
+static const smPair_t strLink_ = {SM_RGB(30, 174, 219), SM_HEX(0x0b5cad)};
+#define strLink SM_C(strLink_)
+static const smPair_t strLinkHover_ = {SM_RGB(15, 160, 206), SM_HEX(0x0a0a0a)};
+#define strLinkHover SM_C(strLinkHover_)
+static const smPair_t strOff_ = {SM_RGB(153, 153, 153), SM_HEX(0x555555)};
+#define strOff SM_C(strOff_)
+static const smPair_t strOn_ = {SM_RGB(221, 221, 221), SM_HEX(0x262626)};
+#define strOn SM_C(strOn_)
 static const vec4_t strSwatchEdge = {0.0f, 0.0f, 0.0f, 0.2f};
-static const vec4_t strDialog = SM_RGB(30, 30, 30);
-static const vec4_t strThumb = SM_RGB(51, 51, 51);
-static const vec4_t strThumbHover = SM_RGB(153, 153, 153);
-static const vec4_t strMenuThumb = SM_RGB(17, 17, 17);
+static const smPair_t strDialog_ = {SM_RGB(30, 30, 30), SM_HEX(0xededed)};
+#define strDialog SM_C(strDialog_)
+static const smPair_t strThumb_ = {SM_RGB(51, 51, 51), SM_HEX(0xe0e0e0)};
+#define strThumb SM_C(strThumb_)
+static const smPair_t strThumbHover_ = {SM_RGB(153, 153, 153), SM_HEX(0xa3a3a3)};
+#define strThumbHover SM_C(strThumbHover_)
+static const smPair_t strMenuThumb_ = {SM_RGB(17, 17, 17), SM_HEX(0xf5f5f5)};
+#define strMenuThumb SM_C(strMenuThumb_)
 
 #define STR_TITLE_H SM_TITLE_H
 #define STR_NAV_H SM_Len(30.0f)
@@ -1043,6 +1066,15 @@ static void ST_DrawRGB(int i, float x, float y, const smRect_t* clip) {
     SM_Hit(x, top, w, h, ST_HIT_RGB, i, clip);
 }
 
+/* The stock crosshairs are white pictures: in the OpenQL look they get a dark tile, as over the game. */
+static void ST_CrosshairGround(float x, float y, float w, float h, const smRect_t* clip) {
+    static const vec4_t ground = SM_HEX(0x171717);
+
+    if (SM_Light()) {
+        SM_Fill(x, y, w, h, ground, clip);
+    }
+}
+
 static void ST_DrawCrosshair(int i, float x, float y, const smRect_t* clip) {
     int shape = atoi(st.values[i]);
     float w = ST_ControlW(i), size = SM_Len(64.0f);
@@ -1050,6 +1082,7 @@ static void ST_DrawCrosshair(int i, float x, float y, const smRect_t* clip) {
 
     ST_DrawSelectBox(i, x, y, w, size, clip);
     if (shape > 0 && shape < NUM_CROSSHAIRS) {
+        ST_CrosshairGround(x + SM_Len(10.0f) + SM_CenterLine(ST_LineRoom(w), size), y, size, size, clip);
         SM_Pic(x + SM_Len(10.0f) + SM_CenterLine(ST_LineRoom(w), size), y, size, size,
                uiInfo.uiDC.Assets.crosshairShader[shape], clip);
     } else if (SM_TextInside(base, 15, clip)) {
@@ -1205,6 +1238,7 @@ static void ST_DrawCrosshairBox(const smRect_t* box, float zoom, const smRect_t*
     char label[64];
     int style = (int)trap_Cvar_VariableValue("cg_crosshairStyle");
 
+    SM_DarkBegin();  // the crosshair is seen over the game: preview it on a dark ground
     SM_Fill(box->x, box->y, box->w, box->h, strBlack80, clip);
     SM_Border(box->x, box->y, box->w, box->h, SM_LenBorder(1.0f), strBorder, clip);
 
@@ -1237,6 +1271,7 @@ static void ST_DrawCrosshairBox(const smRect_t* box, float zoom, const smRect_t*
     if (SM_TextInside(labelBase, 10, clip)) {
         SM_Label(box->x + SM_Len(8.0f), labelBase, 10, smSubtle, label, 1.2f);
     }
+    SM_DarkEnd();
 }
 
 static void ST_DrawCrosshairPanel(int i, float x, float y, float w, float h, const smRect_t* clip) {
@@ -1803,6 +1838,7 @@ static void ST_DrawDropdown(void) {
             ST_DrawSwatch(ox + pad, oy + pad, cellW - 2 * pad, k + 1, &box);
         } else if (cv->widget == ST_CROSSHAIR) {
             if (k > 0) {
+                ST_CrosshairGround(ox + SM_Len(10.0f), oy, SM_Len(64.0f), SM_Len(64.0f), &box);
                 SM_Pic(ox + SM_Len(10.0f), oy, SM_Len(64.0f), SM_Len(64.0f), uiInfo.uiDC.Assets.crosshairShader[k],
                        &box);
             }
@@ -2001,7 +2037,7 @@ static void ST_DrawHeader(float y, const smRect_t* clip) {
             Q_strncpyz(upper, stTabNames[i], sizeof(upper));
             Q_strupr(upper);
             SM_SpacedText(x + STR_NAV_PAD, SM_Baseline(FONT_SANS, 11, navY, STR_NAV_H), FONT_SANS, 11,
-                          on ? colorBlack : SM_Over(ST_HIT_TAB, i) ? smText : strOption, upper, 1.0f, qtrue);
+                          on ? smOnPrimary : SM_Over(ST_HIT_TAB, i) ? smText : strOption, upper, 1.0f, qtrue);
         }
         SM_Hit(x, navY, w, STR_NAV_H, ST_HIT_TAB, i, clip);
         x += w;
@@ -2728,7 +2764,7 @@ void UI_Settings_Paint(void) {
     qboolean held;
 
     SM_BeginFrame();
-    SM_SetLook(SM_LOOK_RETAIL);
+    SM_SetLook(SM_PreferredLook());
     if (!st.loaded) {
         UI_Settings_Open();
     }
@@ -2795,7 +2831,7 @@ void UI_Settings_Paint(void) {
     if (st.model >= 0) {
         ST_DrawModelChooser();
     }
-    SM_SetLook(SM_LOOK_RETAIL);
+    SM_SetLook(SM_PreferredLook());
     UI_Home_Banner();
     SM_EndFrame();
 }

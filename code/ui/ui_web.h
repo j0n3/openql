@@ -33,8 +33,8 @@ Foundation, Inc., 51 Franklin St, Fifth Floor, Boston, MA  02110-1301  USA
 #define SM_SANS_BASE (794.5f / 2048.0f)
 #define SM_HANDEL_EM (2289.0f / 2048.0f)
 #define SM_HANDEL_BASE (694.5f / 2048.0f)
-#define SM_BARLOW_EM (1200.0f / 1000.0f)
-#define SM_BARLOW_BASE (400.0f / 1000.0f)
+#define SM_GEIST_EM ((1005.0f + 295.0f) / 1000.0f)
+#define SM_GEIST_BASE ((1005.0f - 295.0f) / 2.0f / 1000.0f)
 #define SM_WEB_HANDEL_EM (2274.0f / 2048.0f)
 #define SM_WEB_HANDEL_BASE (704.0f / 2048.0f)
 #define SM_WEB_HANDEL_BOLD_EM (2289.0f / 2048.0f)
@@ -56,24 +56,54 @@ Foundation, Inc., 51 Franklin St, Fifth Floor, Boston, MA  02110-1301  USA
 #define SM_FA_SIGNAL 0xf012
 
 #define SM_RGB(r, g, b) {(r) / 255.0f, (g) / 255.0f, (b) / 255.0f, 1.0f}
+#define SM_HEX(rgb) SM_RGB(((rgb) >> 16) & 0xff, ((rgb) >> 8) & 0xff, (rgb) & 0xff)
+#define SM_HEXA(rgb, a) {(((rgb) >> 16) & 0xff) / 255.0f, (((rgb) >> 8) & 0xff) / 255.0f, ((rgb) & 0xff) / 255.0f, (a)}
 
-extern const vec4_t smPage;
-extern const vec4_t smPanel;
-extern const vec4_t smRaised;
-extern const vec4_t smRaisedHover;
-extern const vec4_t smBorder;
-extern const vec4_t smField;
-extern const vec4_t smText;
-extern const vec4_t smTextSoft;
-extern const vec4_t smMuted;
-extern const vec4_t smSubtle;
-extern const vec4_t smPrimary;
-extern const vec4_t smOnPrimary;
-extern const vec4_t smGold;
-extern const vec4_t smRing;
-extern const vec4_t smDanger;
-extern const vec4_t smSuccess;
-extern const vec4_t smShadow;
+typedef enum {
+    SM_PALETTE_RETAIL,
+    SM_PALETTE_LIGHT,  // openql.net
+    SM_PALETTE_DARK,   // openql.net's .dark, for parts drawn over pictures
+    SM_NUM_PALETTES
+} smPalette_t;
+
+extern smPalette_t smPalette;
+
+// A colour of a screen in both looks: retail first, then OpenQL light. SM_C picks the one of the current
+// palette; the dark palette takes the retail colour, which is made for dark grounds.
+typedef struct {
+    vec4_t retail, openql;
+} smPair_t;
+#define SM_C(pair) (smPalette == SM_PALETTE_LIGHT ? (pair).openql : (pair).retail)
+
+extern vec4_t smPage;
+extern vec4_t smPanel;
+extern vec4_t smPanelAlt;
+extern vec4_t smHover;
+extern vec4_t smScrim;
+extern vec4_t smRaised;
+extern vec4_t smRaisedHover;
+extern vec4_t smBorder;
+extern vec4_t smField;
+extern vec4_t smText;
+extern vec4_t smTextStrong;
+extern vec4_t smTextSoft;
+extern vec4_t smMuted;
+extern vec4_t smSubtle;
+extern vec4_t smPrimary;
+extern vec4_t smOnPrimary;
+extern vec4_t smGold;
+extern vec4_t smRing;
+extern vec4_t smDanger;
+extern vec4_t smSuccess;
+extern vec4_t smShadow;
+extern vec4_t smWebButton;
+extern vec4_t smWebButtonBorder;
+extern vec4_t smWebButtonHover;
+extern vec4_t smWebButtonHoverBorder;
+extern vec4_t smWebButtonOff;
+extern vec4_t smWebButtonOffBorder;
+extern vec4_t smWebButtonOffText;
+extern vec4_t smWebYellow;
 
 #define smYellow smGold
 #define smDim smPanel
@@ -110,12 +140,16 @@ extern float smMX, smMY;
 void SM_Frame(void);
 
 typedef enum {
-    SM_LOOK_RETAIL,
-    SM_LOOK_OURS
+    SM_LOOK_RETAIL,  // Quake Live's web UI
+    SM_LOOK_OPENQL   // the light theme of openql.net, Geist
 } smLook_t;
 
 extern smLook_t smLook;
 void SM_SetLook(smLook_t look);
+smLook_t SM_PreferredLook(void);  // ui_look: "retail" or anything else for OpenQL
+qboolean SM_Light(void);
+void SM_DarkBegin(void);  // the dark variant of openql.net until SM_DarkEnd, in the OpenQL look
+void SM_DarkEnd(void);
 
 void SM_Icon(float x, float baseline, float size, const float* color, int codepoint);
 float SM_IconWidth(float size, int codepoint);
@@ -208,9 +242,6 @@ void SM_WebButton(float x, float y, float w, const char* label, qboolean disable
                   const smRect_t* clip);
 void SM_WebButtonPadded(float x, float y, float w, float padLeft, float padRight, const char* label,
                         qboolean disabled, qboolean over, const smRect_t* clip);
-extern const vec4_t smWebButton;
-extern const vec4_t smWebButtonHover;
-extern const vec4_t smWebYellow;
 qboolean SM_Narrow(void);
 int SM_SansSerifFace(void);
 #define SM_SPACING_H1 -1.0f

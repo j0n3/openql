@@ -554,7 +554,10 @@ static void R_Font_SetContrast( int id, const char *path ) {
 		fonsSetFontContrast( fontContext, id, 1.45f, 1.0f );
 	} else if ( !Q_stricmpn( path, "webui/fonts/fontawesome", 23 ) ) {
 		fonsSetFontContrast( fontContext, id, 1.25f, 1.0f );
-	} else if ( !Q_stricmpn( path, "fonts/Barlow-", 13 ) || !Q_stricmp( path, "fonts/LiberationSans-Regular.ttf" ) ) {
+	} else if ( !Q_stricmpn( path, "fonts/Geist-", 12 ) ) {
+		// the OpenQL look: mostly dark text on light panels, which needs less help than light on dark
+		fonsSetFontContrast( fontContext, id, 1.25f, 1.0f );
+	} else if ( !Q_stricmp( path, "fonts/LiberationSans-Regular.ttf" ) ) {
 		fonsSetFontContrast( fontContext, id, 1.7f, 1.2f );
 	}
 }

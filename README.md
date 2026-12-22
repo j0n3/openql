@@ -130,6 +130,7 @@ The exact commands used by CI, including packaging, are in [`.github/workflows/m
 
 ## Features
 
+- The menus use the light look of [openql.net](https://openql.net): the OpenQL logo, the Geist font, white panels and near-black type. `seta ui_look retail` brings back Quake Live's own look. The brand files and how to make them again are in [`misc/brand`](misc/brand/README.md).
 - OpenGL, OpenGL 2 and Vulkan renderers, with NVIDIA Reflex and AMD Anti-Lag 2 support in Vulkan.
 - Multi-threaded resource loading and uncapped FPS (Fixed footstep sounds).
 - Improved demo player.

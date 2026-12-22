@@ -100,11 +100,6 @@ static void UI_Home_DrawFriends(float x, float y, float w, float h);
 #define HF_SCROLL_W SM_Len(8.0f)
 #define HF_LIST_W (HF_COL_W - HF_SCROLL_W)
 
-static const vec4_t hfBlack80 = {0.0f, 0.0f, 0.0f, 0.8f};
-static const vec4_t hfBlack75 = {0.0f, 0.0f, 0.0f, 0.75f};
-static const vec4_t hfBlack30 = {0.0f, 0.0f, 0.0f, 0.3f};
-static const vec4_t hfBlack20 = {0.0f, 0.0f, 0.0f, 0.2f};
-static const vec4_t hfWhite = {1.0f, 1.0f, 1.0f, 1.0f};
 static const vec4_t hfMenuHoverText = {17 / 255.0f, 17 / 255.0f, 17 / 255.0f, 1.0f};
 static const vec4_t hfButtonBorder = {77 / 255.0f, 77 / 255.0f, 77 / 255.0f, 1.0f};
 
@@ -140,12 +135,12 @@ static void UI_Home_NavIcon(float x, float top, int glyph, const float* color) {
 
 static const float* UI_Home_NavBox(float x, float top, float w, qboolean chosen, qboolean over) {
     if (chosen || over) {
-        SM_Fill(x, top, w, HF_BAR_H, hfBlack30, NULL);
+        SM_Fill(x, top, w, HF_BAR_H, smHover, NULL);
     }
     if (chosen) {
         SM_Fill(x, top + HF_BAR_H - SM_LenBorder(3.0f), w, SM_LenBorder(3.0f), smGold, NULL);
     }
-    return (chosen || over) ? smGold : hfWhite;
+    return (chosen || over) ? smGold : smTextStrong;
 }
 
 typedef enum {
@@ -232,7 +227,7 @@ static void UI_Home_DrawContext(void) {
     if (!hfc.open) {
         return;
     }
-    SM_Fill(-1, top, smVW + 2, smBottom - top + 1, hfBlack20, NULL);
+    SM_Fill(-1, top, smVW + 2, smBottom - top + 1, smScrim, NULL);
     SM_Hit(0, top, smVW, smBottom - top, HM_HIT_CONTEXT_BACK, 0, NULL);
     for (i = 0; i < hfc.numItems; i++) {
         float tw = SM_Advance(FONT_SANS, 15, hcNames[hfc.items[i]], -1) + 30;
@@ -246,7 +241,7 @@ static void UI_Home_DrawContext(void) {
         if (SM_Over(HM_HIT_CONTEXT, i)) {
             SM_Fill(hfc.x, ry, w, rowH, smGold, NULL);
         }
-        SM_Text(hfc.x + 15, SM_Baseline(FONT_SANS, 15, ry + 3.75f, 24), FONT_SANS, 15, hcBlack, hcNames[hfc.items[i]],
+        SM_Text(hfc.x + 15, SM_Baseline(FONT_SANS, 15, ry + 3.75f, 24), FONT_SANS, 15, SM_Over(HM_HIT_CONTEXT, i) ? smOnPrimary : hcBlack, hcNames[hfc.items[i]],
                 -1, qfalse);
         SM_Hit(hfc.x, ry, w, rowH, HM_HIT_CONTEXT, i, NULL);
     }
@@ -264,7 +259,7 @@ void UI_Home_PageTop(int active) {
     UI_Home_LoadMenu();
     UI_Home_LoadRetail();
 
-    SM_Fill(0, top, smVW - SM_Len(3.0f), HF_BAR_H, hfBlack80, NULL);
+    SM_Fill(0, top, smVW - SM_Len(3.0f), HF_BAR_H, smPanel, NULL);
 
     face = UI_Home_Face();
     x = HF_COL_X;
@@ -315,15 +310,15 @@ void UI_Home_PageTop(int active) {
         float bw = 88.2f;
         const char* create = "CREATE";
 
-        SM_Fill(HF_COL_X, colTop, HF_LIST_W, 25.6f, hfBlack75, NULL);
+        SM_Fill(HF_COL_X, colTop, HF_LIST_W, 25.6f, smPanelAlt, NULL);
         SM_Text(HF_COL_X + 10.0f, SM_Baseline(FONT_DEFAULT, 16.0f, colTop, 25.6f), FONT_DEFAULT, 16.0f, smGold, "Lobby", -1,
                 qfalse);
-        SM_Fill(HF_COL_X, colTop + 25.6f, HF_LIST_W, lobbyBottom - colTop - 25.6f, hfBlack80, NULL);
+        SM_Fill(HF_COL_X, colTop + 25.6f, HF_LIST_W, lobbyBottom - colTop - 25.6f, smPanel, NULL);
 
-        SM_Fill(HF_COL_X + (HF_LIST_W - bw) * 0.5f, colTop + 65.0f, bw, 1, hfButtonBorder, NULL);
-        SM_Fill(HF_COL_X + (HF_LIST_W - bw) * 0.5f, colTop + 94.0f, bw, 1, hfButtonBorder, NULL);
-        SM_Fill(HF_COL_X + (HF_LIST_W - bw) * 0.5f, colTop + 65.0f, 1, 30, hfButtonBorder, NULL);
-        SM_Fill(HF_COL_X + (HF_LIST_W + bw) * 0.5f - 1, colTop + 65.0f, 1, 30, hfButtonBorder, NULL);
+        SM_Fill(HF_COL_X + (HF_LIST_W - bw) * 0.5f, colTop + 65.0f, bw, 1, SM_Light() ? smBorder : hfButtonBorder, NULL);
+        SM_Fill(HF_COL_X + (HF_LIST_W - bw) * 0.5f, colTop + 94.0f, bw, 1, SM_Light() ? smBorder : hfButtonBorder, NULL);
+        SM_Fill(HF_COL_X + (HF_LIST_W - bw) * 0.5f, colTop + 65.0f, 1, 30, SM_Light() ? smBorder : hfButtonBorder, NULL);
+        SM_Fill(HF_COL_X + (HF_LIST_W + bw) * 0.5f - 1, colTop + 65.0f, 1, 30, SM_Light() ? smBorder : hfButtonBorder, NULL);
         SM_SpacedText(HF_COL_X + (HF_LIST_W - SM_SpacedWidth(FONT_SANS, 11.0f, create, 1.0f, qtrue) + 1.0f) * 0.5f,
                       SM_Baseline(FONT_SANS, 11.0f, colTop + 65.0f, 30.0f), FONT_SANS, 11.0f, smText, create, 1.0f,
                       qtrue);
@@ -336,7 +331,7 @@ void UI_Home_PageTop(int active) {
             float fH = smBottom - 30.0f - fTop;
             float rows = hvf.count * HM_FRIEND_H;
 
-            SM_Fill(HF_COL_X, fTop, HF_LIST_W, rows < fH ? rows : fH, hfBlack80, NULL);
+            SM_Fill(HF_COL_X, fTop, HF_LIST_W, rows < fH ? rows : fH, smPanel, NULL);
             UI_Home_DrawFriends(HF_COL_X, fTop, HF_LIST_W, fH);
         }
     }
@@ -351,14 +346,14 @@ static void UI_Home_DrawNavMenu(void) {
     if (hfOpen < 0) {
         return;
     }
-    SM_Fill(-1, top, smVW + 2, smBottom - top + 1, hfBlack20, NULL);
+    SM_Fill(-1, top, smVW + 2, smBottom - top + 1, smScrim, NULL);
     SM_Hit(0, top, smVW, smBottom - top, HM_HIT_SOCIAL, 0, NULL);
     for (i = 0; i < 3 && hfMenus[hfOpen][i].title; i++) {
         qboolean over = SM_Over(HM_HIT_MENU, i);
 
         SM_Fill(x, y, HF_WIDE_W, HF_MENU_ROW, over ? smGold : smRaised, NULL);
         SM_Text(x + HF_MENU_SIZE, SM_Baseline(FONT_DEFAULT, HF_MENU_SIZE, y, HF_MENU_ROW), FONT_DEFAULT, HF_MENU_SIZE,
-                over ? hfMenuHoverText : smText, hfMenus[hfOpen][i].title, -1, qfalse);
+                over ? (SM_Light() ? smOnPrimary : hfMenuHoverText) : smText, hfMenus[hfOpen][i].title, -1, qfalse);
         SM_Hit(x, y, HF_WIDE_W, HF_MENU_ROW, HM_HIT_MENU, i, NULL);
         y += HF_MENU_ROW;
     }
@@ -368,7 +363,7 @@ float UI_Home_Header(float y, const char* eyebrow, const char* title) {
     float left = UI_Home_Left();
 
     (void)eyebrow;
-    SM_Fill(left, y, HM_CONTAINER_W, SM_TITLE_H, hfBlack80, NULL);
+    SM_Fill(left, y, HM_CONTAINER_W, SM_TITLE_H, smPanel, NULL);
     SM_SetSpacing(SM_SPACING_H1);
     SM_Text(left + SM_Len(6.4f), SM_Baseline(FONT_DEFAULT, 32.0f, y + SM_H1_PAD, SM_H1_LINE), FONT_DEFAULT, 32.0f,
             smText, title, -1, qfalse);
@@ -515,6 +510,10 @@ static void UI_Home_VersionColor(vec4_t color) {
     if (i == 6) {
         rgb = (unsigned int)n;
     }
+    if (SM_Light()) {
+        Vector4Copy(smPanel, color);  // dark text needs a light bar, whatever the console's colour
+        return;
+    }
     color[0] = ((rgb >> 16) & 0xFF) / 255.0f;
     color[1] = ((rgb >> 8) & 0xFF) / 255.0f;
     color[2] = (rgb & 0xFF) / 255.0f;
@@ -534,7 +533,8 @@ void UI_Home_Banner(void) {
     UI_Home_DrawContext();
     if (UI_Home_InMatch()) {
         SM_Fill(-1, y, smVW + 2, h, smSuccess, NULL);
-        SM_Centered(smVW * 0.5f, SM_Baseline(FONT_SANS, 15, y + 3.75f, 24.0f), 15, smText, text, qfalse);
+        SM_Centered(smVW * 0.5f, SM_Baseline(FONT_SANS, 15, y + 3.75f, 24.0f), 15, SM_Light() ? smOnPrimary : smText,
+                    text, qfalse);
         SM_Hit(0, y, smVW, h, HM_HIT_BANNER, index, NULL);
         return;
     }
@@ -552,11 +552,12 @@ void UI_Home_Banner(void) {
     }
     if (!Q_stricmp(status, "downloading") || !Q_stricmp(status, "installing")) {
         static const vec4_t grey = {0.5f, 0.5f, 0.5f, 0.45f};
+        static const vec4_t lightTrack = {0xd4 / 255.0f, 0xd4 / 255.0f, 0xd4 / 255.0f, 0.94f};
         int percent = (int)trap_Cvar_VariableValue("cl_updateProgress");
 
         percent = percent < 0 ? 0 : percent > 100 ? 100 : percent;
-        SM_Fill(-1, y, smVW + 2, h, grey, NULL);
-        SM_Fill(-1, y, (smVW + 2) * percent / 100.0f, h, fill, NULL);
+        SM_Fill(-1, y, smVW + 2, h, SM_Light() ? fill : grey, NULL);
+        SM_Fill(-1, y, (smVW + 2) * percent / 100.0f, h, SM_Light() ? lightTrack : fill, NULL);
         SM_Centered(smVW * 0.5f, SM_Baseline(FONT_SANS, 18, y + 3.75f, 24.0f), 18, smText,
                     Q_stricmp(status, "installing") ? va("Downloading OpenQL %s... %i%%", version, percent)
                                                     : va("Installing OpenQL %s...", version),
@@ -599,9 +600,7 @@ void UI_Home_Banner(void) {
 #define HM_LEGALS_FADE 500
 #define HM_TEXT 15.0f
 
-static const vec4_t hmBlack80 = {0.0f, 0.0f, 0.0f, 0.8f};
-static const vec4_t hmBlack30 = {0.0f, 0.0f, 0.0f, 0.3f};
-static const vec4_t hmWhite = {1.0f, 1.0f, 1.0f, 1.0f};
+static const vec4_t hmScrim80 = {0.0f, 0.0f, 0.0f, 0.8f};
 static const vec4_t hmNameGrey = {106 / 255.0f, 106 / 255.0f, 106 / 255.0f, 1.0f};
 
 typedef struct {
@@ -641,7 +640,7 @@ static const hmItem_t hmMenus[HM_NUM_MENUS][HM_MAX_ITEMS] = {
 
 static struct {
     qboolean loaded;
-    qhandle_t bg, gradient, logo, ranger, idLogo, bethLogo;
+    qhandle_t bg, gradient, logo, brand, ranger, idLogo, bethLogo;
     char bgColor[MAX_CVAR_VALUE_STRING];
     int numGradients;
     byte gradientColor[HM_GRADIENT_CACHE][4];
@@ -756,6 +755,8 @@ static void UI_Home_LoadRetail(void) {
     hr.loaded = qtrue;
     hr.bg = trap_R_RegisterShaderNoMip("webui/img/bg.jpg");
     hr.logo = trap_R_RegisterShaderNoMip("webui/img/logo.png");
+    // the OpenQL logo for light grounds, 1024x255 (code/tools/make_brand.py)
+    hr.brand = trap_R_RegisterShaderNoMip("gfx/openql/openql.png");
     hr.ranger = trap_R_RegisterShaderNoMip("webui/img/characters/ranger.png");
     hr.idLogo = trap_R_RegisterShaderNoMip("webui/img/id-logo-footer.png");
     hr.bethLogo = trap_R_RegisterShaderNoMip("webui/img/beth-logo-footer.png");
@@ -853,8 +854,12 @@ static float UI_Home_LogoW(void) {
     return SM_Len(UI_Home_ColW() * 0.9f);
 }
 
+static qhandle_t UI_Home_Logo(void) {
+    return SM_Light() && hr.brand ? hr.brand : hr.logo;
+}
+
 static float UI_Home_LogoH(void) {
-    return SM_Len(UI_Home_LogoW() * (485.0f / 1920.0f));
+    return SM_Len(UI_Home_LogoW() * (UI_Home_Logo() == hr.brand ? 255.0f / 1024.0f : 485.0f / 1920.0f));
 }
 
 static float UI_Home_ItemsTop(void) {
@@ -871,10 +876,10 @@ static void UI_Home_DrawColumn(void) {
     float y = UI_Home_ItemsTop();
     int i;
 
-    SM_Fill(colX, top, colW, smBottom - top + 1, hmBlack80, NULL);
-    if (hr.logo) {
-        SM_Pic(colX + SM_Len(colW * 0.05f), top + SM_Len(colW * 0.15f), UI_Home_LogoW(), UI_Home_LogoH(), hr.logo,
-               NULL);
+    SM_Fill(colX, top, colW, smBottom - top + 1, smPanel, NULL);
+    if (UI_Home_Logo()) {
+        SM_Pic(colX + SM_Len(colW * 0.05f), top + SM_Len(colW * 0.15f), UI_Home_LogoW(), UI_Home_LogoH(),
+               UI_Home_Logo(), NULL);
     }
 
     for (i = 0; i < HM_MAX_ITEMS; i++) {
@@ -890,12 +895,12 @@ static void UI_Home_DrawColumn(void) {
         }
         over = SM_Over(HM_HIT_ITEM, i);
         if (over) {
-            SM_Fill(colX, y, colW, HM_ITEM_H, hmBlack30, NULL);
+            SM_Fill(colX, y, colW, HM_ITEM_H, smHover, NULL);
             SM_Fill(colX + colW - HM_ITEM_BORDER, y, HM_ITEM_BORDER, HM_ITEM_H, smGold, NULL);
         }
         w = SM_Advance(FONT_DEFAULT, HM_ITEM_FONT, item->title, -1);
         SM_Text(right - w, SM_Baseline(FONT_DEFAULT, HM_ITEM_FONT, y + HM_ITEM_PAD, HM_ITEM_LINE), FONT_DEFAULT,
-                HM_ITEM_FONT, over ? smGold : hmWhite, item->title, -1, qfalse);
+                HM_ITEM_FONT, over ? smGold : smTextStrong, item->title, -1, qfalse);
         SM_Hit(colX, y, colW, HM_ITEM_H, HM_HIT_ITEM, i, NULL);
         y += HM_ITEM_H;
     }
@@ -930,7 +935,7 @@ static void UI_Home_DrawCard(float x, float y, float w) {
     float tx = x + HM_CARD_PAD;
     qhandle_t face = UI_Home_Face();
 
-    SM_Fill(x, y, w, HM_CARD_H, hmBlack80, NULL);
+    SM_Fill(x, y, w, HM_CARD_H, smPanel, NULL);
     if (face) {
         SM_Pic(x + HM_CARD_PAD, y + HM_CARD_PAD, pic, pic, face, NULL);
         tx += pic + HM_CARD_PAD;
@@ -1022,6 +1027,9 @@ static void UI_Home_DrawFriends(float x, float y, float w, float h) {
     static const vec4_t inOther = {0x8f / 255.0f, 0xb9 / 255.0f, 0x3b / 255.0f, 1.0f};
     static const vec4_t online = {0x53 / 255.0f, 0xa4 / 255.0f, 0xc4 / 255.0f, 1.0f};
     static const vec4_t nickGrey = {0x6a / 255.0f, 0x6a / 255.0f, 0x6a / 255.0f, 1.0f};
+    // on white: 5.4:1 and 5.0:1
+    static const vec4_t inQuakeLight = {0xb5 / 255.0f, 0x47 / 255.0f, 0x08 / 255.0f, 1.0f};
+    static const vec4_t inOtherLight = {0x15 / 255.0f, 0x80 / 255.0f, 0x3d / 255.0f, 1.0f};
     int max = (int)(h / HM_FRIEND_H);
     int i;
 
@@ -1031,7 +1039,8 @@ static void UI_Home_DrawFriends(float x, float y, float w, float h) {
     }
     for (i = 0; i < max; i++) {
         const uiFriend_t* f = &hvf.list[i];
-        const float* color = f->playing ? (f->sameGame ? inQuake : inOther) : online;
+        const float* color = SM_Light() ? (f->playing ? (f->sameGame ? inQuakeLight : inOtherLight) : smMuted)
+                                        : f->playing ? (f->sameGame ? inQuake : inOther) : online;
         float ry = y + i * HM_FRIEND_H;
         float pic = x + HM_FRIEND_PAD + HM_FRIEND_EDGE;
         float picY = ry + HM_FRIEND_PAD + HM_FRIEND_EDGE;
@@ -1042,7 +1051,7 @@ static void UI_Home_DrawFriends(float x, float y, float w, float h) {
         float nameW;
 
         if (over) {
-            SM_Fill(x, ry, w, HM_FRIEND_H, rowOver, NULL);
+            SM_Fill(x, ry, w, HM_FRIEND_H, SM_Light() ? smRaisedHover : rowOver, NULL);
         }
         SM_Fill(x + HM_FRIEND_PAD, ry + HM_FRIEND_PAD, HM_FRIEND_PIC + 2 * HM_FRIEND_EDGE,
                 HM_FRIEND_PIC + 2 * HM_FRIEND_EDGE, color, NULL);
@@ -1096,7 +1105,7 @@ static void UI_Home_DrawSide(void) {
 
     UI_Home_DrawCard(x, top + HM_CARD_TOP, w);
 
-    SM_Fill(x, top + HM_SELECTOR_TOP, w, HM_SELECTOR_H, hmBlack80, NULL);
+    SM_Fill(x, top + HM_SELECTOR_TOP, w, HM_SELECTOR_H, smPanel, NULL);
     for (i = 0; i < 2; i++) {
         float tw = SM_Advance(FONT_SANS, HM_TEXT, tabs[i], -1);
 
@@ -1106,7 +1115,7 @@ static void UI_Home_DrawSide(void) {
         tx += tw + 20 + 3 + SM_Advance(FONT_SANS, HM_TEXT, " ", -1);
     }
 
-    SM_Fill(x, top + HM_LIST_TOP, w, listH, hmBlack80, NULL);
+    SM_Fill(x, top + HM_LIST_TOP, w, listH, smPanel, NULL);
     if (hr.panel == 0) {
         UI_Home_DrawFriends(x, top + HM_LIST_TOP, w - HF_SCROLL_W, listH);
     } else {
@@ -1180,6 +1189,19 @@ static void UI_Home_NotesPaint(void);
 static qboolean UI_Home_NotesWanted(void);
 static qboolean UI_Home_NotesKey(int key);
 
+static void UI_Home_DrawLegalLink(void) {
+    static const vec4_t retailLink = {30 / 255.0f, 174 / 255.0f, 219 / 255.0f, 1.0f};
+    const float* link = SM_Light() ? smText : retailLink;
+    float lw = SM_Advance(FONT_SANS, 15, "Legal Notices", -1);
+    float ly = smBottom - 24;
+    float b = SM_Baseline(FONT_SANS, 15, ly + 2, 20);
+
+    SM_Fill(smVW - lw, ly, lw, 24, SM_Light() ? smPanel : smPage, NULL);
+    SM_Text(smVW - lw, b, FONT_SANS, 15, link, "Legal Notices", -1, qfalse);
+    SM_Fill(smVW - lw, b + 2, lw, 1, link, NULL);
+    SM_Hit(smVW - lw, ly, lw, 24, HM_HIT_LEGAL, 0, NULL);
+}
+
 void UI_Home_Paint(void) {
     float top;
 
@@ -1195,20 +1217,15 @@ void UI_Home_Paint(void) {
     UI_Home_DrawColumn();
     UI_Home_DrawSide();
 
-    {
-        static const vec4_t link = {30 / 255.0f, 174 / 255.0f, 219 / 255.0f, 1.0f};
-        float lw = SM_Advance(FONT_SANS, 15, "Legal Notices", -1);
-        float ly = smBottom - 24;
-        float b = SM_Baseline(FONT_SANS, 15, ly + 2, 20);
-
-        SM_Fill(smVW - lw, ly, lw, 24, smPage, NULL);
-        SM_Text(smVW - lw, b, FONT_SANS, 15, link, "Legal Notices", -1, qfalse);
-        SM_Fill(smVW - lw, b + 2, lw, 1, link, NULL);
-        SM_Hit(smVW - lw, ly, lw, 24, HM_HIT_LEGAL, 0, NULL);
+    if (!SM_Light()) {
+        UI_Home_DrawLegalLink();
     }
     (void)top;
 
     UI_Home_Banner();
+    if (SM_Light()) {
+        UI_Home_DrawLegalLink();  // over the update bar, which is opaque in this look
+    }
     UI_Home_DrawLegals();
     UI_Home_NotesPaint();
     SM_EndFrame();
@@ -1311,11 +1328,11 @@ void UI_Home_ErrorPaint(void) {
     if (!hmError[0]) {
         return;
     }
-    SM_Fill(0, 0, smVW, smBottom, hmBlack80, NULL);
-    SM_Fill(0, top, smVW, HM_ERROR_H, hmErrorDialog, NULL);
+    SM_Fill(0, 0, smVW, smBottom, hmScrim80, NULL);
+    SM_Fill(0, top, smVW, HM_ERROR_H, SM_Light() ? smRaised : hmErrorDialog, NULL);
     SM_SetSpacing(SM_SPACING_H1);
     SM_TextRaw(x + 6.4f, SM_Baseline(FONT_DEFAULT, 32, top + 24.0f, 38.4f), FONT_DEFAULT, 32, smText,
-               "Quake Live Error", -1, qfalse);
+               SM_Light() ? "OpenQL Error" : "Quake Live Error", -1, qfalse);
     SM_SetSpacing(0);
     lines = SM_Wrap(FONT_SANS, HM_TEXT, hmError, w, starts, lens);
     for (i = 0; i < lines; i++) {
@@ -1599,7 +1616,7 @@ static void UI_Home_NotesPaint(void) {
     band = top + (smBottom - top - h) * 0.5f;
     bodyTop = band + 88.4f;
 
-    SM_Fill(-1, top, smVW + 2, smBottom - top + 1, hmBlack80, NULL);
+    SM_Fill(-1, top, smVW + 2, smBottom - top + 1, smPanel, NULL);
     SM_Fill(-1, band, smVW + 2, h, hmErrorDialog, NULL);
     SM_Hit(0, top, smVW, smBottom - top, HM_HIT_NOTES, 0, NULL);
 

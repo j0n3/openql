@@ -83,11 +83,16 @@ static struct {
     float grab;
 } lg;
 
-static const vec4_t lgBlack80 = {0.0f, 0.0f, 0.0f, 0.8f};
-static const vec4_t lgText = SM_RGB(238, 238, 238);
-static const vec4_t lgRule = SM_RGB(225, 225, 225);
-static const vec4_t lgThumb = SM_RGB(51, 51, 51);
-static const vec4_t lgThumbHover = SM_RGB(153, 153, 153);
+static const smPair_t lgBlack80_ = {{0.0f, 0.0f, 0.0f, 0.8f}, SM_HEXA(0xffffff, 0.96f)};
+#define lgBlack80 SM_C(lgBlack80_)
+static const smPair_t lgText_ = {SM_RGB(238, 238, 238), SM_HEX(0x0a0a0a)};
+#define lgText SM_C(lgText_)
+static const smPair_t lgRule_ = {SM_RGB(225, 225, 225), SM_HEX(0xd4d4d4)};
+#define lgRule SM_C(lgRule_)
+static const smPair_t lgThumb_ = {SM_RGB(51, 51, 51), SM_HEX(0xe0e0e0)};
+#define lgThumb SM_C(lgThumb_)
+static const smPair_t lgThumbHover_ = {SM_RGB(153, 153, 153), SM_HEX(0xa3a3a3)};
+#define lgThumbHover SM_C(lgThumbHover_)
 
 static const char* lgP;
 static lgBlock_t* lgCur;

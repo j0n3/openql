@@ -71,8 +71,10 @@ static struct {
     float content;
 } tr;
 
-static const vec4_t trYellow = SM_RGB(247, 209, 0);
-static const vec4_t trBlack80 = {0.0f, 0.0f, 0.0f, 0.8f};
+static const smPair_t trYellow_ = {SM_RGB(247, 209, 0), SM_HEX(0x171717)};
+#define trYellow SM_C(trYellow_)
+static const smPair_t trBlack80_ = {{0.0f, 0.0f, 0.0f, 0.8f}, SM_HEXA(0xffffff, 0.96f)};
+#define trBlack80 SM_C(trBlack80_)
 
 static void TR_Launch(int i) {
     trap_Cvar_Set("bot_minplayers", "0");
@@ -211,6 +213,7 @@ static void TR_DrawSection(int i, float x, float y, float w, const smRect_t* cli
     float bx = x + SM_Center(w, buttons * bw + gap);
     float by = y + TR_SECTION_H - pad - SM_WEB_BUTTON_H;
 
+    SM_DarkBegin();  // a card is a picture with text over it: the dark variant in the OpenQL look
     SM_Fill(x, y, w, TR_SECTION_H, back, clip);
     SM_Pic(x, y, w, w, tr.picture[i], clip);
     SM_Fill(x, y, w, w, shade, clip);
@@ -218,7 +221,8 @@ static void TR_DrawSection(int i, float x, float y, float w, const smRect_t* cli
     if (SM_TextInside(SM_Baseline(FONT_DEFAULT, 36, ty, titleLine), 36, clip)) {
         SM_SetSpacing(SM_SPACING_H1);
         SM_Text(x + SM_Center(w, SM_Advance(FONT_DEFAULT, 36, card->title, -1)),
-                SM_Baseline(FONT_DEFAULT, 36, ty, titleLine), FONT_DEFAULT, 36, trYellow, card->title, -1, qfalse);
+                SM_Baseline(FONT_DEFAULT, 36, ty, titleLine), FONT_DEFAULT, 36, SM_Light() ? smTextStrong : trYellow, card->title, -1,
+                qfalse);
         SM_SetSpacing(0);
     }
     ty += titleLine;
@@ -239,6 +243,7 @@ static void TR_DrawSection(int i, float x, float y, float w, const smRect_t* cli
     }
     TR_Button(bx, by, bw, "Start Training", SM_Over(TR_HIT_START, i), clip);
     SM_Hit(bx, by, bw, SM_WEB_BUTTON_H, TR_HIT_START, i, clip);
+    SM_DarkEnd();
 }
 
 static void TR_SectionAt(int i, float left, float top, float w, float margin, float* x, float* y) {
