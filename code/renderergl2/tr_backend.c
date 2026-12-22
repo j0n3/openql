@@ -1083,9 +1083,12 @@ const void* RB_DrawSurfs(const void* data) {
             RB_RenderSurfsWithCaustics(cmd->drawSurfs, beams);
             RB_SoftSpritesMidScene(cmd->drawSurfs + beams, cmd->numDrawSurfs - beams);
             RB_RenderDrawSurfList(cmd->drawSurfs + beams, end - beams);
-            if (end < cmd->numDrawSurfs) {
+            // The fluid pass still has work when there are no blended surfaces.
+            if (opaque >= 0) {
                 RB_FluidMidScene();
                 RB_SmokeMidScene();
+            }
+            if (end < cmd->numDrawSurfs) {
                 RB_RenderDrawSurfList(cmd->drawSurfs + end, cmd->numDrawSurfs - end);
             }
             RB_SoftSpritesEndView();
