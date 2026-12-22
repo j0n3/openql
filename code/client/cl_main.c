@@ -1406,17 +1406,20 @@ qboolean CL_DemoPrewarmSimulating(void) {
 	return demoPrewarmLevel == 2 && clc.demoplaying && clc.state == CA_ACTIVE ? qtrue : qfalse;
 }
 
-// How long a seek prewarms the missile smoke: only with cg_smoke on and a
-// renderer that draws it.
+// Smoke needs renderer support. Blood also builds up over time, including
+// its sprite fallback, so replay recent events with smoke disabled too.
 static int CL_DemoPrewarmMsec(void) {
-	if (Cvar_VariableIntegerValue("cg_smoke") <= 0 || Cvar_VariableIntegerValue("r_smokeCaps") <= 0) {
+	qboolean smoke = Cvar_VariableIntegerValue("cg_smoke") > 0 && Cvar_VariableIntegerValue("r_smokeCaps") > 0;
+	qboolean gore = Cvar_VariableIntegerValue("cg_gore") > 0 && Cvar_VariableIntegerValue("cg_blood") > 0;
+
+	if (!smoke && !gore) {
 		return 0;
 	}
 	return (int)(Cvar_VariableValue("r_smokePrewarm") * 1000.0f);
 }
 
 static void CL_DemoSeek(int pos) {
-	int n;
+	int n, prewarm;
 
 	if (!clc.demoplaying || !demoStretches) {
 		Com_Printf("no demo is playing\n");
@@ -1442,8 +1445,8 @@ static void CL_DemoSeek(int pos) {
 	Com_Memset(demoSeekLevelMsec, 0, sizeof(demoSeekLevelMsec));
 	demoSeekLevelStart = demoSeekStartTime;
 	demoSeekLastKind = 0;
-	if (CL_DemoPrewarmMsec() > 0 && clc.state == CA_ACTIVE) {
-		int prewarm = CL_DemoPrewarmMsec();
+	prewarm = CL_DemoPrewarmMsec();
+	if (prewarm > 0 && clc.state == CA_ACTIVE) {
 		int cur = CL_DemoPos();
 
 		demoPrewarmStretch = n;

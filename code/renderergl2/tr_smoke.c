@@ -769,7 +769,7 @@ void R_SmokeInit(void) {
 
     // read by the client when it seeks a demo
     r_smokePrewarm = ri.Cvar_Get("r_smokePrewarm", "3", CVAR_ARCHIVE);
-    ri.Cvar_SetDescription(r_smokePrewarm, "Seconds of a demo played again before the target of a seek, in short steps, so lit and volumetric missile smoke (cg_smoke 1 and 2) is already there when it gets there, 0 to 5. 0: a seek starts without smoke.");
+    ri.Cvar_SetDescription(r_smokePrewarm, "Seconds of a demo replayed in short steps before a seek target to rebuild lit and volumetric missile smoke and gore when enabled, 0 to 5. 0 disables prewarming.");
     ri.Cvar_CheckRange(r_smokePrewarm, 0, 5, qfalse);
     r_smokePrewarmDrawn = ri.Cvar_Get("r_smokePrewarmDrawn", "0.5", CVAR_ARCHIVE);
     ri.Cvar_SetDescription(r_smokePrewarmDrawn, "Seconds at the end of the smoke prewarm (r_smokePrewarm) of a demo seek drawn in full, so what builds up over frames (exposure, reflections, the smoke's own history) is settled when the seek lands. The rest only runs the smoke, without drawing: much faster. 5: draw it all (the old, slow prewarm).");
