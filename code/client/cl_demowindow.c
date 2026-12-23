@@ -27,6 +27,8 @@ Foundation, Inc., 51 Franklin St, Fifth Floor, Boston, MA  02110-1301  USA
 #define DW_MAX_H 1200
 #define DW_RING 1024
 #define DW_HANDLE 15
+#define DW_BACKDROP_HANDLE 16  // two OpenGL 2 scratch images beyond the cinematic handles
+#define DW_BACKDROP_FADE 400   // real milliseconds, independent of demo timescale
 #define DW_SCREEN 0.90f
 #define DW_BAR 40.0f
 #define DW_PARENT_SILENCE 20000
@@ -59,6 +61,7 @@ typedef struct {
     volatile int backdrop;       // the main menu's backdrop: no window, no input, no sound; the child directs itself
     volatile int backdropState;  // of the load in `load`: MD_LOADING, MD_PLAYING, MD_DONE
     volatile int backdropLive;   // the frames are worth showing (not while it seeks)
+    volatile int backdropShot[2];  // shot number accompanying each published frame
     volatile int backdropClips;  // the frags of `demo` to show, picked by the game; none: the child picks its own
     int backdropClip[DW_BACKDROP_CLIPS][3];  // time in demo ms, victim, means of death
     char demo[MAX_QPATH * 2];
@@ -94,6 +97,8 @@ static int dwMouseX;
 static int dwMouseY;
 static qboolean dwOverClose;
 static qboolean dwHandleReady;
+static qhandle_t dwBackdropShaders[2];
+static int dwBackdropTexture, dwBackdropShot, dwBackdropFadeStart;
 static qboolean dwAssets;
 static qhandle_t dwBackdrop;
 static int dwFontSans;
@@ -111,6 +116,7 @@ static int dwChildBeat;
 static int dwChildBeatTime;
 static int dwChildLoad;
 static int dwChildIssued;
+static int dwChildShot;
 
 qboolean CL_DemoWindowOpen(void) {
     return dwOpen;
@@ -280,6 +286,8 @@ static qboolean CL_DemoWindowLaunch(const char* name, qboolean backdrop, const d
         return qfalse;
     }
     dwLastSeq = 0;
+    dwBackdropShot = 0;
+    dwBackdropFadeStart = 0;
     dwCloseTime = 0;
     return qtrue;
 }
@@ -373,22 +381,19 @@ int CL_DemoWindowBackdropState(void) {
     return (dw->backdropState & 0xff) | (dw->backdropLive && dw->playing == dw->load ? 0x100 : 0);
 }
 
-qboolean CL_DemoWindowBackdropDraw(float alpha) {
+qboolean CL_DemoWindowBackdropDraw(void) {
     static byte blank[16 * 16 * 4];
-    float sw = cls.glconfig.vidWidth, sh = cls.glconfig.vidHeight, w, h;
+    float sw = cls.glconfig.vidWidth, sh = cls.glconfig.vidHeight, x, y, w, h;
     vec4_t color = {1.0f, 1.0f, 1.0f, 1.0f};
     qhandle_t shader;
-    int seq, slot;
+    int seq, slot, shot, handle;
 
     if (!CL_DemoWindowBackdropRunning() || !dw->seq || !dw->width || !dw->height) {
         return qfalse;
     }
     seq = dw->seq;
-    slot = dw->ready;
-    if (!dwHandleReady) {
-        re.UploadCinematic(16, 16, 16, 16, blank, DW_HANDLE, qtrue);
-        dwHandleReady = qtrue;
-    }
+    slot = seq & 1;
+    shot = dw->backdropShot[slot];
     // fills the screen, what does not fit cut off
     w = sw;
     h = sw * dw->height / dw->width;
@@ -396,19 +401,45 @@ qboolean CL_DemoWindowBackdropDraw(float alpha) {
         h = sh;
         w = sh * dw->width / dw->height;
     }
+    x = (sw - w) * 0.5f;
+    y = (sh - h) * 0.5f;
     // as a picture among the frame's other pictures, so that the menu drawn after it lies over it, when the renderer
     // can (drawn raw it is drawn at once, ahead of what was queued before it)
-    shader = re.ScratchShader ? re.ScratchShader(DW_HANDLE) : 0;
-    color[3] = alpha;
-    re.SetColor(color);
-    if (shader) {
-        re.UploadCinematic(dw->width, dw->height, dw->width, dw->height, dw->frames[slot], DW_HANDLE, seq != dwLastSeq);
-        re.DrawStretchPic((sw - w) * 0.5f, (sh - h) * 0.5f, w, h, 0.0f, 0.0f, 1.0f, 1.0f, shader);
-    } else {
-        re.DrawStretchRaw((int)((sw - w) * 0.5f), (int)((sh - h) * 0.5f), (int)w, (int)h, dw->width, dw->height, dw->frames[slot],
-                          DW_HANDLE, seq != dwLastSeq);
+    if (re.ScratchShader && !dwBackdropShaders[0]) {
+        dwBackdropShaders[0] = re.ScratchShader(DW_BACKDROP_HANDLE);
+        dwBackdropShaders[1] = re.ScratchShader(DW_BACKDROP_HANDLE + 1);
     }
     re.SetColor(NULL);
+    if (dwBackdropShaders[0] && dwBackdropShaders[1]) {
+        int now = Sys_Milliseconds();
+
+        if (seq != dwLastSeq || !dwBackdropShot) {
+            if (dwBackdropShot && shot != dwBackdropShot) {
+                // Keep the last displayed frame in its texture until the
+                // child publishes a frame from the new shot.
+                dwBackdropTexture ^= 1;
+                dwBackdropFadeStart = now;
+            }
+            handle = DW_BACKDROP_HANDLE + dwBackdropTexture;
+            re.UploadCinematic(dw->width, dw->height, dw->width, dw->height, dw->frames[slot], handle, qtrue);
+            dwBackdropShot = shot;
+        }
+        shader = dwBackdropShaders[dwBackdropTexture];
+        re.DrawStretchPic(x, y, w, h, 0.0f, 0.0f, 1.0f, 1.0f, shader);
+        if (dwBackdropFadeStart && now - dwBackdropFadeStart < DW_BACKDROP_FADE) {
+            color[3] = 1.0f - (float)(now - dwBackdropFadeStart) / DW_BACKDROP_FADE;
+            re.SetColor(color);
+            re.DrawStretchPic(x, y, w, h, 0.0f, 0.0f, 1.0f, 1.0f, dwBackdropShaders[dwBackdropTexture ^ 1]);
+            re.SetColor(NULL);
+        }
+    } else {
+        if (!dwHandleReady) {
+            re.UploadCinematic(16, 16, 16, 16, blank, DW_HANDLE, qtrue);
+            dwHandleReady = qtrue;
+        }
+        re.DrawStretchRaw((int)x, (int)y, (int)w, (int)h, dw->width, dw->height, dw->frames[slot], DW_HANDLE,
+                          seq != dwLastSeq);
+    }
     dwLastSeq = seq;
     return qtrue;
 }
@@ -435,6 +466,9 @@ int CL_DemoWindowBackdropClips(demoFrag_t* clips, int maxClips) {
 
 void CL_DemoWindowBackdropReport(int state, qboolean live) {
     if (dw) {
+        if (live && !dw->backdropLive) {
+            dwChildShot++;
+        }
         dw->backdropLive = live;
         dw->backdropState = state | (dwChildLoad << 8);
     }
@@ -476,6 +510,9 @@ void CL_DemoWindowInit(void) {
 
 void CL_DemoWindowRendererRestart(void) {
     dwHandleReady = qfalse;
+    dwBackdropShaders[0] = dwBackdropShaders[1] = 0;
+    dwBackdropShot = 0;
+    dwBackdropFadeStart = 0;
     dwAssets = qfalse;
 }
 
@@ -863,6 +900,9 @@ qboolean CL_DemoWindowTakeFrame(const byte* image, int size) {
             out += 4;
             in += 3;
         }
+    }
+    if (dw->backdrop) {
+        dw->backdropShot[slot] = dwChildShot;
     }
     dw->ready = slot;
     dw->seq++;

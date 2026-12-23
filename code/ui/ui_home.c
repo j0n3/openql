@@ -39,7 +39,8 @@ typedef enum {
     HM_HIT_ERROR_OK,
     HM_HIT_NOTES,
     HM_HIT_NOTES_LATER,
-    HM_HIT_NOTES_UPDATE
+    HM_HIT_NOTES_UPDATE,
+    HM_HIT_SIDE_TAB
 } hmHitType_t;
 
 #define HM_MENU_MAIN 0
@@ -1153,7 +1154,7 @@ static void UI_Home_DrawSide(void) {
 
         SM_Text(tx + 10, SM_Baseline(FONT_SANS, HM_TEXT, top + HM_SELECTOR_TOP + 1.0f / smScale, SM_LINE_NORMAL),
                 FONT_SANS, HM_TEXT, smGold, tabs[i], -1, qfalse);
-        SM_Hit(tx, top + HM_SELECTOR_TOP, tw + 20, HM_SELECTOR_H, HM_HIT_TAB, i, NULL);
+        SM_Hit(tx, top + HM_SELECTOR_TOP, tw + 20, HM_SELECTOR_H, HM_HIT_SIDE_TAB, i, NULL);
         tx += tw + 20 + 3 + SM_Advance(FONT_SANS, HM_TEXT, " ", -1);
     }
 
@@ -1314,7 +1315,7 @@ qboolean UI_Home_HandleKey(int key) {
         }
         return qtrue;
     }
-    if (hit->type == HM_HIT_TAB) {
+    if (hit->type == HM_HIT_SIDE_TAB) {
         hr.panel = hit->index;
         return qtrue;
     }

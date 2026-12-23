@@ -45,7 +45,7 @@ enum { MD_LOADING, MD_PLAYING, MD_DONE };
 #define MD_MAX_DEMOS 4096
 #define MD_RECENT 48
 #define MD_START_DELAY 1200   // of menu before the child is started
-#define MD_HOLD 2500          // the last frame stays this long while the child seeks
+#define MD_EASE_OUT 700       // real ms of deceleration before a seek
 #define MD_LOAD_TIMEOUT 45000
 #define MD_MAX_MISSES 8       // demos in a row with nothing to show: no more of it this session
 
@@ -496,7 +496,7 @@ static mdDemo_t mdQueue[MD_RECENT];  // without an index: whole demos, the child
 static int mdQueued, mdNext;
 static qboolean mdPlayed;   // since the demos were last listed
 static qboolean mdNothing;  // listed, and nothing to play in them
-static int mdSince, mdAsked, mdLastLive, mdLastFrame;
+static int mdSince, mdAsked, mdLastFrame;
 static int mdMisses;
 static qboolean mdGaveUp, mdWasLive;
 static float mdFade;
@@ -789,7 +789,7 @@ static void CL_MenuDemoOff(void) {
 
 void CL_MenuDemoFrame(void) {
     int now = Sys_Milliseconds(), state, dt;
-    qboolean live, show;
+    qboolean live;
 
     if (com_demoWindowParent) {
         return;
@@ -827,7 +827,6 @@ void CL_MenuDemoFrame(void) {
     state = CL_DemoWindowBackdropState();
     live = (state & 0x100) ? qtrue : qfalse;
     if (live) {
-        mdLastLive = now;
         mdWasLive = qtrue;
         mdMisses = 0;
     }
@@ -854,11 +853,10 @@ void CL_MenuDemoFrame(void) {
         }
     }
 
-    show = live || (mdWasLive && now - mdLastLive < MD_HOLD);
-    if (show) {
+    // Keep the visible backdrop in place during seeks and between demos.
+    // The demo window replaces it once the child publishes the new shot.
+    if (live || mdFade > 0.0f) {
         mdFade = MIN(1.0f, mdFade + dt / 900.0f);
-    } else {
-        mdFade = MAX(0.0f, mdFade - dt / 500.0f);
     }
     Cvar_Set("cl_menuDemoFade", va("%.3f", mdFade));
     CL_MenuDemoLabel();
@@ -868,7 +866,7 @@ void CL_MenuDemoDraw(void) {
     if (com_demoWindowParent || mdFade <= 0.0f) {
         return;
     }
-    if (!CL_DemoWindowBackdropDraw(1.0f)) {
+    if (!CL_DemoWindowBackdropDraw()) {
         mdFade = 0.0f;
         Cvar_Set("cl_menuDemoFade", "0");
     }
@@ -891,6 +889,9 @@ static demoFrag_t mcGiven[DW_BACKDROP_CLIPS];  // the frags the game picked for 
 static int mcNumGiven;
 static int mcT0, mcT1;  // of the camera on screen, demo ms
 static int mcUsed;      // camera types this clip has had
+static float mcSpeed;
+static qboolean mcEaseOut;
+static int mcEaseStart;
 
 static void CL_MenuDemoChildDone(void) {
     mcState = MC_DONE;
@@ -1072,10 +1073,13 @@ static void CL_MenuDemoCue(void) {
 
     Cbuf_AddText("dc clear\n");
     CL_MenuDemoCamera(type, a - 0.25f, b + 0.5f, f);
-    Cvar_Set("timescale", va("%.3f", speed));
+    Cvar_Set("timescale", va("%.6f", speed));
     mcT0 = (int)(a * 1000.0f);
     mcT1 = (int)(b * 1000.0f);
     mcCam++;
+    mcSpeed = speed;
+    mcEaseOut = cl_menuDemoReplay->integer || mcCam >= cams;
+    mcEaseStart = -1;
     mcSince = Sys_Milliseconds();
     mcFrames = 0;
     if (seek) {
@@ -1136,7 +1140,30 @@ void CL_MenuDemoChildFrame(void) {
         }
         return;
     }
-    if (pos >= mcT1 || pos < mcT0 - 1000) {
+    if (pos < mcT0 - 1000) {
+        CL_MenuDemoCue();
+        return;
+    }
+
+    // The curve averages half speed, so start with half a ramp's worth of
+    // demo time left. Finish on the wall clock even at the lowest timescale.
+    if (mcEaseOut && mcEaseStart < 0 && pos < mcT1 &&
+        mcT1 - pos - CL_DemoTimeFraction() <= mcSpeed * MD_EASE_OUT * 0.5f) {
+        mcEaseStart = now;
+    }
+    if (mcEaseStart >= 0) {
+        float progress = (float)(now - mcEaseStart) / MD_EASE_OUT;
+
+        if (progress < 1.0f) {
+            float left = 1.0f - progress;
+            float speed = mcSpeed * left * left * (1.0f + 2.0f * progress);
+
+            // A zero timescale would bypass the demo's fractional clock.
+            Cvar_Set("timescale", va("%.6f", MAX(speed, 0.000001f)));
+            return;
+        }
+        CL_MenuDemoCue();
+    } else if (pos >= mcT1) {
         CL_MenuDemoCue();
     }
 }

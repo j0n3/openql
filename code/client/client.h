@@ -578,7 +578,7 @@ int CL_DemoWindowBackdropClips(demoFrag_t* clips, int maxClips);
 void CL_DemoWindowBackdropStop(void);
 qboolean CL_DemoWindowBackdropRunning(void);
 int CL_DemoWindowBackdropState(void);
-qboolean CL_DemoWindowBackdropDraw(float alpha);
+qboolean CL_DemoWindowBackdropDraw(void);
 qboolean CL_DemoWindowIsBackdrop(void);
 void CL_DemoWindowBackdropReport(int state, qboolean live);
 
