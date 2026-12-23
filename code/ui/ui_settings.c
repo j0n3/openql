@@ -140,53 +140,53 @@ static struct {
     qboolean fromIngame;
 } st;
 
-static const smPair_t strBlack80_ = {{0.0f, 0.0f, 0.0f, 0.8f}, SM_HEXA(0xffffff, 0.96f)};
+static const smPair_t strBlack80_ = {{0.0f, 0.0f, 0.0f, 0.8f}, SM_HEXA(0xffffff, 0.96f), SM_HEXA(0x121212, 0.92f)};
 #define strBlack80 SM_C(strBlack80_)
-static const smPair_t strRowOdd_ = {SM_RGB(36, 33, 33), SM_HEX(0xebebeb)};
+static const smPair_t strRowOdd_ = {SM_RGB(36, 33, 33), SM_HEX(0xebebeb), SM_HEX(0x1a1a1a)};
 #define strRowOdd SM_C(strRowOdd_)
-static const smPair_t strRowEven_ = {SM_RGB(28, 25, 25), SM_HEX(0xefefef)};
+static const smPair_t strRowEven_ = {SM_RGB(28, 25, 25), SM_HEX(0xefefef), SM_HEX(0x141414)};
 #define strRowEven SM_C(strRowEven_)
-static const smPair_t strBindHover_ = {SM_RGB(60, 57, 57), SM_HEX(0xdcdcdc)};
+static const smPair_t strBindHover_ = {SM_RGB(60, 57, 57), SM_HEX(0xdcdcdc), SM_HEX(0x2a2a2a)};
 #define strBindHover SM_C(strBindHover_)
-static const smPair_t strYellow_ = {SM_RGB(247, 209, 0), SM_HEX(0x171717)};
+static const smPair_t strYellow_ = {SM_RGB(247, 209, 0), SM_HEX(0x171717), SM_HEX(0xe5e5e5)};
 #define strYellow SM_C(strYellow_)
-static const smPair_t strSelect_ = {SM_RGB(51, 51, 51), SM_HEX(0xe0e0e0)};
+static const smPair_t strSelect_ = {SM_RGB(51, 51, 51), SM_HEX(0xe0e0e0), SM_HEX(0x2e2e2e)};
 #define strSelect SM_C(strSelect_)
-static const smPair_t strSelectHover_ = {SM_RGB(68, 68, 68), SM_HEX(0xd6d6d6)};
+static const smPair_t strSelectHover_ = {SM_RGB(68, 68, 68), SM_HEX(0xd6d6d6), SM_HEX(0x383838)};
 #define strSelectHover SM_C(strSelectHover_)
-static const smPair_t strSelectValue_ = {SM_RGB(204, 204, 204), SM_HEX(0x262626)};
+static const smPair_t strSelectValue_ = {SM_RGB(204, 204, 204), SM_HEX(0x262626), SM_HEX(0xe5e5e5)};
 #define strSelectValue SM_C(strSelectValue_)
-static const smPair_t strPlaceholder_ = {SM_RGB(170, 170, 170), SM_HEX(0x404040)};
+static const smPair_t strPlaceholder_ = {SM_RGB(170, 170, 170), SM_HEX(0x404040), SM_HEX(0xc4c4c4)};
 #define strPlaceholder SM_C(strPlaceholder_)
-static const smPair_t strOption_ = {SM_RGB(187, 187, 187), SM_HEX(0x404040)};
+static const smPair_t strOption_ = {SM_RGB(187, 187, 187), SM_HEX(0x404040), SM_HEX(0xc4c4c4)};
 #define strOption SM_C(strOption_)
-static const smPair_t strOptionFocus_ = {SM_RGB(34, 34, 34), SM_HEX(0xebebeb)};
+static const smPair_t strOptionFocus_ = {SM_RGB(34, 34, 34), SM_HEX(0xebebeb), SM_HEX(0x1a1a1a)};
 #define strOptionFocus SM_C(strOptionFocus_)
-static const smPair_t strInput_ = {SM_RGB(15, 15, 15), SM_HEX(0xffffff)};
+static const smPair_t strInput_ = {SM_RGB(15, 15, 15), SM_HEX(0xffffff), SM_HEX(0x262626)};
 #define strInput SM_C(strInput_)
 static const vec4_t strInputMark = SM_RGB(40, 90, 190);
-static const smPair_t strBorder_ = {SM_RGB(51, 51, 51), SM_HEX(0xd4d4d4)};
+static const smPair_t strBorder_ = {SM_RGB(51, 51, 51), SM_HEX(0xd4d4d4), SM_HEX(0x333333)};
 #define strBorder SM_C(strBorder_)
-static const smPair_t strRange_ = {SM_RGB(34, 34, 34), SM_HEX(0xebebeb)};
+static const smPair_t strRange_ = {SM_RGB(34, 34, 34), SM_HEX(0xebebeb), SM_HEX(0x1a1a1a)};
 #define strRange SM_C(strRange_)
-static const smPair_t strHover_ = {SM_RGB(68, 68, 68), SM_HEX(0xd6d6d6)};
+static const smPair_t strHover_ = {SM_RGB(68, 68, 68), SM_HEX(0xd6d6d6), SM_HEX(0x383838)};
 #define strHover SM_C(strHover_)
-static const smPair_t strLink_ = {SM_RGB(30, 174, 219), SM_HEX(0x0b5cad)};
+static const smPair_t strLink_ = {SM_RGB(30, 174, 219), SM_HEX(0x0b5cad), SM_HEX(0x5cb7ff)};
 #define strLink SM_C(strLink_)
-static const smPair_t strLinkHover_ = {SM_RGB(15, 160, 206), SM_HEX(0x0a0a0a)};
+static const smPair_t strLinkHover_ = {SM_RGB(15, 160, 206), SM_HEX(0x0a0a0a), SM_HEX(0xfafafa)};
 #define strLinkHover SM_C(strLinkHover_)
-static const smPair_t strOff_ = {SM_RGB(153, 153, 153), SM_HEX(0x555555)};
+static const smPair_t strOff_ = {SM_RGB(153, 153, 153), SM_HEX(0x555555), SM_HEX(0xa1a1a1)};
 #define strOff SM_C(strOff_)
-static const smPair_t strOn_ = {SM_RGB(221, 221, 221), SM_HEX(0x262626)};
+static const smPair_t strOn_ = {SM_RGB(221, 221, 221), SM_HEX(0x262626), SM_HEX(0xe5e5e5)};
 #define strOn SM_C(strOn_)
 static const vec4_t strSwatchEdge = {0.0f, 0.0f, 0.0f, 0.2f};
-static const smPair_t strDialog_ = {SM_RGB(30, 30, 30), SM_HEX(0xededed)};
+static const smPair_t strDialog_ = {SM_RGB(30, 30, 30), SM_HEX(0xededed), SM_HEX(0x1f1f1f)};
 #define strDialog SM_C(strDialog_)
-static const smPair_t strThumb_ = {SM_RGB(51, 51, 51), SM_HEX(0xe0e0e0)};
+static const smPair_t strThumb_ = {SM_RGB(51, 51, 51), SM_HEX(0xe0e0e0), SM_HEX(0x2e2e2e)};
 #define strThumb SM_C(strThumb_)
-static const smPair_t strThumbHover_ = {SM_RGB(153, 153, 153), SM_HEX(0xa3a3a3)};
+static const smPair_t strThumbHover_ = {SM_RGB(153, 153, 153), SM_HEX(0xa3a3a3), SM_HEX(0x5c5c5c)};
 #define strThumbHover SM_C(strThumbHover_)
-static const smPair_t strMenuThumb_ = {SM_RGB(17, 17, 17), SM_HEX(0xf5f5f5)};
+static const smPair_t strMenuThumb_ = {SM_RGB(17, 17, 17), SM_HEX(0xf5f5f5), SM_HEX(0x141414)};
 #define strMenuThumb SM_C(strMenuThumb_)
 
 #define STR_TITLE_H SM_TITLE_H
@@ -1066,7 +1066,7 @@ static void ST_DrawRGB(int i, float x, float y, const smRect_t* clip) {
     SM_Hit(x, top, w, h, ST_HIT_RGB, i, clip);
 }
 
-/* The stock crosshairs are white pictures: in the OpenQL look they get a dark tile, as over the game. */
+/* The stock crosshairs are white pictures: on light grounds they get a dark tile, as over the game. */
 static void ST_CrosshairGround(float x, float y, float w, float h, const smRect_t* clip) {
     static const vec4_t ground = SM_HEX(0x171717);
 

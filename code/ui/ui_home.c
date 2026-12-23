@@ -315,10 +315,10 @@ void UI_Home_PageTop(int active) {
                 qfalse);
         SM_Fill(HF_COL_X, colTop + 25.6f, HF_LIST_W, lobbyBottom - colTop - 25.6f, smPanel, NULL);
 
-        SM_Fill(HF_COL_X + (HF_LIST_W - bw) * 0.5f, colTop + 65.0f, bw, 1, SM_Light() ? smBorder : hfButtonBorder, NULL);
-        SM_Fill(HF_COL_X + (HF_LIST_W - bw) * 0.5f, colTop + 94.0f, bw, 1, SM_Light() ? smBorder : hfButtonBorder, NULL);
-        SM_Fill(HF_COL_X + (HF_LIST_W - bw) * 0.5f, colTop + 65.0f, 1, 30, SM_Light() ? smBorder : hfButtonBorder, NULL);
-        SM_Fill(HF_COL_X + (HF_LIST_W + bw) * 0.5f - 1, colTop + 65.0f, 1, 30, SM_Light() ? smBorder : hfButtonBorder, NULL);
+        SM_Fill(HF_COL_X + (HF_LIST_W - bw) * 0.5f, colTop + 65.0f, bw, 1, SM_OpenQL() ? smBorder : hfButtonBorder, NULL);
+        SM_Fill(HF_COL_X + (HF_LIST_W - bw) * 0.5f, colTop + 94.0f, bw, 1, SM_OpenQL() ? smBorder : hfButtonBorder, NULL);
+        SM_Fill(HF_COL_X + (HF_LIST_W - bw) * 0.5f, colTop + 65.0f, 1, 30, SM_OpenQL() ? smBorder : hfButtonBorder, NULL);
+        SM_Fill(HF_COL_X + (HF_LIST_W + bw) * 0.5f - 1, colTop + 65.0f, 1, 30, SM_OpenQL() ? smBorder : hfButtonBorder, NULL);
         SM_SpacedText(HF_COL_X + (HF_LIST_W - SM_SpacedWidth(FONT_SANS, 11.0f, create, 1.0f, qtrue) + 1.0f) * 0.5f,
                       SM_Baseline(FONT_SANS, 11.0f, colTop + 65.0f, 30.0f), FONT_SANS, 11.0f, smText, create, 1.0f,
                       qtrue);
@@ -353,7 +353,7 @@ static void UI_Home_DrawNavMenu(void) {
 
         SM_Fill(x, y, HF_WIDE_W, HF_MENU_ROW, over ? smGold : smRaised, NULL);
         SM_Text(x + HF_MENU_SIZE, SM_Baseline(FONT_DEFAULT, HF_MENU_SIZE, y, HF_MENU_ROW), FONT_DEFAULT, HF_MENU_SIZE,
-                over ? (SM_Light() ? smOnPrimary : hfMenuHoverText) : smText, hfMenus[hfOpen][i].title, -1, qfalse);
+                over ? (SM_OpenQL() ? smOnPrimary : hfMenuHoverText) : smText, hfMenus[hfOpen][i].title, -1, qfalse);
         SM_Hit(x, y, HF_WIDE_W, HF_MENU_ROW, HM_HIT_MENU, i, NULL);
         y += HF_MENU_ROW;
     }
@@ -510,7 +510,7 @@ static void UI_Home_VersionColor(vec4_t color) {
     if (i == 6) {
         rgb = (unsigned int)n;
     }
-    if (SM_Light()) {
+    if (SM_OpenQL()) {
         Vector4Copy(smPanel, color);  // dark text needs a light bar, whatever the console's colour
         return;
     }
@@ -553,11 +553,12 @@ void UI_Home_Banner(void) {
     if (!Q_stricmp(status, "downloading") || !Q_stricmp(status, "installing")) {
         static const vec4_t grey = {0.5f, 0.5f, 0.5f, 0.45f};
         static const vec4_t lightTrack = {0xd4 / 255.0f, 0xd4 / 255.0f, 0xd4 / 255.0f, 0.94f};
+        static const vec4_t darkTrack = {0x40 / 255.0f, 0x40 / 255.0f, 0x40 / 255.0f, 0.94f};
         int percent = (int)trap_Cvar_VariableValue("cl_updateProgress");
 
         percent = percent < 0 ? 0 : percent > 100 ? 100 : percent;
-        SM_Fill(-1, y, smVW + 2, h, SM_Light() ? fill : grey, NULL);
-        SM_Fill(-1, y, (smVW + 2) * percent / 100.0f, h, SM_Light() ? lightTrack : fill, NULL);
+        SM_Fill(-1, y, smVW + 2, h, SM_OpenQL() ? fill : grey, NULL);
+        SM_Fill(-1, y, (smVW + 2) * percent / 100.0f, h, SM_OpenQL() ? (SM_Light() ? lightTrack : darkTrack) : fill, NULL);
         SM_Centered(smVW * 0.5f, SM_Baseline(FONT_SANS, 18, y + 3.75f, 24.0f), 18, smText,
                     Q_stricmp(status, "installing") ? va("Downloading OpenQL %s... %i%%", version, percent)
                                                     : va("Installing OpenQL %s...", version),
@@ -640,7 +641,7 @@ static const hmItem_t hmMenus[HM_NUM_MENUS][HM_MAX_ITEMS] = {
 
 static struct {
     qboolean loaded;
-    qhandle_t bg, gradient, logo, brand, ranger, idLogo, bethLogo;
+    qhandle_t bg, gradient, logo, brand, brandDark, ranger, idLogo, bethLogo;
     char bgColor[MAX_CVAR_VALUE_STRING];
     int numGradients;
     byte gradientColor[HM_GRADIENT_CACHE][4];
@@ -757,6 +758,8 @@ static void UI_Home_LoadRetail(void) {
     hr.logo = trap_R_RegisterShaderNoMip("webui/img/logo.png");
     // the OpenQL logo for light grounds, 1024x255 (code/tools/make_brand.py)
     hr.brand = trap_R_RegisterShaderNoMip("gfx/openql/openql.png");
+    // and the same for dark grounds, white type
+    hr.brandDark = trap_R_RegisterShaderNoMip("gfx/openql/openql-dark.png");
     hr.ranger = trap_R_RegisterShaderNoMip("webui/img/characters/ranger.png");
     hr.idLogo = trap_R_RegisterShaderNoMip("webui/img/id-logo-footer.png");
     hr.bethLogo = trap_R_RegisterShaderNoMip("webui/img/beth-logo-footer.png");
@@ -855,11 +858,13 @@ static float UI_Home_LogoW(void) {
 }
 
 static qhandle_t UI_Home_Logo(void) {
-    return SM_Light() && hr.brand ? hr.brand : hr.logo;
+    qhandle_t brand = SM_Light() ? hr.brand : hr.brandDark;
+
+    return SM_OpenQL() && brand ? brand : hr.logo;
 }
 
 static float UI_Home_LogoH(void) {
-    return SM_Len(UI_Home_LogoW() * (UI_Home_Logo() == hr.brand ? 255.0f / 1024.0f : 485.0f / 1920.0f));
+    return SM_Len(UI_Home_LogoW() * (UI_Home_Logo() != hr.logo ? 255.0f / 1024.0f : 485.0f / 1920.0f));
 }
 
 static float UI_Home_ItemsTop(void) {
@@ -1051,7 +1056,7 @@ static void UI_Home_DrawFriends(float x, float y, float w, float h) {
         float nameW;
 
         if (over) {
-            SM_Fill(x, ry, w, HM_FRIEND_H, SM_Light() ? smRaisedHover : rowOver, NULL);
+            SM_Fill(x, ry, w, HM_FRIEND_H, SM_OpenQL() ? smRaisedHover : rowOver, NULL);
         }
         SM_Fill(x + HM_FRIEND_PAD, ry + HM_FRIEND_PAD, HM_FRIEND_PIC + 2 * HM_FRIEND_EDGE,
                 HM_FRIEND_PIC + 2 * HM_FRIEND_EDGE, color, NULL);
@@ -1191,12 +1196,12 @@ static qboolean UI_Home_NotesKey(int key);
 
 static void UI_Home_DrawLegalLink(void) {
     static const vec4_t retailLink = {30 / 255.0f, 174 / 255.0f, 219 / 255.0f, 1.0f};
-    const float* link = SM_Light() ? smText : retailLink;
+    const float* link = SM_OpenQL() ? smText : retailLink;
     float lw = SM_Advance(FONT_SANS, 15, "Legal Notices", -1);
     float ly = smBottom - 24;
     float b = SM_Baseline(FONT_SANS, 15, ly + 2, 20);
 
-    SM_Fill(smVW - lw, ly, lw, 24, SM_Light() ? smPanel : smPage, NULL);
+    SM_Fill(smVW - lw, ly, lw, 24, SM_OpenQL() ? smPanel : smPage, NULL);
     SM_Text(smVW - lw, b, FONT_SANS, 15, link, "Legal Notices", -1, qfalse);
     SM_Fill(smVW - lw, b + 2, lw, 1, link, NULL);
     SM_Hit(smVW - lw, ly, lw, 24, HM_HIT_LEGAL, 0, NULL);
@@ -1217,13 +1222,13 @@ void UI_Home_Paint(void) {
     UI_Home_DrawColumn();
     UI_Home_DrawSide();
 
-    if (!SM_Light()) {
+    if (!SM_OpenQL()) {
         UI_Home_DrawLegalLink();
     }
     (void)top;
 
     UI_Home_Banner();
-    if (SM_Light()) {
+    if (SM_OpenQL()) {
         UI_Home_DrawLegalLink();  // over the update bar, which is opaque in this look
     }
     UI_Home_DrawLegals();
@@ -1329,10 +1334,10 @@ void UI_Home_ErrorPaint(void) {
         return;
     }
     SM_Fill(0, 0, smVW, smBottom, hmScrim80, NULL);
-    SM_Fill(0, top, smVW, HM_ERROR_H, SM_Light() ? smRaised : hmErrorDialog, NULL);
+    SM_Fill(0, top, smVW, HM_ERROR_H, SM_OpenQL() ? smRaised : hmErrorDialog, NULL);
     SM_SetSpacing(SM_SPACING_H1);
     SM_TextRaw(x + 6.4f, SM_Baseline(FONT_DEFAULT, 32, top + 24.0f, 38.4f), FONT_DEFAULT, 32, smText,
-               SM_Light() ? "OpenQL Error" : "Quake Live Error", -1, qfalse);
+               SM_OpenQL() ? "OpenQL Error" : "Quake Live Error", -1, qfalse);
     SM_SetSpacing(0);
     lines = SM_Wrap(FONT_SANS, HM_TEXT, hmError, w, starts, lens);
     for (i = 0; i < lines; i++) {

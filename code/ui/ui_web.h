@@ -62,18 +62,19 @@ Foundation, Inc., 51 Franklin St, Fifth Floor, Boston, MA  02110-1301  USA
 typedef enum {
     SM_PALETTE_RETAIL,
     SM_PALETTE_LIGHT,  // openql.net
-    SM_PALETTE_DARK,   // openql.net's .dark, for parts drawn over pictures
+    SM_PALETTE_DARK,   // openql.net's .dark: the default OpenQL look, and parts drawn over pictures
     SM_NUM_PALETTES
 } smPalette_t;
 
 extern smPalette_t smPalette;
 
-// A colour of a screen in both looks: retail first, then OpenQL light. SM_C picks the one of the current
-// palette; the dark palette takes the retail colour, which is made for dark grounds.
+// A colour of a screen in each palette: retail, then OpenQL light, then OpenQL dark. SM_C picks the one of
+// the current palette.
 typedef struct {
-    vec4_t retail, openql;
+    vec4_t retail, openql, dark;
 } smPair_t;
-#define SM_C(pair) (smPalette == SM_PALETTE_LIGHT ? (pair).openql : (pair).retail)
+#define SM_C(pair) \
+    (smPalette == SM_PALETTE_LIGHT ? (pair).openql : smPalette == SM_PALETTE_DARK ? (pair).dark : (pair).retail)
 
 extern vec4_t smPage;
 extern vec4_t smPanel;
@@ -141,13 +142,14 @@ void SM_Frame(void);
 
 typedef enum {
     SM_LOOK_RETAIL,  // Quake Live's web UI
-    SM_LOOK_OPENQL   // the light theme of openql.net, Geist
+    SM_LOOK_OPENQL   // openql.net, Geist: its dark theme, or its light one with ui_look light
 } smLook_t;
 
 extern smLook_t smLook;
 void SM_SetLook(smLook_t look);
-smLook_t SM_PreferredLook(void);  // ui_look: "retail" or anything else for OpenQL
-qboolean SM_Light(void);
+smLook_t SM_PreferredLook(void);  // ui_look: "retail", "light" for OpenQL light, anything else for OpenQL dark
+qboolean SM_OpenQL(void);         // the OpenQL look, light or dark
+qboolean SM_Light(void);          // the OpenQL look on light grounds (ui_look light, outside SM_DarkBegin)
 void SM_DarkBegin(void);  // the dark variant of openql.net until SM_DarkEnd, in the OpenQL look
 void SM_DarkEnd(void);
 

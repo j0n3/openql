@@ -88,23 +88,23 @@ static const char* const rpGametypes[] = {"Free For All", "Duel",       "Race", 
                                           "Capture The Flag", "One Flag CTF", "Overload", "Harvester", "Freeze Tag",
                                           "Domination",   "Attack & Defend", "Red Rover"};
 
-static const smPair_t rpBlack80_ = {{0.0f, 0.0f, 0.0f, 0.8f}, SM_HEXA(0xffffff, 0.96f)};
+static const smPair_t rpBlack80_ = {{0.0f, 0.0f, 0.0f, 0.8f}, SM_HEXA(0xffffff, 0.96f), SM_HEXA(0x121212, 0.92f)};
 #define rpBlack80 SM_C(rpBlack80_)
-static const smPair_t rpOdd_ = {SM_RGB(36, 33, 33), SM_HEX(0xebebeb)};
+static const smPair_t rpOdd_ = {SM_RGB(36, 33, 33), SM_HEX(0xebebeb), SM_HEX(0x1a1a1a)};
 #define rpOdd SM_C(rpOdd_)
-static const smPair_t rpEven_ = {SM_RGB(28, 25, 25), SM_HEX(0xefefef)};
+static const smPair_t rpEven_ = {SM_RGB(28, 25, 25), SM_HEX(0xefefef), SM_HEX(0x141414)};
 #define rpEven SM_C(rpEven_)
-static const smPair_t rpHover_ = {SM_RGB(60, 57, 57), SM_HEX(0xdcdcdc)};
+static const smPair_t rpHover_ = {SM_RGB(60, 57, 57), SM_HEX(0xdcdcdc), SM_HEX(0x2a2a2a)};
 #define rpHover SM_C(rpHover_)
-static const smPair_t rpYellow_ = {SM_RGB(247, 209, 0), SM_HEX(0x171717)};
+static const smPair_t rpYellow_ = {SM_RGB(247, 209, 0), SM_HEX(0x171717), SM_HEX(0xe5e5e5)};
 #define rpYellow SM_C(rpYellow_)
-static const smPair_t rpGrey_ = {SM_RGB(153, 153, 153), SM_HEX(0x555555)};
+static const smPair_t rpGrey_ = {SM_RGB(153, 153, 153), SM_HEX(0x555555), SM_HEX(0xa1a1a1)};
 #define rpGrey SM_C(rpGrey_)
-static const smPair_t rpField_ = {SM_RGB(15, 15, 15), SM_HEX(0xffffff)};
+static const smPair_t rpField_ = {SM_RGB(15, 15, 15), SM_HEX(0xffffff), SM_HEX(0x262626)};
 #define rpField SM_C(rpField_)
-static const smPair_t rpFieldBorder_ = {SM_RGB(51, 51, 51), SM_HEX(0xd4d4d4)};
+static const smPair_t rpFieldBorder_ = {SM_RGB(51, 51, 51), SM_HEX(0xd4d4d4), SM_HEX(0x333333)};
 #define rpFieldBorder SM_C(rpFieldBorder_)
-static const smPair_t rpPlaceholder_ = {SM_RGB(119, 119, 119), SM_HEX(0x5f5f5f)};
+static const smPair_t rpPlaceholder_ = {SM_RGB(119, 119, 119), SM_HEX(0x5f5f5f), SM_HEX(0xa1a1a1)};
 #define rpPlaceholder SM_C(rpPlaceholder_)
 
 static int RP_CompareText(const char* a, const char* b, const rpDemo_t* x, const rpDemo_t* y) {

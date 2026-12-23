@@ -130,13 +130,13 @@ typedef struct {
 #define ST_MEDAL_TITLE_LINE SM_LineHeight(24.0f, 1.2f)
 #define ST_MEDAL_TEXT_LINE SM_LineHeight(12.0f, 1.6f)
 
-static const smPair_t stBlack80_ = {{0.0f, 0.0f, 0.0f, 0.8f}, SM_HEXA(0xffffff, 0.96f)};
+static const smPair_t stBlack80_ = {{0.0f, 0.0f, 0.0f, 0.8f}, SM_HEXA(0xffffff, 0.96f), SM_HEXA(0x121212, 0.92f)};
 #define stBlack80 SM_C(stBlack80_)
 // a medal's tile in the OpenQL look: its number is light text (ST_Shadowed)
 static const vec4_t stMedalDark = SM_HEXA(0x0a0a0a, 0.85f);
-static const smPair_t stCard_ = {SM_RGB(44, 41, 41), SM_HEX(0xe6e6e6)};
+static const smPair_t stCard_ = {SM_RGB(44, 41, 41), SM_HEX(0xe6e6e6), SM_HEX(0x1f1f1f)};
 #define stCard SM_C(stCard_)
-static const smPair_t stYellow_ = {SM_RGB(247, 209, 0), SM_HEX(0x171717)};
+static const smPair_t stYellow_ = {SM_RGB(247, 209, 0), SM_HEX(0x171717), SM_HEX(0xe5e5e5)};
 #define stYellow SM_C(stYellow_)
 static const vec4_t stBlack = {0.0f, 0.0f, 0.0f, 1.0f};
 
@@ -554,7 +554,7 @@ static float ST_DrawMedals(float x0, float y0, float innerW, qboolean draw, cons
         int pos, k;
         float floatBottom;
 
-        SM_Fill(mx, my, ST_MEDAL_W, ST_MEDAL_H, SM_Light() ? stMedalDark : stBlack80, clip);
+        SM_Fill(mx, my, ST_MEDAL_W, ST_MEDAL_H, SM_OpenQL() ? stMedalDark : stBlack80, clip);
         SM_Pic(dx, dy + ST_Max(ST_MEDAL_PIC, strut) - ST_MEDAL_PIC, ST_MEDAL_PIC, ST_MEDAL_PIC, st.medal[i], clip);
         ST_Print(&st.data, stMedals[i].id, number, sizeof(number));
         if (number[0]) {

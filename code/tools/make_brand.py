@@ -13,8 +13,9 @@ the SVGs into PNGs. It writes:
 
 - misc/brand/openql.svg: the logo for light grounds, and its PNG for the
   menus in content/pak01/gfx/openql/openql.png
-- misc/brand/openql-white.svg: the same for dark grounds, and its PNG for the
-  startup splash in content/pak01/gfx/openql/openql-white.png (1024x320 with
+- misc/brand/openql-white.svg: the same for dark grounds, its PNG for the menus
+  of the dark look in content/pak01/gfx/openql/openql-dark.png, and its PNG for
+  the startup splash in content/pak01/gfx/openql/openql-white.png (1024x320 with
   a transparent margin, the size of the splash's old logo)
 - misc/brand/openql-icon.svg: the app tile alone
 - content/pak01/fonts/Geist-Medium.ttf and Geist-SemiBold.ttf: static
@@ -161,6 +162,9 @@ def main():
     # the engine draws PNGs: the menus' logo, 1024 pixels wide
     rasterize(BRAND / "openql.svg", GFX / "openql.png", 1024)
     print("content/pak01/gfx/openql/openql.png")
+    # the dark look's menus (the default), the same width
+    rasterize(BRAND / "openql-white.svg", GFX / "openql-dark.png", 1024)
+    print("content/pak01/gfx/openql/openql-dark.png")
     # the startup splashes draw it on a near-black ground, 1024x320 with its own margin
     rasterize_framed(BRAND / "openql-white.svg", GFX / "openql-white.png", 1024, 320, 860)
     print("content/pak01/gfx/openql/openql-white.png")

@@ -166,71 +166,71 @@ static struct {
     char password[64];
 } br;
 
-static const smPair_t brBlack80_ = {{0, 0, 0, 0.8f}, SM_HEXA(0xffffff, 0.96f)};
+static const smPair_t brBlack80_ = {{0, 0, 0, 0.8f}, SM_HEXA(0xffffff, 0.96f), SM_HEXA(0x121212, 0.92f)};
 #define brBlack80 SM_C(brBlack80_)
-static const smPair_t brBlack75_ = {{0, 0, 0, 0.75f}, SM_HEXA(0xffffff, 0.96f)};
+static const smPair_t brBlack75_ = {{0, 0, 0, 0.75f}, SM_HEXA(0xffffff, 0.96f), SM_HEXA(0x121212, 0.92f)};
 #define brBlack75 SM_C(brBlack75_)
-static const smPair_t brBlack60_ = {{0, 0, 0, 0.6f}, SM_HEXA(0xffffff, 0.96f)};
+static const smPair_t brBlack60_ = {{0, 0, 0, 0.6f}, SM_HEXA(0xffffff, 0.96f), SM_HEXA(0x121212, 0.92f)};
 #define brBlack60 SM_C(brBlack60_)
 static const vec4_t brOverlay20 = {0, 0, 0, 0.2f};
-static const smPair_t brSection_ = {SM_RGB(25, 25, 25), SM_HEX(0xf0f0f0)};
+static const smPair_t brSection_ = {SM_RGB(25, 25, 25), SM_HEX(0xf0f0f0), SM_HEX(0x121212)};
 #define brSection SM_C(brSection_)
-static const smPair_t brHead_ = {SM_RGB(17, 17, 17), SM_HEX(0xf5f5f5)};
+static const smPair_t brHead_ = {SM_RGB(17, 17, 17), SM_HEX(0xf5f5f5), SM_HEX(0x141414)};
 #define brHead SM_C(brHead_)
-static const smPair_t brHeadText_ = {SM_RGB(238, 238, 238), SM_HEX(0x0a0a0a)};
+static const smPair_t brHeadText_ = {SM_RGB(238, 238, 238), SM_HEX(0x0a0a0a), SM_HEX(0xfafafa)};
 #define brHeadText SM_C(brHeadText_)
-static const smPair_t brRowText_ = {SM_RGB(204, 204, 204), SM_HEX(0x262626)};
+static const smPair_t brRowText_ = {SM_RGB(204, 204, 204), SM_HEX(0x262626), SM_HEX(0xe5e5e5)};
 #define brRowText SM_C(brRowText_)
-static const smPair_t brRowHover_ = {SM_RGB(30, 30, 30), SM_HEX(0xededed)};
+static const smPair_t brRowHover_ = {SM_RGB(30, 30, 30), SM_HEX(0xededed), SM_HEX(0x1f1f1f)};
 #define brRowHover SM_C(brRowHover_)
-static const smPair_t brRowSelected_ = {SM_RGB(50, 50, 50), SM_HEX(0xe1e1e1)};
+static const smPair_t brRowSelected_ = {SM_RGB(50, 50, 50), SM_HEX(0xe1e1e1), SM_HEX(0x2e2e2e)};
 #define brRowSelected SM_C(brRowSelected_)
-static const smPair_t brDesc_ = {SM_RGB(85, 85, 85), SM_HEX(0x5f5f5f)};
+static const smPair_t brDesc_ = {SM_RGB(85, 85, 85), SM_HEX(0x5f5f5f), SM_HEX(0xa1a1a1)};
 #define brDesc SM_C(brDesc_)
-static const smPair_t brPingText_ = {SM_RGB(221, 221, 221), SM_HEX(0x262626)};
+static const smPair_t brPingText_ = {SM_RGB(221, 221, 221), SM_HEX(0x262626), SM_HEX(0xe5e5e5)};
 #define brPingText SM_C(brPingText_)
-static const smPair_t brLink_ = {SM_RGB(30, 174, 219), SM_HEX(0x0b5cad)};
+static const smPair_t brLink_ = {SM_RGB(30, 174, 219), SM_HEX(0x0b5cad), SM_HEX(0x5cb7ff)};
 #define brLink SM_C(brLink_)
-static const smPair_t brLinkHover_ = {SM_RGB(15, 160, 206), SM_HEX(0x0a0a0a)};
+static const smPair_t brLinkHover_ = {SM_RGB(15, 160, 206), SM_HEX(0x0a0a0a), SM_HEX(0xfafafa)};
 #define brLinkHover SM_C(brLinkHover_)
-static const smPair_t brDisabled_ = {SM_RGB(34, 34, 34), SM_HEX(0xebebeb)};
+static const smPair_t brDisabled_ = {SM_RGB(34, 34, 34), SM_HEX(0xebebeb), SM_HEX(0x1a1a1a)};
 #define brDisabled SM_C(brDisabled_)
-static const smPair_t brDisabledText_ = {SM_RGB(51, 51, 51), SM_HEX(0x5f5f5f)};
+static const smPair_t brDisabledText_ = {SM_RGB(51, 51, 51), SM_HEX(0x5f5f5f), SM_HEX(0x8a8a8a)};
 #define brDisabledText SM_C(brDisabledText_)
-static const smPair_t brYellow_ = {SM_RGB(247, 209, 0), SM_HEX(0x171717)};
+static const smPair_t brYellow_ = {SM_RGB(247, 209, 0), SM_HEX(0x171717), SM_HEX(0xe5e5e5)};
 #define brYellow SM_C(brYellow_)
-static const smPair_t brPlayHover_ = {{75 / 255.0f, 75 / 255.0f, 75 / 255.0f, 0.8f}, SM_HEXA(0xe8e8e8, 0.9f)};
+static const smPair_t brPlayHover_ = {{75 / 255.0f, 75 / 255.0f, 75 / 255.0f, 0.8f}, SM_HEXA(0xe8e8e8, 0.9f), SM_HEXA(0x262626, 0.9f)};
 #define brPlayHover SM_C(brPlayHover_)
-static const smPair_t brSelect_ = {SM_RGB(51, 51, 51), SM_HEX(0xe0e0e0)};
+static const smPair_t brSelect_ = {SM_RGB(51, 51, 51), SM_HEX(0xe0e0e0), SM_HEX(0x2e2e2e)};
 #define brSelect SM_C(brSelect_)
-static const smPair_t brSelectHover_ = {SM_RGB(68, 68, 68), SM_HEX(0xd6d6d6)};
+static const smPair_t brSelectHover_ = {SM_RGB(68, 68, 68), SM_HEX(0xd6d6d6), SM_HEX(0x383838)};
 #define brSelectHover SM_C(brSelectHover_)
-static const smPair_t brSelectText_ = {SM_RGB(170, 170, 170), SM_HEX(0x404040)};
+static const smPair_t brSelectText_ = {SM_RGB(170, 170, 170), SM_HEX(0x404040), SM_HEX(0xc4c4c4)};
 #define brSelectText SM_C(brSelectText_)
-static const smPair_t brOption_ = {SM_RGB(187, 187, 187), SM_HEX(0x404040)};
+static const smPair_t brOption_ = {SM_RGB(187, 187, 187), SM_HEX(0x404040), SM_HEX(0xc4c4c4)};
 #define brOption SM_C(brOption_)
-static const smPair_t brOptionFocus_ = {SM_RGB(34, 34, 34), SM_HEX(0xebebeb)};
+static const smPair_t brOptionFocus_ = {SM_RGB(34, 34, 34), SM_HEX(0xebebeb), SM_HEX(0x1a1a1a)};
 #define brOptionFocus SM_C(brOptionFocus_)
-static const smPair_t brField_ = {SM_RGB(15, 15, 15), SM_HEX(0xffffff)};
+static const smPair_t brField_ = {SM_RGB(15, 15, 15), SM_HEX(0xffffff), SM_HEX(0x262626)};
 #define brField SM_C(brField_)
-static const smPair_t brFieldBorder_ = {SM_RGB(51, 51, 51), SM_HEX(0xd4d4d4)};
+static const smPair_t brFieldBorder_ = {SM_RGB(51, 51, 51), SM_HEX(0xd4d4d4), SM_HEX(0x333333)};
 #define brFieldBorder SM_C(brFieldBorder_)
-static const smPair_t brPlaceholder_ = {SM_RGB(119, 119, 119), SM_HEX(0x5f5f5f)};
+static const smPair_t brPlaceholder_ = {SM_RGB(119, 119, 119), SM_HEX(0x5f5f5f), SM_HEX(0xa1a1a1)};
 #define brPlaceholder SM_C(brPlaceholder_)
 static const vec4_t brTagRemove = SM_RGB(134, 32, 32);
 static const vec4_t brCheckOn = SM_RGB(0, 117, 255);
 static const vec4_t brCheckOff = SM_RGB(118, 118, 118);
 static const vec4_t brWhite = {1, 1, 1, 1};
 static const vec4_t brBlack = {0, 0, 0, 1};
-static const smPair_t brThumb_ = {SM_RGB(51, 51, 51), SM_HEX(0xe0e0e0)};
+static const smPair_t brThumb_ = {SM_RGB(51, 51, 51), SM_HEX(0xe0e0e0), SM_HEX(0x2e2e2e)};
 #define brThumb SM_C(brThumb_)
-static const smPair_t brThumbHover_ = {SM_RGB(153, 153, 153), SM_HEX(0xa3a3a3)};
+static const smPair_t brThumbHover_ = {SM_RGB(153, 153, 153), SM_HEX(0xa3a3a3), SM_HEX(0x5c5c5c)};
 #define brThumbHover SM_C(brThumbHover_)
-static const smPair_t brInfo_ = {SM_RGB(238, 238, 238), SM_HEX(0x0a0a0a)};
+static const smPair_t brInfo_ = {SM_RGB(238, 238, 238), SM_HEX(0x0a0a0a), SM_HEX(0xfafafa)};
 #define brInfo SM_C(brInfo_)
 static const vec4_t brRed = SM_RGB(204, 51, 51);
 static const vec4_t brBlue = SM_RGB(0, 102, 153);
-static const smPair_t brDialog_ = {SM_RGB(30, 30, 30), SM_HEX(0xededed)};
+static const smPair_t brDialog_ = {SM_RGB(30, 30, 30), SM_HEX(0xededed), SM_HEX(0x1f1f1f)};
 #define brDialog SM_C(brDialog_)
 
 #define SM_FA_FILTER_ICON 0xf0b0
