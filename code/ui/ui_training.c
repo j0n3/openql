@@ -71,9 +71,9 @@ static struct {
     float content;
 } tr;
 
-static const smPair_t trYellow_ = {SM_RGB(247, 209, 0), SM_HEX(0x171717)};
+static const smPair_t trYellow_ = {SM_RGB(247, 209, 0), SM_HEX(0x171717), SM_HEX(0xe5e5e5)};
 #define trYellow SM_C(trYellow_)
-static const smPair_t trBlack80_ = {{0.0f, 0.0f, 0.0f, 0.8f}, SM_HEXA(0xffffff, 0.96f)};
+static const smPair_t trBlack80_ = {{0.0f, 0.0f, 0.0f, 0.8f}, SM_HEXA(0xffffff, 0.96f), SM_HEXA(0x121212, 0.92f)};
 #define trBlack80 SM_C(trBlack80_)
 
 static void TR_Launch(int i) {
@@ -221,7 +221,7 @@ static void TR_DrawSection(int i, float x, float y, float w, const smRect_t* cli
     if (SM_TextInside(SM_Baseline(FONT_DEFAULT, 36, ty, titleLine), 36, clip)) {
         SM_SetSpacing(SM_SPACING_H1);
         SM_Text(x + SM_Center(w, SM_Advance(FONT_DEFAULT, 36, card->title, -1)),
-                SM_Baseline(FONT_DEFAULT, 36, ty, titleLine), FONT_DEFAULT, 36, SM_Light() ? smTextStrong : trYellow, card->title, -1,
+                SM_Baseline(FONT_DEFAULT, 36, ty, titleLine), FONT_DEFAULT, 36, SM_OpenQL() ? smTextStrong : trYellow, card->title, -1,
                 qfalse);
         SM_SetSpacing(0);
     }

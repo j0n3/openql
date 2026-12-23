@@ -23,10 +23,12 @@ Foundation, Inc., 51 Franklin St, Fifth Floor, Boston, MA  02110-1301  USA
 
 /*
 The front end's colours come in two looks. Retail is Quake Live's own web UI.
-OpenQL is the light theme of openql.net: #f2f2f2 page, white panels, #0a0a0a
-text, a near-black accent (#171717 with #fafafa on it), red #e40014 for what
-ends something. Parts of an OpenQL screen drawn over pictures (training
-cards) use the dark variant of openql.net instead (SM_DarkBegin/SM_DarkEnd).
+OpenQL is openql.net, in its dark theme by default: #0a0a0a page, #171717
+panels, #fafafa text, a light grey accent (#e5e5e5 with #171717 on it), red
+#ff6568 for what ends something. With ui_look light it takes the site's light
+theme instead: #f2f2f2 page, white panels, #0a0a0a text, a near-black accent
+(#171717 with #fafafa on it), red #e40014. Parts of a light screen drawn over
+pictures (training cards) use the dark palette (SM_DarkBegin/SM_DarkEnd).
 Every text colour of the OpenQL palettes reaches 4.5:1 on the panels it is
 drawn on. SM_SetLook and SM_DarkBegin copy one column into the colours below.
 */
@@ -76,6 +78,7 @@ static const struct {
 
 smLook_t smLook;
 smPalette_t smPalette;
+static smPalette_t smLookPalette;  // the palette of the look, which SM_DarkEnd goes back to
 float smScale;
 float smTop;
 float smVW;
@@ -331,7 +334,14 @@ static void SM_SetPalette(smPalette_t palette) {
 
 void SM_SetLook(smLook_t look) {
     smLook = look;
-    SM_SetPalette(look == SM_LOOK_OPENQL ? SM_PALETTE_LIGHT : SM_PALETTE_RETAIL);
+    if (look != SM_LOOK_OPENQL) {
+        smLookPalette = SM_PALETTE_RETAIL;
+    } else if (!Q_stricmp(ui_look.string, "light") || !Q_stricmp(ui_look.string, "openql-light")) {
+        smLookPalette = SM_PALETTE_LIGHT;
+    } else {
+        smLookPalette = SM_PALETTE_DARK;
+    }
+    SM_SetPalette(smLookPalette);
 }
 
 void SM_DarkBegin(void) {
@@ -342,7 +352,7 @@ void SM_DarkBegin(void) {
 
 void SM_DarkEnd(void) {
     if (smLook == SM_LOOK_OPENQL) {
-        SM_SetPalette(SM_PALETTE_LIGHT);
+        SM_SetPalette(smLookPalette);
     }
 }
 
@@ -350,8 +360,12 @@ smLook_t SM_PreferredLook(void) {
     return Q_stricmp(ui_look.string, "retail") ? SM_LOOK_OPENQL : SM_LOOK_RETAIL;
 }
 
-qboolean SM_Light(void) {
+qboolean SM_OpenQL(void) {
     return (qboolean)(smLook == SM_LOOK_OPENQL);
+}
+
+qboolean SM_Light(void) {
+    return (qboolean)(smPalette == SM_PALETTE_LIGHT);
 }
 
 void SM_LoadFonts(void) {

@@ -284,23 +284,23 @@ static struct {
 
 static char mtBuffer[0x100000];
 
-static const smPair_t mtBlack80_ = {{0.0f, 0.0f, 0.0f, 0.8f}, SM_HEXA(0xffffff, 0.96f)};
+static const smPair_t mtBlack80_ = {{0.0f, 0.0f, 0.0f, 0.8f}, SM_HEXA(0xffffff, 0.96f), SM_HEXA(0x121212, 0.92f)};
 #define mtBlack80 SM_C(mtBlack80_)
-static const smPair_t mtOdd_ = {SM_RGB(36, 33, 33), SM_HEX(0xebebeb)};
+static const smPair_t mtOdd_ = {SM_RGB(36, 33, 33), SM_HEX(0xebebeb), SM_HEX(0x1a1a1a)};
 #define mtOdd SM_C(mtOdd_)
-static const smPair_t mtEven_ = {SM_RGB(28, 25, 25), SM_HEX(0xefefef)};
+static const smPair_t mtEven_ = {SM_RGB(28, 25, 25), SM_HEX(0xefefef), SM_HEX(0x141414)};
 #define mtEven SM_C(mtEven_)
-static const smPair_t mtHead_ = {SM_RGB(34, 34, 34), SM_HEX(0xebebeb)};
+static const smPair_t mtHead_ = {SM_RGB(34, 34, 34), SM_HEX(0xebebeb), SM_HEX(0x1a1a1a)};
 #define mtHead SM_C(mtHead_)
-static const smPair_t mtYellow_ = {SM_RGB(247, 209, 0), SM_HEX(0x171717)};
+static const smPair_t mtYellow_ = {SM_RGB(247, 209, 0), SM_HEX(0x171717), SM_HEX(0xe5e5e5)};
 #define mtYellow SM_C(mtYellow_)
-static const smPair_t mtLight_ = {SM_RGB(238, 238, 238), SM_HEX(0x0a0a0a)};
+static const smPair_t mtLight_ = {SM_RGB(238, 238, 238), SM_HEX(0x0a0a0a), SM_HEX(0xfafafa)};
 #define mtLight SM_C(mtLight_)
-static const smPair_t mtGrey_ = {SM_RGB(153, 153, 153), SM_HEX(0x555555)};
+static const smPair_t mtGrey_ = {SM_RGB(153, 153, 153), SM_HEX(0x555555), SM_HEX(0xa1a1a1)};
 #define mtGrey SM_C(mtGrey_)
-static const smPair_t mtMedalGrey_ = {SM_RGB(170, 170, 170), SM_HEX(0x404040)};
+static const smPair_t mtMedalGrey_ = {SM_RGB(170, 170, 170), SM_HEX(0x404040), SM_HEX(0xc4c4c4)};
 #define mtMedalGrey SM_C(mtMedalGrey_)
-static const smPair_t mtLink_ = {SM_RGB(30, 174, 219), SM_HEX(0x0b5cad)};
+static const smPair_t mtLink_ = {SM_RGB(30, 174, 219), SM_HEX(0x0b5cad), SM_HEX(0x5cb7ff)};
 #define mtLink SM_C(mtLink_)
 static const vec4_t mtRed = SM_RGB(204, 51, 51);
 static const vec4_t mtBlue = SM_RGB(0, 102, 153);

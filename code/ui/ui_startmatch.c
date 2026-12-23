@@ -627,51 +627,51 @@ static void SM_FormatRange(int i, float value, char* buf, int size) {
 #define SM_ROW_PAD SM_Len(7.5f)
 #define SM_TEXT_LINE SM_LineHeight(15.0f, 1.6f)
 
-static const smPair_t smrCard_ = {SM_RGB(44, 41, 41), SM_HEX(0xe6e6e6)};
+static const smPair_t smrCard_ = {SM_RGB(44, 41, 41), SM_HEX(0xe6e6e6), SM_HEX(0x1f1f1f)};
 #define smrCard SM_C(smrCard_)
-static const smPair_t smrCardHover_ = {SM_RGB(60, 57, 57), SM_HEX(0xdcdcdc)};
+static const smPair_t smrCardHover_ = {SM_RGB(60, 57, 57), SM_HEX(0xdcdcdc), SM_HEX(0x2a2a2a)};
 #define smrCardHover SM_C(smrCardHover_)
-static const smPair_t smrRowOdd_ = {SM_RGB(36, 33, 33), SM_HEX(0xebebeb)};
+static const smPair_t smrRowOdd_ = {SM_RGB(36, 33, 33), SM_HEX(0xebebeb), SM_HEX(0x1a1a1a)};
 #define smrRowOdd SM_C(smrRowOdd_)
-static const smPair_t smrRowEven_ = {SM_RGB(28, 25, 25), SM_HEX(0xefefef)};
+static const smPair_t smrRowEven_ = {SM_RGB(28, 25, 25), SM_HEX(0xefefef), SM_HEX(0x141414)};
 #define smrRowEven SM_C(smrRowEven_)
-static const smPair_t smrYellow_ = {SM_RGB(247, 209, 0), SM_HEX(0x171717)};
+static const smPair_t smrYellow_ = {SM_RGB(247, 209, 0), SM_HEX(0x171717), SM_HEX(0xe5e5e5)};
 #define smrYellow SM_C(smrYellow_)
-static const smPair_t smrSelect_ = {SM_RGB(51, 51, 51), SM_HEX(0xe0e0e0)};
+static const smPair_t smrSelect_ = {SM_RGB(51, 51, 51), SM_HEX(0xe0e0e0), SM_HEX(0x2e2e2e)};
 #define smrSelect SM_C(smrSelect_)
-static const smPair_t smrSelectHover_ = {SM_RGB(68, 68, 68), SM_HEX(0xd6d6d6)};
+static const smPair_t smrSelectHover_ = {SM_RGB(68, 68, 68), SM_HEX(0xd6d6d6), SM_HEX(0x383838)};
 #define smrSelectHover SM_C(smrSelectHover_)
-static const smPair_t smrSelectValue_ = {SM_RGB(204, 204, 204), SM_HEX(0x262626)};
+static const smPair_t smrSelectValue_ = {SM_RGB(204, 204, 204), SM_HEX(0x262626), SM_HEX(0xe5e5e5)};
 #define smrSelectValue SM_C(smrSelectValue_)
-static const smPair_t smrPlaceholder_ = {SM_RGB(170, 170, 170), SM_HEX(0x404040)};
+static const smPair_t smrPlaceholder_ = {SM_RGB(170, 170, 170), SM_HEX(0x404040), SM_HEX(0xc4c4c4)};
 #define smrPlaceholder SM_C(smrPlaceholder_)
-static const smPair_t smrOption_ = {SM_RGB(187, 187, 187), SM_HEX(0x404040)};
+static const smPair_t smrOption_ = {SM_RGB(187, 187, 187), SM_HEX(0x404040), SM_HEX(0xc4c4c4)};
 #define smrOption SM_C(smrOption_)
-static const smPair_t smrOptionFocus_ = {SM_RGB(34, 34, 34), SM_HEX(0xebebeb)};
+static const smPair_t smrOptionFocus_ = {SM_RGB(34, 34, 34), SM_HEX(0xebebeb), SM_HEX(0x1a1a1a)};
 #define smrOptionFocus SM_C(smrOptionFocus_)
-static const smPair_t smrInput_ = {SM_RGB(15, 15, 15), SM_HEX(0xffffff)};
+static const smPair_t smrInput_ = {SM_RGB(15, 15, 15), SM_HEX(0xffffff), SM_HEX(0x262626)};
 #define smrInput SM_C(smrInput_)
-static const smPair_t smrInputBorder_ = {SM_RGB(51, 51, 51), SM_HEX(0xd4d4d4)};
+static const smPair_t smrInputBorder_ = {SM_RGB(51, 51, 51), SM_HEX(0xd4d4d4), SM_HEX(0x333333)};
 #define smrInputBorder SM_C(smrInputBorder_)
-static const smPair_t smrRange_ = {SM_RGB(34, 34, 34), SM_HEX(0xebebeb)};
+static const smPair_t smrRange_ = {SM_RGB(34, 34, 34), SM_HEX(0xebebeb), SM_HEX(0x1a1a1a)};
 #define smrRange SM_C(smrRange_)
-static const smPair_t smrRangeHover_ = {SM_RGB(68, 68, 68), SM_HEX(0xd6d6d6)};
+static const smPair_t smrRangeHover_ = {SM_RGB(68, 68, 68), SM_HEX(0xd6d6d6), SM_HEX(0x383838)};
 #define smrRangeHover SM_C(smrRangeHover_)
-static const smPair_t smrLink_ = {SM_RGB(30, 174, 219), SM_HEX(0x0b5cad)};
+static const smPair_t smrLink_ = {SM_RGB(30, 174, 219), SM_HEX(0x0b5cad), SM_HEX(0x5cb7ff)};
 #define smrLink SM_C(smrLink_)
-static const smPair_t smrLinkHover_ = {SM_RGB(15, 160, 206), SM_HEX(0x0a0a0a)};
+static const smPair_t smrLinkHover_ = {SM_RGB(15, 160, 206), SM_HEX(0x0a0a0a), SM_HEX(0xfafafa)};
 #define smrLinkHover SM_C(smrLinkHover_)
-static const smPair_t smrLaunch_ = {SM_RGB(61, 61, 61), SM_HEX(0xffffff)};
+static const smPair_t smrLaunch_ = {SM_RGB(61, 61, 61), SM_HEX(0xffffff), SM_HEX(0x171717)};
 #define smrLaunch SM_C(smrLaunch_)
-static const smPair_t smrLaunchHover_ = {SM_RGB(93, 93, 93), SM_HEX(0xe8e8e8)};
+static const smPair_t smrLaunchHover_ = {SM_RGB(93, 93, 93), SM_HEX(0xe8e8e8), SM_HEX(0x262626)};
 #define smrLaunchHover SM_C(smrLaunchHover_)
-static const smPair_t smrDialog_ = {SM_RGB(30, 30, 30), SM_HEX(0xededed)};
+static const smPair_t smrDialog_ = {SM_RGB(30, 30, 30), SM_HEX(0xededed), SM_HEX(0x1f1f1f)};
 #define smrDialog SM_C(smrDialog_)
-static const smPair_t smrBlack80_ = {{0, 0, 0, 0.8f}, SM_HEXA(0xffffff, 0.96f)};
+static const smPair_t smrBlack80_ = {{0, 0, 0, 0.8f}, SM_HEXA(0xffffff, 0.96f), SM_HEXA(0x121212, 0.92f)};
 #define smrBlack80 SM_C(smrBlack80_)
-static const smPair_t smrThumb_ = {SM_RGB(51, 51, 51), SM_HEX(0xe0e0e0)};
+static const smPair_t smrThumb_ = {SM_RGB(51, 51, 51), SM_HEX(0xe0e0e0), SM_HEX(0x2e2e2e)};
 #define smrThumb SM_C(smrThumb_)
-static const smPair_t smrThumbHover_ = {SM_RGB(153, 153, 153), SM_HEX(0xa3a3a3)};
+static const smPair_t smrThumbHover_ = {SM_RGB(153, 153, 153), SM_HEX(0xa3a3a3), SM_HEX(0x5c5c5c)};
 #define smrThumbHover SM_C(smrThumbHover_)
 
 static struct {

@@ -83,15 +83,15 @@ static struct {
     float grab;
 } lg;
 
-static const smPair_t lgBlack80_ = {{0.0f, 0.0f, 0.0f, 0.8f}, SM_HEXA(0xffffff, 0.96f)};
+static const smPair_t lgBlack80_ = {{0.0f, 0.0f, 0.0f, 0.8f}, SM_HEXA(0xffffff, 0.96f), SM_HEXA(0x121212, 0.92f)};
 #define lgBlack80 SM_C(lgBlack80_)
-static const smPair_t lgText_ = {SM_RGB(238, 238, 238), SM_HEX(0x0a0a0a)};
+static const smPair_t lgText_ = {SM_RGB(238, 238, 238), SM_HEX(0x0a0a0a), SM_HEX(0xfafafa)};
 #define lgText SM_C(lgText_)
-static const smPair_t lgRule_ = {SM_RGB(225, 225, 225), SM_HEX(0xd4d4d4)};
+static const smPair_t lgRule_ = {SM_RGB(225, 225, 225), SM_HEX(0xd4d4d4), SM_HEX(0x333333)};
 #define lgRule SM_C(lgRule_)
-static const smPair_t lgThumb_ = {SM_RGB(51, 51, 51), SM_HEX(0xe0e0e0)};
+static const smPair_t lgThumb_ = {SM_RGB(51, 51, 51), SM_HEX(0xe0e0e0), SM_HEX(0x2e2e2e)};
 #define lgThumb SM_C(lgThumb_)
-static const smPair_t lgThumbHover_ = {SM_RGB(153, 153, 153), SM_HEX(0xa3a3a3)};
+static const smPair_t lgThumbHover_ = {SM_RGB(153, 153, 153), SM_HEX(0xa3a3a3), SM_HEX(0x5c5c5c)};
 #define lgThumbHover SM_C(lgThumbHover_)
 
 static const char* lgP;
