@@ -1,0 +1,8 @@
+# OpenQL review evidence
+
+- `01-windows-wine.png` is the OpenGL 2 replay smoke test from the Windows MinGW build at `2a884c1c`.
+- `02-offscreen.png` is the OpenGL 2 headless replay after seeking on `0d4fb60d`.
+- `04-lut-before.png` and `04-lut-after.png` show the same frozen demo frame with Teal & Orange strength 0 and 1 on `7545f789`.
+- `10-fixed-camera.png` is the playback frame following the fixed-camera command check at `4a861d01`. The two JPG camera examples are from the showcase build.
+- The contact-shadow comparison comes from the cine integration build.
+- Images elsewhere in this branch are earlier feature and integration captures. The individual drafts record the separate validation results for the proposed commits.
