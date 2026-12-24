@@ -7,3 +7,4 @@
 - The contact-shadow comparison comes from the cine integration build.
 - Images elsewhere in this branch are earlier feature and integration captures. The individual drafts record the separate validation results for the proposed commits.
 - The map-light, wetness, gauntlet and split-exposure images are feature or integration captures.
+- `11-lava-water-off-on.gif` uses OpenGL 2 on Mesa at `76bc6c18`. The two sides use matching demo views in Hell’s Gate, Left Behind and Dredwerkz. Lava, heat haze, lava smoke, lava lights, bubbles and caustics are off on the left and enabled together on the right.
