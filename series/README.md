@@ -6,3 +6,4 @@
 - `10-fixed-camera.png` is the playback frame following the fixed-camera command check at `4a861d01`. The two JPG camera examples are from the showcase build.
 - The contact-shadow comparison comes from the cine integration build.
 - Images elsewhere in this branch are earlier feature and integration captures. The individual drafts record the separate validation results for the proposed commits.
+- The map-light, wetness, gauntlet and split-exposure images are feature or integration captures.
