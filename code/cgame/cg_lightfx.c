@@ -206,7 +206,7 @@ static void CG_LightFxUpdateCvars(void) {
         trap_Cvar_Register(&cg_lightFxRocket, "cg_lightFxRocket", "1", CVAR_ARCHIVE);
         trap_Cvar_Register(&cg_lightFxGrenade, "cg_lightFxGrenade", "1", CVAR_ARCHIVE);
         trap_Cvar_Register(&cg_lightFxPlasma, "cg_lightFxPlasma", "1", CVAR_ARCHIVE);
-        trap_Cvar_Register(&cg_lightFxRail, "cg_lightFxRail", "1", CVAR_ARCHIVE);
+        trap_Cvar_Register(&cg_lightFxRail, "cg_lightFxRail", "0.72", CVAR_ARCHIVE);
         trap_Cvar_Register(&cg_lightFxBFG, "cg_lightFxBFG", "1", CVAR_ARCHIVE);
         trap_Cvar_Register(&cg_lightFxDuration, "cg_lightFxDuration", "1", CVAR_ARCHIVE);
         trap_Cvar_Register(&cg_lightFxHdr, "cg_lightFxHdr", "1", CVAR_ARCHIVE);
@@ -217,7 +217,7 @@ static void CG_LightFxUpdateCvars(void) {
         trap_Cvar_Register(&cg_lightFxMax, "cg_lightFxMax", "16", CVAR_ARCHIVE);
         trap_Cvar_Register(&cg_lightFxMuzzle, "cg_lightFxMuzzle", "1", CVAR_ARCHIVE);
         trap_Cvar_Register(&cg_lightFxMissile, "cg_lightFxMissile", "1", CVAR_ARCHIVE);
-        trap_Cvar_Register(&cg_lightFxRailBeam, "cg_lightFxRailBeam", "0", CVAR_ARCHIVE);
+        trap_Cvar_Register(&cg_lightFxRailBeam, "cg_lightFxRailBeam", "0.30", CVAR_ARCHIVE);
         trap_Cvar_Register(&cg_lightFxClamp, "cg_lightFxClamp", "1", CVAR_ARCHIVE);
         trap_Cvar_Register(&cg_lightFxDebug, "cg_lightFxDebug", "0", 0);
         trap_Cvar_Register(&cg_lightFxPeak, "cg_lightFxPeak", "1.6", CVAR_ARCHIVE);

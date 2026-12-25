@@ -22,7 +22,7 @@ Foundation, Inc., 51 Franklin St, Fifth Floor, Boston, MA  02110-1301  USA
 
 // Rail trail styles 3 to 6 (cg_railStyle, FX-46).
 //
-//   3 Hypersonic        a white-hot core, a cone of shocked air bending the
+//   3 Hypersonic        a tinted core, a cone of shocked air bending the
 //                       view along the line (r_shockwave), then a thin
 //                       condensation trail lit by the beam that soon evaporates
 //   4 Quantum Spiral    a double helix in the rail's two colours inside the
@@ -734,14 +734,20 @@ static void RFX_DrawHypersonic(rfxShot_t* shot, float age) {
     const float L = shot->life;
     float f = age / L;
     float fade = (1.0f - f) * (1.0f - f);
-    vec3_t white = {1.0f, 1.0f, 1.0f}, c;
+    const vec3_t white = {1.0f, 1.0f, 1.0f};
+    const float coreWidth = 0.62f;
+    const float coreIntensity = 0.82f;
+    const float coreTint = 0.55f;
+    const float glowIntensity = 0.8f;
+    vec3_t tint, c;
     int i, n;
 
-    // the white-hot core, then a fading thread
-    VectorScale(white, (0.35f + 0.9f * (float)exp(-age / 90.0f)) * fade, c);
-    RFX_Line(RFX_BEAM, shot->start, shot->end, 2.0f + 2.5f * (float)exp(-age / 80.0f), c, 24.0f);
-    // its glow in the team colour, a trace of which stays with the trail
-    VectorScale(shot->color, 1.0f * (float)exp(-age / 220.0f) + 0.22f * fade, c);
+    // Blend the core toward the shot colour before applying the fading flash.
+    RFX_Mix3(white, shot->color, coreTint, tint);
+    VectorScale(tint, coreIntensity * (0.35f + 0.9f * (float)exp(-age / 90.0f)) * fade, c);
+    RFX_Line(RFX_BEAM, shot->start, shot->end, coreWidth * (2.0f + 2.5f * (float)exp(-age / 80.0f)), c, 24.0f);
+    // The wider glow keeps the shot colour as the core fades.
+    VectorScale(shot->color, glowIntensity * ((float)exp(-age / 220.0f) + 0.22f * fade), c);
     RFX_Line(RFX_BEAM, shot->start, shot->end, 7.0f + 10.0f * RFX_Clamp01(age / 250.0f), c, 32.0f);
 
     // the shock: bends the view (r_shockwave), and a faint sheath of hot air
