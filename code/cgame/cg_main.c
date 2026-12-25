@@ -533,12 +533,7 @@ vmCvar_t cg_teammatePOIs;
 vmCvar_t cg_teammatePOIsMaxWidth;
 vmCvar_t cg_teammatePOIsMinWidth;
 
-vmCvar_t cg_smoke_SG;
 vmCvar_t cg_smoke;
-vmCvar_t cg_muzzleSmoke;
-vmCvar_t cg_muzzleSmokeView;
-vmCvar_t cg_muzzleSmokeDebug;
-vmCvar_t cg_muzzleSmokeDebugYaw;
 vmCvar_t cg_shotSmoke;
 vmCvar_t cg_smokeRadius_dust;
 vmCvar_t cg_smokeRadius_flight;
@@ -1006,13 +1001,8 @@ static cvarTable_t cvarTable[] = {
     {&cg_teammatePOIsMaxWidth, "cg_teammatePOIsMaxWidth", "24.0", CVAR_USERSAVE | CVAR_VM_CREATED | CVAR_REPLICATE | CVAR_ARCHIVE, "16.0", "32.0"},
     {&cg_teammatePOIsMinWidth, "cg_teammatePOIsMinWidth", "4.0", CVAR_USERSAVE | CVAR_VM_CREATED | CVAR_REPLICATE | CVAR_ARCHIVE, "2.0", "16.0"},
 
-    {&cg_smoke_SG, "cg_smoke_SG", "1", CVAR_USERSAVE | CVAR_VM_CREATED | CVAR_REPLICATE | CVAR_ARCHIVE, "0", "1"},
     {&cg_smoke, "cg_smoke", "0", CVAR_ARCHIVE, "0", "2"},
-    // muzzle smoke and shot trails, with cg_smoke 1 or 2 (cg_smoke.c)
-    {&cg_muzzleSmoke, "cg_muzzleSmoke", "0", CVAR_ARCHIVE, "0", "1"},
-    {&cg_muzzleSmokeView, "cg_muzzleSmokeView", "0.35", CVAR_ARCHIVE, "0", "1"},
-    {&cg_muzzleSmokeDebug, "cg_muzzleSmokeDebug", "0", CVAR_TEMP, "0", "8"},
-    {&cg_muzzleSmokeDebugYaw, "cg_muzzleSmokeDebugYaw", "0", CVAR_TEMP, "0", "720"},
+    // Shot trails use cg_smoke modes 1 and 2.
     {&cg_shotSmoke, "cg_shotSmoke", "0", CVAR_ARCHIVE, "0", "2"},
     {&cg_smokeRadius_dust, "cg_smokeRadius_dust", "24", CVAR_USERSAVE | CVAR_VM_CREATED | CVAR_REPLICATE | CVAR_ARCHIVE, "0", "32"},
     {&cg_smokeRadius_flight, "cg_smokeRadius_flight", "8", CVAR_USERSAVE | CVAR_VM_CREATED | CVAR_REPLICATE | CVAR_ARCHIVE, "0", "16"},
@@ -1946,7 +1936,6 @@ static void CG_RegisterGraphics(void) {
 
     cgs.media.smokePuffShader = trap_R_RegisterShader("smokePuff");
     cgs.media.smokePuffRageProShader = trap_R_RegisterShader("smokePuffRagePro");
-    cgs.media.shotgunSmokePuffShader = trap_R_RegisterShader("shotgunSmokePuff");
 
     cgs.media.nailPuffShader = trap_R_RegisterShader("nailtrail");
     cgs.media.blueProxMine = trap_R_RegisterModel("models/weaphits/proxmineb.md3");
