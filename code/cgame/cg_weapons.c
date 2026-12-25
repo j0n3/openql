@@ -1660,11 +1660,10 @@ void CG_AddPlayerWeapon(refEntity_t* parent, playerState_t* ps, centity_t* cent,
         CG_AddWeaponWithPowerups(&barrel, cent->currentState.powerups, own);
     }
 
+    CG_RecordShotOrigin(cent->currentState.clientNum, &gun, weapon->barrelModel ? &barrel : NULL, weaponNum, ps != NULL);
     // Weapon effects (cg_weaponfx.c): blade discs, heat, spin glow.
     CG_WeaponFxPlayerWeapon(cent, ps, weaponNum, &gun, weapon->barrelModel ? &barrel : NULL,
                             weapon->barrelModel ? angles[ROLL] : 0.0f);
-    // smoke out of the gun's openings after it fired
-    CG_MuzzleSmoke(cent, &gun, weapon->barrelModel ? &barrel : NULL, weaponNum, ps != NULL);
 
     if (weapon->ammoModel && !cent->pe.lightningFiring && weaponNum == WP_GRAPPLING_HOOK) {
         memset(&barrel, 0, sizeof(barrel));
@@ -2235,8 +2234,6 @@ void CG_FireWeapon(centity_t* cent) {
         CG_Error("CG_FireWeapon: ent->weapon >= WP_NUM_WEAPONS");
         return;
     }
-    // the gun smokes whatever draws its flash
-    cent->muzzleSmokeTime = cg.time;
     if (ent->weapon < WP_MAX_NUM_WEAPONS_ALL_PROTOCOLS &&
         CG_FX_RunScript(EffectScripts.weapons[ent->weapon].fireScript, cent, cent->lerpOrigin, NULL, NULL)) {
         return;
@@ -2672,22 +2669,8 @@ static void CG_ShotgunPattern(vec3_t origin, vec3_t origin2, int seed, int other
 }
 
 void CG_ShotgunFire(entityState_t* es) {
-    vec3_t v;
-    int contents;
-
     CG_ShotgunPattern(es->pos.trBase, es->origin2, es->eventParm, es->otherEntityNum);
-    // the muzzle smoke of cg_muzzleSmoke stands for the classic puff
-    if (cg_smoke_SG.integer && !CG_MuzzleSmokeActive()) {
     CG_WeaponFxShotgun(es);
-        contents = CG_PointContents(es->pos.trBase, 0);
-        if (!(contents & CONTENTS_WATER) && cgs.glconfig.hardwareType != GLHW_RAGEPRO) {
-            vec3_t up;
-            VectorSubtract(es->origin2, es->pos.trBase, v);
-            VectorNormalize(v);
-            VectorSet(up, 0, 0, 8);
-            CG_SmokePuff(v, up, 32, 1, 1, 1, 0.33f, 900, cg.time, 0, LEF_PUFF_DONT_SCALE, cgs.media.shotgunSmokePuffShader);
-        }
-    }
 }
 
 void CG_ShotgunKillEffect(centity_t* cent) {

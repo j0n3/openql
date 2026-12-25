@@ -142,7 +142,6 @@ typedef struct centity_s {
 
     int muzzleFlashTime;
 
-    int muzzleSmokeTime;   // last shot, for cg_muzzleSmoke (set even when an .fx script replaces the flash)
     int previousEvent;
     int teleportFlag;
 
@@ -1031,7 +1030,6 @@ typedef struct {
 
     qhandle_t smokePuffShader;
     qhandle_t smokePuffRageProShader;
-    qhandle_t shotgunSmokePuffShader;
     qhandle_t plasmaBallShader;
     qhandle_t waterBubbleShader;
     qhandle_t bloodTrailShader;
@@ -1930,12 +1928,7 @@ extern vmCvar_t cg_demoName;
 extern vmCvar_t cg_rocketStyle;
 
 void CG_ProjectileLeadOffset(const centity_t* cent, vec3_t offset);
-extern vmCvar_t cg_smoke_SG;
 extern vmCvar_t cg_smoke;
-extern vmCvar_t cg_muzzleSmoke;
-extern vmCvar_t cg_muzzleSmokeView;
-extern vmCvar_t cg_muzzleSmokeDebug;
-extern vmCvar_t cg_muzzleSmokeDebugYaw;
 extern vmCvar_t cg_shotSmoke;
 extern vmCvar_t cg_specFov;
 extern vmCvar_t cg_switchOnEmpty;
@@ -2657,8 +2650,6 @@ typedef enum {
     SMOKE_MOVER_MISSILE = 4,
     SMOKE_EVENT_EXPLOSION = 5,
     SMOKE_EVENT_RAIL = 6,
-    // a gun opening that fired lately, and a shot's thin smoke trail
-    SMOKE_MUZZLE = 7,
     SMOKE_SHOT = 8
 } smokeTrailType_t;
 
@@ -2667,9 +2658,7 @@ void CG_SmokeTrailPuff(const vec3_t origin, const vec3_t velocity, int time, int
 void CG_SmokeAddInteractions(void);
 void CG_SmokeExplosion(int weapon, const vec3_t origin);
 void CG_SmokeRail(const vec3_t start, const vec3_t end);
-void CG_MuzzleSmoke(centity_t* cent, const refEntity_t* gun, const refEntity_t* barrel, int weapon, qboolean view);
-qboolean CG_MuzzleSmokeActive(void);
-void CG_MuzzleSmokeShowcase(void);
+void CG_RecordShotOrigin(int client, const refEntity_t* gun, const refEntity_t* barrel, int weapon, qboolean view);
 void CG_ShotSmoke(int entityNum, int weapon, const vec3_t from, const vec3_t end);
 
 #endif // CG_LOCAL_H
