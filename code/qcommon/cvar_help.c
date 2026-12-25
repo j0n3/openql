@@ -438,9 +438,6 @@ static const cvarHelp_t cvarHelp[] = {
                  HV("0") "Off\n"
                  HV("1") "Flat smoke\n"
                  HV("2") "Volumetric smoke"},
-    {"cg_muzzleSmoke", "a puff of smoke at the gun when it fires; requires cg_smoke\n"
-                       HV("0") "Off\n"
-                       HV("1") "On"},
     {"cg_shotSmoke", "smoke strength along machinegun, shotgun, heavy machinegun and chaingun shots; requires cg_smoke and accepts 0 to 2, including fractions. 0 disables it"},
     {"cg_railStyle", "rail trail\n"
                      HV("1") "Beam\n"
@@ -494,7 +491,6 @@ static const cvarHelp_t cvarHelp[] = {
     {"cg_impactSparksLifetime", "milliseconds the impact sparks last"},
     {"cg_impactSparksSize", "size of the impact sparks"},
     {"cg_impactSparksVelocity", "vertical speed of the impact sparks: negative falls, positive rises"},
-    {"cg_smoke_SG", "shotgun smoke"},
     {"cg_smokeRadius_GL", "size of grenade smoke; 0 for none"},
     {"cg_smokeRadius_RL", "size of rocket smoke; 0 for none"},
     {"cg_smokeRadius_NG", "size of nail smoke; 0 for none"},
