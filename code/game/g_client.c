@@ -1410,6 +1410,7 @@ void ClientSpawn(gentity_t* ent) {
             return;
         }
         client->failedSpawns = 0;
+        OLY_SpawnPoint(ent, spawn_origin, spawn_angles);
     }
 
     if (client->ps.pm_type != PM_SPECTATOR) {

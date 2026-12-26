@@ -1,11 +1,12 @@
 /*
- * Olympics records: player files, personal bests and server boards.
+ * Olympics records and stations: player files, personal bests, server boards
+ * and the per-map station files.
  * Links the release game objects with stubbed engine calls that read and
  * write real files under a temporary directory. From the repository root:
  *
  * b=build/release-darwin-arm64/baseq3   (or build/release-linux-x86_64/baseq3)
- * cc -DQAGAME tests/olympics_records_regression.c "$b"/game/g_olympics_records.o "$b"/game/g_json.o \
- *    "$b"/qcommon/q_{math,shared}.o -lm -o build/olympics-records-test && build/olympics-records-test
+ * cc -DQAGAME tests/olympics_records_regression.c "$b"/game/g_olympics_{records,json,stations}.o \
+ *    "$b"/game/g_json.o "$b"/qcommon/q_{math,shared}.o -lm -o build/olympics-records-test && build/olympics-records-test
  */
 #include "../code/game/g_local.h"
 #undef NDEBUG  /* the checks below do real work */
@@ -141,6 +142,10 @@ int trap_FS_GetFileList(const char *path, const char *extension, char *listbuf, 
     }
     closedir(d);
     return count;
+}
+
+void trap_Cvar_VariableStringBuffer(const char *name, char *buffer, int size) {
+    Q_strncpyz(buffer, !strcmp(name, "mapname") ? "OlyTest" : "", size);
 }
 
 // "laptime" is the one lower-is-better event in these tests
@@ -335,6 +340,58 @@ int main(void) {
         assert(OLYR_Submit(OLY_POOL_VERIFIED, A, "Alpha", LJ, 17000) == (OLYR_NEW_PB | OLYR_NEW_RECORD));
         assert(ReadFile("olympics/players/76561198000000001.json", text, sizeof(text)) > 0);
         assert(strstr(text, "\"score\" : 17000"));
+    }
+
+    // stations: placed, saved and loaded back; incomplete ones are not playable
+    {
+        olyStation_t *st;
+        const olyStation_t *got;
+        char h1[16], h2[16];
+        FILE *fp;
+
+        OLYS_Load();  // no file yet
+        assert(OLYS_Count() == 0 && !OLYS_Dirty());
+        st = OLYS_Edit("longjump", qtrue);
+        st->start = (olyPoint_t){qtrue, {100, -200, 24}, 90};
+        assert(!OLYS_Get("longjump"));
+        st->mark = (olyPoint_t){qtrue, {100, 300, 24}, 90};
+        st->width = 96;
+        st = OLYS_Edit("strafejump", qtrue);
+        st->start = (olyPoint_t){qtrue, {-50.5f, 0, 0}, 45};
+        assert(OLYS_Dirty());
+        OLYS_Hash(OLYS_Get("longjump"), h1, sizeof(h1));
+        assert(OLYS_Save() && !OLYS_Dirty());
+        assert(ReadFile("olympics/maps/olytest.json", text, sizeof(text)) > 0);
+
+        OLYS_Load();
+        assert(OLYS_Count() == 2 && !OLYS_Dirty());
+        got = OLYS_Get("longjump");
+        assert(got && got->width == 96 && got->mark.origin[1] == 300 && got->start.yaw == 90);
+        OLYS_Hash(got, h2, sizeof(h2));
+        assert(!strcmp(h1, h2));
+        assert(!OLYS_Get("strafejump"));
+        st = OLYS_Edit("strafejump", qfalse);
+        assert(st && st->start.set && !st->mark.set && st->start.origin[0] == -50.5f);
+        assert(!OLYS_Dirty());
+
+        // moving a point gives the station a new id (and so new records)
+        st = OLYS_Edit("longjump", qtrue);
+        st->mark.origin[1] = 332;
+        OLYS_Hash(st, h2, sizeof(h2));
+        assert(strcmp(h1, h2));
+
+        assert(OLYS_Remove("strafejump") && !OLYS_Remove("strafejump") && OLYS_Count() == 1);
+        assert(OLYS_Save());
+        OLYS_Load();
+        assert(OLYS_Count() == 1 && OLYS_Get("longjump")->mark.origin[1] == 332);
+
+        // a broken file is ignored, not half loaded
+        snprintf(text, sizeof(text), "%s/olympics/maps/olytest.json", root);
+        fp = fopen(text, "wb");
+        fputs("{\"stations\": {\"longjump\": {\"start\": ", fp);
+        fclose(fp);
+        OLYS_Load();
+        assert(OLYS_Count() == 0);
     }
 
     printf("olympics records: all checks passed (%s)\n", root);

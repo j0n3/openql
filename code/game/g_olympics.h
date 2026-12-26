@@ -6,7 +6,7 @@
 // its own; records and personal bests are kept per Steam id.
 
 #define OLY_NO_SCORE        0x7fffffff
-#define OLY_KEY_LEN         64
+#define OLY_KEY_LEN         128  // room for a 64 character map name
 #define OLY_UNITS_PER_METER 32.0f
 
 // Mark pools: verified Steam ids never mix with unverified ones.
@@ -34,6 +34,36 @@ qboolean OLY_AbsorbSelfDamage(gentity_t *targ, gentity_t *attacker);
 int OLY_CompareScores(int a, int b);
 qboolean OLY_EventHigherIsBetter(const char *eventName);
 const char *OLY_FormatScore(const char *eventName, int score);
+void OLY_SpawnPoint(gentity_t *ent, vec3_t origin, vec3_t angles);
+qboolean OLY_RaceCourseActive(void);
+void OLY_RaceStarted(gentity_t *ent);
+int OLY_RaceFinished(gentity_t *ent);
+
+// g_olympics_stations.c
+// A station: where an event takes place on this map. Two points, each a
+// position and the direction of travel there (yaw).
+typedef struct {
+    qboolean set;
+    vec3_t origin;
+    float yaw;
+} olyPoint_t;
+
+typedef struct {
+    char event[32];
+    olyPoint_t start;
+    olyPoint_t mark;  // long jump foul line, strafe gate, time trial finish
+    float width;      // half width of the lines
+} olyStation_t;
+
+void OLYS_Load(void);
+qboolean OLYS_Save(void);
+olyStation_t *OLYS_Edit(const char *event, qboolean create);
+const olyStation_t *OLYS_Get(const char *event);
+qboolean OLYS_Remove(const char *event);
+int OLYS_Count(void);
+const olyStation_t *OLYS_At(int index);
+qboolean OLYS_Dirty(void);
+void OLYS_Hash(const olyStation_t *st, char *out, int size);
 
 // g_olympics_records.c
 typedef struct {

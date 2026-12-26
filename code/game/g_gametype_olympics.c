@@ -15,6 +15,10 @@
 #define OLY_STILL_SPEED   5.0f
 #define OLY_STILL_TIME    500
 #define OLY_RJ_GROUND_GRACE 400
+#define OLY_START_RADIUS  64.0f   // how close to a station's start a player must stand
+#define OLY_LINE_HEIGHT   128.0f  // a line counts this far above and below its point
+#define OLY_MAX_MARKERS   4
+#define OLY_MARKER_MODEL  "models/flag3/d_flag3.md3"
 
 vmCvar_t oly_enable;
 vmCvar_t oly_playlist;
@@ -34,7 +38,7 @@ static const struct {
     int flags;
 } olyCvars[] = {
     {&oly_enable, "oly_enable", "0", CVAR_ARCHIVE | CVAR_LATCH | CVAR_SERVERINFO},
-    {&oly_playlist, "oly_playlist", "longjump strafe rjhigh", CVAR_ARCHIVE},
+    {&oly_playlist, "oly_playlist", "longjump strafe rjhigh strafejump timetrial", CVAR_ARCHIVE},
     {&oly_introTime, "oly_introTime", "10", CVAR_ARCHIVE},
     {&oly_roundTime, "oly_roundTime", "120", CVAR_ARCHIVE},
     {&oly_podiumTime, "oly_podiumTime", "10", CVAR_ARCHIVE},
@@ -92,12 +96,22 @@ typedef struct {
     qboolean leftGround;
     qboolean rocketLift;  // rjhigh: pushed by this attempt's own rocket
     vec3_t prevOrigin;
+    int prevCmdTime;
+    int raceStartCmd;     // time trial on the map's race course: command time at the start
     float runDist;        // long jump: distance moved since arming
+    qboolean hinted;      // told to go to the start during this stop
     qboolean warnedUnverified;
 } olyClient_t;
 
 struct olyEvent_s;
 typedef void (*olyFrameFunc_t)(gentity_t *ent, olyClient_t *oc, qboolean onGround, float hspeed);
+
+typedef enum {
+    OLY_STATION_NONE,      // played anywhere
+    OLY_STATION_OPTIONAL,  // a station changes the rules (and the records)
+    OLY_STATION_REQUIRED,  // skipped on maps without one
+    OLY_STATION_COURSE     // a station, or else the map's race course
+} olyStationNeed_t;
 
 typedef struct olyEvent_s {
     const char *name;     // playlist and record key name
@@ -110,6 +124,10 @@ typedef struct olyEvent_s {
     weapon_t weapon;
     const char *unit;
     olyFrameFunc_t frame;
+    const char *markName;     // name of the station's second point in oly_place
+    olyStationNeed_t station;
+    qboolean courseRules;     // teleports, jump pads, water and pushes are part of it
+    int decimals;
 } olyEvent_t;
 
 typedef struct {
@@ -135,6 +153,12 @@ static struct {
     char rulesHash[16];
     int runUp;            // event parameters, fixed for the whole round
     int strafeTime;
+    qboolean hasStation;  // the event's station, fixed for the whole round
+    olyStation_t station;
+    qboolean useRaceCourse;
+    gentity_t *markers[OLY_MAX_MARKERS];
+    int numMarkers;
+    int markerModel;
     qboolean forcedNoPlayerClip;
     int playlistPos;
     olyEntry_t entries[OLY_MAX_ENTRIES];
@@ -144,14 +168,21 @@ static struct {
 static void OLY_Strafe(gentity_t *ent, olyClient_t *oc, qboolean onGround, float hspeed);
 static void OLY_LongJump(gentity_t *ent, olyClient_t *oc, qboolean onGround, float hspeed);
 static void OLY_RocketHigh(gentity_t *ent, olyClient_t *oc, qboolean onGround, float hspeed);
+static void OLY_StrafeJump(gentity_t *ent, olyClient_t *oc, qboolean onGround, float hspeed);
+static void OLY_TimeTrial(gentity_t *ent, olyClient_t *oc, qboolean onGround, float hspeed);
 
 static const olyEvent_t olyEvents[] = {
     {"longjump", "jump", "Long jump", "From standing, run up (max %d u) and jump once. Land at take-off height.", 1, qtrue,
-     qtrue, WP_GAUNTLET, "m", OLY_LongJump},
+     qtrue, WP_GAUNTLET, "m", OLY_LongJump, "line", OLY_STATION_OPTIONAL, qfalse, 2},
     {"strafe", "movement", "Strafe speed", "From standing, reach the top speed you can in %d seconds.", 1, qtrue, qtrue,
-     WP_GAUNTLET, "m/s", OLY_Strafe},
+     WP_GAUNTLET, "m/s", OLY_Strafe, NULL, OLY_STATION_NONE, qfalse, 2},
     {"rjhigh", "rocket", "Rocket high jump", "One rocket from the ground. Highest point above take-off counts.", 1, qtrue,
-     qtrue, WP_ROCKET_LAUNCHER, "m", OLY_RocketHigh},
+     qtrue, WP_ROCKET_LAUNCHER, "m", OLY_RocketHigh, NULL, OLY_STATION_NONE, qfalse, 2},
+    {"strafejump", "movement", "Strafe jump",
+     "Stand at the start flag, then build speed and go through the gate. Your speed through the gate counts.", 1,
+     qtrue, qtrue, WP_GAUNTLET, "m/s", OLY_StrafeJump, "gate", OLY_STATION_REQUIRED, qfalse, 2},
+    {"timetrial", "course", "Time trial", "Cross the start line and reach the finish as fast as you can.", 1, qfalse,
+     qtrue, WP_GAUNTLET, "s", OLY_TimeTrial, "finish", OLY_STATION_COURSE, qtrue, 3},
 };
 #define OLY_NUM_EVENTS ((int)ARRAY_LEN(olyEvents))
 
@@ -195,6 +226,8 @@ const char *OLY_FormatScore(const char *eventName, int score) {
 
     if (score == OLY_NO_SCORE) {
         Q_strncpyz(out, "-", sizeof(buf[0]));
+    } else if (ev && ev->decimals == 3) {
+        Com_sprintf(out, sizeof(buf[0]), "%d.%03d %s", score / 1000, score % 1000, ev->unit);
     } else {
         Com_sprintf(out, sizeof(buf[0]), "%d.%02d %s", score / 1000, (score % 1000) / 10, ev ? ev->unit : "");
     }
@@ -204,6 +237,13 @@ const char *OLY_FormatScore(const char *eventName, int score) {
 static const char *OLY_Rules(const olyEvent_t *ev) {
     static char buf[256];
 
+    if (!strcmp(ev->name, "longjump") && oly.hasStation) {
+        return "Stand at the start flag, run up and jump before the line. The distance from the line to where you "
+               "land counts. Land at take-off height, inside the pit.";
+    }
+    if (!strcmp(ev->name, "timetrial") && oly.useRaceCourse) {
+        return "Run the map's race course: start to finish, as fast as you can.";
+    }
     if (!strcmp(ev->name, "longjump")) {
         Com_sprintf(buf, sizeof(buf), ev->rules, oly.runUp);
         return buf;
@@ -255,12 +295,179 @@ static void OLY_ComputeRulesHash(char *out, int size) {
     Com_sprintf(out, size, "%08x", h);
 }
 
-static void OLY_BuildKey(const olyEvent_t *ev, char *out, int size) {
+// The key of an event's records: event, where (any map, the map, or a station
+// or race course on it), rule version and physics. st and raceCourse say how
+// the event is (or would be) played.
+static void OLY_BuildKey(const olyEvent_t *ev, const olyStation_t *st, qboolean raceCourse, char *out, int size) {
     char mapname[MAX_QPATH];
+    char scope[MAX_QPATH + 16];
 
     trap_Cvar_VariableStringBuffer("mapname", mapname, sizeof(mapname));
     Q_strlwr(mapname);
-    Com_sprintf(out, size, "%s@%s#r%d-%s", ev->name, ev->mapScoped ? mapname : "*", ev->version, oly.rulesHash);
+    if (st) {
+        char hash[16];
+
+        OLYS_Hash(st, hash, sizeof(hash));
+        Com_sprintf(scope, sizeof(scope), "%s~%s", mapname, hash);
+    } else if (raceCourse) {
+        Com_sprintf(scope, sizeof(scope), "%s~race", mapname);
+    } else {
+        Q_strncpyz(scope, ev->mapScoped ? mapname : "*", sizeof(scope));
+    }
+    Com_sprintf(out, size, "%s@%s#r%d-%s", ev->name, scope, ev->version, oly.rulesHash);
+}
+
+// How an event would be played on this map right now.
+static float OLY_LineDist(const olyPoint_t *pt, const vec3_t p);
+
+#define OLY_MIN_STATION_LENGTH 64.0f
+
+// How far the station's second point is ahead of its start.
+static float OLY_StationLength(const olyStation_t *st) {
+    return -OLY_LineDist(&st->mark, st->start.origin);
+}
+
+static const olyStation_t *OLY_EventStation(const olyEvent_t *ev, qboolean *raceCourse) {
+    const olyStation_t *st = ev->station != OLY_STATION_NONE ? OLYS_Get(ev->name) : NULL;
+
+    if (st && OLY_StationLength(st) < OLY_MIN_STATION_LENGTH) {
+        st = NULL;  // misplaced: oly_place warns about it
+    }
+
+    *raceCourse = !st && ev->station == OLY_STATION_COURSE && level.numRacePoints > 0;
+    return st;
+}
+
+static qboolean OLY_EventAvailable(const olyEvent_t *ev) {
+    qboolean raceCourse;
+    const olyStation_t *st = OLY_EventStation(ev, &raceCourse);
+
+    switch (ev->station) {
+    case OLY_STATION_REQUIRED:
+        return st != NULL;
+    case OLY_STATION_COURSE:
+        return st != NULL || raceCourse;
+    default:
+        return qtrue;
+    }
+}
+
+/*
+==============================================================================
+Station geometry
+==============================================================================
+*/
+
+static void OLY_PointDir(const olyPoint_t *pt, vec3_t dir) {
+    float a = DEG2RAD(pt->yaw);
+
+    dir[0] = cos(a);
+    dir[1] = sin(a);
+    dir[2] = 0;
+}
+
+// Distance of p past the line at pt, along the direction of travel.
+static float OLY_LineDist(const olyPoint_t *pt, const vec3_t p) {
+    vec3_t dir;
+
+    OLY_PointDir(pt, dir);
+    return (p[0] - pt->origin[0]) * dir[0] + (p[1] - pt->origin[1]) * dir[1];
+}
+
+// Sideways offset of p from the point, across the direction of travel.
+static float OLY_LineSide(const olyPoint_t *pt, const vec3_t p) {
+    vec3_t dir;
+
+    OLY_PointDir(pt, dir);
+    return (p[1] - pt->origin[1]) * dir[0] - (p[0] - pt->origin[0]) * dir[1];
+}
+
+typedef enum { CROSS_NONE, CROSS_HIT, CROSS_MISS } olyCross_t;
+
+// Whether the move from a to b went forward over the line at pt, and where
+// (frac, 0..1 along the move). CROSS_MISS: over the line's plane, but wide of it.
+static olyCross_t OLY_CrossLine(const olyPoint_t *pt, float width, const vec3_t a, const vec3_t b, float *frac) {
+    float d0 = OLY_LineDist(pt, a);
+    float d1 = OLY_LineDist(pt, b);
+    vec3_t p;
+    int i;
+
+    if (!(d0 < 0 && d1 >= 0)) {
+        return CROSS_NONE;
+    }
+    *frac = d0 / (d0 - d1);
+    for (i = 0; i < 3; i++) {
+        p[i] = a[i] + (b[i] - a[i]) * *frac;
+    }
+    if (fabs(OLY_LineSide(pt, p)) > width || fabs(p[2] - pt->origin[2]) > OLY_LINE_HEIGHT) {
+        return CROSS_MISS;
+    }
+    return CROSS_HIT;
+}
+
+static qboolean OLY_AtStart(const gentity_t *ent) {
+    const float *o = ent->client->ps.origin;
+
+    return OLY_Dist2D(o, oly.station.start.origin) <= OLY_START_RADIUS &&
+           fabs(o[2] - oly.station.start.origin[2]) < OLY_START_RADIUS;
+}
+
+// Stood still long enough to arm. With a station, only at its start.
+static qboolean OLY_ReadyToArm(gentity_t *ent, olyClient_t *oc) {
+    if (!oc->stillSince || level.time - oc->stillSince < OLY_STILL_TIME) {
+        return qfalse;
+    }
+    if (oly.hasStation && !OLY_AtStart(ent)) {
+        if (!oc->hinted) {
+            oc->hinted = qtrue;
+            OLY_CenterPrint(ent - g_entities, "Stand at the start flag to begin");
+        }
+        return qfalse;
+    }
+    return qtrue;
+}
+
+static void OLY_FreeMarkers(void) {
+    int i;
+
+    for (i = 0; i < oly.numMarkers; i++) {
+        if (oly.markers[i] && oly.markers[i]->inuse && oly.markers[i]->classname &&
+            !strcmp(oly.markers[i]->classname, "oly_marker")) {
+            G_FreeEntity(oly.markers[i]);
+        }
+    }
+    oly.numMarkers = 0;
+}
+
+// A flag post on the floor, offset sideways from a station point.
+static void OLY_Marker(const olyPoint_t *pt, float offset) {
+    gentity_t *m;
+    vec3_t dir, side, org;
+
+    if (oly.numMarkers >= OLY_MAX_MARKERS) {
+        return;
+    }
+    OLY_PointDir(pt, dir);
+    side[0] = -dir[1];
+    side[1] = dir[0];
+    side[2] = 0;
+    VectorMA(pt->origin, offset, side, org);
+    org[2] -= 24;  // a player's origin is 24 units above the floor
+    m = G_Spawn();
+    m->classname = "oly_marker";
+    m->s.eType = ET_GENERAL;
+    m->s.modelindex = oly.markerModel;
+    m->r.contents = 0;
+    m->s.apos.trBase[YAW] = pt->yaw;
+    G_SetOrigin(m, org);
+    trap_LinkEntity(m);
+    oly.markers[oly.numMarkers++] = m;
+}
+
+// Posts at both ends of a station line, so players can see it.
+static void OLY_LineMarkers(const olyPoint_t *pt, float width) {
+    OLY_Marker(pt, -width);
+    OLY_Marker(pt, width);
 }
 
 int OLY_CompareScores(int a, int b) {
@@ -340,7 +547,7 @@ static void OLY_Foul(gentity_t *ent, olyClient_t *oc, const char *reason) {
 
 // The pool a client's marks go to, or -1 when they are not saved.
 static int OLY_ClientPool(int clientNum, uint64_t steamId) {
-    if (!steamId) {
+    if (!steamId || g_cheats.integer) {
         return -1;
     }
     if (trap_IsSteamAuthenticated(clientNum)) {
@@ -401,7 +608,8 @@ static void OLY_Result(gentity_t *ent, olyClient_t *oc, int score) {
         flags = OLYR_Submit((olyPool_t)pool, steamId, cl->pers.netname, oly.key, score);
     } else if (steamId && !oc->warnedUnverified) {
         oc->warnedUnverified = qtrue;
-        OLY_Print(clientNum, "^3Olympics:^7 your Steam id is not verified, so your marks are not saved.");
+        OLY_Print(clientNum, g_cheats.integer ? "^3Olympics:^7 cheats are on, so marks are not saved."
+                                              : "^3Olympics:^7 your Steam id is not verified, so your marks are not saved.");
     }
 
     if (flags & OLYR_NEW_RECORD) {
@@ -453,32 +661,47 @@ static void OLY_Strafe(gentity_t *ent, olyClient_t *oc, qboolean onGround, float
     }
 }
 
-// Long jump: arm by standing still, run up within oly_runUp units, one jump,
-// land at the take-off height. Distance is take-off to landing.
+// Long jump: arm by standing still, run up, one jump, land at the take-off
+// height. Without a station the run-up is limited to oly_runUp units and the
+// distance is take-off to landing; with one (athletics style) the run-up is
+// free, taking off past the line is a foul, and the distance is measured from
+// the line, along its direction, to the landing inside the pit.
 static void OLY_LongJump(gentity_t *ent, olyClient_t *oc, qboolean onGround, float hspeed) {
     gclient_t *cl = ent->client;
+    const olyPoint_t *line = &oly.station.mark;
 
     switch (oc->state) {
     case ATT_IDLE:
-        if (oc->stillSince && level.time - oc->stillSince >= OLY_STILL_TIME) {
+        if (OLY_ReadyToArm(ent, oc)) {
             oc->state = ATT_ARMED;
             VectorCopy(cl->ps.origin, oc->armOrigin);
             oc->runDist = 0;
-            OLY_CenterPrint(ent - g_entities, va("Ready: run up (max %d u) and jump", oly.runUp));
+            if (oly.hasStation) {
+                OLY_CenterPrint(ent - g_entities, "Ready: run up and jump before the line");
+            } else {
+                OLY_CenterPrint(ent - g_entities, va("Ready: run up (max %d u) and jump", oly.runUp));
+            }
         }
         break;
     case ATT_ARMED:
         // the run-up counts every unit moved, so circling in place builds no extra speed
         oc->runDist += OLY_Dist2D(cl->ps.origin, oc->prevOrigin);
-        if (oc->runDist > oly.runUp) {
+        if (!oly.hasStation && oc->runDist > oly.runUp) {
             OLY_Foul(ent, oc, "run-up too long, stop and try again");
+        } else if (oly.hasStation && onGround && OLY_LineDist(line, cl->ps.origin) > 0) {
+            OLY_Foul(ent, oc, "stepped over the line");
         } else if (!onGround) {
-            if (oc->wasOnGround && cl->ps.velocity[2] > 0) {
+            if (!oc->wasOnGround || cl->ps.velocity[2] <= 0) {
+                OLY_Foul(ent, oc, "you left the ground without jumping");
+            } else if (oly.hasStation && OLY_LineDist(line, oc->lastGroundOrigin) > 0) {
+                OLY_Foul(ent, oc, "took off past the line");
+            } else if (oly.hasStation && (fabs(OLY_LineSide(line, oc->lastGroundOrigin)) > oly.station.width ||
+                                          fabs(oc->lastGroundOrigin[2] - line->origin[2]) > OLY_LINE_HEIGHT)) {
+                OLY_Foul(ent, oc, "take off from the runway, in line with the pit");
+            } else {
                 oc->state = ATT_AIRBORNE;
                 oc->startTime = level.time;
                 VectorCopy(oc->lastGroundOrigin, oc->takeoff);
-            } else {
-                OLY_Foul(ent, oc, "you left the ground without jumping");
             }
         }
         break;
@@ -486,8 +709,14 @@ static void OLY_LongJump(gentity_t *ent, olyClient_t *oc, qboolean onGround, flo
         if (onGround) {
             if (fabs(cl->ps.origin[2] - oc->takeoff[2]) > 1.0f) {
                 OLY_Foul(ent, oc, "landed at a different height");
-            } else {
+            } else if (!oly.hasStation) {
                 OLY_Result(ent, oc, OLY_UnitsToScore(OLY_Dist2D(cl->ps.origin, oc->takeoff)));
+            } else if (fabs(OLY_LineSide(line, cl->ps.origin)) > oly.station.width) {
+                OLY_Foul(ent, oc, "landed outside the pit");
+            } else if (OLY_LineDist(line, cl->ps.origin) <= 0) {
+                OLY_Foul(ent, oc, "landed before the line");
+            } else {
+                OLY_Result(ent, oc, OLY_UnitsToScore(OLY_LineDist(line, cl->ps.origin)));
             }
         } else if (oc->prevVelZ <= 0 && cl->ps.velocity[2] > 0) {
             // landed and jumped again in the same frame (auto hop)
@@ -500,6 +729,119 @@ static void OLY_LongJump(gentity_t *ent, olyClient_t *oc, qboolean onGround, flo
         OLY_ResetAttempt(oc);
         break;
     }
+}
+
+// Strafe jump: from standing at the start, any technique on foot, through the
+// gate. The mark is the horizontal speed going through it.
+static void OLY_StrafeJump(gentity_t *ent, olyClient_t *oc, qboolean onGround, float hspeed) {
+    float frac;
+
+    switch (oc->state) {
+    case ATT_IDLE:
+        if (OLY_ReadyToArm(ent, oc)) {
+            oc->state = ATT_ARMED;
+            OLY_CenterPrint(ent - g_entities, "Ready: build speed and go through the gate");
+        }
+        break;
+    case ATT_ARMED:
+        if (hspeed > 20.0f) {
+            oc->state = ATT_RUNNING;
+            oc->startTime = level.time;
+        }
+        break;
+    case ATT_RUNNING:
+        switch (OLY_CrossLine(&oly.station.mark, oly.station.width, oc->prevOrigin, ent->client->ps.origin, &frac)) {
+        case CROSS_HIT:
+            OLY_Result(ent, oc, OLY_UnitsToScore(hspeed));
+            break;
+        case CROSS_MISS:
+            OLY_Foul(ent, oc, "missed the gate");
+            break;
+        default:
+            if (level.time - oc->startTime > 15000) {
+                OLY_Foul(ent, oc, "too slow: 15 seconds to reach the gate");
+            }
+            break;
+        }
+        break;
+    default:
+        OLY_ResetAttempt(oc);
+        break;
+    }
+}
+
+// Time trial between a station's start and finish lines. Times come from the
+// client's command clock, interpolated to the moment each line was crossed.
+// On a map's race course the race points time it instead (OLY_RaceFinished).
+static void OLY_TimeTrial(gentity_t *ent, olyClient_t *oc, qboolean onGround, float hspeed) {
+    const float *origin = ent->client->ps.origin;
+    int cmdTime = ent->client->ps.commandTime;
+    float frac;
+
+    if (!oly.hasStation) {
+        return;
+    }
+    if (oc->prevCmdTime <= 0 || oc->prevCmdTime > cmdTime) {
+        oc->prevCmdTime = cmdTime;  // first command after a spawn
+    }
+    if (OLY_CrossLine(&oly.station.start, oly.station.width, oc->prevOrigin, origin, &frac) == CROSS_HIT) {
+        if (oc->state != ATT_RUNNING) {
+            OLY_CenterPrint(ent - g_entities, "^2Go!");
+        }
+        oc->state = ATT_RUNNING;  // crossing the start again restarts the clock
+        oc->startTime = oc->prevCmdTime + (int)((cmdTime - oc->prevCmdTime) * frac);
+        return;
+    }
+    if (oc->state != ATT_RUNNING) {
+        oc->state = ATT_IDLE;
+        return;
+    }
+    if (OLY_CrossLine(&oly.station.mark, oly.station.width, oc->prevOrigin, origin, &frac) == CROSS_HIT) {
+        int finish = oc->prevCmdTime + (int)((cmdTime - oc->prevCmdTime) * frac);
+
+        OLY_Result(ent, oc, finish - oc->startTime);  // thousandths of a second
+    } else if (cmdTime - oc->startTime > 600000) {
+        OLY_Foul(ent, oc, "time limit: 10 minutes");
+    }
+}
+
+qboolean OLY_RaceCourseActive(void) {
+    return OLY_Enabled() && oly.phase == OLY_PHASE_ACTIVE && oly.useRaceCourse;
+}
+
+// Race course times come from the client's command clock, like the station
+// time trial: the server's own race timer stops counting while a client holds
+// back its packets, but the movement it simulates afterwards does not.
+void OLY_RaceStarted(gentity_t *ent) {
+    if (OLY_Enabled() && ent->client) {
+        olyClients[ent - g_entities].raceStartCmd = ent->client->ps.commandTime;
+    }
+}
+
+int OLY_RaceFinished(gentity_t *ent) {
+    int msec = ent->client->ps.commandTime - olyClients[ent - g_entities].raceStartCmd;
+
+    if (OLY_RaceCourseActive() && OLY_IsPlaying(ent)) {
+        OLY_Result(ent, &olyClients[ent - g_entities], msec);
+    }
+    return msec;
+}
+
+void OLY_SpawnPoint(gentity_t *ent, vec3_t origin, vec3_t angles) {
+    vec3_t dir;
+
+    if (!OLY_Enabled() || !ent->client || !oly.event || !oly.hasStation || oly.phase == OLY_PHASE_IDLE ||
+        ent->client->sess.sessionTeam == TEAM_SPECTATOR) {
+        return;
+    }
+    VectorCopy(oly.station.start.origin, origin);
+    origin[2] += 1;
+    if (oly.event->station == OLY_STATION_COURSE) {
+        // behind the start line, so the clock starts on the way out
+        OLY_PointDir(&oly.station.start, dir);
+        VectorMA(origin, -48, dir, origin);
+    }
+    VectorSet(angles, 0, oly.station.start.yaw, 0);
 }
 
 // Rocket high jump: the attempt starts with the rocket (see OLY_WeaponFired)
@@ -566,7 +908,7 @@ void OLY_ClientPushed(gentity_t *targ, gentity_t *inflictor, gentity_t *attacker
         return;
     }
     oc = &olyClients[targ - g_entities];
-    if (oc->state == ATT_IDLE) {
+    if (oc->state == ATT_IDLE || (oly.event && oly.event->courseRules)) {
         return;
     }
     if (oly.event && !strcmp(oly.event->name, "rjhigh") && oc->state == ATT_RUNNING && attacker == targ &&
@@ -598,6 +940,7 @@ void OLY_ClientSpawn(gentity_t *ent) {
     oc->teleportBit = cl->ps.eFlags & EF_TELEPORT_BIT;
     oc->wasOnGround = qfalse;
     VectorCopy(cl->ps.origin, oc->prevOrigin);
+    oc->prevCmdTime = cl->ps.commandTime;
 
     if (cl->ps.pm_type == PM_SPECTATOR || level.intermissionTime) {
         return;
@@ -698,9 +1041,18 @@ void OLY_ClientPostThink(gentity_t *ent) {
             }
         } else {
             oc->stillSince = 0;
+            oc->hinted = qfalse;
         }
 
-        if (tbit != oc->teleportBit) {
+        if (oly.event && oly.event->courseRules) {
+            // anything goes on a course; a teleport only skips the line checks
+            // for the frame that jumped across the map
+            if (oly.phase != OLY_PHASE_ACTIVE) {
+                OLY_ResetAttempt(oc);
+            } else if (tbit == oc->teleportBit) {
+                oly.event->frame(ent, oc, onGround, hspeed);
+            }
+        } else if (tbit != oc->teleportBit) {
             OLY_Foul(ent, oc, "teleported");
         } else if (cl->ps.jumppad_ent) {
             OLY_Foul(ent, oc, "used a jump pad");
@@ -716,6 +1068,7 @@ void OLY_ClientPostThink(gentity_t *ent) {
     oc->teleportBit = tbit;
     oc->wasOnGround = onGround;
     VectorCopy(cl->ps.origin, oc->prevOrigin);
+    oc->prevCmdTime = cl->ps.commandTime;
     oc->prevVelZ = cl->ps.velocity[2];
     if (onGround) {
         oc->lastGroundTime = level.time;
@@ -784,14 +1137,29 @@ static int OLY_BuildRotation(const olyEvent_t **out, int max) {
     return n;
 }
 
+// The next playable event: events that need a station this map lacks are skipped.
 static const olyEvent_t *OLY_NextEvent(void) {
     const olyEvent_t *rotation[OLY_MAX_PLAYLIST];
     int count = OLY_BuildRotation(rotation, OLY_MAX_PLAYLIST);
+    int i;
 
-    if (!count) {
-        return &olyEvents[0];
+    for (i = 0; i < count; i++) {
+        const olyEvent_t *ev = rotation[oly.playlistPos++ % count];
+
+        if (OLY_EventAvailable(ev)) {
+            return ev;
+        }
     }
-    return rotation[oly.playlistPos++ % count];
+    for (i = 0; i < OLY_NUM_EVENTS; i++) {
+        if (OLY_EventAvailable(&olyEvents[i])) {
+            if (count) {
+                G_Printf("olympics: no event in oly_playlist can be played on this map, playing %s\n",
+                         olyEvents[i].name);
+            }
+            return &olyEvents[i];
+        }
+    }
+    return &olyEvents[0];
 }
 
 static int OLY_NumPlaying(void) {
@@ -829,11 +1197,30 @@ static void OLY_IntroMessage(int clientNum) {
 static void OLY_StartIntro(void) {
     int i;
 
+    const olyStation_t *st;
+
     oly.event = OLY_NextEvent();
     oly.runUp = oly_runUp.integer;
     oly.strafeTime = oly_strafeTime.integer;
+    st = OLY_EventStation(oly.event, &oly.useRaceCourse);
+    oly.hasStation = (st != NULL);
+    if (st) {
+        oly.station = *st;
+    } else {
+        Com_Memset(&oly.station, 0, sizeof(oly.station));
+    }
     OLY_ComputeRulesHash(oly.rulesHash, sizeof(oly.rulesHash));
-    OLY_BuildKey(oly.event, oly.key, sizeof(oly.key));
+    OLY_BuildKey(oly.event, st, oly.useRaceCourse, oly.key, sizeof(oly.key));
+
+    OLY_FreeMarkers();
+    if (oly.hasStation) {
+        if (oly.event->station == OLY_STATION_COURSE) {
+            OLY_LineMarkers(&oly.station.start, oly.station.width);
+        } else {
+            OLY_Marker(&oly.station.start, 0);  // where to stand
+        }
+        OLY_LineMarkers(&oly.station.mark, oly.station.width);
+    }
     oly.numEntries = 0;
     oly.phase = OLY_PHASE_INTRO;
     oly.phaseEnd = level.time + oly_introTime.integer * 1000;
@@ -1046,6 +1433,8 @@ void OLY_Init(void) {
                  oly_requireSteamAuth.integer ? "not saved" : "saved as unverified");
     }
     OLY_ComputeRulesHash(oly.rulesHash, sizeof(oly.rulesHash));
+    oly.markerModel = G_ModelIndex(OLY_MARKER_MODEL);
+    OLYS_Load();
     OLYR_Init();
     G_Printf("olympics: enabled, playlist \"%s\", physics hash %s\n", oly_playlist.string, oly.rulesHash);
 }
@@ -1075,14 +1464,21 @@ static void OLY_Cmd_Top(gentity_t *ent) {
     if (arg[0]) {
         ev = OLY_FindEvent(arg);
         if (!ev) {
-            OLY_Print(clientNum, "Unknown event. Events: longjump, strafe, rjhigh.");
+            OLY_Print(clientNum, "Unknown event. Events: longjump, strafe, rjhigh, strafejump, timetrial.");
             return;
         }
     }
     if (!ev) {
         ev = &olyEvents[0];
     }
-    OLY_BuildKey(ev, key, sizeof(key));
+    if (ev == oly.event && oly.phase != OLY_PHASE_IDLE) {
+        Q_strncpyz(key, oly.key, sizeof(key));
+    } else {
+        qboolean raceCourse;
+        const olyStation_t *st = OLY_EventStation(ev, &raceCourse);
+
+        OLY_BuildKey(ev, st, raceCourse, key, sizeof(key));
+    }
     for (pool = 0; pool < OLY_NUM_POOLS; pool++) {
         count = OLYR_Board((olyPool_t)pool, key, &recs);
         if (pool == OLY_POOL_UNVERIFIED && !count) {
@@ -1114,6 +1510,176 @@ static void OLY_Cmd_PB(gentity_t *ent) {
     OLYR_PrintPersonalBests(ent, (olyPool_t)pool, steamId, arg);
 }
 
+/*
+==============================================================================
+Stations: placed in game by an admin, kept per map
+==============================================================================
+*/
+
+static qboolean OLY_IsAdmin(const gentity_t *ent) {
+    return ent->client->pers.localClient || ent->client->sess.privileges >= 2;
+}
+
+static void OLY_FormatPoint(const olyPoint_t *pt, char *out, int size) {
+    if (pt->set) {
+        Com_sprintf(out, size, "(%.0f %.0f %.0f) facing %.0f", pt->origin[0], pt->origin[1], pt->origin[2], pt->yaw);
+    } else {
+        Q_strncpyz(out, "not set", size);
+    }
+}
+
+// clientNum -1 prints to the server console
+static void OLY_PrintStation(int clientNum, const olyStation_t *st) {
+    const olyEvent_t *ev = OLY_FindEvent(st->event);
+    char start[64], mark[64], line[256];
+
+    OLY_FormatPoint(&st->start, start, sizeof(start));
+    OLY_FormatPoint(&st->mark, mark, sizeof(mark));
+    Com_sprintf(line, sizeof(line), "  %s: start %s, %s %s, width %.0f%s", st->event, start,
+                ev && ev->markName ? ev->markName : "mark", mark, st->width,
+                st->start.set && st->mark.set ? "" : " ^3(incomplete)^7");
+    if (clientNum < 0) {
+        G_Printf("%s\n", line);
+    } else {
+        OLY_Print(clientNum, line);
+    }
+}
+
+static void OLY_ListStations(int clientNum) {
+    char mapname[MAX_QPATH];
+    char line[128];
+    int i;
+
+    trap_Cvar_VariableStringBuffer("mapname", mapname, sizeof(mapname));
+    Com_sprintf(line, sizeof(line), "Olympics stations on %s: %d%s", mapname, OLYS_Count(),
+                OLYS_Dirty() ? " (changed, not saved: oly_save)" : "");
+    if (clientNum < 0) {
+        G_Printf("%s\n", line);
+    } else {
+        OLY_Print(clientNum, line);
+    }
+    for (i = 0; i < OLYS_Count(); i++) {
+        OLY_PrintStation(clientNum, OLYS_At(i));
+    }
+    if (level.numRacePoints > 0) {
+        if (clientNum < 0) {
+            G_Printf("  (the map's race course can host the time trial)\n");
+        } else {
+            OLY_Print(clientNum, "  (the map's race course can host the time trial)");
+        }
+    }
+}
+
+// Lines snap to the nearest 45 degrees when placed within 3 of it.
+static float OLY_PlaceYaw(float yaw) {
+    float snapped;
+
+    yaw = AngleNormalize360((float)floor(yaw + 0.5f));
+    snapped = 45.0f * (float)floor(yaw / 45.0f + 0.5f);
+    if (fabs(yaw - snapped) <= 3.0f) {
+        yaw = AngleNormalize360(snapped);
+    }
+    return yaw;
+}
+
+static void OLY_Cmd_Place(gentity_t *ent) {
+    char evName[MAX_TOKEN_CHARS], what[MAX_TOKEN_CHARS], value[MAX_TOKEN_CHARS];
+    int clientNum = ent - g_entities;
+    gclient_t *cl = ent->client;
+    const olyEvent_t *ev;
+    olyStation_t *st;
+    olyPoint_t *pt = NULL;
+    float width = 0;
+    int i;
+
+    if (!OLY_IsAdmin(ent)) {
+        OLY_Print(clientNum, "Only admins can place Olympics stations.");
+        return;
+    }
+    trap_Argv(1, evName, sizeof(evName));
+    trap_Argv(2, what, sizeof(what));
+    trap_Argv(3, value, sizeof(value));
+    ev = OLY_FindEvent(evName);
+    if (!ev || ev->station == OLY_STATION_NONE) {
+        OLY_Print(clientNum, "Usage: oly_place <event> <point>, standing where the point goes and facing the "
+                             "direction of travel. Events with stations:");
+        for (i = 0; i < OLY_NUM_EVENTS; i++) {
+            if (olyEvents[i].station != OLY_STATION_NONE) {
+                OLY_Print(clientNum, va("  %s: start, %s, width <units>", olyEvents[i].name, olyEvents[i].markName));
+            }
+        }
+        return;
+    }
+    if (!Q_stricmp(what, "width")) {
+        width = atof(value);
+        if (width < 16 || width > 2048) {
+            OLY_Print(clientNum, "Width (half the line's length) must be 16 to 2048 units.");
+            return;
+        }
+    } else if (Q_stricmp(what, "start") && Q_stricmp(what, ev->markName)) {
+        OLY_Print(clientNum, va("Usage: oly_place %s start|%s|width <units>", ev->name, ev->markName));
+        return;
+    } else if (cl->ps.groundEntityNum == ENTITYNUM_NONE || cl->ps.pm_type != PM_NORMAL) {
+        OLY_Print(clientNum, "Stand on the floor (not spectating) to place a point.");
+        return;
+    }
+
+    st = OLYS_Edit(ev->name, qtrue);
+    if (!st) {
+        OLY_Print(clientNum, "This map has too many stations.");
+        return;
+    }
+    if (width > 0) {
+        st->width = width;
+    } else {
+        pt = !Q_stricmp(what, "start") ? &st->start : &st->mark;
+        for (i = 0; i < 3; i++) {
+            pt->origin[i] = (float)floor(cl->ps.origin[i] + 0.5f);
+        }
+        pt->yaw = OLY_PlaceYaw(cl->ps.viewangles[YAW]);
+        pt->set = qtrue;
+    }
+    OLY_PrintStation(clientNum, st);
+    if (st->start.set && st->mark.set) {
+        float length = OLY_StationLength(st);
+
+        if (length < OLY_MIN_STATION_LENGTH) {
+            OLY_Print(clientNum, va("^3The %s must be at least %.0f units ahead of the start (now %.0f), facing the "
+                                    "same way; the station is not used until then.",
+                                    ev->markName, OLY_MIN_STATION_LENGTH, length));
+        } else {
+            OLY_Print(clientNum, va("Start to %s: %.0f units. Used from the next %s round; oly_save keeps it.",
+                                    ev->markName, length, ev->name));
+        }
+    }
+}
+
+static void OLY_Cmd_Remove(gentity_t *ent) {
+    char evName[MAX_TOKEN_CHARS];
+    int clientNum = ent - g_entities;
+
+    if (!OLY_IsAdmin(ent)) {
+        OLY_Print(clientNum, "Only admins can remove Olympics stations.");
+        return;
+    }
+    trap_Argv(1, evName, sizeof(evName));
+    if (OLYS_Remove(evName)) {
+        OLY_Print(clientNum, va("Station %s removed; oly_save to keep the change.", evName));
+    } else {
+        OLY_Print(clientNum, "No such station. oly_stations lists them.");
+    }
+}
+
+static void OLY_Cmd_Save(int clientNum) {
+    const char *msg = OLYS_Save() ? "Olympics stations saved." : "^1Could not save the Olympics stations.";
+
+    if (clientNum < 0) {
+        G_Printf("%s\n", msg);
+    } else {
+        OLY_Print(clientNum, msg);
+    }
+}
+
 qboolean OLY_ClientCommand(gentity_t *ent, const char *cmd) {
     if (Q_stricmpn(cmd, "oly_", 4)) {
         return qfalse;
@@ -1130,13 +1696,36 @@ qboolean OLY_ClientCommand(gentity_t *ent, const char *cmd) {
         if (OLY_IsPlaying(ent)) {
             ClientSpawn(ent);
         }
+    } else if (!Q_stricmp(cmd, "oly_stations")) {
+        OLY_ListStations(ent - g_entities);
+    } else if (!Q_stricmp(cmd, "oly_place")) {
+        OLY_Cmd_Place(ent);
+    } else if (!Q_stricmp(cmd, "oly_remove")) {
+        OLY_Cmd_Remove(ent);
+    } else if (!Q_stricmp(cmd, "oly_save")) {
+        if (OLY_IsAdmin(ent)) {
+            OLY_Cmd_Save(ent - g_entities);
+        } else {
+            OLY_Print(ent - g_entities, "Only admins can save Olympics stations.");
+        }
     } else {
-        OLY_Print(ent - g_entities, "Olympics commands: oly_top [event], oly_pb [event], oly_reset");
+        OLY_Print(ent - g_entities, "Olympics commands: oly_top [event], oly_pb [event], oly_reset, oly_stations. "
+                                    "Admins: oly_place, oly_remove, oly_save");
     }
     return qtrue;
 }
 
 qboolean OLY_ConsoleCommand(const char *cmd) {
+    if (!Q_stricmp(cmd, "oly_save") || !Q_stricmp(cmd, "oly_stations")) {
+        if (!OLY_Enabled()) {
+            G_Printf("olympics is not enabled\n");
+        } else if (!Q_stricmp(cmd, "oly_save")) {
+            OLY_Cmd_Save(-1);
+        } else {
+            OLY_ListStations(-1);
+        }
+        return qtrue;
+    }
     if (!Q_stricmp(cmd, "oly_next")) {
         if (!OLY_Enabled()) {
             G_Printf("olympics is not enabled\n");

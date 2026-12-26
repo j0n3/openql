@@ -84,7 +84,15 @@ void Touch_RaceCheckpoint(gentity_t *self, gentity_t *other, trace_t *trace) {
     gentity_t *te;
     int i;
 
-    if (!cl || level.warmupTime > 0 || OLY_Enabled()) {
+    if (!cl) {
+        return;
+    }
+    if (OLY_Enabled()) {
+        // Olympics times the map's course only in a time trial round
+        if (!OLY_RaceCourseActive()) {
+            return;
+        }
+    } else if (level.warmupTime > 0) {
         return;
     }
     ri = &cl->race;
@@ -116,6 +124,7 @@ void Touch_RaceCheckpoint(gentity_t *self, gentity_t *other, trace_t *trace) {
         ri->startTime = level.time;
         ri->racingActive = 1;
         ri->weaponUsed = 0;
+        OLY_RaceStarted(other);
         return;
     }
 
@@ -125,6 +134,19 @@ void Touch_RaceCheckpoint(gentity_t *self, gentity_t *other, trace_t *trace) {
 
     if (!self->target) {
         qboolean personalBest;
+
+        if (OLY_Enabled()) {
+            int msec = OLY_RaceFinished(other);
+
+            te = G_TempEntity(cl->ps.origin, EV_RACE_FINISH);
+            te->s.clientNum = other - g_entities;
+            te->s.time = msec;
+            te->s.generic1 = 1;
+            te->r.svFlags = SVF_BROADCAST;
+            ri->nextRacePoint = NULL;
+            ri->racingActive = 0;
+            return;
+        }
 
         for (i = 0; i < level.numPlayingClients; i++) {
             if (cl->pers.teamState.flagsince ==
