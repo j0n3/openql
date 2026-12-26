@@ -1627,3 +1627,7 @@ void G_SetMatchGUID(void);
 void STAT_ResetMedals(void);
 int STAT_MedalTotal(gentity_t* ent, const char* medal);
 uint64_t trap_GetSteamID(int clientNum);
+qboolean trap_IsSteamAuthenticated(int clientNum);
+extern int g_engineApiVersion;
+
+#include "g_olympics.h"

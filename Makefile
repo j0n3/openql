@@ -2107,6 +2107,8 @@ Q3GOBJ_ = \
   $(B)/$(BASEGAME)/game/g_gametype_har.o \
   $(B)/$(BASEGAME)/game/g_gametype_obelisk.o \
   $(B)/$(BASEGAME)/game/g_gametype_race.o \
+  $(B)/$(BASEGAME)/game/g_gametype_olympics.o \
+  $(B)/$(BASEGAME)/game/g_olympics_records.o \
   $(B)/$(BASEGAME)/game/g_gametype_rr.o \
   $(B)/$(BASEGAME)/game/g_gametype_tdm.o \
   $(B)/$(BASEGAME)/game/g_unlagged.o \

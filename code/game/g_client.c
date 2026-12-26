@@ -1117,6 +1117,7 @@ void ClientBegin(int clientNum) {
     switch (g_gametype.integer) {
     case GT_RACE:
         RACE_ClientBegin(ent);
+        OLY_ClientBegin(ent);
         break;
     case GT_CA:
     case GT_AD:
@@ -1567,6 +1568,7 @@ void ClientSpawn(gentity_t* ent) {
     }
 
     G_SpawnLoadout(ent, spawnPoint);
+    OLY_ClientSpawn(ent);
 
     trap_GetUsercmd(client - level.clients, &ent->client->pers.cmd);
     SetClientViewAngle(ent, spawn_angles);
@@ -1589,7 +1591,7 @@ void ClientSpawn(gentity_t* ent) {
     ClientThink(ent - g_entities);
 
     if (client->ps.pm_type != PM_SPECTATOR) {
-        if (g_grantItemOnSpawn.string[0]) {
+        if (g_grantItemOnSpawn.string[0] && !OLY_Enabled()) {
             char grant[1024];
             char* tok;
 
@@ -1647,6 +1649,8 @@ void ClientDisconnect(int clientNum) {
     if (!ent->client || ent->client->pers.connected == CON_DISCONNECTED) {
         return;
     }
+
+    OLY_ClientDisconnect(ent);
 
     if (g_gametype.integer == GT_DUEL) {
         DuelScoreboardMessage(ent);

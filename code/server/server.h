@@ -167,7 +167,7 @@ typedef struct client_s {
     int rageQuit;
     int serverIdSequence;
     int oldServerTime;
-    int _padding;
+    int steamAuthed;  // Steam confirmed the ticket for steam_id (or local host)
     uint64_t steam_id;
 } client_t;
 

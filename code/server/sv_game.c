@@ -876,6 +876,19 @@ static qboolean SV_GI_VerifySteamAuth(int clientNum) {
     return qtrue;
 }
 
+static qboolean SV_GI_IsSteamAuthenticated(int clientNum) {
+    client_t* cl;
+
+    if (clientNum < 0 || clientNum >= sv_maxclients->integer) {
+        return qfalse;
+    }
+    cl = &svs.clients[clientNum];
+    if (cl->state < CS_CONNECTED || !cl->steam_id || cl->netchan.remoteAddress.type == NA_BOT) {
+        return qfalse;
+    }
+    return cl->steamAuthed ? qtrue : qfalse;
+}
+
 static void SV_GI_GetServerSteamID(char *buf, int size) {
     if (buf && size > 0) buf[0] = '\0';
 }
@@ -1081,6 +1094,7 @@ static void SV_PopulateGameImports(void) {
     sv_gameImports.trap_FactoryExists          = SV_GI_FactoryExists;
     sv_gameImports.trap_GenerateMatchGUID      = SV_GI_GenerateMatchGUID;
     sv_gameImports.trap_StatsEvent             = SV_GI_StatsEvent;
+    sv_gameImports.trap_IsSteamAuthenticated   = SV_GI_IsSteamAuthenticated;
 }
 
 static void SV_UnloadGameLibrary(void) {
@@ -1295,7 +1309,9 @@ static void SV_LoadGameProgs(void) {
 
     SV_PopulateGameImports();
     memset(sv_vmMainTable, 0, sizeof(sv_vmMainTable));
-    sv_apiVersion = 0;
+    // In: the engine's API version, so a newer game DLL knows which imports exist.
+    // Out: the game DLL's own version.
+    sv_apiVersion = GAME_API_VERSION;
     dllEntry(sv_vmMainTable, &sv_gameImports, &sv_apiVersion);
 
     Com_Printf("Game DLL loaded, API version %d\n", sv_apiVersion);

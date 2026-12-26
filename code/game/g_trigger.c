@@ -177,6 +177,7 @@ void Use_target_push(gentity_t* self, gentity_t* other, gentity_t* activator) {
     }
 
     VectorCopy(self->s.origin2, activator->client->ps.velocity);
+    OLY_ClientPushed(activator, self, self);
 
     if (activator->fly_sound_debounce_time < level.time) {
         activator->fly_sound_debounce_time = level.time + 1500;

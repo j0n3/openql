@@ -980,6 +980,9 @@ void G_RespawnKey(int keyTag) {
 }
 
 void Touch_Item(gentity_t* ent, gentity_t* other, trace_t* trace) {
+    if (OLY_Enabled()) {
+        return;  // every player has the event's loadout only
+    }
     int respawn;
     qboolean predict;
 

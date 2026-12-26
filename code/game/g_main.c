@@ -1017,6 +1017,8 @@ int G_ClientScore(int clientNum);
 
 Q_EXPORT void dllEntry(void **vmMainOut, gameImport_t *syscallTable, int *apiVersion) {
     imports = syscallTable;
+    // Engines before API 11 pass 0 here and lack the newer imports.
+    g_engineApiVersion = *apiVersion;
 
     vmMainOut[GAME_SHUTDOWN]                = (void *)G_ShutdownGame;
     vmMainOut[GAME_RUN_FRAME]               = (void *)G_RunFrame;
@@ -1303,6 +1305,8 @@ void G_RegisterCvars(void) {
 
     trap_Cvar_Set("g_customSettings", va("%i", g_customSettingsFlags));
     trap_SetConfigstring(CS_CUSTOM_SETTINGS, va("%i", g_customSettingsFlags));
+
+    OLY_RegisterCvars();
 }
 
 static const char* const g_announcedCvars[] = {
@@ -1673,11 +1677,14 @@ void G_InitGame(int levelTime, int randomSeed, int restart) {
     G_SendArmorInfo();
     G_SendWeaponInfo();
     G_SendPlayerInfo();
+
+    OLY_Init();
 }
 
 void G_ShutdownGame(int restart) {
     char exitMsg[1024];
 
+    OLY_Shutdown();
     G_SaveAccessList();
     G_Printf("==== ShutdownGame ====\n");
 
@@ -1812,6 +1819,9 @@ int QDECL SortRanks(const void* a, const void* b) {
         return -1;
     }
 
+    if (g_gametype.integer == GT_RACE && OLY_Enabled()) {
+        return OLY_CompareScores(ca->ps.persistant[PERS_SCORE], cb->ps.persistant[PERS_SCORE]);
+    }
     if (g_gametype.integer == GT_RACE) {
         if (ca->ps.persistant[PERS_SCORE] > cb->ps.persistant[PERS_SCORE]) {
             return 1;
@@ -3746,6 +3756,8 @@ void G_RunFrame(int levelTime) {
     } else if (g_gametype.integer == GT_FREEZE) {
         Freeze_Think();
     }
+
+    OLY_RunFrame();
 
     CheckExitRules();
 

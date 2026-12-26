@@ -525,6 +525,15 @@ int trap_GeneticParentsAndChildSelection(int numranks, float* ranks, int* parent
     return imports->trap_GeneticParentsAndChildSelection(numranks, ranks, parent1, parent2, child);
 }
 
+int g_engineApiVersion;
+
+qboolean trap_IsSteamAuthenticated(int clientNum) {
+    if (g_engineApiVersion < GAME_API_STEAM_AUTH || !imports->trap_IsSteamAuthenticated) {
+        return qfalse;
+    }
+    return imports->trap_IsSteamAuthenticated(clientNum);
+}
+
 uint64_t trap_GetSteamID(int clientNum) {
     return imports->trap_GetSteamID(clientNum);
 }

@@ -979,6 +979,8 @@ void ClientThink_real(gentity_t* ent) {
 
     ClientImpacts(ent, &pm);
 
+    OLY_ClientPostThink(ent);
+
     if (ent->client->ps.eventSequence != oldEventSequence) {
         ent->eventTime = level.time;
     }

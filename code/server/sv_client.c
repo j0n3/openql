@@ -34,11 +34,14 @@ void SV_SteamAuthResponse(uint64_t steamId, int response) {
     for (i = 0; i < sv_maxclients->integer; i++) {
         client_t* cl = &svs.clients[i];
 
-        if (cl->state == CS_FREE || cl->steam_id != steamId) {
+        // a slot held after a disconnect (zombie) is not the player any more
+        if (cl->state < CS_CONNECTED || cl->steam_id != steamId) {
             continue;
         }
         if (response == 0) {
-            return;
+            cl->steamAuthed = qtrue;
+            Com_DPrintf("Steam authenticated client %d (steam id %llu)\n", i, (unsigned long long)steamId);
+            continue;  // mark every live slot with this id
         }
         reason = Steam_AuthResponseName(response);
         if (reason) {
@@ -46,6 +49,9 @@ void SV_SteamAuthResponse(uint64_t steamId, int response) {
         } else {
             SV_DropClient(cl, va("Failed to authenticate with Steam: (Err:%i)", response));
         }
+        return;
+    }
+    if (response == 0) {
         return;
     }
     Com_Printf("Steam OnValidateAuthTicketResponse: couldn't match auth response to a client\n");
@@ -325,6 +331,8 @@ gotnewcl:
             SV_SteamStatsAddUser(steamId);
         }
         newcl->steam_id = steamId;
+        // The local host is the server owner: its own Steam id needs no ticket check.
+        newcl->steamAuthed = (from.type == NA_LOOPBACK && steamId != 0);
         Info_SetValueForKey(userinfo, "steam", va("%llu", (unsigned long long)steamId));
     }
 

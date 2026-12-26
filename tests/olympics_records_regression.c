@@ -1,0 +1,342 @@
+/*
+ * Olympics records: player files, personal bests and server boards.
+ * Links the release game objects with stubbed engine calls that read and
+ * write real files under a temporary directory. From the repository root:
+ *
+ * b=build/release-darwin-arm64/baseq3   (or build/release-linux-x86_64/baseq3)
+ * cc -DQAGAME tests/olympics_records_regression.c "$b"/game/g_olympics_records.o "$b"/game/g_json.o \
+ *    "$b"/qcommon/q_{math,shared}.o -lm -o build/olympics-records-test && build/olympics-records-test
+ */
+#include "../code/game/g_local.h"
+#undef NDEBUG  /* the checks below do real work */
+#include <assert.h>
+#include <dirent.h>
+#include <errno.h>
+#include <stdio.h>
+#include <stdlib.h>
+#include <sys/stat.h>
+#include <unistd.h>
+
+gentity_t g_entities[MAX_GENTITIES];
+
+static char root[512];
+static FILE *files[64];
+static char lastPrint[4096];
+
+void QDECL Com_Error(int level, const char *error, ...) {
+    (void)level;
+    fprintf(stderr, "Com_Error: %s\n", error);
+    abort();
+}
+
+void QDECL Com_Printf(const char *msg, ...) {
+    (void)msg;
+}
+
+void QDECL G_Printf(const char *fmt, ...) {
+    va_list ap;
+
+    va_start(ap, fmt);
+    vprintf(fmt, ap);
+    va_end(ap);
+}
+
+void trap_SendServerCommand(int clientNum, const char *text) {
+    (void)clientNum;
+    Q_strcat(lastPrint, sizeof(lastPrint), text);
+}
+
+// the clock moves one second per call, so every mark has its own time
+int trap_RealTime(qtime_t *qtime) {
+    static int seconds;
+
+    memset(qtime, 0, sizeof(*qtime));
+    qtime->tm_year = 126;
+    qtime->tm_mon = 11;
+    qtime->tm_mday = 26;
+    qtime->tm_hour = 16 + seconds / 3600;
+    qtime->tm_min = (seconds / 60) % 60;
+    qtime->tm_sec = seconds % 60;
+    seconds++;
+    return 0;
+}
+
+static void MakeDirs(const char *path) {
+    char tmp[1024];
+    char *p;
+
+    Q_strncpyz(tmp, path, sizeof(tmp));
+    for (p = tmp + strlen(root) + 1; *p; p++) {
+        if (*p == '/') {
+            *p = '\0';
+            mkdir(tmp, 0755);
+            *p = '/';
+        }
+    }
+}
+
+int trap_FS_FOpenFile(const char *qpath, fileHandle_t *f, fsMode_t mode) {
+    char path[1024];
+    FILE *fp;
+    int h;
+    long len;
+
+    snprintf(path, sizeof(path), "%s/%s", root, qpath);
+    if (mode == FS_WRITE) {
+        MakeDirs(path);
+    }
+    fp = fopen(path, mode == FS_WRITE ? "wb" : "rb");
+    if (!fp) {
+        *f = 0;
+        return -1;
+    }
+    for (h = 1; h < 64 && files[h]; h++) {
+    }
+    assert(h < 64);
+    files[h] = fp;
+    *f = h;
+    if (mode != FS_READ) {
+        return 0;
+    }
+    fseek(fp, 0, SEEK_END);
+    len = ftell(fp);
+    fseek(fp, 0, SEEK_SET);
+    return (int)len;
+}
+
+void trap_FS_Read(void *buffer, int len, fileHandle_t f) {
+    fread(buffer, 1, len, files[f]);
+}
+
+void trap_FS_Write(const void *buffer, int len, fileHandle_t f) {
+    fwrite(buffer, 1, len, files[f]);
+}
+
+void trap_FS_FCloseFile(fileHandle_t f) {
+    fclose(files[f]);
+    files[f] = NULL;
+}
+
+int trap_FS_GetFileList(const char *path, const char *extension, char *listbuf, int bufsize) {
+    char dirPath[1024];
+    DIR *d;
+    struct dirent *de;
+    int count = 0, used = 0;
+
+    snprintf(dirPath, sizeof(dirPath), "%s/%s", root, path);
+    d = opendir(dirPath);
+    if (!d) {
+        return 0;
+    }
+    while ((de = readdir(d)) != NULL) {
+        int n = (int)strlen(de->d_name);
+        int e = (int)strlen(extension);
+
+        if (n <= e || strcmp(de->d_name + n - e, extension) || used + n + 1 > bufsize) {
+            continue;
+        }
+        memcpy(listbuf + used, de->d_name, n + 1);
+        used += n + 1;
+        count++;
+    }
+    closedir(d);
+    return count;
+}
+
+// "laptime" is the one lower-is-better event in these tests
+qboolean OLY_EventHigherIsBetter(const char *eventName) {
+    return Q_stricmp(eventName, "laptime") != 0;
+}
+
+const char *OLY_FormatScore(const char *eventName, int score) {
+    (void)eventName;
+    return va("%d", score);
+}
+
+static const char *LJ = "longjump@*#r1-deadbeef";
+static const char *LAP = "laptime@campgrounds#r1-deadbeef";
+
+static void ExpectBoard(olyPool_t pool, const char *key, int count, const uint64_t *ids, const int *scores) {
+    const olyRecord_t *recs;
+    int n = OLYR_Board(pool, key, &recs), i;
+
+    if (n != count) {
+        fprintf(stderr, "board %s: %d rows, expected %d\n", key, n, count);
+        assert(0);
+    }
+    for (i = 0; i < count; i++) {
+        if (recs[i].steamId != ids[i] || recs[i].score != scores[i]) {
+            fprintf(stderr, "board %s row %d: %llu %d, expected %llu %d\n", key, i,
+                    (unsigned long long)recs[i].steamId, recs[i].score, (unsigned long long)ids[i], scores[i]);
+            assert(0);
+        }
+    }
+}
+
+static int ReadFile(const char *qpath, char *out, int size) {
+    char path[1024];
+    FILE *fp;
+    int n;
+
+    snprintf(path, sizeof(path), "%s/%s", root, qpath);
+    fp = fopen(path, "rb");
+    if (!fp) {
+        return -1;
+    }
+    n = (int)fread(out, 1, size - 1, fp);
+    out[n] = '\0';
+    fclose(fp);
+    return n;
+}
+
+int main(void) {
+    const uint64_t A = 76561198000000001ull, B = 76561198000000002ull, C = 76561198000000003ull;
+    char text[8192];
+    int score, gold, silver, bronze, i;
+
+    snprintf(root, sizeof(root), "%s/olympics-records-XXXXXX", getenv("TMPDIR") ? getenv("TMPDIR") : "/tmp");
+    assert(mkdtemp(root));
+
+    OLYR_Init();  // empty directory: no boards
+
+    // first mark: personal best and server record
+    assert(OLYR_Submit(OLY_POOL_VERIFIED, A, "Alpha", LJ, 15000) == (OLYR_NEW_PB | OLYR_NEW_RECORD));
+    // a worse mark changes nothing
+    assert(OLYR_Submit(OLY_POOL_VERIFIED, A, "Alpha", LJ, 14000) == 0);
+    // a better one is both again
+    assert(OLYR_Submit(OLY_POOL_VERIFIED, A, "Alpha", LJ, 16000) == (OLYR_NEW_PB | OLYR_NEW_RECORD));
+    // B below A: personal best only
+    assert(OLYR_Submit(OLY_POOL_VERIFIED, B, "Bravo", LJ, 15500) == OLYR_NEW_PB);
+    {
+        uint64_t ids[] = {A, B};
+        int scores[] = {16000, 15500};
+        ExpectBoard(OLY_POOL_VERIFIED, LJ, 2, ids, scores);
+    }
+    // B takes the record; A keeps one row
+    assert(OLYR_Submit(OLY_POOL_VERIFIED, B, "Bravo", LJ, 16500) == (OLYR_NEW_PB | OLYR_NEW_RECORD));
+    {
+        uint64_t ids[] = {B, A};
+        int scores[] = {16500, 16000};
+        ExpectBoard(OLY_POOL_VERIFIED, LJ, 2, ids, scores);
+    }
+    // a tie keeps the older mark ahead
+    assert(OLYR_Submit(OLY_POOL_VERIFIED, C, "Charlie", LJ, 16500) == OLYR_NEW_PB);
+    {
+        uint64_t ids[] = {B, C, A};
+        int scores[] = {16500, 16500, 16000};
+        ExpectBoard(OLY_POOL_VERIFIED, LJ, 3, ids, scores);
+    }
+
+    // lower is better for lap times
+    assert(OLYR_Submit(OLY_POOL_VERIFIED, A, "Alpha", LAP, 30000) == (OLYR_NEW_PB | OLYR_NEW_RECORD));
+    assert(OLYR_Submit(OLY_POOL_VERIFIED, A, "Alpha", LAP, 31000) == 0);
+    assert(OLYR_Submit(OLY_POOL_VERIFIED, B, "Bravo", LAP, 29000) == (OLYR_NEW_PB | OLYR_NEW_RECORD));
+    {
+        uint64_t ids[] = {B, A};
+        int scores[] = {29000, 30000};
+        ExpectBoard(OLY_POOL_VERIFIED, LAP, 2, ids, scores);
+    }
+
+    // unverified marks stay in their own pool
+    assert(OLYR_Submit(OLY_POOL_UNVERIFIED, C, "Charlie", LJ, 99000) == (OLYR_NEW_PB | OLYR_NEW_RECORD));
+    {
+        uint64_t ids[] = {B, C, A};
+        int scores[] = {16500, 16500, 16000};
+        ExpectBoard(OLY_POOL_VERIFIED, LJ, 3, ids, scores);
+    }
+    assert(OLYR_PersonalBest(OLY_POOL_VERIFIED, C, LJ, &score) && score == 16500);
+    assert(OLYR_PersonalBest(OLY_POOL_UNVERIFIED, C, LJ, &score) && score == 99000);
+    assert(ReadFile("olympics/unverified/players/76561198000000003.json", text, sizeof(text)) > 0);
+
+    // round results: attempts add up, medals count
+    OLYR_RoundResult(OLY_POOL_VERIFIED, A, "Alpha", LJ, 7, OLY_MEDAL_GOLD);
+    OLYR_RoundResult(OLY_POOL_VERIFIED, A, "Alpha", LJ, 3, OLY_MEDAL_SILVER);
+    OLYR_RoundResult(OLY_POOL_VERIFIED, A, "Alpha", LJ, 1, OLY_MEDAL_NONE);
+    OLYR_Medals(OLY_POOL_VERIFIED, A, &gold, &silver, &bronze);
+    assert(gold == 1 && silver == 1 && bronze == 0);
+    assert(ReadFile("olympics/players/76561198000000001.json", text, sizeof(text)) > 0);
+    assert(strstr(text, "\"attempts\" : 11"));
+    assert(strstr(text, "\"steamId\" : \"76561198000000001\""));
+    // no file, no round result written
+    OLYR_RoundResult(OLY_POOL_VERIFIED, 42, "Nobody", LJ, 5, OLY_MEDAL_GOLD);
+    assert(ReadFile("olympics/players/42.json", text, sizeof(text)) < 0);
+
+    // awkward names survive the round trip
+    assert(OLYR_Submit(OLY_POOL_VERIFIED, C, "Ch\"ar\\lie^1x", LAP, 28000) ==
+           (OLYR_NEW_PB | OLYR_NEW_RECORD));
+
+    // a fresh map start rebuilds the boards from the files alone
+    OLYR_Init();
+    {
+        uint64_t ids[] = {B, C, A};
+        int scores[] = {16500, 16500, 16000};
+        ExpectBoard(OLY_POOL_VERIFIED, LJ, 3, ids, scores);
+    }
+    {
+        const olyRecord_t *recs;
+        assert(OLYR_Board(OLY_POOL_VERIFIED, LAP, &recs) == 3);
+        assert(recs[0].steamId == C && !strcmp(recs[0].name, "Ch\"ar\\lie^1x"));
+    }
+    {
+        uint64_t ids[] = {C};
+        int scores[] = {99000};
+        ExpectBoard(OLY_POOL_UNVERIFIED, LJ, 1, ids, scores);
+    }
+
+    // the board keeps the best ten
+    for (i = 0; i < 12; i++) {
+        OLYR_Submit(OLY_POOL_VERIFIED, 1000 + i, va("P%d", i), "strafe@dm6#r1-1", 10000 + i * 100);
+    }
+    {
+        const olyRecord_t *recs;
+        assert(OLYR_Board(OLY_POOL_VERIFIED, "strafe@dm6#r1-1", &recs) == OLYR_TOP);
+        assert(recs[0].steamId == 1011 && recs[0].score == 11100);
+        assert(recs[OLYR_TOP - 1].steamId == 1002);
+        assert(!strncmp(recs[0].date, "2026-12-26 16:", 14));
+    }
+
+    // personal bests listing reaches the player
+    lastPrint[0] = '\0';
+    OLYR_PrintPersonalBests(&g_entities[0], OLY_POOL_VERIFIED, A, "longjump");
+    assert(strstr(lastPrint, "1 gold, 1 silver, 0 bronze"));
+    assert(strstr(lastPrint, LJ) && !strstr(lastPrint, LAP));
+
+    // a corrupt file is ignored, not fatal
+    {
+        char path[1024];
+        FILE *fp;
+
+        snprintf(path, sizeof(path), "%s/olympics/players/999.json", root);
+        fp = fopen(path, "wb");
+        fputs("{\"steamId\": \"999\", \"pb\": {\"x\": ", fp);
+        fclose(fp);
+        OLYR_Init();
+        ExpectBoard(OLY_POOL_VERIFIED, LJ, 3, (uint64_t[]){B, C, A}, (int[]){16500, 16500, 16000});
+
+        // and never overwritten: a new mark for that player is not saved
+        assert(OLYR_Submit(OLY_POOL_VERIFIED, 999, "Broken", LJ, 50000) == 0);
+        assert(ReadFile("olympics/players/999.json", text, sizeof(text)) > 0);
+        assert(!strcmp(text, "{\"steamId\": \"999\", \"pb\": {\"x\": "));
+    }
+
+    // a half-written main file is recovered from its backup copy
+    {
+        char path[1024];
+        FILE *fp;
+
+        snprintf(path, sizeof(path), "%s/olympics/players/76561198000000001.json", root);
+        fp = fopen(path, "wb");
+        fputs("{\"steamId\": \"7656", fp);
+        fclose(fp);
+        assert(OLYR_PersonalBest(OLY_POOL_VERIFIED, A, LJ, &score) && score == 16000);
+        OLYR_Init();
+        ExpectBoard(OLY_POOL_VERIFIED, LJ, 3, (uint64_t[]){B, C, A}, (int[]){16500, 16500, 16000});
+        // the next save rewrites both copies whole
+        assert(OLYR_Submit(OLY_POOL_VERIFIED, A, "Alpha", LJ, 17000) == (OLYR_NEW_PB | OLYR_NEW_RECORD));
+        assert(ReadFile("olympics/players/76561198000000001.json", text, sizeof(text)) > 0);
+        assert(strstr(text, "\"score\" : 17000"));
+    }
+
+    printf("olympics records: all checks passed (%s)\n", root);
+    return 0;
+}

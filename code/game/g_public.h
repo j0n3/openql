@@ -22,7 +22,9 @@ Foundation, Inc., 51 Franklin St, Fifth Floor, Boston, MA  02110-1301  USA
 #ifndef G_PUBLIC_H
 #define G_PUBLIC_H
 
-#define GAME_API_VERSION 10
+#define GAME_API_VERSION 11
+// Version 11 adds trap_IsSteamAuthenticated at the end of gameImport_t.
+#define GAME_API_STEAM_AUTH 11
 
 #define SVF_NOCLIENT 0x00000001
 
@@ -284,6 +286,9 @@ typedef struct {
      void    (*trap_StatsEvent)(uint64_t steamId, const char *type, const char *document);
 
      void    (*trap_IncrementSteamStat)(int clientNum, int stat, int amount);
+
+     // API 11: Steam confirmed this client's ticket (only present when the engine reports >= 11)
+     qboolean(*trap_IsSteamAuthenticated)(int clientNum);
 
 } gameImport_t;
 

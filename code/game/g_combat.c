@@ -1332,6 +1332,15 @@ void G_Damage(gentity_t* targ, gentity_t* inflictor, gentity_t* attacker, vec3_t
         }
     }
 
+    if (knockback && client) {
+        OLY_ClientPushed(targ, inflictor, attacker);
+    }
+
+    // Olympics: rocket jumps keep their push but cost no health
+    if (OLY_AbsorbSelfDamage(targ, attacker)) {
+        return;
+    }
+
     if (g_gametype.integer == GT_RR && g_rrInfected.integer && attacker->client &&
         attacker->client->sess.sessionTeam == TEAM_RED && mod == MOD_GAUNTLET) {
         damage = 666;

@@ -84,7 +84,7 @@ void Touch_RaceCheckpoint(gentity_t *self, gentity_t *other, trace_t *trace) {
     gentity_t *te;
     int i;
 
-    if (!cl || level.warmupTime > 0) {
+    if (!cl || level.warmupTime > 0 || OLY_Enabled()) {
         return;
     }
     ri = &cl->race;

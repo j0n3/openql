@@ -775,6 +775,8 @@ void CalcMuzzlePointOrigin(gentity_t* ent, vec3_t origin, vec3_t forward, vec3_t
 }
 
 void FireWeapon(gentity_t* ent) {
+    OLY_WeaponFired(ent);
+
     if (ent->client->ps.powerups[PW_QUAD]) {
         s_quadFactor = g_quadDamageFactor.value;
     } else if (ent->client->ps.stats[STAT_RUNE] == 3) {
