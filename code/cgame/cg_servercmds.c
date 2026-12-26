@@ -163,6 +163,18 @@ static int CG_ParseTeamPickups(int i, qboolean ctf) {
     return i;
 }
 
+static void CG_SetTeamScore(const score_t* score) {
+    clientInfo_t* ci = &cgs.clientinfo[score->client];
+
+    ci->score = score->score;
+    if (ci->team != score->team) {
+        ci->team = score->team;
+        if (ci->infoValid) {
+            cg.reloadOtherClients = qtrue;
+        }
+    }
+}
+
 static void CG_ParseScores_Tdm(void) {
     int i, n;
 
@@ -198,8 +210,7 @@ static void CG_ParseScores_Tdm(void) {
         if (sp->client < 0 || sp->client >= MAX_CLIENTS) {
             sp->client = 0;
         }
-        cgs.clientinfo[sp->client].score = sp->score;
-        cgs.clientinfo[sp->client].team = sp->team;
+        CG_SetTeamScore(sp);
     }
     cg.numScores = n;
     CG_SetScoreboardSelection();
@@ -232,8 +243,7 @@ static int CG_ParseScoreEntries_Ca(int i, int n) {
         if (sp->client < 0 || sp->client >= MAX_CLIENTS) {
             sp->client = 0;
         }
-        cgs.clientinfo[sp->client].score = sp->score;
-        cgs.clientinfo[sp->client].team = sp->team;
+        CG_SetTeamScore(sp);
     }
     return n;
 }
@@ -289,8 +299,7 @@ static void CG_ParseScores_Ctf(void) {
         if (sp->client < 0 || sp->client >= MAX_CLIENTS) {
             sp->client = 0;
         }
-        cgs.clientinfo[sp->client].score = sp->score;
-        cgs.clientinfo[sp->client].team = sp->team;
+        CG_SetTeamScore(sp);
     }
     cg.numScores = n;
     CG_SetScoreboardSelection();
@@ -333,8 +342,7 @@ static void CG_ParseScores_Ft(void) {
         if (sp->client < 0 || sp->client >= MAX_CLIENTS) {
             sp->client = 0;
         }
-        cgs.clientinfo[sp->client].score = sp->score;
-        cgs.clientinfo[sp->client].team = sp->team;
+        CG_SetTeamScore(sp);
     }
     cg.numScores = n;
     CG_SetScoreboardSelection();

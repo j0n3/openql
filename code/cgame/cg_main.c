@@ -1096,7 +1096,7 @@ void CG_UpdateCvars(void) {
             cg_forceModelModCounts[4] = cg_forceRedTeamModel.modificationCount;
             cg_forceModelModCounts[5] = cg_forceBlueTeamModel.modificationCount;
             cg_forceModelModCounts[6] = cg_fullbright.modificationCount;
-            CG_NewClientInfo(cg.clientNum);
+            CG_ReloadClientModels();
         }
         if (cg_hudFilesModCount != cg_hudFiles.modificationCount) {
             cg_hudFilesModCount = cg_hudFiles.modificationCount;

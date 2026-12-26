@@ -465,6 +465,8 @@ static void CG_CopyClientInfoModel(clientInfo_t* from, clientInfo_t* to) {
     to->modelScale = from->modelScale;
 
     to->newAnims = from->newAnims;
+    to->fixedlegs = from->fixedlegs;
+    to->fixedtorso = from->fixedtorso;
 
     memcpy(to->animations, from->animations, sizeof(to->animations));
     memcpy(to->sounds, from->sounds, sizeof(to->sounds));
@@ -757,11 +759,76 @@ void CG_UpdateAllModelScales(void) {
     }
 }
 
+static qboolean CG_BuildClientAppearance(int clientNum, const char* configstring, clientInfo_t* ci) {
+    char* p;
+    const char* skin;
+    qboolean own = qfalse;
+
+    Q_strncpyz(ci->modelName, Info_ValueForKey(configstring, "model"), sizeof(ci->modelName));
+
+    Q_strncpyz(ci->headModelName, ci->modelName, sizeof(ci->headModelName));
+    p = strchr(ci->headModelName, '/');
+
+    if (cgs.gametype >= GT_TEAM) {
+        if (p) {
+            *p = '\0';
+        }
+        skin = (ci->team == TEAM_RED) ? "red" : "blue";
+    } else if (p) {
+        *p = '\0';
+        skin = p + 1;
+    } else {
+        skin = "default";
+    }
+    Q_strncpyz(ci->headSkinName, skin, sizeof(ci->headSkinName));
+
+    if (cgs.allowCustomHeadmodels) {
+        Q_strncpyz(ci->forcedHeadModel, Info_ValueForKey(configstring, "hmodel"), sizeof(ci->forcedHeadModel));
+    } else {
+        Q_strncpyz(ci->forcedHeadModel, ci->modelName, sizeof(ci->forcedHeadModel));
+    }
+    p = strchr(ci->forcedHeadModel, '/');
+    if (p) {
+        *p = '\0';
+        Q_strncpyz(ci->forcedHeadSkin, p + 1, sizeof(ci->forcedHeadSkin));
+    } else if (cgs.gametype >= GT_TEAM) {
+        Q_strncpyz(ci->forcedHeadSkin, (ci->team == TEAM_RED) ? "red" : "blue", sizeof(ci->forcedHeadSkin));
+    } else {
+        Q_strncpyz(ci->forcedHeadSkin, "default", sizeof(ci->forcedHeadSkin));
+    }
+
+    if (clientNum != cg.clientNum ||
+        (cgs.gametype == GT_RR && (cgs.customSettings & 0x4000000) && ci->team == TEAM_RED)) {
+        CG_ResolveModelForClient(ci, clientNum);
+    } else {
+        p = strchr(ci->modelName, '/');
+        if (p) {
+            *p = '\0';
+            skin = p + 1;
+        } else {
+            skin = "default";
+        }
+        if (cgs.gametype >= GT_TEAM) {
+            if (ci->team == TEAM_RED) {
+                skin = "red";
+            } else if (ci->team == TEAM_BLUE) {
+                skin = "blue";
+            } else {
+                skin = "default";
+            }
+            Q_strncpyz(ci->forcedHeadSkin, skin, sizeof(ci->forcedHeadSkin));
+        }
+        Q_strncpyz(ci->skinName, skin, sizeof(ci->skinName));
+        own = qtrue;
+    }
+
+    return own;
+}
+
 static qboolean CG_BuildClientInfo(int clientNum, const char* configstring, clientInfo_t* info) {
     clientInfo_t newInfo;
     const char* v;
-    char* p;
-    qboolean own = qfalse;
+    qboolean own;
 
     memset(&newInfo, 0, sizeof(newInfo));
 
@@ -806,68 +873,11 @@ static qboolean CG_BuildClientInfo(int clientNum, const char* configstring, clie
     newInfo.specOnly = atoi(Info_ValueForKey(configstring, "so"));
     newInfo.playQueue = atoi(Info_ValueForKey(configstring, "pq"));
 
-    Q_strncpyz(newInfo.modelName, Info_ValueForKey(configstring, "model"), sizeof(newInfo.modelName));
-
-    Q_strncpyz(newInfo.headModelName, newInfo.modelName, sizeof(newInfo.headModelName));
-    p = strchr(newInfo.headModelName, '/');
-
     for (v = Info_ValueForKey(configstring, "st"); *v >= '0' && *v <= '9'; v++) {
         newInfo.steamId = newInfo.steamId * 10 + (uint64_t)(*v - '0');
     }
 
-    if (cgs.gametype >= GT_TEAM) {
-        if (p) {
-            *p = '\0';
-        }
-        v = (newInfo.team == TEAM_RED) ? "red" : "blue";
-    } else if (p) {
-        *p = '\0';
-        v = p + 1;
-    } else {
-        v = "default";
-    }
-    Q_strncpyz(newInfo.headSkinName, v, sizeof(newInfo.headSkinName));
-
-    if (cgs.allowCustomHeadmodels) {
-        Q_strncpyz(newInfo.forcedHeadModel, Info_ValueForKey(configstring, "hmodel"), sizeof(newInfo.forcedHeadModel));
-    } else {
-        Q_strncpyz(newInfo.forcedHeadModel, newInfo.modelName, sizeof(newInfo.forcedHeadModel));
-    }
-    p = strchr(newInfo.forcedHeadModel, '/');
-    if (p) {
-        *p = '\0';
-        Q_strncpyz(newInfo.forcedHeadSkin, p + 1, sizeof(newInfo.forcedHeadSkin));
-    } else if (cgs.gametype >= GT_TEAM) {
-        Q_strncpyz(newInfo.forcedHeadSkin, (newInfo.team == TEAM_RED) ? "red" : "blue", sizeof(newInfo.forcedHeadSkin));
-    } else {
-        Q_strncpyz(newInfo.forcedHeadSkin, "default", sizeof(newInfo.forcedHeadSkin));
-    }
-
-    if (clientNum != cg.clientNum ||
-        (cgs.gametype == GT_RR && (cgs.customSettings & 0x4000000) && newInfo.team == TEAM_RED)) {
-        CG_ResolveModelForClient(&newInfo, clientNum);
-    } else {
-        p = strchr(newInfo.modelName, '/');
-        if (p) {
-            *p = '\0';
-            v = p + 1;
-        } else {
-            v = "default";
-        }
-        if (cgs.gametype >= GT_TEAM) {
-            if (newInfo.team == TEAM_RED) {
-                v = "red";
-            } else if (newInfo.team == TEAM_BLUE) {
-                v = "blue";
-            } else {
-                v = "default";
-            }
-            Q_strncpyz(newInfo.forcedHeadSkin, v, sizeof(newInfo.forcedHeadSkin));
-        }
-        Q_strncpyz(newInfo.skinName, v, sizeof(newInfo.skinName));
-        own = qtrue;
-    }
-
+    own = CG_BuildClientAppearance(clientNum, configstring, &newInfo);
     *info = newInfo;
     return own;
 }
@@ -905,11 +915,30 @@ void CG_PrefetchClient(int clientNum, const char* configstring) {
     trap_R_PrefetchSkin(va("models/players/%s/head_%s.skin", head, info.forcedHeadSkin));
 }
 
+static void CG_RegisterClientAppearance(int clientNum, clientInfo_t* ci) {
+    qboolean lowMemory;
+
+    if (!CG_ScanForExistingClientInfo(ci)) {
+        lowMemory = trap_MemoryRemaining() < 4000000;
+
+        if (lowMemory || (cg_deferPlayers.integer && !cg.loading)) {
+            CG_SetDeferredClientInfo(clientNum, ci);
+            if (lowMemory) {
+                CG_Printf("Memory is low.  Using deferred model.\n");
+                ci->deferred = qfalse;
+            }
+        } else {
+            CG_LoadClientInfo(clientNum, ci);
+        }
+    }
+}
+
+static void CG_ReloadOtherClients(void);
+
 void CG_NewClientInfo(int clientNum) {
     clientInfo_t* ci;
     clientInfo_t newInfo;
     const char* configstring;
-    qboolean lowMemory;
 
     ci = &cgs.clientinfo[clientNum];
 
@@ -923,19 +952,7 @@ void CG_NewClientInfo(int clientNum) {
         CG_SetEndScoreboardMenu();
     }
 
-    if (!CG_ScanForExistingClientInfo(&newInfo)) {
-        lowMemory = trap_MemoryRemaining() < 4000000;
-
-        if (lowMemory || (cg_deferPlayers.integer && !cg.loading)) {
-            CG_SetDeferredClientInfo(clientNum, &newInfo);
-            if (lowMemory) {
-                CG_Printf("Memory is low.  Using deferred model.\n");
-                newInfo.deferred = qfalse;
-            }
-        } else {
-            CG_LoadClientInfo(clientNum, &newInfo);
-        }
-    }
+    CG_RegisterClientAppearance(clientNum, &newInfo);
 
     newInfo.infoValid = qtrue;
     *ci = newInfo;
@@ -946,25 +963,45 @@ void CG_NewClientInfo(int clientNum) {
     }
 }
 
-void CG_ReloadOtherClients(void) {
+static void CG_ReloadClientAppearance(int clientNum) {
+    clientInfo_t* ci = &cgs.clientinfo[clientNum];
+    const char* configstring = CG_ConfigString(CS_PLAYERS + clientNum);
+    clientInfo_t appearance = {0};
+
+    if (!ci->infoValid || !configstring[0]) {
+        return;
+    }
+
+    // Score commands can update the team before the player config string does.
+    // Rebuild only the appearance and use the same team as the scoreboard.
+    appearance.team = ci->team;
+    CG_BuildClientAppearance(clientNum, configstring, &appearance);
+    CG_RegisterClientAppearance(clientNum, &appearance);
+
+    Q_strncpyz(ci->modelName, appearance.modelName, sizeof(ci->modelName));
+    Q_strncpyz(ci->skinName, appearance.skinName, sizeof(ci->skinName));
+    Q_strncpyz(ci->headModelName, appearance.headModelName, sizeof(ci->headModelName));
+    Q_strncpyz(ci->headSkinName, appearance.headSkinName, sizeof(ci->headSkinName));
+    Q_strncpyz(ci->forcedHeadModel, appearance.forcedHeadModel, sizeof(ci->forcedHeadModel));
+    Q_strncpyz(ci->forcedHeadSkin, appearance.forcedHeadSkin, sizeof(ci->forcedHeadSkin));
+    ci->deferred = appearance.deferred;
+    CG_CopyClientInfoModel(&appearance, ci);
+}
+
+static void CG_ReloadOtherClients(void) {
     int i;
-    clientInfo_t* ci;
 
     for (i = 0; i < cgs.maxclients; i++) {
-        if (i == cg.clientNum) {
-            continue;
-        }
-        CG_NewClientInfo(i);
-        ci = &cgs.clientinfo[i];
-        if (!ci->infoValid) {
-            continue;
-        }
-        if (!Q_stricmpn(ci->modelName, "orbb", 4)) {
-            ci->modelScale = 1.0f;
-        } else {
-            CG_CalcModelScale(ci);
+        if (i != cg.clientNum) {
+            CG_ReloadClientAppearance(i);
         }
     }
+}
+
+void CG_ReloadClientModels(void) {
+    CG_ReloadClientAppearance(cg.clientNum);
+    CG_ReloadOtherClients();
+    CG_LoadDeferredPlayers();
 }
 
 void CG_LoadDeferredPlayers(void) {

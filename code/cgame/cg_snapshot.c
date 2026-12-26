@@ -117,6 +117,10 @@ void CG_SetInitialSnapshot(snapshot_t* snap) {
     CG_BuildSolidList();
 
     CG_ExecuteNewServerCommands(snap->serverCommandSequence);
+    if (cg.reloadOtherClients) {
+        cg.reloadOtherClients = qfalse;
+        CG_ReloadClientModels();
+    }
 
     CG_Respawn();
 
@@ -193,8 +197,7 @@ static void CG_TransitionSnapshot(void) {
 
     if (cg.reloadOtherClients == qtrue) {
         cg.reloadOtherClients = qfalse;
-        CG_ReloadOtherClients();
-        CG_LoadDeferredPlayers();
+        CG_ReloadClientModels();
     }
 }
 

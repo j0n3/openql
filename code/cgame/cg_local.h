@@ -2125,7 +2125,7 @@ void CG_PredictPlayerState(void);
 void CG_LoadDeferredPlayers(void);
 void CG_LoadAvatars(void);
 qhandle_t CG_PlayerAvatar(const clientInfo_t* ci);
-void CG_ReloadOtherClients(void);
+void CG_ReloadClientModels(void);
 void CG_SetEndScoreboardMenu(void);
 
 void CG_CheckEvents(centity_t* cent);
