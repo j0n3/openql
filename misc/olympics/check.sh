@@ -84,6 +84,15 @@ if [ -z "$SKIP_MAP" ]; then
             { echo "FAIL: the stadium pk3 has no shader \"$flagshader\" ($def, gen_stadium.py SHADERS)"; exit 1; }
         echo "  flag shader: $flagshader"
     done
+    # O-20: every textures/oly image the shaders use ships in the pk3, and the
+    # flag bodies are not drawn with rgbGen const, which overbright doubles
+    shaders=$(unzip -p "$root/build/olympics-map/oly_stadium.pk3" scripts/oly_stadium.shader)
+    for img in $(printf '%s\n' "$shaders" | sed -n 's/^[[:space:]]*map \(textures\/oly\/[^[:space:]]*\)/\1/p' | sort -u); do
+        unzip -l "$root/build/olympics-map/oly_stadium.pk3" "$img" > /dev/null ||
+            { echo "FAIL: the stadium pk3 has no $img (gen_stadium.py FLAG_BODIES, build_stadium.sh)"; exit 1; }
+    done
+    printf '%s\n' "$shaders" | awk '/^textures\/oly\/flag_/{f=1} f&&/rgbGen const/{bad=1} /^}/{f=0} END{exit bad}' ||
+        { echo "FAIL: a flag shader uses rgbGen const, which r_overBrightBits doubles (O-20)"; exit 1; }
 fi
 if [ -z "$SKIP_SMOKE" ]; then
     echo "== engine"
