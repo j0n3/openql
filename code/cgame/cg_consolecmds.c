@@ -401,6 +401,12 @@ static void CG_DropWeapon_f(void) {
 }
 
 static void CG_Readyup_f(void) {
+    // Olympics rounds start on their own: readying up there would only end the
+    // warmup and restart the map in the middle of a round.
+    if (cg.warmup != 0 && !CG_ReadyUpShown(cgs.olympics) && cg.predictedPlayerState.pm_type != PM_INTERMISSION) {
+        CG_Printf("Olympics rounds start on their own; there is no ready-up.\n");
+        return;
+    }
     if ((cg.warmup != 0 && cg.snap != NULL && cg.snap->ps.persistant[PERS_TEAM] != TEAM_SPECTATOR) ||
         cg.predictedPlayerState.pm_type == PM_INTERMISSION) {
         trap_SendClientCommand("readyup");

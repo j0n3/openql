@@ -3016,7 +3016,7 @@ static const char* CG_FeederItemTextRace(clientInfo_t* info, score_t* sp, int co
         case 1:
             return "";
         case 2:
-            if (cg.warmup) {
+            if (cg.warmup && CG_ReadyUpShown(cgs.olympics)) {
                 *handle = (cg.snap->ps.stats[STAT_CLIENTS_READY] & (1 << sp->client))
                     ? trap_R_RegisterShader("ui/assets/score/arrowg")
                     : trap_R_RegisterShader("ui/assets/score/arrowr");
@@ -3025,6 +3025,12 @@ static const char* CG_FeederItemTextRace(clientInfo_t* info, score_t* sp, int co
         case 3:
             return info->name;
         case 4:
+            if (cgs.olympics) {
+                static char mark[32];
+
+                CG_OlympicsFormatMark(sp->score, mark, sizeof(mark));
+                return mark;
+            }
             if (sp->score > 0 && sp->score != 0x7FFFFFFF)
                 return va("%d:%02d.%03d", sp->score / 60000, (sp->score / 1000) % 60, sp->score % 1000);
             return "";

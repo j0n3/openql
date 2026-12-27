@@ -584,6 +584,14 @@ static qboolean CG_LocalTiedAndListedFirst(void) {
     return (name[0] && !strcmp(cgs.firstPlaceName, name)) ? qtrue : qfalse;
 }
 
+// Olympics: the place lines show the round mark, " -" before there is one.
+static void CG_OlympicsPlaceScore(int score, char *out, int size) {
+    char mark[32];
+
+    CG_OlympicsFormatMark(score, mark, sizeof(mark));
+    Com_sprintf(out, size, " %s", mark[0] ? mark : "-");
+}
+
 static void CG_DrawPlaceLine(rectDef_t* rect, float scale, vec4_t color, int textStyle,
                              const char* place, const char* name, const char* score) {
     int placeW, scoreW, dotsW;
@@ -641,7 +649,9 @@ static void CG_DrawFirstPlaceScore(rectDef_t* rect, float scale, vec4_t color, i
     }
 
     if (CG_PlaceIsIndividual()) {
-        if (cgs.gametype == GT_RACE) {
+        if (cgs.olympics) {
+            CG_OlympicsPlaceScore(score, scoreText, sizeof(scoreText));
+        } else if (cgs.gametype == GT_RACE) {
             if (score != 0x7fffffff && score >= 0) {
                 Q_strncpyz(scoreText, va(" %s", CG_FormatRaceTime(score)), sizeof(scoreText));
             } else {
@@ -708,7 +718,9 @@ static void CG_DrawSecondPlaceScore(rectDef_t* rect, float scale, vec4_t color, 
         }
 
         Q_strncpyz(placeText, va("%d. ", place), sizeof(placeText));
-        if (cgs.gametype == GT_RACE) {
+        if (cgs.olympics) {
+            CG_OlympicsPlaceScore(score, scoreText, sizeof(scoreText));
+        } else if (cgs.gametype == GT_RACE) {
             if (score != 0x7fffffff && score > 0) {
                 Q_strncpyz(scoreText, va(" %s", CG_FormatRaceTime(score)), sizeof(scoreText));
             } else {
@@ -3245,7 +3257,9 @@ static void CG_DrawGameTypeMap(rectDef_t *rect, float scale, vec4_t color, int t
 static void CG_DrawWinCondition(rectDef_t *rect, float scale, vec4_t color, int textStyle) {
     const char *s;
 
-    if (cgs.gametype == GT_RACE) {
+    if (cgs.olympics) {
+        s = "Best mark of each event wins its round";
+    } else if (cgs.gametype == GT_RACE) {
         s = "Fastest race time within the time limit";
     } else if (cgs.timelimit == 0 ||
                (cg.time - cgs.levelStartTime) < cgs.timelimit * 60000) {
@@ -3727,7 +3741,12 @@ static void CG_DrawScoreByOwnerDraw(int ownerDraw, rectDef_t *rect, float scale,
         return;
     }
 
-    if (cgs.gametype == GT_RACE) {
+    if (cgs.olympics) {
+        CG_OlympicsFormatMark(score, buf, sizeof(buf));
+        if (!buf[0]) {
+            Q_strncpyz(buf, "-", sizeof(buf));
+        }
+    } else if (cgs.gametype == GT_RACE) {
         if (score != 0x7fffffff && score >= 0) {
             Q_strncpyz(buf, CG_FormatRaceTime(score), sizeof(buf));
         } else {

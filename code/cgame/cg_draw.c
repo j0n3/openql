@@ -3160,7 +3160,7 @@ static void CG_DrawWarmup(void) {
 						  ITEM_TEXTSTYLE_SHADOWED);
 	}
 
-	if (cgs.clientinfo[cg.clientNum].team == TEAM_SPECTATOR) {
+	if (cgs.clientinfo[cg.clientNum].team == TEAM_SPECTATOR || !CG_ReadyUpShown(cgs.olympics)) {
 		return;
 	}
 	if (cgs.gametype < GT_TEAM ? teamCounts[TEAM_FREE] < 2

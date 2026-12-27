@@ -1,6 +1,7 @@
 /*
  * Olympics HUD: the cgame decides from the serverinfo whether Olympics is on,
- * and which race HUD items it hides then. From the repository root:
+ * which race HUD items it hides then, whether it shows ready-up, and how the
+ * scoreboard prints a round mark. From the repository root:
  *
  * b=build/release-darwin-arm64/baseq3   (or build/release-linux-x86_64/baseq3)
  * cc -DCGAME tests/olympics_hud_regression.c "$b"/qcommon/q_{math,shared}.o -lm \
@@ -13,6 +14,7 @@
 #include <assert.h>
 #include <stdio.h>
 #include <stdlib.h>
+#include <string.h>
 
 void QDECL Com_Error(int level, const char *error, ...) {
     (void)level;
@@ -46,6 +48,37 @@ int main(void) {
     assert(!CG_OlympicsHidesHudItem("trace"));
     assert(!CG_OlympicsHidesHudItem(""));
     assert(!CG_OlympicsHidesHudItem(NULL));
+
+    /* Ready-up only starts a match; Olympics rounds start on their own. */
+    assert(CG_ReadyUpShown(qfalse));
+    assert(!CG_ReadyUpShown(qtrue));
+
+    /* Marks come in thousandths of the event's unit; the unit is unknown here. */
+    {
+        char buf[32];
+
+        CG_OlympicsFormatMark(8123, buf, sizeof(buf));
+        assert(!strcmp(buf, "8.123"));
+        CG_OlympicsFormatMark(8120, buf, sizeof(buf));
+        assert(!strcmp(buf, "8.12"));
+        CG_OlympicsFormatMark(8100, buf, sizeof(buf));
+        assert(!strcmp(buf, "8.1"));
+        CG_OlympicsFormatMark(7000, buf, sizeof(buf));
+        assert(!strcmp(buf, "7"));
+        CG_OlympicsFormatMark(0, buf, sizeof(buf));
+        assert(!strcmp(buf, "0"));
+        CG_OlympicsFormatMark(12, buf, sizeof(buf));
+        assert(!strcmp(buf, "0.012"));
+        CG_OlympicsFormatMark(125340, buf, sizeof(buf));
+        assert(!strcmp(buf, "125.34"));
+        /* No mark: OLY_NO_SCORE in PERS_SCORE, -1 in scores_race. */
+        CG_OlympicsFormatMark(0x7fffffff, buf, sizeof(buf));
+        assert(!strcmp(buf, ""));
+        CG_OlympicsFormatMark(-1, buf, sizeof(buf));
+        assert(!strcmp(buf, ""));
+        CG_OlympicsFormatMark(8123, buf, 4);
+        assert(!strcmp(buf, "8.1"));
+    }
 
     printf("olympics hud regression OK\n");
     return 0;
