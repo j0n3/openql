@@ -36,7 +36,27 @@ Foundation, Inc., 51 Franklin St, Fifth Floor, Boston, MA  02110-1301  USA
 dialogResult_t Sys_Dialog( dialogType_t type, const char *message, const char *title )
 {
 	dialogResult_t result = DR_OK;
-	NSAlert *alert = [NSAlert new];
+	NSAlert *alert;
+
+	if( Com_Headless() || Cvar_VariableIntegerValue( "dedicated" ) )
+	{
+		/* Nobody is there to answer a modal alert: take the cautious choice
+		   and say so in the log, as sys_unix.c does. */
+		Com_Printf( "%s: %s\n", title, message );
+		switch( type )
+		{
+			case DT_YES_NO:
+				Com_Printf( "(headless: answered No)\n" );
+				return DR_NO;
+			case DT_OK_CANCEL:
+				Com_Printf( "(headless: answered Cancel)\n" );
+				return DR_CANCEL;
+			default:
+				return DR_OK;
+		}
+	}
+
+	alert = [NSAlert new];
 
 	[alert setMessageText: [NSString stringWithUTF8String: title]];
 	[alert setInformativeText: [NSString stringWithUTF8String: message]];
