@@ -204,6 +204,7 @@ En `oly_stadium` todas las estaciones vienen ya en el pk3. Solo hay que colocarl
 | `oly_requireSteamAuth` | 1 | 1: solo se guardan las marcas con SteamID verificado. 0: las demás se guardan aparte, como no verificadas. |
 | `oly_strafeTime` | 5 | Segundos de la prueba `strafe`. |
 | `oly_runUp` | 256 | Carrerilla máxima del salto de longitud en mapas sin estación. |
+| `oly_botPilot` | 1 | Los bots corren las pruebas que saben hacer (salto de longitud, contrarreloj y sprint) con las mismas reglas que los jugadores. 0: se quedan quietos. |
 | `oly_landMarkTime` | 8 | Segundos que la bandera roja marca dónde cayó un salto de longitud (0: sin bandera). El siguiente intento del mismo jugador la quita antes. |
 
 Con `sv_cheats 1` no se guarda ninguna marca.
@@ -214,6 +215,7 @@ Con `sv_cheats 1` no se guarda ninguna marca.
 
 - **Dónde se guardan:** cada jugador tiene un fichero `olympics/players/<steamid>.json` con sus mejores marcas, intentos y medallas. Las marcas no verificadas van a `olympics/unverified/players/`.
 - **Qué marcas se comparan:** cada marca se guarda bajo una clave con la prueba, el mapa (o la estación) y una huella de las reglas. Así solo se comparan marcas hechas en las mismas condiciones. Si cambia la física del servidor (gravedad, velocidad…), la huella cambia y las marcas empiezan de cero.
+- **Bots:** aparecen en la clasificación de la ronda, pero nunca se guardan sus marcas (ni récords ni marcas personales) y no ganan medallas: las medallas son para los tres primeros jugadores humanos, y para el mínimo de `oly_minMedalPlayers` solo cuentan humanos.
 - **Pruebas sin récords:** las de eliminación, como `icefall`, no guardan récords porque la marca depende de los rivales. Las medallas sí se guardan.
 
 ---
@@ -226,7 +228,7 @@ El mapa es un **prototipo**: está generado por script y todavía no se ha proba
 - **Pista:** el rojo de las calles sale demasiado oscuro, casi granate.
 - **Gradas:** quedan en sombra bajo la cubierta y se ven oscuras.
 - **Borde del mapa:** desde fuera del estadio, el césped se corta de golpe donde empiezan los muros de cielo.
-- **Bots:** el mapa no tiene fichero de navegación (`.aas`), así que no hay bots.
+- **Bots:** corren el salto de longitud, la contrarreloj y el sprint (`oly_botPilot`). En las demás pruebas se quedan quietos en la salida; como los jugadores se atraviesan, no estorban.
 - **Instalación de prueba en Titan:** el `pak01.pk3` es el de la nightly, mientras que el ejecutable y los módulos se compilaron con el código de las Olimpiadas.
 
 Los pantallazos se hicieron con `r_vertexLight 0`, `r_picmip 0` y `r_fastsky 0`. Con un preset competitivo (vertex light, picmip alto) el mapa se ve casi negro.

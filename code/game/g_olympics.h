@@ -45,6 +45,7 @@ void OLY_SpawnPoint(gentity_t *ent, vec3_t origin, vec3_t angles);
 qboolean OLY_RaceCourseActive(void);
 void OLY_RaceStarted(gentity_t *ent);
 int OLY_RaceFinished(gentity_t *ent);
+qboolean OLY_BotCommand(int clientNum, usercmd_t *ucmd);
 
 // g_olympics_stations.c
 // A station: where an event takes place on this map. Two points, each a

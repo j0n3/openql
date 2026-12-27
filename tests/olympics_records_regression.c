@@ -216,9 +216,44 @@ static void ExpectDelta(int score, int pb, int decimals, const char *want) {
     }
 }
 
+// Bots (O-13): when the pilot jumps, and who gets the medals.
+static void TestBotRules(void) {
+    int medal[8];
+    qboolean bot[8];
+
+    // jump on the last frame that still lands on the runway: two frames of margin
+    CHECK("bot jump far from the line", !OLY_BotJumpNow(-200, 320, 0.025f));
+    CHECK("bot jump in reach", OLY_BotJumpNow(-15, 320, 0.025f));
+    CHECK("bot jump two frames out", OLY_BotJumpNow(-16, 320, 0.025f));
+    CHECK("bot jump three frames out", !OLY_BotJumpNow(-24.5f, 320, 0.025f));
+    CHECK("bot jump past the line", !OLY_BotJumpNow(0, 320, 0.025f) && !OLY_BotJumpNow(3, 320, 0.025f));
+    CHECK("bot jump standing", !OLY_BotJumpNow(-1, 0, 0.025f));
+    CHECK("bot jump slow frames", OLY_BotJumpNow(-60, 320, 0.1f) && !OLY_BotJumpNow(-60, 320, 0.05f));
+
+    // medals go to people only, and only people count for the minimum
+    Com_Memset(bot, 0, sizeof(bot));
+    bot[0] = qtrue;
+    CHECK("medals skip a bot", OLY_AssignMedals(bot, 4, qtrue, 2, medal) && medal[0] == OLY_MEDAL_NONE &&
+                                   medal[1] == OLY_MEDAL_GOLD && medal[2] == OLY_MEDAL_SILVER &&
+                                   medal[3] == OLY_MEDAL_BRONZE);
+    bot[2] = qtrue;
+    CHECK("medals around bots", OLY_AssignMedals(bot, 4, qtrue, 2, medal) && medal[0] == OLY_MEDAL_NONE &&
+                                    medal[1] == OLY_MEDAL_GOLD && medal[2] == OLY_MEDAL_NONE &&
+                                    medal[3] == OLY_MEDAL_SILVER);
+    bot[3] = qtrue;
+    CHECK("bots do not make the minimum", !OLY_AssignMedals(bot, 4, qtrue, 2, medal) && medal[0] == OLY_MEDAL_NONE &&
+                                              medal[1] == OLY_MEDAL_NONE && medal[2] == OLY_MEDAL_NONE &&
+                                              medal[3] == OLY_MEDAL_NONE);
+    Com_Memset(bot, 0, sizeof(bot));
+    CHECK("people only", OLY_AssignMedals(bot, 5, qtrue, 2, medal) && medal[2] == OLY_MEDAL_BRONZE &&
+                             medal[3] == OLY_MEDAL_NONE && medal[4] == OLY_MEDAL_NONE);
+    CHECK("cut short: none", !OLY_AssignMedals(bot, 5, qfalse, 2, medal) && medal[0] == OLY_MEDAL_NONE);
+}
+
 // Marks against a personal best, the cl_guid key of players without Steam,
 // and the elimination rule that lets one player play alone.
 static void TestMarkRules(void) {
+    TestBotRules();
     // cl_guid: exactly 32 hex digits; the id is the first 16
     CHECK("guid id", OLY_GuidId("0123456789ABCDEF0123456789abcdef") == 0x0123456789abcdefull);
     CHECK("guid id", OLY_GuidId("fedcba98765432100000000000000000") == 0xfedcba9876543210ull);
