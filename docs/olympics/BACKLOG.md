@@ -165,6 +165,10 @@ V-12: the `flag_white` station flags render flat white with no outline on both r
 - **Fix (gen_stadium.py `FLAG_BODIES`, `SHADERS`):** the bodies are 8×8 TGAs of our own (`textures/oly/flag_red_body.tga` 217,18,13 and `flag_white_body.tga` 235,235,235), drawn with `rgbGen identityLighting`. That is ×1/2^bits, so they reach the screen at the texel colour whatever the bits are. Each outline is drawn twice, which leaves 0.48² = 23% of the body under the centre of the line. Red: white `blend` with `identityLighting`, about 245,197,193. White: `GL_ZERO GL_ONE_MINUS_SRC_ALPHA`, about 53 grey. The shader names are the same, so on maps without them the game still falls back to the stock flag. build_stadium.sh packs `textures/oly/*.tga`. check.sh checks that every `textures/oly` image the shaders use is in the pk3, and that no flag shader uses `rgbGen const`.
 - **Titan check:** at the defaults (`r_overBrightBits 1`, `r_mapOverBrightBits 2`), on gl1 and gl2, face-on: the station flag body is about 235,235,235 with a dark grey outline (about 50-60 at the centre of the line), and the landing flag body is about 217,18,13 (not 255,…) with a pale pink-white outline. Then `r_overBrightBits 0` with `vid_restart`: the same pixels.
 
+## O-22 Bot pilots for more events — doing
+
+From O-13's follow-ups: pilots for the hurdles (time the jumps from the hurdle positions) and the jump-pad long jump (run onto the pad, no jump), a long-jump pilot for maps without a station, and random take-off error by bot skill so marks vary.
+
 ## O-21 Bot that times out under bot_pause never jumps again — done
 
 V-13 on Titan: `bot_pause 1` got Sarge dropped ("Sarge timed out"). A bot re-added on the same map then never jumped in the long jump, and reloading the map fixed it. Probably the O-13 pilot or the Olympics client state (`olyClients[]`, `stillSince`, the attempt state) isn't reset for a reused client slot. Reproduce it in smoke.sh: kick a bot, addbot again, wait for a long jump mark.
