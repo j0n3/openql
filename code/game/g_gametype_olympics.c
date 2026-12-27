@@ -1510,8 +1510,12 @@ void OLY_ClientBegin(gentity_t *ent) {
         OLY_Print(clientNum, va("Now: %s. %s", oly.event->title, OLY_Rules(oly.event)));
     }
 
-    // joining a round already under way: watch until the next event starts
-    if (oly.phase == OLY_PHASE_ACTIVE && ent->client->sess.sessionTeam != TEAM_SPECTATOR) {
+    // joining a round already under way: free attempts take anyone until the
+    // time is up (O-21: a bot added back mid-round must play, as players
+    // do); heats and eliminations have started for everyone, so watch until
+    // the next event starts
+    if (oly.phase == OLY_PHASE_ACTIVE && oly.event->format != OLY_FMT_FREE &&
+        ent->client->sess.sessionTeam != TEAM_SPECTATOR) {
         ent->client->ps.pm_type = PM_SPECTATOR;
         ClientSpawn(ent);
         OLY_CenterPrint(clientNum, va("%s is under way\nYou play from the next event", oly.event->title));

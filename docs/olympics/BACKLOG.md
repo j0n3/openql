@@ -158,9 +158,15 @@ V-12: the `flag_white` station flags render flat white with no outline on both r
 - **Fix (gen_stadium.py `FLAG_BODIES`, `SHADERS`):** the bodies are 8×8 TGAs of our own (`textures/oly/flag_red_body.tga` 217,18,13 and `flag_white_body.tga` 235,235,235), drawn with `rgbGen identityLighting`. That is ×1/2^bits, so they reach the screen at the texel colour whatever the bits are. Each outline is drawn twice, which leaves 0.48² = 23% of the body under the centre of the line. Red: white `blend` with `identityLighting`, about 245,197,193. White: `GL_ZERO GL_ONE_MINUS_SRC_ALPHA`, about 53 grey. The shader names are the same, so on maps without them the game still falls back to the stock flag. build_stadium.sh packs `textures/oly/*.tga`. check.sh checks that every `textures/oly` image the shaders use is in the pk3, and that no flag shader uses `rgbGen const`.
 - **Titan check:** at the defaults (`r_overBrightBits 1`, `r_mapOverBrightBits 2`), on gl1 and gl2, face-on: the station flag body is about 235,235,235 with a dark grey outline (about 50-60 at the centre of the line), and the landing flag body is about 217,18,13 (not 255,…) with a pale pink-white outline. Then `r_overBrightBits 0` with `vid_restart`: the same pixels.
 
-## O-21 Bot that times out under bot_pause never jumps again — doing
+## O-21 Bot that times out under bot_pause never jumps again — done
 
 V-13 on Titan: `bot_pause 1` got Sarge dropped ("Sarge timed out"). A bot re-added on the same map then never jumped in the long jump, and reloading the map fixed it. Probably the O-13 pilot or the Olympics client state (`olyClients[]`, `stillSince`, the attempt state) isn't reset for a reused client slot. Reproduce it in smoke.sh: kick a bot, addbot again, wait for a long jump mark.
+
+What was done, and what turned out different from the description:
+- The slot state was not the cause. `OLY_ClientDisconnect` clears `olyClients[]` and unlinks the round entry, and it runs on a timeout and a kick alike (and on "Forcing disconnect on active client" when `addbot` reuses a slot). A bot kicked or timed out and added again before the next round jumps normally.
+- The cause: a bot connects as a spectator and its AI joins the game a few seconds later. Added again during the long jump competition, it joined a round under way, and `OLY_ClientBegin` turned everyone who does that into a spectator until the next event, in every format. The README already said only heats and eliminations do that. Now a player who joins during a free-format competition plays at once; heats and eliminations still wait for the next event. This applies to people too.
+- Why `bot_pause` drops bots: a paused bot AI reads no server commands, and `SV_BotGetConsoleMessage` is what keeps a bot's `lastPacketTime` fresh, so it times out after `sv_timeout`.
+- smoke.sh (SMOKE_BOT): in a long jump under way, `sv_timeout 2` and `bot_pause 1` time both bots out; Sarge is added again into the same round and must make a mark. Red before the fix ("no long jump mark from Sarge, timed out and added again into the round (O-21)"), green after.
 
 ## R-03 opengl2 girders about 19% darker than opengl1 — backlog
 

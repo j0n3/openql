@@ -425,8 +425,40 @@ if [ -n "$SMOKE_BOT" ]; then
     # no records, personal bests or medals for bots
     found=$(find "$tmp/home" -path "*olympics/*" -name "*.json" ! -path "*olympics/maps/*" 2> /dev/null | head -3)
     [ -z "$found" ] || fail "bot marks were saved: $found"
-    send "kick allbots"
     echo "  bots: no records or personal bests saved"
+
+    # O-21, as seen on Titan: in a long jump under way, bot_pause makes the
+    # bots time out (a paused bot reads no server commands), and Sarge is
+    # added again into the same round, in his old slot. A bot connects as a
+    # spectator and its AI joins the game a moment later, so he joins a round
+    # under way: in a free-format event he must play it, and jump.
+    b_active=$(count "^Olympics: active longjump \\(")
+    send "oly_event longjump"
+    send "oly_next"
+    send "oly_next"
+    wait_for "^Olympics: active longjump \\(" $((b_active + 1)) "long jump for the bot_pause step"
+    b_out=$(count "^SV_DropClient: .*\\(Sarge\\).*timed out")
+    send "set sv_timeout 2"
+    send "set bot_pause 1"
+    wait_for "^SV_DropClient: .*\\(Sarge\\).*timed out" $((b_out + 1)) "Sarge timing out under bot_pause"
+    send "set bot_pause 0"
+    send "set sv_timeout 200"
+    joined='^ClientUserinfoChanged: [0-9]+ n\\Sarge\\t\\0\\'
+    b_join=$(count "$joined")
+    b_jump=$(grep -E "$jump" "$log" | grep -c "Sarge" || true)
+    send "addbot sarge 1"
+    wait_for "$joined" $((b_join + 1)) "Sarge back in the game"
+    n=0
+    while [ "$(grep -E "$jump" "$log" | grep -c "Sarge" || true)" -le "$b_jump" ]; do
+        check_errors
+        alive || fail "engine died waiting for the re-added bot's jump"
+        n=$((n + 1))
+        [ $n -lt 300 ] || fail "no long jump mark from Sarge, timed out and added again into the round (O-21)"
+        sleep 0.1
+    done
+    echo "  bots: Sarge timed out under bot_pause, came back into the round and jumped"
+    send "oly_next"
+    send "kick allbots"
 
     # Bots stand still in race (no items, no enemies), so this reloads the map
     # in FFA with two bots, which go for each other. bot_testclusters prints
