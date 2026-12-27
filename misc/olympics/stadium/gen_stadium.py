@@ -578,6 +578,9 @@ def build(outdir):
     os.makedirs(os.path.join(outdir, "scripts"), exist_ok=True)
     with open(os.path.join(outdir, "scripts", "oly_stadium.shader"), "w") as f:
         f.write(SHADERS)
+    os.makedirs(os.path.join(outdir, "textures", "oly"), exist_ok=True)
+    for name, rgb in FLAG_BODIES.items():
+        write_tga(os.path.join(outdir, "textures", "oly", name + ".tga"), rgb)
 
     write_plan(os.path.join(outdir, "oly_stadium_plan.svg"), plats)
 
@@ -677,49 +680,79 @@ textures/oly/%s
 }
 """ % (_name, _rgb)
 
-# The long jump landing flag (O-18): the stock r_flag3 shader is additive and
-# see-through. The game draws the flag with this one (OLY_FLAG_SHADER in
-# code/game/bg_public.h) on maps that ship it: a solid red card with the stock
-# white outline blended on top, so the surface stays opaque. Fullbright, like
-# the stock flags.
+# The flags the game draws itself (OLY_FLAG_SHADER, OLY_FLAG_WHITE_SHADER in
+# code/game/bg_public.h): the long jump landing flag (O-18) and the station
+# markers (O-19). The stock r_flag3/d_flag3 shaders are additive and
+# see-through; these are solid cards with the stock outline on top.
+# Fullbright, like the stock flags. On maps without them the game keeps the
+# stock flag (trap_R_RegisterShader gives 0).
+#
+# O-20, how they avoid the overbright clip: the screen is the framebuffer
+# times 2^r_overBrightBits (FBO blit or gamma ramp), and "rgbGen const" and
+# "rgbGen identity" are not scaled down for it (ComputeColors, tr_shade.c in
+# both renderers), so at the default 1 bit a const 0.92 white clips and an
+# outline blended over it stays above 0.5 and clips too. "rgbGen
+# identityLighting" is tr.identityLight = 1/2^bits, so a stage drawn with it
+# lands on screen at its texel colour whatever the bits: the body colour is a
+# tiny texture of our own (FLAG_BODIES, written by write_tga).
+#
+# The stock outline, models/flag3/flag3 (white), has alpha of at most 132 of
+# 255, so one "blendFunc blend" only covers half the body. Each outline is
+# drawn twice, which leaves 0.48^2 = 23% of the body under the line's centre:
+# about 245,197,193 on red, and about 53 grey on white (darkened by
+# GL_ZERO GL_ONE_MINUS_SRC_ALPHA, which needs no colour at all).
+FLAG_BODIES = {"flag_red_body": (217, 18, 13), "flag_white_body": (235, 235, 235)}
+
 SHADERS += """
 textures/oly/flag_red
 {
-	qer_editorimage textures/ct_cure/white.tga
+	qer_editorimage textures/oly/flag_red_body.tga
 	cull none
 	nopicmip
 	{
-		map textures/ct_cure/white.tga
-		rgbGen const ( 0.85 0.07 0.05 )
+		map textures/oly/flag_red_body.tga
+		rgbGen identityLighting
 	}
 	{
 		map models/flag3/flag3.tga
 		blendFunc blend
+		rgbGen identityLighting
+	}
+	{
+		map models/flag3/flag3.tga
+		blendFunc blend
+		rgbGen identityLighting
+	}
+}
+
+textures/oly/flag_white
+{
+	qer_editorimage textures/oly/flag_white_body.tga
+	cull none
+	nopicmip
+	{
+		map textures/oly/flag_white_body.tga
+		rgbGen identityLighting
+	}
+	{
+		map models/flag3/flag3.tga
+		blendFunc GL_ZERO GL_ONE_MINUS_SRC_ALPHA
+		rgbGen identity
+	}
+	{
+		map models/flag3/flag3.tga
+		blendFunc GL_ZERO GL_ONE_MINUS_SRC_ALPHA
 		rgbGen identity
 	}
 }
 """
 
-# The station markers (O-19), start and line, the same way: a solid white
-# card (OLY_FLAG_WHITE_SHADER), so the red runway does not show through. The
-# stock outline is white, so here it is drawn dark grey to stay visible.
-SHADERS += """
-textures/oly/flag_white
-{
-	qer_editorimage textures/ct_cure/white.tga
-	cull none
-	nopicmip
-	{
-		map textures/ct_cure/white.tga
-		rgbGen const ( 0.92 0.92 0.92 )
-	}
-	{
-		map models/flag3/flag3.tga
-		blendFunc blend
-		rgbGen const ( 0.15 0.15 0.15 )
-	}
-}
-"""
+
+def write_tga(path, rgb, size=8):
+    """A solid uncompressed 24-bit TGA, size x size."""
+    header = bytes([0, 0, 2, 0, 0, 0, 0, 0, 0, 0, 0, 0, size, 0, size, 0, 24, 0])
+    with open(path, "wb") as f:
+        f.write(header + bytes([rgb[2], rgb[1], rgb[0]]) * (size * size))
 
 
 def write_plan(path, plats):

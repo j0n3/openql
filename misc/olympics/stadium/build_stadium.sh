@@ -57,10 +57,12 @@ if [ -n "$BSPC" ] && [ "$BSPC" != none ]; then
 else
     echo "warning: no bspc (set BSPC=/path/to/mbspc): oly_stadium.pk3 has no .aas, so no bots"
 fi
-rm -rf pk3 && mkdir -p pk3/maps pk3/olympics/maps pk3/scripts
+rm -rf pk3 && mkdir -p pk3/maps pk3/olympics/maps pk3/scripts pk3/textures/oly
 cp oly_stadium.bsp pk3/maps/
 [ -f oly_stadium.aas ] && cp oly_stadium.aas pk3/maps/
 cp olympics/maps/oly_stadium.json pk3/olympics/maps/
 cp scripts/oly_stadium.shader pk3/scripts/
-(cd pk3 && rm -f ../oly_stadium.pk3 && zip -qr ../oly_stadium.pk3 maps olympics scripts)
+# the flags' body colours (O-20, gen_stadium.py FLAG_BODIES)
+cp textures/oly/*.tga pk3/textures/oly/
+(cd pk3 && rm -f ../oly_stadium.pk3 && zip -qr ../oly_stadium.pk3 maps olympics scripts textures)
 echo "built $out/oly_stadium.pk3"
