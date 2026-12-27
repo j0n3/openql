@@ -1675,8 +1675,11 @@ static void OLY_IntroMessage(int clientNum) {
 }
 
 // Prints text to everyone's chat, one line per '\n'.
+// Sent to each client rather than broadcast: a dedicated server echoes every
+// broadcast to its console, and the intro already has its own log line there.
 static void OLY_ChatLines(const char *text) {
     char line[MAX_SAY_TEXT];
+    int i;
 
     while (*text) {
         int n = 0;
@@ -1691,8 +1694,14 @@ static void OLY_ChatLines(const char *text) {
         if (*text) {
             text++;
         }
-        if (n) {
-            PrintMsg(NULL, "%s\n", line);
+        if (!n) {
+            continue;
+        }
+        for (i = 0; i < level.maxclients; i++) {
+            if (g_entities[i].inuse && g_entities[i].client &&
+                g_entities[i].client->pers.connected != CON_DISCONNECTED) {
+                PrintMsg(&g_entities[i], "%s\n", line);
+            }
         }
     }
 }
@@ -1863,6 +1872,7 @@ static void OLY_RespawnPlayers(void) {
 static void OLY_StartPractice(void) {
     oly.phase = OLY_PHASE_PRACTICE;
     oly.phaseEnd = level.time + oly_practiceTime.integer * 1000;
+    G_LogPrintf("Olympics: practice %s (%s)\n", oly.event->name, oly.key);
     trap_SendServerCommand(-1, va("cp \"^3PRACTICE^7 %d seconds\n%s\nMarks count from GO\"", oly_practiceTime.integer,
                                   oly.event->title));
 }
@@ -1971,6 +1981,7 @@ static void OLY_StartActive(void) {
     oly.phase = OLY_PHASE_ACTIVE;
     oly.activeStart = level.time;
     oly.lastCountdown = 0;
+    G_LogPrintf("Olympics: active %s (%s)\n", oly.event->name, oly.key);
     switch (oly.event->format) {
     case OLY_FMT_HEATS:
         oly.heat = 0;
@@ -2013,6 +2024,7 @@ static void OLY_FinishActive(void) {
     OLY_ChatPBs();  // with this round's new bests
     oly.phase = OLY_PHASE_PODIUM;
     oly.phaseEnd = level.time + oly_podiumTime.integer * 1000;
+    G_LogPrintf("Olympics: podium %s (%s)\n", oly.event->name, oly.key);
 }
 
 // Heats and eliminations run on their own clock inside the competition.

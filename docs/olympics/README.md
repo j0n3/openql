@@ -171,7 +171,7 @@ El estadio es un óvalo en el centro de una explanada de césped. Los muros exte
 | Comando | Qué hace |
 |---|---|
 | `oly_event <prueba>` | Salta a esa prueba ya. La ronda en curso termina sin medallas. |
-| `oly_next` | Termina la fase actual (intro, práctica o competición) y pasa a la siguiente. |
+| `oly_next` | Termina la fase actual (intro, práctica, competición o podio) y pasa a la siguiente. Funciona sin jugadores: la ronda llega al podio y, si no hay nadie para la siguiente prueba, se queda parada. En una ronda parada, empieza la siguiente prueba de la lista. |
 | `oly_status` | Fase, prueba, clave de récords, tiempo restante y número de marcas. |
 | `oly_save` | Guarda las estaciones del mapa. |
 
