@@ -106,7 +106,7 @@ Found by O-04 and O-11.
 - Move the remaining broadcast `PrintMsg(NULL, …)` messages to log line plus per-client chat: "N seconds left", "X is out", "New server record", the per-mark lines and the heat-restart notice. Add smoke checks once bots play (O-13).
 - Build mbspc on Titan (Linux), so the pk3 there ships with the `.aas`.
 
-## O-15 A map on the command line must win over serverstartup — doing
+## O-15 A map on the command line must win over serverstartup — done (60e0a379)
 
 Found on Titan. With the Steam Quake Live install as basepath, its `server.cfg` sets `serverstartup "startRandomMap"`. A dedicated server started with `+devmap oly_stadium race` loads the map, then `common.c` (about line 2222) runs `serverstartup` and jumps to a random non-race map, which turns Olympics off. `smoke.sh` never sees this, because it clears the Steam path. When the command line already loads a map (`map`, `devmap`, `spmap`, ...), `serverstartup` must not run. Make the smoke test cover this with a `server.cfg` that sets `serverstartup` in its temp home.
 
@@ -116,6 +116,10 @@ Found on Titan (V-05).
 - The landing flag (`models/flag3/r_flag3.md3`) is flat and translucent. Facing sideways, it disappears edge-on from the runway, which is the jumper's view. Turn it to face the runway (yaw + 90), or use a solid model that reads from every side.
 - The intro chat block is too long. Only the last 3 lines stay on screen, and with `con_notifytime 2` everything is gone in 2 s. Keep it to at most 3 chat lines: a short rules line, the format line and the PBs line. Leave the long rules to the centreprint.
 
+## O-17 Smoke test against the real Steam QL config — backlog
+
+Found by O-15. Run the smoke test once without clearing `fs_steampath`, so the real Steam install's `server.cfg` and other configs apply, and catch surprises like `serverstartup` (mappool, `g_gametype`, `sv_hostname`). Also decide whether a map loaded by a cfg that the command line execs (`+exec foo.cfg`) should skip `serverstartup` too.
+
 ## Need eyes (checked with screenshots on Titan, not by agents)
 
 - **V-01:** the track red is too dark, almost maroon. Use a brighter tinted shader of our own.
@@ -124,4 +128,5 @@ Found on Titan (V-05).
 - **V-04:** the rocket jump scale looks like orange brick.
 - **V-06:** on a real client (Titan, Steam closed), check that `qkey` appears in the home path, that `cl_guid` shows in the userinfo, and that PBs are saved under `olympics/unverified/guid/`.
 - **V-07:** on the opengl1 renderer the long jump sand renders pure white, so the white pit lines are invisible. `ctf/painted_concrete_red` turns white at grazing angles in the sun (its specular and env stages). Use our own matte red track shader and a darker sand tint.
+- **V-08:** after V-07 (matte track, halved tints), seen on Titan: the track no longer turns white. Every surface is about twice as bright on opengl1 as on opengl2. On gl1 the sand is still pale cream (254,255,184) and the metre lines fade out. On gl2 the sand is right (tan, sharp lines) but the track is almost black (31,4,3). The upper stands are dark on both. Before tuning more, find why gl1 is 2x gl2: the user's `j.cfg` (overbright cvars?) or a renderer difference in how lightmaps get overbright. Then pick tints that work on both, or fix the renderer mismatch.
 - **V-05:** the O-01 and O-05 work in game: the red landing flag (model and height on the sand), the pit distance lines, how readable the rules and PB lines are in chat, and whether resending the intro banner flickers.

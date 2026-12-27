@@ -80,15 +80,21 @@ trap 'exit 1' HUP INT TERM PIPE
 mkdir -p "$tmp/home/baseq3" "$(dirname "$log")"
 ln -s "$pk3" "$tmp/home/baseq3/oly_stadium.pk3"
 mkfifo "$tmp/in"
+# A Quake Live server.cfg sets serverstartup (O-15): a dedicated server runs it
+# after the command line, and it must not load another map over the one the
+# command line asked for
+echo 'set serverstartup "map campgrounds ffa"' > "$tmp/home/baseq3/server.cfg"
 : > "$log"
 
 # dedicated 1: no client, so no window, renderer, sound or input.
 # com_build 1: no Steam game server and no workshop. net_enabled 0: no sockets.
 # The game modules come from the build's iobin.pk3 (fs_apppath is the binary's
-# dir); the engine extracts them into the temporary homepath.
+# dir); the engine extracts them into the temporary homepath. The map comes
+# from the command line, as on a real server, so serverstartup must not run.
 timeout 180 "$bin" +set dedicated 1 +set com_build 1 +set net_enabled 0 \
     +set fs_steampath "" +set fs_homepath "$tmp/home" +set fs_basepath "$QL_BASEPATH" \
-    +set sv_idleExit 0 +set oly_enable 1 ${SMOKE_BOT:++set bot_enable 1} < "$tmp/in" > "$log" 2>&1 &
+    +set sv_idleExit 0 +set oly_enable 1 ${SMOKE_BOT:++set bot_enable 1} \
+    +devmap oly_stadium race < "$tmp/in" > "$log" 2>&1 &
 pid=$!
 exec 3> "$tmp/in"
 
@@ -128,8 +134,8 @@ started=$(date +%s)
 wait_for "--- Common Initialization Complete ---" 1 "engine start"
 [ "$(grep -A1 "^Current search path:" "$log" | sed -n 2p)" = "$tmp/home/baseq3" ] ||
     fail "the engine is not using the temporary homepath $tmp/home"
-send "devmap oly_stadium race"
 wait_for "^olympics: enabled" 1 "'olympics: enabled'"
+grep -q "^execing server.cfg" "$log" || fail "the engine did not run the planted server.cfg"
 if [ "$stations" = 0 ]; then
     want="^olympics: no station file olympics/maps/oly_stadium.json, 0 stations"
 else
@@ -206,6 +212,10 @@ for r in $rounds; do
     done
     echo "  $e: round ok ($driver)"
 done
+
+# serverstartup from server.cfg must not have loaded another map (O-15)
+grep "^Server: " "$log" | grep -v -x "Server: oly_stadium" > "$tmp/err" &&
+    fail "serverstartup loaded another map over the command line's: $(head -1 "$tmp/err")"
 
 if [ -n "$SMOKE_BOT" ]; then
     # O-12: two bots join an Olympics round and the admin readies everyone
