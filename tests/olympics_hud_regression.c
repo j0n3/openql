@@ -170,6 +170,18 @@ int main(void) {
     assert(!strcmp(CG_OlympicsGametypeName(qfalse, "Race"), "Race"));
     assert(!strcmp(CG_OlympicsGametypeName(qfalse, "Free For All"), "Free For All"));
 
+    /* O-19: so does the join menu (intro.menu, CG_GAME_TYPE_MAP), from serverinfo */
+    {
+        char buf[64];
+
+        CG_OlympicsGametypeMap(qtrue, "Race", "Olympics Stadium (prototype)", buf, sizeof(buf));
+        assert(!strcmp(buf, "Olympics - Olympics Stadium (prototype)"));
+        CG_OlympicsGametypeMap(qfalse, "Race", "Olympics Stadium (prototype)", buf, sizeof(buf));
+        assert(!strcmp(buf, "Race - Olympics Stadium (prototype)"));
+        CG_OlympicsGametypeMap(qtrue, "Race", "x", buf, 6);
+        assert(!strcmp(buf, "Olymp"));
+    }
+
     /* O-18: the HUD line, title and phase; nothing while idle or with no event */
     {
         cgOlympicsCur_t cur;
@@ -222,11 +234,18 @@ int main(void) {
     /* O-18: the landing flag takes the map's opaque shader; with no such
      * shader (0, as trap_R_RegisterShader returns on other maps) the model
      * keeps its own */
-    assert(CG_OlympicsFlagShader(qtrue, OLY_LANDMARK_GENERIC1, 42) == 42);
-    assert(CG_OlympicsFlagShader(qtrue, OLY_LANDMARK_GENERIC1, 0) == 0);
-    assert(CG_OlympicsFlagShader(qtrue, OLY_FLAG_GENERIC1, 42) == 0);
-    assert(CG_OlympicsFlagShader(qfalse, OLY_LANDMARK_GENERIC1, 42) == 0);
-    assert(CG_OlympicsFlagShader(qtrue, 0, 42) == 0);
+    assert(CG_OlympicsFlagShader(qtrue, OLY_LANDMARK_GENERIC1, 42, 43) == 42);
+    assert(CG_OlympicsFlagShader(qtrue, OLY_LANDMARK_GENERIC1, 0, 43) == 0);
+    assert(CG_OlympicsFlagShader(qfalse, OLY_LANDMARK_GENERIC1, 42, 43) == 0);
+    assert(CG_OlympicsFlagShader(qtrue, 0, 42, 43) == 0);
+    assert(CG_OlympicsFlagShader(qtrue, OLY_FLAG_NOPEDESTAL | OLY_FLAG_STATIC, 42, 43) == 0);
+
+    /* O-19: the station flags take the map's opaque white shader, and keep
+     * the stock one on maps without it */
+    assert(CG_OlympicsFlagShader(qtrue, OLY_FLAG_GENERIC1, 42, 43) == 43);
+    assert(CG_OlympicsFlagShader(qtrue, OLY_FLAG_GENERIC1, 42, 0) == 0);
+    assert(CG_OlympicsFlagShader(qfalse, OLY_FLAG_GENERIC1, 42, 43) == 0);
+    assert(CG_OlympicsFlagShader(qtrue, OLY_FLAG_WHITE, 42, 43) == 43);
 
     printf("olympics hud regression OK\n");
     return 0;

@@ -132,9 +132,11 @@ static void CG_General(centity_t* cent) {
 
     AnglesToAxis(cent->lerpAngles, ent.axis);
 
-    // Olympics flags stay where the game put them, facing the runway; the
-    // landing flag takes the map's opaque shader when there is one
-    ent.customShader = CG_OlympicsFlagShader(cgs.olympics, s1->generic1, cgs.media.olyFlagShader);
+    // Olympics flags stay where the game put them, facing the runway; they
+    // take the map's opaque shaders when it has them (landing flag red,
+    // station markers white)
+    ent.customShader =
+        CG_OlympicsFlagShader(cgs.olympics, s1->generic1, cgs.media.olyFlagShader, cgs.media.olyFlagWhiteShader);
     if (CG_OlympicsStaticFlag(cgs.olympics, s1->generic1)) {
         // d_flag3's tint stage is "rgbgen entity": with no colour it adds black
         ent.shaderRGBA[0] = ent.shaderRGBA[1] = ent.shaderRGBA[2] = ent.shaderRGBA[3] = 255;

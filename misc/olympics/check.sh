@@ -73,12 +73,14 @@ if [ -z "$SKIP_MAP" ]; then
     misc/olympics/stadium/build_stadium.sh "$root/build/olympics-map" > "$log/map.log" 2>&1 ||
         { tail -20 "$log/map.log"; echo "FAIL: stadium map"; exit 1; }
     sed -n 's/^using /  /p; /^warning:/p' "$log/map.log"
-    # O-18: the landing flag's opaque shader, by the name the cgame asks for
-    flagshader=$(sed -n 's/^#define OLY_FLAG_SHADER "\(.*\)"$/\1/p' code/game/bg_public.h)
-    [ -n "$flagshader" ] && unzip -p "$root/build/olympics-map/oly_stadium.pk3" scripts/oly_stadium.shader |
-        grep -q -x "$flagshader" ||
-        { echo "FAIL: the stadium pk3 has no shader \"$flagshader\" (OLY_FLAG_SHADER, gen_stadium.py SHADERS)"; exit 1; }
-    echo "  flag shader: $flagshader"
+    # O-18, O-19: the flags' opaque shaders, by the names the cgame asks for
+    for def in OLY_FLAG_SHADER OLY_FLAG_WHITE_SHADER; do
+        flagshader=$(sed -n "s/^#define $def \"\\(.*\\)\"\$/\\1/p" code/game/bg_public.h)
+        [ -n "$flagshader" ] && unzip -p "$root/build/olympics-map/oly_stadium.pk3" scripts/oly_stadium.shader |
+            grep -q -x "$flagshader" ||
+            { echo "FAIL: the stadium pk3 has no shader \"$flagshader\" ($def, gen_stadium.py SHADERS)"; exit 1; }
+        echo "  flag shader: $flagshader"
+    done
 fi
 if [ -z "$SKIP_SMOKE" ]; then
     echo "== engine"

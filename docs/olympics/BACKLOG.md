@@ -154,6 +154,10 @@ Found by V-11 after R-01. In every post-processing setup and window mode, the op
 - The join menu before joining says "Race - Olympics Stadium (prototype)". Say Olympics there too when the server has `oly_enable`.
 - The stands under the roof are still dark grey (47,45,43).
 
+What was done (first two bullets):
+- The station markers are tagged `OLY_FLAG_WHITE` (a new `generic1` bit, so an O-18 cgame keeps the stock look on them) and the cgame draws them with `textures/oly/flag_white` (`OLY_FLAG_WHITE_SHADER`): a solid white card shipped in the stadium pk3 from gen_stadium.py `SHADERS`. The stock outline is white, so on this card it is drawn dark grey. On maps without the shader the stock flag stays. check.sh checks the pk3 has both flag shaders.
+- The join menu line is the `CG_GAME_TYPE_MAP` ownerdraw in `intro.menu`, drawn by the cgame (`CG_DrawGameTypeMap`, cg_newdraw.c): it says "Olympics - <map>" when serverinfo has `oly_enable` (`CG_OlympicsGametypeMap`).
+
 ## R-01 opengl2 drops overbright when QL post-processing is off — done (needs eyes on Titan: gl1 vs gl2 with post-processing off)
 
 The agent's correction: with post-processing off, gl2 usually has no render FBO (`FBO_Init`, `tr_fbo.c:229-245`, only makes one for MSAA, HDR, post or scene passes), so a fix gated on `tr.renderFbo` changes nothing. gl1 always has one (`r_fbo 1`). The real fix makes gl2 build the render FBO whenever overbright would otherwise be dropped (post off, `r_overBrightBits > 0`, windowed or software gamma). That costs one full-screen blit per frame and changes how every map looks on gl2 for those users, so it waits for the user. `renderervk` matches gl1, but has the same `MAX(2*r_overBrightBits,1)` nit (`vk.c:5329`).

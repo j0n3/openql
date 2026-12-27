@@ -1365,7 +1365,8 @@ typedef struct {
     qhandle_t raceFlagF;
     qhandle_t raceFlagG;
     qhandle_t raceFlagD;
-    qhandle_t olyFlagShader;  // OLY_FLAG_SHADER from the map pk3, or 0 when the map has none
+    qhandle_t olyFlagShader;       // OLY_FLAG_SHADER from the map pk3, or 0 when the map has none
+    qhandle_t olyFlagWhiteShader;  // OLY_FLAG_WHITE_SHADER, likewise
     qhandle_t raceMarkerStart;
     qhandle_t raceMarkerCheckpoint;
     qhandle_t raceMarkerFinish;

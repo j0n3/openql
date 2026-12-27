@@ -675,6 +675,11 @@ int main(void) {
     assert(OLY_LANDMARK_GENERIC1 & OLY_FLAG_STATIC);
     assert(OLY_LANDMARK_GENERIC1 & OLY_FLAG_OPAQUE);
     assert(!(OLY_FLAG_GENERIC1 & OLY_FLAG_OPAQUE));
+    // O-19: the station markers are opaque white, the landing flag red; a
+    // separate bit, so an O-18 cgame keeps the stock look on the markers
+    assert(OLY_FLAG_GENERIC1 & OLY_FLAG_WHITE);
+    assert(!(OLY_LANDMARK_GENERIC1 & OLY_FLAG_WHITE));
+    assert(!(OLY_FLAG_WHITE & (OLY_FLAG_NOPEDESTAL | OLY_FLAG_STATIC | OLY_FLAG_OPAQUE)));
     assert(OLY_FLAG_GENERIC1 <= 0xff && OLY_LANDMARK_GENERIC1 <= 0xff);  // generic1 is 8 bits on the wire
 
     printf("olympics records: all checks passed (%s)\n", root);

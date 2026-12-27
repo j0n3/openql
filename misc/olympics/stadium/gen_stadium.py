@@ -700,6 +700,27 @@ textures/oly/flag_red
 }
 """
 
+# The station markers (O-19), start and line, the same way: a solid white
+# card (OLY_FLAG_WHITE_SHADER), so the red runway does not show through. The
+# stock outline is white, so here it is drawn dark grey to stay visible.
+SHADERS += """
+textures/oly/flag_white
+{
+	qer_editorimage textures/ct_cure/white.tga
+	cull none
+	nopicmip
+	{
+		map textures/ct_cure/white.tga
+		rgbGen const ( 0.92 0.92 0.92 )
+	}
+	{
+		map models/flag3/flag3.tga
+		blendFunc blend
+		rgbGen const ( 0.15 0.15 0.15 )
+	}
+}
+"""
+
 
 def write_plan(path, plats):
     """Top view of both floors, to review the layout without the game."""
