@@ -552,7 +552,7 @@ def build(outdir):
     m.entity("info_player_intermission", origin="0 %d 1500" % -(R_WALL - 300), angles="22 90 0")
 
     m.write(os.path.join(outdir, "oly_stadium.map"),
-            {"message": "Olympics Stadium (prototype)", "_ambient": "12", "_lightmapscale": "2",
+            {"message": "Olympics Stadium (prototype)", "_ambient": "24", "_lightmapscale": "2",
              "gridsize": "256 256 256"})
 
     # stations: points are standing positions (floor + 24), yaw is the direction of travel
@@ -618,23 +618,23 @@ textures/oly/sky
 	surfaceparm nolightmap
 	surfaceparm nodlight
 	q3map_lightImage env/phantq3dm5/solarium_ft.jpg
-	q3map_sunExt 1 0.97 0.9 340 135 55 2 16
-	q3map_skyLight 160 4
+	q3map_sunExt 1 0.97 0.9 30 135 55 2 16
+	q3map_skyLight 56 4
 	skyparms env/phantq3dm5/solarium - -
 	nopicmip
 }
 
 textures/oly/track
 {
-	qer_editorimage textures/ctf/painted_concrete_red.tga
+	qer_editorimage textures/ct_cure/white.tga
 	{
 		map $lightmap
 		rgbGen identity
 	}
 	{
-		map textures/ctf/painted_concrete_red.tga
+		map textures/ct_cure/white.tga
 		blendFunc GL_DST_COLOR GL_ZERO
-		rgbGen identity
+		rgbGen const ( 0.59 0.15 0.11 )
 	}
 }
 
@@ -648,15 +648,16 @@ textures/oly/sand
 	{
 		map textures/ct_cure/white.tga
 		blendFunc GL_DST_COLOR GL_ZERO
-		rgbGen const ( 0.62 0.52 0.36 )
+		rgbGen const ( 0.75 0.62 0.40 )
 	}
 }
 """
-# Tints are about half of the colour wanted: the lightmap is overbright (x2 on
-# opengl1), so a sunlit 0.9 saturates to white there.
-for _name, _rgb in (("seat_blue", "0.16 0.3 0.6"), ("seat_white", "0.6 0.6 0.62"),
-                    ("paint_blue", "0.12 0.24 0.52"), ("paint_white", "0.62 0.62 0.6"),
-                    ("canopy", "0.68 0.66 0.62")):
+# Tints are the wanted colour divided by the light. The light stays near 1.0 in
+# the sun (sun 30, skylight 56): stock QL levels, below the lightmap cap, so
+# opengl1 and opengl2 agree (see V-08 in docs/olympics/BACKLOG.md).
+for _name, _rgb in (("seat_blue", "0.27 0.55 1.0"), ("seat_white", "0.85 0.85 0.87"),
+                    ("paint_blue", "0.2 0.4 0.8"), ("paint_white", "0.85 0.85 0.83"),
+                    ("canopy", "0.9 0.88 0.84")):
     SHADERS += """
 textures/oly/%s
 {
