@@ -967,8 +967,9 @@ void R_LightScaleTexture(byte* in, int inwidth, int inheight, qboolean only_gamm
         return;
     }
 
+    // With a post gamma pass the textures stay linear: the pass does gamma.
     if (only_gamma) {
-        if (!glConfig.deviceSupportsGamma) {
+        if (!glConfig.deviceSupportsGamma && !R_PostGammaActive()) {
             int i, c;
             byte* p;
 
@@ -989,7 +990,7 @@ void R_LightScaleTexture(byte* in, int inwidth, int inheight, qboolean only_gamm
 
         c = inwidth * inheight;
 
-        if (glConfig.deviceSupportsGamma) {
+        if (glConfig.deviceSupportsGamma || R_PostGammaActive()) {
             for (i = 0; i < c; i++, p += 4) {
                 p[0] = s_intensitytable[p[0]];
                 p[1] = s_intensitytable[p[1]];
@@ -2619,7 +2620,7 @@ void R_CreateBuiltinImages(void) {
 
         tr.renderImage = R_CreateImage("_render", NULL, width, height, IMGTYPE_COLORALPHA, IMGFLAG_NO_COMPRESSION | IMGFLAG_CLAMPTOEDGE, hdrFormat);
 
-        if (r_shadowBlur->integer || r_hdr->integer || r_postProcessActive->integer || R_ScenePassWanted())
+        if (r_shadowBlur->integer || r_hdr->integer || r_postProcessActive->integer || R_ScenePassWanted() || R_OverbrightFboWanted())
             tr.screenScratchImage = R_CreateImage("screenScratch", NULL, width, height, IMGTYPE_COLORALPHA, IMGFLAG_NO_COMPRESSION | IMGFLAG_CLAMPTOEDGE, rgbFormat);
 
         R_QLPostCreateImages(width, height, r_hdr->integer ? GL_RGBA8 : hdrFormat);
@@ -2690,30 +2691,36 @@ void R_CreateBuiltinImages(void) {
     }
 }
 
+/*
+R-01: whether the last colour step is a shader pass (the QL colour correction,
+or the blit of tr.renderFbo to the screen, both in RB_ColorCorrect) rather
+than the hardware gamma ramp.  As opengl1's postGamma: with it, overbright
+survives windowed and without hardware gamma.  Before FBO_Init (the built-in
+images are made earlier) it answers what FBO_Init is going to make.
+*/
+qboolean R_PostGammaActive(void) {
+    if (r_colorCorrectActive->integer) {
+        return qtrue;
+    }
+    if (!glRefConfig.framebufferObject) {
+        return qfalse;
+    }
+    if (tr.fboInitDone) {
+        return tr.renderFbo != NULL;
+    }
+    return r_ext_framebuffer_multisample->integer >= 2 || r_hdr->integer || r_postProcessActive->integer ||
+           R_ScenePassWanted() || R_OverbrightFboWanted();
+}
+
 void R_SetColorMappings(void) {
+    static byte linearTable[256];
     int i, j;
     float g;
     int inf;
+    qboolean postGamma = R_PostGammaActive();
 
-    tr.overbrightBits = r_overBrightBits->integer;
-
-    if (!r_colorCorrectActive->integer && (!glConfig.deviceSupportsGamma || !glConfig.isFullscreen)) {
-        tr.overbrightBits = 0;
-    }
-
-    if (glConfig.colorBits > 16) {
-        if (tr.overbrightBits > 2) {
-            tr.overbrightBits = 2;
-        }
-    } else {
-        if (tr.overbrightBits > 1) {
-            tr.overbrightBits = 1;
-        }
-    }
-
-    if (tr.overbrightBits < 0) {
-        tr.overbrightBits = 0;
-    }
+    tr.overbrightBits = R_OverbrightBits(r_overBrightBits->integer, postGamma, glConfig.deviceSupportsGamma,
+                                         glConfig.isFullscreen, glConfig.colorBits);
 
     tr.identityLight = 1.0f / (1 << tr.overbrightBits);
     tr.identityLightByte = 255 * tr.identityLight;
@@ -2757,7 +2764,15 @@ void R_SetColorMappings(void) {
     }
 
     if (!r_colorCorrectActive->integer && glConfig.deviceSupportsGamma) {
-        GLimp_SetGamma(s_gammatable, s_gammatable, s_gammatable);
+        if (postGamma) {
+            // the render FBO blit applies gamma and overbright: a flat ramp
+            for (i = 0; i < 256; i++) {
+                linearTable[i] = i;
+            }
+            GLimp_SetGamma(linearTable, linearTable, linearTable);
+        } else {
+            GLimp_SetGamma(s_gammatable, s_gammatable, s_gammatable);
+        }
     }
 }
 

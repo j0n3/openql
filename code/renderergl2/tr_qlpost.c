@@ -278,11 +278,19 @@ static void R_ColorBlindRows(vec3_t rows[3]) {
     }
 }
 
+/*
+The last colour step, from the render FBO to dst (NULL: the screen): r_gamma,
+the overbright scale and r_contrast, then the colour blind correction.  With
+the QL colour correction off it still runs whenever the render FBO exists
+(R-01, as opengl1's FBO_PostProcess): the hardware ramp is flat then and the
+overbright bits were kept for this pass, without the colour blind correction.
+*/
 qboolean RB_ColorCorrect(FBO_t* dst) {
     FBO_t* srcFbo;
     vec4_t color;
+    int i;
 
-    if (!r_colorCorrectActive->integer || !tr.renderFbo) {
+    if (!tr.renderFbo || !R_PostGammaActive() || !tr.qlColorCorrectShader[0].program) {
         return qfalse;
     }
 
@@ -293,11 +301,19 @@ qboolean RB_ColorCorrect(FBO_t* dst) {
     }
 
     color[0] = r_gamma->value > 0.0f && !web_browserActive->integer ? 1.0f / r_gamma->value : 1.0f;
-    color[1] = MAX(2.0f * r_overBrightBits->integer, 1.0f);
+    // the lightmaps are 1 / 2^tr.overbrightBits dark, not 1 / 2^r_overBrightBits
+    color[1] = R_OverbrightScale(tr.overbrightBits);
     color[2] = web_browserActive->integer ? 1.0f : r_contrast->value;
     color[3] = 1.0f;
 
-    R_ColorBlindRows(tr.colorBlindRows);
+    if (r_colorCorrectActive->integer) {
+        R_ColorBlindRows(tr.colorBlindRows);
+    } else {
+        for (i = 0; i < 3; i++) {
+            VectorClear(tr.colorBlindRows[i]);
+            tr.colorBlindRows[i][i] = 1.0f;
+        }
+    }
 
     FBO_Blit(srcFbo, NULL, NULL, dst, NULL, &tr.qlColorCorrectShader[(color[0] != 1.0f) | ((color[2] != 1.0f) << 1)], color, 0);
 
@@ -432,5 +448,6 @@ qboolean RB_VideoYuvConvert(int width, int height) {
 }
 
 qboolean R_CaptureGammaCorrect(void) {
-    return !r_colorCorrectActive->integer && tr.overbrightBits > 0 && glConfig.deviceSupportsGamma;
+    // the hardware ramp is not in the read pixels; the post gamma pass is
+    return !R_PostGammaActive() && tr.overbrightBits > 0 && glConfig.deviceSupportsGamma;
 }
