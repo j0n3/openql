@@ -39,6 +39,7 @@ vmCvar_t oly_rotation;
 vmCvar_t oly_practiceTime;
 vmCvar_t oly_landMarkTime;
 vmCvar_t oly_botPilot;
+vmCvar_t oly_botError;
 
 static const struct {
     vmCvar_t *vmCvar;
@@ -61,6 +62,8 @@ static const struct {
     {&oly_landMarkTime, "oly_landMarkTime", "8", CVAR_ARCHIVE},
     // bots run the events that have a pilot (OLY_BotCommand); 0: the bot AI as in race, standing still
     {&oly_botPilot, "oly_botPilot", "1", CVAR_ARCHIVE},
+    // scale of the bots' take-off error, which grows as their skill drops (0: every bot is perfect)
+    {&oly_botError, "oly_botError", "1", CVAR_ARCHIVE},
 };
 
 // Physics that change what a mark is worth. Their values form the hash in
@@ -137,6 +140,11 @@ typedef struct {
     gentity_t *landMark;  // long jump: where the last attempt landed
     int landMarkEnd;
     qboolean botRun;      // bot pilot, time trial: left the start, running to the finish
+    qboolean botDrawn;    // bot pilot: botErr is drawn for this jump
+    float botErr;         // bot pilot: this jump's take-off error, in units (O-22)
+    qboolean botAimed;    // bot pilot, long jump without a station: way and run-up picked
+    float botYaw;         // ... the way to run
+    float botRunUp;       // ... and how much run-up (0: no room here)
 } olyClient_t;
 
 struct olyEvent_s;
@@ -1523,6 +1531,8 @@ void OLY_ClientSpawn(gentity_t *ent) {
     oc->prevCmdTime = cl->ps.commandTime;
     oc->platProgress = 0;  // platforms: a respawn restarts the colour
     oc->botRun = qfalse;
+    oc->botDrawn = qfalse;
+    oc->botAimed = qfalse;
 
     if (cl->ps.pm_type == PM_SPECTATOR || level.intermissionTime) {
         return;
@@ -1682,20 +1692,125 @@ static void OLY_BotBackToStart(gentity_t *ent, olyClient_t *oc) {
     }
 }
 
-// Long jump: stand at the start until the attempt is armed (the same still
-// rule as players), run down the runway and jump just before the line.
+// This jump's take-off error for a bot (O-22), drawn once per jump: units
+// early (the long jump, oneWay) or early or late (the hurdles), larger the
+// lower the bot's skill, scaled by oly_botError.
+static float OLY_BotErr(gentity_t *ent, olyClient_t *oc, float maxErr, qboolean oneWay) {
+    if (!oc->botDrawn) {
+        oc->botDrawn = qtrue;
+        oc->botErr = OLY_BotSkillError(BotGetSkill(ent - g_entities), maxErr * oly_botError.value,
+                                       oneWay ? random() : crandom());
+    }
+    return oc->botErr;
+}
+
+// How far a bot standing at o can go at yaw (up to maxDist) on flat ground:
+// nothing in the way that it cannot step over, and the floor at its own
+// height all along, so a jump there lands at the take-off height.
+static float OLY_BotClearAhead(gentity_t *ent, float yaw, float maxDist) {
+    const float *o = ent->client->ps.origin;
+    vec3_t dir, end, mins, down;
+    trace_t tr;
+    float d, clear;
+
+    VectorSet(dir, cos(DEG2RAD(yaw)), sin(DEG2RAD(yaw)), 0);
+    VectorCopy(ent->r.mins, mins);
+    mins[2] += 19;  // above step height: what a run steps over is no wall
+    VectorMA(o, maxDist, dir, end);
+    trap_Trace(&tr, o, mins, ent->r.maxs, end, ent->s.number, MASK_PLAYERSOLID & ~CONTENTS_BODY);
+    if (tr.startsolid || tr.allsolid) {
+        return 0;
+    }
+    clear = tr.fraction * maxDist;
+    for (d = 16; d <= clear; d += 16) {
+        VectorMA(o, d, dir, end);
+        VectorCopy(end, down);
+        down[2] -= 64;
+        trap_Trace(&tr, end, ent->r.mins, ent->r.maxs, down, ent->s.number, MASK_PLAYERSOLID & ~CONTENTS_BODY);
+        if (tr.startsolid || tr.fraction == 1.0f || fabs(tr.endpos[2] - o[2]) > 0.5f ||
+            (trap_PointContents(tr.endpos, -1) & MASK_WATER)) {
+            return d - 16;
+        }
+    }
+    return clear;
+}
+
+// Long jump without a station: the bot looks around for the way with the
+// most room (flat, clear, for the run-up and the jump) and takes as much of
+// oly_runUp as fits. With no room it stays put, and goes back to a spawn.
+static void OLY_BotAimRunUp(gentity_t *ent, olyClient_t *oc) {
+    float flight = OLY_BotFlight(g_speed.value, OLY_BOT_JUMP_VEL, ent->client->ps.gravity) + 48;
+    float yaw0 = ent->client->ps.viewangles[YAW];
+    int k;
+
+    oc->botAimed = qtrue;
+    oc->botRunUp = 0;
+    oc->botYaw = yaw0;
+    for (k = 0; k < 16; k++) {
+        float yaw = yaw0 + k * 22.5f;
+        float run = OLY_BotRunUpFor(OLY_BotClearAhead(ent, yaw, oly.runUp + flight), oly.runUp, flight);
+
+        if (run > oc->botRunUp) {
+            oc->botRunUp = run;
+            oc->botYaw = yaw;
+            if (run >= oly.runUp) {
+                break;
+            }
+        }
+    }
+}
+
+// Long jump and jump pad long jump: stand at the start until the attempt is
+// armed (the same still rule as players), run down the runway and jump just
+// before the line; at the jump pad run onto the pad, and the pad does the
+// rest. Without a station, run where there is room, within oly_runUp.
 static void OLY_BotLongJump(gentity_t *ent, olyClient_t *oc, usercmd_t *ucmd, float *yaw) {
     const float *o = ent->client->ps.origin;
     const float *v = ent->client->ps.velocity;
     float frameSec = level.frametime / 1000.0f;  // the coming move is as long as the last frame
+    float speed = sqrt(v[0] * v[0] + v[1] * v[1]);
+    qboolean onGround = ent->client->ps.groundEntityNum != ENTITYNUM_NONE;
+    qboolean pad = !strcmp(oly.event->name, "padjump");
 
+    if (frameSec <= 0) {
+        frameSec = 0.05f;
+    }
+    if (oc->state != ATT_ARMED && oc->state != ATT_AIRBORNE) {
+        oc->botDrawn = oc->botAimed = qfalse;  // the next attempt draws and aims again
+    }
+    if (!oly.hasStation) {
+        switch (oc->state) {
+        case ATT_ARMED:
+            if (!oc->botAimed) {
+                OLY_BotAimRunUp(ent, oc);
+            }
+            *yaw = oc->botYaw;
+            if (oc->botRunUp <= 0) {
+                OLY_BotBackToStart(ent, oc);  // no room to jump here: to a spawn point
+                break;
+            }
+            ucmd->forwardmove = 127;
+            if (onGround && OLY_BotRunUpJumpNow(oc->runDist + OLY_BotErr(ent, oc, OLY_BOT_JUMP_ERROR, qtrue),
+                                                oc->botRunUp, speed, frameSec)) {
+                ucmd->upmove = 127;
+            }
+            break;
+        case ATT_AIRBORNE:
+            *yaw = oc->botYaw;
+            ucmd->forwardmove = 127;
+            break;
+        default:
+            break;  // stand still: the attempt arms where the bot is
+        }
+        return;
+    }
     *yaw = oly.station.mark.yaw;
     switch (oc->state) {
     case ATT_ARMED:
         ucmd->forwardmove = 127;
-        if (ent->client->ps.groundEntityNum != ENTITYNUM_NONE &&
-            OLY_BotJumpNow(OLY_LineDist(&oly.station.mark, o), sqrt(v[0] * v[0] + v[1] * v[1]),
-                           frameSec > 0 ? frameSec : 0.05f)) {
+        if (!pad && onGround &&
+            OLY_BotJumpNow(OLY_LineDist(&oly.station.mark, o) + OLY_BotErr(ent, oc, OLY_BOT_JUMP_ERROR, qtrue), speed,
+                           frameSec)) {
             ucmd->upmove = 127;  // one frame only: holding it would hop again on landing
         }
         break;
@@ -1707,6 +1822,43 @@ static void OLY_BotLongJump(gentity_t *ent, olyClient_t *oc, usercmd_t *ucmd, fl
             OLY_BotBackToStart(ent, oc);
         }
         break;
+    }
+}
+
+// Hurdles: the next hurdle ahead, as the distance to its centre (0: none
+// within range). A box like the player's, from above step height up, finds
+// whatever a run cannot step over.
+static float OLY_BotHurdleAhead(gentity_t *ent, float yaw, float range) {
+    const float *o = ent->client->ps.origin;
+    vec3_t dir, end, mins;
+    trace_t tr;
+
+    VectorSet(dir, cos(DEG2RAD(yaw)), sin(DEG2RAD(yaw)), 0);
+    VectorCopy(ent->r.mins, mins);
+    mins[2] += 19;
+    VectorMA(o, range, dir, end);
+    trap_Trace(&tr, o, mins, ent->r.maxs, end, ent->s.number, MASK_PLAYERSOLID & ~CONTENTS_BODY);
+    if (tr.startsolid || tr.allsolid || tr.fraction == 1.0f) {
+        return 0;
+    }
+    return tr.fraction * range + ent->r.maxs[0] + 3;  // box front to centre, and half a hurdle bar
+}
+
+// Hurdles, on the run: jump each hurdle so the top of the jump is over it.
+static void OLY_BotHurdles(gentity_t *ent, olyClient_t *oc, usercmd_t *ucmd, float yaw) {
+    const float *v = ent->client->ps.velocity;
+    float frameSec = level.frametime > 0 ? level.frametime / 1000.0f : 0.05f;
+    float dist;
+
+    if (ent->client->ps.groundEntityNum == ENTITYNUM_NONE) {
+        oc->botDrawn = qfalse;  // in the air: the next hurdle draws its own error
+        return;
+    }
+    dist = OLY_BotHurdleAhead(ent, yaw, 400);
+    if (dist > 0 && OLY_BotHurdleJumpNow(dist + OLY_BotErr(ent, oc, OLY_BOT_HURDLE_ERROR, qfalse),
+                                         sqrt(v[0] * v[0] + v[1] * v[1]), frameSec, OLY_BOT_JUMP_VEL,
+                                         ent->client->ps.gravity)) {
+        ucmd->upmove = 127;
     }
 }
 
@@ -1722,6 +1874,9 @@ static void OLY_BotRun(gentity_t *ent, olyClient_t *oc, usercmd_t *ucmd, float *
     }
     if (oc->state == ATT_RUNNING) {
         ucmd->forwardmove = 127;
+        if (!strcmp(oly.event->name, "hurdles")) {
+            OLY_BotHurdles(ent, oc, ucmd, *yaw);
+        }
     } else if (OLY_LineDist(&oly.station.start, ent->client->ps.origin) < 0) {
         // behind the start: stand a moment, then go
         if (oc->botRun || (oc->stillSince && level.time - oc->stillSince >= OLY_STILL_TIME)) {
@@ -1758,10 +1913,13 @@ qboolean OLY_BotCommand(int clientNum, usercmd_t *ucmd) {
     ucmd->weapon = cl->ps.weapon;
     yaw = cl->ps.viewangles[YAW];
 
-    if (oly.event && oly.hasStation && OLY_Live() && cl->ps.pm_type == PM_NORMAL) {
-        if (!strcmp(oly.event->name, "longjump")) {
+    if (oly.event && OLY_Live() && cl->ps.pm_type == PM_NORMAL && !strcmp(oly.event->name, "longjump")) {
+        OLY_BotLongJump(ent, oc, ucmd, &yaw);  // with a station or without one
+    } else if (oly.event && oly.hasStation && OLY_Live() && cl->ps.pm_type == PM_NORMAL) {
+        if (!strcmp(oly.event->name, "padjump")) {
             OLY_BotLongJump(ent, oc, ucmd, &yaw);
-        } else if (!strcmp(oly.event->name, "timetrial") || !strcmp(oly.event->name, "sprint")) {
+        } else if (!strcmp(oly.event->name, "timetrial") || !strcmp(oly.event->name, "sprint") ||
+                   !strcmp(oly.event->name, "hurdles")) {
             OLY_BotRun(ent, oc, ucmd, &yaw);
         }
     } else if (oly.event && oly.hasStation && oly.event->station != OLY_STATION_SERIES) {

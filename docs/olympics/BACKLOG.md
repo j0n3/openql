@@ -97,9 +97,7 @@ Found by O-06. Under Olympics the race warmup still runs. With `g_doWarmup 1`, o
 
 ## O-13 Bots play the Olympics — done (997ff31a)
 
-A scripted pilot (`OLY_BotCommand`, cvar `oly_botPilot`) runs the long jump, time trial and sprint under the players' rules. Bots are ranked with a "(bot)" tag, but they never save records or PBs, never take medals and don't count toward `oly_minMedalPlayers`. Follow-ups:
-- Pilots for hurdles and the jump-pad long jump, plus a long-jump pilot for maps without a station.
-- Random take-off error by bot skill, so bot marks vary.
+A scripted pilot (`OLY_BotCommand`, cvar `oly_botPilot`) runs the long jump, time trial and sprint under the players' rules. Bots are ranked with a "(bot)" tag, but they never save records or PBs, never take medals and don't count toward `oly_minMedalPlayers`. The follow-ups (hurdles, jump pad, long jump without a station, take-off error by skill) are O-22.
 
 Found by O-04. Bots stand still in race and Olympics: there are no items and no enemies. Give them a goal in Olympics: walk to the station start, wait for Ready and run the event. Long jump and sprint first. Then a smoke round with a bot can check that a mark is recorded (`Olympics: results …, 1 players`).
 
@@ -165,9 +163,23 @@ V-12: the `flag_white` station flags render flat white with no outline on both r
 - **Fix (gen_stadium.py `FLAG_BODIES`, `SHADERS`):** the bodies are 8×8 TGAs of our own (`textures/oly/flag_red_body.tga` 217,18,13 and `flag_white_body.tga` 235,235,235), drawn with `rgbGen identityLighting`. That is ×1/2^bits, so they reach the screen at the texel colour whatever the bits are. Each outline is drawn twice, which leaves 0.48² = 23% of the body under the centre of the line. Red: white `blend` with `identityLighting`, about 245,197,193. White: `GL_ZERO GL_ONE_MINUS_SRC_ALPHA`, about 53 grey. The shader names are the same, so on maps without them the game still falls back to the stock flag. build_stadium.sh packs `textures/oly/*.tga`. check.sh checks that every `textures/oly` image the shaders use is in the pk3, and that no flag shader uses `rgbGen const`.
 - **Titan check:** at the defaults (`r_overBrightBits 1`, `r_mapOverBrightBits 2`), on gl1 and gl2, face-on: the station flag body is about 235,235,235 with a dark grey outline (about 50-60 at the centre of the line), and the landing flag body is about 217,18,13 (not 255,…) with a pale pink-white outline. Then `r_overBrightBits 0` with `vid_restart`: the same pixels.
 
-## O-22 Bot pilots for more events — doing
+## O-22 Bot pilots for more events — done
 
 From O-13's follow-ups: pilots for the hurdles (time the jumps from the hurdle positions) and the jump-pad long jump (run onto the pad, no jump), a long-jump pilot for maps without a station, and random take-off error by bot skill so marks vary.
+
+What was done, and what turned out different from the description:
+- **Hurdles:** the hurdle positions are not in the station file (only start, finish and width), and the map was left alone. The pilot finds the next hurdle itself: a trace with the player's box from above step height (`OLY_BotHurdleAhead`) gives the distance to it. `OLY_BotHurdleJumpNow` jumps on the frame nearest the point where the top of the jump (time `OLY_BOT_JUMP_VEL / gravity`) lands over the bar. This works on any map with hurdles. A cleared hurdle costs no speed, so the time doesn't vary: 9.796 s for both bots (the sprint from GO is 10.174 s). The hurdles already spawn 48 u behind the start (`spawnBack`), so the pilot reuses the time trial's `OLY_BotRun`.
+- **Jump pad long jump:** the long jump pilot with no jump. It runs onto the pad, and the pad throws it into the pit. With no air strafe the mark is always 56.09 m.
+- **Long jump without a station:** the event measures from the take-off to the landing, which must be at the same height. The run-up from arming can't go past `oly_runUp`, and the take-off frame's move counts too, so `OLY_BotRunUpJumpNow` jumps a frame earlier than at a line. The spawns face the lobby's edge, with grass 8 u lower past it, so the bot looks around in 16 directions (`OLY_BotAimRunUp`, `OLY_BotClearAhead`). It needs a clear box above step height and floor at its own height every 16 u. It takes the run-up that fits (`OLY_BotRunUpFor`). With no room it goes back to a spawn. Taking off early doesn't change a mark measured from the take-off, so both bots get 7.17 m.
+- **Skill:** `OLY_BotSkillError` gives the full error at skill 1 and a fifth of it at skill 5, scaled by the new cvar `oly_botError` (1 by default; 0 makes every bot perfect). The bot's skill comes from `BotGetSkill`. Long jump error is early only, up to 64 u (2 m), so bots never foul. The hurdles' error goes either way, up to 24 u, which still clears at every speed from 250 to 330 u/s and with chain-jump velocities up to 400. The take-off moves in whole server frames (16 u at 20 fps), so the marks come in steps: 6.68, 6.43, 5.68, 5.18 m and so on.
+- **Tests:** `TestBotPilots` in `tests/olympics_records_regression.c` covers skill error, and the long jump with error (never past the line, never more than the error plus three frames early). It checks hurdles from every frame phase, speed, error and jump velocity against a model of the flight; a 60 u error fails it. It also covers the run-up without a station, with acceleration from standing, and `OLY_BotRunUpFor`.
+- **smoke.sh:**
+  - After the first long jump, it waits until the bots have two different marks and checks that all marks are 4-7.5 m.
+  - A hurdles round waits for both bots' times and checks 9-13 s.
+  - A jump pad round waits for a mark from each bot and checks 40-80 m.
+  - With `SMOKE_STATIONS=0` and bots (check.sh now passes `SMOKE_BOT` there), the bots long jump with no station: a mark from each, 4-7.5 m.
+
+  Red before the code: "the bots' long jump marks are all the same", "no hurdles time from each bot after 30s (O-22)", "no jump pad long jump mark from the bots (O-22)" and "no long jump mark from the bots without a station (O-22)". Green after.
 
 ## O-21 Bot that times out under bot_pause never jumps again — done
 

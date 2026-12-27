@@ -27,7 +27,9 @@
 #                  a planted config is the error), and the run passes only
 #                  if it fails with a reason that has this text in it
 #   SMOKE_BOT      1: at the end, two bots join a long jump round, jump, and
-#                  run a sprint (O-13); then reload the map in FFA with two
+#                  run a sprint, the hurdles and the jump pad long jump (O-13,
+#                  O-22); with SMOKE_STATIONS 0 they only long jump, with no
+#                  station (O-22), and the step ends there; else reload the map in FFA with two
 #                  bots and check they walk (needs maps/oly_stadium.aas in the pk3); 0 or
 #                  empty: off
 #   SMOKE_BOT_PILOT  sets oly_botPilot for the bot step (0: the bots do not
@@ -350,7 +352,37 @@ gamestate "after the playlist"
 grep "^Server: " "$log" | grep -v -x "Server: oly_stadium" > "$tmp/err" &&
     fail "serverstartup or a config loaded another map over the command line's: $(head -1 "$tmp/err")"
 
-if [ -n "$SMOKE_BOT" ]; then
+if [ -n "$SMOKE_BOT" ] && [ "$stations" = 0 ]; then
+    # O-22: the long jump on a map with no station. From standing anywhere,
+    # at most oly_runUp of run-up, one jump, measured from the take-off to
+    # the landing at the same height. The pilot picks a flat, clear way to
+    # run (the lobby: spawns face its edge) and jumps before the run-up ends.
+    [ -n "$SMOKE_BOT_PILOT" ] && send "set oly_botPilot $SMOKE_BOT_PILOT"
+    for c in oly_introTime oly_practiceTime oly_roundTime oly_podiumTime; do send "set $c 600"; done
+    b_intro=$(count "^Olympics: intro longjump \\(")
+    b_begin=$(count "^ClientBegin:")
+    send "oly_event longjump"
+    wait_for "^Olympics: intro longjump \\(" $((b_intro + 1)) "intro of longjump (bots, no station)"
+    send "addbot sarge 1"
+    send "addbot grunt 1"
+    wait_for "^ClientBegin:" $((b_begin + 2)) "two bots in the Olympics round"
+    b_active=$(count "^Olympics: active longjump \\(")
+    send "oly_next"
+    send "oly_next"
+    wait_for "^Olympics: active longjump \\(" $((b_active + 1)) "competition with the bots (no station)"
+    jump='^Olympics: mark longjump active [0-9]+ (Sarge|Grunt)$'
+    wait_s=30
+    wait_for "$jump" 2 "long jump mark from the bots without a station (O-22)"
+    wait_s=20
+    grep -E "$jump" "$log" | grep -q "Sarge" && grep -E "$jump" "$log" | grep -q "Grunt" ||
+        fail "a long jump mark from each bot without a station: $(grep -E "$jump" "$log" | tr '\n' ' ')"
+    # take-off to landing at full speed is about 220 u (6.9 m)
+    grep -E "$jump" "$log" | awk '$5 < 4000 || $5 > 7500 { exit 1 }' ||
+        fail "a bot's long jump mark without a station is out of 4-7.5 m: $(grep -E "$jump" "$log" | tr '\n' ' ')"
+    echo "  bots: long jump marks without a station $(grep -E "$jump" "$log" | awk '{ printf "%s %.2f m ", $6, $5 / 1000 }')"
+    send "oly_next"
+    send "kick allbots"
+elif [ -n "$SMOKE_BOT" ]; then
     # O-12: two bots join an Olympics round and the admin readies everyone
     # (allready, as two humans pressing F3). With a 1 s warmup countdown, a
     # stock race server would map_restart: the game initializes again, which
@@ -394,7 +426,21 @@ if [ -n "$SMOKE_BOT" ]; then
     wait_for "$jump" 2 "long jump mark from the bots (oly_botPilot)"
     grep -E "$jump" "$log" | grep -q "Sarge" && grep -E "$jump" "$log" | grep -q "Grunt" ||
         fail "a long jump mark from each bot: $(grep -E "$jump" "$log" | tr '\n' ' ')"
+    # O-22: a skill 1 bot takes off up to 2 m early (never late: no fouls), so
+    # the marks are sensible and not all the same. The take-off moves in whole
+    # frames, so two marks can match: the bots jump on until two differ.
+    n=0
+    while [ "$(grep -E "$jump" "$log" | awk '{ print $5 }' | sort -u | wc -l)" -lt 2 ]; do
+        check_errors
+        alive || fail "engine died waiting for the bots' long jumps"
+        n=$((n + 1))
+        [ $n -lt 400 ] ||
+            fail "the bots' long jump marks are all the same, no take-off error by skill (O-22): $(grep -E "$jump" "$log" | tr '\n' ' ')"
+        sleep 0.1
+    done
     echo "  bots: long jump marks $(grep -E "$jump" "$log" | awk '{ printf "%s %.2f m ", $6, $5 / 1000 }')"
+    grep -E "$jump" "$log" | awk '$5 < 4000 || $5 > 7500 { exit 1 }' ||
+        fail "a bot's long jump mark is out of 4-7.5 m: $(grep -E "$jump" "$log" | tr '\n' ' ')"
     b_results=$(count "^Olympics: results longjump@.*, 2 players")
     send "oly_next"
     wait_for "^Olympics: results longjump@.*, 2 players" $((b_results + 1)) "long jump results with the two bots"
@@ -425,6 +471,49 @@ if [ -n "$SMOKE_BOT" ]; then
         echo "  bots: sprint won by $who in $ms ms"
     } > "$tmp/sprint" || fail "sprint winner's time out of range: $(grep "^Olympics: 1 " "$log" | tail -1)"
     cat "$tmp/sprint"
+    # O-22: the hurdles. The pilot finds each hurdle ahead and jumps so the
+    # top of the jump is over it; a time means every hurdle was cleared
+    # (hitting one stops the bot) through the finish.
+    b_active=$(count "^Olympics: active hurdles \\(")
+    send "oly_event hurdles"
+    send "oly_next"
+    send "oly_next"
+    wait_for "^Olympics: active hurdles \\(" $((b_active + 1)) "hurdles with the bots"
+    n=0
+    while :; do
+        send "oly_status"
+        sleep 0.5
+        check_errors
+        alive || fail "engine died waiting for the bots' hurdles"
+        tail -5 "$log" | grep -q "^olympics: active, event hurdles, .*, 2 marks" && break
+        n=$((n + 1))
+        [ $n -lt 60 ] || fail "no hurdles time from each bot after 30s (O-22)"
+    done
+    b_results=$(count "^Olympics: results hurdles@.*, 2 players")
+    send "oly_next"
+    wait_for "^Olympics: results hurdles@.*, 2 players" $((b_results + 1)) "hurdles results with the two bots"
+    awk '/^Olympics: results hurdles@/ { n = 0; t = ""; next } /^Olympics: [12] 0 / && n < 2 { t = t $4 " " $5 " ms "; n++ } END { print t }' "$log" > "$tmp/hurdles"
+    # 100 m at 320 u/s is 10 s, and a cleared hurdle costs no speed
+    awk '{ for (i = 2; i <= NF; i += 3) if ($i < 9000 || $i > 13000) exit 1; exit NF < 6 }' "$tmp/hurdles" ||
+        fail "the bots' hurdles times are out of 9-13 s: $(cat "$tmp/hurdles")"
+    echo "  bots: hurdles $(cat "$tmp/hurdles")"
+    # O-22: the jump pad long jump. The pilot runs onto the pad and does not
+    # jump; the pad throws the bot into the pit, and the line measures it.
+    pad='^Olympics: mark padjump [a-z]+ [0-9]+ (Sarge|Grunt)$'
+    b_active=$(count "^Olympics: active padjump \\(")
+    send "oly_event padjump"
+    send "oly_next"
+    send "oly_next"
+    wait_for "^Olympics: active padjump \\(" $((b_active + 1)) "jump pad long jump with the bots"
+    wait_s=30
+    wait_for "$pad" 2 "jump pad long jump mark from the bots (O-22)"
+    wait_s=20
+    grep -E "$pad" "$log" | grep -q "Sarge" && grep -E "$pad" "$log" | grep -q "Grunt" ||
+        fail "a jump pad long jump mark from each bot: $(grep -E "$pad" "$log" | tr '\n' ' ')"
+    grep -E "$pad" "$log" | awk '$5 < 40000 || $5 > 80000 { exit 1 }' ||
+        fail "a bot's jump pad long jump mark is out of 40-80 m: $(grep -E "$pad" "$log" | tr '\n' ' ')"
+    echo "  bots: jump pad long jump marks $(grep -E "$pad" "$log" | awk '{ printf "%s %.2f m ", $6, $5 / 1000 }')"
+    send "oly_next"
     # no records, personal bests or medals for bots
     found=$(find "$tmp/home" -path "*olympics/*" -name "*.json" ! -path "*olympics/maps/*" 2> /dev/null | head -3)
     [ -z "$found" ] || fail "bot marks were saved: $found"

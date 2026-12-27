@@ -206,7 +206,8 @@ En `oly_stadium` todas las estaciones vienen ya en el pk3. Solo hay que colocarl
 | `oly_requireSteamAuth` | 1 | 1: solo se guardan las marcas con SteamID verificado. 0: las demás se guardan aparte, como no verificadas. |
 | `oly_strafeTime` | 5 | Segundos de la prueba `strafe`. |
 | `oly_runUp` | 256 | Carrerilla máxima del salto de longitud en mapas sin estación. |
-| `oly_botPilot` | 1 | Los bots corren las pruebas que saben hacer (salto de longitud, contrarreloj y sprint) con las mismas reglas que los jugadores. 0: se quedan quietos. |
+| `oly_botPilot` | 1 | Los bots corren las pruebas que saben hacer (salto de longitud, también sin estación, salto con jump pad, contrarreloj, vallas y sprint) con las mismas reglas que los jugadores. 0: se quedan quietos. |
+| `oly_botError` | 1 | Escala del error de batida de los bots, mayor cuanto menor es su nivel: en el salto de longitud un bot de nivel 1 bate hasta 2 m antes de la línea (nunca después, así que no hace nulos) y uno de nivel 5 hasta 0,4 m. En las vallas el error va hacia los dos lados, pero siempre deja pasar la valla. 0: todos los bots baten perfecto. |
 | `oly_landMarkTime` | 8 | Segundos que la bandera roja marca dónde cayó un salto de longitud (0: sin bandera). El siguiente intento del mismo jugador la quita antes. |
 
 Con `sv_cheats 1` no se guarda ninguna marca.
@@ -230,7 +231,10 @@ El mapa es un **prototipo**: está generado por script y todavía no se ha proba
 - **Pista:** el rojo de las calles sale demasiado oscuro, casi granate.
 - **Gradas:** quedan en sombra bajo la cubierta y se ven oscuras.
 - **Borde del mapa:** desde fuera del estadio, el césped se corta de golpe donde empiezan los muros de cielo.
-- **Bots:** corren el salto de longitud, la contrarreloj y el sprint (`oly_botPilot`). En las demás pruebas se quedan quietos en la salida; como los jugadores se atraviesan, no estorban.
+- **Bots:** corren el salto de longitud, el salto con jump pad, la contrarreloj, las vallas y el sprint (`oly_botPilot`). En las demás pruebas se quedan quietos en la salida; como los jugadores se atraviesan, no estorban.
+  - **Vallas:** el bot busca la valla que tiene delante (un trazado con su caja, por encima de la altura de escalón) y salta para estar en lo alto del salto justo encima. No necesita saber dónde están las vallas en el mapa.
+  - **Salto con jump pad:** corre hasta el pad sin saltar; el pad hace el resto. No hace *air strafe*, así que su marca es siempre la misma (unos 56 m en el estadio).
+  - **Salto de longitud sin estación:** el bot busca a su alrededor una dirección llana y sin obstáculos con sitio para la carrera y el salto, toma tanta carrerilla como quepa (como mucho `oly_runUp`) y salta antes de pasarse. Aquí la marca va de la batida a la caída, así que batir antes apenas la cambia: los bots hacen casi siempre la misma (unos 7,2 m).
 - **Instalación de prueba en Titan:** el `pak01.pk3` es el de la nightly, mientras que el ejecutable y los módulos se compilaron con el código de las Olimpiadas.
 
 Los pantallazos se hicieron con `r_vertexLight 0`, `r_picmip 0` y `r_fastsky 0`. Con un preset competitivo (vertex light, picmip alto) el mapa se ve casi negro.

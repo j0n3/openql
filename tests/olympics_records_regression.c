@@ -250,10 +250,113 @@ static void TestBotRules(void) {
     CHECK("cut short: none", !OLY_AssignMedals(bot, 5, qfalse, 2, medal) && medal[0] == OLY_MEDAL_NONE);
 }
 
+// A jump taken off `dist` units before a hurdle's centre, at `speed`, clears
+// it: the player's box (half width 15) is over the hurdle (half depth 3) only
+// while the feet are above its height. A model of bg_pmove's flight.
+static qboolean HurdleCleared(float dist, float speed, float jumpVel, float gravity) {
+    float t0 = (dist - 18.0f) / speed, t1 = (dist + 18.0f) / speed;
+
+    if (t0 < 0) {
+        return qfalse;  // already against it at take-off
+    }
+    return jumpVel * t0 - 0.5f * gravity * t0 * t0 >= 32.0f && jumpVel * t1 - 0.5f * gravity * t1 * t1 >= 32.0f;
+}
+
+// O-22: the hurdles, the long jump without a station, and take-off error by
+// skill. The pilot only gives the inputs; these are its timing rules.
+static void TestBotPilots(void) {
+    float speed, frame, err, r;
+    int i;
+
+    // take-off error: largest at skill 1, a fifth of it at skill 5, clamped
+    // outside 1..5, signed like r, none with r 0 or no maximum (oly_botError 0)
+    CHECK("error skill 1", fabsf(OLY_BotSkillError(1, 64, 1) - 64) < 0.01f);
+    CHECK("error skill 5", fabsf(OLY_BotSkillError(5, 64, 1) - 12.8f) < 0.01f);
+    CHECK("error skill 3", fabsf(OLY_BotSkillError(3, 64, 0.5f) - 19.2f) < 0.01f);
+    CHECK("error clamped", OLY_BotSkillError(0, 64, 1) == OLY_BotSkillError(1, 64, 1) &&
+                               OLY_BotSkillError(9, 64, 1) == OLY_BotSkillError(5, 64, 1));
+    CHECK("error signed", fabsf(OLY_BotSkillError(1, 32, -1) + 32) < 0.01f);
+    CHECK("error none", OLY_BotSkillError(1, 64, 0) == 0 && OLY_BotSkillError(1, 0, 1) == 0);
+
+    // long jump with a station: an early take-off error never makes a foul,
+    // and the bot takes off no further back than the error and three frames
+    for (frame = 0.025f; frame <= 0.1f; frame += 0.025f) {
+        for (err = 0; err <= 64; err += 8) {
+            for (i = 0; i < 8; i++) {
+                float d = -500.0f - i * 320 * frame / 8;  // every phase of the frames against the line
+
+                while (!OLY_BotJumpNow(d + err, 320, frame)) {
+                    d += 320 * frame;
+                    CHECK("long jump: the bot jumps", d < 0);
+                }
+                CHECK("long jump: take-off before the line", d < 0);
+                CHECK("long jump: take-off near the line", d >= -err - 3 * 320 * frame);
+            }
+        }
+    }
+
+    // hurdles: from every phase of the frames, at every running speed, with
+    // the base jump velocity or a chain jump's, and with the take-off error of
+    // a skill 1 bot either way, every hurdle is cleared
+    CHECK("hurdle: none ahead", !OLY_BotHurdleJumpNow(-1, 320, 0.05f, 275, 800));
+    CHECK("hurdle: far ahead", !OLY_BotHurdleJumpNow(400, 320, 0.05f, 275, 800));
+    CHECK("hurdle: in reach", OLY_BotHurdleJumpNow(100, 320, 0.05f, 275, 800));
+    CHECK("hurdle: stuck against it", OLY_BotHurdleJumpNow(18, 0, 0.05f, 275, 800));
+    for (speed = 250; speed <= 330; speed += 10) {
+        for (frame = 0.025f; frame <= 0.05f; frame += 0.025f) {
+            for (r = -1; r <= 1; r += 0.25f) {
+                for (i = 0; i < 8; i++) {
+                    float d = 400.0f + i * speed * frame / 8, jv;
+
+                    err = OLY_BotSkillError(1, OLY_BOT_HURDLE_ERROR, r);
+                    while (!OLY_BotHurdleJumpNow(d + err, speed, frame, 275, 800)) {
+                        d -= speed * frame;
+                        CHECK("hurdle: the bot jumps", d > 0);
+                    }
+                    for (jv = 275; jv <= 400; jv += 25) {
+                        if (!HurdleCleared(d, speed, jv, 800)) {
+                            fprintf(stderr, "FAILED hurdle: take-off %.1f u before it at %.0f u/s, jump %.0f, "
+                                            "error %.1f, frame %.3f\n", d, speed, jv, err, frame);
+                            abort();
+                        }
+                    }
+                }
+            }
+        }
+    }
+
+    // long jump without a station: the run-up from arming counts every unit,
+    // the take-off frame's move too, and is a foul past oly_runUp. The bot
+    // speeds up from standing (ground acceleration 10) and jumps in time.
+    for (frame = 0.025f; frame <= 0.1f; frame += 0.025f) {
+        for (err = 0; err <= 64; err += 16) {
+            float run = 0, v = 0;
+
+            for (;;) {
+                if (OLY_BotRunUpJumpNow(run + err, 256, v, frame)) {
+                    break;
+                }
+                v = v + 10 * 320 * frame > 320 ? 320 : v + 10 * 320 * frame;
+                run += v * frame;
+                CHECK("run-up: the bot jumps", run < 256);
+            }
+            CHECK("run-up: the take-off frame stays within oly_runUp", run + v * frame <= 256);
+            CHECK("run-up: little run-up lost", run >= 256 - err - 4 * 320 * frame);
+        }
+    }
+    // how much run-up fits in front of the bot: the jump needs its flight
+    // clear after it, and a run-up too short to get to speed is none
+    CHECK("run-up: all of it", OLY_BotRunUpFor(1000, 256, 264) == 256);
+    CHECK("run-up: what fits", OLY_BotRunUpFor(400, 256, 264) == 136);
+    CHECK("run-up: too short", OLY_BotRunUpFor(300, 256, 264) == 0);
+    CHECK("flight", fabsf(OLY_BotFlight(320, 275, 800) - 220) < 0.01f);
+}
+
 // Marks against a personal best, the cl_guid key of players without Steam,
 // and the elimination rule that lets one player play alone.
 static void TestMarkRules(void) {
     TestBotRules();
+    TestBotPilots();
     // cl_guid: exactly 32 hex digits; the id is the first 16
     CHECK("guid id", OLY_GuidId("0123456789ABCDEF0123456789abcdef") == 0x0123456789abcdefull);
     CHECK("guid id", OLY_GuidId("fedcba98765432100000000000000000") == 0xfedcba9876543210ull);
