@@ -25,6 +25,7 @@ Foundation, Inc., 51 Franklin St, Fifth Floor, Boston, MA  02110-1301  USA
 
 #include "../qcommon/q_steam.h"
 #include "../qcommon/official_key.h"
+#include "cl_guid.h"
 #include "../sys/sys_local.h"
 #include "../sys/sys_loadlib.h"
 
@@ -4123,6 +4124,68 @@ static void CL_ClientFriendInvite_f(void);
 static void CL_ClientViewProfile_f(void);
 static void CL_VoiceOff_f(void);
 
+/*
+====================
+CL_GenerateQKey
+
+As in ioquake3: a random qkey file in the home path, made once per install.
+It never leaves the machine; only its salted hash goes out, as cl_guid.
+====================
+*/
+static void CL_GenerateQKey(void) {
+    fileHandle_t f;
+    long len;
+    byte key[QKEY_SIZE];
+
+    len = FS_SV_FOpenFileRead(QKEY_FILE, &f);
+    if (f) {
+        FS_FCloseFile(f);
+    }
+    if (len == QKEY_SIZE) {
+        return;
+    }
+    if (len > 0) {
+        Com_Printf("QKEY file size != %d, regenerating\n", QKEY_SIZE);
+    }
+    Com_RandomBytes(key, sizeof(key));
+    f = FS_SV_FOpenFileWrite(QKEY_FILE);
+    if (!f) {
+        Com_Printf("QKEY could not open %s for write\n", QKEY_FILE);
+        return;
+    }
+    FS_Write(key, sizeof(key), f);
+    FS_FCloseFile(f);
+    Com_Memset(key, 0, sizeof(key));
+    Com_Printf("QKEY generated\n");
+}
+
+/*
+====================
+CL_UpdateGUID
+
+cl_guid from the qkey, salted with fs_game. Sent with or without Steam: the
+game keys players with no Steam id by it (Olympics personal bests). Empty when
+there is no usable qkey.
+====================
+*/
+static void CL_UpdateGUID(void) {
+    fileHandle_t f;
+    long len;
+    byte key[QKEY_SIZE];
+    char guid[CL_GUID_LEN + 1];
+
+    guid[0] = '\0';
+    len = FS_SV_FOpenFileRead(QKEY_FILE, &f);
+    if (f) {
+        if (len == QKEY_SIZE && FS_Read(key, QKEY_SIZE, f) == QKEY_SIZE) {
+            CL_GuidFromQKey(key, QKEY_SIZE, Cvar_VariableString("fs_game"), guid);
+        }
+        FS_FCloseFile(f);
+    }
+    Com_Memset(key, 0, sizeof(key));
+    Cvar_Set("cl_guid", guid);
+}
+
 void CL_Init(void) {
     const char* steamName;
 
@@ -4283,6 +4346,11 @@ void CL_Init(void) {
     Cvar_Get("password", "", CVAR_USERINFO);
     Cvar_Get("cg_predictItems", "1", CVAR_USERINFO | CVAR_ARCHIVE);
     Cvar_Get("ioql", PRODUCT_VERSION, CVAR_USERINFO | CVAR_ROM);
+    CL_GenerateQKey();
+    Cvar_SetDescription(Cvar_Get("cl_guid", "", CVAR_USERINFO | CVAR_ROM),
+                        "This install's id for servers, a hash of the qkey file in the home path.\n"
+                        "Keeps your personal bests when Steam is not running. Delete qkey to get a new one.");
+    CL_UpdateGUID();
 #ifdef PRODUCT_BUILD
     Cvar_Get("ioql_build", PRODUCT_BUILD, CVAR_ROM);
 #endif
