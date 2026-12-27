@@ -130,7 +130,9 @@ Found by O-12+O-16.
 - A smoke check that `g_gameState` stays `PRE_GAME` under Olympics, which stands in for a timelimit test.
 - The smoke test should exercise `oly_playlist`: `oly_next` from idle must start the next event of the playlist.
 
-## R-01 opengl2 drops overbright when QL post-processing is off — doing
+## R-01 opengl2 drops overbright when QL post-processing is off — blocked: needs the user's decision
+
+The agent's correction: with post-processing off, gl2 usually has no render FBO (`FBO_Init`, `tr_fbo.c:229-245`, only makes one for MSAA, HDR, post or scene passes), so a fix gated on `tr.renderFbo` changes nothing. gl1 always has one (`r_fbo 1`). The real fix makes gl2 build the render FBO whenever overbright would otherwise be dropped (post off, `r_overBrightBits > 0`, windowed or software gamma). That costs one full-screen blit per frame and changes how every map looks on gl2 for those users, so it waits for the user. `renderervk` matches gl1, but has the same `MAX(2*r_overBrightBits,1)` nit (`vk.c:5329`).
 
 Found by V-08. In `code/renderergl2/tr_image.c:2700`, `tr.overbrightBits` becomes 0 when `r_colorCorrectActive` is 0 (`r_enablePostProcess 0` or `r_enableColorCorrect 0`). opengl1 keeps it through its FBO path (`renderergl1/tr_arb.c:1861`). So on gl2 every map is capped at light 1.0 with those settings, which competitive configs use.
 - Fix: when gl2 has `tr.renderFbo`, keep overbright and apply ×2^bits (and `r_gamma`) in the final blit, as gl1's `FBO_PostProcess` does. Apply the same condition in `FilmDisplayTransform` (`tr_film.c:624`) and `R_CaptureGammaCorrect`.
