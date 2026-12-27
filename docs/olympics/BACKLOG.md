@@ -148,7 +148,7 @@ What was done, and what turned out different from the description:
 Found by V-11 after R-01. In every post-processing setup and window mode, the opengl2 sky renders twice as bright and washes out to white. Runway view: 92,126,190 on opengl1, 183,254,255 on opengl2. Overview: 168,193,229 against 255,255,255. Likely cause: the opengl2 sky (or skybox shader stages) doesn't scale by `tr.identityLight` like other surfaces, so R-01's final ×2^bits blit doubles it. Before R-01 the bits were 0 there, which hid this. Compare with opengl1 `RB_DrawSun` and `DrawSkyBox` / `RB_StageIteratorSky`. The opengl2 roof girders are also about 15% darker than on opengl1; look at that too.
 - **Proof:** same `setviewpos` on oly_stadium and a stock map with a skybox, gl1 vs gl2 sky pixels within a few units, with post-processing off and on. That's Titan work.
 
-## O-19 Small Olympics follow-ups — doing (first two bullets)
+## O-19 Small Olympics follow-ups — first two bullets done (a6800855, needs eyes); third backlog
 
 - The station flags (start and line) are still the see-through stock flag, so they look pinkish over the red runway. Use an opaque white flag shader of our own, like `textures/oly/flag_red`.
 - The join menu before joining says "Race - Olympics Stadium (prototype)". Say Olympics there too when the server has `oly_enable`.
