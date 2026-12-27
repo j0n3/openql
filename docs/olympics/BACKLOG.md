@@ -103,12 +103,19 @@ A scripted pilot (`OLY_BotCommand`, cvar `oly_botPilot`) runs the long jump, tim
 
 Found by O-04. Bots stand still in race and Olympics: there are no items and no enemies. Give them a goal in Olympics: walk to the station start, wait for Ready and run the event. Long jump and sprint first. Then a smoke round with a bot can check that a mark is recorded (`Olympics: results …, 1 players`).
 
-## O-14 Checks with bots and the .aas on by default — first bullet done; second doing; third backlog
+## O-14 Checks with bots and the .aas on by default — first two bullets done; third backlog
 
 Found by O-04 and O-11.
 - `check.sh` should run `SMOKE_BOT` whenever the pk3 has an `.aas`, and use the mbspc in netradiant-custom by default.
 - Move the remaining broadcast `PrintMsg(NULL, …)` messages to log line plus per-client chat: "N seconds left", "X is out", "New server record", the per-mark lines and the heat-restart notice. Add smoke checks once bots play (O-13).
 - Build mbspc on Titan (Linux), so the pk3 there ships with the `.aas`.
+
+What was done (second bullet), and what turned out different from the description:
+- Each message now goes to `OLY_ChatLines` (chat to each client, moved up next to `OLY_Print`) and has its own log line: `Olympics: mark|foul <event> <phase> <score|-> <name>[: reason]`, `Olympics: left <event> <seconds>`, `Olympics: out <event> <n> left <name>`, `Olympics: record <key> verified|unverified <score> <name>`, `Olympics: heat again <event> <heat>`. The README lists them.
+- The heat-restart notice was a `trap_SendServerCommand(-1, "print …")`, not a `PrintMsg(NULL, …)`; it is moved too. The centre prints (`cp`) stay broadcast: the server does not echo those.
+- `OLY_ChatLines` copies its text first. `PrintMsg` calls `va()`, which has two buffers, so a `va()` string passed in was overwritten from the second client on. The "ended with no valid marks" line already did that.
+- smoke.sh reads the bots' marks from the `Olympics: mark` line, not the broadcast; it fails on any of these messages broadcast (red before the change: `broadcast: print "Sarge^7  ^36.68 m^7"`); and in a 40 s long jump it waits for `Olympics: left longjump 30`.
+- Bots can't make the other three: they never set records (and the smoke's `devmap` turns cheats on, so nobody saves marks); in icefall they spawn on the fixed middle platform and stand still, so nobody is out; and a heat is only run again after a pause, which `G_CommandPhaseAllowed` refuses while Olympics stays in the warmup. So check.sh greps the Olympics code for any broadcast print instead.
 
 ## O-15 A map on the command line must win over serverstartup — done (60e0a379)
 

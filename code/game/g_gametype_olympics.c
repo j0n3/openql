@@ -430,6 +430,43 @@ static void OLY_Print(int clientNum, const char *msg) {
     trap_SendServerCommand(clientNum, va("print \"%s\n\"", msg));
 }
 
+// Prints text to everyone's chat, one line per '\n'.
+// Sent to each client rather than broadcast: a dedicated server echoes every
+// broadcast to its console, and each message sent this way has its own log
+// line there (O-10, O-14). The text is copied first: it may come from va(),
+// whose buffers PrintMsg reuses.
+static void OLY_ChatLines(const char *msg) {
+    char copy[2048];  // as big as the results table
+    char line[MAX_SAY_TEXT];
+    const char *text = copy;
+    int i;
+
+    Q_strncpyz(copy, msg, sizeof(copy));
+    while (*text) {
+        int n = 0;
+
+        while (*text && *text != '\n') {
+            if (n < (int)sizeof(line) - 1) {
+                line[n++] = *text;
+            }
+            text++;
+        }
+        line[n] = '\0';
+        if (*text) {
+            text++;
+        }
+        if (!n) {
+            continue;
+        }
+        for (i = 0; i < level.maxclients; i++) {
+            if (g_entities[i].inuse && g_entities[i].client &&
+                g_entities[i].client->pers.connected != CON_DISCONNECTED) {
+                PrintMsg(&g_entities[i], "%s\n", line);
+            }
+        }
+    }
+}
+
 static qboolean OLY_IsPlaying(const gentity_t *ent) {
     return ent->inuse && ent->client && ent->client->pers.connected == CON_CONNECTED &&
            ent->client->sess.sessionTeam != TEAM_SPECTATOR;
@@ -830,9 +867,29 @@ static qboolean OLY_IsJumpEvent(void) {
     return oly.event && oly.event->frame == OLY_LongJump;
 }
 
-static void OLY_AnnounceJump(gentity_t *ent, const char *what) {
-    PrintMsg(NULL, "%s^7  %s%s\n", ent->client->pers.netname, what,
-             oly.phase == OLY_PHASE_PRACTICE ? "  ^7(practice)" : "");
+// One line for everyone's chat, what: "^37.42 m^7" or "^1foul^7 (...)". The
+// console gets a log line instead (O-14), with the mark in score units and the
+// foul's reason: "Olympics: mark longjump active 7420 Name", "Olympics: foul
+// longjump practice - Name: landed before the line" (the score is the
+// distance measured, or "-").
+static void OLY_AnnounceJump(gentity_t *ent, const char *what, int score, const char *foul) {
+    const char *name = ent->client->pers.netname;
+    char line[MAX_SAY_TEXT];
+    char shownScore[16];
+
+    if (score == OLY_NO_SCORE) {
+        Q_strncpyz(shownScore, "-", sizeof(shownScore));
+    } else {
+        Com_sprintf(shownScore, sizeof(shownScore), "%d", score);
+    }
+    if (foul) {
+        G_LogPrintf("Olympics: foul %s %s %s %s: %s\n", oly.event->name, olyPhaseNames[oly.phase], shownScore, name,
+                    foul);
+    } else {
+        G_LogPrintf("Olympics: mark %s %s %s %s\n", oly.event->name, olyPhaseNames[oly.phase], shownScore, name);
+    }
+    Com_sprintf(line, sizeof(line), "%s^7  %s%s", name, what, oly.phase == OLY_PHASE_PRACTICE ? "  ^7(practice)" : "");
+    OLY_ChatLines(line);
 }
 
 // A measured mark. In practice it is only shown; in competition it becomes
@@ -911,9 +968,10 @@ static int OLY_RecordMark(gentity_t *ent, olyClient_t *oc, int score, qboolean n
 
     if (flags & OLYR_NEW_RECORD) {
         Q_strcat(msg, sizeof(msg), "\n^2NEW SERVER RECORD!");
-        PrintMsg(NULL, "^2New server record%s!^7 %s^7: %s in %s\n",
-                 pool == OLY_POOL_UNVERIFIED ? " (unverified)" : "", cl->pers.netname,
-                 OLY_FormatScore(name, score), oly.event->title);
+        G_LogPrintf("Olympics: record %s %s %d %s\n", oly.key,
+                    pool == OLY_POOL_UNVERIFIED ? "unverified" : "verified", score, cl->pers.netname);
+        OLY_ChatLines(va("^2New server record%s!^7 %s^7: %s in %s", pool == OLY_POOL_UNVERIFIED ? " (unverified)" : "",
+                         cl->pers.netname, OLY_FormatScore(name, score), oly.event->title));
     } else if (flags & OLYR_NEW_PB) {
         Q_strcat(msg, sizeof(msg), "\n^2NEW PB!");
     } else {
@@ -979,10 +1037,10 @@ static void OLY_JumpFoul(gentity_t *ent, olyClient_t *oc, const char *reason, fl
         const char *shown = OLY_FormatScore(oly.event->name, OLY_UnitsToScore(dist));
 
         OLY_CenterPrint(clientNum, va("^1No mark:^7 %s\n(%s)", reason, shown));
-        OLY_AnnounceJump(ent, va("^1foul^7 (%s, %s)", reason, shown));
+        OLY_AnnounceJump(ent, va("^1foul^7 (%s, %s)", reason, shown), OLY_UnitsToScore(dist), reason);
     } else {
         OLY_CenterPrint(clientNum, va("^1No mark:^7 %s", reason));
-        OLY_AnnounceJump(ent, va("^1foul^7 (%s)", reason));
+        OLY_AnnounceJump(ent, va("^1foul^7 (%s)", reason), OLY_NO_SCORE, reason);
     }
     if (landed) {
         OLY_LandMark(oc, ent->client->ps.origin, oly.hasStation ? oly.station.mark.yaw : ent->client->ps.viewangles[YAW]);
@@ -1054,9 +1112,11 @@ static void OLY_LongJump(gentity_t *ent, olyClient_t *oc, qboolean onGround, flo
 
                 OLY_LandMark(oc, cl->ps.origin, oly.hasStation ? line->yaw : cl->ps.viewangles[YAW]);
                 flags = OLY_Result(ent, oc, score);
-                OLY_AnnounceJump(ent, va("^3%s^7%s", OLY_FormatScore(oly.event->name, score),
-                                         (flags & OLYR_NEW_RECORD) ? "  ^2NEW RECORD" :
-                                         (flags & OLYR_NEW_PB) ? "  ^2NEW PB" : ""));
+                OLY_AnnounceJump(ent,
+                                 va("^3%s^7%s", OLY_FormatScore(oly.event->name, score),
+                                    (flags & OLYR_NEW_RECORD) ? "  ^2NEW RECORD" :
+                                    (flags & OLYR_NEW_PB) ? "  ^2NEW PB" : ""),
+                                 score, NULL);
             }
         } else if (oc->prevVelZ <= 0 && cl->ps.velocity[2] > 0) {
             // landed and jumped again in the same frame (auto hop)
@@ -1260,7 +1320,8 @@ static void OLY_Eliminate(gentity_t *ent, olyClient_t *oc) {
     ent->client->ps.pm_type = PM_SPECTATOR;
     ClientSpawn(ent);
     OLY_CenterPrint(clientNum, "^1Out!^7\nYou play again next round");
-    PrintMsg(NULL, "^3Olympics:^7 %s^7 is out, %d left\n", ent->client->pers.netname, OLY_NumAlive());
+    G_LogPrintf("Olympics: out %s %d left %s\n", oly.event->name, OLY_NumAlive(), ent->client->pers.netname);
+    OLY_ChatLines(va("^3Olympics:^7 %s^7 is out, %d left", ent->client->pers.netname, OLY_NumAlive()));
 }
 
 // Ice platform: falling into the lava (or off the platform) is out; in
@@ -1831,38 +1892,6 @@ static void OLY_IntroMessage(int clientNum) {
     OLY_CenterPrint(clientNum, msg);
 }
 
-// Prints text to everyone's chat, one line per '\n'.
-// Sent to each client rather than broadcast: a dedicated server echoes every
-// broadcast to its console, and the intro already has its own log line there.
-static void OLY_ChatLines(const char *text) {
-    char line[MAX_SAY_TEXT];
-    int i;
-
-    while (*text) {
-        int n = 0;
-
-        while (*text && *text != '\n') {
-            if (n < (int)sizeof(line) - 1) {
-                line[n++] = *text;
-            }
-            text++;
-        }
-        line[n] = '\0';
-        if (*text) {
-            text++;
-        }
-        if (!n) {
-            continue;
-        }
-        for (i = 0; i < level.maxclients; i++) {
-            if (g_entities[i].inuse && g_entities[i].client &&
-                g_entities[i].client->pers.connected != CON_DISCONNECTED) {
-                PrintMsg(&g_entities[i], "%s\n", line);
-            }
-        }
-    }
-}
-
 // Everyone's personal best for this event, best first, on one chat line
 // ("PBs: a 7.42 m, b none +3 more"). Empty when the event keeps none or
 // nobody plays.
@@ -2205,7 +2234,8 @@ static qboolean OLY_RunFormat(void) {
             oly.heatRestart = qfalse;
             oly.heat--;
             oly.phaseEnd += (3 + oly.event->heatTime) * 1000;
-            trap_SendServerCommand(-1, "print \"Olympics: the heat is run again after the pause.\n\"");
+            G_LogPrintf("Olympics: heat again %s %d\n", oly.event->name, oly.heat + 1);
+            OLY_ChatLines("Olympics: the heat is run again after the pause.");
             OLY_StartHeat();
             return qfalse;
         }
@@ -2450,7 +2480,8 @@ static void OLY_RunPhases(void) {
             left = (oly.phaseEnd - level.time + 999) / 1000;
             if ((left == 30 || left == 10) && left != oly.lastCountdown && OLY_RoundTime(oly.event) > left) {
                 oly.lastCountdown = left;
-                PrintMsg(NULL, "^3Olympics:^7 %d seconds left in %s\n", left, oly.event->title);
+                G_LogPrintf("Olympics: left %s %d\n", oly.event->name, left);
+                OLY_ChatLines(va("^3Olympics:^7 %d seconds left in %s", left, oly.event->title));
             }
         }
         if (OLY_RunFormat()) {
