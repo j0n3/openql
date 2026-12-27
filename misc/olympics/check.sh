@@ -3,10 +3,16 @@
 # builds without leaks, and a smoke test loads the map in a dedicated engine
 # (no window), steps through every event and runs whole rounds, then again
 # with the map's station file taken out. Run from anywhere:
-#   misc/olympics/check.sh              (Q3MAP2 and QL_BASEPATH as in build_stadium.sh)
+#   misc/olympics/check.sh              (Q3MAP2, BSPC and QL_BASEPATH as in
+#                                        build_stadium.sh: netradiant-custom's
+#                                        q3map2 and mbspc by default)
 #   SKIP_MAP=1 misc/olympics/check.sh   (no map build; the smoke uses the last pk3)
 #   SKIP_SMOKE=1 misc/olympics/check.sh (no engine build, no smoke test)
-# The smoke test runs a third time with a planted error, to prove it can fail.
+#   SMOKE_BOT=0 misc/olympics/check.sh  (no bot step; by default it runs when
+#                                        the pk3 has maps/oly_stadium.aas)
+# The smoke test runs a third time with a planted error, to prove it can fail,
+# then with the real Steam Quake Live configs (O-17; skipped without a Steam
+# path), and once more with a planted bad Steam config, to prove that can fail.
 # Prints "OLYMPICS CHECK OK" at the end, or stops at the first failure.
 set -e
 root=$(cd "$(dirname "$0")/../.." && pwd)
@@ -51,15 +57,28 @@ if [ -z "$SKIP_MAP" ]; then
     echo "== stadium map"
     misc/olympics/stadium/build_stadium.sh "$root/build/olympics-map" > "$log/map.log" 2>&1 ||
         { tail -20 "$log/map.log"; echo "FAIL: stadium map"; exit 1; }
+    sed -n 's/^using /  /p; /^warning:/p' "$log/map.log"
 fi
 if [ -z "$SKIP_SMOKE" ]; then
     echo "== engine"
     make release BUILD_CLIENT=1 BUILD_GAME_QVM=0 BUILD_RENDERER_OPENGL1=0 BUILD_RENDERER_OPENGL2=0 \
         BUILD_RENDERER_VULKAN=0 -j4 > "$log/make-engine.log" 2>&1 ||
         { tail -30 "$log/make-engine.log"; echo "FAIL: engine build, see $log/make-engine.log"; exit 1; }
+    pk3=$root/build/olympics-map/oly_stadium.pk3
+    # bots walk the map when it has an .aas (O-14); SMOKE_BOT=0 turns them off
+    if [ "$SMOKE_BOT" = 0 ]; then
+        bot=; echo "  bots: off (SMOKE_BOT=0)"
+    elif [ -n "$SMOKE_BOT" ]; then
+        bot=1; echo "  bots: on (SMOKE_BOT=$SMOKE_BOT)"
+    elif unzip -Z1 "$pk3" 2> /dev/null | grep -q -x "maps/oly_stadium.aas"; then
+        bot=1; echo "  bots: on (the pk3 has maps/oly_stadium.aas)"
+    else
+        bot=; echo "  bots: off (no maps/oly_stadium.aas in the pk3; build_stadium.sh needs mbspc)"
+    fi
     echo "== smoke"
-    SMOKE_LOG="$log/smoke.log" misc/olympics/smoke.sh "$root/build/olympics-map/oly_stadium.pk3" > "$log/smoke.out" 2>&1 ||
+    SMOKE_BOT=$bot SMOKE_LOG="$log/smoke.log" misc/olympics/smoke.sh "$pk3" > "$log/smoke.out" 2>&1 ||
         { cat "$log/smoke.out"; echo "FAIL: smoke test, see $log/smoke.log"; exit 1; }
+    grep "^  bots:" "$log/smoke.out" || true
     tail -1 "$log/smoke.out"
     echo "== smoke without stations"
     # the same map with its station file taken out: the mode must say so
@@ -78,5 +97,40 @@ if [ -z "$SKIP_SMOKE" ]; then
         misc/olympics/smoke.sh "$root/build/olympics-map/oly_stadium.pk3" > "$log/smoke-expect-fail.out" 2>&1 ||
         { cat "$log/smoke-expect-fail.out"; echo "FAIL: the smoke test did not fail as expected, see $log/smoke-expect-fail.log"; exit 1; }
     tail -1 "$log/smoke-expect-fail.out"
+    echo "== smoke with the Steam config"
+    # O-17: the real Steam Quake Live configs apply (server.cfg, autoexec.cfg,
+    # mappool, ...), read only; the homepath stays temporary. The Steam path is
+    # the one the engine finds (Sys_SteamPath).
+    steampath=
+    case "$(uname -s)" in
+        Darwin) places="/Library/Application Support/Steam/steamapps/common/Quake Live" ;;
+        *) places="/.steam/steam/steamapps/common/Quake Live
+/.local/share/Steam/steamapps/common/Quake Live
+/.var/app/com.valvesoftware.Steam/.local/share/Steam/steamapps/common/Quake Live" ;;
+    esac
+    steampath=$(echo "$places" | while IFS= read -r p; do
+        [ -d "$HOME$p" ] && { echo "$HOME$p"; break; }; done)
+    if [ -z "$steampath" ]; then
+        echo "  skip: no Steam Quake Live path found (the engine looks in \$HOME$(echo "$places" | head -1))"
+    else
+        SMOKE_STEAM=1 SMOKE_BOT=$bot SMOKE_LOG="$log/smoke-steam.log" misc/olympics/smoke.sh "$pk3" \
+            > "$log/smoke-steam.out" 2>&1 ||
+            { cat "$log/smoke-steam.out"
+              echo "FAIL: the real Steam Quake Live config ($steampath, $QL_BASEPATH) breaks Olympics, see $log/smoke-steam.log"
+              exit 1; }
+        grep -E "^  (steam|bots):" "$log/smoke-steam.out" || true
+        tail -1 "$log/smoke-steam.out"
+    fi
+    echo "== smoke with a bad Steam config can fail"
+    # a planted Steam path whose server.cfg leaves one player slot (the command
+    # line does not set it): the Steam step must catch it
+    bad=$root/build/olympics-map/badsteam
+    mkdir -p "$bad/baseq3"
+    echo 'seta sv_maxclients 1' > "$bad/baseq3/server.cfg"
+    SMOKE_STEAM=1 SMOKE_STEAMPATH="$bad" \
+        SMOKE_EXPECT_FAIL="sv_maxclients \"1\"" SMOKE_LOG="$log/smoke-steam-bad.log" \
+        misc/olympics/smoke.sh "$pk3" > "$log/smoke-steam-bad.out" 2>&1 ||
+        { cat "$log/smoke-steam-bad.out"; echo "FAIL: the Steam step did not fail on a bad config, see $log/smoke-steam-bad.log"; exit 1; }
+    tail -1 "$log/smoke-steam-bad.out"
 fi
 echo "OLYMPICS CHECK OK"
