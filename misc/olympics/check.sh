@@ -6,6 +6,7 @@
 #   misc/olympics/check.sh              (Q3MAP2 and QL_BASEPATH as in build_stadium.sh)
 #   SKIP_MAP=1 misc/olympics/check.sh   (no map build; the smoke uses the last pk3)
 #   SKIP_SMOKE=1 misc/olympics/check.sh (no engine build, no smoke test)
+# The smoke test runs a third time with a planted error, to prove it can fail.
 # Prints "OLYMPICS CHECK OK" at the end, or stops at the first failure.
 set -e
 root=$(cd "$(dirname "$0")/../.." && pwd)
@@ -71,5 +72,11 @@ if [ -z "$SKIP_SMOKE" ]; then
         > "$log/smoke-nostations.out" 2>&1 ||
         { cat "$log/smoke-nostations.out"; echo "FAIL: smoke test without stations, see $log/smoke-nostations.log"; exit 1; }
     tail -1 "$log/smoke-nostations.out"
+    echo "== smoke can fail"
+    # a planted unknown event: the smoke test must catch it in the console
+    SMOKE_EXPECT_FAIL="usage: oly_event" SMOKE_LOG="$log/smoke-expect-fail.log" \
+        misc/olympics/smoke.sh "$root/build/olympics-map/oly_stadium.pk3" > "$log/smoke-expect-fail.out" 2>&1 ||
+        { cat "$log/smoke-expect-fail.out"; echo "FAIL: the smoke test did not fail as expected, see $log/smoke-expect-fail.log"; exit 1; }
+    tail -1 "$log/smoke-expect-fail.out"
 fi
 echo "OLYMPICS CHECK OK"
