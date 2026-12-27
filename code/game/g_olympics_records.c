@@ -387,11 +387,14 @@ void OLYR_RoundResult(olyPool_t pool, uint64_t steamId, const char *name, const 
                       olyMedal_t medal) {
     olyPB_t *pb;
 
+    olyFileStatus_t status;
+
     if (!steamId) {
         return;
     }
-    if (OLYR_Load(pool, steamId, &olyFile) != OLYR_FILE_OK) {
-        return;  // no stored mark this round (or an unreadable file): nothing to add to
+    status = OLYR_Load(pool, steamId, &olyFile);
+    if (status == OLYR_FILE_BAD || (status == OLYR_FILE_MISSING && medal == OLY_MEDAL_NONE)) {
+        return;  // an unreadable file, or nothing to add: no file is started for attempts alone
     }
     Q_strncpyz(olyFile.lastName, name, sizeof(olyFile.lastName));
     pb = OLYR_FindPB(&olyFile, key, qfalse);

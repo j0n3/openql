@@ -1247,7 +1247,8 @@ void G_Damage(gentity_t* targ, gentity_t* inflictor, gentity_t* attacker, vec3_t
         attacker = &g_entities[ENTITYNUM_WORLD];
     }
 
-    if (pmove_NoPlayerClip.integer && attacker->client && client && targ != attacker) {
+    if (pmove_NoPlayerClip.integer && attacker->client && client && targ != attacker &&
+        !OLY_AllowPlayerHit(targ, attacker)) {
         return;
     }
 

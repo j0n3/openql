@@ -262,9 +262,13 @@ int main(void) {
     assert(ReadFile("olympics/players/76561198000000001.json", text, sizeof(text)) > 0);
     assert(strstr(text, "\"attempts\" : 11"));
     assert(strstr(text, "\"steamId\" : \"76561198000000001\""));
-    // no file, no round result written
-    OLYR_RoundResult(OLY_POOL_VERIFIED, 42, "Nobody", LJ, 5, OLY_MEDAL_GOLD);
-    assert(ReadFile("olympics/players/42.json", text, sizeof(text)) < 0);
+    // no file and no medal: nothing written
+    OLYR_RoundResult(OLY_POOL_VERIFIED, 43, "Nobody", LJ, 5, OLY_MEDAL_NONE);
+    assert(ReadFile("olympics/players/43.json", text, sizeof(text)) < 0);
+    // no file but a medal (events without records): the file is created
+    OLYR_RoundResult(OLY_POOL_VERIFIED, 42, "Medal", LJ, 5, OLY_MEDAL_GOLD);
+    OLYR_Medals(OLY_POOL_VERIFIED, 42, &gold, &silver, &bronze);
+    assert(gold == 1 && silver == 0 && bronze == 0);
 
     // awkward names survive the round trip
     assert(OLYR_Submit(OLY_POOL_VERIFIED, C, "Ch\"ar\\lie^1x", LAP, 28000) ==
@@ -353,7 +357,7 @@ int main(void) {
         assert(OLYS_Count() == 0 && !OLYS_Dirty());
         st = OLYS_Edit("longjump", qtrue);
         st->start = (olyPoint_t){qtrue, {100, -200, 24}, 90};
-        assert(!OLYS_Get("longjump"));
+        assert(OLYS_Get("longjump") && !OLYS_Get("longjump")->mark.set);  // callers check the second point
         st->mark = (olyPoint_t){qtrue, {100, 300, 24}, 90};
         st->width = 96;
         st = OLYS_Edit("strafejump", qtrue);
@@ -369,7 +373,6 @@ int main(void) {
         assert(got && got->width == 96 && got->mark.origin[1] == 300 && got->start.yaw == 90);
         OLYS_Hash(got, h2, sizeof(h2));
         assert(!strcmp(h1, h2));
-        assert(!OLYS_Get("strafejump"));
         st = OLYS_Edit("strafejump", qfalse);
         assert(st && st->start.set && !st->mark.set && st->start.origin[0] == -50.5f);
         assert(!OLYS_Dirty());
@@ -384,6 +387,33 @@ int main(void) {
         assert(OLYS_Save());
         OLYS_Load();
         assert(OLYS_Count() == 1 && OLYS_Get("longjump")->mark.origin[1] == 332);
+
+        // platform series come from the map's file and survive a save made in game
+        snprintf(text, sizeof(text), "%s/olympics/maps/olytest.json", root);
+        fp = fopen(text, "wb");
+        fputs("{\"stations\": {\"platforms\": {\"start\": {\"x\": 1, \"y\": 2, \"z\": 3, \"yaw\": 0},"
+              " \"series\": [{\"name\": \"yellow\", \"start\": {\"x\": 1, \"y\": 2, \"z\": 3, \"yaw\": 0},"
+              " \"plats\": [[0, 0, -10, 64, 64, 0], [128, 0, -10, 192, 64, 0]]},"
+              " {\"start\": {\"x\": 5, \"y\": 6, \"z\": 7, \"yaw\": 90}, \"plats\": [[1, 2, 3]]},"
+              " {\"start\": {\"x\": 9, \"y\": 9, \"z\": 9, \"yaw\": 0}, \"plats\": [[0, 0, 0, 8, 8, 8]]}]},"
+              " \"icefall\": {\"start\": {\"x\": -256, \"y\": 0, \"z\": -424, \"yaw\": 90}}}}", fp);
+        fclose(fp);
+        OLYS_Load();
+        got = OLYS_Get("platforms");
+        // the series with a malformed platform has none left, so it is dropped
+        assert(got && got->numSeries == 2 && got->series[0].numPlats == 2 && got->series[1].start.origin[0] == 9);
+        assert(got->series[0].maxs[1][0] == 192 && got->series[0].mins[1][2] == -10);
+        assert(OLYS_Get("icefall") && !OLYS_Get("icefall")->mark.set);
+        OLYS_Hash(got, h1, sizeof(h1));
+        st = OLYS_Edit("icefall", qtrue);
+        st->start.origin[0] = -250;
+        assert(OLYS_Save());
+        OLYS_Load();
+        got = OLYS_Get("platforms");
+        assert(got && got->numSeries == 2 && got->series[0].numPlats == 2 && got->series[0].maxs[1][0] == 192);
+        assert(!strcmp(got->series[0].name, "yellow") && !got->series[1].name[0]);
+        OLYS_Hash(got, h2, sizeof(h2));
+        assert(!strcmp(h1, h2) && OLYS_Get("icefall")->start.origin[0] == -250);
 
         // a broken file is ignored, not half loaded
         snprintf(text, sizeof(text), "%s/olympics/maps/olytest.json", root);

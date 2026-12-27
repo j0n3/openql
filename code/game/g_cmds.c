@@ -361,6 +361,9 @@ void Cmd_Kill_f(gentity_t* ent) {
     if (ent->health <= 0) {
         return;
     }
+    if (OLY_BlockKill(ent)) {
+        return;
+    }
     if (!g_allowKill.integer) {
         trap_SendServerCommand(ent - g_entities,
                                "print \"Kill is not enabled on this server.\n\"");

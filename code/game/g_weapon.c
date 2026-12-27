@@ -71,7 +71,7 @@ qboolean CheckGauntletAttack(gentity_t* ent) {
     VectorMA(muzzle, 43, forward, end);
 
     trap_Trace(&tr, muzzle, NULL, NULL, end, ent->s.number,
-               pmove_NoPlayerClip.integer ? CONTENTS_SOLID : MASK_SHOT);
+               pmove_NoPlayerClip.integer && !OLY_PlayersCanHit() ? CONTENTS_SOLID : MASK_SHOT);
     if (tr.surfaceFlags & SURF_NOIMPACT) {
         return qfalse;
     }

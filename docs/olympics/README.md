@@ -1,0 +1,275 @@
+# Olimpiadas en OpenQL
+
+Modo de servidor con pruebas cortas e independientes: saltos, velocidad, carreras, plataformas y eliminación. La gente entra y sale cuando quiere. No hay campeonato: cada ronda se puntúa sola, con su podio. El servidor guarda los **récords** y las **mejores marcas personales** de cada jugador, identificado por su SteamID.
+
+Todo ocurre en un único mapa, el estadio `oly_stadium`. Tiene una zona para cada prueba, así que nunca hay que cambiar de mapa.
+
+![Vista general del estadio](img/01-overview.jpg)
+
+---
+
+## 1. Empezar en dos minutos
+
+### Jugar en local (Titan)
+
+```
+/home/j0n3/Games/openql-olympics/run.sh
+```
+
+Carga el estadio con el modo activado. En cuanto entras empieza la primera ronda.
+
+### Montarlo en cualquier servidor
+
+```
+openql +set oly_enable 1 +map oly_stadium race
+```
+
+- El modo funciona sobre el **race**: la factory `race` del comando `map` pone `g_gametype 2`.
+- `oly_enable` solo se aplica al cargar el mapa. Hay que ponerlo **antes** del `map`.
+- Los clientes no necesitan nada especial: un Quake Live normal puede jugar. Solo el servidor lleva el código de las Olimpiadas.
+
+### Saltar directamente a una prueba
+
+En la consola del servidor (en una partida local vale tu propia consola):
+
+```
+oly_event padjump
+```
+
+Sin nombre, `oly_event` lista las pruebas disponibles en el mapa.
+
+![Lista de pruebas en la consola](img/19-console-events.jpg)
+
+---
+
+## 2. Cómo es una ronda
+
+Cada prueba es una ronda con estas fases:
+
+| Fase | Duración (cvar) | Qué pasa |
+|---|---|---|
+| **Intro** | 10 s (`oly_introTime`) | Banner con el nombre y las reglas de la prueba. Todos aparecen en la salida con el arma que toca. |
+| **Práctica** | 30 s (`oly_practiceTime`) | Se puede probar libremente. Las marcas se ven pero no cuentan. Al final hay cuenta atrás 3-2-1. |
+| **Competición** | 120 s (`oly_roundTime`) o lo que fije la prueba | Cuentan las marcas. Quien entra en mitad de una prueba de tandas o de eliminación espera como espectador a la siguiente. |
+| **Podio** | 10 s (`oly_podiumTime`) | Clasificación de la ronda y medallas. Después empieza la siguiente prueba de la lista. |
+
+![Banner de presentación de una prueba](img/16-hud-intro.jpg)
+
+| Práctica | Listo para un intento |
+|---|---|
+| ![Práctica](img/17-hud-practice.jpg) | ![Listo](img/18-hud-ready.jpg) |
+
+### Formatos
+
+- **Intentos libres:** se repite tantas veces como se quiera durante la competición y cuenta la mejor marca. Es el formato de casi todas las pruebas.
+- **Tandas:** todos salen a la vez. Los jugadores se colocan en la línea, quedan congelados, hay cuenta atrás y "GO". Se hacen varias tandas y cuenta la mejor. Ejemplo: `sprint`.
+- **Eliminación:** el último que queda gana y la marca es el tiempo que aguantas. Ejemplo: `icefall`.
+
+### Medallas
+
+Oro, plata y bronce para los tres primeros de cada ronda. Hacen falta al menos `oly_minMedalPlayers` jugadores (2 por defecto) para que se repartan.
+
+---
+
+## 3. Las pruebas
+
+| Prueba (`oly_event`) | Qué hay que hacer | Marca | Arma | Formato |
+|---|---|---|---|---|
+| `longjump`: salto de longitud | Quieto en la bandera de salida, carrera y **un** salto antes de la línea. Hay que caer dentro del foso, a la misma altura. | metros desde la línea | guante | libre |
+| `padjump`: salto con jump pad | Carrera, pisas el jump pad (justo antes de la línea) y haces *air strafe* todo lo que puedas. | metros desde la línea | guante | libre |
+| `strafe`: velocidad con strafe | Desde parado, la velocidad máxima que alcances en `oly_strafeTime` segundos (5). | m/s | guante | libre |
+| `strafejump`: strafe jump | Desde la bandera, coges velocidad y pasas por la puerta. Cuenta la velocidad al cruzarla. | m/s | guante | libre |
+| `rjhigh`: salto de altura con cohete | Un cohete desde el suelo. Cuenta el punto más alto sobre el despegue. | metros | lanzacohetes | libre |
+| `timetrial`: contrarreloj 100 m | Cruzar la salida y llegar a la meta lo antes posible. | segundos | guante | libre |
+| `hurdles`: 100 m vallas | Igual que la contrarreloj, saltando 10 vallas. | segundos | guante | libre |
+| `sprint`: final de velocidad | 100 m. Todos salen juntos al "GO" y se hacen 3 tandas de 20 s. | segundos | guante | tandas |
+| `platforms`: plataformas de colores | 10 niveles de 10 plataformas sobre lava. Al completar un nivel se desbloquea el siguiente. | plataformas | ninguna | libre |
+| `icefall`: plataforma de hielo | Echar a los demás a la lava con el guante. Los anillos de la plataforma se hunden con el tiempo. | segundos aguantados | guante | eliminación |
+
+### Faltas
+
+Cada prueba explica en pantalla por qué un intento no vale. Por ejemplo: "stepped over the line", "landed outside the pit", "one jump only" o "missed the gate". Un intento con falta no da marca. Te colocas de nuevo y vuelves a intentarlo.
+
+### Las plataformas de colores
+
+Los niveles siguen los colores de los cinturones de kárate, de blanco a negro. Todos empiezan con un hueco de **256 u**, el más corto que ya no se puede saltar solo corriendo (sin strafe se llega a unos 252 u). Después, cada hueco es un porcentaje más largo que el anterior. Ese porcentaje y el tamaño de las plataformas suben con el nivel:
+
+| Nivel | Color | Crece por plataforma | Huecos (u) | Plataforma (u) | Velocidad aprox. para el último |
+|---|---|---|---|---|---|
+| 1 | blanco | +1% | 256 → 280 | 128 | ~360 u/s |
+| 2 | amarillo | +2% | 256 → 306 | 120 | ~400 |
+| 3 | naranja | +3% | 256 → 334 | 112 | ~440 |
+| 4 | verde | +4% | 256 → 364 | 104 | ~480 |
+| 5 | turquesa | +5% | 256 → 397 | 96 | ~530 |
+| 6 | azul | +6% | 256 → 433 | 96 | ~580 |
+| 7 | rosa | +7% | 256 → 471 | 88 | ~640 |
+| 8 | rojo | +8% | 256 → 512 | 80 | ~700 |
+| 9 | oro | +9% | 256 → 556 | 72 | ~760 |
+| 10 | negro | +10% | 256 → 604 | 64 | ~830 |
+
+Las distancias salen de la física real del juego. Un simulador (`misc/olympics/stadium/jumpsim.c`) compila el `bg_pmove.c` del juego con un bot que hace strafe perfecto, y el diseño de los niveles comprueba que ese bot puede completar cada uno saliendo parado de la repisa. Caer en la lava te devuelve al principio de tu nivel.
+
+![Nivel blanco](img/12-platforms-white.jpg)
+![Nivel negro](img/13-platforms-black.jpg)
+![Desde la repisa del nivel verde](img/14-platforms-ledge-green.jpg)
+
+---
+
+## 4. El estadio (`oly_stadium`)
+
+1 metro = 32 unidades del juego.
+
+![Plano de las dos plantas](img/plan.png)
+
+**Planta baja (cielo abierto)**
+
+El estadio es un óvalo en el centro de una explanada de césped. Los muros exteriores y el techo del mapa son cielo, así que no se ven.
+
+- **Pista:** óvalo con rectas de 144 m y 8 calles rojas con líneas blancas.
+- **Recta sur:** los 100 m lisos van por las calles 1 a 4 y los 100 m vallas por las 5 a 8. La salida y la meta son líneas blancas que cruzan la pista. Hay 10 vallas por calle, de postes y travesaño de 32 u: más altas que un escalón, así que hay que saltarlas.
+- **Centro** (272 × 128 m, césped):
+  - **Vestíbulo** (oeste): puntos de aparición, sombrillas y la rampa al sótano.
+  - **Salto con jump pad:** pista, jump pad verde al nivel de la pista y un foso de arena de unos 165 m.
+  - **Salto de longitud:** pista roja, tabla de batida blanca y foso de arena.
+  - **Strafe jump:** calle roja con la salida y la puerta marcadas en blanco.
+  - **Salto de altura con cohete** (este): zona de hormigón con una torre de escala, una banda cada 2 m hasta 48 m.
+- **Gradas** en todo el contorno:
+  - 16 filas de asientos azules, con una fila blanca cada cinco.
+  - Un pasillo arriba y una fachada blanca con pilastras.
+  - Una cubierta de toldos inclinados sobre mástiles con tirantes.
+  - Fuera, cuatro torres de focos.
+
+**Sótano**
+- **Pasillo** que lo recorre de lado a lado. Se baja por la rampa del vestíbulo.
+- **Sala de hielo**: plataforma central fija y 3 anillos que se hunden en la lava durante la eliminación. Un jump pad sube desde la orilla.
+- **10 calles de plataformas**: cada una empieza en una repisa a la que se sube por dos escalones.
+- **Sala de puntería**: reservada para futuras pruebas.
+
+| | |
+|---|---|
+| ![Desde la grada sur](img/02-from-stands.jpg) | ![Salida de los 100 m y vallas](img/04-sprint-start.jpg) |
+| ![Curva con las calles](img/09-track-curve.jpg) | ![Bajo la cubierta](img/05-roof.jpg) |
+| ![Pistas de salto](img/06-jumps.jpg) | ![Escala del cohete](img/07-rjscale.jpg) |
+| ![Vestíbulo](img/03-lobby.jpg) | ![Por fuera](img/08-outside.jpg) |
+| ![Plataforma de hielo](img/15-icefall.jpg) | ![Plataformas, nivel blanco](img/12-platforms-white.jpg) |
+
+---
+
+## 5. Comandos
+
+**Para cualquier jugador**
+
+| Comando | Qué hace |
+|---|---|
+| `oly_top [prueba]` | Récords del servidor (de la prueba actual o de la indicada). |
+| `oly_pb [prueba]` | Tus mejores marcas personales. |
+| `oly_reset` | Te devuelve a la salida. No funciona durante tandas ni eliminación. |
+| `oly_stations` | Lista las estaciones de pruebas del mapa. |
+
+**Consola del servidor** (o tu consola, si juegas en local)
+
+| Comando | Qué hace |
+|---|---|
+| `oly_event <prueba>` | Salta a esa prueba ya. La ronda en curso termina sin medallas. |
+| `oly_next` | Termina la fase actual (intro, práctica o competición) y pasa a la siguiente. |
+| `oly_status` | Fase, prueba, clave de récords, tiempo restante y número de marcas. |
+| `oly_save` | Guarda las estaciones del mapa. |
+
+**Administradores** (jugador local o privilegios ≥ 2)
+
+| Comando | Qué hace |
+|---|---|
+| `oly_place <prueba> start` | Pone la salida donde estás, mirando hacia donde miras. |
+| `oly_place <prueba> <línea\|puerta\|meta>` | Pone el segundo punto de la estación. |
+| `oly_place <prueba> width <u>` | Medio ancho de la línea (de 16 a 2048). |
+| `oly_remove <prueba>` | Quita la estación. |
+| `oly_save` | La guarda en `olympics/maps/<mapa>.json`. |
+
+En `oly_stadium` todas las estaciones vienen ya en el pk3. Solo hay que colocarlas a mano en otros mapas.
+
+---
+
+## 6. Cvars
+
+| Cvar | Por defecto | Para qué |
+|---|---|---|
+| `oly_enable` | 0 | Activa el modo. Se aplica al cargar el mapa y requiere race. |
+| `oly_playlist` | `longjump strafe rjhigh strafejump timetrial sprint platforms icefall hurdles padjump` | Las pruebas que entran en la rotación. |
+| `oly_rotation` | `category` | `category` alterna tipos de prueba (salto, movimiento, carrera…). Cualquier otro valor sigue el orden de la lista. |
+| `oly_introTime` | 10 | Segundos de intro. |
+| `oly_practiceTime` | 30 | Segundos de práctica (0 la desactiva). |
+| `oly_roundTime` | 120 | Segundos de competición, salvo en las pruebas que fijan los suyos. |
+| `oly_podiumTime` | 10 | Segundos de podio. |
+| `oly_minMedalPlayers` | 2 | Jugadores mínimos para repartir medallas. |
+| `oly_requireSteamAuth` | 1 | 1: solo se guardan las marcas con SteamID verificado. 0: las demás se guardan aparte, como no verificadas. |
+| `oly_strafeTime` | 5 | Segundos de la prueba `strafe`. |
+| `oly_runUp` | 256 | Carrerilla máxima del salto de longitud en mapas sin estación. |
+
+Con `sv_cheats 1` no se guarda ninguna marca.
+
+---
+
+## 7. Récords y marcas personales
+
+- **Dónde se guardan:** cada jugador tiene un fichero `olympics/players/<steamid>.json` con sus mejores marcas, intentos y medallas. Las marcas no verificadas van a `olympics/unverified/players/`.
+- **Qué marcas se comparan:** cada marca se guarda bajo una clave con la prueba, el mapa (o la estación) y una huella de las reglas. Así solo se comparan marcas hechas en las mismas condiciones. Si cambia la física del servidor (gravedad, velocidad…), la huella cambia y las marcas empiezan de cero.
+- **Pruebas sin récords:** las de eliminación, como `icefall`, no guardan récords porque la marca depende de los rivales. Las medallas sí se guardan.
+
+---
+
+## 8. Estado y problemas conocidos
+
+El mapa es un **prototipo**: está generado por script y todavía no se ha probado con varios jugadores.
+
+- **HUD del race:** durante la ronda siguen apareciendo mensajes del modo race que no pintan nada aquí: "The match will begin when more players join", "Press MOUSE3 to respawn" y la caja "LAST TIME".
+- **Pista:** el rojo de las calles sale demasiado oscuro, casi granate.
+- **Gradas:** quedan en sombra bajo la cubierta y se ven oscuras.
+- **Borde del mapa:** desde fuera del estadio, el césped se corta de golpe donde empiezan los muros de cielo.
+- **Bots:** el mapa no tiene fichero de navegación (`.aas`), así que no hay bots.
+- **Instalación de prueba en Titan:** el `pak01.pk3` es el de la nightly, mientras que el ejecutable y los módulos se compilaron con el código de las Olimpiadas.
+
+Los pantallazos se hicieron con `r_vertexLight 0`, `r_picmip 0` y `r_fastsky 0`. Con un preset competitivo (vertex light, picmip alto) el mapa se ve casi negro.
+
+---
+
+## 9. Para desarrolladores
+
+### Código
+
+| Fichero | Contenido |
+|---|---|
+| `code/game/g_gametype_olympics.c` | Fases de la ronda, formatos, lógica de cada prueba y comandos. |
+| `code/game/g_olympics_records.c` | Récords, marcas personales y medallas por SteamID. |
+| `code/game/g_olympics_stations.c` | Estaciones por mapa (`olympics/maps/<mapa>.json`). |
+| `code/game/g_olympics_json.c` | Lector JSON. |
+| `tests/olympics_records_regression.c` | Tests de récords y estaciones. |
+
+### Regenerar el estadio
+
+```
+cd misc/olympics/stadium
+cc -DQAGAME -O2 -I../../../code/game jumpsim.c ../../../code/game/bg_{pmove,slidemove,misc}.c \
+   ../../../code/qcommon/q_{math,shared}.c -lm -o ../../../build/jumpsim
+python3 design_levels.py ../../../build/jumpsim      # niveles de plataformas -> platform_levels.json
+Q3MAP2=/ruta/a/q3map2 ./build_stadium.sh             # .map -> BSP (Quake Live, v47) -> oly_stadium.pk3
+```
+
+- `gen_stadium.py` describe el mapa entero en Python: geometría, texturas del juego y estaciones. Hay que editar el script, nunca el `.map` generado.
+- q3map2 se usa con `-game quakelive`. Con `quake3` sale un BSP v46 que OpenQL no carga.
+- En macOS q3map2 necesita `-threads 1`.
+
+### Formato de las estaciones
+
+```json
+{"stations": {
+  "longjump": {"start": {"x": -2432, "y": 1600, "z": 24, "yaw": 0},
+               "mark":  {"x": 0, "y": 1600, "z": 24, "yaw": 0}, "width": 128},
+  "platforms": {"start": {...},
+                "series": [{"name": "white", "start": {...},
+                            "plats": [[x0, y0, z0, x1, y1, z1], ...]}]}
+}}
+```
+
+- Los puntos son posiciones de un jugador de pie (suelo + 24).
+- `yaw` es la dirección en la que se avanza.
+- `width` es el medio ancho de la línea.

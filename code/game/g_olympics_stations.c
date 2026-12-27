@@ -13,7 +13,7 @@
 #include "g_olympics_json.h"
 
 #define OLYS_MAX_STATIONS 16
-#define OLYS_FILE_MAX     16384
+#define OLYS_FILE_MAX     65536
 #define OLYS_DEFAULT_WIDTH 128.0f
 
 static olyStation_t olyStations[OLYS_MAX_STATIONS];
@@ -42,6 +42,46 @@ static void OLYS_ReadPoint(int obj, const char *key, olyPoint_t *pt) {
     pt->origin[2] = OJ_Float(n, "z", 0);
     pt->yaw = OJ_Float(n, "yaw", 0);
     pt->set = qtrue;
+}
+
+static void OLYS_ReadSeries(int obj, olyStation_t *st) {
+    int list = OJ_Get(obj, "series");
+    int s, p, c;
+
+    st->numSeries = 0;
+    if (list < 0 || ojNodes[list].type != OJ_ARRAY) {
+        return;
+    }
+    for (s = ojNodes[list].child; s >= 0 && st->numSeries < OLYS_MAX_SERIES; s = ojNodes[s].next) {
+        olySeries_t *se = &st->series[st->numSeries];
+        int plats = OJ_Get(s, "plats");
+
+        if (ojNodes[s].type != OJ_OBJECT || plats < 0 || ojNodes[plats].type != OJ_ARRAY) {
+            continue;
+        }
+        Com_Memset(se, 0, sizeof(*se));
+        Q_strncpyz(se->name, OJ_Str(s, "name", ""), sizeof(se->name));
+        OLYS_ReadPoint(s, "start", &se->start);
+        for (p = ojNodes[plats].child; p >= 0 && se->numPlats < OLYS_MAX_PLATS; p = ojNodes[p].next) {
+            float v[6];
+            int n = 0;
+
+            if (ojNodes[p].type != OJ_ARRAY) {
+                continue;
+            }
+            for (c = ojNodes[p].child; c >= 0 && n < 6; c = ojNodes[c].next) {
+                v[n++] = ojNodes[c].type == OJ_NUMBER ? (float)ojNodes[c].num : 0;
+            }
+            if (n == 6) {
+                VectorSet(se->mins[se->numPlats], v[0], v[1], v[2]);
+                VectorSet(se->maxs[se->numPlats], v[3], v[4], v[5]);
+                se->numPlats++;
+            }
+        }
+        if (se->start.set && se->numPlats) {
+            st->numSeries++;
+        }
+    }
 }
 
 void OLYS_Load(void) {
@@ -83,6 +123,7 @@ void OLYS_Load(void) {
         OLYS_ReadPoint(c, "start", &st->start);
         OLYS_ReadPoint(c, "mark", &st->mark);
         st->width = OJ_Float(c, "width", OLYS_DEFAULT_WIDTH);
+        OLYS_ReadSeries(c, st);
     }
     G_Printf("olympics: %d stations from %s\n", olyNumStations, path);
 }
@@ -118,6 +159,34 @@ qboolean OLYS_Save(void) {
             J_SetNode(o, "mark", OLYS_WritePoint(&st->mark));
         }
         J_SetFloat(o, "width", st->width);
+        if (st->numSeries) {
+            jnode_t *series = J_Array();
+            int s, p, k;
+
+            for (s = 0; s < st->numSeries; s++) {
+                const olySeries_t *se = &st->series[s];
+                jnode_t *so = J_Object(), *plats = J_Array();
+
+                if (se->name[0]) {
+                    J_SetString(so, "name", se->name);
+                }
+                J_SetNode(so, "start", OLYS_WritePoint(&se->start));
+                for (p = 0; p < se->numPlats; p++) {
+                    jnode_t *box = J_Array();
+
+                    for (k = 0; k < 3; k++) {
+                        J_PushInt(box, (int)se->mins[p][k]);
+                    }
+                    for (k = 0; k < 3; k++) {
+                        J_PushInt(box, (int)se->maxs[p][k]);
+                    }
+                    J_Push(plats, box);
+                }
+                J_SetNode(so, "plats", plats);
+                J_Push(series, so);
+            }
+            J_SetNode(o, "series", series);
+        }
         J_SetNode(list, st->event, o);
     }
     J_SetNode(root, "stations", list);
@@ -160,7 +229,7 @@ olyStation_t *OLYS_Edit(const char *event, qboolean create) {
 const olyStation_t *OLYS_Get(const char *event) {
     const olyStation_t *st = OLYS_Edit(event, qfalse);
 
-    return (st && st->start.set && st->mark.set) ? st : NULL;
+    return (st && st->start.set) ? st : NULL;
 }
 
 qboolean OLYS_Remove(const char *event) {
@@ -199,8 +268,24 @@ void OLYS_Hash(const olyStation_t *st, char *out, int size) {
                 st->start.origin[1], st->start.origin[2], st->start.yaw, st->mark.origin[0], st->mark.origin[1],
                 st->mark.origin[2], st->mark.yaw, st->width);
 
+    int s, p, k;
+
     for (; *text; text++) {
         h = (h ^ (unsigned char)*text) * 16777619u;
+    }
+    for (s = 0; s < st->numSeries; s++) {
+        const olyPoint_t *sp = &st->series[s].start;
+
+        h = (h ^ (unsigned int)(int)sp->origin[0]) * 16777619u;
+        h = (h ^ (unsigned int)(int)sp->origin[1]) * 16777619u;
+        h = (h ^ (unsigned int)(int)sp->origin[2]) * 16777619u;
+        h = (h ^ (unsigned int)(int)sp->yaw) * 16777619u;
+        for (p = 0; p < st->series[s].numPlats; p++) {
+            for (k = 0; k < 3; k++) {
+                h = (h ^ (unsigned int)(int)st->series[s].mins[p][k]) * 16777619u;
+                h = (h ^ (unsigned int)(int)st->series[s].maxs[p][k]) * 16777619u;
+            }
+        }
     }
     Com_sprintf(out, size, "%08x", h);
 }

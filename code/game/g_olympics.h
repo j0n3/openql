@@ -31,6 +31,10 @@ void OLY_ClientPushed(gentity_t *targ, gentity_t *inflictor, gentity_t *attacker
 qboolean OLY_ClientCommand(gentity_t *ent, const char *cmd);
 qboolean OLY_ConsoleCommand(const char *cmd);
 qboolean OLY_AbsorbSelfDamage(gentity_t *targ, gentity_t *attacker);
+qboolean OLY_AllowPlayerHit(gentity_t *targ, gentity_t *attacker);
+qboolean OLY_PlayersCanHit(void);
+qboolean OLY_HoldPlayer(gentity_t *ent);
+qboolean OLY_BlockKill(gentity_t *ent);
 int OLY_CompareScores(int a, int b);
 qboolean OLY_EventHigherIsBetter(const char *eventName);
 const char *OLY_FormatScore(const char *eventName, int score);
@@ -48,17 +52,32 @@ typedef struct {
     float yaw;
 } olyPoint_t;
 
+// A series of platforms (one colour): where a player starts it and the
+// platforms in the order they are jumped. Comes with the map's station file.
+#define OLYS_MAX_SERIES 12
+#define OLYS_MAX_PLATS  16
+
+typedef struct {
+    char name[16];  // shown to players ("yellow"); may be empty
+    olyPoint_t start;
+    int numPlats;
+    vec3_t mins[OLYS_MAX_PLATS];
+    vec3_t maxs[OLYS_MAX_PLATS];
+} olySeries_t;
+
 typedef struct {
     char event[32];
     olyPoint_t start;
     olyPoint_t mark;  // long jump foul line, strafe gate, time trial finish
     float width;      // half width of the lines
+    int numSeries;
+    olySeries_t series[OLYS_MAX_SERIES];
 } olyStation_t;
 
 void OLYS_Load(void);
 qboolean OLYS_Save(void);
 olyStation_t *OLYS_Edit(const char *event, qboolean create);
-const olyStation_t *OLYS_Get(const char *event);
+const olyStation_t *OLYS_Get(const char *event);  // any station with a start; callers check the rest
 qboolean OLYS_Remove(const char *event);
 int OLYS_Count(void);
 const olyStation_t *OLYS_At(int index);

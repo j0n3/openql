@@ -864,6 +864,8 @@ void ClientThink_real(gentity_t* ent) {
         ucmd->buttons = 0;
     } else if (g_gametype.integer == GT_AD && level.roundState.eCurrent == RS_COUNTDOWN) {
         client->ps.pm_type = PM_FREEZE;
+    } else if (OLY_HoldPlayer(ent)) {
+        client->ps.pm_type = PM_FREEZE;  // Olympics heats: lined up for the countdown
     } else {
         client->ps.pm_type = PM_NORMAL;
     }
