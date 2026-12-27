@@ -2196,7 +2196,12 @@ void Com_Init(char* commandLine) {
     ZMQ_Init();
 
     com_dedicated->modified = qfalse;
-    CL_Init();
+    /* A dedicated server has no client: without CL_Init, cl_running stays 0 and
+       the renderer, sound, input and window never start (CL_StartHunkUsers,
+       CL_Frame, CL_Shutdown and CL_Disconnect all check cl_running). */
+    if (!com_dedicated->integer) {
+        CL_Init();
+    }
 
     com_frameTime = Com_Milliseconds();
 
@@ -2870,7 +2875,10 @@ void Com_Frame(void) {
         CL_DemoWindowWait();
     }
 
-    IN_Frame();
+    /* SDL input pumps the window's events; a dedicated server has no window */
+    if (!com_dedicated->integer) {
+        IN_Frame();
+    }
 
     lastTime = com_frameTime;
     com_frameTime = Com_EventLoop();
