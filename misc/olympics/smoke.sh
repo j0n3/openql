@@ -1,13 +1,21 @@
 #!/bin/sh
 # Olympics smoke test: loads oly_stadium in a dedicated engine (no window, no
-# renderer, no sound, no network) and steps through every event.
+# renderer, no sound, no network), steps through every event's intro, then runs
+# whole rounds (intro, practice, competition, podium) with nobody playing.
 #   misc/olympics/smoke.sh [map.pk3]
 # Needs the engine and game modules built (make release BUILD_CLIENT=1) and the
 # map pk3 (build_stadium.sh). Reads the stock Quake Live pak from QL_BASEPATH
 # (read only); everything the engine writes goes to a temporary homepath.
 #   QL_BASEPATH    dir with baseq3/pak00.pk3 (default as in build_stadium.sh)
-#   SMOKE_EVENTS   events to step through (default: the whole playlist)
-#   SMOKE_STATIONS station count the map must load (default 7)
+#   SMOKE_EVENTS   events to step through (default: the whole playlist, or
+#                  the events that need no station when SMOKE_STATIONS is 0)
+#   SMOKE_STATIONS station count the map must load (default 7). With 0 the pk3
+#                  must have no olympics/maps/oly_stadium.json, and the mode
+#                  must say so.
+#   SMOKE_ROUNDS   whole rounds, as event:driver; driver "clock" runs on 1 s
+#                  phases, "next" ends each phase with oly_next (default:
+#                  longjump:clock sprint:next icefall:next, or longjump:clock
+#                  with no stations)
 #   SMOKE_LOG      console log (default build/olympics-check/smoke.log)
 #   SMOKE_BOT      1: also add a bot and check it moves (needs the .aas in the pk3)
 # Prints "SMOKE OK" or "SMOKE FAIL: <reason>" and exits non zero on failure.
@@ -20,8 +28,14 @@ esac
 bin=$root/build/release-$plat/openql.$(uname -m)
 pk3=${1:-$root/build/olympics-map/oly_stadium.pk3}
 QL_BASEPATH=${QL_BASEPATH:-"$HOME/Library/Application Support/ioquakelive"}
-events=${SMOKE_EVENTS:-"longjump strafe rjhigh strafejump timetrial sprint platforms icefall hurdles padjump"}
 stations=${SMOKE_STATIONS:-7}
+if [ "$stations" = 0 ]; then
+    events=${SMOKE_EVENTS:-"longjump strafe rjhigh"}
+    rounds=${SMOKE_ROUNDS:-"longjump:clock"}
+else
+    events=${SMOKE_EVENTS:-"longjump strafe rjhigh strafejump timetrial sprint platforms icefall hurdles padjump"}
+    rounds=${SMOKE_ROUNDS:-"longjump:clock sprint:next icefall:next"}
+fi
 log=${SMOKE_LOG:-$root/build/olympics-check/smoke.log}
 wait_s=20
 
@@ -76,6 +90,11 @@ check_errors() {
     if grep -n -E "^\*\*\*\*\*\*|^ERROR:|Sys_Error|Segmentation|usage: oly_event|olympics: (could not parse|unknown event)|has a bad size|olympics is not enabled" "$log" > "$tmp/err"; then
         fail "error in the console: $(head -1 "$tmp/err")"
     fi
+    # noise a dedicated Olympics server must not print (O-10): files it does
+    # not need, and the intro's rules echoed next to its log line
+    if grep -n -E "rotation file not found: mappool\.txt|file not found: access\.txt|^broadcast: print .*next event is" "$log" > "$tmp/err"; then
+        fail "noise in the console: $(head -1 "$tmp/err")"
+    fi
 }
 # wait_for <grep -E pattern> <min count> <what>
 wait_for() {
@@ -97,8 +116,13 @@ wait_for "--- Common Initialization Complete ---" 1 "engine start"
     fail "the engine is not using the temporary homepath $tmp/home"
 send "devmap oly_stadium race"
 wait_for "^olympics: enabled" 1 "'olympics: enabled'"
-grep -q "^olympics: $stations stations from olympics/maps/oly_stadium.json" "$log" ||
-    fail "map did not load $stations stations: $(grep "^olympics: .*station" "$log" | head -1 | grep . || echo "no \"olympics: N stations\" line")"
+if [ "$stations" = 0 ]; then
+    want="^olympics: no station file olympics/maps/oly_stadium.json, 0 stations"
+else
+    want="^olympics: $stations stations from olympics/maps/oly_stadium.json"
+fi
+grep -q "$want" "$log" ||
+    fail "map did not load $stations stations: $(grep "^olympics: .*station" "$log" | head -1 | grep . || echo "no \"olympics: ... station\" line")"
 
 for e in $events; do
     before=$(grep -c "^Olympics: intro $e (" "$log" || true)
@@ -107,6 +131,66 @@ for e in $events; do
     send "oly_status"
     wait_for "^olympics: intro, event $e, " $((before + 1)) "status of $e"
     echo "  $e: intro ok"
+done
+
+# count <grep -E pattern>: matching lines in the log so far
+count() { grep -c -E -e "$1" "$log" || true; }
+# A whole round with nobody playing. Every phase has its own log line; the
+# podium leaves the round idle, as nobody is there for the next intro.
+for r in $rounds; do
+    e=${r%%:*}
+    driver=${r#*:}
+    case "$driver" in
+        clock) t=1 ;;  # each phase ends on its own after 1 s
+        next) t=600 ;; # only oly_next ends a phase
+        *) fail "bad round \"$r\" (event:clock or event:next)" ;;
+    esac
+    send "set oly_introTime $t"
+    send "set oly_practiceTime $t"
+    send "set oly_roundTime $t"
+    send "set oly_podiumTime $t"
+    # counts before the round, so each wait sees this round's line
+    for phase in intro practice active podium idle results; do
+        case $phase in
+            idle) eval "b_$phase=\$(count '^olympics: idle, ')" ;;
+            results) eval "b_$phase=\$(count '^Olympics: results $e@')" ;;
+            *) eval "b_$phase=\$(count '^Olympics: $phase $e \(')" ;;
+        esac
+    done
+    send "oly_event $e"
+    wait_for "^Olympics: intro $e \\(" $((b_intro + 1)) "intro of $e (round)"
+    # oly_next is only sent once the last phase's log line is out: it takes
+    # effect on the next server frame, and an extra one would skip a phase
+    for phase in practice active podium; do
+        eval "want=\$((b_$phase + 1))"
+        if [ "$driver" = next ] && [ "$phase" = podium ]; then
+            # an elimination with nobody in it ends by itself, at once
+            n=0
+            while [ "$(count "^Olympics: podium $e \\(")" -lt "$want" ] && [ $n -lt 10 ]; do
+                sleep 0.1
+                n=$((n + 1))
+            done
+            [ "$(count "^Olympics: podium $e \\(")" -lt "$want" ] && send "oly_next"
+        elif [ "$driver" = next ]; then
+            send "oly_next"
+        fi
+        wait_for "^Olympics: $phase $e \\(" "$want" "$phase of $e"
+    done
+    wait_for "^Olympics: results $e@" $((b_results + 1)) "results of $e"
+    # nobody is there for the next intro: the podium leaves the round idle
+    # (oly_next takes effect on the next server frame, so it is sent once: a
+    # second one on an idle round would start the next event's intro)
+    [ "$driver" = next ] && send "oly_next"
+    n=0
+    while [ "$(count "^olympics: idle, ")" -le "$b_idle" ]; do
+        [ $n -lt $((wait_s * 2)) ] || fail "round of $e did not end idle after its podium"
+        send "oly_status"
+        sleep 0.5
+        check_errors
+        alive || fail "engine died after the podium of $e"
+        n=$((n + 1))
+    done
+    echo "  $e: round ok ($driver)"
 done
 
 if [ -n "$SMOKE_BOT" ]; then
@@ -143,4 +227,4 @@ wait "$pid" || rc=$?
 pid=
 check_errors
 [ $rc -eq 0 ] || fail "engine exit code $rc"
-echo "SMOKE OK ($(($(date +%s) - started))s, $(echo $events | wc -w | tr -d ' ') events)"
+echo "SMOKE OK ($(($(date +%s) - started))s, $(echo $events | wc -w | tr -d ' ') events, $(echo $rounds | wc -w | tr -d ' ') rounds, $stations stations)"

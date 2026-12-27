@@ -248,13 +248,24 @@ static void MD5Final(struct MD5Context* ctx, unsigned char* digest) {
     memset(ctx, 0, sizeof(*ctx)); /* In case it's sensitive */
 }
 
+// 32 upper case hex digits and a NUL.
+static void MD5Hex(const unsigned char digest[16], char* hex) {
+    static const char digits[] = "0123456789ABCDEF";
+    int i;
+
+    for (i = 0; i < 16; i++) {
+        hex[i * 2] = digits[digest[i] >> 4];
+        hex[i * 2 + 1] = digits[digest[i] & 15];
+    }
+    hex[32] = '\0';
+}
+
 char* Com_MD5File(const char* fn, int length, const char* prefix, int prefix_len) {
     static char final[33] = {""};
     unsigned char digest[16] = {""};
     fileHandle_t f;
     MD5_CTX md5;
     byte buffer[2048];
-    int i;
     int filelen = 0;
     int r = 0;
     int total = 0;
@@ -292,9 +303,19 @@ char* Com_MD5File(const char* fn, int length, const char* prefix, int prefix_len
     }
     FS_FCloseFile(f);
     MD5Final(&md5, digest);
-    final[0] = '\0';
-    for (i = 0; i < 16; i++) {
-        Q_strcat(final, sizeof(final), va("%02X", digest[i]));
-    }
+    MD5Hex(digest, final);
     return final;
+}
+
+void Com_MD5Buffer(const void* prefix, int prefix_len, const void* data, int length, char* hex) {
+    unsigned char digest[16];
+    MD5_CTX md5;
+
+    MD5Init(&md5);
+    if (prefix && prefix_len > 0)
+        MD5Update(&md5, (unsigned char const*)prefix, prefix_len);
+    if (data && length > 0)
+        MD5Update(&md5, (unsigned char const*)data, length);
+    MD5Final(&md5, digest);
+    MD5Hex(digest, hex);
 }

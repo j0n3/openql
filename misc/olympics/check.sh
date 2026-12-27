@@ -1,7 +1,8 @@
 #!/bin/sh
 # Olympics verdict: game modules build, records regression test, stadium map
 # builds without leaks, and a smoke test loads the map in a dedicated engine
-# (no window) and steps through every event. Run from anywhere:
+# (no window), steps through every event and runs whole rounds, then again
+# with the map's station file taken out. Run from anywhere:
 #   misc/olympics/check.sh              (Q3MAP2 and QL_BASEPATH as in build_stadium.sh)
 #   SKIP_MAP=1 misc/olympics/check.sh   (no map build; the smoke uses the last pk3)
 #   SKIP_SMOKE=1 misc/olympics/check.sh (no engine build, no smoke test)
@@ -38,6 +39,13 @@ cc tests/olympics_hud_regression.c "$b"/qcommon/q_shared.o "$b"/qcommon/q_math.o
 build/olympics-hud-test > "$log/hud.log" 2>&1 ||
     { tail -20 "$log/hud.log"; echo "FAIL: hud regression"; exit 1; }
 
+echo "== client guid regression"
+cc tests/client_guid_regression.c code/qcommon/md5.c code/qcommon/q_shared.c code/qcommon/q_math.c -lm \
+    -o build/client-guid-test > "$log/guid-build.log" 2>&1 ||
+    { tail -20 "$log/guid-build.log"; echo "FAIL: client guid regression build"; exit 1; }
+build/client-guid-test > "$log/guid.log" 2>&1 ||
+    { tail -20 "$log/guid.log"; echo "FAIL: client guid regression"; exit 1; }
+
 if [ -z "$SKIP_MAP" ]; then
     echo "== stadium map"
     misc/olympics/stadium/build_stadium.sh "$root/build/olympics-map" > "$log/map.log" 2>&1 ||
@@ -52,5 +60,16 @@ if [ -z "$SKIP_SMOKE" ]; then
     SMOKE_LOG="$log/smoke.log" misc/olympics/smoke.sh "$root/build/olympics-map/oly_stadium.pk3" > "$log/smoke.out" 2>&1 ||
         { cat "$log/smoke.out"; echo "FAIL: smoke test, see $log/smoke.log"; exit 1; }
     tail -1 "$log/smoke.out"
+    echo "== smoke without stations"
+    # the same map with its station file taken out: the mode must say so
+    nost=$root/build/olympics-map/nostations
+    mkdir -p "$nost"
+    rm -f "$nost/oly_stadium.pk3"
+    cp "$root/build/olympics-map/oly_stadium.pk3" "$nost/oly_stadium.pk3"
+    zip -q -d "$nost/oly_stadium.pk3" olympics/maps/oly_stadium.json
+    SMOKE_STATIONS=0 SMOKE_LOG="$log/smoke-nostations.log" misc/olympics/smoke.sh "$nost/oly_stadium.pk3" \
+        > "$log/smoke-nostations.out" 2>&1 ||
+        { cat "$log/smoke-nostations.out"; echo "FAIL: smoke test without stations, see $log/smoke-nostations.log"; exit 1; }
+    tail -1 "$log/smoke-nostations.out"
 fi
 echo "OLYMPICS CHECK OK"
