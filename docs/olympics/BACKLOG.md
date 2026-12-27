@@ -27,7 +27,7 @@ The user: "aunque esté yo solo, quiero poder jugar. Solo competiré contra mis 
 
 Files: game side (`code/game/g_gametype_olympics.c`, `g_main.c` and the race warmup if that is where the hold is). Same agent as O-01, because it is the same file.
 
-## O-02 Hide the race HUD in Olympics rounds — doing
+## O-02 Hide the race HUD in Olympics rounds — done (3efe0f31)
 
 During an Olympics round the race HUD still shows messages that mean nothing here:
 - "The match will begin when more players join";
@@ -58,6 +58,10 @@ Files: `misc/olympics/check.sh`, new files under `misc/olympics/` or `tests/`.
 ## O-04 Bots: navigation file for oly_stadium — backlog
 
 The map has no `.aas`, so there are no bots. Find or build a bspc (q3map2 does not make AAS). Add `bspc -bsp2aas` to `build_stadium.sh` and pack `maps/oly_stadium.aas`. Check that `addbot` works on the map.
+
+## O-06 Ready prompt and race scoreboard in Olympics — backlog
+
+Found by O-02. With two or more players, the cgame still shows "Press F3 to ready yourself" (end of `CG_DrawWarmup`, `cg_draw.c`). The race scoreboard `score_menu_race` (race times columns) is unchanged. Decide whether ready-up means anything on an Olympics server. If it does not, hide the prompt. Also consider an Olympics scoreboard that shows the round's marks.
 
 ## Need eyes (checked with screenshots on Titan, not by agents)
 
