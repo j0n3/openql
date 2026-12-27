@@ -59,7 +59,7 @@ Files: `misc/olympics/check.sh`, new files under `misc/olympics/` or `tests/`.
 
 The map has no `.aas`, so there are no bots. Find or build a bspc (q3map2 does not make AAS). Add `bspc -bsp2aas` to `build_stadium.sh` and pack `maps/oly_stadium.aas`. Check that `addbot` works on the map.
 
-## O-06 Ready prompt and race scoreboard in Olympics — backlog
+## O-06 Ready prompt and race scoreboard in Olympics — doing
 
 Found by O-02. With two or more players, the cgame still shows "Press F3 to ready yourself" (end of `CG_DrawWarmup`, `cg_draw.c`). The race scoreboard `score_menu_race` (race times columns) is unchanged. Decide whether ready-up means anything on an Olympics server. If it does not, hide the prompt. Also consider an Olympics scoreboard that shows the round's marks.
 
@@ -79,7 +79,7 @@ Found by O-03. The smoke test only reaches each intro, because no client connect
 
 Found by O-03. Every dedicated start prints `rotation file not found: mappool.txt` and `file not found: access.txt`, and each intro appears twice on the console (log line plus broadcast). Ship defaults or quiet these when Olympics is on.
 
-## O-11 Small server polish — backlog
+## O-11 Small server polish — doing
 
 Found by O-08..O-10:
 - On a dedicated console, the results still appear twice (the `Olympics: results` log line plus the broadcast). Send them per client, as the intro is.
