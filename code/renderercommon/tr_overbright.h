@@ -70,6 +70,14 @@ static ID_INLINE float R_OverbrightScale(int effectiveBits) {
     return (float)(1 << effectiveBits);
 }
 
+/* tr.identityLight: what a stage that shows its texels as they are (the
+   skybox, rgbGen identityLighting, vertex colours) is multiplied by, so that
+   the last colour step's 2^bits brings it back to the texel.  A colour of 1.0
+   instead ends 2^bits too bright (R-02: the opengl2 skybox). */
+static ID_INLINE float R_OverbrightIdentityLight(int effectiveBits) {
+    return 1.0f / R_OverbrightScale(effectiveBits);
+}
+
 /* opengl2 renders straight to the back buffer unless something asks for its
    render FBO.  Overbright asks for it when, without a post gamma pass, the
    bits would be dropped (windowed, or no hardware gamma).  opengl1 and vulkan
