@@ -132,7 +132,36 @@ static int CG_EngineFont(int fontIndex) {
 	return fontIndex;
 }
 
+extern menuDef_t Menus[MAX_MENUS];  // ui_shared.c
+
+// Hide the race box of the HUD menus during Olympics, and show it again if
+// the server leaves Olympics. Only items we hid are restored.
+static void CG_OlympicsHudItems(void) {
+	static qboolean hidden;
+	int i, j;
+
+	if (!cgs.olympics && !hidden) {
+		return;
+	}
+	for (i = 0; i < Menu_Count(); i++) {
+		for (j = 0; j < Menus[i].itemCount; j++) {
+			itemDef_t* item = Menus[i].items[j];
+
+			if (!item || !CG_OlympicsHidesHudItem(item->window.name)) {
+				continue;
+			}
+			if (cgs.olympics) {
+				item->window.flags &= ~WINDOW_VISIBLE;
+			} else {
+				item->window.flags |= WINDOW_VISIBLE;
+			}
+		}
+	}
+	hidden = cgs.olympics;
+}
+
 void CG_PaintHudMenus(void) {
+	CG_OlympicsHudItems();
 	cg_hudFontDepth++;
 	Menu_PaintAll();
 	cg_hudFontDepth--;
@@ -3089,7 +3118,8 @@ static void CG_DrawWarmup(void) {
 	pressY = y + CENTER_ROW_Y;
 	secondY = pressY - CG_DrawTextCapHeight(CG_CenterTextScale(0.25f), 0) - CENTER_GAP_BLOCK;
 	y = secondY - CG_DrawTextCapHeight(CG_CenterTextScale(0.35f), 1) - CENTER_GAP_LINE;
-	if (cg_drawPregameMessages.integer) {
+	// Olympics rounds start on their own; "the match will begin" never happens there.
+	if (cg_drawPregameMessages.integer && !cgs.olympics) {
 		line1 = "The match will begin";
 		line2 = "when more players are ready.";
 		if (gt == GT_RR) {
