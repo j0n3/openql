@@ -21,9 +21,12 @@
 #                  for an event that does not exist (not with SMOKE_STEAM: there
 #                  a planted config is the error), and the run passes only
 #                  if it fails with a reason that has this text in it
-#   SMOKE_BOT      1: at the end, reload the map in FFA with two bots and check
-#                  they walk (needs maps/oly_stadium.aas in the pk3); 0 or
+#   SMOKE_BOT      1: at the end, two bots join a long jump round, jump, and
+#                  run a sprint (O-13); then reload the map in FFA with two
+#                  bots and check they walk (needs maps/oly_stadium.aas in the pk3); 0 or
 #                  empty: off
+#   SMOKE_BOT_PILOT  sets oly_botPilot for the bot step (0: the bots do not
+#                  run the events, so the step fails: the red run of O-13)
 #   SMOKE_STEAM    1: keep the Steam path, so the real Quake Live configs in it
 #                  and in QL_BASEPATH apply (server.cfg, autoexec.cfg, ...), and
 #                  plant no server.cfg. Prints "  steam: ..." lines with what
@@ -279,6 +282,7 @@ if [ -n "$SMOKE_BOT" ]; then
     send "set g_doWarmup 1"
     send "set g_warmup 1"
     send "set g_warmupDelay 0"
+    [ -n "$SMOKE_BOT_PILOT" ] && send "set oly_botPilot $SMOKE_BOT_PILOT"
     for c in oly_introTime oly_practiceTime oly_roundTime oly_podiumTime; do send "set $c 600"; done
     inits=$(count "^------- Game Initialization -------")
     b_intro=$(count "^Olympics: intro longjump \\(")
@@ -300,8 +304,54 @@ if [ -n "$SMOKE_BOT" ]; then
     send "oly_next"
     send "oly_next"
     wait_for "^Olympics: active longjump \\(" $((b_active + 1)) "competition with the bots"
-    send "kick allbots"
     echo "  bots: all ready, no map_restart, the round went on"
+
+    # O-13: the bots run the events. A pilot in the game module drives them
+    # through the players' rules: armed standing still at the start, the run,
+    # one jump before the line, the landing in the pit; the game judges it.
+    # Each bot's jump is announced like a player's, and the results rank them.
+    # Bots have no Steam id and no cl_guid: nothing is saved for them.
+    jump='^broadcast: print "(Sarge|Grunt)\^7  \^3[0-9]+\.[0-9]+ m'
+    wait_s=30
+    wait_for "$jump" 2 "long jump mark from the bots (oly_botPilot)"
+    grep -E "$jump" "$log" | grep -q "Sarge" && grep -E "$jump" "$log" | grep -q "Grunt" ||
+        fail "a long jump mark from each bot: $(grep -E "$jump" "$log" | tr '\n' ' ')"
+    echo "  bots: long jump marks $(grep -E "$jump" "$log" | sed 's/^broadcast: print "\([A-Za-z]*\)^7  ^3\([0-9.]* m\).*/\1 \2/' | tr '\n' ' ')"
+    b_results=$(count "^Olympics: results longjump@.*, 2 players")
+    send "oly_next"
+    wait_for "^Olympics: results longjump@.*, 2 players" $((b_results + 1)) "long jump results with the two bots"
+    # the sprint: held behind the line, GO, a run through the finish
+    b_active=$(count "^Olympics: active sprint \\(")
+    send "oly_event sprint"
+    send "oly_next"
+    send "oly_next"
+    wait_for "^Olympics: active sprint \\(" $((b_active + 1)) "sprint with the bots"
+    n=0
+    while :; do
+        send "oly_status"
+        sleep 0.5
+        check_errors
+        alive || fail "engine died waiting for the bots' sprint"
+        tail -5 "$log" | grep -q "^olympics: active, event sprint, .*, 2 marks" && break
+        n=$((n + 1))
+        [ $n -lt 50 ] || fail "no sprint time from the bots after 25s (oly_botPilot)"
+    done
+    b_results=$(count "^Olympics: results sprint@.*, 2 players")
+    send "oly_next"
+    wait_for "^Olympics: results sprint@.*, 2 players" $((b_results + 1)) "sprint results with the two bots"
+    wait_s=20
+    sed -n 's/^Olympics: 1 0 \([A-Za-z]*\) \([0-9]*\)$/\1 \2/p' "$log" | tail -1 | {
+        read -r who ms
+        # 100 m at 320 u/s is 10 s
+        [ "${ms:-0}" -ge 8000 ] && [ "${ms:-0}" -le 14000 ] || { echo "bad"; exit 1; }
+        echo "  bots: sprint won by $who in $ms ms"
+    } > "$tmp/sprint" || fail "sprint winner's time out of range: $(grep "^Olympics: 1 " "$log" | tail -1)"
+    cat "$tmp/sprint"
+    # no records, personal bests or medals for bots
+    found=$(find "$tmp/home" -path "*olympics/*" -name "*.json" ! -path "*olympics/maps/*" 2> /dev/null | head -3)
+    [ -z "$found" ] || fail "bot marks were saved: $found"
+    send "kick allbots"
+    echo "  bots: no records or personal bests saved"
 
     # Bots stand still in race (no items, no enemies), so this reloads the map
     # in FFA with two bots, which go for each other. bot_testclusters prints

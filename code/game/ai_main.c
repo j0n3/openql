@@ -1387,6 +1387,8 @@ int BotAIStartFrame(int time) {
         }
 
         BotUpdateInput(botstates[i], time, elapsed_time);
+        // Olympics: a scripted pilot runs the event, under the players' rules
+        OLY_BotCommand(botstates[i]->client, &botstates[i]->lastucmd);
         trap_BotUserCommand(botstates[i]->client, &botstates[i]->lastucmd);
     }
 

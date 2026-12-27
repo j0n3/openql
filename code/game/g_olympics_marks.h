@@ -257,4 +257,35 @@ static ID_INLINE void OLY_FormatCur(char *out, int size, const char *event, cons
     }
 }
 
+// Bot pilot (O-13), long jump: jump now, lineDist units before the foul line
+// (negative while behind it), running at speed with frames of frameSec. Two
+// frames of margin: the take-off point is where the last ground frame ended,
+// and a frame can be longer than the one before.
+static ID_INLINE qboolean OLY_BotJumpNow(float lineDist, float speed, float frameSec) {
+    return lineDist < 0 && speed > 0 && lineDist + 2 * speed * frameSec >= 0;
+}
+
+// Round medals for a ranking, best first: only people get them, and only
+// people count for the minimum (bots run the events but never take a medal
+// from anyone). medal[i] gets an olyMedal_t for ranked[i], by value (this
+// header is used without g_olympics.h): 0 none, 1 gold, 2 silver, 3 bronze.
+// Returns whether medals were given at all.
+static ID_INLINE qboolean OLY_AssignMedals(const qboolean *bot, int n, qboolean complete, int minPlayers, int *medal) {
+    int i, people = 0, place = 0;
+
+    for (i = 0; i < n; i++) {
+        medal[i] = 0;
+        people += !bot[i];
+    }
+    if (!complete || people < minPlayers) {
+        return qfalse;
+    }
+    for (i = 0; i < n && place < 3; i++) {
+        if (!bot[i]) {
+            medal[i] = 1 + place++;
+        }
+    }
+    return qtrue;
+}
+
 #endif
