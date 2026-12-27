@@ -9,6 +9,7 @@
  *    "$b"/game/g_json.o "$b"/qcommon/q_{math,shared}.o -lm -o build/olympics-records-test && build/olympics-records-test
  */
 #include "../code/game/g_local.h"
+#include "../code/game/g_olympics_marks.h"
 #undef NDEBUG  /* the checks below do real work */
 #include <assert.h>
 #include <dirent.h>
@@ -194,6 +195,86 @@ static int ReadFile(const char *qpath, char *out, int size) {
     return n;
 }
 
+// a named check: the failure says which one
+#define CHECK(name, cond)                                         \
+    do {                                                          \
+        if (!(cond)) {                                            \
+            fprintf(stderr, "FAILED %s: %s\n", name, #cond);     \
+            abort();                                              \
+        }                                                         \
+    } while (0)
+
+static void ExpectDelta(int score, int pb, int decimals, const char *want) {
+    char got[32];
+
+    OLY_FormatDelta(score, pb, decimals, got, sizeof(got));
+    if (strcmp(got, want)) {
+        fprintf(stderr, "FAILED pb delta: %d vs %d (%d decimals) gave \"%s\", expected \"%s\"\n", score, pb,
+                decimals, got, want);
+        abort();
+    }
+}
+
+// Marks against a personal best, the cl_guid key of players without Steam,
+// and the elimination rule that lets one player play alone.
+static void TestMarkRules(void) {
+    // cl_guid: exactly 32 hex digits; the id is the first 16
+    CHECK("guid id", OLY_GuidId("0123456789ABCDEF0123456789abcdef") == 0x0123456789abcdefull);
+    CHECK("guid id", OLY_GuidId("fedcba98765432100000000000000000") == 0xfedcba9876543210ull);
+    CHECK("guid rejects empty", OLY_GuidId("") == 0 && OLY_GuidId(NULL) == 0);
+    CHECK("guid rejects short", OLY_GuidId("0123456789abcdef0123456789abcde") == 0);
+    CHECK("guid rejects long", OLY_GuidId("0123456789abcdef0123456789abcdef0") == 0);
+    CHECK("guid rejects non-hex", OLY_GuidId("0123456789abcdef0123456789abcdeg") == 0);
+    CHECK("guid rejects a path", OLY_GuidId("../../../../etc/passwd/0123456789") == 0);
+    CHECK("guid rejects a zero id", OLY_GuidId("0000000000000000ffffffffffffffff") == 0);
+
+    // the difference is between the marks as shown
+    ExpectDelta(7429, 7101, 2, "+0.32");
+    ExpectDelta(7425, 7099, 2, "+0.33");  // 7.42 - 7.09, not 0.326 cut to 0.32
+    ExpectDelta(7100, 7420, 2, "-0.32");
+    ExpectDelta(7105, 7101, 2, "+0.00");
+    ExpectDelta(10500, 10200, 3, "+0.300");
+    ExpectDelta(9950, 10200, 3, "-0.250");
+    ExpectDelta(12000, 15000, 0, "-3");
+    ExpectDelta(31260, 30010, 1, "+1.2");
+    ExpectDelta(165320, 7100, 2, "+158.22");
+
+    // elimination: alone, the round goes on until the player falls or time runs out
+    CHECK("elim alone plays on", !OLY_ElimOver(1, 1));
+    CHECK("elim alone ends on a fall", OLY_ElimOver(1, 0));
+    CHECK("elim ends at the last one standing", OLY_ElimOver(2, 1) && OLY_ElimOver(5, 1));
+    CHECK("elim goes on with two left", !OLY_ElimOver(2, 2) && !OLY_ElimOver(5, 2));
+    CHECK("elim ends when nobody is left", OLY_ElimOver(3, 0));
+
+    // everyone's personal bests: best first, players with none last, ties in order
+    {
+        const int dist[] = {6900, OLY_NO_SCORE, 7420, 6900, OLY_NO_SCORE};
+        const int time[] = {10500, OLY_NO_SCORE, 9900, 11000};
+        int order[5];
+
+        OLY_SortPBs(order, dist, 5, qtrue);
+        CHECK("pb list best first", order[0] == 2 && order[1] == 0 && order[2] == 3);
+        CHECK("pb list none last", order[3] == 1 && order[4] == 4);
+        OLY_SortPBs(order, time, 4, qfalse);
+        CHECK("pb list lower is better", order[0] == 2 && order[1] == 0 && order[2] == 3 && order[3] == 1);
+    }
+
+    // chat lines: wrapped at spaces or between list items, colour codes take no room
+    {
+        const char *items[] = {"^1Alice^7 7.42 m", "Bob^7 6.90 m", "Carol^7 none"};
+        char out[256];
+
+        OLY_JoinList("PBs:", items, 3, 80, out, sizeof(out));
+        CHECK("pb list one line", !strcmp(out, "PBs: ^1Alice^7 7.42 m, Bob^7 6.90 m, Carol^7 none"));
+        OLY_JoinList("PBs:", items, 3, 30, out, sizeof(out));
+        CHECK("pb list splits between items", !strcmp(out, "PBs: ^1Alice^7 7.42 m, Bob^7 6.90 m\nCarol^7 none"));
+        OLY_WrapText("^3Long^7 jump:  run up and jump", 10, out, sizeof(out));
+        CHECK("rules wrap at spaces", !strcmp(out, "^3Long^7 jump:\nrun up and\njump"));
+        OLY_WrapText("a verylongwordhere b", 6, out, sizeof(out));
+        CHECK("rules keep a long word whole", !strcmp(out, "a\nverylongwordhere\nb"));
+    }
+}
+
 int main(void) {
     const uint64_t A = 76561198000000001ull, B = 76561198000000002ull, C = 76561198000000003ull;
     char text[8192];
@@ -202,6 +283,7 @@ int main(void) {
     snprintf(root, sizeof(root), "%s/olympics-records-XXXXXX", getenv("TMPDIR") ? getenv("TMPDIR") : "/tmp");
     assert(mkdtemp(root));
 
+    TestMarkRules();
     OLYR_Init();  // empty directory: no boards
 
     // first mark: personal best and server record
@@ -290,6 +372,33 @@ int main(void) {
         uint64_t ids[] = {C};
         int scores[] = {99000};
         ExpectBoard(OLY_POOL_UNVERIFIED, LJ, 1, ids, scores);
+    }
+
+    // players without Steam: their own directory, named by the guid id in hex,
+    // so the same number as a Steam id never shares a file
+    {
+        const uint64_t G = 0x0123456789abcdefull;
+        const uint64_t GD = 81985529216486895ull;  // the same number, as a Steam id would be
+        const olyRecord_t *recs;
+
+        CHECK("guid pb saved", OLYR_Submit(OLY_POOL_GUID, G, "Solo", LJ, 7420) & OLYR_NEW_PB);
+        CHECK("guid file path", ReadFile("olympics/unverified/guid/0123456789abcdef.json", text, sizeof(text)) > 0);
+        CHECK("guid file keeps the guid", strstr(text, "\"guid\" : \"0123456789abcdef\"") != NULL);
+        CHECK("guid not in the Steam stores",
+              ReadFile("olympics/unverified/players/81985529216486895.json", text, sizeof(text)) < 0 &&
+              ReadFile("olympics/players/81985529216486895.json", text, sizeof(text)) < 0);
+        CHECK("guid and Steam id apart", OLYR_Submit(OLY_POOL_UNVERIFIED, GD, "Steam", LJ, 1000) & OLYR_NEW_PB);
+        CHECK("guid pb kept apart", OLYR_PersonalBest(OLY_POOL_GUID, G, LJ, &score) && score == 7420);
+        CHECK("steam pb kept apart", OLYR_PersonalBest(OLY_POOL_UNVERIFIED, GD, LJ, &score) && score == 1000);
+        CHECK("guid pb improves", OLYR_Submit(OLY_POOL_GUID, G, "Solo", LJ, 7000) == 0 &&
+                                      (OLYR_Submit(OLY_POOL_GUID, G, "Solo", LJ, 7600) & OLYR_NEW_PB));
+        OLYR_Init();
+        CHECK("guid pb back from the file", OLYR_PersonalBest(OLY_POOL_GUID, G, LJ, &score) && score == 7600);
+        CHECK("guid board rebuilt", OLYR_Board(OLY_POOL_GUID, LJ, &recs) == 1 && recs[0].steamId == G);
+        CHECK("verified board untouched", OLYR_Board(OLY_POOL_VERIFIED, LJ, &recs) == 3);
+        lastPrint[0] = '\0';
+        OLYR_PrintPersonalBests(&g_entities[0], OLY_POOL_GUID, G, "");
+        CHECK("guid pb listed", strstr(lastPrint, "(no Steam id)") && strstr(lastPrint, LJ));
     }
 
     // the board keeps the best ten

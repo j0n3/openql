@@ -196,7 +196,7 @@ En `oly_stadium` todas las estaciones vienen ya en el pk3. Solo hay que colocarl
 | `oly_enable` | 0 | Activa el modo. Se aplica al cargar el mapa y requiere race. |
 | `oly_playlist` | `longjump strafe rjhigh strafejump timetrial sprint platforms icefall hurdles padjump` | Las pruebas que entran en la rotación. |
 | `oly_rotation` | `category` | `category` alterna tipos de prueba (salto, movimiento, carrera…). Cualquier otro valor sigue el orden de la lista. |
-| `oly_introTime` | 10 | Segundos de intro. |
+| `oly_introTime` | 15 | Segundos de intro. |
 | `oly_practiceTime` | 30 | Segundos de práctica (0 la desactiva). |
 | `oly_roundTime` | 120 | Segundos de competición, salvo en las pruebas que fijan los suyos. |
 | `oly_podiumTime` | 10 | Segundos de podio. |
@@ -204,6 +204,7 @@ En `oly_stadium` todas las estaciones vienen ya en el pk3. Solo hay que colocarl
 | `oly_requireSteamAuth` | 1 | 1: solo se guardan las marcas con SteamID verificado. 0: las demás se guardan aparte, como no verificadas. |
 | `oly_strafeTime` | 5 | Segundos de la prueba `strafe`. |
 | `oly_runUp` | 256 | Carrerilla máxima del salto de longitud en mapas sin estación. |
+| `oly_landMarkTime` | 8 | Segundos que la bandera roja marca dónde cayó un salto de longitud (0: sin bandera). El siguiente intento del mismo jugador la quita antes. |
 
 Con `sv_cheats 1` no se guarda ninguna marca.
 

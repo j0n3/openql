@@ -9,10 +9,13 @@
 #define OLY_KEY_LEN         128  // room for a 64 character map name
 #define OLY_UNITS_PER_METER 32.0f
 
-// Mark pools: verified Steam ids never mix with unverified ones.
+// Mark pools: verified Steam ids never mix with unverified ones. Players with
+// no Steam id at all are keyed by their cl_guid in a pool (and a directory)
+// of their own, so their ids can never meet a Steam id.
 typedef enum {
     OLY_POOL_VERIFIED,
     OLY_POOL_UNVERIFIED,
+    OLY_POOL_GUID,
     OLY_NUM_POOLS
 } olyPool_t;
 
