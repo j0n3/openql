@@ -1204,7 +1204,13 @@ void SV_LoadMapPool(const char* filename) {
 
     len = FS_FOpenFileRead(filename, &f, qfalse);
     if (!f) {
-        Com_Printf("^1rotation file not found: %s\n^7", filename);
+        // an Olympics server has no map rotation: the stock pool being absent
+        // is normal there, a pool the admin named is still reported
+        if (Cvar_VariableIntegerValue("oly_enable") && !Q_stricmp(filename, "mappool.txt")) {
+            Com_DPrintf("rotation file not found: %s\n", filename);
+        } else {
+            Com_Printf("^1rotation file not found: %s\n^7", filename);
+        }
         return;
     }
     if (len > 0x7fff) {

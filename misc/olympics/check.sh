@@ -1,7 +1,8 @@
 #!/bin/sh
 # Olympics verdict: game modules build, records regression test, stadium map
 # builds without leaks, and a smoke test loads the map in a dedicated engine
-# (no window) and steps through every event. Run from anywhere:
+# (no window), steps through every event and runs whole rounds, then again
+# with the map's station file taken out. Run from anywhere:
 #   misc/olympics/check.sh              (Q3MAP2 and QL_BASEPATH as in build_stadium.sh)
 #   SKIP_MAP=1 misc/olympics/check.sh   (no map build; the smoke uses the last pk3)
 #   SKIP_SMOKE=1 misc/olympics/check.sh (no engine build, no smoke test)
@@ -59,5 +60,16 @@ if [ -z "$SKIP_SMOKE" ]; then
     SMOKE_LOG="$log/smoke.log" misc/olympics/smoke.sh "$root/build/olympics-map/oly_stadium.pk3" > "$log/smoke.out" 2>&1 ||
         { cat "$log/smoke.out"; echo "FAIL: smoke test, see $log/smoke.log"; exit 1; }
     tail -1 "$log/smoke.out"
+    echo "== smoke without stations"
+    # the same map with its station file taken out: the mode must say so
+    nost=$root/build/olympics-map/nostations
+    mkdir -p "$nost"
+    rm -f "$nost/oly_stadium.pk3"
+    cp "$root/build/olympics-map/oly_stadium.pk3" "$nost/oly_stadium.pk3"
+    zip -q -d "$nost/oly_stadium.pk3" olympics/maps/oly_stadium.json
+    SMOKE_STATIONS=0 SMOKE_LOG="$log/smoke-nostations.log" misc/olympics/smoke.sh "$nost/oly_stadium.pk3" \
+        > "$log/smoke-nostations.out" 2>&1 ||
+        { cat "$log/smoke-nostations.out"; echo "FAIL: smoke test without stations, see $log/smoke-nostations.log"; exit 1; }
+    tail -1 "$log/smoke-nostations.out"
 fi
 echo "OLYMPICS CHECK OK"

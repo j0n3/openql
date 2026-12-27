@@ -495,7 +495,11 @@ void G_InitAccessList(void) {
     len = trap_FS_FOpenFile(g_accessFile.string, &f, FS_READ);
     G_Printf("initializing access list...\n");
     if (!f) {
-        G_Printf("^1file not found: %s\n", g_accessFile.string);
+        // an Olympics server often has no admins: the stock file being absent
+        // is normal there, a file the admin named is still reported
+        if (!trap_Cvar_VariableIntegerValue("oly_enable") || Q_stricmp(g_accessFile.string, "access.txt")) {
+            G_Printf("^1file not found: %s\n", g_accessFile.string);
+        }
         return;
     }
 

@@ -94,6 +94,8 @@ void OLYS_Load(void) {
     olyStationsDirty = qfalse;
     len = trap_FS_FOpenFile(path, &f, FS_READ);
     if (!f) {
+        // the mode still runs, but only events that need no station
+        G_Printf("olympics: no station file %s, 0 stations\n", path);
         return;
     }
     if (len <= 0 || len > OLYS_FILE_MAX) {
