@@ -124,7 +124,7 @@ Found on Titan (V-05).
 
 Found by O-15. Run the smoke test once without clearing `fs_steampath`, so the real Steam install's `server.cfg` and other configs apply, and catch surprises like `serverstartup` (mappool, `g_gametype`, `sv_hostname`). Also decide whether a map loaded by a cfg that the command line execs (`+exec foo.cfg`) should skip `serverstartup` too.
 
-## O-18 Flags and HUD details — backlog
+## O-18 Flags and HUD details — doing
 
 - smoke.sh on Linux: with QL_BASEPATH set to the Steam folder, the engine never finds iobin.pk3. Only macOS searches the binary's folder (`files.c:2826` fs_apppath). Stage a base dir (pak00 plus iobin) in smoke.sh, or add the build dir to the search path, and give smoke.sh and check.sh a Linux default QL_BASEPATH.
 
