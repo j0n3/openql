@@ -36,7 +36,7 @@ T = {
     "grass": "ct_ct3ctf2/grass",
     "plaza": "base_floor/concrete",
     "lobby": "base_floor/clang_floor",
-    "track": "ctf/painted_concrete_red",
+    "track": "oly/track",
     "line": "common/white",
     "sand": "oly/sand",
     "apron": "base_floor/concrete",
@@ -624,6 +624,20 @@ textures/oly/sky
 	nopicmip
 }
 
+textures/oly/track
+{
+	qer_editorimage textures/ctf/painted_concrete_red.tga
+	{
+		map $lightmap
+		rgbGen identity
+	}
+	{
+		map textures/ctf/painted_concrete_red.tga
+		blendFunc GL_DST_COLOR GL_ZERO
+		rgbGen identity
+	}
+}
+
 textures/oly/sand
 {
 	qer_editorimage textures/ct_cure/white.tga
@@ -634,13 +648,15 @@ textures/oly/sand
 	{
 		map textures/ct_cure/white.tga
 		blendFunc GL_DST_COLOR GL_ZERO
-		rgbGen const ( 0.95 0.82 0.58 )
+		rgbGen const ( 0.62 0.52 0.36 )
 	}
 }
 """
-for _name, _rgb in (("seat_blue", "0.25 0.45 0.85"), ("seat_white", "0.9 0.9 0.92"),
-                    ("paint_blue", "0.15 0.32 0.7"), ("paint_white", "0.92 0.92 0.9"),
-                    ("canopy", "1.0 0.98 0.93")):
+# Tints are about half of the colour wanted: the lightmap is overbright (x2 on
+# opengl1), so a sunlit 0.9 saturates to white there.
+for _name, _rgb in (("seat_blue", "0.16 0.3 0.6"), ("seat_white", "0.6 0.6 0.62"),
+                    ("paint_blue", "0.12 0.24 0.52"), ("paint_white", "0.62 0.62 0.6"),
+                    ("canopy", "0.68 0.66 0.62")):
     SHADERS += """
 textures/oly/%s
 {
