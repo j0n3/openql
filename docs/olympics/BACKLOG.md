@@ -55,7 +55,7 @@ It must not open a window on the user's machine and must not write into the user
 
 Files: `misc/olympics/check.sh`, new files under `misc/olympics/` or `tests/`.
 
-## O-04 Bots: navigation file for oly_stadium — backlog
+## O-04 Bots: navigation file for oly_stadium — doing
 
 The map has no `.aas`, so there are no bots. Find or build a bspc (q3map2 does not make AAS). Add `bspc -bsp2aas` to `build_stadium.sh` and pack `maps/oly_stadium.aas`. Check that `addbot` works on the map.
 
@@ -63,19 +63,19 @@ The map has no `.aas`, so there are no bots. Find or build a bspc (q3map2 does n
 
 Found by O-02. With two or more players, the cgame still shows "Press F3 to ready yourself" (end of `CG_DrawWarmup`, `cg_draw.c`). The race scoreboard `score_menu_race` (race times columns) is unchanged. Decide whether ready-up means anything on an Olympics server. If it does not, hide the prompt. Also consider an Olympics scoreboard that shows the round's marks.
 
-## O-07 Client sends cl_guid — backlog
+## O-07 Client sends cl_guid — doing
 
 Found by O-05. The game keys players with no Steam ID by `cl_guid` (32 hex digits) and stores their marks under `olympics/unverified/guid/`. OpenQL's client never sends `cl_guid` (grep in `code/client`, `code/qcommon` and `code/server`), so today those players get no PBs. Make the client send a stable per-install `cl_guid` in its userinfo, as ioq3 does (derived from the qkey file). Check that `OLY_GuidValid` accepts it.
 
-## O-08 Warn when the map has no station file — backlog
+## O-08 Warn when the map has no station file — doing
 
 Found by O-03. With no `olympics/maps/<map>.json` the mode still says "enabled" and prints nothing about stations. Print `olympics: no station file olympics/maps/<map>.json, 0 stations`, and make the smoke step expect it on a map without stations.
 
-## O-09 Smoke test through a whole round — backlog
+## O-09 Smoke test through a whole round — doing
 
 Found by O-03. The smoke test only reaches each intro, because no client connects. Step through practice, active and podium (`oly_next`, if it exists, or short `oly_*Time` cvars), and once O-04 has an `.aas`, connect a bot so marks are recorded.
 
-## O-10 Dedicated server noise — backlog
+## O-10 Dedicated server noise — doing
 
 Found by O-03. Every dedicated start prints `rotation file not found: mappool.txt` and `file not found: access.txt`, and each intro appears twice on the console (log line plus broadcast). Ship defaults or quiet these when Olympics is on.
 
