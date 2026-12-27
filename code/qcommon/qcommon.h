@@ -587,6 +587,8 @@ void Com_GameRestart(int checksumFeed, qboolean disconnect);
 int Com_Milliseconds(void);
 unsigned Com_BlockChecksum(const void* buffer, int length);
 char* Com_MD5File(const char* filename, int length, const char* prefix, int prefix_len);
+// The MD5 of prefix then data, as 32 upper case hex digits in hex (33 bytes).
+void Com_MD5Buffer(const void* prefix, int prefix_len, const void* data, int length, char* hex);
 
 int Com_Filter(char* filter, char* name, int casesensitive);
 int Com_FilterPath(char* filter, char* name, int casesensitive);
