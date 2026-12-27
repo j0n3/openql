@@ -86,7 +86,7 @@ Found by O-08..O-10:
 - `oly_next` only acts on the next server frame, so two quick calls can skip a phase. Change the phase inside the command.
 - Optional: a `SMOKE_EXPECT_FAIL` mode, so the check proves that the smoke test can fail.
 
-## O-12 Ready-up must not restart the map; publish the current event — backlog
+## O-12 Ready-up must not restart the map; publish the current event — doing
 
 Found by O-06. Under Olympics the race warmup still runs. With `g_doWarmup 1`, once two or more players are all ready, `CheckWarmupAndForfeit` (`g_main.c`) counts down and runs `map_restart`. That ends the current round with no medals (`OLY_Shutdown`) and clears all round state (`OLY_Init`). A normal timed match then runs, and at its intermission the Olympics rounds stop.
 - When Olympics is on, the warmup never ends that way: either `CheckWarmupConditions` skips it, or `OLY_Init` forces `g_doWarmup 0` and restores it on shutdown, as is done for `pmove_noPlayerClip`.
@@ -106,6 +106,16 @@ Found by O-04 and O-11.
 - Move the remaining broadcast `PrintMsg(NULL, …)` messages to log line plus per-client chat: "N seconds left", "X is out", "New server record", the per-mark lines and the heat-restart notice. Add smoke checks once bots play (O-13).
 - Build mbspc on Titan (Linux), so the pk3 there ships with the `.aas`.
 
+## O-15 A map on the command line must win over serverstartup — doing
+
+Found on Titan. With the Steam Quake Live install as basepath, its `server.cfg` sets `serverstartup "startRandomMap"`. A dedicated server started with `+devmap oly_stadium race` loads the map, then `common.c` (about line 2222) runs `serverstartup` and jumps to a random non-race map, which turns Olympics off. `smoke.sh` never sees this, because it clears the Steam path. When the command line already loads a map (`map`, `devmap`, `spmap`, ...), `serverstartup` must not run. Make the smoke test cover this with a `server.cfg` that sets `serverstartup` in its temp home.
+
+## O-16 Landing flag and chat length — doing
+
+Found on Titan (V-05).
+- The landing flag (`models/flag3/r_flag3.md3`) is flat and translucent. Facing sideways, it disappears edge-on from the runway, which is the jumper's view. Turn it to face the runway (yaw + 90), or use a solid model that reads from every side.
+- The intro chat block is too long. Only the last 3 lines stay on screen, and with `con_notifytime 2` everything is gone in 2 s. Keep it to at most 3 chat lines: a short rules line, the format line and the PBs line. Leave the long rules to the centreprint.
+
 ## Need eyes (checked with screenshots on Titan, not by agents)
 
 - **V-01:** the track red is too dark, almost maroon. Use a brighter tinted shader of our own.
@@ -113,4 +123,5 @@ Found by O-04 and O-11.
 - **V-03:** the grass ends abruptly at the sky walls, seen from outside the stadium.
 - **V-04:** the rocket jump scale looks like orange brick.
 - **V-06:** on a real client (Titan, Steam closed), check that `qkey` appears in the home path, that `cl_guid` shows in the userinfo, and that PBs are saved under `olympics/unverified/guid/`.
+- **V-07:** on the opengl1 renderer the long jump sand renders pure white, so the white pit lines are invisible. `ctf/painted_concrete_red` turns white at grazing angles in the sun (its specular and env stages). Use our own matte red track shader and a darker sand tint.
 - **V-05:** the O-01 and O-05 work in game: the red landing flag (model and height on the sand), the pit distance lines, how readable the rules and PB lines are in chat, and whether resending the intro banner flickers.
