@@ -53,6 +53,13 @@ cc tests/client_guid_regression.c code/qcommon/md5.c code/qcommon/q_shared.c cod
 build/client-guid-test > "$log/guid.log" 2>&1 ||
     { tail -20 "$log/guid.log"; echo "FAIL: client guid regression"; exit 1; }
 
+echo "== renderer overbright regression"
+cc tests/renderer_overbright_regression.c -Icode/qcommon -o build/renderer-overbright-test \
+    > "$log/overbright-build.log" 2>&1 ||
+    { tail -20 "$log/overbright-build.log"; echo "FAIL: renderer overbright regression build"; exit 1; }
+build/renderer-overbright-test > "$log/overbright.log" 2>&1 ||
+    { tail -20 "$log/overbright.log"; echo "FAIL: renderer overbright regression"; exit 1; }
+
 if [ -z "$SKIP_MAP" ]; then
     echo "== stadium map"
     misc/olympics/stadium/build_stadium.sh "$root/build/olympics-map" > "$log/map.log" 2>&1 ||
