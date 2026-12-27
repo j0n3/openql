@@ -130,7 +130,7 @@ Found by O-12+O-16.
 - A smoke check that `g_gameState` stays `PRE_GAME` under Olympics, which stands in for a timelimit test.
 - The smoke test should exercise `oly_playlist`: `oly_next` from idle must start the next event of the playlist.
 
-## R-01 opengl2 drops overbright when QL post-processing is off — blocked: needs the user's decision
+## R-01 opengl2 drops overbright when QL post-processing is off — doing (user approved: always create the FBO like gl1)
 
 The agent's correction: with post-processing off, gl2 usually has no render FBO (`FBO_Init`, `tr_fbo.c:229-245`, only makes one for MSAA, HDR, post or scene passes), so a fix gated on `tr.renderFbo` changes nothing. gl1 always has one (`r_fbo 1`). The real fix makes gl2 build the render FBO whenever overbright would otherwise be dropped (post off, `r_overBrightBits > 0`, windowed or software gamma). That costs one full-screen blit per frame and changes how every map looks on gl2 for those users, so it waits for the user. `renderervk` matches gl1, but has the same `MAX(2*r_overBrightBits,1)` nit (`vk.c:5329`).
 
