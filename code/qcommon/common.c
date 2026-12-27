@@ -442,11 +442,29 @@ void Com_StartupVariable(const char* match) {
     }
 }
 
+/* qtrue once Com_AddStartupCommands has queued a command that loads a map
+   (+map, +devmap, ...): a dedicated server then skips serverstartup, which
+   would load another map over the one asked for on the command line */
+static qboolean com_startupMap;
+
+static qboolean Com_IsMapCommand(const char* cmd) {
+    static const char* const mapCommands[] = {"map", "devmap", "spmap", "spdevmap", "startRandomMap"};
+    int i;
+
+    for (i = 0; i < (int)ARRAY_LEN(mapCommands); i++) {
+        if (!Q_stricmp(cmd, mapCommands[i])) {
+            return qtrue;
+        }
+    }
+    return qfalse;
+}
+
 qboolean Com_AddStartupCommands(void) {
     int i;
     qboolean added;
 
     added = qfalse;
+    com_startupMap = qfalse;
     for (i = 0; i < com_numConsoleLines; i++) {
         if (!com_consoleLines[i] || !com_consoleLines[i][0]) {
             continue;
@@ -457,6 +475,10 @@ qboolean Com_AddStartupCommands(void) {
         }
 
         added = qtrue;
+        Cmd_TokenizeString(com_consoleLines[i]);
+        if (Com_IsMapCommand(Cmd_Argv(0))) {
+            com_startupMap = qtrue;
+        }
         Cbuf_AddText(com_consoleLines[i]);
         Cbuf_AddText("\n");
     }
@@ -2219,7 +2241,11 @@ void Com_Init(char* commandLine) {
     Com_Printf("--- Common Initialization Complete ---\n");
 
     if (com_dedicated->integer) {
-        Cbuf_AddText("vstr serverstartup\n");
+        if (com_startupMap) {
+            Com_Printf("serverstartup skipped: the command line loads a map\n");
+        } else {
+            Cbuf_AddText("vstr serverstartup\n");
+        }
     }
 }
 
