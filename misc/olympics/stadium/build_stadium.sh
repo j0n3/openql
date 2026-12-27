@@ -3,6 +3,16 @@
 # packs the BSP with its Olympics station file.
 #   Q3MAP2=/path/to/q3map2 QL_BASEPATH=/path/with/baseq3 ./build_stadium.sh [outdir]
 # q3map2 runs single threaded: its threads crash on macOS (small stacks).
+#
+# Bots need maps/oly_stadium.aas. With a bspc (BSPC=/path, or mbspc or bspc
+# on the PATH) the script runs -bsp2aas and packs the .aas; without one it
+# warns and builds the pk3 without bots. BSPC=none skips it.
+# We use mbspc from netradiant-custom (reads Quake Live BSP 47):
+#   https://github.com/Garux/netradiant-custom, commit 8216133 (tools/mbspc)
+#   make binaries-mbspc            -> install/mbspc
+# On Apple silicon its q_platform.h knows no arm64, so pass the arch:
+#   make binaries-mbspc CPPFLAGS='-DARCH_STRING=\"arm64\" -DQ3_LITTLE_ENDIAN'
+# The stadium takes about 25 s and 300 MB single threaded; the .aas is 2.3 MB.
 set -e
 here=$(cd "$(dirname "$0")" && pwd)
 out=${1:-$here/../../../build/olympics-map}
@@ -18,8 +28,22 @@ q -meta oly_stadium.map > bsp.log
 grep -i "leak" bsp.log && { echo "map leaks, see $out/bsp.log"; exit 1; }
 q -vis -saveprt oly_stadium.map > vis.log
 q -light -fast -samples 2 -patchshadows oly_stadium.map > light.log
+rm -f oly_stadium.aas
+if [ -z "$BSPC" ]; then
+    BSPC=$(command -v mbspc || command -v bspc || true)
+fi
+if [ -n "$BSPC" ] && [ "$BSPC" != none ]; then
+    # without -forcesidesvisible mbspc stops with "no entities inside" on this map
+    "$BSPC" -threads 1 -optimize -forcesidesvisible -bsp2aas oly_stadium.bsp > aas.log 2>&1 ||
+        { tail -20 aas.log; echo "bspc failed, see $out/aas.log"; exit 1; }
+    [ -s oly_stadium.aas ] || { echo "bspc wrote no oly_stadium.aas, see $out/aas.log"; exit 1; }
+    rm -f bspc.log
+else
+    echo "warning: no bspc (set BSPC=/path/to/mbspc): oly_stadium.pk3 has no .aas, so no bots"
+fi
 rm -rf pk3 && mkdir -p pk3/maps pk3/olympics/maps pk3/scripts
 cp oly_stadium.bsp pk3/maps/
+[ -f oly_stadium.aas ] && cp oly_stadium.aas pk3/maps/
 cp olympics/maps/oly_stadium.json pk3/olympics/maps/
 cp scripts/oly_stadium.shader pk3/scripts/
 (cd pk3 && rm -f ../oly_stadium.pk3 && zip -qr ../oly_stadium.pk3 maps olympics scripts)
