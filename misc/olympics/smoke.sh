@@ -9,6 +9,7 @@
 #   SMOKE_EVENTS   events to step through (default: the whole playlist)
 #   SMOKE_STATIONS station count the map must load (default 7)
 #   SMOKE_LOG      console log (default build/olympics-check/smoke.log)
+#   SMOKE_BOT      1: also add a bot and check it moves (needs the .aas in the pk3)
 # Prints "SMOKE OK" or "SMOKE FAIL: <reason>" and exits non zero on failure.
 set -e
 root=$(cd "$(dirname "$0")/../.." && pwd)
@@ -60,7 +61,7 @@ mkfifo "$tmp/in"
 # dir); the engine extracts them into the temporary homepath.
 timeout 180 "$bin" +set dedicated 1 +set com_build 1 +set net_enabled 0 \
     +set fs_steampath "" +set fs_homepath "$tmp/home" +set fs_basepath "$QL_BASEPATH" \
-    +set sv_idleExit 0 +set oly_enable 1 < "$tmp/in" > "$log" 2>&1 &
+    +set sv_idleExit 0 +set oly_enable 1 ${SMOKE_BOT:++set bot_enable 1} < "$tmp/in" > "$log" 2>&1 &
 pid=$!
 exec 3> "$tmp/in"
 
@@ -107,6 +108,31 @@ for e in $events; do
     wait_for "^olympics: intro, event $e, " $((before + 1)) "status of $e"
     echo "  $e: intro ok"
 done
+
+if [ -n "$SMOKE_BOT" ]; then
+    # Bots stand still in race (no items, no enemies), so this reloads the map
+    # in FFA with two bots, which go for each other. bot_testclusters prints
+    # each player's AAS area every frame: bots that walk show several areas.
+    aas="(loaded|can't open) maps/oly_stadium\.aas"
+    before=$(grep -c -E "$aas" "$log" || true)
+    send "devmap oly_stadium ffa"
+    wait_for "$aas" $((before + 1)) "AAS load in ffa"
+    grep -E "$aas" "$log" | tail -1 | grep -q "^loaded" ||
+        fail "no maps/oly_stadium.aas in the pk3 (build_stadium.sh with BSPC)"
+    wait_for "^AAS initialized" $((before + 1)) "AAS initialization"
+    send "set bot_testclusters 1"
+    send "addbot sarge 1"
+    send "addbot grunt 1"
+    sleep 12
+    send "set bot_testclusters 0"
+    check_errors
+    grep -n -i -E "aas file .* (version|out of date)" "$log" > "$tmp/err" &&
+        fail "AAS error: $(head -1 "$tmp/err")"
+    [ "$(grep -c "^ClientBegin:" "$log")" -ge 2 ] || fail "the bots did not enter the game"
+    areas=$(tr '\r' '\n' < "$log" | sed -n 's/^area \([0-9]*\), cluster.*/\1/p' | sort -u | wc -l | tr -d ' ')
+    [ "$areas" -ge 4 ] || fail "the bots did not move (AAS areas seen: $areas)"
+    echo "  bots: walked through $areas AAS areas"
+fi
 
 send "quit"
 n=0
