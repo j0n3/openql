@@ -32,6 +32,12 @@ for flags in "" "-DNDEBUG"; do
         { tail -20 "$log/records$flags.log"; echo "FAIL: records regression $flags"; exit 1; }
 done
 
+echo "== hud regression"
+cc tests/olympics_hud_regression.c "$b"/qcommon/q_shared.o "$b"/qcommon/q_math.o -Icode/qcommon -lm \
+    -o build/olympics-hud-test
+build/olympics-hud-test > "$log/hud.log" 2>&1 ||
+    { tail -20 "$log/hud.log"; echo "FAIL: hud regression"; exit 1; }
+
 if [ -z "$SKIP_MAP" ]; then
     echo "== stadium map"
     misc/olympics/stadium/build_stadium.sh "$root/build/olympics-map" > "$log/map.log" 2>&1 ||
