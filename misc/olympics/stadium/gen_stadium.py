@@ -552,7 +552,7 @@ def build(outdir):
     m.entity("info_player_intermission", origin="0 %d 1500" % -(R_WALL - 300), angles="22 90 0")
 
     m.write(os.path.join(outdir, "oly_stadium.map"),
-            {"message": "Olympics Stadium (prototype)", "_ambient": "24", "_lightmapscale": "2",
+            {"message": "Olympics Stadium (prototype)", "_ambient": "48", "_lightmapscale": "2",
              "gridsize": "256 256 256"})
 
     # stations: points are standing positions (floor + 24), yaw is the direction of travel
@@ -618,8 +618,8 @@ textures/oly/sky
 	surfaceparm nolightmap
 	surfaceparm nodlight
 	q3map_lightImage env/phantq3dm5/solarium_ft.jpg
-	q3map_sunExt 1 0.97 0.9 30 135 55 2 16
-	q3map_skyLight 56 4
+	q3map_sunExt 1 0.97 0.9 60 135 55 2 16
+	q3map_skyLight 112 4
 	skyparms env/phantq3dm5/solarium - -
 	nopicmip
 }
@@ -652,9 +652,11 @@ textures/oly/sand
 	}
 }
 """
-# Tints are the wanted colour divided by the light. The light stays near 1.0 in
-# the sun (sun 30, skylight 56): stock QL levels, below the lightmap cap, so
-# opengl1 and opengl2 agree (see V-08 in docs/olympics/BACKLOG.md).
+# Tints are the wanted colour divided by the light. Sun 60, skylight 112 and
+# _ambient 48 put the sunlit ground at about byte 60 in the stored lightmap:
+# light 1.0 on screen after overbright (x4 from stored bytes), still below the
+# cap at byte 127, so opengl1 and opengl2 agree (V-08). Half that (V-09) was
+# right in hue but too dark for a sunny stadium (V-10).
 for _name, _rgb in (("seat_blue", "0.27 0.55 1.0"), ("seat_white", "0.85 0.85 0.87"),
                     ("paint_blue", "0.2 0.4 0.8"), ("paint_white", "0.85 0.85 0.83"),
                     ("canopy", "0.9 0.88 0.84")):
