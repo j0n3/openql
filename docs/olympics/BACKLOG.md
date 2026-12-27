@@ -86,7 +86,7 @@ Found by O-08..O-10:
 - `oly_next` only acts on the next server frame, so two quick calls can skip a phase. Change the phase inside the command.
 - Optional: a `SMOKE_EXPECT_FAIL` mode, so the check proves that the smoke test can fail.
 
-## O-12 Ready-up must not restart the map; publish the current event — doing
+## O-12 Ready-up must not restart the map; publish the current event — done
 
 Found by O-06. Under Olympics the race warmup still runs. With `g_doWarmup 1`, once two or more players are all ready, `CheckWarmupAndForfeit` (`g_main.c`) counts down and runs `map_restart`. That ends the current round with no medals (`OLY_Shutdown`) and clears all round state (`OLY_Init`). A normal timed match then runs, and at its intermission the Olympics rounds stop.
 - When Olympics is on, the warmup never ends that way: either `CheckWarmupConditions` skips it, or `OLY_Init` forces `g_doWarmup 0` and restores it on shutdown, as is done for `pmove_noPlayerClip`.
@@ -99,7 +99,7 @@ Found by O-06. Under Olympics the race warmup still runs. With `g_doWarmup 1`, o
 
 Found by O-04. Bots stand still in race and Olympics: there are no items and no enemies. Give them a goal in Olympics: walk to the station start, wait for Ready and run the event. Long jump and sprint first. Then a smoke round with a bot can check that a mark is recorded (`Olympics: results …, 1 players`).
 
-## O-14 Checks with bots and the .aas on by default — backlog
+## O-14 Checks with bots and the .aas on by default — first bullet done; the rest backlog
 
 Found by O-04 and O-11.
 - `check.sh` should run `SMOKE_BOT` whenever the pk3 has an `.aas`, and use the mbspc in netradiant-custom by default.
@@ -110,15 +110,33 @@ Found by O-04 and O-11.
 
 Found on Titan. With the Steam Quake Live install as basepath, its `server.cfg` sets `serverstartup "startRandomMap"`. A dedicated server started with `+devmap oly_stadium race` loads the map, then `common.c` (about line 2222) runs `serverstartup` and jumps to a random non-race map, which turns Olympics off. `smoke.sh` never sees this, because it clears the Steam path. When the command line already loads a map (`map`, `devmap`, `spmap`, ...), `serverstartup` must not run. Make the smoke test cover this with a `server.cfg` that sets `serverstartup` in its temp home.
 
-## O-16 Landing flag and chat length — doing
+## O-16 Landing flag and chat length — done
 
 Found on Titan (V-05).
 - The landing flag (`models/flag3/r_flag3.md3`) is flat and translucent. Facing sideways, it disappears edge-on from the runway, which is the jumper's view. Turn it to face the runway (yaw + 90), or use a solid model that reads from every side.
 - The intro chat block is too long. Only the last 3 lines stay on screen, and with `con_notifytime 2` everything is gone in 2 s. Keep it to at most 3 chat lines: a short rules line, the format line and the PBs line. Leave the long rules to the centreprint.
 
-## O-17 Smoke test against the real Steam QL config — backlog
+## O-17 Smoke test against the real Steam QL config — done (on this Mac the Steam path has no server configs; run it on Titan)
 
 Found by O-15. Run the smoke test once without clearing `fs_steampath`, so the real Steam install's `server.cfg` and other configs apply, and catch surprises like `serverstartup` (mappool, `g_gametype`, `sv_hostname`). Also decide whether a map loaded by a cfg that the command line execs (`+exec foo.cfg`) should skip `serverstartup` too.
+
+## O-18 Flags and HUD details — backlog
+
+Found by O-12+O-16.
+- The station marker flags (`d_flag3`, start and line) are edge-on from the runway, like the landing flag was. Turn them to face the runway too.
+- The landing flag is still translucent. Ship an opaque flag shader of our own in the map pk3 (gen_stadium.py SHADERS), and have the game use it.
+- The loading screen (`cg_info.c`) still says "Race". Say "Olympics" when `oly_enable` is set.
+- Show `oly_cur` (event title and phase) on the HUD as well, not only on the scoreboard.
+- A smoke check that `g_gameState` stays `PRE_GAME` under Olympics, which stands in for a timelimit test.
+- The smoke test should exercise `oly_playlist`: `oly_next` from idle must start the next event of the playlist.
+
+## R-01 opengl2 drops overbright when QL post-processing is off — backlog
+
+Found by V-08. In `code/renderergl2/tr_image.c:2700`, `tr.overbrightBits` becomes 0 when `r_colorCorrectActive` is 0 (`r_enablePostProcess 0` or `r_enableColorCorrect 0`). opengl1 keeps it through its FBO path (`renderergl1/tr_arb.c:1861`). So on gl2 every map is capped at light 1.0 with those settings, which competitive configs use.
+- Fix: when gl2 has `tr.renderFbo`, keep overbright and apply ×2^bits (and `r_gamma`) in the final blit, as gl1's `FBO_PostProcess` does. Apply the same condition in `FilmDisplayTransform` (`tr_film.c:624`) and `R_CaptureGammaCorrect`.
+- Nit, both renderers: the colour-correct scale uses the raw `r_overBrightBits` cvar (`MAX(2*cvar,1)`), not `1 << tr.overbrightBits`.
+- Check `renderervk` (`tr_image.c:1890`).
+- **Proof:** in each renderer, with post-processing off and then on, on the same map, `gfxinfo` overbright bits and screenshot pixels must match. That needs a window, so it's Titan work.
 
 ## Need eyes (checked with screenshots on Titan, not by agents)
 
@@ -129,4 +147,5 @@ Found by O-15. Run the smoke test once without clearing `fs_steampath`, so the r
 - **V-06:** on a real client (Titan, Steam closed), check that `qkey` appears in the home path, that `cl_guid` shows in the userinfo, and that PBs are saved under `olympics/unverified/guid/`.
 - **V-07:** on the opengl1 renderer the long jump sand renders pure white, so the white pit lines are invisible. `ctf/painted_concrete_red` turns white at grazing angles in the sun (its specular and env stages). Use our own matte red track shader and a darker sand tint.
 - **V-08:** after V-07 (matte track, halved tints), seen on Titan: the track no longer turns white. Every surface is about twice as bright on opengl1 as on opengl2. On gl1 the sand is still pale cream (254,255,184) and the metre lines fade out. On gl2 the sand is right (tan, sharp lines) but the track is almost black (31,4,3). The upper stands are dark on both. Before tuning more, find why gl1 is 2x gl2: the user's `j.cfg` (overbright cvars?) or a renderer difference in how lightmaps get overbright. Then pick tints that work on both, or fix the renderer mismatch.
+- **V-09:** V-08's values are now in the map: sun 30, skylight 56, ambient 24, matte track tint on white, and tints of target ÷ light. Check on Titan that gl1 and gl2 now look alike: track red (~150,40,30), sand tan with visible lines, seats blue. Also check the stands under the roof (ambient 24).
 - **V-05:** the O-01 and O-05 work in game: the red landing flag (model and height on the sand), the pit distance lines, how readable the rules and PB lines are in chat, and whether resending the intro banner flickers.
