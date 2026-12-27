@@ -584,11 +584,12 @@ static qboolean CG_LocalTiedAndListedFirst(void) {
     return (name[0] && !strcmp(cgs.firstPlaceName, name)) ? qtrue : qfalse;
 }
 
-// Olympics: the place lines show the round mark, " -" before there is one.
+// Olympics: the place lines show the round mark with the event's unit, " -"
+// before there is one.
 static void CG_OlympicsPlaceScore(int score, char *out, int size) {
     char mark[32];
 
-    CG_OlympicsFormatMark(score, mark, sizeof(mark));
+    CG_OlympicsFormatCurMark(score, CG_OlympicsCurrent(), mark, sizeof(mark));
     Com_sprintf(out, size, " %s", mark[0] ? mark : "-");
 }
 
@@ -1477,6 +1478,13 @@ static void CG_DrawGameStatus(rectDef_t* rect, float scale, vec4_t color, qhandl
 }
 
 const char* CG_GameTypeString(void) {
+    if (cgs.olympics) {
+        // the scoreboard and HUD headers: "Olympics: Long jump"
+        static char header[64];
+
+        CG_OlympicsHeader(CG_OlympicsCurrent(), header, sizeof(header));
+        return header;
+    }
     if (cgs.gametype >= 0 && cgs.gametype < GT_MAX_GAME_TYPE) {
         return gametypeDisplayNames[cgs.gametype];
     }

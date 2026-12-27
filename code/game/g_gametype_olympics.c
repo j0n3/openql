@@ -21,6 +21,7 @@
 #define OLY_MAX_MARKERS   4
 #define OLY_MARKER_MODEL  "models/flag3/d_flag3.md3"
 #define OLY_LANDMARK_MODEL "models/flag3/r_flag3.md3"  // long jump: where a player landed
+#define OLY_LANDMARK_TURN 90.0f   // yaw added to the run's: the flag's face looks down the runway
 #define OLY_JUMP_AIR_TIME 5000    // long jump: longest flight, in ms
 #define OLY_CHAT_LINE     72      // visible characters per chat line we print
 #define OLY_INTRO_REPRINT 2500    // ms between intro banners: a centre print lasts 3 s (cg_centertime)
@@ -87,6 +88,9 @@ typedef enum {
     OLY_PHASE_PODIUM
 } olyPhase_t;
 
+// as oly_status prints them and oly_cur publishes them
+static const char *olyPhaseNames[] = {"idle", "intro", "practice", "active", "podium"};
+
 // How the competition part of a round is played.
 typedef enum {
     OLY_FMT_FREE,   // as many attempts as you like in the time; the best counts
@@ -146,6 +150,7 @@ typedef struct olyEvent_s {
     const char *name;     // playlist and record key name
     const char *category; // rotation alternates categories (oly_rotation "category")
     const char *title;
+    const char *brief;    // the rules in one chat line (title + brief fit OLY_CHAT_LINE); the banner has the rest
     const char *rules;
     int version;          // bump when the event's own rules change
     qboolean higherIsBetter;
@@ -226,44 +231,54 @@ static void OLY_IceFall(gentity_t *ent, olyClient_t *oc, qboolean onGround, floa
 
 static const olyEvent_t olyEvents[] = {
     {.name = "longjump", .category = "jump", .title = "Long jump",
+     .brief = "Run up, jump before the line, land in the pit.",
      .rules = "From standing, run up (max %d u) and jump once. Land at take-off height.", .version = 1,
      .higherIsBetter = qtrue, .mapScoped = qtrue, .weapon = WP_GAUNTLET, .unit = "m", .frame = OLY_LongJump,
      .markName = "line", .station = OLY_STATION_OPTIONAL, .decimals = 2},
     {.name = "strafe", .category = "movement", .title = "Strafe speed",
+     .brief = "From standing, strafe to top speed in %d seconds.",
      .rules = "From standing, reach the top speed you can in %d seconds.", .version = 1, .higherIsBetter = qtrue,
      .mapScoped = qtrue, .weapon = WP_GAUNTLET, .unit = "m/s", .frame = OLY_Strafe, .decimals = 2},
     {.name = "rjhigh", .category = "rocket", .title = "Rocket high jump",
+     .brief = "One rocket from the ground; the highest point counts.",
      .rules = "One rocket from the ground. Highest point above take-off counts.", .version = 1,
      .higherIsBetter = qtrue, .mapScoped = qtrue, .weapon = WP_ROCKET_LAUNCHER, .unit = "m",
      .frame = OLY_RocketHigh, .decimals = 2},
     {.name = "strafejump", .category = "movement", .title = "Strafe jump",
+     .brief = "From the flag, build speed; your gate speed counts.",
      .rules = "Stand at the start flag, then build speed and go through the gate. Your speed through the gate counts.",
      .version = 1, .higherIsBetter = qtrue, .mapScoped = qtrue, .weapon = WP_GAUNTLET, .unit = "m/s",
      .frame = OLY_StrafeJump, .markName = "gate", .station = OLY_STATION_REQUIRED, .decimals = 2},
     {.name = "timetrial", .category = "course", .title = "Time trial",
+     .brief = "Start line to finish line, as fast as you can.",
      .rules = "Cross the start line and reach the finish as fast as you can.", .version = 1,
      .higherIsBetter = qfalse, .mapScoped = qtrue, .weapon = WP_GAUNTLET, .unit = "s", .frame = OLY_TimeTrial,
      .markName = "finish", .station = OLY_STATION_COURSE, .courseRules = qtrue, .decimals = 3, .spawnBack = 48},
     {.name = "sprint", .category = "course", .title = "Sprint final",
+     .brief = "All start on GO; your best time to the finish counts.",
      .rules = "%d heats. Everyone starts together on GO; your best time to the finish counts.", .version = 1,
      .higherIsBetter = qfalse, .mapScoped = qtrue, .weapon = WP_GAUNTLET, .unit = "s", .frame = OLY_Sprint,
      .markName = "finish", .station = OLY_STATION_REQUIRED, .decimals = 3, .format = OLY_FMT_HEATS, .heats = 3,
      .heatTime = 20, .stationName = "timetrial", .spawnBack = 48},
     {.name = "platforms", .category = "jump", .title = "Colour platforms",
+     .brief = "Clear each colour's platforms; lava sends you back.",
      .rules = "No weapons. Each level is a colour with its platforms, each jump longer than the last: clear a level "
               "to unlock the next. The lava sends you back to the start of your level.",
      .version = 1, .higherIsBetter = qtrue, .mapScoped = qtrue, .weapon = WP_GAUNTLET, .unit = "platforms",
      .frame = OLY_Platforms, .station = OLY_STATION_SERIES, .courseRules = qtrue, .decimals = 0},
     {.name = "icefall", .category = "arena", .title = "Ice platform",
+     .brief = "Last one standing: push the others into the lava.",
      .rules = "Last one standing. Push the others into the lava with the gauntlet; the platform shrinks.",
      .version = 1, .higherIsBetter = qtrue, .mapScoped = qtrue, .weapon = WP_GAUNTLET, .unit = "s",
      .frame = OLY_IceFall, .station = OLY_STATION_REQUIRED, .courseRules = qtrue, .decimals = 1,
      .format = OLY_FMT_ELIM, .roundTime = 90, .noRecords = qtrue},
     {.name = "hurdles", .category = "course", .title = "100 m hurdles",
+     .brief = "Clear the hurdles and reach the finish, fast.",
      .rules = "Cross the start line, clear the hurdles and reach the finish as fast as you can.", .version = 1,
      .higherIsBetter = qfalse, .mapScoped = qtrue, .weapon = WP_GAUNTLET, .unit = "s", .frame = OLY_TimeTrial,
      .markName = "finish", .station = OLY_STATION_REQUIRED, .decimals = 3, .spawnBack = 48},
     {.name = "padjump", .category = "jump", .title = "Jump pad long jump",
+     .brief = "Hit the jump pad, air strafe, land in the pit.",
      .rules = "Stand at the start flag, run onto the jump pad and air strafe as far as you can. The distance from "
               "the line to where you land counts. Land inside the pit.",
      .version = 1, .higherIsBetter = qtrue, .mapScoped = qtrue, .weapon = WP_GAUNTLET, .unit = "m",
@@ -356,6 +371,23 @@ static const char *OLY_Rules(const olyEvent_t *ev) {
         return buf;
     }
     return ev->rules;
+}
+
+// The rules in one chat line; OLY_Rules has them in full for the banner.
+static const char *OLY_Brief(const olyEvent_t *ev) {
+    static char buf[128];
+
+    if (!strcmp(ev->name, "longjump") && !oly.hasStation) {
+        return "Run up and jump once; land at take-off height.";
+    }
+    if (!strcmp(ev->name, "timetrial") && oly.useRaceCourse) {
+        return "Run the map's race course as fast as you can.";
+    }
+    if (!strcmp(ev->name, "strafe")) {
+        Com_sprintf(buf, sizeof(buf), ev->brief, oly.strafeTime);
+        return buf;
+    }
+    return ev->brief;
 }
 
 // Centre prints show at most 50 characters a line: wrap longer lines at spaces.
@@ -639,7 +671,9 @@ static void OLY_LandMark(olyClient_t *oc, const vec3_t landing, float yaw) {
     }
     VectorCopy(landing, org);
     org[2] -= 24;  // a player's origin is 24 units above the floor
-    m->s.apos.trBase[YAW] = yaw;
+    // the flag is a flat quad in the model's XZ plane: at the run's own yaw it
+    // is edge-on to the jumper looking down the runway, so it turns to face them
+    m->s.apos.trBase[YAW] = AngleNormalize360(yaw + OLY_LANDMARK_TURN);
     G_SetOrigin(m, org);
     trap_LinkEntity(m);
     oc->landMarkEnd = level.time + oly_landMarkTime.integer * 1000;
@@ -1706,9 +1740,51 @@ static void OLY_ChatLines(const char *text) {
     }
 }
 
-// What to do in this round, in the chat, where it stays after the banner goes.
-static void OLY_ChatRules(void) {
-    char text[1024], how[128];
+// Everyone's personal best for this event, best first, on one chat line
+// ("PBs: a 7.42 m, b none +3 more"). Empty when the event keeps none or
+// nobody plays.
+static void OLY_PBsLine(char *out, int size) {
+    char names[MAX_CLIENTS][MAX_NETNAME + 32];
+    const char *items[MAX_CLIENTS];
+    int scores[MAX_CLIENTS], order[MAX_CLIENTS];
+    int i, n = 0;
+
+    out[0] = '\0';
+    if (!oly.event || oly.event->noRecords) {
+        return;  // no personal bests in this event
+    }
+    for (i = 0; i < level.maxclients && n < MAX_CLIENTS; i++) {
+        if (OLY_IsPlaying(&g_entities[i])) {
+            scores[n] = OLY_ClientPB(i);
+            Q_strncpyz(names[n], g_entities[i].client->pers.netname, MAX_NETNAME);
+            n++;
+        }
+    }
+    OLY_SortPBs(order, scores, n, oly.event->higherIsBetter);
+    for (i = 0; i < n; i++) {
+        int k = order[i];
+        char *name = names[k];
+
+        Q_strcat(name, sizeof(names[0]), va("^7 %s", scores[k] == OLY_NO_SCORE ? "none"
+                                                        : OLY_FormatScore(oly.event->name, scores[k])));
+        items[i] = name;
+    }
+    OLY_JoinListLine("^3PBs:^7", items, n, OLY_CHAT_LINE, out, size);
+}
+
+// The PBs line alone (the podium, with the round's new bests).
+static void OLY_ChatPBs(void) {
+    char text[1024];
+
+    OLY_PBsLine(text, sizeof(text));
+    OLY_ChatLines(text);
+}
+
+// The intro in the chat, where it stays after the banner goes: at most three
+// lines, as a client keeps only the last few for a couple of seconds. The
+// rules in one line, the format and the PBs; the banner has the full rules.
+static void OLY_ChatIntro(void) {
+    char text[1024], how[128], pbs[1024];
 
     switch (oly.event->format) {
     case OLY_FMT_HEATS:
@@ -1724,42 +1800,8 @@ static void OLY_ChatRules(void) {
                     OLY_RoundTime(oly.event));
         break;
     }
-    OLY_WrapText(va("^3Olympics:^7 next event is ^3%s^7. %s %s", oly.event->title, OLY_Rules(oly.event), how),
-                 OLY_CHAT_LINE, text, sizeof(text));
-    OLY_ChatLines(text);
-}
-
-// Everyone's personal best for this event, best first, in the chat.
-static void OLY_ChatPBs(void) {
-    char names[MAX_CLIENTS][MAX_NETNAME + 32];
-    const char *items[MAX_CLIENTS];
-    int scores[MAX_CLIENTS], order[MAX_CLIENTS];
-    char text[2048];
-    int i, n = 0;
-
-    if (!oly.event || oly.event->noRecords) {
-        return;  // no personal bests in this event
-    }
-    for (i = 0; i < level.maxclients && n < MAX_CLIENTS; i++) {
-        if (OLY_IsPlaying(&g_entities[i])) {
-            scores[n] = OLY_ClientPB(i);
-            Q_strncpyz(names[n], g_entities[i].client->pers.netname, MAX_NETNAME);
-            n++;
-        }
-    }
-    if (!n) {
-        return;
-    }
-    OLY_SortPBs(order, scores, n, oly.event->higherIsBetter);
-    for (i = 0; i < n; i++) {
-        int k = order[i];
-        char *name = names[k];
-
-        Q_strcat(name, sizeof(names[0]), va("^7 %s", scores[k] == OLY_NO_SCORE ? "none"
-                                                        : OLY_FormatScore(oly.event->name, scores[k])));
-        items[i] = name;
-    }
-    OLY_JoinList("^3PBs:^7", items, n, OLY_CHAT_LINE, text, sizeof(text));
+    OLY_PBsLine(pbs, sizeof(pbs));
+    OLY_IntroChat(oly.event->title, OLY_Brief(oly.event), how, pbs, OLY_CHAT_LINE, text, sizeof(text));
     OLY_ChatLines(text);
 }
 
@@ -1802,7 +1844,6 @@ static void OLY_StartIntro(void) {
     oly.lastCountdown = 0;
 
     G_LogPrintf("Olympics: intro %s (%s)\n", oly.event->name, oly.key);
-    OLY_ChatRules();
 
     for (i = 0; i < level.maxclients; i++) {
         gentity_t *ent = &g_entities[i];
@@ -1830,7 +1871,7 @@ static void OLY_StartIntro(void) {
         }
     }
     CalculateRanks();
-    OLY_ChatPBs();
+    OLY_ChatIntro();  // after the respawns: the PBs line lists who plays now
 }
 
 // The intro banner stays up for the whole intro: a centre print fades after
@@ -2195,15 +2236,33 @@ static void OLY_NextPhase(void) {
     }
 }
 
-void OLY_RunFrame(void) {
+// oly_cur (CS_OLY_CUR): the event and phase, for the cgame to show marks with
+// their unit and the event's title. A configstring of its own rather than a
+// serverinfo key: it changes a few times a round, and each serverinfo change
+// resends the whole serverinfo to every client (and to server browsers).
+// Sent only when it changes; commands that change the phase (oly_next,
+// oly_event) are published on the next frame.
+static char olyCurSent[MAX_STRING_CHARS];
+
+static void OLY_PublishCur(void) {
+    char cur[MAX_STRING_CHARS];
+    const olyEvent_t *ev = oly.event;
+
+    if (ev) {
+        OLY_FormatCur(cur, sizeof(cur), ev->name, ev->unit, ev->decimals, ev->higherIsBetter,
+                      olyPhaseNames[oly.phase], ev->title);
+    } else {
+        cur[0] = '\0';
+    }
+    if (strcmp(cur, olyCurSent)) {
+        Q_strncpyz(olyCurSent, cur, sizeof(olyCurSent));
+        trap_SetConfigstring(CS_OLY_CUR, cur);
+    }
+}
+
+static void OLY_RunPhases(void) {
     int i, left;
 
-    for (i = 0; i < (int)ARRAY_LEN(olyCvars); i++) {
-        trap_Cvar_Update(olyCvars[i].vmCvar);
-    }
-    if (!OLY_Enabled()) {
-        return;
-    }
 
     for (i = 0; i < level.maxclients; i++) {
         if (olyClients[i].landMark && level.time >= olyClients[i].landMarkEnd) {
@@ -2274,6 +2333,23 @@ void OLY_RunFrame(void) {
     }
 }
 
+static void OLY_UpdateCvars(void) {
+    int i;
+
+    for (i = 0; i < (int)ARRAY_LEN(olyCvars); i++) {
+        trap_Cvar_Update(olyCvars[i].vmCvar);
+    }
+}
+
+void OLY_RunFrame(void) {
+    OLY_UpdateCvars();
+    if (!OLY_Enabled()) {
+        return;
+    }
+    OLY_RunPhases();
+    OLY_PublishCur();
+}
+
 /*
 ==============================================================================
 Setup and commands
@@ -2289,8 +2365,13 @@ void OLY_RegisterCvars(void) {
 }
 
 void OLY_Init(void) {
+    int i;
+
     Com_Memset(&oly, 0, sizeof(oly));
     Com_Memset(olyClients, 0, sizeof(olyClients));
+    // a map_restart keeps the configstrings: start from no event
+    olyCurSent[0] = '\0';
+    trap_SetConfigstring(CS_OLY_CUR, "");
     if (!oly_enable.integer) {
         return;
     }
@@ -2312,6 +2393,12 @@ void OLY_Init(void) {
     oly.landMarkModel = G_ModelIndex(OLY_LANDMARK_MODEL);
     OLYS_Load();
     OLYR_Init();
+    for (i = 0; i < OLY_NUM_EVENTS; i++) {
+        // the intro's first chat line is "Title: brief" (OLY_IntroChat cuts it)
+        if (Q_PrintStrlen(olyEvents[i].title) + 2 + (int)strlen(olyEvents[i].brief) > OLY_CHAT_LINE) {
+            G_Printf("olympics: brief of %s is too long for one chat line\n", olyEvents[i].name);
+        }
+    }
     G_Printf("olympics: enabled, playlist \"%s\", physics hash %s\n", oly_playlist.string, oly.rulesHash);
 }
 
@@ -2622,6 +2709,9 @@ qboolean OLY_ClientCommand(gentity_t *ent, const char *cmd) {
 }
 
 qboolean OLY_ConsoleCommand(const char *cmd) {
+    // "set oly_introTime 5; oly_event longjump" in one go: the intro must see
+    // the new value, not the one from the last frame
+    OLY_UpdateCvars();
     if (!Q_stricmp(cmd, "oly_save") || !Q_stricmp(cmd, "oly_stations")) {
         if (!OLY_Enabled()) {
             G_Printf("olympics is not enabled\n");
@@ -2674,13 +2764,11 @@ qboolean OLY_ConsoleCommand(const char *cmd) {
         return qtrue;
     }
     if (!Q_stricmp(cmd, "oly_status")) {
-        static const char *phases[] = {"idle", "intro", "practice", "active", "podium"};
-
         if (!OLY_Enabled()) {
             G_Printf("olympics is not enabled\n");
             return qtrue;
         }
-        G_Printf("olympics: %s, event %s, key %s, %d s left, %d marks\n", phases[oly.phase],
+        G_Printf("olympics: %s, event %s, key %s, %d s left, %d marks\n", olyPhaseNames[oly.phase],
                  oly.event ? oly.event->name : "-", oly.key[0] ? oly.key : "-",
                  oly.phase == OLY_PHASE_IDLE ? 0 : (oly.phaseEnd - level.time) / 1000, oly.numEntries);
         return qtrue;

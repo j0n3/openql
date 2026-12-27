@@ -145,4 +145,116 @@ static ID_INLINE void OLY_JoinList(const char *prefix, const char **items, int n
     }
 }
 
+// One chat line of at most width visible characters (colour codes take no
+// room): longer text is cut at the last space that leaves room for "...", or
+// mid-word when there is no such space.
+static ID_INLINE void OLY_CutLine(const char *text, int width, char *out, int size) {
+    const char *p, *cut = NULL;
+    int vis = 0, budget = width - 3;
+
+    if (Q_PrintStrlen(text) <= width) {
+        Q_strncpyz(out, text, size);
+        return;
+    }
+    for (p = text; *p; p++) {
+        if (Q_IsColorString(p)) {
+            p++;
+            continue;
+        }
+        if (*p == ' ' && vis <= budget) {
+            cut = p;  // the text before this space fits
+        }
+        if (vis == budget && !cut) {
+            cut = p;  // no space in reach: cut the word
+        }
+        if (vis >= budget) {
+            break;
+        }
+        vis++;
+    }
+    if (!cut) {
+        cut = p;
+    }
+    while (cut > text && cut[-1] == ' ') {
+        cut--;
+    }
+    Q_strncpyz(out, text, (int)(cut - text) + 1 < size ? (int)(cut - text) + 1 : size);
+    Q_strcat(out, size, "...");
+}
+
+// "prefix item, item, ..." on one line of at most width visible characters;
+// items that do not fit become " +N more". Nothing when there are no items.
+static ID_INLINE void OLY_JoinListLine(const char *prefix, const char **items, int n, int width, char *out, int size) {
+    int i, lineLen;
+
+    out[0] = '\0';
+    if (n <= 0) {
+        return;
+    }
+    Q_strcat(out, size, prefix);
+    lineLen = Q_PrintStrlen(prefix);
+    for (i = 0; i < n; i++) {
+        const char *sep = i ? ", " : " ";
+        int rest = n - i - 1;
+        int more = rest ? (int)strlen(va(" +%d more", rest)) : 0;
+        int len = (int)strlen(sep) + Q_PrintStrlen(items[i]);
+
+        if (lineLen + len + more > width) {
+            Q_strcat(out, size, va(" +%d more", n - i));
+            return;
+        }
+        Q_strcat(out, size, sep);
+        Q_strcat(out, size, items[i]);
+        lineLen += len;
+    }
+}
+
+// The intro in the chat: at most three lines of at most width visible
+// characters each. "Title: brief", the format line and the PBs line; empty
+// parts are left out. Returns the number of lines; each ends with '\n'.
+static ID_INLINE int OLY_IntroChat(const char *title, const char *brief, const char *format, const char *pbs,
+                                   int width, char *out, int size) {
+    char line[MAX_STRING_CHARS];
+    const char *parts[3];
+    int i, lines = 0;
+
+    parts[0] = va("^3%s:^7 %s", title, brief);
+    parts[1] = format;
+    parts[2] = pbs;
+    out[0] = '\0';
+    for (i = 0; i < 3; i++) {
+        if (!parts[i] || !Q_PrintStrlen(parts[i])) {
+            continue;
+        }
+        OLY_CutLine(parts[i], width, line, sizeof(line));
+        Q_strcat(out, size, line);
+        Q_strcat(out, size, "\n");
+        lines++;
+    }
+    return lines;
+}
+
+// oly_cur, the CS_OLY_CUR configstring: the event the cgame shows marks for,
+// "event\unit\decimals\higherIsBetter\phase\title" (the cgame reads it with
+// CG_OlympicsParseCur, cg_olympics.h). Empty when no event is set. A
+// backslash inside a field would shift the ones after it: it becomes '/'.
+static ID_INLINE void OLY_FormatCur(char *out, int size, const char *event, const char *unit, int decimals,
+                                    qboolean higherIsBetter, const char *phase, const char *title) {
+    char *p;
+
+    if (!event || !event[0]) {
+        out[0] = '\0';
+        return;
+    }
+    Com_sprintf(out, size, "%s\x01%s\x01%d\x01%d\x01%s\x01%s", event, unit ? unit : "", decimals,
+                higherIsBetter ? 1 : 0, phase ? phase : "", title ? title : "");
+    for (p = out; *p; p++) {
+        if (*p == '\\') {
+            *p = '/';
+        } else if (*p == '\x01') {
+            *p = '\\';
+        }
+    }
+}
+
 #endif

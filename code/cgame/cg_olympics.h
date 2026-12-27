@@ -48,4 +48,110 @@ static ID_INLINE void CG_OlympicsFormatMark(int score, char *buf, int size) {
     Com_sprintf(buf, size, "%d.%0*d", score / 1000, digits, frac);
 }
 
+// The current event, from the CS_OLY_CUR configstring the server sets on each
+// phase change: "event\unit\decimals\higherIsBetter\phase\title" (the
+// game writes it with OLY_FormatCur, g_olympics_marks.h). The title is
+// optional; the first five fields are not.
+typedef struct {
+    char event[32];
+    char unit[16];
+    int decimals;  // 0..3: marks are thousandths, shown cut to this
+    qboolean higherIsBetter;
+    char phase[16];  // idle, intro, practice, active, podium
+    char title[48];
+} cgOlympicsCur_t;
+
+// Copies the field that starts at s into out (cut to size) and returns where
+// the next one starts, or NULL after the last one.
+static ID_INLINE const char *CG_OlympicsCurField(const char *s, char *out, int size) {
+    int n = 0;
+
+    while (*s && *s != '\\') {
+        if (n < size - 1) {
+            out[n++] = *s;
+        }
+        s++;
+    }
+    out[n] = '\0';
+    return *s ? s + 1 : NULL;
+}
+
+// Reads oly_cur into cur. qfalse, and cur cleared, when it is empty or bad.
+static ID_INLINE qboolean CG_OlympicsParseCur(const char *s, cgOlympicsCur_t *cur) {
+    char dec[8], hib[8];
+
+    memset(cur, 0, sizeof(*cur));
+    if (!s || !*s) {
+        return qfalse;
+    }
+    s = CG_OlympicsCurField(s, cur->event, sizeof(cur->event));
+    if (s) {
+        s = CG_OlympicsCurField(s, cur->unit, sizeof(cur->unit));
+    }
+    if (s) {
+        s = CG_OlympicsCurField(s, dec, sizeof(dec));
+    }
+    if (s) {
+        s = CG_OlympicsCurField(s, hib, sizeof(hib));
+    }
+    if (!s || !cur->event[0] || dec[0] < '0' || dec[0] > '3' || dec[1] || (strcmp(hib, "0") && strcmp(hib, "1"))) {
+        memset(cur, 0, sizeof(*cur));
+        return qfalse;
+    }
+    s = CG_OlympicsCurField(s, cur->phase, sizeof(cur->phase));
+    if (s) {
+        CG_OlympicsCurField(s, cur->title, sizeof(cur->title));
+    }
+    cur->decimals = dec[0] - '0';
+    cur->higherIsBetter = hib[0] == '1' ? qtrue : qfalse;
+    return qtrue;
+}
+
+// A mark with the event's unit and decimals, cut as the server shows it
+// (OLY_FormatScore): 8123 in metres with 2 decimals -> "8.12 m". With no
+// event (cur NULL or empty) it is CG_OlympicsFormatMark's plain number.
+// No mark -> "".
+static ID_INLINE void CG_OlympicsFormatCurMark(int score, const cgOlympicsCur_t *cur, char *buf, int size) {
+    char num[24];
+
+    if (!cur || !cur->event[0]) {
+        CG_OlympicsFormatMark(score, buf, size);
+        return;
+    }
+    if (score < 0 || score == 0x7fffffff) {
+        Com_sprintf(buf, size, "%s", "");
+        return;
+    }
+    switch (cur->decimals) {
+    case 0:
+        Com_sprintf(num, sizeof(num), "%d", score / 1000);
+        break;
+    case 1:
+        Com_sprintf(num, sizeof(num), "%d.%01d", score / 1000, (score % 1000) / 100);
+        break;
+    case 2:
+        Com_sprintf(num, sizeof(num), "%d.%02d", score / 1000, (score % 1000) / 10);
+        break;
+    default:
+        Com_sprintf(num, sizeof(num), "%d.%03d", score / 1000, score % 1000);
+        break;
+    }
+    if (cur->unit[0]) {
+        Com_sprintf(buf, size, "%s %s", num, cur->unit);
+    } else {
+        Com_sprintf(buf, size, "%s", num);
+    }
+}
+
+// The scoreboard header: "Olympics: Long jump", "Olympics: Long jump
+// (practice)" while marks do not count, or "Olympics" with no event.
+static ID_INLINE void CG_OlympicsHeader(const cgOlympicsCur_t *cur, char *buf, int size) {
+    if (!cur || !cur->event[0]) {
+        Com_sprintf(buf, size, "%s", "Olympics");
+        return;
+    }
+    Com_sprintf(buf, size, "Olympics: %s%s", cur->title[0] ? cur->title : cur->event,
+                !strcmp(cur->phase, "practice") ? " (practice)" : "");
+}
+
 #endif

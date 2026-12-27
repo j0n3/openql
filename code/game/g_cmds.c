@@ -1849,6 +1849,14 @@ static void Cmd_PStats_f(gentity_t* ent) {
 static void Cmd_ReadyUp_f(gentity_t* ent) {
     gclient_t* cl;
 
+    if (OLY_Enabled()) {
+        // stock Quake Live clients still send readyup (F3); OpenQL's cgame
+        // answers it locally
+        trap_SendServerCommand(ent - g_entities,
+            "print \"No ready-up in Olympics: rounds start on their own.\n\"");
+        return;
+    }
+
     if (level.warmupTime >= 0 && level.intermissionTime == 0)
         return;
 
