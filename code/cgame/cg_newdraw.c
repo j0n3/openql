@@ -2135,6 +2135,10 @@ static void CG_DrawArmorBar200(rectDef_t *rect, qhandle_t shader) {
 static void CG_DrawRaceStatus(rectDef_t *rect, float scale, vec4_t color, int textStyle) {
     const char *s;
 
+    if (cgs.olympics) {
+        return;  // Olympics has its own HUD; respawn hints and run times mean nothing there
+    }
+
     if (!(cg.snap->ps.eFlags & EF_SPECTATOR) && !cg.demoPlayback) {
         int keynum = trap_Key_GetKey("kill");
         const char *hint = NULL;
@@ -2160,6 +2164,10 @@ static void CG_DrawRaceStatus(rectDef_t *rect, float scale, vec4_t color, int te
 static void CG_DrawRaceTimes(rectDef_t *rect, float scale, vec4_t color, int textStyle) {
     int ms;
     const char *s;
+
+    if (cgs.olympics) {
+        return;  // Olympics has its own HUD; respawn hints and run times mean nothing there
+    }
 
     if (cg.race.active) {
         ms = (cgs.freezeEnd ? cgs.freezeEnd : cg.time) - cg.race.startTime;
