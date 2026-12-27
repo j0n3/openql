@@ -159,6 +159,19 @@ typedef enum {
 #define CS_OLY_CUR 716
 #define CS_MAX 717
 
+// OpenQL: entityState generic1 of the Olympics flags (ET_GENERAL, set in
+// g_gametype_olympics.c, read in cg_ents.c). The station markers use the race
+// checkpoint model d_flag3, which a race cgame spins, bobs and hides as a
+// checkpoint; tagged flags stay where the game put them.
+#define OLY_FLAG_NOPEDESTAL 0x01  // the stock race cgame's bit: no pedestal under the flag
+#define OLY_FLAG_STATIC 0x02      // drawn at its own yaw, not as a race checkpoint
+#define OLY_FLAG_OPAQUE 0x04      // drawn with the map's opaque flag shader, when it has one
+#define OLY_FLAG_GENERIC1 (OLY_FLAG_NOPEDESTAL | OLY_FLAG_STATIC)                    // station markers
+#define OLY_LANDMARK_GENERIC1 (OLY_FLAG_NOPEDESTAL | OLY_FLAG_STATIC | OLY_FLAG_OPAQUE)  // landing flag
+// The opaque flag shader, shipped in the stadium pk3 (gen_stadium.py SHADERS).
+// Other maps have none, and the flag keeps the model's own shader.
+#define OLY_FLAG_SHADER "textures/oly/flag_red"
+
 #if (CS_MAX) > MAX_CONFIGSTRINGS
 #error overflow: (CS_MAX) > MAX_CONFIGSTRINGS
 #endif

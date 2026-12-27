@@ -3991,6 +3991,26 @@ static void CG_DrawVersion(void) {
 	CG_SetWidescreen(WIDESCREEN_STRETCH);
 }
 
+// Olympics: the current event and its phase (CS_OLY_CUR), one small line at
+// the top centre, where the race box was. Nothing between rounds.
+static void CG_DrawOlympicsHud(void) {
+	static vec4_t color = {1.0f, 1.0f, 1.0f, 0.85f};
+	const float scale = 0.22f;
+	char line[80];
+	int w;
+
+	if (!cgs.olympics || cg.showScores || cg.scoreBoardShowing || cg.showJoinMenu) {
+		return;
+	}
+	CG_OlympicsHudLine(CG_OlympicsCurrent(), line, sizeof(line));
+	if (!line[0]) {
+		return;
+	}
+	w = CG_DrawTextWidth(line, scale, 0, 0);
+	CG_DrawText((float)(320 - w / 2), 6 + CG_DrawTextCapHeight(scale, 0), 0, scale, color, line, 0, 0,
+				ITEM_TEXTSTYLE_SHADOWED);
+}
+
 static void CG_Draw2D(stereoFrame_t stereoFrame) {
 	static qboolean tutorialStarted;
 
@@ -4136,6 +4156,7 @@ static void CG_Draw2D(stereoFrame_t stereoFrame) {
 	}
 
 	CG_SetWidescreen(WIDESCREEN_CENTER);
+	CG_DrawOlympicsHud();
 	CG_DrawWarmup();
 	if (cgs.freezeEnd || cgs.pauseEnd) {
 		CG_DrawTimeout();

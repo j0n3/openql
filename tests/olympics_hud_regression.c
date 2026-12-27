@@ -165,6 +165,69 @@ int main(void) {
         assert(!strcmp(buf, "Olympics"));
     }
 
+    /* O-18: the loading screen names the mode */
+    assert(!strcmp(CG_OlympicsGametypeName(qtrue, "Race"), "Olympics"));
+    assert(!strcmp(CG_OlympicsGametypeName(qfalse, "Race"), "Race"));
+    assert(!strcmp(CG_OlympicsGametypeName(qfalse, "Free For All"), "Free For All"));
+
+    /* O-18: the HUD line, title and phase; nothing while idle or with no event */
+    {
+        cgOlympicsCur_t cur;
+        char buf[64];
+
+        CG_OlympicsParseCur("longjump\\m\\2\\1\\active\\Long jump", &cur);
+        CG_OlympicsHudLine(&cur, buf, sizeof(buf));
+        assert(!strcmp(buf, "Long jump - competition"));
+        CG_OlympicsParseCur("longjump\\m\\2\\1\\practice\\Long jump", &cur);
+        CG_OlympicsHudLine(&cur, buf, sizeof(buf));
+        assert(!strcmp(buf, "Long jump - practice"));
+        CG_OlympicsParseCur("sprint\\s\\3\\0\\intro\\Sprint", &cur);
+        CG_OlympicsHudLine(&cur, buf, sizeof(buf));
+        assert(!strcmp(buf, "Sprint - intro"));
+        CG_OlympicsParseCur("sprint\\s\\3\\0\\podium\\Sprint", &cur);
+        CG_OlympicsHudLine(&cur, buf, sizeof(buf));
+        assert(!strcmp(buf, "Sprint - podium"));
+        /* no title: the event's name */
+        CG_OlympicsParseCur("sprint\\s\\3\\0\\active", &cur);
+        CG_OlympicsHudLine(&cur, buf, sizeof(buf));
+        assert(!strcmp(buf, "sprint - competition"));
+        /* a phase this cgame does not know: the title alone */
+        CG_OlympicsParseCur("sprint\\s\\3\\0\\overtime\\Sprint", &cur);
+        CG_OlympicsHudLine(&cur, buf, sizeof(buf));
+        assert(!strcmp(buf, "Sprint"));
+        /* idle (between rounds), no event, Olympics off: no line */
+        CG_OlympicsParseCur("sprint\\s\\3\\0\\idle\\Sprint", &cur);
+        CG_OlympicsHudLine(&cur, buf, sizeof(buf));
+        assert(!strcmp(buf, ""));
+        CG_OlympicsParseCur("", &cur);
+        CG_OlympicsHudLine(&cur, buf, sizeof(buf));
+        assert(!strcmp(buf, ""));
+        CG_OlympicsHudLine(NULL, buf, sizeof(buf));
+        assert(!strcmp(buf, ""));
+        /* cut to the buffer, never overflowed */
+        CG_OlympicsParseCur("longjump\\m\\2\\1\\active\\Long jump", &cur);
+        CG_OlympicsHudLine(&cur, buf, 6);
+        assert(!strcmp(buf, "Long "));
+    }
+
+    /* O-18: Olympics flags are drawn where the game put them, not spun or
+     * hidden as race checkpoints; only in Olympics, and only when tagged */
+    assert(CG_OlympicsStaticFlag(qtrue, OLY_FLAG_STATIC));
+    assert(CG_OlympicsStaticFlag(qtrue, OLY_FLAG_GENERIC1));
+    assert(CG_OlympicsStaticFlag(qtrue, OLY_LANDMARK_GENERIC1));
+    assert(!CG_OlympicsStaticFlag(qfalse, OLY_FLAG_GENERIC1));
+    assert(!CG_OlympicsStaticFlag(qtrue, 0));
+    assert(!CG_OlympicsStaticFlag(qtrue, 1)); /* a race flag with no pedestal */
+
+    /* O-18: the landing flag takes the map's opaque shader; with no such
+     * shader (0, as trap_R_RegisterShader returns on other maps) the model
+     * keeps its own */
+    assert(CG_OlympicsFlagShader(qtrue, OLY_LANDMARK_GENERIC1, 42) == 42);
+    assert(CG_OlympicsFlagShader(qtrue, OLY_LANDMARK_GENERIC1, 0) == 0);
+    assert(CG_OlympicsFlagShader(qtrue, OLY_FLAG_GENERIC1, 42) == 0);
+    assert(CG_OlympicsFlagShader(qfalse, OLY_LANDMARK_GENERIC1, 42) == 0);
+    assert(CG_OlympicsFlagShader(qtrue, 0, 42) == 0);
+
     printf("olympics hud regression OK\n");
     return 0;
 }

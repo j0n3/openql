@@ -53,6 +53,8 @@ Cada prueba es una ronda con estas fases:
 | **Competición** | 120 s (`oly_roundTime`) o lo que fije la prueba | Cuentan las marcas. Quien entra en mitad de una prueba de tandas o de eliminación espera como espectador a la siguiente. |
 | **Podio** | 10 s (`oly_podiumTime`) | Clasificación de la ronda y medallas. Después empieza la siguiente prueba de la lista. |
 
+Durante la ronda, una línea pequeña arriba en el centro del HUD dice la prueba y la fase ("Long jump - practice"). Entre rondas no sale. La pantalla de carga dice "Olympics" en lugar de "Race".
+
 ![Banner de presentación de una prueba](img/16-hud-intro.jpg)
 
 | Práctica | Listo para un intento |
@@ -260,6 +262,8 @@ Q3MAP2=/ruta/a/q3map2 ./build_stadium.sh             # .map -> BSP (Quake Live, 
 - `gen_stadium.py` describe el mapa entero en Python: geometría, texturas del juego y estaciones. Hay que editar el script, nunca el `.map` generado.
 - q3map2 se usa con `-game quakelive`. Con `quake3` sale un BSP v46 que OpenQL no carga.
 - En macOS q3map2 necesita `-threads 1`.
+- `QL_BASEPATH` es la instalación de Quake Live con `baseq3/pak00.pk3` (solo se lee). Por defecto, `~/Library/Application Support/ioquakelive` en macOS y `~/.steam/steam/steamapps/common/Quake Live` en Linux. `smoke.sh` le pasa al motor una copia temporal con enlaces a su `baseq3` y al `iobin.pk3` de la build, porque el motor solo carga `iobin.pk3` desde `fs_basepath` (o, solo en macOS, desde la carpeta del ejecutable).
+- La bandera del salto de longitud usa el shader opaco `textures/oly/flag_red`, que va en el pk3 del estadio (`SHADERS` en `gen_stadium.py`, `OLY_FLAG_SHADER` en `bg_public.h`). En mapas sin ese shader se ve la bandera de serie.
 
 ### Formato de las estaciones
 

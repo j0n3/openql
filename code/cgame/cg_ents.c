@@ -132,7 +132,15 @@ static void CG_General(centity_t* cent) {
 
     AnglesToAxis(cent->lerpAngles, ent.axis);
 
-    if (cgs.gametype == GT_RACE) {
+    // Olympics flags stay where the game put them, facing the runway; the
+    // landing flag takes the map's opaque shader when there is one
+    ent.customShader = CG_OlympicsFlagShader(cgs.olympics, s1->generic1, cgs.media.olyFlagShader);
+    if (CG_OlympicsStaticFlag(cgs.olympics, s1->generic1)) {
+        // d_flag3's tint stage is "rgbgen entity": with no colour it adds black
+        ent.shaderRGBA[0] = ent.shaderRGBA[1] = ent.shaderRGBA[2] = ent.shaderRGBA[3] = 255;
+    }
+
+    if (cgs.gametype == GT_RACE && !CG_OlympicsStaticFlag(cgs.olympics, s1->generic1)) {
         qboolean following = !(cg.snap->ps.eFlags & EF_SPECTATOR) || (cg.snap->ps.pm_flags & PMF_FOLLOW);
 
         if (s1->number == cg.race.nextCheckpointEnt ||

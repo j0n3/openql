@@ -124,7 +124,7 @@ Found on Titan (V-05).
 
 Found by O-15. Run the smoke test once without clearing `fs_steampath`, so the real Steam install's `server.cfg` and other configs apply, and catch surprises like `serverstartup` (mappool, `g_gametype`, `sv_hostname`). Also decide whether a map loaded by a cfg that the command line execs (`+exec foo.cfg`) should skip `serverstartup` too.
 
-## O-18 Flags and HUD details — doing
+## O-18 Flags and HUD details — done (needs eyes on Titan: flags, HUD line, loading screen)
 
 - smoke.sh on Linux: with QL_BASEPATH set to the Steam folder, the engine never finds iobin.pk3. Only macOS searches the binary's folder (`files.c:2826` fs_apppath). Stage a base dir (pak00 plus iobin) in smoke.sh, or add the build dir to the search path, and give smoke.sh and check.sh a Linux default QL_BASEPATH.
 
@@ -135,6 +135,13 @@ Found by O-12+O-16.
 - Show `oly_cur` (event title and phase) on the HUD as well, not only on the scoreboard.
 - A smoke check that `g_gameState` stays `PRE_GAME` under Olympics, which stands in for a timelimit test.
 - The smoke test should exercise `oly_playlist`: `oly_next` from idle must start the next event of the playlist.
+
+What was done, and what turned out different from the description:
+- smoke.sh stages a temporary basepath (links to the install's `baseq3` and the build's `iobin.pk3`): the engine takes `iobin.pk3` only from `fs_basepath`, or on macOS from the binary's folder. Checked with `fs_apppath ""` on macOS. smoke.sh, check.sh and build_stadium.sh default `QL_BASEPATH` to `~/.steam/steam/steamapps/common/Quake Live` off macOS. Not run on a Linux machine.
+- The station markers were not simply edge-on: our cgame draws `d_flag3` in race as a checkpoint flag (`cg_ents.c` CG_General), so it spun with the item rotation, bobbed, sat on a pedestal and hid while a race timer ran. Its tint stage is `rgbgen entity` with no colour, so only the outline showed. The game now tags its flags in `generic1` (`OLY_FLAG_*`, `bg_public.h`); the cgame draws tagged flags at their own yaw (turned 90° like the landing flag, `OLY_FlagYaw`), white, with no pedestal.
+- The landing flag is tagged `OLY_FLAG_OPAQUE`: the cgame draws it with `textures/oly/flag_red` (`OLY_FLAG_SHADER`), a solid red card with the stock outline on top, shipped in the stadium pk3 from gen_stadium.py `SHADERS`. On maps without it `trap_R_RegisterShader` returns 0 and the stock shader stays. check.sh checks the pk3 has the shader.
+- Loading screen: "Olympics" (`CG_OlympicsGametypeName`). HUD: one small line at the top centre, "Long jump - practice" (`CG_OlympicsHudLine`), not between rounds or with the scoreboard up.
+- smoke.sh checks `g_gameState` is `PRE_GAME` at the start, after the rounds, after the playlist step and after ready-up with bots, and that `oly_next` on an idle round starts the playlist's events in turn (`strafe rjhigh`).
 
 ## R-01 opengl2 drops overbright when QL post-processing is off — doing (user approved: always create the FBO like gl1)
 

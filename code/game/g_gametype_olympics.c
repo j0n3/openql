@@ -21,7 +21,6 @@
 #define OLY_MAX_MARKERS   4
 #define OLY_MARKER_MODEL  "models/flag3/d_flag3.md3"
 #define OLY_LANDMARK_MODEL "models/flag3/r_flag3.md3"  // long jump: where a player landed
-#define OLY_LANDMARK_TURN 90.0f   // yaw added to the run's: the flag's face looks down the runway
 #define OLY_JUMP_AIR_TIME 5000    // long jump: longest flight, in ms
 #define OLY_CHAT_LINE     72      // visible characters per chat line we print
 #define OLY_INTRO_REPRINT 2500    // ms between intro banners: a centre print lasts 3 s (cg_centertime)
@@ -637,7 +636,10 @@ static void OLY_Marker(const olyPoint_t *pt, float offset) {
     m->s.eType = ET_GENERAL;
     m->s.modelindex = oly.markerModel;
     m->r.contents = 0;
-    m->s.apos.trBase[YAW] = pt->yaw;
+    // the same flat quad as the landing flag: turned to face the runway, and
+    // tagged so a race cgame does not spin it as a checkpoint flag
+    m->s.generic1 = OLY_FLAG_GENERIC1;
+    m->s.apos.trBase[YAW] = OLY_FlagYaw(pt->yaw);
     G_SetOrigin(m, org);
     trap_LinkEntity(m);
     oly.markers[oly.numMarkers++] = m;
@@ -673,13 +675,14 @@ static void OLY_LandMark(olyClient_t *oc, const vec3_t landing, float yaw) {
         m->s.eType = ET_GENERAL;
         m->s.modelindex = oly.landMarkModel;
         m->r.contents = 0;  // nothing touches it
+        m->s.generic1 = OLY_LANDMARK_GENERIC1;  // the map's opaque flag shader, if it has one
         oc->landMark = m;
     }
     VectorCopy(landing, org);
     org[2] -= 24;  // a player's origin is 24 units above the floor
     // the flag is a flat quad in the model's XZ plane: at the run's own yaw it
     // is edge-on to the jumper looking down the runway, so it turns to face them
-    m->s.apos.trBase[YAW] = AngleNormalize360(yaw + OLY_LANDMARK_TURN);
+    m->s.apos.trBase[YAW] = OLY_FlagYaw(yaw);
     G_SetOrigin(m, org);
     trap_LinkEntity(m);
     oc->landMarkEnd = level.time + oly_landMarkTime.integer * 1000;

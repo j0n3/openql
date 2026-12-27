@@ -661,6 +661,22 @@ int main(void) {
         assert(OLYS_Count() == 0);
     }
 
+    // O-16, O-18: the flags (landing flag and station markers) are flat quads
+    // in the model's XZ plane, so at the run's yaw they are edge-on to a
+    // player looking down the runway. They turn 90 degrees to face it.
+    assert(OLY_FlagYaw(0.0f) == 90.0f);
+    assert(OLY_FlagYaw(90.0f) == 180.0f);
+    assert(OLY_FlagYaw(270.0f) == 0.0f);
+    assert(fabsf(OLY_FlagYaw(300.0f) - 30.0f) < 0.01f);  // AngleNormalize360 keeps 16 bits
+    assert(OLY_FlagYaw(-90.0f) == 0.0f);
+    // the cgame draws them where the game put them (not spun as race
+    // checkpoints), with the map's opaque flag shader when it has one
+    assert(OLY_FLAG_GENERIC1 & OLY_FLAG_STATIC);
+    assert(OLY_LANDMARK_GENERIC1 & OLY_FLAG_STATIC);
+    assert(OLY_LANDMARK_GENERIC1 & OLY_FLAG_OPAQUE);
+    assert(!(OLY_FLAG_GENERIC1 & OLY_FLAG_OPAQUE));
+    assert(OLY_FLAG_GENERIC1 <= 0xff && OLY_LANDMARK_GENERIC1 <= 0xff);  // generic1 is 8 bits on the wire
+
     printf("olympics records: all checks passed (%s)\n", root);
     return 0;
 }

@@ -674,6 +674,29 @@ textures/oly/%s
 }
 """ % (_name, _rgb)
 
+# The long jump landing flag (O-18): the stock r_flag3 shader is additive and
+# see-through. The game draws the flag with this one (OLY_FLAG_SHADER in
+# code/game/bg_public.h) on maps that ship it: a solid red card with the stock
+# white outline blended on top, so the surface stays opaque. Fullbright, like
+# the stock flags.
+SHADERS += """
+textures/oly/flag_red
+{
+	qer_editorimage textures/ct_cure/white.tga
+	cull none
+	nopicmip
+	{
+		map textures/ct_cure/white.tga
+		rgbGen const ( 0.85 0.07 0.05 )
+	}
+	{
+		map models/flag3/flag3.tga
+		blendFunc blend
+		rgbGen identity
+	}
+}
+"""
+
 
 def write_plan(path, plats):
     """Top view of both floors, to review the layout without the game."""
