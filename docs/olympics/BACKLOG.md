@@ -55,11 +55,11 @@ It must not open a window on the user's machine and must not write into the user
 
 Files: `misc/olympics/check.sh`, new files under `misc/olympics/` or `tests/`.
 
-## O-04 Bots: navigation file for oly_stadium — doing
+## O-04 Bots: navigation file for oly_stadium — done (2c6c32b2)
 
 The map has no `.aas`, so there are no bots. Find or build a bspc (q3map2 does not make AAS). Add `bspc -bsp2aas` to `build_stadium.sh` and pack `maps/oly_stadium.aas`. Check that `addbot` works on the map.
 
-## O-06 Ready prompt and race scoreboard in Olympics — doing
+## O-06 Ready prompt and race scoreboard in Olympics — done (b9dcdfbf)
 
 Found by O-02. With two or more players, the cgame still shows "Press F3 to ready yourself" (end of `CG_DrawWarmup`, `cg_draw.c`). The race scoreboard `score_menu_race` (race times columns) is unchanged. Decide whether ready-up means anything on an Olympics server. If it does not, hide the prompt. Also consider an Olympics scoreboard that shows the round's marks.
 
@@ -79,12 +79,32 @@ Found by O-03. The smoke test only reaches each intro, because no client connect
 
 Found by O-03. Every dedicated start prints `rotation file not found: mappool.txt` and `file not found: access.txt`, and each intro appears twice on the console (log line plus broadcast). Ship defaults or quiet these when Olympics is on.
 
-## O-11 Small server polish — doing
+## O-11 Small server polish — done (ea21ebee)
 
 Found by O-08..O-10:
 - On a dedicated console, the results still appear twice (the `Olympics: results` log line plus the broadcast). Send them per client, as the intro is.
 - `oly_next` only acts on the next server frame, so two quick calls can skip a phase. Change the phase inside the command.
 - Optional: a `SMOKE_EXPECT_FAIL` mode, so the check proves that the smoke test can fail.
+
+## O-12 Ready-up must not restart the map; publish the current event — backlog
+
+Found by O-06. Under Olympics the race warmup still runs. With `g_doWarmup 1`, once two or more players are all ready, `CheckWarmupAndForfeit` (`g_main.c`) counts down and runs `map_restart`. That ends the current round with no medals (`OLY_Shutdown`) and clears all round state (`OLY_Init`). A normal timed match then runs, and at its intermission the Olympics rounds stop.
+- When Olympics is on, the warmup never ends that way: either `CheckWarmupConditions` skips it, or `OLY_Init` forces `g_doWarmup 0` and restores it on shutdown, as is done for `pmove_noPlayerClip`.
+- `Cmd_Ready_f` answers "no ready-up in Olympics", because stock QL clients can still ready up.
+- Also check the timed match: `timelimit` or `fraglimit` must not send an Olympics server to intermission.
+- Publish the current event for clients in one serverinfo or configstring key, `oly_cur` = `event\unit\decimals\higherIsBetter\phase`. The cgame then shows "8.12 m" with the event's decimals and a header with the event title (`CG_OlympicsFormatMark` in `cg_olympics.h`).
+- **Proof:** a smoke run with two bots (`SMOKE_BOT`) that ready up must not restart the map.
+
+## O-13 Bots play the Olympics — backlog
+
+Found by O-04. Bots stand still in race and Olympics: there are no items and no enemies. Give them a goal in Olympics: walk to the station start, wait for Ready and run the event. Long jump and sprint first. Then a smoke round with a bot can check that a mark is recorded (`Olympics: results …, 1 players`).
+
+## O-14 Checks with bots and the .aas on by default — backlog
+
+Found by O-04 and O-11.
+- `check.sh` should run `SMOKE_BOT` whenever the pk3 has an `.aas`, and use the mbspc in netradiant-custom by default.
+- Move the remaining broadcast `PrintMsg(NULL, …)` messages to log line plus per-client chat: "N seconds left", "X is out", "New server record", the per-mark lines and the heat-restart notice. Add smoke checks once bots play (O-13).
+- Build mbspc on Titan (Linux), so the pk3 there ships with the `.aas`.
 
 ## Need eyes (checked with screenshots on Titan, not by agents)
 
