@@ -95,7 +95,11 @@ Found by O-06. Under Olympics the race warmup still runs. With `g_doWarmup 1`, o
 - Publish the current event for clients in one serverinfo or configstring key, `oly_cur` = `event\unit\decimals\higherIsBetter\phase`. The cgame then shows "8.12 m" with the event's decimals and a header with the event title (`CG_OlympicsFormatMark` in `cg_olympics.h`).
 - **Proof:** a smoke run with two bots (`SMOKE_BOT`) that ready up must not restart the map.
 
-## O-13 Bots play the Olympics — doing
+## O-13 Bots play the Olympics — done (997ff31a)
+
+A scripted pilot (`OLY_BotCommand`, cvar `oly_botPilot`) runs the long jump, time trial and sprint under the players' rules. Bots are ranked with a "(bot)" tag, but they never save records or PBs, never take medals and don't count toward `oly_minMedalPlayers`. Follow-ups:
+- Pilots for hurdles and the jump-pad long jump, plus a long-jump pilot for maps without a station.
+- Random take-off error by bot skill, so bot marks vary.
 
 Found by O-04. Bots stand still in race and Olympics: there are no items and no enemies. Give them a goal in Olympics: walk to the station start, wait for Ready and run the event. Long jump and sprint first. Then a smoke round with a bot can check that a mark is recorded (`Olympics: results …, 1 players`).
 
@@ -121,6 +125,8 @@ Found on Titan (V-05).
 Found by O-15. Run the smoke test once without clearing `fs_steampath`, so the real Steam install's `server.cfg` and other configs apply, and catch surprises like `serverstartup` (mappool, `g_gametype`, `sv_hostname`). Also decide whether a map loaded by a cfg that the command line execs (`+exec foo.cfg`) should skip `serverstartup` too.
 
 ## O-18 Flags and HUD details — backlog
+
+- smoke.sh on Linux: with QL_BASEPATH set to the Steam folder, the engine never finds iobin.pk3. Only macOS searches the binary's folder (`files.c:2826` fs_apppath). Stage a base dir (pak00 plus iobin) in smoke.sh, or add the build dir to the search path, and give smoke.sh and check.sh a Linux default QL_BASEPATH.
 
 Found by O-12+O-16.
 - The station marker flags (`d_flag3`, start and line) are edge-on from the runway, like the landing flag was. Turn them to face the runway too.
@@ -149,5 +155,7 @@ Found by V-08. In `code/renderergl2/tr_image.c:2700`, `tr.overbrightBits` become
 - **V-06:** on a real client (Titan, Steam closed), check that `qkey` appears in the home path, that `cl_guid` shows in the userinfo, and that PBs are saved under `olympics/unverified/guid/`.
 - **V-07:** on the opengl1 renderer the long jump sand renders pure white, so the white pit lines are invisible. `ctf/painted_concrete_red` turns white at grazing angles in the sun (its specular and env stages). Use our own matte red track shader and a darker sand tint.
 - **V-08:** after V-07 (matte track, halved tints), seen on Titan: the track no longer turns white. Every surface is about twice as bright on opengl1 as on opengl2. On gl1 the sand is still pale cream (254,255,184) and the metre lines fade out. On gl2 the sand is right (tan, sharp lines) but the track is almost black (31,4,3). The upper stands are dark on both. Before tuning more, find why gl1 is 2x gl2: the user's `j.cfg` (overbright cvars?) or a renderer difference in how lightmaps get overbright. Then pick tints that work on both, or fix the renderer mismatch.
-- **V-09:** V-08's values are now in the map: sun 30, skylight 56, ambient 24, matte track tint on white, and tints of target ÷ light. Check on Titan that gl1 and gl2 now look alike: track red (~150,40,30), sand tan with visible lines, seats blue. Also check the stands under the roof (ambient 24).
+- **V-09 (checked):** gl1 and gl2 now match: mean RGB within 0.3, sand 95,84,56, track 72,19,15, seats 29,64,122. The only difference is the roof girders: lit grating on gl1, almost black on gl2. **But the whole map is now dark** (grey concrete, dark seats and grass), far from the "sunny, high brightness" the user asked for. Retune it as V-10 once R-01 lands, because R-01 changes gl2 brightness with post-processing off.
+- **V-10:** After R-01, raise the stadium's brightness (sun, skylight, ambient and tints) without saturating the lightmap. Then compare gl1 and gl2 again on Titan, also with `r_enablePostProcess 0`. Check the roof girders too.
+- **V-09 brief (kept for history):** V-08's values are now in the map: sun 30, skylight 56, ambient 24, matte track tint on white, and tints of target ÷ light. Check on Titan that gl1 and gl2 now look alike: track red (~150,40,30), sand tan with visible lines, seats blue. Also check the stands under the roof (ambient 24).
 - **V-05:** the O-01 and O-05 work in game: the red landing flag (model and height on the sand), the pit distance lines, how readable the rules and PB lines are in chat, and whether resending the intro banner flickers.
