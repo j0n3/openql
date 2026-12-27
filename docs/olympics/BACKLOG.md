@@ -143,6 +143,17 @@ What was done, and what turned out different from the description:
 - Loading screen: "Olympics" (`CG_OlympicsGametypeName`). HUD: one small line at the top centre, "Long jump - practice" (`CG_OlympicsHudLine`), not between rounds or with the scoreboard up.
 - smoke.sh checks `g_gameState` is `PRE_GAME` at the start, after the rounds, after the playlist step and after ready-up with bots, and that `oly_next` on an idle round starts the playlist's events in turn (`strafe rjhigh`).
 
+## R-02 opengl2 sky twice as bright as opengl1 — backlog
+
+Found by V-11 after R-01. In every post-processing setup and window mode, the opengl2 sky renders twice as bright and washes out to white. Runway view: 92,126,190 on opengl1, 183,254,255 on opengl2. Overview: 168,193,229 against 255,255,255. Likely cause: the opengl2 sky (or skybox shader stages) doesn't scale by `tr.identityLight` like other surfaces, so R-01's final ×2^bits blit doubles it. Before R-01 the bits were 0 there, which hid this. Compare with opengl1 `RB_DrawSun` and `DrawSkyBox` / `RB_StageIteratorSky`. The opengl2 roof girders are also about 15% darker than on opengl1; look at that too.
+- **Proof:** same `setviewpos` on oly_stadium and a stock map with a skybox, gl1 vs gl2 sky pixels within a few units, with post-processing off and on. That's Titan work.
+
+## O-19 Small Olympics follow-ups — backlog
+
+- The station flags (start and line) are still the see-through stock flag, so they look pinkish over the red runway. Use an opaque white flag shader of our own, like `textures/oly/flag_red`.
+- The join menu before joining says "Race - Olympics Stadium (prototype)". Say Olympics there too when the server has `oly_enable`.
+- The stands under the roof are still dark grey (47,45,43).
+
 ## R-01 opengl2 drops overbright when QL post-processing is off — done (needs eyes on Titan: gl1 vs gl2 with post-processing off)
 
 The agent's correction: with post-processing off, gl2 usually has no render FBO (`FBO_Init`, `tr_fbo.c:229-245`, only makes one for MSAA, HDR, post or scene passes), so a fix gated on `tr.renderFbo` changes nothing. gl1 always has one (`r_fbo 1`). The real fix makes gl2 build the render FBO whenever overbright would otherwise be dropped (post off, `r_overBrightBits > 0`, windowed or software gamma). That costs one full-screen blit per frame and changes how every map looks on gl2 for those users, so it waits for the user. `renderervk` matches gl1, but has the same `MAX(2*r_overBrightBits,1)` nit (`vk.c:5329`).
@@ -163,7 +174,12 @@ Found by V-08. In `code/renderergl2/tr_image.c:2700`, `tr.overbrightBits` become
 - **V-07:** on the opengl1 renderer the long jump sand renders pure white, so the white pit lines are invisible. `ctf/painted_concrete_red` turns white at grazing angles in the sun (its specular and env stages). Use our own matte red track shader and a darker sand tint.
 - **V-08:** after V-07 (matte track, halved tints), seen on Titan: the track no longer turns white. Every surface is about twice as bright on opengl1 as on opengl2. On gl1 the sand is still pale cream (254,255,184) and the metre lines fade out. On gl2 the sand is right (tan, sharp lines) but the track is almost black (31,4,3). The upper stands are dark on both. Before tuning more, find why gl1 is 2x gl2: the user's `j.cfg` (overbright cvars?) or a renderer difference in how lightmaps get overbright. Then pick tints that work on both, or fix the renderer mismatch.
 - **V-09 (checked):** gl1 and gl2 now match: mean RGB within 0.3, sand 95,84,56, track 72,19,15, seats 29,64,122. The only difference is the roof girders: lit grating on gl1, almost black on gl2. **But the whole map is now dark** (grey concrete, dark seats and grass), far from the "sunny, high brightness" the user asked for. Retune it as V-10 once R-01 lands, because R-01 changes gl2 brightness with post-processing off.
-- **V-11 (Titan, one pass):** compare R-01, V-10 and the O-18 flags, HUD line and loading screen in game.
+- **V-11 (checked on Titan, 3550f9ba):**
+  - R-01 passes: opengl2 keeps 1 overbright bit in every setup, both renderers give the same pixels in setups a, b and c, windowed and fullscreen, and the screenshot matches the live window.
+  - O-18 passes: the loading screen says "Olympics", the HUD line is fine, the station flags face the runway and stay still, and the landing flag is opaque red.
+  - V-10 depends on `r_mapOverBrightBits`. At the engine default of 2 the doubled light clips (track 255,72,56, seats cyan). At 1 (the user's j.cfg) it is right (track 145,38,30). V-09 was measured at 1, so its light at the default gives these right numbers.
+  - The map is back to the V-09 light (sun 30, skylight 56, ambient 24), tuned for the default. Players with `r_mapOverBrightBits 1` see every map at half brightness, this one too.
+  - Still needs eyes on Titan at the default of 2.
 - **V-10 (in the map, needs eyes):** sun 60, skylight 112, `_ambient` 48, twice V-09. Measured on the BSP: median lightmap byte 24→48, p90 73→143. The sunlit ground is about byte 60, under the cap of 127, so the track should come out near 150,40,30 on screen. Check on Titan after R-01 that it looks sunny and that sand and seats don't clip. The brief was: after R-01, raise the stadium's brightness (sun, skylight, ambient and tints) without saturating the lightmap. Then compare gl1 and gl2 again on Titan, also with `r_enablePostProcess 0`. Check the roof girders too.
 - **V-09 brief (kept for history):** V-08's values are now in the map: sun 30, skylight 56, ambient 24, matte track tint on white, and tints of target ÷ light. Check on Titan that gl1 and gl2 now look alike: track red (~150,40,30), sand tan with visible lines, seats blue. Also check the stands under the roof (ambient 24).
 - **V-05:** the O-01 and O-05 work in game: the red landing flag (model and height on the sand), the pit distance lines, how readable the rules and PB lines are in chat, and whether resending the intro banner flickers.
