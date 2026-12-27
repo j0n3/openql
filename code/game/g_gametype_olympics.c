@@ -25,6 +25,7 @@
 #define OLY_JUMP_AIR_TIME 5000    // long jump: longest flight, in ms
 #define OLY_CHAT_LINE     72      // visible characters per chat line we print
 #define OLY_INTRO_REPRINT 2500    // ms between intro banners: a centre print lasts 3 s (cg_centertime)
+#define OLY_BOT_RESET_WAIT 1000   // bots: ms standing still after an attempt before going back to the start
 
 vmCvar_t oly_enable;
 vmCvar_t oly_playlist;
@@ -38,6 +39,7 @@ vmCvar_t oly_runUp;
 vmCvar_t oly_rotation;
 vmCvar_t oly_practiceTime;
 vmCvar_t oly_landMarkTime;
+vmCvar_t oly_botPilot;
 
 static const struct {
     vmCvar_t *vmCvar;
@@ -58,6 +60,8 @@ static const struct {
     {&oly_practiceTime, "oly_practiceTime", "30", CVAR_ARCHIVE},
     // seconds a long jump landing stays marked (0: no marks); the next attempt clears it sooner
     {&oly_landMarkTime, "oly_landMarkTime", "8", CVAR_ARCHIVE},
+    // bots run the events that have a pilot (OLY_BotCommand); 0: the bot AI as in race, standing still
+    {&oly_botPilot, "oly_botPilot", "1", CVAR_ARCHIVE},
 };
 
 // Physics that change what a mark is worth. Their values form the hash in
@@ -133,6 +137,7 @@ typedef struct {
     qboolean warnedUnverified;
     gentity_t *landMark;  // long jump: where the last attempt landed
     int landMarkEnd;
+    qboolean botRun;      // bot pilot, time trial: left the start, running to the finish
 } olyClient_t;
 
 struct olyEvent_s;
@@ -180,6 +185,7 @@ typedef struct {
     int scoreTime;
     int attempts;
     qboolean storable;
+    qboolean bot;         // a bot's mark: ranked, but never saved and never a medal
     olyPool_t pool;
     uint64_t recordId;    // the id in that pool: the Steam id, or the cl_guid id
 } olyEntry_t;
@@ -758,8 +764,8 @@ static void OLY_Foul(gentity_t *ent, olyClient_t *oc, const char *reason) {
 // when they are not saved. A client with no Steam id is keyed by its cl_guid.
 static int OLY_ClientStore(int clientNum, uint64_t steamId, uint64_t *id) {
     *id = steamId;
-    if (g_cheats.integer) {
-        return -1;
+    if (g_cheats.integer || (g_entities[clientNum].r.svFlags & SVF_BOT)) {
+        return -1;  // bots: no records, no personal bests, no medals
     }
     if (!steamId) {
         char userinfo[MAX_INFO_STRING];
@@ -855,6 +861,7 @@ static int OLY_RecordMark(gentity_t *ent, olyClient_t *oc, int score, qboolean n
     }
     Q_strncpyz(e->name, cl->pers.netname, sizeof(e->name));
     e->clientNum = clientNum;
+    e->bot = (ent->r.svFlags & SVF_BOT) ? qtrue : qfalse;
     if (newAttempt) {
         e->attempts++;
     }
@@ -1450,6 +1457,7 @@ void OLY_ClientSpawn(gentity_t *ent) {
     VectorCopy(cl->ps.origin, oc->prevOrigin);
     oc->prevCmdTime = cl->ps.commandTime;
     oc->platProgress = 0;  // platforms: a respawn restarts the colour
+    oc->botRun = qfalse;
 
     if (cl->ps.pm_type == PM_SPECTATOR || level.intermissionTime) {
         return;
@@ -1588,6 +1596,113 @@ void OLY_ClientPostThink(gentity_t *ent) {
         oc->lastGroundTime = level.time;
         VectorCopy(cl->ps.origin, oc->lastGroundOrigin);
     }
+}
+
+/*
+==============================================================================
+Bot pilot (O-13): bots run some events
+==============================================================================
+*/
+
+// A bot that is still after an attempt, away from the start, goes back the
+// way oly_reset takes a player back.
+static void OLY_BotBackToStart(gentity_t *ent, olyClient_t *oc) {
+    if (oc->stillSince && level.time - oc->stillSince >= OLY_BOT_RESET_WAIT &&
+        !(oly.phase == OLY_PHASE_ACTIVE && oly.event->format != OLY_FMT_FREE)) {
+        ClientSpawn(ent);
+    }
+}
+
+// Long jump: stand at the start until the attempt is armed (the same still
+// rule as players), run down the runway and jump just before the line.
+static void OLY_BotLongJump(gentity_t *ent, olyClient_t *oc, usercmd_t *ucmd, float *yaw) {
+    const float *o = ent->client->ps.origin;
+    const float *v = ent->client->ps.velocity;
+    float frameSec = level.frametime / 1000.0f;  // the coming move is as long as the last frame
+
+    *yaw = oly.station.mark.yaw;
+    switch (oc->state) {
+    case ATT_ARMED:
+        ucmd->forwardmove = 127;
+        if (ent->client->ps.groundEntityNum != ENTITYNUM_NONE &&
+            OLY_BotJumpNow(OLY_LineDist(&oly.station.mark, o), sqrt(v[0] * v[0] + v[1] * v[1]),
+                           frameSec > 0 ? frameSec : 0.05f)) {
+            ucmd->upmove = 127;  // one frame only: holding it would hop again on landing
+        }
+        break;
+    case ATT_AIRBORNE:
+        ucmd->forwardmove = 127;
+        break;
+    default:
+        if (!OLY_AtStart(ent)) {
+            OLY_BotBackToStart(ent, oc);
+        }
+        break;
+    }
+}
+
+// Time trial and sprint: from behind the start, run through the finish. In
+// the heats the bot is held like everyone and runs from GO.
+static void OLY_BotRun(gentity_t *ent, olyClient_t *oc, usercmd_t *ucmd, float *yaw) {
+    *yaw = oly.station.start.yaw;
+    if (oly.event->format == OLY_FMT_HEATS && oly.phase == OLY_PHASE_ACTIVE) {
+        if (oc->state == ATT_RUNNING) {
+            ucmd->forwardmove = 127;
+        }
+        return;
+    }
+    if (oc->state == ATT_RUNNING) {
+        ucmd->forwardmove = 127;
+    } else if (OLY_LineDist(&oly.station.start, ent->client->ps.origin) < 0) {
+        // behind the start: stand a moment, then go
+        if (oc->botRun || (oc->stillSince && level.time - oc->stillSince >= OLY_STILL_TIME)) {
+            oc->botRun = qtrue;
+            ucmd->forwardmove = 127;
+        }
+    } else {
+        // past the start and not timed: finished, fouled or wide of the line
+        oc->botRun = qfalse;
+        OLY_BotBackToStart(ent, oc);
+    }
+}
+
+// Called for every bot command (ai_main.c): while Olympics is on, a playing
+// bot's command comes from here instead of the bot AI. Events with a pilot
+// are run through the same rules as players' commands (the frame functions
+// judge them; nothing here makes a mark); in the others, and between
+// rounds, the bot stands still facing down the station, out of everyone's
+// way (players pass through each other in Olympics). Returns qfalse when the
+// bot AI keeps the command: spectators, or oly_botPilot 0.
+qboolean OLY_BotCommand(int clientNum, usercmd_t *ucmd) {
+    gentity_t *ent = &g_entities[clientNum];
+    gclient_t *cl = ent->client;
+    olyClient_t *oc;
+    float yaw;
+
+    if (!OLY_Enabled() || !oly_botPilot.integer || !cl || !(ent->r.svFlags & SVF_BOT) || !OLY_IsPlaying(ent) ||
+        cl->ps.pm_type == PM_SPECTATOR) {
+        return qfalse;
+    }
+    oc = &olyClients[clientNum];
+    ucmd->forwardmove = ucmd->rightmove = ucmd->upmove = 0;
+    ucmd->buttons = 0;
+    ucmd->weapon = cl->ps.weapon;
+    yaw = cl->ps.viewangles[YAW];
+
+    if (oly.event && oly.hasStation && OLY_Live() && cl->ps.pm_type == PM_NORMAL) {
+        if (!strcmp(oly.event->name, "longjump")) {
+            OLY_BotLongJump(ent, oc, ucmd, &yaw);
+        } else if (!strcmp(oly.event->name, "timetrial") || !strcmp(oly.event->name, "sprint")) {
+            OLY_BotRun(ent, oc, ucmd, &yaw);
+        }
+    } else if (oly.event && oly.hasStation && oly.event->station != OLY_STATION_SERIES) {
+        yaw = oly.station.start.yaw;
+    }
+    // after a reset ClientSpawn has set new delta angles: use the current ones
+    ucmd->angles[PITCH] = (short)(0 - cl->ps.delta_angles[PITCH]);
+    ucmd->angles[YAW] = (short)(ANGLE2SHORT(yaw) - cl->ps.delta_angles[YAW]);
+    ucmd->angles[ROLL] = (short)(0 - cl->ps.delta_angles[ROLL]);
+    return qtrue;
 }
 
 // Rocket jumps and pushes keep their knockback but cost no health.
@@ -2141,6 +2256,8 @@ static int QDECL OLY_SortEntries(const void *a, const void *b) {
 static void OLY_EndRound(qboolean complete) {
     static const char *places[] = {"^31st^7", "^72nd^7", "^13rd^7"};
     olyEntry_t ranked[OLY_MAX_ENTRIES];
+    qboolean bots[OLY_MAX_ENTRIES];
+    int medalOf[OLY_MAX_ENTRIES];
     char podium[512], table[2048];
     int i, n = 0;
     qboolean medals;
@@ -2170,7 +2287,11 @@ static void OLY_EndRound(qboolean complete) {
         ranked[n++] = *e;
     }
     qsort(ranked, n, sizeof(ranked[0]), OLY_SortEntries);
-    medals = complete && (n >= oly_minMedalPlayers.integer);
+    for (i = 0; i < n; i++) {
+        bots[i] = ranked[i].bot;
+    }
+    // bots are ranked with everyone, but neither take a medal nor count for the minimum
+    medals = OLY_AssignMedals(bots, n, complete, oly_minMedalPlayers.integer, medalOf);
 
     // the chat gets the table per client (OLY_ChatLines): a dedicated console
     // shows the round's results once, as the log lines below
@@ -2186,14 +2307,17 @@ static void OLY_EndRound(qboolean complete) {
     Com_sprintf(podium, sizeof(podium), "^3%s^7", oly.event->title);
     for (i = 0; i < n; i++) {
         olyEntry_t *e = &ranked[i];
-        olyMedal_t medal = (medals && i < 3) ? (olyMedal_t)(OLY_MEDAL_GOLD + i) : OLY_MEDAL_NONE;
+        olyMedal_t medal = (olyMedal_t)medalOf[i];
         const char *score = OLY_FormatScore(oly.event->name, e->score);
 
         if (i < 10) {
-            Q_strcat(table, sizeof(table), va("  %2d. %s^7  %s  (%d attempts)%s\n", i + 1, e->name, score,
-                                              e->attempts, e->clientNum < 0 ? "  (left)" : ""));
+            Q_strcat(table, sizeof(table), va("  %2d. %s^7  %s  (%d attempts)%s%s\n", i + 1, e->name, score,
+                                              e->attempts, e->bot ? "  (bot)" : "",
+                                              e->clientNum < 0 ? "  (left)" : ""));
         }
-        if (i < 3) {
+        if (medal != OLY_MEDAL_NONE) {
+            Q_strcat(podium, sizeof(podium), va("\n%s %s^7  %s", places[medal - OLY_MEDAL_GOLD], e->name, score));
+        } else if (!medals && i < 3) {
             Q_strcat(podium, sizeof(podium), va("\n%s %s^7  %s", places[i], e->name, score));
         }
         G_LogPrintf("Olympics: %d %llu %s %d\n", i + 1, (unsigned long long)e->steamId, e->name, e->score);
