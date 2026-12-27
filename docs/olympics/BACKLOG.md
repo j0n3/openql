@@ -95,7 +95,7 @@ Found by O-06. Under Olympics the race warmup still runs. With `g_doWarmup 1`, o
 - Publish the current event for clients in one serverinfo or configstring key, `oly_cur` = `event\unit\decimals\higherIsBetter\phase`. The cgame then shows "8.12 m" with the event's decimals and a header with the event title (`CG_OlympicsFormatMark` in `cg_olympics.h`).
 - **Proof:** a smoke run with two bots (`SMOKE_BOT`) that ready up must not restart the map.
 
-## O-13 Bots play the Olympics — backlog
+## O-13 Bots play the Olympics — doing
 
 Found by O-04. Bots stand still in race and Olympics: there are no items and no enemies. Give them a goal in Olympics: walk to the station start, wait for Ready and run the event. Long jump and sprint first. Then a smoke round with a bot can check that a mark is recorded (`Olympics: results …, 1 players`).
 
@@ -130,7 +130,7 @@ Found by O-12+O-16.
 - A smoke check that `g_gameState` stays `PRE_GAME` under Olympics, which stands in for a timelimit test.
 - The smoke test should exercise `oly_playlist`: `oly_next` from idle must start the next event of the playlist.
 
-## R-01 opengl2 drops overbright when QL post-processing is off — backlog
+## R-01 opengl2 drops overbright when QL post-processing is off — doing
 
 Found by V-08. In `code/renderergl2/tr_image.c:2700`, `tr.overbrightBits` becomes 0 when `r_colorCorrectActive` is 0 (`r_enablePostProcess 0` or `r_enableColorCorrect 0`). opengl1 keeps it through its FBO path (`renderergl1/tr_arb.c:1861`). So on gl2 every map is capped at light 1.0 with those settings, which competitive configs use.
 - Fix: when gl2 has `tr.renderFbo`, keep overbright and apply ×2^bits (and `r_gamma`) in the final blit, as gl1's `FBO_PostProcess` does. Apply the same condition in `FilmDisplayTransform` (`tr_film.c:624`) and `R_CaptureGammaCorrect`.
