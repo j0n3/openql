@@ -39,6 +39,13 @@ cc tests/olympics_hud_regression.c "$b"/qcommon/q_shared.o "$b"/qcommon/q_math.o
 build/olympics-hud-test > "$log/hud.log" 2>&1 ||
     { tail -20 "$log/hud.log"; echo "FAIL: hud regression"; exit 1; }
 
+echo "== client guid regression"
+cc tests/client_guid_regression.c code/qcommon/md5.c code/qcommon/q_shared.c code/qcommon/q_math.c -lm \
+    -o build/client-guid-test > "$log/guid-build.log" 2>&1 ||
+    { tail -20 "$log/guid-build.log"; echo "FAIL: client guid regression build"; exit 1; }
+build/client-guid-test > "$log/guid.log" 2>&1 ||
+    { tail -20 "$log/guid.log"; echo "FAIL: client guid regression"; exit 1; }
+
 if [ -z "$SKIP_MAP" ]; then
     echo "== stadium map"
     misc/olympics/stadium/build_stadium.sh "$root/build/olympics-map" > "$log/map.log" 2>&1 ||

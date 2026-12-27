@@ -63,7 +63,7 @@ The map has no `.aas`, so there are no bots. Find or build a bspc (q3map2 does n
 
 Found by O-02. With two or more players, the cgame still shows "Press F3 to ready yourself" (end of `CG_DrawWarmup`, `cg_draw.c`). The race scoreboard `score_menu_race` (race times columns) is unchanged. Decide whether ready-up means anything on an Olympics server. If it does not, hide the prompt. Also consider an Olympics scoreboard that shows the round's marks.
 
-## O-07 Client sends cl_guid — doing
+## O-07 Client sends cl_guid — done
 
 Found by O-05. The game keys players with no Steam ID by `cl_guid` (32 hex digits) and stores their marks under `olympics/unverified/guid/`. OpenQL's client never sends `cl_guid` (grep in `code/client`, `code/qcommon` and `code/server`), so today those players get no PBs. Make the client send a stable per-install `cl_guid` in its userinfo, as ioq3 does (derived from the qkey file). Check that `OLY_GuidValid` accepts it.
 
@@ -85,4 +85,5 @@ Found by O-03. Every dedicated start prints `rotation file not found: mappool.tx
 - **V-02:** the stands are in shadow under the roof and look dark.
 - **V-03:** the grass ends abruptly at the sky walls, seen from outside the stadium.
 - **V-04:** the rocket jump scale looks like orange brick.
+- **V-06:** on a real client (Titan, Steam closed), check that `qkey` appears in the home path, that `cl_guid` shows in the userinfo, and that PBs are saved under `olympics/unverified/guid/`.
 - **V-05:** the O-01 and O-05 work in game: the red landing flag (model and height on the sand), the pit distance lines, how readable the rules and PB lines are in chat, and whether resending the intro banner flickers.
