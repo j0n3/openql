@@ -157,10 +157,12 @@ check_errors() {
     if grep -n -E "^\*\*\*\*\*\*|^ERROR:|Sys_Error|Segmentation|usage: oly_event|olympics: (could not parse|unknown event|brief of)|has a bad size|olympics is not enabled" "$log" > "$tmp/err"; then
         fail "error in the console: $(head -1 "$tmp/err")"
     fi
-    # noise a dedicated Olympics server must not print (O-10, O-11): files it
-    # does not need, and the intro's rules or the round's results echoed next
-    # to their log lines
-    if grep -n -E "rotation file not found: mappool\.txt|file not found: access\.txt|^broadcast: print .*(next event is|ended with no valid marks|Olympics: results for)" "$log" > "$tmp/err"; then
+    # noise a dedicated Olympics server must not print (O-10, O-11, O-14):
+    # files it does not need, and the messages that have their own log line
+    # echoed as broadcasts next to it: the intro's rules, the round's results,
+    # the time left, who is out, a new record, each mark or foul, and a heat
+    # run again
+    if grep -n -E "rotation file not found: mappool\.txt|file not found: access\.txt|^broadcast: print .*(next event is|ended with no valid marks|Olympics: results for|seconds left in|is out, [0-9]+ left|New server record|heat is run again|\^7  \^(3[0-9]|1foul))" "$log" > "$tmp/err"; then
         fail "noise in the console: $(head -1 "$tmp/err")"
     fi
 }
@@ -384,14 +386,15 @@ if [ -n "$SMOKE_BOT" ]; then
     # O-13: the bots run the events. A pilot in the game module drives them
     # through the players' rules: armed standing still at the start, the run,
     # one jump before the line, the landing in the pit; the game judges it.
-    # Each bot's jump is announced like a player's, and the results rank them.
+    # Each bot's jump is announced like a player's (O-14: a log line, and
+    # chat to each client), and the results rank them.
     # Bots have no Steam id and no cl_guid: nothing is saved for them.
-    jump='^broadcast: print "(Sarge|Grunt)\^7  \^3[0-9]+\.[0-9]+ m'
+    jump='^Olympics: mark longjump [a-z]+ [0-9]+ (Sarge|Grunt)$'
     wait_s=30
     wait_for "$jump" 2 "long jump mark from the bots (oly_botPilot)"
     grep -E "$jump" "$log" | grep -q "Sarge" && grep -E "$jump" "$log" | grep -q "Grunt" ||
         fail "a long jump mark from each bot: $(grep -E "$jump" "$log" | tr '\n' ' ')"
-    echo "  bots: long jump marks $(grep -E "$jump" "$log" | sed 's/^broadcast: print "\([A-Za-z]*\)^7  ^3\([0-9.]* m\).*/\1 \2/' | tr '\n' ' ')"
+    echo "  bots: long jump marks $(grep -E "$jump" "$log" | awk '{ printf "%s %.2f m ", $6, $5 / 1000 }')"
     b_results=$(count "^Olympics: results longjump@.*, 2 players")
     send "oly_next"
     wait_for "^Olympics: results longjump@.*, 2 players" $((b_results + 1)) "long jump results with the two bots"
@@ -425,8 +428,48 @@ if [ -n "$SMOKE_BOT" ]; then
     # no records, personal bests or medals for bots
     found=$(find "$tmp/home" -path "*olympics/*" -name "*.json" ! -path "*olympics/maps/*" 2> /dev/null | head -3)
     [ -z "$found" ] || fail "bot marks were saved: $found"
-    send "kick allbots"
     echo "  bots: no records or personal bests saved"
+
+    # O-21, as seen on Titan: in a long jump under way, bot_pause makes the
+    # bots time out (a paused bot reads no server commands), and Sarge is
+    # added again into the same round, in his old slot. A bot connects as a
+    # spectator and its AI joins the game a moment later, so he joins a round
+    # under way: in a free-format event he must play it, and jump.
+    # O-14: a 40 s competition, so "30 seconds left" comes during it
+    b_active=$(count "^Olympics: active longjump \\(")
+    b_left=$(count "^Olympics: left longjump 30$")
+    send "set oly_roundTime 40"
+    send "oly_event longjump"
+    send "oly_next"
+    send "oly_next"
+    wait_for "^Olympics: active longjump \\(" $((b_active + 1)) "long jump for the bot_pause step"
+    b_out=$(count "^SV_DropClient: .*\\(Sarge\\).*timed out")
+    send "set sv_timeout 2"
+    send "set bot_pause 1"
+    wait_for "^SV_DropClient: .*\\(Sarge\\).*timed out" $((b_out + 1)) "Sarge timing out under bot_pause"
+    send "set bot_pause 0"
+    send "set sv_timeout 200"
+    joined='^ClientUserinfoChanged: [0-9]+ n\\Sarge\\t\\0\\'
+    b_join=$(count "$joined")
+    b_jump=$(grep -E "$jump" "$log" | grep -c "Sarge" || true)
+    send "addbot sarge 1"
+    wait_for "$joined" $((b_join + 1)) "Sarge back in the game"
+    n=0
+    while [ "$(grep -E "$jump" "$log" | grep -c "Sarge" || true)" -le "$b_jump" ]; do
+        check_errors
+        alive || fail "engine died waiting for the re-added bot's jump"
+        n=$((n + 1))
+        [ $n -lt 300 ] || fail "no long jump mark from Sarge, timed out and added again into the round (O-21)"
+        sleep 0.1
+    done
+    echo "  bots: Sarge timed out under bot_pause, came back into the round and jumped"
+    wait_s=30
+    wait_for "^Olympics: left longjump 30$" $((b_left + 1)) "the \"30 seconds left\" log line (O-14)"
+    wait_s=20
+    echo "  bots: 30 seconds left, logged and not broadcast"
+    send "set oly_roundTime 600"
+    send "oly_next"
+    send "kick allbots"
 
     # Bots stand still in race (no items, no enemies), so this reloads the map
     # in FFA with two bots, which go for each other. bot_testclusters prints

@@ -265,6 +265,21 @@ Q3MAP2=/ruta/a/q3map2 ./build_stadium.sh             # .map -> BSP (Quake Live, 
 - `QL_BASEPATH` es la instalación de Quake Live con `baseq3/pak00.pk3` (solo se lee). Por defecto, `~/Library/Application Support/ioquakelive` en macOS y `~/.steam/steam/steamapps/common/Quake Live` en Linux. `smoke.sh` le pasa al motor una copia temporal con enlaces a su `baseq3` y al `iobin.pk3` de la build, porque el motor solo carga `iobin.pk3` desde `fs_basepath` (o, solo en macOS, desde la carpeta del ejecutable).
 - La bandera del salto de longitud usa el shader opaco `textures/oly/flag_red`, y las banderas de las estaciones (salida y líneas) el blanco `textures/oly/flag_white`. Van en el pk3 del estadio (`SHADERS` en `gen_stadium.py`, `OLY_FLAG_SHADER` y `OLY_FLAG_WHITE_SHADER` en `bg_public.h`). En mapas sin esos shaders se ve la bandera de serie.
 
+### Consola del servidor dedicado
+
+Los mensajes de la ronda van al chat de cada jugador uno a uno, no como difusión: un servidor dedicado repetiría en su consola cada mensaje difundido. En la consola (y en `games.log`) cada uno tiene en cambio su línea de log, fácil de leer con un script:
+
+| Línea | Cuándo |
+|---|---|
+| `Olympics: intro\|practice\|active\|podium <prueba> (<clave>)` | Empieza cada fase. |
+| `Olympics: mark <prueba> <fase> <marca> <nombre>` | Un salto de longitud válido (la marca en milésimas: 6680 son 6,68 m). |
+| `Olympics: foul <prueba> <fase> <marca\|-> <nombre>: <motivo>` | Un salto nulo, con la distancia si se pudo medir. |
+| `Olympics: left <prueba> <segundos>` | Quedan 30 o 10 segundos de competición. |
+| `Olympics: out <prueba> <quedan> left <nombre>` | Alguien queda eliminado. |
+| `Olympics: record <clave> verified\|unverified <marca> <nombre>` | Nuevo récord del servidor. |
+| `Olympics: heat again <prueba> <tanda>` | Una pausa paró la tanda y se repite. |
+| `Olympics: results <clave>, <n> players` y `Olympics: <puesto> <steamid> <nombre> <marca>` | Clasificación al llegar al podio. |
+
 ### Formato de las estaciones
 
 ```json

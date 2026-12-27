@@ -103,12 +103,19 @@ A scripted pilot (`OLY_BotCommand`, cvar `oly_botPilot`) runs the long jump, tim
 
 Found by O-04. Bots stand still in race and Olympics: there are no items and no enemies. Give them a goal in Olympics: walk to the station start, wait for Ready and run the event. Long jump and sprint first. Then a smoke round with a bot can check that a mark is recorded (`Olympics: results …, 1 players`).
 
-## O-14 Checks with bots and the .aas on by default — first bullet done; second doing; third backlog
+## O-14 Checks with bots and the .aas on by default — first two bullets done; third backlog
 
 Found by O-04 and O-11.
 - `check.sh` should run `SMOKE_BOT` whenever the pk3 has an `.aas`, and use the mbspc in netradiant-custom by default.
 - Move the remaining broadcast `PrintMsg(NULL, …)` messages to log line plus per-client chat: "N seconds left", "X is out", "New server record", the per-mark lines and the heat-restart notice. Add smoke checks once bots play (O-13).
 - Build mbspc on Titan (Linux), so the pk3 there ships with the `.aas`.
+
+What was done (second bullet), and what turned out different from the description:
+- Each message now goes to `OLY_ChatLines` (chat to each client, moved up next to `OLY_Print`) and has its own log line: `Olympics: mark|foul <event> <phase> <score|-> <name>[: reason]`, `Olympics: left <event> <seconds>`, `Olympics: out <event> <n> left <name>`, `Olympics: record <key> verified|unverified <score> <name>`, `Olympics: heat again <event> <heat>`. The README lists them.
+- The heat-restart notice was a `trap_SendServerCommand(-1, "print …")`, not a `PrintMsg(NULL, …)`; it is moved too. The centre prints (`cp`) stay broadcast: the server does not echo those.
+- `OLY_ChatLines` copies its text first. `PrintMsg` calls `va()`, which has two buffers, so a `va()` string passed in was overwritten from the second client on. The "ended with no valid marks" line already did that.
+- smoke.sh reads the bots' marks from the `Olympics: mark` line, not the broadcast; it fails on any of these messages broadcast (red before the change: `broadcast: print "Sarge^7  ^36.68 m^7"`); and in a 40 s long jump it waits for `Olympics: left longjump 30`.
+- Bots can't make the other three: they never set records (and the smoke's `devmap` turns cheats on, so nobody saves marks); in icefall they spawn on the fixed middle platform and stand still, so nobody is out; and a heat is only run again after a pause, which `G_CommandPhaseAllowed` refuses while Olympics stays in the warmup. So check.sh greps the Olympics code for any broadcast print instead.
 
 ## O-15 A map on the command line must win over serverstartup — done (60e0a379)
 
@@ -158,9 +165,15 @@ V-12: the `flag_white` station flags render flat white with no outline on both r
 - **Fix (gen_stadium.py `FLAG_BODIES`, `SHADERS`):** the bodies are 8×8 TGAs of our own (`textures/oly/flag_red_body.tga` 217,18,13 and `flag_white_body.tga` 235,235,235), drawn with `rgbGen identityLighting`. That is ×1/2^bits, so they reach the screen at the texel colour whatever the bits are. Each outline is drawn twice, which leaves 0.48² = 23% of the body under the centre of the line. Red: white `blend` with `identityLighting`, about 245,197,193. White: `GL_ZERO GL_ONE_MINUS_SRC_ALPHA`, about 53 grey. The shader names are the same, so on maps without them the game still falls back to the stock flag. build_stadium.sh packs `textures/oly/*.tga`. check.sh checks that every `textures/oly` image the shaders use is in the pk3, and that no flag shader uses `rgbGen const`.
 - **Titan check:** at the defaults (`r_overBrightBits 1`, `r_mapOverBrightBits 2`), on gl1 and gl2, face-on: the station flag body is about 235,235,235 with a dark grey outline (about 50-60 at the centre of the line), and the landing flag body is about 217,18,13 (not 255,…) with a pale pink-white outline. Then `r_overBrightBits 0` with `vid_restart`: the same pixels.
 
-## O-21 Bot that times out under bot_pause never jumps again — doing
+## O-21 Bot that times out under bot_pause never jumps again — done
 
 V-13 on Titan: `bot_pause 1` got Sarge dropped ("Sarge timed out"). A bot re-added on the same map then never jumped in the long jump, and reloading the map fixed it. Probably the O-13 pilot or the Olympics client state (`olyClients[]`, `stillSince`, the attempt state) isn't reset for a reused client slot. Reproduce it in smoke.sh: kick a bot, addbot again, wait for a long jump mark.
+
+What was done, and what turned out different from the description:
+- The slot state was not the cause. `OLY_ClientDisconnect` clears `olyClients[]` and unlinks the round entry, and it runs on a timeout and a kick alike (and on "Forcing disconnect on active client" when `addbot` reuses a slot). A bot kicked or timed out and added again before the next round jumps normally.
+- The cause: a bot connects as a spectator and its AI joins the game a few seconds later. Added again during the long jump competition, it joined a round under way, and `OLY_ClientBegin` turned everyone who does that into a spectator until the next event, in every format. The README already said only heats and eliminations do that. Now a player who joins during a free-format competition plays at once; heats and eliminations still wait for the next event. This applies to people too.
+- Why `bot_pause` drops bots: a paused bot AI reads no server commands, and `SV_BotGetConsoleMessage` is what keeps a bot's `lastPacketTime` fresh, so it times out after `sv_timeout`.
+- smoke.sh (SMOKE_BOT): in a long jump under way, `sv_timeout 2` and `bot_pause 1` time both bots out; Sarge is added again into the same round and must make a mark. Red before the fix ("no long jump mark from Sarge, timed out and added again into the round (O-21)"), green after.
 
 ## R-03 opengl2 girders about 19% darker than opengl1 — backlog
 
