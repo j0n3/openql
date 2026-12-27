@@ -48,7 +48,7 @@ Cada prueba es una ronda con estas fases:
 
 | Fase | Duración (cvar) | Qué pasa |
 |---|---|---|
-| **Intro** | 10 s (`oly_introTime`) | Banner con el nombre y las reglas de la prueba. Todos aparecen en la salida con el arma que toca. |
+| **Intro** | 15 s (`oly_introTime`) | Banner con el nombre y las reglas de la prueba, que también se escriben en el chat junto con los PB de todos los jugadores. Todos aparecen en la salida con el arma que toca. |
 | **Práctica** | 30 s (`oly_practiceTime`) | Se puede probar libremente. Las marcas se ven pero no cuentan. Al final hay cuenta atrás 3-2-1. |
 | **Competición** | 120 s (`oly_roundTime`) o lo que fije la prueba | Cuentan las marcas. Quien entra en mitad de una prueba de tandas o de eliminación espera como espectador a la siguiente. |
 | **Podio** | 10 s (`oly_podiumTime`) | Clasificación de la ronda y medallas. Después empieza la siguiente prueba de la lista. |

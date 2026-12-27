@@ -4,7 +4,7 @@ Verdict for every task: `misc/olympics/check.sh`. It builds the game modules, ru
 
 Status: `backlog` → `doing` → `done`. Update this file when a task changes state.
 
-## O-01 Long jump: show the jump distances — doing
+## O-01 Long jump: show the jump distances — done (1c12a084)
 
 The user, about the long jump: "en el salto de longitud deberían salir las distancias de los saltos". Today a valid jump only gives a centreprint to the jumper (`OLY_RecordMark`), and a foul says why but not how far.
 
@@ -16,7 +16,7 @@ The user, about the long jump: "en el salto de longitud deberían salir las dist
 
 Files: `code/game/g_gametype_olympics.c` (longjump frame and result), `misc/olympics/stadium/gen_stadium.py` (pit lines only).
 
-## O-05 Solo play against your own personal bests — doing
+## O-05 Solo play against your own personal bests — done (1c12a084)
 
 The user: "aunque esté yo solo, quiero poder jugar. Solo competiré contra mis personal best". One player alone on the server must be able to play every event, round after round.
 
@@ -40,7 +40,7 @@ The cgame has to learn that Olympics is on. Prefer something the server already 
 
 Files: `code/cgame/*` only.
 
-## O-03 Headless smoke test of the mode — doing
+## O-03 Headless smoke test of the mode — done (e135beee)
 
 `check.sh` builds and runs a unit test, but never loads the map in the engine. Add a smoke step:
 - start the engine headless (`com_headless 1` worked on Linux; check macOS, or a dedicated server binary if the Makefile builds one) with `oly_enable 1`;
@@ -63,9 +63,26 @@ The map has no `.aas`, so there are no bots. Find or build a bspc (q3map2 does n
 
 Found by O-02. With two or more players, the cgame still shows "Press F3 to ready yourself" (end of `CG_DrawWarmup`, `cg_draw.c`). The race scoreboard `score_menu_race` (race times columns) is unchanged. Decide whether ready-up means anything on an Olympics server. If it does not, hide the prompt. Also consider an Olympics scoreboard that shows the round's marks.
 
+## O-07 Client sends cl_guid — backlog
+
+Found by O-05. The game keys players with no Steam ID by `cl_guid` (32 hex digits) and stores their marks under `olympics/unverified/guid/`. OpenQL's client never sends `cl_guid` (grep in `code/client`, `code/qcommon` and `code/server`), so today those players get no PBs. Make the client send a stable per-install `cl_guid` in its userinfo, as ioq3 does (derived from the qkey file). Check that `OLY_GuidValid` accepts it.
+
+## O-08 Warn when the map has no station file — backlog
+
+Found by O-03. With no `olympics/maps/<map>.json` the mode still says "enabled" and prints nothing about stations. Print `olympics: no station file olympics/maps/<map>.json, 0 stations`, and make the smoke step expect it on a map without stations.
+
+## O-09 Smoke test through a whole round — backlog
+
+Found by O-03. The smoke test only reaches each intro, because no client connects. Step through practice, active and podium (`oly_next`, if it exists, or short `oly_*Time` cvars), and once O-04 has an `.aas`, connect a bot so marks are recorded.
+
+## O-10 Dedicated server noise — backlog
+
+Found by O-03. Every dedicated start prints `rotation file not found: mappool.txt` and `file not found: access.txt`, and each intro appears twice on the console (log line plus broadcast). Ship defaults or quiet these when Olympics is on.
+
 ## Need eyes (checked with screenshots on Titan, not by agents)
 
 - **V-01:** the track red is too dark, almost maroon. Use a brighter tinted shader of our own.
 - **V-02:** the stands are in shadow under the roof and look dark.
 - **V-03:** the grass ends abruptly at the sky walls, seen from outside the stadium.
 - **V-04:** the rocket jump scale looks like orange brick.
+- **V-05:** the O-01 and O-05 work in game: the red landing flag (model and height on the sand), the pit distance lines, how readable the rules and PB lines are in chat, and whether resending the intro banner flickers.
