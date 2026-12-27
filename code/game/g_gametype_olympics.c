@@ -2319,11 +2319,12 @@ static void OLY_Cmd_Top(gentity_t *ent) {
     }
     for (pool = 0; pool < OLY_NUM_POOLS; pool++) {
         count = OLYR_Board((olyPool_t)pool, key, &recs);
-        if (pool == OLY_POOL_UNVERIFIED && !count) {
+        if (pool != OLY_POOL_VERIFIED && !count) {
             continue;
         }
         OLY_Print(clientNum, va("Server top %d, %s%s (%s):", OLYR_TOP, ev->title,
-                                pool == OLY_POOL_UNVERIFIED ? ", unverified" : "", key));
+                                pool == OLY_POOL_UNVERIFIED ? ", unverified" :
+                                pool == OLY_POOL_GUID ? ", no Steam id" : "", key));
         if (!count) {
             OLY_Print(clientNum, "  (no marks yet)");
         }
