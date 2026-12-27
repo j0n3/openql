@@ -16,6 +16,17 @@ The user, about the long jump: "en el salto de longitud deberían salir las dist
 
 Files: `code/game/g_gametype_olympics.c` (longjump frame and result), `misc/olympics/stadium/gen_stadium.py` (pit lines only).
 
+## O-05 Solo play against your own personal bests — doing
+
+The user: "aunque esté yo solo, quiero poder jugar. Solo competiré contra mis personal best". One player alone on the server must be able to play every event, round after round.
+
+- **Rounds start and run with one player.** Find whatever needs a second player or holds the round back: race warmup or "match will begin when more players join", `g_minPlayers` or similar, format minimums for heats or elimination. Elimination (icefall) and heats with a single player still run; the player plays alone against the clock or the PB.
+- **The PB is the opponent.** On every mark show the player's PB for the event and the difference (`7.42 m  PB 7.10 m  +0.32`), and `NEW PB` when it is beaten. Show the PB at the intro, too: "Your PB: 7.10 m".
+- **Saving.** A solo PB is saved as now (PBs never needed 2 players; medals need `oly_minMedalPlayers`). Check this holds and that a local player with no Steam ID gets PBs in the unverified store.
+- **Proof:** extend `tests/olympics_records_regression.c` for any records logic you touch.
+
+Files: game side (`code/game/g_gametype_olympics.c`, `g_main.c` and the race warmup if that is where the hold is). Same agent as O-01, because it is the same file.
+
 ## O-02 Hide the race HUD in Olympics rounds — doing
 
 During an Olympics round the race HUD still shows messages that mean nothing here:
@@ -25,9 +36,9 @@ During an Olympics round the race HUD still shows messages that mean nothing her
 
 Hide them when Olympics is on. Olympics HUD text (centreprints) stays.
 
-The cgame has to learn that Olympics is on. Prefer something the server already sends (a serverinfo cvar such as `oly_enable`). If game code has to change, do not touch `g_gametype_olympics.c`, because O-01 owns it; use `g_main.c` or `g_olympics.h`, or stop and report.
+The cgame has to learn that Olympics is on. Prefer something the server already sends (a serverinfo cvar such as `oly_enable`). Do not change game code: O-01 and O-05 own it. If the cgame cannot know without a game change, stop and report what is needed.
 
-Files: `code/cgame/*`, plus game files other than `g_gametype_olympics.c` if needed.
+Files: `code/cgame/*` only.
 
 ## O-03 Headless smoke test of the mode — doing
 
