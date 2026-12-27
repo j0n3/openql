@@ -128,9 +128,10 @@ if [ -z "$SKIP_SMOKE" ]; then
     rm -f "$nost/oly_stadium.pk3"
     cp "$root/build/olympics-map/oly_stadium.pk3" "$nost/oly_stadium.pk3"
     zip -q -d "$nost/oly_stadium.pk3" olympics/maps/oly_stadium.json
-    SMOKE_STATIONS=0 SMOKE_LOG="$log/smoke-nostations.log" misc/olympics/smoke.sh "$nost/oly_stadium.pk3" \
+    SMOKE_STATIONS=0 SMOKE_BOT=$bot SMOKE_LOG="$log/smoke-nostations.log" misc/olympics/smoke.sh "$nost/oly_stadium.pk3" \
         > "$log/smoke-nostations.out" 2>&1 ||
         { cat "$log/smoke-nostations.out"; echo "FAIL: smoke test without stations, see $log/smoke-nostations.log"; exit 1; }
+    grep "^  bots:" "$log/smoke-nostations.out" || true
     tail -1 "$log/smoke-nostations.out"
     echo "== smoke can fail"
     # a planted unknown event: the smoke test must catch it in the console

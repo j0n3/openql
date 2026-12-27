@@ -265,6 +265,66 @@ static ID_INLINE qboolean OLY_BotJumpNow(float lineDist, float speed, float fram
     return lineDist < 0 && speed > 0 && lineDist + 2 * speed * frameSec >= 0;
 }
 
+// Bot pilot (O-22): how far off a take-off is for a bot's skill (1 to 5).
+// r is a random number in -1..1 (0..1 for an error one way only); maxErr is
+// the error at skill 1 (0: none, oly_botError 0). A skill 5 bot is off by a
+// fifth of that at most.
+static ID_INLINE float OLY_BotSkillError(float skill, float maxErr, float r) {
+    if (skill < 1) {
+        skill = 1;
+    } else if (skill > 5) {
+        skill = 5;
+    }
+    return r * maxErr * (6 - skill) / 5;
+}
+
+// The largest take-off errors, at skill 1: the long jump's only ever makes
+// the jump early (64 u, 2 m), so a bot never fouls; the hurdles' goes either
+// way, but stays inside what clears the hurdle (tests: TestBotPilots).
+#define OLY_BOT_JUMP_ERROR   64.0f
+#define OLY_BOT_HURDLE_ERROR 24.0f
+#define OLY_BOT_JUMP_VEL     275.0f  // pm_jumpVelocity: the hurdles' timing, before any chain jump
+
+// Hurdles: jump now, hurdleDist units from the next hurdle's centre (0 or
+// less: none ahead). The best take-off is the time to the top of the jump
+// ahead of it, so the player's box is over the bar at the top of the jump;
+// the frame nearest that point jumps. A bot that has run into a hurdle
+// (slow, right against it) jumps at once.
+static ID_INLINE qboolean OLY_BotHurdleJumpNow(float hurdleDist, float speed, float frameSec, float jumpVel,
+                                               float gravity) {
+    float best;
+
+    if (hurdleDist <= 0 || gravity <= 0) {
+        return qfalse;
+    }
+    best = speed > 0 ? speed * jumpVel / gravity + speed * frameSec / 2 : 0;
+    return hurdleDist <= (best > 24 ? best : 24);
+}
+
+// Long jump without a station: jump now, runDist units into a run-up of at
+// most runUp. The take-off frame's move counts as run-up too, so the jump
+// comes a frame earlier than OLY_BotJumpNow's at a line.
+static ID_INLINE qboolean OLY_BotRunUpJumpNow(float runDist, float runUp, float speed, float frameSec) {
+    return OLY_BotJumpNow(runDist + speed * frameSec - runUp, speed, frameSec);
+}
+
+// A running jump's length on flat ground.
+static ID_INLINE float OLY_BotFlight(float speed, float jumpVel, float gravity) {
+    return gravity > 0 ? 2 * speed * jumpVel / gravity : 0;
+}
+
+// The run-up to take when clear units are free ahead (flat, no wall) and the
+// jump needs flight of them: at most runUp, and none (0) when too short to
+// get up to speed.
+static ID_INLINE float OLY_BotRunUpFor(float clear, float runUp, float flight) {
+    float run = clear - flight;
+
+    if (run > runUp) {
+        run = runUp;
+    }
+    return run < 64 ? 0 : run;
+}
+
 // Round medals for a ranking, best first: only people get them, and only
 // people count for the minimum (bots run the events but never take a medal
 // from anyone). medal[i] gets an olyMedal_t for ranked[i], by value (this
