@@ -621,13 +621,14 @@ parameters of that last step: x gamma exponent, y scale, z contrast.
 static void FilmDisplayTransform(vec4_t out) {
     float gamma = 1.0f, scale = 1.0f, contrast = 1.0f;
 
-    if (r_colorCorrectActive->integer && tr.renderFbo) {
+    if (R_PostGammaActive() && tr.renderFbo) {
+        // RB_ColorCorrect, with or without the QL colour correction (R-01)
         gamma = r_gamma->value > 0.0f && !web_browserActive->integer ? 1.0f / r_gamma->value : 1.0f;
-        scale = MAX(2.0f * r_overBrightBits->integer, 1.0f);
+        scale = R_OverbrightScale(tr.overbrightBits);
         contrast = web_browserActive->integer ? 1.0f : r_contrast->value;
     } else if (glConfig.deviceSupportsGamma) {
         gamma = r_gamma->value > 0.0f ? 1.0f / r_gamma->value : 1.0f;
-        scale = (float)(1 << tr.overbrightBits);
+        scale = R_OverbrightScale(tr.overbrightBits);
     }
 
     VectorSet4(out, gamma, scale, MAX(contrast, 0.01f), 0.0f);

@@ -1324,7 +1324,9 @@ void GfxInfo_f(void) {
     } else {
         ri.Printf(PRINT_ALL, "N/A\n");
     }
-    if (glConfig.deviceSupportsGamma) {
+    if (R_PostGammaActive()) {
+        ri.Printf(PRINT_ALL, "GAMMA: post process w/ %d overbright bits\n", tr.overbrightBits);
+    } else if (glConfig.deviceSupportsGamma) {
         ri.Printf(PRINT_ALL, "GAMMA: hardware w/ %d overbright bits\n", tr.overbrightBits);
     } else {
         ri.Printf(PRINT_ALL, "GAMMA: software w/ %d overbright bits\n", tr.overbrightBits);
@@ -1420,6 +1422,19 @@ qboolean R_ScenePassWanted(void) {
            (r_contactShadows && r_contactShadows->integer) ||
            (r_taa && r_taa->integer) || (r_wetness && r_wetness->integer) ||
            (r_ssgi && r_ssgi->integer);
+}
+
+/*
+R-01: opengl2 renders straight to the back buffer unless something wants its
+render FBO.  Without one, a windowed client (or one without hardware gamma)
+has nothing to multiply the screen back by 2^overbright, so the bits dropped
+to 0 and every map lost its overbright, unlike opengl1 that always has its
+FBO.  Overbright now asks for the FBO in that case; RB_ColorCorrect applies
+r_gamma, 2^bits and r_contrast when it blits it to the screen.
+*/
+qboolean R_OverbrightFboWanted(void) {
+    return R_OverbrightWantsFbo(r_overBrightBits->integer, glConfig.deviceSupportsGamma, glConfig.isFullscreen,
+                                glConfig.colorBits);
 }
 
 void R_Register(void) {
@@ -1802,6 +1817,12 @@ void R_Init(void) {
 
     if (glRefConfig.framebufferObject)
         FBO_Init();
+
+    // R_InitImages chose the overbright bits from the FBO that FBO_Init was
+    // going to make; now that it is made (or failed), choose again before the
+    // shaders and the lightmaps use them.
+    tr.fboInitDone = qtrue;
+    R_SetColorMappings();
 
     GLSL_InitGPUShaders();
 

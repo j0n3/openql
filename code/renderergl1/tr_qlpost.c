@@ -616,7 +616,8 @@ qboolean RB_QLColorCorrect( GLuint dstFbo, int width, int height ) {
 		color[2] = 1.0f;
 	} else {
 		color[0] = r_gamma->value > 0.0f ? 1.0f / r_gamma->value : 1.0f;
-		color[1] = MAX( 2.0f * r_overBrightBits->integer, 1.0f );
+		// the lightmaps are 1 / 2^tr.overbrightBits dark, not 1 / 2^r_overBrightBits (R-01)
+		color[1] = R_OverbrightScale( tr.overbrightBits );
 		color[2] = r_contrast->value;
 	}
 	color[3] = 1.0f;

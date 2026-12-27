@@ -1751,7 +1751,8 @@ void GLSL_InitGPUShaders(void) {
         numEtcShaders++;
     }
 
-    if (r_colorCorrectActive->integer) {
+    // also the last colour step of the render FBO without colour correction (R-01)
+    if (r_colorCorrectActive->integer || R_PostGammaActive()) {
         attribs = ATTR_POSITION | ATTR_TEXCOORD;
 
         for (i = 0; i < 4; i++) {

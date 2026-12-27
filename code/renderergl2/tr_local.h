@@ -27,6 +27,7 @@ Foundation, Inc., 51 Franklin St, Fifth Floor, Boston, MA  02110-1301  USA
 #include "../qcommon/qcommon.h"
 #include "../renderercommon/tr_public.h"
 #include "../renderercommon/tr_common.h"
+#include "../renderercommon/tr_overbright.h"
 #include "tr_extratypes.h"
 #include "tr_extramath.h"
 #include "tr_fbo.h"
@@ -1714,6 +1715,7 @@ typedef struct {
     float identityLight;
     int identityLightByte;
     int overbrightBits;
+    qboolean fboInitDone; /* FBO_Init ran: tr.renderFbo is final (R_PostGammaActive) */
 
     orientationr_t or ;
 
@@ -2109,6 +2111,8 @@ model_t* R_AllocModel(void);
 void R_Init(void);
 qboolean R_EffectActive(const cvar_t* cv);
 qboolean R_ScenePassWanted(void);
+qboolean R_OverbrightFboWanted(void);
+qboolean R_PostGammaActive(void);
 void R_UpdateSubImage(image_t* image, byte* pic, int x, int y, int width, int height, GLenum picFormat);
 
 void R_SetColorMappings(void);

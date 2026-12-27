@@ -5326,10 +5326,11 @@ void vk_create_post_process_pipeline( int program_index, uint32_t width, uint32_
 
 	frag_spec_data.gamma = 1.0 / (r_gamma->value);
 	if ( r_colorCorrectActive->integer ) {
-		frag_spec_data.overbright = MAX( 2.0f * r_overBrightBits->integer, 1.0f );
+		// the lightmaps are 1 / 2^tr.overbrightBits dark, not 1 / 2^r_overBrightBits (R-01)
+		frag_spec_data.overbright = R_OverbrightScale( tr.overbrightBits );
 		frag_spec_data.contrast = r_contrast->value;
 	} else {
-		frag_spec_data.overbright = (float)(1 << tr.overbrightBits);
+		frag_spec_data.overbright = R_OverbrightScale( tr.overbrightBits );
 		frag_spec_data.contrast = r_contrast->value;
 	}
 	frag_spec_data.greyscale = r_greyscale->value;
