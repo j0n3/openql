@@ -2578,6 +2578,13 @@ void CheckExitRules(void) {
         return;
     }
 
+    if (OLY_Enabled()) {
+        // no timelimit, fraglimit or forfeit ends an Olympics server: its
+        // rounds have their own clock. The warmup never ends there
+        // (CheckWarmupAndForfeit); this covers a match started some other way.
+        return;
+    }
+
     if (CheckForfeitConditions(NULL, 0)) {
         ForfeitMatch();
     }
@@ -3136,6 +3143,14 @@ void ForfeitMatch(void) {
 static void CheckWarmupAndForfeit(void) {
     int i;
     gclient_t *cl;
+
+    if (OLY_Enabled()) {
+        // Olympics rounds run on their own inside the warmup. Ending it would
+        // map_restart, which drops the round (no medals) and all its state,
+        // and start a timed match whose intermission stops the rounds. So the
+        // warmup never ends here, whatever g_doWarmup and ready-up say.
+        return;
+    }
 
     if (level.numPlayingClients == 0) {
         return;

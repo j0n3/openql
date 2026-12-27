@@ -10,6 +10,7 @@
  */
 #include "../code/game/g_local.h"
 #include "../code/game/g_olympics_marks.h"
+#include "../code/cgame/cg_olympics.h"
 #undef NDEBUG  /* the checks below do real work */
 #include <assert.h>
 #include <dirent.h>
@@ -272,6 +273,98 @@ static void TestMarkRules(void) {
         CHECK("rules wrap at spaces", !strcmp(out, "^3Long^7 jump:\nrun up and\njump"));
         OLY_WrapText("a verylongwordhere b", 6, out, sizeof(out));
         CHECK("rules keep a long word whole", !strcmp(out, "a\nverylongwordhere\nb"));
+    }
+
+    // one chat line: cut at a space with "...", colour codes take no room
+    {
+        char out[256];
+
+        OLY_CutLine("Run up, jump before the line.", 40, out, sizeof(out));
+        CHECK("cut line fits", !strcmp(out, "Run up, jump before the line."));
+        OLY_CutLine("Run up, jump before the line.", 20, out, sizeof(out));
+        CHECK("cut line at a space", !strcmp(out, "Run up, jump..."));
+        OLY_CutLine("^3Long^7 jump: run up", 17, out, sizeof(out));
+        CHECK("cut line colour codes", !strcmp(out, "^3Long^7 jump: run up"));
+        OLY_CutLine("^3Long^7 jump: run up and jump", 13, out, sizeof(out));
+        CHECK("cut line colour codes cut", !strcmp(out, "^3Long^7 jump:..."));
+        OLY_CutLine("averyveryverylongword", 10, out, sizeof(out));
+        CHECK("cut line a long word", !strcmp(out, "averyve..."));
+        OLY_CutLine("", 10, out, sizeof(out));
+        CHECK("cut line empty", !strcmp(out, ""));
+        OLY_CutLine("Run up, jump before the line.", 20, out, 8);
+        CHECK("cut line small buffer", strlen(out) == 7);
+    }
+
+    // the PBs on one line: what does not fit is counted
+    {
+        const char *items[] = {"^1Alice^7 7.42 m", "Bob^7 6.90 m", "Carol^7 none", "Dave^7 none"};
+        char out[256];
+
+        OLY_JoinListLine("PBs:", items, 4, 80, out, sizeof(out));
+        CHECK("pb line all fit", !strcmp(out, "PBs: ^1Alice^7 7.42 m, Bob^7 6.90 m, Carol^7 none, Dave^7 none"));
+        OLY_JoinListLine("PBs:", items, 4, 40, out, sizeof(out));
+        CHECK("pb line counts the rest", !strcmp(out, "PBs: ^1Alice^7 7.42 m, Bob^7 6.90 m +2 more"));
+        CHECK("pb line fits", Q_PrintStrlen(out) <= 40);
+        OLY_JoinListLine("PBs:", items, 4, 20, out, sizeof(out));
+        CHECK("pb line none fit", !strcmp(out, "PBs: +4 more"));
+        OLY_JoinListLine("PBs:", items, 1, 20, out, sizeof(out));
+        CHECK("pb line one", !strcmp(out, "PBs: ^1Alice^7 7.42 m"));
+        OLY_JoinListLine("PBs:", items, 0, 20, out, sizeof(out));
+        CHECK("pb line nobody", !strcmp(out, ""));
+    }
+
+    // the intro chat: at most three lines, none wider than the chat line
+    {
+        char out[1024], line[256];
+        const char *p, *nl;
+        int lines;
+
+        lines = OLY_IntroChat("Long jump", "Run up, jump before the line, land in the pit.",
+                              "^3Format:^7 120 seconds, as many attempts as you like; your best counts.",
+                              "^3PBs:^7 Alice^7 7.42 m, Bob^7 none", 72, out, sizeof(out));
+        CHECK("intro chat three lines", lines == 3);
+        CHECK("intro chat text",
+              !strcmp(out, "^3Long jump:^7 Run up, jump before the line, land in the pit.\n"
+                           "^3Format:^7 120 seconds, as many attempts as you like; your best counts.\n"
+                           "^3PBs:^7 Alice^7 7.42 m, Bob^7 none\n"));
+        // an elimination keeps no PBs: two lines
+        lines = OLY_IntroChat("Ice platform", "Last one standing.", "^3Format:^7 elimination, 90 seconds.", "",
+                              72, out, sizeof(out));
+        CHECK("intro chat no pbs", lines == 2 && !strcmp(out, "^3Ice platform:^7 Last one standing.\n"
+                                                              "^3Format:^7 elimination, 90 seconds.\n"));
+        // whatever comes in, three lines of at most 72 visible characters
+        lines = OLY_IntroChat("Jump pad long jump",
+                              "Stand at the start flag, run onto the jump pad and air strafe as far as you can.",
+                              "^3Format:^7 3 heats of 20 seconds, everyone starts on GO; your best counts, really.",
+                              "^3PBs:^7 a very long list of players that goes on and on and on and on and on",
+                              72, out, sizeof(out));
+        CHECK("intro chat long parts", lines == 3);
+        for (p = out, lines = 0; *p; p = nl + 1, lines++) {
+            nl = strchr(p, '\n');
+            CHECK("intro chat lines end", nl != NULL);
+            Q_strncpyz(line, p, (int)(nl - p) + 1 < (int)sizeof(line) ? (int)(nl - p) + 1 : (int)sizeof(line));
+            CHECK("intro chat line width", Q_PrintStrlen(line) <= 72 && Q_PrintStrlen(line) > 0);
+        }
+        CHECK("intro chat line count", lines == 3);
+    }
+
+    // oly_cur: written by the game, read back by the cgame
+    {
+        char cur[MAX_STRING_CHARS];
+        cgOlympicsCur_t got;
+
+        OLY_FormatCur(cur, sizeof(cur), "longjump", "m", 2, qtrue, "active", "Long jump");
+        CHECK("oly_cur text", !strcmp(cur, "longjump\\m\\2\\1\\active\\Long jump"));
+        CHECK("oly_cur reads back", CG_OlympicsParseCur(cur, &got) && !strcmp(got.event, "longjump") &&
+                                        !strcmp(got.unit, "m") && got.decimals == 2 && got.higherIsBetter &&
+                                        !strcmp(got.phase, "active") && !strcmp(got.title, "Long jump"));
+        OLY_FormatCur(cur, sizeof(cur), "sprint", "s", 3, qfalse, "intro", "Sprint final");
+        CHECK("oly_cur lower is better", CG_OlympicsParseCur(cur, &got) && !got.higherIsBetter && got.decimals == 3);
+        OLY_FormatCur(cur, sizeof(cur), NULL, "m", 2, qtrue, "idle", "x");
+        CHECK("oly_cur no event", !strcmp(cur, "") && !CG_OlympicsParseCur(cur, &got));
+        // a backslash in a field would shift the others: it never gets through
+        OLY_FormatCur(cur, sizeof(cur), "longjump", "m", 2, qtrue, "active", "Long\\jump");
+        CHECK("oly_cur no backslash in fields", CG_OlympicsParseCur(cur, &got) && !strcmp(got.title, "Long/jump"));
     }
 }
 

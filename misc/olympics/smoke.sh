@@ -100,7 +100,7 @@ check_errors() {
     if grep -q -E "SDL using driver|GL_RENDERER|Initializing OpenGL|Initializing Renderer" "$log"; then
         fail "the engine started a renderer: a window may have opened"
     fi
-    if grep -n -E "^\*\*\*\*\*\*|^ERROR:|Sys_Error|Segmentation|usage: oly_event|olympics: (could not parse|unknown event)|has a bad size|olympics is not enabled" "$log" > "$tmp/err"; then
+    if grep -n -E "^\*\*\*\*\*\*|^ERROR:|Sys_Error|Segmentation|usage: oly_event|olympics: (could not parse|unknown event|brief of)|has a bad size|olympics is not enabled" "$log" > "$tmp/err"; then
         fail "error in the console: $(head -1 "$tmp/err")"
     fi
     # noise a dedicated Olympics server must not print (O-10, O-11): files it
@@ -208,6 +208,37 @@ for r in $rounds; do
 done
 
 if [ -n "$SMOKE_BOT" ]; then
+    # O-12: two bots join an Olympics round and the admin readies everyone
+    # (allready, as two humans pressing F3). With a 1 s warmup countdown, a
+    # stock race server would map_restart: the game initializes again, which
+    # ends the round with no medals. Olympics must not, and the round goes on.
+    send "set g_doWarmup 1"
+    send "set g_warmup 1"
+    send "set g_warmupDelay 0"
+    for c in oly_introTime oly_practiceTime oly_roundTime oly_podiumTime; do send "set $c 600"; done
+    inits=$(count "^------- Game Initialization -------")
+    b_intro=$(count "^Olympics: intro longjump \\(")
+    b_begin=$(count "^ClientBegin:")
+    send "oly_event longjump"
+    wait_for "^Olympics: intro longjump \\(" $((b_intro + 1)) "intro of longjump (bots)"
+    send "addbot sarge 1"
+    send "addbot grunt 1"
+    wait_for "^ClientBegin:" $((b_begin + 2)) "two bots in the Olympics round"
+    send "allready"
+    sleep 4
+    check_errors
+    [ "$(count "^------- Game Initialization -------")" -eq "$inits" ] ||
+        fail "ready-up restarted the map in Olympics (map_restart)"
+    b_status=$(count "^olympics: intro, event longjump, ")
+    send "oly_status"
+    wait_for "^olympics: intro, event longjump, " $((b_status + 1)) "the round going on after ready-up"
+    b_active=$(count "^Olympics: active longjump \\(")
+    send "oly_next"
+    send "oly_next"
+    wait_for "^Olympics: active longjump \\(" $((b_active + 1)) "competition with the bots"
+    send "kick allbots"
+    echo "  bots: all ready, no map_restart, the round went on"
+
     # Bots stand still in race (no items, no enemies), so this reloads the map
     # in FFA with two bots, which go for each other. bot_testclusters prints
     # each player's AAS area every frame: bots that walk show several areas.

@@ -80,6 +80,91 @@ int main(void) {
         assert(!strcmp(buf, "8.1"));
     }
 
+    /* oly_cur (CS_OLY_CUR): event\unit\decimals\higherIsBetter\phase\title */
+    {
+        cgOlympicsCur_t cur;
+
+        assert(CG_OlympicsParseCur("longjump\\m\\2\\1\\active\\Long jump", &cur));
+        assert(!strcmp(cur.event, "longjump") && !strcmp(cur.unit, "m") && cur.decimals == 2);
+        assert(cur.higherIsBetter && !strcmp(cur.phase, "active") && !strcmp(cur.title, "Long jump"));
+        assert(CG_OlympicsParseCur("sprint\\s\\3\\0\\intro\\Sprint final", &cur));
+        assert(!cur.higherIsBetter && cur.decimals == 3 && !strcmp(cur.title, "Sprint final"));
+        /* the title is optional; an empty unit is allowed */
+        assert(CG_OlympicsParseCur("platforms\\\\0\\1\\podium", &cur));
+        assert(!strcmp(cur.unit, "") && cur.decimals == 0 && !strcmp(cur.phase, "podium") && !cur.title[0]);
+        /* empty, short or bad strings: no event, and nothing left over */
+        assert(!CG_OlympicsParseCur("", &cur) && !cur.event[0]);
+        assert(!CG_OlympicsParseCur(NULL, &cur));
+        assert(!CG_OlympicsParseCur("longjump\\m\\2\\1", &cur));
+        assert(!CG_OlympicsParseCur("\\m\\2\\1\\active", &cur));
+        assert(!CG_OlympicsParseCur("longjump\\m\\4\\1\\active", &cur));
+        assert(!CG_OlympicsParseCur("longjump\\m\\x\\1\\active", &cur));
+        assert(!CG_OlympicsParseCur("longjump\\m\\2\\yes\\active", &cur) && !cur.event[0]);
+        /* fields too long for the struct are cut, not overflowed */
+        assert(CG_OlympicsParseCur("aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa\\m\\2\\1\\active", &cur));
+        assert(strlen(cur.event) == sizeof(cur.event) - 1);
+    }
+
+    /* marks with the event's unit and decimals, cut as the server shows them */
+    {
+        cgOlympicsCur_t cur;
+        char buf[32];
+
+        CG_OlympicsParseCur("longjump\\m\\2\\1\\active\\Long jump", &cur);
+        CG_OlympicsFormatCurMark(8123, &cur, buf, sizeof(buf));
+        assert(!strcmp(buf, "8.12 m"));
+        CG_OlympicsFormatCurMark(8129, &cur, buf, sizeof(buf));
+        assert(!strcmp(buf, "8.12 m"));  /* cut, not rounded: the server's 8.12 */
+        CG_OlympicsFormatCurMark(8000, &cur, buf, sizeof(buf));
+        assert(!strcmp(buf, "8.00 m"));
+        CG_OlympicsFormatCurMark(0x7fffffff, &cur, buf, sizeof(buf));
+        assert(!strcmp(buf, ""));
+        CG_OlympicsFormatCurMark(-1, &cur, buf, sizeof(buf));
+        assert(!strcmp(buf, ""));
+        CG_OlympicsParseCur("sprint\\s\\3\\0\\active\\Sprint final", &cur);
+        CG_OlympicsFormatCurMark(12045, &cur, buf, sizeof(buf));
+        assert(!strcmp(buf, "12.045 s"));
+        CG_OlympicsParseCur("icefall\\s\\1\\1\\active\\Ice platform", &cur);
+        CG_OlympicsFormatCurMark(31260, &cur, buf, sizeof(buf));
+        assert(!strcmp(buf, "31.2 s"));
+        CG_OlympicsParseCur("platforms\\platforms\\0\\1\\active\\Colour platforms", &cur);
+        CG_OlympicsFormatCurMark(7000, &cur, buf, sizeof(buf));
+        assert(!strcmp(buf, "7 platforms"));
+        CG_OlympicsParseCur("x\\\\2\\1\\active", &cur);
+        CG_OlympicsFormatCurMark(8123, &cur, buf, sizeof(buf));
+        assert(!strcmp(buf, "8.12"));  /* no unit, no trailing space */
+        /* no event known: the plain number, as before */
+        CG_OlympicsFormatCurMark(8120, NULL, buf, sizeof(buf));
+        assert(!strcmp(buf, "8.12"));
+        memset(&cur, 0, sizeof(cur));
+        CG_OlympicsFormatCurMark(8120, &cur, buf, sizeof(buf));
+        assert(!strcmp(buf, "8.12"));
+        CG_OlympicsParseCur("longjump\\m\\2\\1\\active\\Long jump", &cur);
+        CG_OlympicsFormatCurMark(8123, &cur, buf, 5);
+        assert(!strcmp(buf, "8.12"));
+    }
+
+    /* the scoreboard header */
+    {
+        cgOlympicsCur_t cur;
+        char buf[64];
+
+        CG_OlympicsParseCur("longjump\\m\\2\\1\\active\\Long jump", &cur);
+        CG_OlympicsHeader(&cur, buf, sizeof(buf));
+        assert(!strcmp(buf, "Olympics: Long jump"));
+        CG_OlympicsParseCur("longjump\\m\\2\\1\\practice\\Long jump", &cur);
+        CG_OlympicsHeader(&cur, buf, sizeof(buf));
+        assert(!strcmp(buf, "Olympics: Long jump (practice)"));
+        CG_OlympicsParseCur("longjump\\m\\2\\1\\active", &cur);
+        CG_OlympicsHeader(&cur, buf, sizeof(buf));
+        assert(!strcmp(buf, "Olympics: longjump"));  /* no title: the event's name */
+        CG_OlympicsHeader(NULL, buf, sizeof(buf));
+        assert(!strcmp(buf, "Olympics"));
+        CG_OlympicsParseCur("", &cur);
+        CG_OlympicsHeader(&cur, buf, sizeof(buf));
+        assert(!strcmp(buf, "Olympics"));
+    }
+
     printf("olympics hud regression OK\n");
     return 0;
 }

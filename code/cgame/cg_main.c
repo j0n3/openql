@@ -2500,6 +2500,17 @@ const char* CG_ConfigString(int index) {
     return cgs.gameState.stringData + cgs.gameState.stringOffsets[index];
 }
 
+// The current Olympics event (CS_OLY_CUR), or NULL when there is none or
+// Olympics is off. Read from the configstring on each call: it is short.
+const cgOlympicsCur_t* CG_OlympicsCurrent(void) {
+    static cgOlympicsCur_t cur;
+
+    if (!cgs.olympics || !CG_OlympicsParseCur(CG_ConfigString(CS_OLY_CUR), &cur)) {
+        return NULL;
+    }
+    return &cur;
+}
+
 void CG_StartMusic(void) {
     char* s;
     char parm1[MAX_QPATH], parm2[MAX_QPATH];
@@ -3028,7 +3039,7 @@ static const char* CG_FeederItemTextRace(clientInfo_t* info, score_t* sp, int co
             if (cgs.olympics) {
                 static char mark[32];
 
-                CG_OlympicsFormatMark(sp->score, mark, sizeof(mark));
+                CG_OlympicsFormatCurMark(sp->score, CG_OlympicsCurrent(), mark, sizeof(mark));
                 return mark;
             }
             if (sp->score > 0 && sp->score != 0x7FFFFFFF)

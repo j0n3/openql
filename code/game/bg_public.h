@@ -153,7 +153,11 @@ typedef enum {
 #define CS_STARTING_WEAPONS 713
 #define CS_STEAM_ID 714
 #define CS_STEAM_WORKSHOP_IDS 715
-#define CS_MAX 716
+// OpenQL: the current Olympics event, "event\\unit\\decimals\\higherIsBetter\\phase\\title"
+// (OLY_FormatCur in g_olympics_marks.h, CG_OlympicsParseCur in cg_olympics.h).
+// Past the last Quake Live index, so stock clients ignore it.
+#define CS_OLY_CUR 716
+#define CS_MAX 717
 
 #if (CS_MAX) > MAX_CONFIGSTRINGS
 #error overflow: (CS_MAX) > MAX_CONFIGSTRINGS
