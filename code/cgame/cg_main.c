@@ -2115,8 +2115,9 @@ static void CG_RegisterGraphics(void) {
         cgs.media.raceFlagD = trap_R_RegisterModel("models/flag3/d_flag3.md3");
     }
     if (cgs.gametype == GT_RACE) {
-        // Olympics: the landing flag's opaque shader; 0 on maps without it
+        // Olympics: the flags' opaque shaders; 0 on maps without them
         cgs.media.olyFlagShader = trap_R_RegisterShader(OLY_FLAG_SHADER);
+        cgs.media.olyFlagWhiteShader = trap_R_RegisterShader(OLY_FLAG_WHITE_SHADER);
     }
     if (cgs.gametype == GT_1FCTF || cgs.gametype == GT_HARVESTER) {
         cgs.media.harvesterModel = trap_R_RegisterModel("models/powerups/harvester/harvester.md3");

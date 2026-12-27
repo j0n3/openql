@@ -160,6 +160,13 @@ static ID_INLINE const char *CG_OlympicsGametypeName(qboolean olympics, const ch
     return olympics ? "Olympics" : name;
 }
 
+// The join menu's "gametype - map" line (intro.menu, CG_GAME_TYPE_MAP):
+// "Olympics - Olympics Stadium" on an Olympics server.
+static ID_INLINE void CG_OlympicsGametypeMap(qboolean olympics, const char *name, const char *map, char *buf,
+                                             int size) {
+    Com_sprintf(buf, size, "%s - %s", CG_OlympicsGametypeName(olympics, name), map);
+}
+
 // The HUD line: the event's title (or name) and its phase, "Long jump -
 // practice". Empty between rounds (idle) and with no event. A phase this
 // cgame does not know shows the title alone.
@@ -193,12 +200,19 @@ static ID_INLINE qboolean CG_OlympicsStaticFlag(qboolean olympics, int generic1)
     return olympics && (generic1 & OLY_FLAG_STATIC) ? qtrue : qfalse;
 }
 
-// The custom shader for an Olympics flag: the map's opaque flag shader
-// (OLY_FLAG_SHADER, from the map pk3) for flags tagged OLY_FLAG_OPAQUE.
+// The custom shader for an Olympics flag: the map's opaque flag shaders
+// (from the map pk3), red (OLY_FLAG_SHADER) for flags tagged OLY_FLAG_OPAQUE,
+// white (OLY_FLAG_WHITE_SHADER) for flags tagged OLY_FLAG_WHITE.
 // 0 keeps the model's own shader: other flags, or a map without the shader
 // (trap_R_RegisterShader returns 0 then).
-static ID_INLINE qhandle_t CG_OlympicsFlagShader(qboolean olympics, int generic1, qhandle_t opaque) {
-    return olympics && (generic1 & OLY_FLAG_OPAQUE) ? opaque : 0;
+static ID_INLINE qhandle_t CG_OlympicsFlagShader(qboolean olympics, int generic1, qhandle_t red, qhandle_t white) {
+    if (!olympics) {
+        return 0;
+    }
+    if (generic1 & OLY_FLAG_OPAQUE) {
+        return red;
+    }
+    return generic1 & OLY_FLAG_WHITE ? white : 0;
 }
 
 #endif

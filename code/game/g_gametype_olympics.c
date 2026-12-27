@@ -637,7 +637,8 @@ static void OLY_Marker(const olyPoint_t *pt, float offset) {
     m->s.modelindex = oly.markerModel;
     m->r.contents = 0;
     // the same flat quad as the landing flag: turned to face the runway, and
-    // tagged so a race cgame does not spin it as a checkpoint flag
+    // tagged so a race cgame does not spin it as a checkpoint flag; opaque
+    // white with the map's shader, if it has one
     m->s.generic1 = OLY_FLAG_GENERIC1;
     m->s.apos.trBase[YAW] = OLY_FlagYaw(pt->yaw);
     G_SetOrigin(m, org);

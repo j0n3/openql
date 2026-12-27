@@ -3252,8 +3252,11 @@ static const char *CG_GameTypeFullName(void) {
 }
 
 static void CG_DrawGameTypeMap(rectDef_t *rect, float scale, vec4_t color, int textStyle, int align) {
-    const char *s = va("%s - %s", CG_GameTypeFullName(), CG_ConfigString(CS_MESSAGE));
+    char s[MAX_STRING_CHARS];
     float x = rect->x;
+
+    // the join menu: "Olympics - <map>" on an Olympics server (O-19)
+    CG_OlympicsGametypeMap(cgs.olympics, CG_GameTypeFullName(), CG_ConfigString(CS_MESSAGE), s, sizeof(s));
     if (align == ITEM_ALIGN_CENTER) {
         x -= CG_DrawTextWidth(s, scale, 0, 0) * 0.5f;
     } else if (align == ITEM_ALIGN_RIGHT) {
