@@ -67,17 +67,24 @@ Found by O-02. With two or more players, the cgame still shows "Press F3 to read
 
 Found by O-05. The game keys players with no Steam ID by `cl_guid` (32 hex digits) and stores their marks under `olympics/unverified/guid/`. OpenQL's client never sends `cl_guid` (grep in `code/client`, `code/qcommon` and `code/server`), so today those players get no PBs. Make the client send a stable per-install `cl_guid` in its userinfo, as ioq3 does (derived from the qkey file). Check that `OLY_GuidValid` accepts it.
 
-## O-08 Warn when the map has no station file — doing
+## O-08 Warn when the map has no station file — done (e50f6b98)
 
 Found by O-03. With no `olympics/maps/<map>.json` the mode still says "enabled" and prints nothing about stations. Print `olympics: no station file olympics/maps/<map>.json, 0 stations`, and make the smoke step expect it on a map without stations.
 
-## O-09 Smoke test through a whole round — doing
+## O-09 Smoke test through a whole round — done (e50f6b98)
 
 Found by O-03. The smoke test only reaches each intro, because no client connects. Step through practice, active and podium (`oly_next`, if it exists, or short `oly_*Time` cvars), and once O-04 has an `.aas`, connect a bot so marks are recorded.
 
-## O-10 Dedicated server noise — doing
+## O-10 Dedicated server noise — done (e50f6b98)
 
 Found by O-03. Every dedicated start prints `rotation file not found: mappool.txt` and `file not found: access.txt`, and each intro appears twice on the console (log line plus broadcast). Ship defaults or quiet these when Olympics is on.
+
+## O-11 Small server polish — backlog
+
+Found by O-08..O-10:
+- On a dedicated console, the results still appear twice (the `Olympics: results` log line plus the broadcast). Send them per client, as the intro is.
+- `oly_next` only acts on the next server frame, so two quick calls can skip a phase. Change the phase inside the command.
+- Optional: a `SMOKE_EXPECT_FAIL` mode, so the check proves that the smoke test can fail.
 
 ## Need eyes (checked with screenshots on Titan, not by agents)
 
