@@ -1,0 +1,56 @@
+# Olympics backlog
+
+Verdict for every task: `misc/olympics/check.sh`. It builds the game modules, runs the records regression and builds the map; it must end with `OLYMPICS CHECK OK`. The base branch is `olympics/phase3`.
+
+Status: `backlog` → `doing` → `done`. Update this file when a task changes state.
+
+## O-01 Long jump: show the jump distances — doing
+
+The user, about the long jump: "en el salto de longitud deberían salir las distancias de los saltos". Today a valid jump only gives a centreprint to the jumper (`OLY_RecordMark`), and a foul says why but not how far.
+
+- **Everyone sees each jump.** Print one line per attempt to all players, e.g. `Name  7.42 m` or `Name  foul (landed before the line)`. Do it for longjump and padjump.
+- **The jumper sees the distance even on fouls,** wherever a distance can be measured: landed outside the pit, too long in the air.
+- **The landing spot is marked in the world,** like a real long jump. A temporary entity at the landing point stays until that player's next attempt or for a few seconds. Use a stock model or sprite (for example a flag or an item model with no pickup); the player must not be able to touch it.
+- **The pits get distance lines** in `misc/olympics/stadium/gen_stadium.py`: a thin white line across the pit every metre (32 u) from the take-off line, and a wider one every 5 m. They are flush with the sand, made like the existing board strips.
+- **Proof:** the regression or a new test covers whatever pure function you add, for example formatting a distance. The map builds, and the plan shows the lines.
+
+Files: `code/game/g_gametype_olympics.c` (longjump frame and result), `misc/olympics/stadium/gen_stadium.py` (pit lines only).
+
+## O-02 Hide the race HUD in Olympics rounds — doing
+
+During an Olympics round the race HUD still shows messages that mean nothing here:
+- "The match will begin when more players join";
+- "Press MOUSE3 to respawn" / "Bind 'kill' to respawn" (`code/cgame/cg_newdraw.c` around line 2145);
+- the "LAST TIME" / "CURRENT RUN" box (`cg_newdraw.c` around line 2156).
+
+Hide them when Olympics is on. Olympics HUD text (centreprints) stays.
+
+The cgame has to learn that Olympics is on. Prefer something the server already sends (a serverinfo cvar such as `oly_enable`). If game code has to change, do not touch `g_gametype_olympics.c`, because O-01 owns it; use `g_main.c` or `g_olympics.h`, or stop and report.
+
+Files: `code/cgame/*`, plus game files other than `g_gametype_olympics.c` if needed.
+
+## O-03 Headless smoke test of the mode — doing
+
+`check.sh` builds and runs a unit test, but never loads the map in the engine. Add a smoke step:
+- start the engine headless (`com_headless 1` worked on Linux; check macOS, or a dedicated server binary if the Makefile builds one) with `oly_enable 1`;
+- run `devmap oly_stadium race`;
+- check the console shows `olympics: 7 stations` and `olympics: enabled`;
+- step through every event with `oly_event <name>`, checking that none prints an error or crashes;
+- quit within a time limit.
+
+It must not open a window on the user's machine and must not write into the user's game home (use a temporary `fs_homepath`). Wire it into `misc/olympics/check.sh` behind `SKIP_SMOKE=1`.
+
+**Proof:** break something on purpose (an unknown station file, a bad event name) and see the step go red.
+
+Files: `misc/olympics/check.sh`, new files under `misc/olympics/` or `tests/`.
+
+## O-04 Bots: navigation file for oly_stadium — backlog
+
+The map has no `.aas`, so there are no bots. Find or build a bspc (q3map2 does not make AAS). Add `bspc -bsp2aas` to `build_stadium.sh` and pack `maps/oly_stadium.aas`. Check that `addbot` works on the map.
+
+## Need eyes (checked with screenshots on Titan, not by agents)
+
+- **V-01:** the track red is too dark, almost maroon. Use a brighter tinted shader of our own.
+- **V-02:** the stands are in shadow under the roof and look dark.
+- **V-03:** the grass ends abruptly at the sky walls, seen from outside the stadium.
+- **V-04:** the rocket jump scale looks like orange brick.
