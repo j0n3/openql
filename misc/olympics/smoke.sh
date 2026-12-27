@@ -18,10 +18,18 @@
 #                  with no stations)
 #   SMOKE_LOG      console log (default build/olympics-check/smoke.log)
 #   SMOKE_EXPECT_FAIL  proves the test can fail: once the map is up it asks
-#                  for an event that does not exist, and the run passes only
+#                  for an event that does not exist (not with SMOKE_STEAM: there
+#                  a planted config is the error), and the run passes only
 #                  if it fails with a reason that has this text in it
 #   SMOKE_BOT      1: at the end, reload the map in FFA with two bots and check
-#                  they walk (needs maps/oly_stadium.aas in the pk3)
+#                  they walk (needs maps/oly_stadium.aas in the pk3); 0 or
+#                  empty: off
+#   SMOKE_STEAM    1: keep the Steam path, so the real Quake Live configs in it
+#                  and in QL_BASEPATH apply (server.cfg, autoexec.cfg, ...), and
+#                  plant no server.cfg. Prints "  steam: ..." lines with what
+#                  the configs did, and fails if the engine wrote into either.
+#   SMOKE_STEAMPATH  with SMOKE_STEAM, use this Steam path instead of the one
+#                  the engine finds (to test a planted config)
 # Prints "SMOKE OK" or "SMOKE FAIL: <reason>" and exits non zero on failure.
 set -e
 root=$(cd "$(dirname "$0")/../.." && pwd)
@@ -41,6 +49,9 @@ else
     rounds=${SMOKE_ROUNDS:-"longjump:clock sprint:next icefall:next"}
 fi
 log=${SMOKE_LOG:-$root/build/olympics-check/smoke.log}
+[ "$SMOKE_BOT" = 0 ] && SMOKE_BOT=
+steam=${SMOKE_STEAM:-}
+[ "$steam" = 0 ] && steam=
 wait_s=20
 
 expect_fail=${SMOKE_EXPECT_FAIL:-}
@@ -80,10 +91,23 @@ trap 'exit 1' HUP INT TERM PIPE
 mkdir -p "$tmp/home/baseq3" "$(dirname "$log")"
 ln -s "$pk3" "$tmp/home/baseq3/oly_stadium.pk3"
 mkfifo "$tmp/in"
-# A Quake Live server.cfg sets serverstartup (O-15): a dedicated server runs it
-# after the command line, and it must not load another map over the one the
-# command line asked for
-echo 'set serverstartup "map campgrounds ffa"' > "$tmp/home/baseq3/server.cfg"
+if [ -n "$steam" ]; then
+    # the real configs: the Steam path is the engine's own unless given
+    if [ -n "$SMOKE_STEAMPATH" ]; then
+        set -- +set fs_steampath "$SMOKE_STEAMPATH"
+    else
+        set --
+    fi
+    # anything newer than this in the real installs was written by the engine
+    : > "$tmp/marker"
+    sleep 1
+else
+    # A Quake Live server.cfg sets serverstartup (O-15): a dedicated server
+    # runs it after the command line, and it must not load another map over
+    # the one the command line asked for
+    echo 'set serverstartup "map campgrounds ffa"' > "$tmp/home/baseq3/server.cfg"
+    set -- +set fs_steampath ""
+fi
 : > "$log"
 
 # dedicated 1: no client, so no window, renderer, sound or input.
@@ -92,7 +116,7 @@ echo 'set serverstartup "map campgrounds ffa"' > "$tmp/home/baseq3/server.cfg"
 # dir); the engine extracts them into the temporary homepath. The map comes
 # from the command line, as on a real server, so serverstartup must not run.
 timeout 180 "$bin" +set dedicated 1 +set com_build 1 +set net_enabled 0 \
-    +set fs_steampath "" +set fs_homepath "$tmp/home" +set fs_basepath "$QL_BASEPATH" \
+    "$@" +set fs_homepath "$tmp/home" +set fs_basepath "$QL_BASEPATH" \
     +set sv_idleExit 0 +set oly_enable 1 ${SMOKE_BOT:++set bot_enable 1} \
     +devmap oly_stadium race < "$tmp/in" > "$log" 2>&1 &
 pid=$!
@@ -135,7 +159,35 @@ wait_for "--- Common Initialization Complete ---" 1 "engine start"
 [ "$(grep -A1 "^Current search path:" "$log" | sed -n 2p)" = "$tmp/home/baseq3" ] ||
     fail "the engine is not using the temporary homepath $tmp/home"
 wait_for "^olympics: enabled" 1 "'olympics: enabled'"
-grep -q "^execing server.cfg" "$log" || fail "the engine did not run the planted server.cfg"
+if [ -n "$steam" ]; then
+    # what the real configs did: the Steam path, the configs run, and the
+    # cvars they tend to change
+    send "fs_steampath"
+    sleep 0.5
+    sp=$(sed -n 's/^"fs_steampath" is:"\([^"^]*\).*/\1/p' "$log" | tail -1)
+    echo "  steam: path ${sp:-(none found)}"
+    echo "  steam: configs run: $(sed -n 's/^execing //p' "$log" | tr '\n' ' ')"
+    echo "  steam: configs missing: $(sed -n "s/^couldn't exec //p" "$log" | tr '\n' ' ')"
+    for c in g_gametype sv_hostname serverstartup sv_mapPoolFile sv_maxclients bot_enable fs_game; do
+        send "$c"
+    done
+    sleep 1
+    for c in g_gametype sv_hostname serverstartup sv_mapPoolFile sv_maxclients bot_enable fs_game; do
+        if grep -q "^\"$c\" is:" "$log"; then
+            v=\"$(sed -n "s/^\"$c\" is:\"\([^\"]*\)\".*/\1/p" "$log" | tail -1 | sed 's/\^7$//')\"
+        else
+            v="(unset)"
+        fi
+        echo "  steam: $c = $v"
+        [ "$c" = sv_maxclients ] && maxclients=$(echo "$v" | tr -d '"')
+    done
+    grep -E "^olympics: enabled|^serverstartup skipped|^Unknown command|rotation file" "$log" | sed 's/^/  steam: /'
+    # medals need two players (oly_minMedalPlayers), so does the bot step
+    [ "${maxclients:-0}" -ge 2 ] 2> /dev/null ||
+        fail "the real config sets sv_maxclients \"$maxclients\": Olympics needs at least 2 players"
+else
+    grep -q "^execing server.cfg" "$log" || fail "the engine did not run the planted server.cfg"
+fi
 if [ "$stations" = 0 ]; then
     want="^olympics: no station file olympics/maps/oly_stadium.json, 0 stations"
 else
@@ -143,7 +195,8 @@ else
 fi
 grep -q "$want" "$log" ||
     fail "map did not load $stations stations: $(grep "^olympics: .*station" "$log" | head -1 | grep . || echo "no \"olympics: ... station\" line")"
-[ -n "$expect_fail" ] && send "oly_event smoke_expect_fail"
+# with SMOKE_STEAM the error to catch is a planted config, not this event
+[ -n "$expect_fail" ] && [ -z "$steam" ] && send "oly_event smoke_expect_fail"
 
 for e in $events; do
     before=$(grep -c "^Olympics: intro $e (" "$log" || true)
@@ -213,9 +266,10 @@ for r in $rounds; do
     echo "  $e: round ok ($driver)"
 done
 
-# serverstartup from server.cfg must not have loaded another map (O-15)
+# serverstartup from server.cfg must not have loaded another map (O-15), nor
+# a config that loads one itself
 grep "^Server: " "$log" | grep -v -x "Server: oly_stadium" > "$tmp/err" &&
-    fail "serverstartup loaded another map over the command line's: $(head -1 "$tmp/err")"
+    fail "serverstartup or a config loaded another map over the command line's: $(head -1 "$tmp/err")"
 
 if [ -n "$SMOKE_BOT" ]; then
     # Bots stand still in race (no items, no enemies), so this reloads the map
@@ -251,5 +305,13 @@ wait "$pid" || rc=$?
 pid=
 check_errors
 [ $rc -eq 0 ] || fail "engine exit code $rc"
+if [ -n "$steam" ]; then
+    # the real installs are read only: nothing in them may be newer than the run
+    for d in "$QL_BASEPATH" "$sp"; do
+        [ -n "$d" ] && [ -d "$d" ] || continue
+        find "$d" -newer "$tmp/marker" -print 2> /dev/null | head -3 > "$tmp/err"
+        [ -s "$tmp/err" ] && fail "the engine wrote into the real install $d: $(head -1 "$tmp/err")"
+    done
+fi
 [ -n "$expect_fail" ] && { expect_fail=; fail "passed, but SMOKE_EXPECT_FAIL wanted a failure"; }
 echo "SMOKE OK ($(($(date +%s) - started))s, $(echo $events | wc -w | tr -d ' ') events, $(echo $rounds | wc -w | tr -d ' ') rounds, $stations stations)"

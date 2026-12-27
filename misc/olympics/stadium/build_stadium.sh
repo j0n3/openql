@@ -2,11 +2,14 @@
 # Builds oly_stadium.pk3: generates the .map, compiles it with q3map2 and
 # packs the BSP with its Olympics station file.
 #   Q3MAP2=/path/to/q3map2 QL_BASEPATH=/path/with/baseq3 ./build_stadium.sh [outdir]
+# Without Q3MAP2 it takes q3map2 from the PATH, else the one in
+# netradiant-custom ($HOME/src/other/netradiant-custom/install/q3map2).
 # q3map2 runs single threaded: its threads crash on macOS (small stacks).
 #
 # Bots need maps/oly_stadium.aas. With a bspc (BSPC=/path, or mbspc or bspc
-# on the PATH) the script runs -bsp2aas and packs the .aas; without one it
-# warns and builds the pk3 without bots. BSPC=none skips it.
+# on the PATH, or netradiant-custom's install/mbspc) the script runs -bsp2aas
+# and packs the .aas; without one it warns and builds the pk3 without bots.
+# BSPC=none skips it.
 # We use mbspc from netradiant-custom (reads Quake Live BSP 47):
 #   https://github.com/Garux/netradiant-custom, commit 8216133 (tools/mbspc)
 #   make binaries-mbspc            -> install/mbspc
@@ -16,8 +19,19 @@
 set -e
 here=$(cd "$(dirname "$0")" && pwd)
 out=${1:-$here/../../../build/olympics-map}
-Q3MAP2=${Q3MAP2:-q3map2}
 QL_BASEPATH=${QL_BASEPATH:-"$HOME/Library/Application Support/ioquakelive"}
+nrc=$HOME/src/other/netradiant-custom/install
+if [ -z "$Q3MAP2" ]; then
+    Q3MAP2=$(command -v q3map2 || true)
+    [ -n "$Q3MAP2" ] || Q3MAP2=$nrc/q3map2
+fi
+command -v "$Q3MAP2" > /dev/null || { echo "no q3map2 at $Q3MAP2 (set Q3MAP2=/path/to/q3map2)"; exit 1; }
+if [ -z "$BSPC" ]; then
+    BSPC=$(command -v mbspc || command -v bspc || true)
+    [ -z "$BSPC" ] && [ -x "$nrc/mbspc" ] && BSPC=$nrc/mbspc
+fi
+echo "using q3map2 $Q3MAP2"
+echo "using bspc ${BSPC:-none}"
 mkdir -p "$out"
 python3 "$here/gen_stadium.py" "$out"
 cd "$out"
@@ -29,9 +43,6 @@ grep -i "leak" bsp.log && { echo "map leaks, see $out/bsp.log"; exit 1; }
 q -vis -saveprt oly_stadium.map > vis.log
 q -light -fast -samples 2 -patchshadows oly_stadium.map > light.log
 rm -f oly_stadium.aas
-if [ -z "$BSPC" ]; then
-    BSPC=$(command -v mbspc || command -v bspc || true)
-fi
 if [ -n "$BSPC" ] && [ "$BSPC" != none ]; then
     # without -forcesidesvisible mbspc stops with "no entities inside" on this map
     "$BSPC" -threads 1 -optimize -forcesidesvisible -bsp2aas oly_stadium.bsp > aas.log 2>&1 ||
