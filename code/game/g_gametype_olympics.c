@@ -2035,7 +2035,7 @@ static qboolean OLY_RunFormat(void) {
     switch (oly.event->format) {
     case OLY_FMT_HEATS:
         if (level.time >= oly.phaseEnd) {
-            return qtrue;  // oly_next
+            return qtrue;  // the time for all heats is up
         }
         if (oly.heatRestart) {
             oly.heatRestart = qfalse;
@@ -2100,7 +2100,7 @@ static int QDECL OLY_SortEntries(const void *a, const void *b) {
 static void OLY_EndRound(qboolean complete) {
     static const char *places[] = {"^31st^7", "^72nd^7", "^13rd^7"};
     olyEntry_t ranked[OLY_MAX_ENTRIES];
-    char podium[512];
+    char podium[512], table[2048];
     int i, n = 0;
     qboolean medals;
 
@@ -2131,15 +2131,17 @@ static void OLY_EndRound(qboolean complete) {
     qsort(ranked, n, sizeof(ranked[0]), OLY_SortEntries);
     medals = complete && (n >= oly_minMedalPlayers.integer);
 
+    // the chat gets the table per client (OLY_ChatLines): a dedicated console
+    // shows the round's results once, as the log lines below
     G_LogPrintf("Olympics: results %s, %d players\n", oly.key, n);
     if (!n) {
-        PrintMsg(NULL, "^3Olympics:^7 %s ended with no valid marks.\n", oly.event->title);
+        OLY_ChatLines(va("^3Olympics:^7 %s ended with no valid marks.", oly.event->title));
         trap_SendServerCommand(-1, va("cp \"%s\nNo valid marks\"", oly.event->title));
         return;
     }
 
-    PrintMsg(NULL, "^3Olympics: results for %s%s^7\n", oly.event->title,
-             medals ? "" : (complete ? " (no medals: too few players)" : " (round cut short: no medals)"));
+    Com_sprintf(table, sizeof(table), "^3Olympics: results for %s%s^7\n", oly.event->title,
+                medals ? "" : (complete ? " (no medals: too few players)" : " (round cut short: no medals)"));
     Com_sprintf(podium, sizeof(podium), "^3%s^7", oly.event->title);
     for (i = 0; i < n; i++) {
         olyEntry_t *e = &ranked[i];
@@ -2147,8 +2149,8 @@ static void OLY_EndRound(qboolean complete) {
         const char *score = OLY_FormatScore(oly.event->name, e->score);
 
         if (i < 10) {
-            PrintMsg(NULL, "  %2d. %s^7  %s  (%d attempts)%s\n", i + 1, e->name, score, e->attempts,
-                     e->clientNum < 0 ? "  (left)" : "");
+            Q_strcat(table, sizeof(table), va("  %2d. %s^7  %s  (%d attempts)%s\n", i + 1, e->name, score,
+                                              e->attempts, e->clientNum < 0 ? "  (left)" : ""));
         }
         if (i < 3) {
             Q_strcat(podium, sizeof(podium), va("\n%s %s^7  %s", places[i], e->name, score));
@@ -2158,7 +2160,39 @@ static void OLY_EndRound(qboolean complete) {
             OLYR_RoundResult(e->pool, e->recordId, e->name, oly.key, e->attempts, medal);
         }
     }
+    OLY_ChatLines(table);
     trap_SendServerCommand(-1, va("cp \"%s\"", podium));
+}
+
+// Ends the current phase and starts the next one. The frame calls it when a
+// phase's time is up; oly_next calls it at once, so quick calls step one phase
+// each and none is lost or skipped.
+static void OLY_NextPhase(void) {
+    switch (oly.phase) {
+    case OLY_PHASE_IDLE:
+        OLY_StartIntro();
+        break;
+    case OLY_PHASE_INTRO:
+        if (oly_practiceTime.integer > 0) {
+            OLY_StartPractice();
+        } else {
+            OLY_StartActive();
+        }
+        break;
+    case OLY_PHASE_PRACTICE:
+        OLY_StartActive();
+        break;
+    case OLY_PHASE_ACTIVE:
+        OLY_FinishActive();
+        break;
+    case OLY_PHASE_PODIUM:
+        if (OLY_NumPlaying() > 0) {
+            OLY_StartIntro();
+        } else {
+            oly.phase = OLY_PHASE_IDLE;
+        }
+        break;
+    }
 }
 
 void OLY_RunFrame(void) {
@@ -2207,11 +2241,7 @@ void OLY_RunFrame(void) {
     case OLY_PHASE_INTRO:
         OLY_RepeatIntro();
         if (level.time >= oly.phaseEnd) {
-            if (oly_practiceTime.integer > 0) {
-                OLY_StartPractice();
-            } else {
-                OLY_StartActive();
-            }
+            OLY_NextPhase();
         }
         break;
     case OLY_PHASE_PRACTICE:
@@ -2221,7 +2251,7 @@ void OLY_RunFrame(void) {
             trap_SendServerCommand(-1, va("cp \"%s starts in\n^3%d\"", oly.event->title, left));
         }
         if (level.time >= oly.phaseEnd) {
-            OLY_StartActive();
+            OLY_NextPhase();
         }
         break;
     case OLY_PHASE_ACTIVE:
@@ -2233,16 +2263,12 @@ void OLY_RunFrame(void) {
             }
         }
         if (OLY_RunFormat()) {
-            OLY_FinishActive();
+            OLY_NextPhase();
         }
         break;
     case OLY_PHASE_PODIUM:
         if (level.time >= oly.phaseEnd) {
-            if (OLY_NumPlaying() > 0) {
-                OLY_StartIntro();
-            } else {
-                oly.phase = OLY_PHASE_IDLE;
-            }
+            OLY_NextPhase();
         }
         break;
     }
@@ -2609,10 +2635,12 @@ qboolean OLY_ConsoleCommand(const char *cmd) {
     if (!Q_stricmp(cmd, "oly_next")) {
         if (!OLY_Enabled()) {
             G_Printf("olympics is not enabled\n");
-        } else if (oly.phase == OLY_PHASE_IDLE) {
-            OLY_StartIntro();
+        } else if (level.intermissionTime || level.intermissionQueued) {
+            G_Printf("olympics: intermission, no phase to end\n");
+        } else if (level.timePauseBegin) {
+            G_Printf("olympics: the game is paused, unpause it first\n");
         } else {
-            oly.phaseEnd = level.time;  // end the current phase now
+            OLY_NextPhase();  // at once, not on the next frame
         }
         return qtrue;
     }

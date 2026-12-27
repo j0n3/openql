@@ -17,6 +17,9 @@
 #                  longjump:clock sprint:next icefall:next, or longjump:clock
 #                  with no stations)
 #   SMOKE_LOG      console log (default build/olympics-check/smoke.log)
+#   SMOKE_EXPECT_FAIL  proves the test can fail: once the map is up it asks
+#                  for an event that does not exist, and the run passes only
+#                  if it fails with a reason that has this text in it
 # Prints "SMOKE OK" or "SMOKE FAIL: <reason>" and exits non zero on failure.
 set -e
 root=$(cd "$(dirname "$0")/../.." && pwd)
@@ -38,7 +41,16 @@ fi
 log=${SMOKE_LOG:-$root/build/olympics-check/smoke.log}
 wait_s=20
 
-fail() { echo "SMOKE FAIL: $*"; [ -f "$log" ] && { echo "--- last lines of $log"; tail -15 "$log"; }; exit 1; }
+expect_fail=${SMOKE_EXPECT_FAIL:-}
+fail() {
+    if [ -n "$expect_fail" ]; then
+        case "$*" in
+            *"$expect_fail"*) echo "SMOKE OK (failed as expected: $*)"; exit 0 ;;
+        esac
+        expect_fail=
+        set -- "expected a failure with \"$SMOKE_EXPECT_FAIL\", got: $*"
+    fi
+    echo "SMOKE FAIL: $*"; [ -f "$log" ] && { echo "--- last lines of $log"; tail -15 "$log"; }; exit 1; }
 
 [ -x "$bin" ] || fail "no engine at $bin (make release BUILD_CLIENT=1)"
 [ -f "$pk3" ] || fail "no map pk3 at $pk3 (build_stadium.sh)"
@@ -89,9 +101,10 @@ check_errors() {
     if grep -n -E "^\*\*\*\*\*\*|^ERROR:|Sys_Error|Segmentation|usage: oly_event|olympics: (could not parse|unknown event)|has a bad size|olympics is not enabled" "$log" > "$tmp/err"; then
         fail "error in the console: $(head -1 "$tmp/err")"
     fi
-    # noise a dedicated Olympics server must not print (O-10): files it does
-    # not need, and the intro's rules echoed next to its log line
-    if grep -n -E "rotation file not found: mappool\.txt|file not found: access\.txt|^broadcast: print .*next event is" "$log" > "$tmp/err"; then
+    # noise a dedicated Olympics server must not print (O-10, O-11): files it
+    # does not need, and the intro's rules or the round's results echoed next
+    # to their log lines
+    if grep -n -E "rotation file not found: mappool\.txt|file not found: access\.txt|^broadcast: print .*(next event is|ended with no valid marks|Olympics: results for)" "$log" > "$tmp/err"; then
         fail "noise in the console: $(head -1 "$tmp/err")"
     fi
 }
@@ -122,6 +135,7 @@ else
 fi
 grep -q "$want" "$log" ||
     fail "map did not load $stations stations: $(grep "^olympics: .*station" "$log" | head -1 | grep . || echo "no \"olympics: ... station\" line")"
+[ -n "$expect_fail" ] && send "oly_event smoke_expect_fail"
 
 for e in $events; do
     before=$(grep -c "^Olympics: intro $e (" "$log" || true)
@@ -158,8 +172,9 @@ for r in $rounds; do
     done
     send "oly_event $e"
     wait_for "^Olympics: intro $e \\(" $((b_intro + 1)) "intro of $e (round)"
-    # oly_next is only sent once the last phase's log line is out: it takes
-    # effect on the next server frame, and an extra one would skip a phase
+    # oly_next ends the phase at once (O-11): two quick ones step from the
+    # intro through practice to the competition, neither lost nor skipped
+    [ "$driver" = next ] && { send "oly_next"; send "oly_next"; }
     for phase in practice active podium; do
         eval "want=\$((b_$phase + 1))"
         if [ "$driver" = next ] && [ "$phase" = podium ]; then
@@ -170,15 +185,13 @@ for r in $rounds; do
                 n=$((n + 1))
             done
             [ "$(count "^Olympics: podium $e \\(")" -lt "$want" ] && send "oly_next"
-        elif [ "$driver" = next ]; then
-            send "oly_next"
         fi
         wait_for "^Olympics: $phase $e \\(" "$want" "$phase of $e"
     done
     wait_for "^Olympics: results $e@" $((b_results + 1)) "results of $e"
     # nobody is there for the next intro: the podium leaves the round idle
-    # (oly_next takes effect on the next server frame, so it is sent once: a
-    # second one on an idle round would start the next event's intro)
+    # (oly_next is sent once: a second one on an idle round would start the
+    # next event's intro)
     [ "$driver" = next ] && send "oly_next"
     n=0
     while [ "$(count "^olympics: idle, ")" -le "$b_idle" ]; do
@@ -201,4 +214,5 @@ wait "$pid" || rc=$?
 pid=
 check_errors
 [ $rc -eq 0 ] || fail "engine exit code $rc"
+[ -n "$expect_fail" ] && { expect_fail=; fail "passed, but SMOKE_EXPECT_FAIL wanted a failure"; }
 echo "SMOKE OK ($(($(date +%s) - started))s, $(echo $events | wc -w | tr -d ' ') events, $(echo $rounds | wc -w | tr -d ' ') rounds, $stations stations)"
