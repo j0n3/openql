@@ -21,6 +21,14 @@ case "$(uname -s)" in
     Darwin) plat=darwin-$(uname -m) ;;
     *) plat=linux-$(uname -m) ;;
 esac
+# the stock Quake Live install (read only), for build_stadium.sh and smoke.sh
+if [ -z "$QL_BASEPATH" ]; then
+    case "$(uname -s)" in
+        Darwin) QL_BASEPATH="$HOME/Library/Application Support/ioquakelive" ;;
+        *) QL_BASEPATH="$HOME/.steam/steam/steamapps/common/Quake Live" ;;
+    esac
+fi
+export QL_BASEPATH
 log=${CHECK_LOG_DIR:-$root/build}/olympics-check
 mkdir -p "$log"
 
@@ -65,6 +73,12 @@ if [ -z "$SKIP_MAP" ]; then
     misc/olympics/stadium/build_stadium.sh "$root/build/olympics-map" > "$log/map.log" 2>&1 ||
         { tail -20 "$log/map.log"; echo "FAIL: stadium map"; exit 1; }
     sed -n 's/^using /  /p; /^warning:/p' "$log/map.log"
+    # O-18: the landing flag's opaque shader, by the name the cgame asks for
+    flagshader=$(sed -n 's/^#define OLY_FLAG_SHADER "\(.*\)"$/\1/p' code/game/bg_public.h)
+    [ -n "$flagshader" ] && unzip -p "$root/build/olympics-map/oly_stadium.pk3" scripts/oly_stadium.shader |
+        grep -q -x "$flagshader" ||
+        { echo "FAIL: the stadium pk3 has no shader \"$flagshader\" (OLY_FLAG_SHADER, gen_stadium.py SHADERS)"; exit 1; }
+    echo "  flag shader: $flagshader"
 fi
 if [ -z "$SKIP_SMOKE" ]; then
     echo "== engine"

@@ -6,7 +6,12 @@
 # Needs the engine and game modules built (make release BUILD_CLIENT=1) and the
 # map pk3 (build_stadium.sh). Reads the stock Quake Live pak from QL_BASEPATH
 # (read only); everything the engine writes goes to a temporary homepath.
-#   QL_BASEPATH    dir with baseq3/pak00.pk3 (default as in build_stadium.sh)
+#   QL_BASEPATH    dir with baseq3/pak00.pk3 (default as in build_stadium.sh:
+#                  the ioquakelive folder on macOS, the Steam Quake Live
+#                  folder on Linux). The engine gets a staged copy of it as
+#                  fs_basepath: links to everything in its baseq3 plus the
+#                  build's iobin.pk3, which the engine only takes from
+#                  fs_basepath (or the binary's folder, on macOS only).
 #   SMOKE_EVENTS   events to step through (default: the whole playlist, or
 #                  the events that need no station when SMOKE_STATIONS is 0)
 #   SMOKE_STATIONS station count the map must load (default 7). With 0 the pk3
@@ -42,7 +47,13 @@ case "$(uname -s)" in
 esac
 bin=$root/build/release-$plat/openql.$(uname -m)
 pk3=${1:-$root/build/olympics-map/oly_stadium.pk3}
-QL_BASEPATH=${QL_BASEPATH:-"$HOME/Library/Application Support/ioquakelive"}
+if [ -z "$QL_BASEPATH" ]; then
+    case "$(uname -s)" in
+        Darwin) QL_BASEPATH="$HOME/Library/Application Support/ioquakelive" ;;
+        *) QL_BASEPATH="$HOME/.steam/steam/steamapps/common/Quake Live" ;;
+    esac
+fi
+iobin=$root/build/release-$plat/baseq3/iobin.pk3
 stations=${SMOKE_STATIONS:-7}
 if [ "$stations" = 0 ]; then
     events=${SMOKE_EVENTS:-"longjump strafe rjhigh"}
@@ -71,6 +82,7 @@ fail() {
 [ -x "$bin" ] || fail "no engine at $bin (make release BUILD_CLIENT=1)"
 [ -f "$pk3" ] || fail "no map pk3 at $pk3 (build_stadium.sh)"
 [ -f "$QL_BASEPATH/baseq3/pak00.pk3" ] || fail "no Quake Live pak at $QL_BASEPATH/baseq3/pak00.pk3 (set QL_BASEPATH)"
+[ -f "$iobin" ] || fail "no game modules at $iobin (make release)"
 command -v timeout > /dev/null || fail "needs timeout (coreutils)"
 
 tmpdir=${TMPDIR:-/tmp}
@@ -91,8 +103,17 @@ cleanup() {
 trap cleanup EXIT
 trap 'exit 1' HUP INT TERM PIPE
 
-mkdir -p "$tmp/home/baseq3" "$(dirname "$log")"
+mkdir -p "$tmp/home/baseq3" "$tmp/base/baseq3" "$(dirname "$log")"
 ln -s "$pk3" "$tmp/home/baseq3/oly_stadium.pk3"
+# The staged basepath: the real install's baseq3 (pak00.pk3, and its configs
+# for SMOKE_STEAM) as links, plus the build's iobin.pk3. Off macOS the engine
+# has no fs_apppath, so this is the only way it finds the game modules.
+for f in "$QL_BASEPATH"/baseq3/* "$QL_BASEPATH"/baseq3/.[!.]*; do
+    [ -e "$f" ] || continue
+    case "${f##*/}" in iobin.pk3) continue ;; esac
+    ln -s "$f" "$tmp/base/baseq3/${f##*/}"
+done
+ln -s "$iobin" "$tmp/base/baseq3/iobin.pk3"
 mkfifo "$tmp/in"
 if [ -n "$steam" ]; then
     # the real configs: the Steam path is the engine's own unless given
@@ -115,11 +136,11 @@ fi
 
 # dedicated 1: no client, so no window, renderer, sound or input.
 # com_build 1: no Steam game server and no workshop. net_enabled 0: no sockets.
-# The game modules come from the build's iobin.pk3 (fs_apppath is the binary's
-# dir); the engine extracts them into the temporary homepath. The map comes
+# The game modules come from the build's iobin.pk3 (linked into the staged
+# basepath); the engine extracts them into the temporary homepath. The map comes
 # from the command line, as on a real server, so serverstartup must not run.
 timeout 180 "$bin" +set dedicated 1 +set com_build 1 +set net_enabled 0 \
-    "$@" +set fs_homepath "$tmp/home" +set fs_basepath "$QL_BASEPATH" \
+    "$@" +set fs_homepath "$tmp/home" +set fs_basepath "$tmp/base" \
     +set sv_idleExit 0 +set oly_enable 1 ${SMOKE_BOT:++set bot_enable 1} \
     +devmap oly_stadium race < "$tmp/in" > "$log" 2>&1 &
 pid=$!
@@ -212,6 +233,33 @@ done
 
 # count <grep -E pattern>: matching lines in the log so far
 count() { grep -c -E -e "$1" "$log" || true; }
+# gamestate <when>: Olympics never leaves the warmup (O-12), so g_gameState
+# must stay PRE_GAME: no countdown, no match, no timelimit (O-18)
+gamestate() {
+    b=$(count '^"g_gameState" is:')
+    send "g_gameState"
+    wait_for '^"g_gameState" is:' $((b + 1)) "g_gameState ($1)"
+    gs=$(sed -n 's/^"g_gameState" is:"\([^"^]*\).*/\1/p' "$log" | tail -1)
+    [ "$gs" = PRE_GAME ] || fail "g_gameState is \"$gs\" $1, not PRE_GAME"
+}
+# to_idle <event>: oly_next through the phases of a round with nobody in it
+# (an elimination ends by itself) until oly_status says idle
+to_idle() {
+    b=$(count "^olympics: idle, ")
+    n=0
+    while [ "$(count "^olympics: idle, ")" -le "$b" ]; do
+        [ $n -lt 20 ] || fail "round of $1 did not reach idle with oly_next"
+        send "oly_status"
+        sleep 0.3
+        [ "$(count "^olympics: idle, ")" -gt "$b" ] && break
+        send "oly_next"
+        sleep 0.3
+        check_errors
+        alive || fail "engine died stepping $1 to idle"
+        n=$((n + 1))
+    done
+}
+gamestate "at the start"
 # A whole round with nobody playing. Every phase has its own log line; the
 # podium leaves the round idle, as nobody is there for the next intro.
 for r in $rounds; do
@@ -269,6 +317,32 @@ for r in $rounds; do
     echo "  $e: round ok ($driver)"
 done
 
+gamestate "after the rounds"
+
+# O-18: oly_next on an idle round starts the next event of oly_playlist. Two
+# events (both need no station): the first oly_next starts one of them, and
+# after that round the next one starts the other.
+send "set oly_playlist strafe rjhigh"
+send "set oly_rotation playlist"
+for c in oly_introTime oly_practiceTime oly_roundTime oly_podiumTime; do send "set $c 600"; done
+to_idle "the last round"
+b=$(count "^Olympics: intro (strafe|rjhigh) \\(")
+send "oly_next"
+wait_for "^Olympics: intro (strafe|rjhigh) \\(" $((b + 1)) "intro of a playlist event after oly_next on an idle round"
+first=$(sed -n -E 's/^Olympics: intro (strafe|rjhigh) \(.*/\1/p' "$log" | tail -1)
+to_idle "$first"
+b=$(count "^Olympics: intro (strafe|rjhigh) \\(")
+send "oly_next"
+wait_for "^Olympics: intro (strafe|rjhigh) \\(" $((b + 1)) "the next playlist event after oly_next on an idle round"
+second=$(sed -n -E 's/^Olympics: intro (strafe|rjhigh) \(.*/\1/p' "$log" | tail -1)
+[ -n "$first" ] && [ -n "$second" ] && [ "$first" != "$second" ] ||
+    fail "oly_next on an idle round did not go on down oly_playlist (\"$first\", then \"$second\")"
+echo "  playlist: oly_next from idle started $first, then $second"
+to_idle "$second"
+send "reset oly_playlist"
+send "reset oly_rotation"
+gamestate "after the playlist"
+
 # serverstartup from server.cfg must not have loaded another map (O-15), nor
 # a config that loads one itself
 grep "^Server: " "$log" | grep -v -x "Server: oly_stadium" > "$tmp/err" &&
@@ -304,6 +378,7 @@ if [ -n "$SMOKE_BOT" ]; then
     send "oly_next"
     send "oly_next"
     wait_for "^Olympics: active longjump \\(" $((b_active + 1)) "competition with the bots"
+    gamestate "after ready-up with bots"
     echo "  bots: all ready, no map_restart, the round went on"
 
     # O-13: the bots run the events. A pilot in the game module drives them

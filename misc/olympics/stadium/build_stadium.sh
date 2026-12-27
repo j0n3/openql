@@ -19,7 +19,12 @@
 set -e
 here=$(cd "$(dirname "$0")" && pwd)
 out=${1:-$here/../../../build/olympics-map}
-QL_BASEPATH=${QL_BASEPATH:-"$HOME/Library/Application Support/ioquakelive"}
+if [ -z "$QL_BASEPATH" ]; then
+    case "$(uname -s)" in
+        Darwin) QL_BASEPATH="$HOME/Library/Application Support/ioquakelive" ;;
+        *) QL_BASEPATH="$HOME/.steam/steam/steamapps/common/Quake Live" ;;
+    esac
+fi
 nrc=$HOME/src/other/netradiant-custom/install
 if [ -z "$Q3MAP2" ]; then
     Q3MAP2=$(command -v q3map2 || true)

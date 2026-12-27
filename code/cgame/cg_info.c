@@ -163,6 +163,8 @@ void CG_DrawInformation(void) {
     } else {
         gametypeName = "Unknown Gametype";
     }
+    // race with oly_enable is the Olympics, not a race
+    gametypeName = CG_OlympicsGametypeName(cgs.olympics, gametypeName);
     w = CG_DrawTextWidth(gametypeName, 0.8f, 0, 0);
     CG_DrawText((float)(620 - w), 20 + CG_DrawTextCapHeight(0.8f, 0), 0, 0.8f, colorWhite, gametypeName, 0, 0,
                 ITEM_TEXTSTYLE_NORMAL);

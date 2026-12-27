@@ -288,4 +288,13 @@ static ID_INLINE qboolean OLY_AssignMedals(const qboolean *bot, int n, qboolean 
     return qtrue;
 }
 
+// The flags (station markers and the long jump landing flag) are flat quads
+// in the model's XZ plane: at a run's own yaw they are edge-on to a player
+// looking down the runway, so they turn 90 degrees to face it.
+#define OLY_FLAG_TURN 90.0f
+
+static ID_INLINE float OLY_FlagYaw(float runYaw) {
+    return AngleNormalize360(runYaw + OLY_FLAG_TURN);
+}
+
 #endif

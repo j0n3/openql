@@ -154,4 +154,51 @@ static ID_INLINE void CG_OlympicsHeader(const cgOlympicsCur_t *cur, char *buf, i
                 !strcmp(cur->phase, "practice") ? " (practice)" : "");
 }
 
+// The loading screen's gametype name: "Olympics" on an Olympics server,
+// else the gametype's own (name).
+static ID_INLINE const char *CG_OlympicsGametypeName(qboolean olympics, const char *name) {
+    return olympics ? "Olympics" : name;
+}
+
+// The HUD line: the event's title (or name) and its phase, "Long jump -
+// practice". Empty between rounds (idle) and with no event. A phase this
+// cgame does not know shows the title alone.
+static ID_INLINE void CG_OlympicsHudLine(const cgOlympicsCur_t *cur, char *buf, int size) {
+    static const char *const phases[][2] = {
+        {"intro", "intro"}, {"practice", "practice"}, {"active", "competition"}, {"podium", "podium"},
+    };
+    const char *title, *phase = NULL;
+    int i;
+
+    if (!cur || !cur->event[0] || !strcmp(cur->phase, "idle")) {
+        Com_sprintf(buf, size, "%s", "");
+        return;
+    }
+    title = cur->title[0] ? cur->title : cur->event;
+    for (i = 0; i < (int)(sizeof(phases) / sizeof(phases[0])); i++) {
+        if (!strcmp(cur->phase, phases[i][0])) {
+            phase = phases[i][1];
+        }
+    }
+    if (phase) {
+        Com_sprintf(buf, size, "%s - %s", title, phase);
+    } else {
+        Com_sprintf(buf, size, "%s", title);
+    }
+}
+
+// An Olympics flag (generic1 tagged OLY_FLAG_STATIC by the game): drawn at
+// its own yaw, not spun, bobbed or hidden as a race checkpoint flag.
+static ID_INLINE qboolean CG_OlympicsStaticFlag(qboolean olympics, int generic1) {
+    return olympics && (generic1 & OLY_FLAG_STATIC) ? qtrue : qfalse;
+}
+
+// The custom shader for an Olympics flag: the map's opaque flag shader
+// (OLY_FLAG_SHADER, from the map pk3) for flags tagged OLY_FLAG_OPAQUE.
+// 0 keeps the model's own shader: other flags, or a map without the shader
+// (trap_R_RegisterShader returns 0 then).
+static ID_INLINE qhandle_t CG_OlympicsFlagShader(qboolean olympics, int generic1, qhandle_t opaque) {
+    return olympics && (generic1 & OLY_FLAG_OPAQUE) ? opaque : 0;
+}
+
 #endif
