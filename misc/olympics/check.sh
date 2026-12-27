@@ -67,6 +67,9 @@ cc tests/renderer_overbright_regression.c -Icode/qcommon -o build/renderer-overb
     { tail -20 "$log/overbright-build.log"; echo "FAIL: renderer overbright regression build"; exit 1; }
 build/renderer-overbright-test > "$log/overbright.log" 2>&1 ||
     { tail -20 "$log/overbright.log"; echo "FAIL: renderer overbright regression"; exit 1; }
+# R-02: the test above models the skybox colour; this ties it to the code
+awk '/^static void DrawSkySide/,/^}/' code/renderergl2/tr_sky.c | grep -q 'color\[2\] = tr.identityLight;' ||
+    { echo "FAIL: opengl2 DrawSkySide no longer draws the skybox at tr.identityLight (R-02)"; exit 1; }
 
 if [ -z "$SKIP_MAP" ]; then
     echo "== stadium map"

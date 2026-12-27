@@ -14,6 +14,12 @@
  *
  * -DR01_OLD_LOGIC models opengl2 and the colour correct scale as they were
  * before R-01; the test must fail then.
+ *
+ * R-02: the skybox shows its texels as they are, so its colour times the
+ * screen scale must be 1.0 in every combination: the skybox draw colour is
+ * tr.identityLight (opengl1 RB_StageIteratorSky qglColor4f, opengl2
+ * DrawSkySide UNIFORM_BASECOLOR).  -DR02_OLD_LOGIC models opengl2's skybox
+ * before R-02 (a base colour of 1.0); the test must fail then.
  */
 #include "../code/qcommon/q_shared.h"
 #include "../code/renderercommon/tr_overbright.h"
@@ -26,6 +32,7 @@ typedef struct {
 typedef struct {
     int bits;      /* tr.overbrightBits: the lightmaps are 1 / 2^bits dark */
     float screen;  /* what the last colour step multiplies the screen by */
+    float sky;     /* a skybox texel of 1.0 on the screen */
 } result_t;
 
 static float ColorCorrectScale(const combo_t* c, int effectiveBits) {
@@ -59,6 +66,8 @@ static result_t Gl1(const combo_t* c) {
     } else {
         r.screen = RampScale(c, r.bits);
     }
+    /* tr_image.c tr.identityLight, tr_sky.c RB_StageIteratorSky qglColor4f */
+    r.sky = R_OverbrightIdentityLight(r.bits) * r.screen;
     return r;
 }
 
@@ -90,6 +99,12 @@ static result_t Gl2(const combo_t* c) {
     } else {
         r.screen = RampScale(c, r.bits);
     }
+    /* tr_sky.c DrawSkySide UNIFORM_BASECOLOR */
+#ifdef R02_OLD_LOGIC
+    r.sky = 1.0f * r.screen;
+#else
+    r.sky = R_OverbrightIdentityLight(r.bits) * r.screen;
+#endif
     return r;
 }
 
@@ -101,9 +116,9 @@ static void Check(int ok, const combo_t* c, const char* what, result_t a, result
     }
     failures++;
     printf("FAIL %s: post %d cc %d fbo %d r_overBrightBits %d hwgamma %d fullscreen %d colorbits %d"
-           " -> gl1 bits %d screen x%g, gl2 bits %d screen x%g\n",
+           " -> gl1 bits %d screen x%g sky %g, gl2 bits %d screen x%g sky %g\n",
            what, c->post, c->colorCorrect, c->fbo, c->bits, c->hardwareGamma, c->fullscreen, c->colorBits,
-           a.bits, a.screen, b.bits, b.screen);
+           a.bits, a.screen, a.sky, b.bits, b.screen, b.sky);
 }
 
 int main(void) {
@@ -130,6 +145,8 @@ int main(void) {
         Check(g1.screen == g2.screen, &c, "gl1 and gl2 scale the screen differently", g1, g2);
         Check(g1.screen == R_OverbrightScale(g1.bits), &c, "gl1 screen scale is not the lightmap scale", g1, g2);
         Check(g2.screen == R_OverbrightScale(g2.bits), &c, "gl2 screen scale is not the lightmap scale", g1, g2);
+        Check(g1.sky == 1.0f, &c, "gl1 skybox is not its texels", g1, g2);
+        Check(g2.sky == 1.0f, &c, "gl2 skybox is not its texels", g1, g2);
 
         /* with an FBO nothing can drop the bits: only the colour depth clamps */
         maxBits = c.colorBits > 16 ? 2 : 1;
@@ -146,6 +163,8 @@ int main(void) {
     Check(R_OverbrightBits(-1, 1, 0, 0, 32) == 0, &c, "negative bits clamp to 0", Gl1(&c), Gl2(&c));
     Check(!R_OverbrightWantsFbo(1, 1, 1, 32), &c, "fullscreen hardware gamma needs no FBO", Gl1(&c), Gl2(&c));
     Check(R_OverbrightWantsFbo(1, 1, 0, 32), &c, "windowed needs the FBO", Gl1(&c), Gl2(&c));
+    Check(R_OverbrightIdentityLight(0) == 1.0f && R_OverbrightIdentityLight(1) == 0.5f &&
+          R_OverbrightIdentityLight(2) == 0.25f, &c, "identityLight is 1 / 2^bits", Gl1(&c), Gl2(&c));
     Check(!R_OverbrightWantsFbo(0, 0, 0, 32), &c, "no overbright needs no FBO", Gl1(&c), Gl2(&c));
 
     if (failures) {

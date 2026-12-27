@@ -1888,7 +1888,7 @@ void R_SetColorMappings( void ) {
 	tr.overbrightBits = R_OverbrightBits( r_overBrightBits->integer, postGamma, glConfig.deviceSupportsGamma,
 		glConfig.isFullscreen, glConfig.colorBits );
 
-	tr.identityLight = 1.0f / ( 1 << tr.overbrightBits );
+	tr.identityLight = R_OverbrightIdentityLight( tr.overbrightBits );
 	tr.identityLightByte = 255 * tr.identityLight;
 
 	if ( r_intensity->value <= 1.0f ) {

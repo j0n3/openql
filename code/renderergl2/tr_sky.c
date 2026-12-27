@@ -327,10 +327,13 @@ static void DrawSkySide(struct image_s* image, const int mins[2], const int maxs
 
         GLSL_SetUniformMat4(sp, UNIFORM_MODELVIEWPROJECTIONMATRIX, glState.modelviewProjection);
 
+        // the skybox shows its texels as they are: 1 / 2^overbrightBits, as
+        // opengl1's qglColor4f(tr.identityLight, ...) in RB_StageIteratorSky,
+        // so the final colour step's 2^bits brings it back (R-02)
         color[0] =
             color[1] =
-                color[2] =
-                    color[3] = 1.0f;
+                color[2] = tr.identityLight;
+        color[3] = 1.0f;
         GLSL_SetUniformVec4(sp, UNIFORM_BASECOLOR, color);
 
         color[0] =
