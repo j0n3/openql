@@ -113,6 +113,8 @@ LJ_LINE = -576
 LJ_RUNWAY = (LANE_X0, LJ_Y[0], LJ_LINE - 16, LJ_Y[1])
 LJ_BOARD = (LJ_LINE - 16, LJ_Y[0], LJ_LINE, LJ_Y[1])
 LJ_PIT = (LJ_LINE, LJ_Y[0], LJ_LINE + 1664, LJ_Y[1])
+PIT_MARK_STEP = 32                       # a distance line across the pits every metre from the take-off line
+PIT_MARK_THIN, PIT_MARK_WIDE = 2, 6      # line widths; the wide one every 5 m
 SJ_Y = (-256, 256)                       # strafe jump lane
 SJ_START = -3008
 SJ_GATE = SJ_START + 3904
@@ -451,7 +453,23 @@ def build_basement(m):
 
 
 # ---------------------------------------------------------------- build
-INFIELD_PAVED = [
+def pit_marks(line, pit):
+    """White distance lines across a pit, flush with the sand like the boards:
+    one every metre from the take-off line, a wider one every 5 m."""
+    marks = []
+    k = 1
+    while True:
+        half = (PIT_MARK_WIDE if k % 5 == 0 else PIT_MARK_THIN) // 2
+        x = line + PIT_MARK_STEP * k
+        if x + half > pit[2] - PIT_MARK_STEP // 2:
+            return marks
+        marks.append((x - half, pit[1], x + half, pit[3]))
+        k += 1
+
+
+PIT_MARKS = pit_marks(LJ_LINE, LJ_PIT) + pit_marks(PJ_LINE, PJ_PIT)
+
+INFIELD_PAVED = [(r, T["line"]) for r in PIT_MARKS] + [
     (LOBBY, T["lobby"]),
     (PJ_PAD, T["jumppad"]), (PJ_BOARD, T["line"]), (PJ_RUNWAY, T["track"]), (PJ_PIT, T["sand"]),
     (LJ_BOARD, T["line"]), (LJ_RUNWAY, T["track"]), (LJ_PIT, T["sand"]),
@@ -693,6 +711,10 @@ def write_plan(path, plats):
     for r, t in reversed(INFIELD_PAVED):
         rect(r, *G, {T["lobby"]: "#b9c4cf", T["jumppad"]: "#3a8f3a", T["line"]: "#fff", T["track"]: "#c0503a",
                      T["sand"]: "#ead9a8", T["apron"]: "#bdb8ae"}[t])
+    for r in PIT_MARKS:  # too thin to fill at this scale: drawn as lines
+        x = pad + ((r[0] + r[2]) / 2 - HX0) * S
+        out.append('<line x1="%.1f" y1="%.1f" x2="%.1f" y2="%.1f" stroke="#fff" stroke-width="%.1f"/>'
+                   % (x, g + (HY1 - r[3]) * S, x, g + (HY1 - r[1]) * S, 0.8 if r[2] - r[0] > PIT_MARK_THIN else 0.3))
     rect(STAIRWELL, *G, "#8a8f96")
     rect(RJ_SCALE, *G, "#222")
     for hx in HU_HURDLES:

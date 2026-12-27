@@ -3,6 +3,7 @@
 //
 // File: olympics/players/<steamid>.json (verified Steam ids)
 //       olympics/unverified/players/<steamid>.json (oly_requireSteamAuth 0)
+//       olympics/unverified/guid/<16 hex digits>.json (no Steam id: cl_guid)
 // Key:  <event>@<map or *>#r<rules version>-<physics hash>
 
 #include "g_local.h"
@@ -44,17 +45,30 @@ static olyPlayerFile_t olyFile;
 static char olyFileBuf[OLYR_FILE_MAX + 1];
 
 static const char *OLYR_Dir(olyPool_t pool) {
-    return pool == OLY_POOL_VERIFIED ? "olympics/players" : "olympics/unverified/players";
+    switch (pool) {
+    case OLY_POOL_VERIFIED: return "olympics/players";
+    case OLY_POOL_GUID: return "olympics/unverified/guid";
+    default: return "olympics/unverified/players";
+    }
+}
+
+// A player's file name: Steam ids in decimal, guid ids as 16 hex digits.
+static const char *OLYR_FileName(olyPool_t pool, uint64_t id) {
+    return pool == OLY_POOL_GUID ? va("%016llx", (unsigned long long)id) : va("%llu", (unsigned long long)id);
+}
+
+static uint64_t OLYR_IdFromFileName(olyPool_t pool, const char *name) {
+    return (uint64_t)strtoull(name, NULL, pool == OLY_POOL_GUID ? 16 : 10);
 }
 
 static const char *OLYR_Path(olyPool_t pool, uint64_t steamId) {
-    return va("%s/%llu.json", OLYR_Dir(pool), (unsigned long long)steamId);
+    return va("%s/%s.json", OLYR_Dir(pool), OLYR_FileName(pool, steamId));
 }
 
 // A copy written before every save: if the server dies while the main file
 // is half written, the copy still holds the same, complete content.
 static const char *OLYR_BackupPath(olyPool_t pool, uint64_t steamId) {
-    return va("%s/%llu.bak", OLYR_Dir(pool), (unsigned long long)steamId);
+    return va("%s/%s.bak", OLYR_Dir(pool), OLYR_FileName(pool, steamId));
 }
 
 typedef enum {
@@ -187,7 +201,11 @@ static void OLYR_Save(olyPool_t pool, const olyPlayerFile_t *pf) {
 
     J_Reset();
     root = J_Object();
-    J_SetString(root, "steamId", va("%llu", (unsigned long long)pf->steamId));
+    if (pool == OLY_POOL_GUID) {
+        J_SetString(root, "guid", OLYR_FileName(pool, pf->steamId));
+    } else {
+        J_SetString(root, "steamId", va("%llu", (unsigned long long)pf->steamId));
+    }
     J_SetString(root, "lastName", pf->lastName);
     pbs = J_Object();
     for (i = 0; i < pf->numPB; i++) {
@@ -316,7 +334,7 @@ static void OLYR_RebuildPool(olyPool_t pool) {
     for (i = 0; i < numFiles; i++) {
         int nameLen = (int)strlen(name);
 
-        uint64_t steamId = (uint64_t)strtoull(name, NULL, 10);
+        uint64_t steamId = OLYR_IdFromFileName(pool, name);
 
         if (steamId && OLYR_Load(pool, steamId, &olyFile) == OLYR_FILE_OK) {
             players++;
@@ -329,7 +347,8 @@ static void OLYR_RebuildPool(olyPool_t pool) {
     }
     if (players) {
         G_Printf("olympics: %d %s player files, %d record keys\n", players,
-                 pool == OLY_POOL_VERIFIED ? "verified" : "unverified", olyNumBoards[pool]);
+                 pool == OLY_POOL_VERIFIED ? "verified" : pool == OLY_POOL_GUID ? "guid" : "unverified",
+                 olyNumBoards[pool]);
     }
 }
 
@@ -451,7 +470,7 @@ void OLYR_PrintPersonalBests(gentity_t *ent, olyPool_t pool, uint64_t steamId, c
         return;
     }
     trap_SendServerCommand(clientNum, va("print \"Personal bests%s (medals: %d gold, %d silver, %d bronze)\n\"",
-                                         pool == OLY_POOL_VERIFIED ? "" : " (unverified)", olyFile.gold,
+                                         pool == OLY_POOL_VERIFIED ? "" : pool == OLY_POOL_GUID ? " (no Steam id)" : " (unverified)", olyFile.gold,
                                          olyFile.silver, olyFile.bronze));
     for (i = 0; i < olyFile.numPB; i++) {
         const olyPB_t *pb = &olyFile.pb[i];
