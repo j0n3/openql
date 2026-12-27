@@ -267,13 +267,14 @@ static ID_INLINE qboolean OLY_BotJumpNow(float lineDist, float speed, float fram
 
 // Round medals for a ranking, best first: only people get them, and only
 // people count for the minimum (bots run the events but never take a medal
-// from anyone). medal[i] gets an olyMedal_t for ranked[i]. Returns whether
-// medals were given at all.
+// from anyone). medal[i] gets an olyMedal_t for ranked[i], by value (this
+// header is used without g_olympics.h): 0 none, 1 gold, 2 silver, 3 bronze.
+// Returns whether medals were given at all.
 static ID_INLINE qboolean OLY_AssignMedals(const qboolean *bot, int n, qboolean complete, int minPlayers, int *medal) {
     int i, people = 0, place = 0;
 
     for (i = 0; i < n; i++) {
-        medal[i] = OLY_MEDAL_NONE;
+        medal[i] = 0;
         people += !bot[i];
     }
     if (!complete || people < minPlayers) {
@@ -281,7 +282,7 @@ static ID_INLINE qboolean OLY_AssignMedals(const qboolean *bot, int n, qboolean 
     }
     for (i = 0; i < n && place < 3; i++) {
         if (!bot[i]) {
-            medal[i] = OLY_MEDAL_GOLD + place++;
+            medal[i] = 1 + place++;
         }
     }
     return qtrue;
