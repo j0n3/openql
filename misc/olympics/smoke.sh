@@ -17,7 +17,8 @@
 #                  longjump:clock sprint:next icefall:next, or longjump:clock
 #                  with no stations)
 #   SMOKE_LOG      console log (default build/olympics-check/smoke.log)
-#   SMOKE_BOT      1: also add a bot and check it moves (needs the .aas in the pk3)
+#   SMOKE_BOT      1: at the end, reload the map in FFA with two bots and check
+#                  they walk (needs maps/oly_stadium.aas in the pk3)
 # Prints "SMOKE OK" or "SMOKE FAIL: <reason>" and exits non zero on failure.
 set -e
 root=$(cd "$(dirname "$0")/../.." && pwd)
