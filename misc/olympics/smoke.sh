@@ -14,7 +14,8 @@
 #                  fs_basepath (or the binary's folder, on macOS only).
 #   SMOKE_EVENTS   events to step through (default: the whole playlist, or
 #                  the events that need no station when SMOKE_STATIONS is 0)
-#   SMOKE_STATIONS station count the map must load (default 7). With 0 the pk3
+#   SMOKE_STATIONS station count the map must load (default: as many as the
+#                  pk3's olympics/maps/oly_stadium.json lists). With 0 the pk3
 #                  must have no olympics/maps/oly_stadium.json, and the mode
 #                  must say so.
 #   SMOKE_ROUNDS   whole rounds, as event:driver; driver "clock" runs on 1 s
@@ -61,12 +62,15 @@ if [ -z "$QL_BASEPATH" ]; then
     esac
 fi
 iobin=$root/build/release-$plat/baseq3/iobin.pk3
-stations=${SMOKE_STATIONS:-7}
+# the stations the map must load: as many as its station file lists
+stations=${SMOKE_STATIONS:-$(unzip -p "$pk3" olympics/maps/oly_stadium.json 2> /dev/null |
+    python3 -c 'import json, sys; print(len(json.load(sys.stdin)["stations"]))' 2> /dev/null || echo 7)}
 if [ "$stations" = 0 ]; then
     events=${SMOKE_EVENTS:-"longjump strafe rjhigh"}
     rounds=${SMOKE_ROUNDS:-"longjump:clock"}
 else
-    events=${SMOKE_EVENTS:-"longjump strafe rjhigh strafejump timetrial sprint platforms icefall hurdles padjump"}
+    events=${SMOKE_EVENTS:-"longjump strafe rjhigh strafejump timetrial sprint platforms icefall hurdles padjump
+        flickrail runrail skeet lgtrack rocketmove raildist flyingtarget"}
     rounds=${SMOKE_ROUNDS:-"longjump:clock sprint:next icefall:next"}
 fi
 log=${SMOKE_LOG:-$root/build/olympics-check/smoke.log}
@@ -565,6 +569,31 @@ elif [ -n "$SMOKE_BOT" ]; then
         fail "a bot's jump pad long jump mark is out of 40-80 m: $(grep -E "$pad" "$log" | tr '\n' ' ')"
     echo "  bots: jump pad long jump marks $(grep -E "$pad" "$log" | awk '{ printf "%s %.2f m ", $6, $5 / 1000 }')"
     send "oly_next"
+    # O-32: the aim events with a pilot. A bot walks onto the shooting spot,
+    # stands still to start, turns to each of its targets (it never looks up
+    # or down, so it only shoots those level with its eye) and fires once
+    # aimed, with an aim error by skill. Run and rail: it runs the lane
+    # without shooting, so all 8 targets add their 3 s.
+    wait_s=45
+    for aim in flickrail raildist lgtrack runrail; do
+        mark="^Olympics: mark $aim active [0-9]+ (Sarge|Grunt)\$"
+        b_mark=$(count "$mark")
+        b_active=$(count "^Olympics: active $aim \\(")
+        send "oly_event $aim"
+        send "oly_next"
+        send "oly_next"
+        wait_for "^Olympics: active $aim \\(" $((b_active + 1)) "$aim with the bots"
+        wait_for "$mark" $((b_mark + 1)) "a $aim mark from a bot (O-32)"
+        grep -E "$mark" "$log" | tail -1 | awk -v e="$aim" '
+            e == "flickrail" && ($5 < 15000 || $5 > 60000) { exit 1 }   # 10 targets: 1.5 s each at best
+            e == "raildist" && ($5 < 24000 || $5 > 200000) { exit 1 }   # 24 m to 200 m
+            e == "lgtrack" && ($5 <= 0 || $5 > 100000) { exit 1 }       # some of the 10 s on target
+            e == "runrail" && ($5 < 24000 + 5000 || $5 > 24000 + 15000) { exit 1 }  # 64 m and 8 x 3 s' ||
+            fail "a bot's $aim mark is out of range: $(grep -E "$mark" "$log" | tail -1)"
+        echo "  bots: $aim $(grep -E "$mark" "$log" | tail -1 | awk '{ print $6, $5 }')"
+        send "oly_next"
+    done
+    wait_s=20
     # no records, personal bests or medals for bots (the O-26 step planted
     # one player file of its own)
     found=$(find "$tmp/home" -path "*olympics/*" -name "*.json" ! -path "*olympics/maps/*" \
