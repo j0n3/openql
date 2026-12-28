@@ -29,6 +29,9 @@ Foundation, Inc., 51 Franklin St, Fifth Floor, Boston, MA  02110-1301  USA
 #include <string.h>
 #include <ctype.h>
 #include <errno.h>
+#ifndef _WIN32
+#include <unistd.h>
+#endif
 
 #ifdef __EMSCRIPTEN__
 #include <emscripten/emscripten.h>
@@ -477,8 +480,39 @@ char* Sys_ParseProtocolUri(const char* uri) {
 #endif
 #endif
 
+// O-27: SIGTERM and SIGINT only ask the main loop to quit. Shutting down in
+// the handler ran the whole server and client shutdown (Com_Printf, malloc,
+// VM and Steam teardown, exit) at an arbitrary point, maybe on another thread
+// (Steam's) while the main loop kept running, so a dedicated server crashed
+// in it ("DOUBLE SIGNAL FAULT: Received signal 11") and hung.
+static volatile sig_atomic_t sys_quitSignal = 0;
+
+static void Sys_CheckQuitSignal(void) {
+    int sig = sys_quitSignal;
+
+    if (!sig)
+        return;
+    Com_Printf("Received signal %d, quitting\n", sig);
+    Cbuf_ExecuteText(EXEC_NOW, va("quit \"Received signal %d\"", sig));
+    Sys_Quit(); // only if quit did not exit
+}
+
 void Sys_SigHandler(int signal) {
     static qboolean signalcaught = qfalse;
+
+    if (signal == SIGTERM || signal == SIGINT) {
+        if (!sys_quitSignal) {
+            sys_quitSignal = signal;
+            return;
+        }
+        // a second one: the main loop is stuck, leave at once
+#ifndef _WIN32
+        static const char msg[] = "Received a second quit signal, exiting now\n";
+        if (write(STDERR_FILENO, msg, sizeof(msg) - 1) < 0) {
+        }
+#endif
+        _exit(1);
+    }
 
     if (signalcaught) {
         fprintf(stderr, "DOUBLE SIGNAL FAULT: Received signal %d, exiting...\n",
@@ -615,7 +649,9 @@ int main(int argc, char** argv) {
     emscripten_set_main_loop(Com_Frame, 0, 1);
 #else
     while (1) {
+        Sys_CheckQuitSignal();
         Com_Frame();
+        Sys_CheckQuitSignal();
     }
 #endif
 

@@ -247,9 +247,11 @@ Asked by the user: a server runs the Olympics with one physics or the other, cho
 - The HUD, the intro and the join menu say which physics the server runs.
 - The Titan server script (`olympics-server.sh`) gets a way to pick it.
 
-## O-27 Dedicated server hangs on SIGTERM — backlog
+## O-27 Dedicated server hangs on SIGTERM — done
 
 Found on Titan (Linux, fork-build 957965b0) while setting up the multiplayer server: a dedicated server (`+set dedicated 1`) stopped with SIGTERM prints `DOUBLE SIGNAL FAULT: Received signal 11` and hangs; it needs `kill -9`. Ctrl+C in the foreground probably does the same. The server script works around it by sending `quit` through `com_pipefile`. Expected: SIGTERM and SIGINT shut the server down cleanly (same as `quit`), with no segfault. Find why the shutdown path segfaults in dedicated mode with no client (the O-15/dedicated change skips CL_Init, so a client shutdown call on an uninitialised client is a likely suspect) and fix it. Verdict: a test or smoke step that starts a dedicated server, sends SIGTERM and checks it exits within a few seconds with no "SIGNAL FAULT" in the log.
+
+**Done:** not reproduced on macOS arm64 (with or without the Steam game server and sockets): there the signal path exited 1 with no fault, but it still skipped what `quit` does (Com_Shutdown with Steam_Shutdown and the pipefile, FS_Shutdown). The cause was the handler itself, not CL_Shutdown (with no client it only runs the demo window, streamer and replay teardowns, which have nothing to free, and returns): `Sys_SigHandler` ran the whole client and server shutdown (Com_Printf, malloc, VM and game teardown, `exit()`) inside the signal handler, which on Linux can run on any thread (Steam's) while the main loop keeps going. A crash there re-entered the handler ("DOUBLE SIGNAL FAULT: Received signal 11") and called `exit()` again, which can deadlock. Now SIGTERM and SIGINT only set a flag, and the main loop runs `quit "Received signal N"` at the next frame (exit 0); a second one while that is pending `_exit`s at once. Other signals keep the old path. Guard: `misc/olympics/sigterm.sh` (run by check.sh) starts a dedicated server on bloodrun with a `com_pipefile`, sends SIGTERM and then SIGINT, and checks it exits 0 within 5s, shut the server down, removed the pipefile and printed no "SIGNAL FAULT". Red before the fix (pipefile left, exit 1).
 
 ## Need eyes (checked with screenshots on Titan, not by agents)
 
