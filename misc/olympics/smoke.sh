@@ -394,6 +394,55 @@ for r in $rounds; do
     echo "  $e: round ok ($driver)"
 done
 
+# O-40: every phase publishes its end in CS_OLY_CUR, for the HUD's
+# countdown. oly_status prints what the clients have ("olympics: oly_cur
+# "<configstring>" at <level.time>"): field 5 is the phase, 7 its end on the
+# server clock, 8 a heat's "heat/heats/running".
+# check_cur <event> <phase> <max ms left> [heat pattern]
+check_cur() {
+    b=$(count '^olympics: oly_cur ')
+    send "oly_status"
+    wait_for '^olympics: oly_cur ' $((b + 1)) "the published phase end of $1 ($2)"
+    cl=$(grep '^olympics: oly_cur ' "$log" | tail -1)
+    cs=$(printf '%s\n' "$cl" | sed -n 's/^olympics: oly_cur "\(.*\)" at -\{0,1\}[0-9]*$/\1/p')
+    now=${cl##* at }
+    ph=$(printf '%s\n' "$cs" | awk -F'\\' '{print $5}')
+    end=$(printf '%s\n' "$cs" | awk -F'\\' '{print $7}')
+    heat=$(printf '%s\n' "$cs" | awk -F'\\' '{print $8}')
+    ev=$(printf '%s\n' "$cs" | awk -F'\\' '{print $1}')
+    [ "$ev" = "$1" ] && [ "$ph" = "$2" ] || fail "oly_cur for $1 $2 says event \"$ev\", phase \"$ph\": $cl"
+    case "$end" in ''|*[!0-9-]*) fail "oly_cur for $1 $2 has no phase end: $cl" ;; esac
+    left=$((end - now))
+    [ "$left" -gt 0 ] && [ "$left" -le "$3" ] || fail "oly_cur for $1 $2 ends in $left ms (want 1 to $3): $cl"
+    if [ -n "$4" ]; then
+        printf '%s\n' "$heat" | grep -q -E "^$4\$" || fail "oly_cur for $1 $2 has heat \"$heat\", want $4: $cl"
+    else
+        [ -z "$heat" ] || fail "oly_cur for $1 $2 has a heat \"$heat\": $cl"
+    fi
+    echo "  countdown: $1 $2 ends in ${left} ms${heat:+, heat $heat}"
+}
+for c in oly_introTime oly_practiceTime oly_roundTime oly_podiumTime; do send "set $c 600"; done
+countdown_events="longjump sprint"
+[ "$stations" = 0 ] && countdown_events=longjump  # the sprint needs its station
+for e in $countdown_events; do
+    b=$(count "^Olympics: intro $e \\(")
+    send "oly_event $e"
+    wait_for "^Olympics: intro $e \\(" $((b + 1)) "intro of $e (countdown)"
+    check_cur $e intro 600000
+    send "oly_next"
+    check_cur $e practice 600000
+    send "oly_next"
+    if [ $e = sprint ]; then
+        # a heats competition: the heat's own clock, 3 s to GO (or the heat after it)
+        check_cur $e active 60000 '[1-3]/3/[01]'
+    else
+        check_cur $e active 600000
+    fi
+    send "oly_next"
+    check_cur $e podium 600000
+done
+to_idle "the countdown rounds"
+
 gamestate "after the rounds"
 # O-26: every round's marks are keyed with the physics it ran
 grep "^Olympics: results " "$log" | grep -v -E "#r[0-9]+-$rules, " > "$tmp/err" &&
@@ -492,6 +541,18 @@ in_bounds() {
         END { if (!found) exit 1 }'
 }
 bounds() { printf '%s\n' "$bot_bounds" | awk -v b="$1" '$1 == b { print $2 "-" $3 }'; }
+# O-40: board_check <what> <awk test>: the scoreboard a client gets with
+# "score" (oly_board prints it) passes the test. Fields split by backslashes:
+# $2 flags, $3 record, $5 legs, $6 the leg under way, rows from $7, each
+# "place client mark pb team medal [points...]".
+board_check() {
+    b=$(count '^olympics: board ')
+    send "oly_board"
+    wait_for '^olympics: board ' $((b + 1)) "the scoreboard ($1)"
+    board=$(grep '^olympics: board ' "$log" | tail -1 | sed -n 's/^olympics: board "\(.*\)"$/\1/p')
+    printf '%s\n' "$board" | awk -F'\\' "$2" || fail "the scoreboard ($1) is wrong: $board"
+    echo "  board: $1: $board"
+}
 
 if [ -n "$SMOKE_BOT" ] && [ "$stations" = 0 ]; then
     # O-22: the long jump on a map with no station. From standing anywhere,
@@ -612,6 +673,10 @@ elif [ -n "$SMOKE_BOT" ]; then
     b_results=$(count "^Olympics: results sprint@.*, 2 players")
     send "oly_next"
     wait_for "^Olympics: results sprint@.*, 2 players" $((b_results + 1)) "sprint results with the two bots"
+    # O-40: the podium's board: both bots ranked 1st and 2nd with their
+    # times, no team, no legs, no medal (bots take none)
+    board_check "sprint podium" '{ if ($1 != 1 || $5 != 0 || NF != 8) exit 1
+        for (i = 7; i <= 8; i++) { split($i, r, " "); if (r[1] != i - 6 || r[2] < 0 || r[3] !~ /^[0-9]+$/ || r[6] != 0) exit 1 } }'
     wait_s=20
     sed -n 's/^Olympics: 1 0 \([A-Za-z]*\) \([0-9]*\)$/\1 \2/p' "$log" | tail -1 > "$tmp/sprint"
     read -r who ms < "$tmp/sprint" || true
@@ -770,6 +835,9 @@ elif [ -n "$SMOKE_BOT" ]; then
         awk -v lo="$lo" -v hi="$hi" '{ for (i = 2; i <= NF; i += 3) if ($i < lo + 0 || $i > hi + 0) exit 1; exit NF < 6 || $2 != $5 }' "$tmp/team" ||
             fail "the bots' $e team time is out of $lo-$hi ms, or not the same for both: $(cat "$tmp/team")"
         echo "  bots: $e team $(cat "$tmp/team")"
+        # O-40: a team event's board: the teams flag, both bots in team 1, sharing 1st
+        board_check "$e podium" '{ if ($2 % 2 != 1 || NF != 8) exit 1
+            for (i = 7; i <= 8; i++) { split($i, r, " "); if (r[1] != 1 || r[5] != 1) exit 1 } }'
         send "oly_next"
     done
     # O-33: the pentathlon. Five legs in a row, each a round of its own; the
@@ -815,6 +883,12 @@ elif [ -n "$SMOKE_BOT" ]; then
             fail "$who's pentathlon: points $total, mark $mark, hurdles $hp (O-33)"
         echo "  bots: pentathlon $who $total points (hurdles $hp)"
     done
+    # O-40: the pentathlon's board: five legs, at its own podium, each row's
+    # points per leg summing to its mark (the total, in thousandths)
+    board_check "pentathlon podium" '{ if ($5 != 5 || $6 != 5 || NF != 8) exit 1
+        for (i = 7; i <= 8; i++) { n = split($i, r, " "); if (n != 11) exit 1; t = 0
+            for (k = 7; k <= 11; k++) t += r[k]
+            if (t <= 0 || t * 1000 != r[3]) exit 1 } }'
     send "oly_next"
     # O-36: the weapon events with a pilot (O-34 lets it look down). rjlong:
     # the bot walks to the flag, stands still to arm, turns its back to the

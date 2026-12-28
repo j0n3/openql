@@ -1450,6 +1450,9 @@ typedef struct {
     qboolean olympics;  // race server with oly_enable: CG_OlympicsFromServerinfo
     char olympicsPhysics[8];  // "VQ3", "CPM" or "": CG_OlympicsPhysicsFromServerinfo (O-26)
     char olympicsTeam[128];   // "Team 2: Ann, Bob" in a team event, from the olyteam command (O-33)
+    cgOlympicsBoard_t olympicsBoard;  // O-40: the scoreboard, from the olyboard command (with "score")
+    qboolean olympicsBoardValid;      // ... the last olyboard had a round in it
+    qboolean olympicsBoardSeen;       // ... the server sends olyboard at all (else the race scoreboard)
     int teamsize;
     int teamSizeMin;
     int teamForceBalance;

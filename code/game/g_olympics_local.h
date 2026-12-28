@@ -311,6 +311,8 @@ int OLY_EventPB(int clientNum, const olyEvent_t *ev);
 const olyEvent_t *OLY_ComboLeg(const olyEvent_t *combo, int leg);
 int OLY_ComboNumLegs(const olyEvent_t *combo);
 const char *OLY_RoundTitle(void);
+// O-40 (g_oly_ev_team.c): athlete i of the combined event under way; NULL past the last
+const char *OLY_ComboAthlete(int i, uint64_t *steamId, int *clientNum, int *points);
 
 // g_oly_generic.c (O-28): loadout, timed courses with gates, targets, measures
 //  loadout (the event's .loadout; the core applies it at spawns and between attempts)

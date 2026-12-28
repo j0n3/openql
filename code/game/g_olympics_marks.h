@@ -235,19 +235,26 @@ static ID_INLINE int OLY_IntroChat(const char *title, const char *brief, const c
 }
 
 // oly_cur, the CS_OLY_CUR configstring: the event the cgame shows marks for,
-// "event\unit\decimals\higherIsBetter\phase\title" (the cgame reads it with
-// CG_OlympicsParseCur, cg_olympics.h). Empty when no event is set. A
-// backslash inside a field would shift the ones after it: it becomes '/'.
+// "event\unit\decimals\higherIsBetter\phase\title\end\heat" (the cgame
+// reads it with CG_OlympicsParseCur, cg_olympics.h). Empty when no event is
+// set. A backslash inside a field would shift the ones after it: it becomes
+// '/'. O-40, for the HUD's countdown: end is when the phase (or the heat)
+// ends on the server's clock (level.time, the clock of the cgame's cg.time),
+// 0 for no end, or minus the time left while the game is paused (the clock
+// then stands still); heat is "heat/heats/running" during a heats
+// competition ("2/3/1": heat 2 of 3 is on; "2/3/0": its countdown to GO),
+// else empty. The phase's end is sent once per phase, not every frame.
 static ID_INLINE void OLY_FormatCur(char *out, int size, const char *event, const char *unit, int decimals,
-                                    qboolean higherIsBetter, const char *phase, const char *title) {
+                                    qboolean higherIsBetter, const char *phase, const char *title, int end,
+                                    const char *heat) {
     char *p;
 
     if (!event || !event[0]) {
         out[0] = '\0';
         return;
     }
-    Com_sprintf(out, size, "%s\x01%s\x01%d\x01%d\x01%s\x01%s", event, unit ? unit : "", decimals,
-                higherIsBetter ? 1 : 0, phase ? phase : "", title ? title : "");
+    Com_sprintf(out, size, "%s\x01%s\x01%d\x01%d\x01%s\x01%s\x01%d\x01%s", event, unit ? unit : "", decimals,
+                higherIsBetter ? 1 : 0, phase ? phase : "", title ? title : "", end, heat ? heat : "");
     for (p = out; *p; p++) {
         if (*p == '\\') {
             *p = '/';
@@ -1369,6 +1376,124 @@ static ID_INLINE int OLY_LoadoutHealth(int loadoutHealth, int maxHealth) {
 // started with. Armour over the loadout (or anywhere else) still does.
 static ID_INLINE qboolean OLY_ArmorDecays(qboolean attempt, int armor, int loadoutArmor) {
     return !attempt || armor > loadoutArmor;
+}
+
+// O-40: the Olympics scoreboard. Under Olympics the server answers a
+// client's "score" with the race scores and, for that client only, one more
+// command, olyboard "<board>", which the cgame draws instead of the race
+// scoreboard (CG_OlympicsParseBoard, cg_olympics.h). It costs nothing
+// while nobody holds TAB. The board, fields split by backslashes:
+//   1\flags\record\recordName\legs\curLeg\row\row...
+// flags: OLY_BOARD_TEAMS (a team event: rows have their team, there are no
+// PBs) and OLY_BOARD_UNVERIFIED (the record is from the unverified stores).
+// record: the server record in thousandths, or "-". legs: a combined
+// event's legs (each row then has that many points), 0 for none; curLeg the
+// one under way (0-based; legs at the combined event's own podium).
+// A row: "place client mark pb team medal [points...] [name]", ranked best
+// first: place 1.. (in a team event the team's), 0 with no mark yet;
+// client -1 for someone who left (then the name, the rest of the row, says
+// who); mark and pb in thousandths, or "-"; team 0 or the team; medal 0, or
+// 1 to 3 at the podium when medals were given.
+// A server command is cut at MAX_STRING_CHARS: rows that would not fit in
+// OLY_BOARD_SIZE are left out.
+#define OLY_BOARD_VERSION    1
+#define OLY_BOARD_MAX_ROWS   32
+#define OLY_BOARD_MAX_LEGS   5
+#define OLY_BOARD_TEAMS      1
+#define OLY_BOARD_UNVERIFIED 2
+#define OLY_BOARD_SIZE       1000
+
+typedef struct {
+    int place;
+    int client;
+    int mark;
+    int pb;
+    int team;
+    int medal;
+    int points[OLY_BOARD_MAX_LEGS];
+    const char *name;  // client -1 only
+} olyBoardRow_t;
+
+// A name for the board: no backslash (it splits the fields), no quote (the
+// command quotes the board), no ';' and no line break.
+static ID_INLINE void OLY_BoardText(char *out, int size, const char *in) {
+    int n = 0;
+
+    for (; in && *in && n < size - 1; in++) {
+        char c = *in;
+
+        out[n++] = c == '\\' || c == '"' || c == ';' || c == '\n' || c == '\r' ? '\'' : c;
+    }
+    out[n] = '\0';
+}
+
+static ID_INLINE void OLY_BoardScore(char *out, int size, int score) {
+    if (score == OLY_NO_SCORE) {
+        Q_strncpyz(out, "-", size);
+    } else {
+        Com_sprintf(out, size, "%d", score);
+    }
+}
+
+static ID_INLINE void OLY_FormatBoardHeader(char *out, int size, int flags, int record, const char *recordName,
+                                            int legs, int curLeg) {
+    char rec[16], name[40];
+
+    OLY_BoardScore(rec, sizeof(rec), record);
+    OLY_BoardText(name, sizeof(name), record == OLY_NO_SCORE ? "" : recordName);
+    if (legs < 0 || legs > OLY_BOARD_MAX_LEGS) {
+        legs = 0;
+    }
+    Com_sprintf(out, size, "%d\\%d\\%s\\%s\\%d\\%d", OLY_BOARD_VERSION, flags, rec, name, legs, curLeg);
+}
+
+// Adds a row to a board; qfalse, and the board as it was, when it does not fit.
+static ID_INLINE qboolean OLY_AppendBoardRow(char *out, int size, const olyBoardRow_t *row, int legs) {
+    char buf[192], mark[16], pb[16], name[40];
+    int i, len = (int)strlen(out);
+
+    OLY_BoardScore(mark, sizeof(mark), row->mark);
+    OLY_BoardScore(pb, sizeof(pb), row->pb);
+    Com_sprintf(buf, sizeof(buf), "\\%d %d %s %s %d %d", row->place, row->client < 0 ? -1 : row->client, mark, pb,
+                row->team, row->medal);
+    for (i = 0; i < legs && i < OLY_BOARD_MAX_LEGS; i++) {
+        Q_strcat(buf, sizeof(buf), va(" %d", row->points[i]));
+    }
+    if (row->client < 0) {
+        OLY_BoardText(name, sizeof(name), row->name);
+        Q_strcat(buf, sizeof(buf), va(" %s", name));
+    }
+    if (len + (int)strlen(buf) >= size) {
+        return qfalse;
+    }
+    Q_strcat(out, size, buf);
+    return qtrue;
+}
+
+// The places of a ranking, best first: rows with no mark (mark[i]
+// OLY_NO_SCORE) get 0, the others 1, 2, 3... as the podium ranks them; in a
+// team event (team[i] > 0) teammates share their team's place, and the
+// places count teams.
+static ID_INLINE void OLY_BoardPlaces(const int *mark, const int *team, int n, int *place) {
+    int i, j, next = 0;
+
+    for (i = 0; i < n; i++) {
+        place[i] = 0;
+        if (mark[i] == OLY_NO_SCORE) {
+            continue;
+        }
+        if (team && team[i] > 0) {
+            for (j = 0; j < i && !place[i]; j++) {
+                if (team[j] == team[i]) {
+                    place[i] = place[j];
+                }
+            }
+            if (place[i]) {
+                continue;
+            }
+        }
+        place[i] = ++next;
+    }
 }
 
 #endif

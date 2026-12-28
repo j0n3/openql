@@ -1946,20 +1946,35 @@ static void OLY_NextPhase(void) {
 }
 
 // oly_cur (CS_OLY_CUR): the event and phase, for the cgame to show marks with
-// their unit and the event's title. A configstring of its own rather than a
-// serverinfo key: it changes a few times a round, and each serverinfo change
-// resends the whole serverinfo to every client (and to server browsers).
-// Sent only when it changes; commands that change the phase (oly_next,
-// oly_event) are published on the next frame.
+// their unit and the event's title, and (O-40) when the phase ends, for the
+// HUD's countdown. A configstring of its own rather than a serverinfo key: it
+// changes a few times a round, and each serverinfo change resends the whole
+// serverinfo to every client (and to server browsers). Sent only when it
+// changes: the end is fixed for a phase (a heat, in heats), and a pause sends
+// the time left once, as it stands still. The frame publishes it, and so do
+// the commands that change the phase (oly_next, oly_event).
 static char olyCurSent[MAX_STRING_CHARS];
 
 static void OLY_PublishCur(void) {
-    char cur[MAX_STRING_CHARS];
+    char cur[MAX_STRING_CHARS], heat[16];
     const olyEvent_t *ev = oly.event;
+    int end = 0;
 
+    heat[0] = '\0';
+    if (ev && oly.phase != OLY_PHASE_IDLE) {
+        end = oly.phaseEnd;
+        if (oly.phase == OLY_PHASE_ACTIVE && ev->format == OLY_FMT_HEATS && oly.heat > 0) {
+            // the heat's own clock: to GO, then to the heat's end
+            end = oly.heatEnd;
+            Com_sprintf(heat, sizeof(heat), "%d/%d/%d", oly.heat, ev->heats, oly.heatRunning ? 1 : 0);
+        }
+        if (level.timePauseBegin) {
+            end = -(end - level.time > 0 ? end - level.time : 1);
+        }
+    }
     if (ev) {
         OLY_FormatCur(cur, sizeof(cur), ev->name, ev->unit, ev->decimals, ev->higherIsBetter,
-                      olyPhaseNames[oly.phase], OLY_RoundTitle());
+                      olyPhaseNames[oly.phase], OLY_RoundTitle(), end, heat);
     } else {
         cur[0] = '\0';
     }
@@ -1967,6 +1982,284 @@ static void OLY_PublishCur(void) {
         Q_strncpyz(olyCurSent, cur, sizeof(olyCurSent));
         trap_SetConfigstring(CS_OLY_CUR, cur);
     }
+}
+
+/*
+==============================================================================
+O-40: the Olympics scoreboard (olyboard, OLY_FormatBoardHeader in
+g_olympics_marks.h): this round's ranking with each player's PB and the
+record, a team event's teams, a combined event's points per leg
+==============================================================================
+*/
+
+typedef struct {
+    uint64_t steamId;
+    int client;        // -1: left the server
+    const char *name;
+    int mark;
+    int scoreTime;
+    int team;
+    qboolean bot;
+    int points[OLY_BOARD_MAX_LEGS];
+    int total;
+} olyBoardCand_t;
+
+static qboolean olyBoardCombo;  // the sort: by the combined event's total points first
+
+static int QDECL OLY_SortBoard(const void *a, const void *b) {
+    const olyBoardCand_t *ca = (const olyBoardCand_t *)a;
+    const olyBoardCand_t *cb = (const olyBoardCand_t *)b;
+    int c;
+
+    if (olyBoardCombo && ca->total != cb->total) {
+        return cb->total - ca->total;
+    }
+    c = OLY_CompareScores(ca->mark, cb->mark);
+    if (c) {
+        return c;
+    }
+    if (ca->mark != OLY_NO_SCORE && ca->scoreTime != cb->scoreTime) {
+        return ca->scoreTime - cb->scoreTime;
+    }
+    return ca->client - cb->client;
+}
+
+// A player's PB in this round's event, cached: OLY_ClientPB reads the
+// player's file, and an open scoreboard asks every second. The PB only
+// changes with the player's own marks, so the cache holds while the round's
+// key, the player and their round mark stay the same.
+typedef struct {
+    char key[OLY_KEY_LEN];
+    uint64_t id;
+    int pool;
+    int mark;
+    int pb;
+} olyPBCache_t;
+
+static olyPBCache_t olyPBCache[MAX_CLIENTS];
+
+static int OLY_BoardPB(int clientNum, int mark) {
+    olyPBCache_t *c = &olyPBCache[clientNum];
+    uint64_t id = 0;
+    int pool = OLY_ClientStore(clientNum, trap_GetSteamID(clientNum), &id);
+
+    if (pool < 0) {
+        return OLY_NO_SCORE;
+    }
+    if (c->pool != pool || c->id != id || c->mark != mark || strcmp(c->key, oly.key)) {
+        Q_strncpyz(c->key, oly.key, sizeof(c->key));
+        c->id = id;
+        c->pool = pool;
+        c->mark = mark;
+        c->pb = OLY_ClientPB(clientNum);
+    }
+    return c->pb;
+}
+
+// The server record of this round's event: the verified one, or else the
+// best unverified one (a LAN server without Steam has only those).
+static int OLY_BoardRecord(const char **name, qboolean *unverified) {
+    const olyRecord_t *recs;
+    int pool, best = OLY_NO_SCORE;
+
+    *name = "";
+    *unverified = qfalse;
+    if (!oly.event || oly.event->noRecords || !oly.key[0]) {
+        return OLY_NO_SCORE;
+    }
+    if (OLYR_Board(OLY_POOL_VERIFIED, oly.key, &recs) > 0) {
+        *name = recs[0].name;
+        return recs[0].score;
+    }
+    for (pool = 0; pool < OLY_NUM_POOLS; pool++) {
+        if (pool != OLY_POOL_VERIFIED && OLYR_Board((olyPool_t)pool, oly.key, &recs) > 0 &&
+            OLY_Better(recs[0].score, best)) {
+            best = recs[0].score;
+            *name = recs[0].name;
+            *unverified = qtrue;
+        }
+    }
+    return best;
+}
+
+// The board as olyboard sends it, into board (OLY_BOARD_SIZE); qfalse, and
+// board empty, between rounds.
+static qboolean OLY_BuildBoard(char *board, int size) {
+    static olyBoardCand_t cands[OLY_MAX_ENTRIES + MAX_CLIENTS];
+    static int marks[OLY_MAX_ENTRIES + MAX_CLIENTS], teams[OLY_MAX_ENTRIES + MAX_CLIENTS],
+        places[OLY_MAX_ENTRIES + MAX_CLIENTS], medals[OLY_MAX_ENTRIES + MAX_CLIENTS];
+    static qboolean bots[OLY_MAX_ENTRIES + MAX_CLIENTS];
+    int order[OLY_BOARD_MAX_ROWS * 4], medalOf[OLY_BOARD_MAX_ROWS * 4];
+    const olyPointsRow_t *legRow = NULL;
+    const char *recName;
+    qboolean unverified, anyTeam = qfalse;
+    int i, j, k, n = 0, legs = 0, curLeg = 0, ranked = 0, record, max = (int)ARRAY_LEN(cands);
+
+    board[0] = '\0';
+    if (!oly.event || oly.phase == OLY_PHASE_IDLE) {
+        return qfalse;  // between rounds: nothing to rank
+    }
+    // this round's marks, kept for those who left
+    for (i = 0; i < oly.numEntries && n < max; i++) {
+        const olyEntry_t *e = &oly.entries[i];
+        olyBoardCand_t *c = &cands[n];
+
+        if (e->clientNum < 0 && e->score == OLY_NO_SCORE) {
+            continue;
+        }
+        Com_Memset(c, 0, sizeof(*c));
+        c->steamId = e->steamId;
+        c->client = e->clientNum;
+        c->name = e->name;
+        c->mark = e->score;
+        c->scoreTime = e->scoreTime;
+        c->team = e->team;
+        c->bot = e->bot;
+        n++;
+    }
+    // everyone playing, with a mark or not
+    for (i = 0; i < level.maxclients; i++) {
+        gentity_t *pl = &g_entities[i];
+
+        if (!OLY_IsPlaying(pl)) {
+            continue;
+        }
+        for (j = 0; j < n && cands[j].client != i; j++) {
+        }
+        if (j == n) {
+            if (n == max) {
+                continue;
+            }
+            Com_Memset(&cands[n], 0, sizeof(cands[n]));
+            cands[n].steamId = trap_GetSteamID(i);
+            cands[n].client = i;
+            cands[n].name = pl->client->pers.netname;
+            cands[n].mark = OLY_NO_SCORE;
+            cands[n].bot = (pl->r.svFlags & SVF_BOT) ? qtrue : qfalse;
+            n++;
+        }
+        if (olyClients[i].team) {
+            cands[j].team = olyClients[i].team;
+        }
+    }
+    // a combined event: each athlete's points so far, and the leg under way's
+    // points from the round's marks as they stand
+    olyBoardCombo = qfalse;
+    if (oly.combo) {
+        uint64_t sid;
+        int cn, pts[OLY_PENTATHLON_NUM];
+        const char *name;
+
+        legs = OLY_ComboNumLegs(oly.combo);
+        if (legs > OLY_BOARD_MAX_LEGS) {
+            legs = OLY_BOARD_MAX_LEGS;
+        }
+        if (legs > OLY_PENTATHLON_NUM) {
+            legs = OLY_PENTATHLON_NUM;
+        }
+        curLeg = oly.event == oly.combo ? legs : oly.comboLeg;
+        for (k = 0; (name = OLY_ComboAthlete(k, &sid, &cn, pts)) != NULL; k++) {
+            for (j = 0; j < n; j++) {
+                if (sid ? cands[j].steamId == sid : (!cands[j].steamId && cands[j].client == cn)) {
+                    break;
+                }
+            }
+            if (j == n) {
+                if (n == max) {
+                    continue;
+                }
+                // not playing now: the athlete left
+                Com_Memset(&cands[n], 0, sizeof(cands[n]));
+                cands[n].steamId = sid;
+                cands[n].client = -1;
+                cands[n].name = name;
+                cands[n].mark = OLY_NO_SCORE;
+                n++;
+            }
+            for (i = 0; i < legs; i++) {
+                cands[j].points[i] = pts[i];
+            }
+        }
+        if (curLeg < legs) {
+            legRow = OLY_PentathlonRow(oly.event->name);
+        }
+        for (j = 0; j < n; j++) {
+            if (legRow) {
+                cands[j].points[curLeg] = OLY_Points(legRow, cands[j].mark);
+            }
+            for (i = 0; i < legs; i++) {
+                cands[j].total += cands[j].points[i];
+            }
+        }
+        olyBoardCombo = qtrue;
+    }
+    qsort(cands, n, sizeof(cands[0]), OLY_SortBoard);
+    for (i = 0; i < n; i++) {
+        const olyBoardCand_t *c = &cands[i];
+
+        marks[i] = olyBoardCombo ? (c->total > 0 || c->mark != OLY_NO_SCORE ? c->total : OLY_NO_SCORE) : c->mark;
+        teams[i] = c->team;
+        bots[i] = c->bot;
+        medals[i] = 0;
+        anyTeam |= c->team > 0;
+    }
+    OLY_BoardPlaces(marks, teams, n, places);
+    // the podium's medals, given as the round's results gave them: to the
+    // rows with a mark, in order
+    if (oly.phase == OLY_PHASE_PODIUM) {
+        qboolean rankedBots[OLY_BOARD_MAX_ROWS * 4];
+        int rankedTeams[OLY_BOARD_MAX_ROWS * 4];
+
+        for (i = 0; i < n && ranked < (int)ARRAY_LEN(order); i++) {
+            if (cands[i].mark != OLY_NO_SCORE) {
+                order[ranked] = i;
+                rankedBots[ranked] = cands[i].bot;
+                rankedTeams[ranked] = cands[i].team;
+                ranked++;
+            }
+        }
+        if (anyTeam) {
+            OLY_AssignTeamMedals(rankedTeams, rankedBots, ranked, qtrue, oly_minMedalPlayers.integer, medalOf);
+        } else {
+            OLY_AssignMedals(rankedBots, ranked, qtrue, oly_minMedalPlayers.integer, medalOf);
+        }
+        for (i = 0; i < ranked; i++) {
+            medals[order[i]] = medalOf[i];
+        }
+    }
+    record = OLY_BoardRecord(&recName, &unverified);
+    OLY_FormatBoardHeader(board, size, (anyTeam ? OLY_BOARD_TEAMS : 0) | (unverified ? OLY_BOARD_UNVERIFIED : 0),
+                          record, recName, legs, curLeg);
+    for (i = 0; i < n && i < OLY_BOARD_MAX_ROWS; i++) {
+        const olyBoardCand_t *c = &cands[i];
+        olyBoardRow_t row;
+
+        Com_Memset(&row, 0, sizeof(row));
+        row.place = places[i];
+        row.client = c->client;
+        row.mark = c->mark;
+        row.pb = c->client >= 0 && !c->bot && !anyTeam ? OLY_BoardPB(c->client, c->mark) : OLY_NO_SCORE;
+        row.team = c->team;
+        row.medal = medals[i];
+        for (k = 0; k < legs; k++) {
+            row.points[k] = c->points[k];
+        }
+        row.name = c->name;
+        if (!OLY_AppendBoardRow(board, size, &row, legs)) {
+            break;
+        }
+    }
+    return qtrue;
+}
+
+void OLY_SendBoard(gentity_t *ent) {
+    char board[OLY_BOARD_SIZE];
+
+    if (!ent || !ent->client) {
+        return;
+    }
+    OLY_BuildBoard(board, sizeof(board));
+    trap_SendServerCommand(ent - g_entities, va("olyboard \"%s\"", board));
 }
 
 static void OLY_RunPhases(void) {
@@ -2522,6 +2815,7 @@ qboolean OLY_ConsoleCommand(const char *cmd) {
             G_Printf("olympics: the game is paused, unpause it first\n");
         } else {
             OLY_NextPhase();  // at once, not on the next frame
+            OLY_PublishCur();
         }
         return qtrue;
     }
@@ -2552,6 +2846,19 @@ qboolean OLY_ConsoleCommand(const char *cmd) {
         }
         olyForcedEvent = ev;
         OLY_StartIntro();
+        OLY_PublishCur();
+        return qtrue;
+    }
+    if (!Q_stricmp(cmd, "oly_board")) {
+        // O-40: the scoreboard a client gets with "score" (olyboard)
+        char board[OLY_BOARD_SIZE];
+
+        if (!OLY_Enabled()) {
+            G_Printf("olympics is not enabled\n");
+            return qtrue;
+        }
+        OLY_BuildBoard(board, sizeof(board));
+        G_Printf("olympics: board \"%s\"\n", board);
         return qtrue;
     }
     if (!Q_stricmp(cmd, "oly_status")) {
@@ -2565,6 +2872,9 @@ qboolean OLY_ConsoleCommand(const char *cmd) {
                                                           OLY_ComboNumLegs(oly.combo)) : "",
                  oly.key[0] ? oly.key : "-",
                  oly.phase == OLY_PHASE_IDLE ? 0 : (oly.phaseEnd - level.time) / 1000, oly.numEntries);
+        // O-40: what the clients have (CS_OLY_CUR, with the phase's end) and the clock it is on
+        OLY_PublishCur();
+        G_Printf("olympics: oly_cur \"%s\" at %d\n", olyCurSent, level.time);
         return qtrue;
     }
     return qfalse;

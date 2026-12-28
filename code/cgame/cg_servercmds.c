@@ -1628,6 +1628,13 @@ static void CG_ServerCommand(void) {
         return;
     }
 
+    // the Olympics scoreboard (O-40): sent with the scores while TAB is held
+    if (!strcmp(cmd, "olyboard")) {
+        cgs.olympicsBoardSeen = qtrue;
+        cgs.olympicsBoardValid = CG_OlympicsParseBoard(CG_Argv(1), &cgs.olympicsBoard);
+        return;
+    }
+
     if (!strcmp(cmd, "pcp")) {
         CG_CenterPrint(CG_Argv(1), 90, 0.4f);
         CG_Printf("%s\n", CG_Argv(1));

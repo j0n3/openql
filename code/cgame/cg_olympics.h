@@ -64,9 +64,10 @@ static ID_INLINE void CG_OlympicsFormatMark(int score, char *buf, int size) {
 }
 
 // The current event, from the CS_OLY_CUR configstring the server sets on each
-// phase change: "event\unit\decimals\higherIsBetter\phase\title" (the
-// game writes it with OLY_FormatCur, g_olympics_marks.h). The title is
-// optional; the first five fields are not.
+// phase change: "event\unit\decimals\higherIsBetter\phase\title\end\heat"
+// (the game writes it with OLY_FormatCur, g_olympics_marks.h). The title, the
+// end and the heat are optional (servers before O-40 send no end); the first
+// five fields are not.
 typedef struct {
     char event[32];
     char unit[16];
@@ -74,6 +75,9 @@ typedef struct {
     qboolean higherIsBetter;
     char phase[16];  // idle, intro, practice, active, podium
     char title[48];
+    int end;       // O-40: the phase's end on the server clock (cg.time); 0 none; < 0 paused, minus the time left
+    int heat, heats;      // O-40: heats competition: heat (1..) of heats; 0 otherwise
+    qboolean heatRunning; // ... after GO (else the countdown to GO)
 } cgOlympicsCur_t;
 
 // Copies the field that starts at s into out (cut to size) and returns where
@@ -115,7 +119,23 @@ static ID_INLINE qboolean CG_OlympicsParseCur(const char *s, cgOlympicsCur_t *cu
     }
     s = CG_OlympicsCurField(s, cur->phase, sizeof(cur->phase));
     if (s) {
-        CG_OlympicsCurField(s, cur->title, sizeof(cur->title));
+        s = CG_OlympicsCurField(s, cur->title, sizeof(cur->title));
+    }
+    if (s) {
+        char end[16], heat[24];
+
+        s = CG_OlympicsCurField(s, end, sizeof(end));
+        cur->end = atoi(end);
+        if (s) {
+            int h = 0, n = 0, r = 0;
+
+            CG_OlympicsCurField(s, heat, sizeof(heat));
+            if (sscanf(heat, "%d/%d/%d", &h, &n, &r) == 3 && h > 0 && n >= h) {
+                cur->heat = h;
+                cur->heats = n;
+                cur->heatRunning = r ? qtrue : qfalse;
+            }
+        }
     }
     cur->decimals = dec[0] - '0';
     cur->higherIsBetter = hib[0] == '1' ? qtrue : qfalse;
@@ -243,6 +263,227 @@ static ID_INLINE qhandle_t CG_OlympicsFlagShader(qboolean olympics, int generic1
         return red;
     }
     return generic1 & OLY_FLAG_WHITE ? white : 0;
+}
+
+// O-40: the countdown in the HUD's top box, for the phase under way:
+// "INTRO 0:12", "PRACTICE 0:42", "COMPETITION 1:30", "PODIUM 0:08"; in a
+// heats competition the heat's own clock, "HEAT 2/3 0:14", and "HEAT 2/3 GO
+// IN 0:03" before its GO; " (PAUSED)" while the game is paused. now is
+// cg.time. Empty with no end (between rounds, or a server before O-40) or a
+// phase this cgame does not know. Returns the seconds left (rounded up), or
+// -1 when there is no countdown.
+static ID_INLINE int CG_OlympicsCountdown(const cgOlympicsCur_t *cur, int now, char *buf, int size) {
+    static const char *const labels[][2] = {
+        {"intro", "INTRO"}, {"practice", "PRACTICE"}, {"active", "COMPETITION"}, {"podium", "PODIUM"},
+    };
+    const char *label = NULL;
+    char what[32];
+    int i, left, secs;
+
+    buf[0] = '\0';
+    if (!cur || !cur->event[0] || !cur->end) {
+        return -1;
+    }
+    for (i = 0; i < (int)(sizeof(labels) / sizeof(labels[0])); i++) {
+        if (!strcmp(cur->phase, labels[i][0])) {
+            label = labels[i][1];
+        }
+    }
+    if (!label) {
+        return -1;
+    }
+    left = cur->end < 0 ? -cur->end : cur->end - now;
+    secs = left > 0 ? (left + 999) / 1000 : 0;
+    if (cur->heat && !strcmp(cur->phase, "active")) {
+        Com_sprintf(what, sizeof(what), "HEAT %d/%d%s", cur->heat, cur->heats, cur->heatRunning ? "" : " GO IN");
+    } else {
+        Q_strncpyz(what, label, sizeof(what));
+    }
+    Com_sprintf(buf, size, "%s %d:%02d%s", what, secs / 60, secs % 60, cur->end < 0 ? " (PAUSED)" : "");
+    return secs;
+}
+
+// O-40: the Olympics scoreboard, from the olyboard server command (the game
+// writes it with OLY_FormatBoardHeader and OLY_AppendBoardRow,
+// g_olympics_marks.h): the round's ranking, best first.
+#define CG_OLY_BOARD_ROWS   32
+#define CG_OLY_BOARD_LEGS   5
+#define CG_OLY_BOARD_TEAMS      1  // a team event: rows have their team; no PBs
+#define CG_OLY_BOARD_UNVERIFIED 2  // the record is from the unverified stores
+#define CG_OLY_NO_MARK 0x7fffffff
+
+typedef struct {
+    int place;   // 1..; 0: no mark yet
+    int client;  // -1: left (name says who)
+    int mark;    // thousandths, CG_OLY_NO_MARK for none
+    int pb;
+    int team;
+    int medal;   // 0, 1 gold, 2 silver, 3 bronze
+    int points[CG_OLY_BOARD_LEGS];
+    char name[40];
+} cgOlympicsRow_t;
+
+typedef struct {
+    int flags;
+    int record;  // CG_OLY_NO_MARK for none
+    char recordName[40];
+    int legs;    // a combined event's legs, 0 for none
+    int curLeg;  // the leg under way (0-based), legs at its own podium
+    int numRows;
+    cgOlympicsRow_t rows[CG_OLY_BOARD_ROWS];
+} cgOlympicsBoard_t;
+
+static ID_INLINE int CG_OlympicsBoardNum(const char *s) {
+    return s[0] == '-' && !s[1] ? CG_OLY_NO_MARK : atoi(s);
+}
+
+// Reads a board; qfalse, and the board cleared, when it is empty, from a
+// newer version or bad.
+static ID_INLINE qboolean CG_OlympicsParseBoard(const char *s, cgOlympicsBoard_t *b) {
+    char field[200], tok[24];
+    int i;
+
+    memset(b, 0, sizeof(*b));
+    b->record = CG_OLY_NO_MARK;
+    if (!s || !*s) {
+        return qfalse;
+    }
+    s = CG_OlympicsCurField(s, field, sizeof(field));
+    if (strcmp(field, "1") || !s) {
+        memset(b, 0, sizeof(*b));
+        return qfalse;
+    }
+    s = CG_OlympicsCurField(s, field, sizeof(field));
+    b->flags = atoi(field);
+    if (s) {
+        s = CG_OlympicsCurField(s, field, sizeof(field));
+        b->record = CG_OlympicsBoardNum(field);
+    }
+    if (s) {
+        s = CG_OlympicsCurField(s, b->recordName, sizeof(b->recordName));
+    }
+    if (s) {
+        s = CG_OlympicsCurField(s, field, sizeof(field));
+        b->legs = atoi(field);
+        if (b->legs < 0 || b->legs > CG_OLY_BOARD_LEGS) {
+            b->legs = 0;
+        }
+    }
+    if (!s) {
+        memset(b, 0, sizeof(*b));
+        b->record = CG_OLY_NO_MARK;
+        return qfalse;
+    }
+    s = CG_OlympicsCurField(s, field, sizeof(field));
+    b->curLeg = atoi(field);
+    while (s && b->numRows < CG_OLY_BOARD_ROWS) {
+        cgOlympicsRow_t *r = &b->rows[b->numRows];
+        const char *p;
+        int vals[6 + CG_OLY_BOARD_LEGS], want = 6 + b->legs, got = 0;
+
+        s = CG_OlympicsCurField(s, field, sizeof(field));
+        p = field;
+        while (got < want) {
+            int n = 0;
+
+            while (*p == ' ') {
+                p++;
+            }
+            while (*p && *p != ' ' && n < (int)sizeof(tok) - 1) {
+                tok[n++] = *p++;
+            }
+            tok[n] = '\0';
+            if (!n) {
+                break;
+            }
+            vals[got++] = CG_OlympicsBoardNum(tok);
+        }
+        if (got < want) {
+            continue;  // a bad row: skipped
+        }
+        memset(r, 0, sizeof(*r));
+        r->place = vals[0];
+        r->client = vals[1] < 0 || vals[1] >= MAX_CLIENTS ? -1 : vals[1];
+        r->mark = vals[2];
+        r->pb = vals[3];
+        r->team = vals[4];
+        r->medal = vals[5] >= 1 && vals[5] <= 3 ? vals[5] : 0;
+        for (i = 0; i < b->legs; i++) {
+            r->points[i] = vals[6 + i];
+        }
+        if (r->client < 0) {
+            while (*p == ' ') {
+                p++;
+            }
+            Q_strncpyz(r->name, p, sizeof(r->name));
+        }
+        b->numRows++;
+    }
+    return qtrue;
+}
+
+// A combined event's total for a row: the sum of its points.
+static ID_INLINE int CG_OlympicsBoardTotal(const cgOlympicsBoard_t *b, const cgOlympicsRow_t *r) {
+    int i, sum = 0;
+
+    for (i = 0; i < b->legs; i++) {
+        sum += r->points[i];
+    }
+    return sum;
+}
+
+// A place as the board shows it: "1st", "2nd", "3rd", "4th"..., "11th",
+// "12th", "13th", "21st"; "-" with no mark (0).
+static ID_INLINE void CG_OlympicsPlaceText(int place, char *buf, int size) {
+    const char *suffix = "th";
+
+    if (place <= 0) {
+        Q_strncpyz(buf, "-", size);
+        return;
+    }
+    if (place % 100 < 11 || place % 100 > 13) {
+        switch (place % 10) {
+        case 1: suffix = "st"; break;
+        case 2: suffix = "nd"; break;
+        case 3: suffix = "rd"; break;
+        default: break;
+        }
+    }
+    Com_sprintf(buf, size, "%d%s", place, suffix);
+}
+
+// The mark column's heading: "MARK (m)", "TIME (s)" for seconds, "MARK" with
+// no unit; a combined event's "POINTS" (its marks are points).
+static ID_INLINE void CG_OlympicsMarkHeading(const cgOlympicsCur_t *cur, char *buf, int size) {
+    if (!cur || !cur->unit[0]) {
+        Q_strncpyz(buf, "MARK", size);
+    } else if (!Q_stricmp(cur->unit, "s")) {
+        Q_strncpyz(buf, "TIME (s)", size);
+    } else if (!Q_stricmp(cur->unit, "points")) {
+        Q_strncpyz(buf, "POINTS", size);
+    } else {
+        Com_sprintf(buf, size, "MARK (%s)", cur->unit);
+    }
+}
+
+// The record line under the scoreboard's title: "Record 8.12 m  Ann",
+// "Record 8.12 m  Ann (unverified)", or "No record yet" (empty in a team
+// event, which keeps none).
+static ID_INLINE void CG_OlympicsRecordLine(const cgOlympicsBoard_t *b, const cgOlympicsCur_t *cur, char *buf,
+                                            int size) {
+    char mark[32];
+
+    if (b->flags & CG_OLY_BOARD_TEAMS) {
+        Q_strncpyz(buf, "", size);
+        return;
+    }
+    if (b->record == CG_OLY_NO_MARK) {
+        Q_strncpyz(buf, "No record yet", size);
+        return;
+    }
+    CG_OlympicsFormatCurMark(b->record, cur, mark, sizeof(mark));
+    Com_sprintf(buf, size, "Record %s  %s^7%s", mark, b->recordName,
+                (b->flags & CG_OLY_BOARD_UNVERIFIED) ? " (unverified)" : "");
 }
 
 #endif

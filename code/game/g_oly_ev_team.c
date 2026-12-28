@@ -736,6 +736,23 @@ void OLY_ComboLegResults(const olyEntry_t *ranked, int n) {
     }
 }
 
+// O-40, the scoreboard: athlete i of the combined event so far, its ids and
+// points per leg (OLY_PENTATHLON_NUM of them); returns its name, or NULL
+// past the last.
+const char *OLY_ComboAthlete(int i, uint64_t *steamId, int *clientNum, int *points) {
+    int k;
+
+    if (i < 0 || i >= tmNumAthletes) {
+        return NULL;
+    }
+    *steamId = tmAthletes[i].steamId;
+    *clientNum = tmAthletes[i].clientNum;
+    for (k = 0; k < OLY_PENTATHLON_NUM; k++) {
+        points[k] = tmAthletes[i].points[k];
+    }
+    return tmAthletes[i].name;
+}
+
 // The core, after the last leg (the phase is the competition's): each
 // athlete still here gets the total as a mark.
 void OLY_ComboFinalMarks(void) {
