@@ -550,8 +550,8 @@ board_check() {
     send "oly_board"
     wait_for '^olympics: board ' $((b + 1)) "the scoreboard ($1)"
     board=$(grep '^olympics: board ' "$log" | tail -1 | sed -n 's/^olympics: board "\(.*\)"$/\1/p')
-    printf '%s\n' "$board" | awk -F'\\' "$2" || fail "the scoreboard ($1) is wrong: $board"
-    echo "  board: $1: $board"
+    printf '%s\n' "$board" | awk -F'\\' "$2" || fail "the scoreboard ($1) is wrong: $(printf '%s' "$board" | tr '\\' '/')"
+    printf '  board: %s: %s\n' "$1" "$board"  # not echo: it would read the board's "\0" as a NUL
 }
 
 if [ -n "$SMOKE_BOT" ] && [ "$stations" = 0 ]; then
