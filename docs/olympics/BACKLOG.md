@@ -363,7 +363,7 @@ Gates and targets are part of the station id (records); stations without them ke
 - **Trampolines (`trampoline`):** a row of jump pads; go from pad to pad and land on the target at the end. Score: points by how close to the target's centre.
 - **Controlled fall (`drop`):** fall from a high platform onto a small platform below, landing without losing health (fall damage on). Score: the smallest platform reached, in levels.
 
-## O-31 Weapon movement events — backlog (after O-28; owns g_oly_ev_weapon.c and the tower and rocket field)
+## O-31 Weapon movement events — done (needs hands on Titan, below)
 
 Self damage on; health refilled at each attempt.
 - **Rocket long jump (`rjlong`):** one rocket, from standing at the line; distance to the landing at the same height counts.
@@ -375,6 +375,33 @@ Self damage on; health refilled at each attempt.
 - **Grenade jump, high platform (`gjplatform`):** reach a high platform using grenades; time counts.
 - **Rocket and plasma circuit (`rpcombo`):** a short circuit that needs a rocket jump and a plasma climb; time counts.
 - **Rocket speed tunnel (`rjtunnel`):** a long tunnel; keep speed up with rockets; the average speed through it counts.
+
+### Done
+
+Code in `g_oly_ev_weapon.c` (nine events, category `rocket`, `plasma` or `grenade`), pure rules at the end of `g_olympics_marks.h` (`OLY_WpnStandingFire`, `OLY_DoubleRocketFire`, `OLY_ClimbCheck`, `OLY_BoostedJump`, `OLY_InStrip`, `OLY_AverageSpeedScore`, tested in `TestWeaponEvents`), venue in `venues/tower.py`. Not in `oly_playlist` yet: the user drops them in after trying them (`oly_event rjlong`...).
+
+| Event | Start (can't be cheated) | Mark | Fouls | Loadout | Round |
+|---|---|---|---|---|---|
+| `rjlong` | still at the flag; the rocket from the ground or 400 ms after a jump, in the 64 u start circle, behind the line (3 m ahead), under 5 m/s (160 u/s: a standing jump with air strafe stays under it, a run does not) | line to landing, m | 2nd rocket, fired away/past the line/moving, landed outside the 16 m field, before the line or at another height, rocket did not push, 8 s in the air | RL, health 100 | 120 s |
+| `rjdouble` | still at the flag, 3 m from a 48 m wall with a 2 m scale; 1st rocket as rjhigh | peak above take-off, m | 2nd rocket from the ground, a 3rd, landing without the 2nd | RL, health 100, armour 100 (two point-blank VQ3 rockets are 100 damage) | 120 s |
+| `pcheight` | still at the flag, 3 m from a 64 m wall; 5 s from the first shot or jump | peak above the floor in the 5 s, m | did not climb (the climb ends on touching ground) | PG, health 100, armour 200 | 150 s |
+| `pctime` | still at the flag; the clock starts on the first move (16 u), jump or shot | time to stand on top of a 24 m wall | back on the floor after getting 2 m off it, 2 min | PG, health 100, armour 200 (about 40 point-blank bolts) | 180 s |
+| `pcledges` | as pctime | time to the top of a 32 m wall: full ledge at 8 m, 4 m overhangs at 16 m (gap east) and 24 m (gap west), 5 m gaps; playerclip round the sides and back | as pctime | as pctime | 240 s |
+| `gjlong` | the long jump's runway: 20 m from a pen, hops fine (O-23 rules) | line to landing, m | the jump over the line had no grenade push (at take-off or in the air), stepped on the line, landed outside/elsewhere | GL infinite, health 100, armour 100 | 150 s |
+| `gjplatform` | as pctime | time to stand on a 16 m platform behind an 8 m one (one grenade jump tops out near 13 m) | as pctime | GL, health 100, armour 150 | 180 s |
+| `rpcombo` | 3 m start box, clock at the line | time to the finish line 2 m onto a 20 m wall; 23 m of run-up, then a 16 m striped strip | touching the strip, back behind the start, 1 min | RL + PG infinite, health 100, armour 200 | 240 s |
+| `rjtunnel` | 3 m start box, clock at the line | 128 m over the time, m/s | back behind the start, 1 min | RL 5 rockets, health 100, armour 150 | 180 s |
+
+- **Physics:** the rocket follows `oly_physics` (VQ3 splash 100, knockback 1, cap 200; CPM 84, 1.1, cap 160). The plasma and grenade cvars are not in the presets nor in the record hash (shared files, not touched): they are the factory's on both. If an admin changes them, marks mix. Proposed for the owner of `g_olympics_physics.[ch]`: add `g_knockback_pg`, `g_knockback_pg_self`, `g_splashdamage_pg`, `g_splashradius_pg`, `g_velocity_pg`, `weapon_reload_pg`, `g_knockback_gl`, `g_splashdamage_gl`, `g_splashradius_gl`, `g_velocity_gl`, `weapon_reload_gl` to the rule cvars (and, if wanted, VQ3 values to its preset: plasma knockback 1).
+- **Bots:** none has a pilot. `OLY_BotCommand` levels the bot's pitch after the pilot runs, and every event here aims down. A hook that lets a pilot set the pitch would make `rjlong` and `rjtunnel` pilots cheap. smoke.sh checks a round of `rjlong`, `pctime` and `rjtunnel` with two bots in it goes on with no mark, foul or error.
+- **smoke.sh:** steps through the nine intros, runs a whole `rjlong` round, and the bot step above. The station count now comes from the pk3's station file (other venues add stations too). No scripted mark: no client can aim down in the smoke test, so the scoring is in the regression.
+
+### Needs hands and eyes on Titan
+
+- Play each event under `cpm` and `vq3`: are the numbers right? `rjlong` with a 5 m/s cap at the shot; `rjdouble` reaching the 48 m wall top is impossible; `pcheight` in 5 s; can `pctime`/`pcledges` be climbed with armour 200 (self damage on)? Is the plasma climb possible at all with the factory's plasma knockback? `gjplatform`'s 8 m first step with one grenade; `rpcombo`'s 16 m strip only with a rocket; `rjtunnel` with 5 rockets.
+- The venue: the walls' 2 m bands, the field lines, the clip round `pcledges` (try to climb its sides and back: you should not), the tunnel's clip lid, the light in the tunnel and between the walls.
+- The texts: brief, rules and howto in the banner and `oly_rules` for each.
+
 
 ## O-32 Aim events — backlog (after O-28; owns g_oly_ev_aim.c and the shooting range)
 

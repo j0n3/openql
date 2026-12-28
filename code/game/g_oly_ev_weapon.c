@@ -662,7 +662,7 @@ const olyEvent_t olyEventsWeapon[] = {
      .rules = "Stand still at the flag. Fire the first rocket from the ground or right after a jump, the second "
               "in the air. Your highest point above take-off counts, read on the wall. Two rockets only; the "
               "attempt ends when you land.",
-     .howto = "Rocket jump by the wall; at the top, fire the 2nd at the wall by your feet.",
+     .howto = "Jump by the wall; near the top, fire the 2nd at the wall by your feet.",
      .version = 1, .higherIsBetter = qtrue, .mapScoped = qtrue, .weapon = WP_ROCKET_LAUNCHER, .unit = "m",
      .frame = OLY_RocketDouble, .markName = "top", .station = OLY_STATION_REQUIRED, .decimals = 2,
      .fired = OLY_RocketDoubleFired, .pushOk = OLY_RocketDoublePush,

@@ -87,6 +87,15 @@ Oro, plata y bronce para los tres primeros de cada ronda. Hacen falta al menos `
 | `sprint`: final de velocidad | 100 m. Todos salen juntos al "GO" y se hacen 3 tandas de 20 s. | segundos | guante | tandas |
 | `platforms`: plataformas de colores | 10 niveles de 10 plataformas sobre lava. Al completar un nivel se desbloquea el siguiente. | plataformas | ninguna | libre |
 | `icefall`: plataforma de hielo | Echar a los demás a la lava con el guante. Los anillos de la plataforma se hunden con el tiempo. | segundos aguantados | guante | eliminación |
+| `rjlong`: salto largo con cohete | Un cohete desde parado en la bandera; cuenta la distancia de la línea a donde caes. | metros desde la línea | lanzacohetes | libre |
+| `rjdouble`: doble cohete en altura | Dos cohetes, el segundo en el aire, junto a una pared con escala. Cuenta el punto más alto. | metros | lanzacohetes | libre |
+| `pcheight`: escalada con plasma, altura | Trepar una pared lisa con el plasma; cuenta lo más alto en 5 s. | metros | plasma | libre |
+| `pctime`: escalada con plasma, tiempo | Trepar con el plasma a lo alto de una pared de 24 m. | segundos | plasma | libre |
+| `pcledges`: escalada con plasma, repisas | Pared de 32 m con repisas y voladizos; llegar arriba. | segundos | plasma | libre |
+| `gjlong`: salto largo con granada | Carrera de 20 m y salto sobre la línea impulsado por una granada. | metros desde la línea | lanzagranadas | libre |
+| `gjplatform`: plataformas con granada | Subir con saltos de granada a una plataforma de 8 m y luego a la de 16 m. | segundos | lanzagranadas | libre |
+| `rpcombo`: cohete y plasma | Cruzar una franja de 16 m sin tocarla (salto con cohete) y trepar una pared de 20 m con el plasma. | segundos | cohete y plasma | libre |
+| `rjtunnel`: túnel con cohetes | 128 m de túnel lo más rápido posible, con 5 cohetes. | m/s de media | lanzacohetes | libre |
 
 ### Sin carrera desde atrás
 
@@ -99,6 +108,10 @@ Cada prueba con estación tiene una zona de salida cerrada por detrás (O-24): e
 | `strafejump` | 124 m (3968 u) hasta la puerta |
 | `timetrial`, `hurdles`, `sprint` | cajón de 3 m (96 u) detrás de la salida, y 100 m de carrera |
 | `rjhigh`, `strafe` | sin estación: desde parado; la altura del cohete no gana nada con carrera |
+| `rjlong`, `rjdouble` | ninguna: se dispara desde el círculo de la bandera (64 u); en `rjlong`, además, a menos de 5 m/s |
+| `gjlong` | 20 m (640 u) |
+| `pcheight`, `pctime`, `pcledges`, `gjplatform` | ninguna: se arma quieto en la bandera, al pie de la pared |
+| `rpcombo`, `rjtunnel` | cajón de 3 m (96 u) detrás de la salida |
 
 ### Faltas
 
@@ -126,6 +139,20 @@ Las distancias salen de la física real del juego. Un simulador (`misc/olympics/
 ![Nivel blanco](img/12-platforms-white.jpg)
 ![Nivel negro](img/13-platforms-black.jpg)
 ![Desde la repisa del nivel verde](img/14-platforms-ledge-green.jpg)
+
+### Pruebas con armas: cohete, plasma y granada (O-31)
+
+Se juegan en la torre y el campo de cohetes del parque olímpico (pad naranja del vestíbulo). En todas el daño propio está activado: la salud y la armadura son parte de la prueba y se rellenan antes de cada intento. Las caídas no hacen daño. Funcionan con las dos físicas (`oly_physics`): el cohete cambia con ellas (VQ3: salpicadura 100, empuje 1, tope 200; CPM: 84, 1,1, tope 160); el plasma y la granada son los del servidor (ver "Estado"). Los bots no las juegan: se quedan en la salida.
+
+- **`rjlong`, salto largo con cohete.** Quieto en la bandera; un cohete desde el suelo o justo después de saltar (400 ms), dentro del círculo de salida (64 u), detrás de la línea y a menos de 5 m/s (no vale coger carrera). Cuenta la distancia desde la línea, en su dirección, hasta donde caes; hay que caer dentro del campo (16 m de ancho, 64 m de largo, una raya cada 5 m) y a la misma altura. Faltas: segundo cohete, disparar fuera del círculo, pasado de la línea o corriendo, caer fuera o antes de la línea, que el cohete no te empuje, más de 8 s en el aire. Técnica: mirando al campo, mira hacia abajo, salta y dispara al suelo justo detrás de los pies. Salud 100, sin armadura.
+- **`rjdouble`, doble cohete en altura.** Quieto en la bandera, a 3 m de una pared de 48 m con una banda cada 2 m. Primer cohete desde el suelo (o 400 ms después de saltar), el segundo en el aire. Cuenta el punto más alto sobre el despegue; el intento acaba al tocar el suelo. Faltas: segundo cohete desde el suelo, tercer cohete, aterrizar sin haber disparado el segundo. Técnica: salta con el primero pegado a la pared; cerca de lo más alto, dispara el segundo a la pared a la altura de los pies. Salud 100, armadura 100.
+- **`pcheight`, escalada con plasma, altura.** Quieto en la bandera, a 3 m de una pared lisa de 64 m con escala. Los 5 segundos empiezan con el primer disparo o el primer salto; cuenta el punto más alto sobre el suelo en esos 5 s. Tocar el suelo acaba el intento. Técnica: de cara a la pared, salta y dispara a la pared justo por debajo de los pies manteniendo adelante. Salud 100, armadura 200.
+- **`pctime`, escalada con plasma, tiempo.** Pared de 24 m (con escala). El reloj empieza al moverte, saltar o disparar desde la bandera y para al estar de pie arriba. Volver al suelo después de haber subido es falta; límite 2 minutos. Salud 100, armadura 200.
+- **`pcledges`, escalada con plasma, repisas.** Pared de 32 m: una repisa de lado a lado a 8 m (se puede descansar), un voladizo a 16 m con el hueco en el extremo este y otro a 24 m con el hueco en el oeste (sobresalen 4 m; sus techos también son repisas). Los lados y la espalda del bloque tienen *playerclip*: solo se sube por la cara. Mismo reloj y faltas que `pctime`. Técnica: bajo un voladizo, desplázate de lado mientras trepas hasta su hueco.
+- **`gjlong`, salto largo con granada.** Como el salto de longitud: carrera de 20 m desde la pared (con los saltos que quieras), el salto que pasa la línea es el que se mide y pisar en la línea o más allá antes es falta. Ese salto tiene que llevar el empujón de una granada (al despegar o en el aire); sin él, falta. Cae en el campo (16 × 64 m) y a la misma altura. Técnica: lanza una granada a tus pies por delante, corre hacia ella y salta cuando explota. Salud 100, armadura 100, granadas sin límite.
+- **`gjplatform`, plataformas con granada.** Desde la bandera, subir con saltos de granada a una plataforma de 8 m y desde ella a la de 16 m (un salto de granada da unos 13 m como mucho: hacen falta los dos). El reloj empieza al moverte, saltar o disparar y para de pie arriba. Volver al suelo es falta. Salud 100, armadura 150.
+- **`rpcombo`, cohete y plasma.** Pasillo cerrado: cajón de salida de 3 m, 23 m de carrera, una franja rayada de 16 m que no se puede tocar (se cruza con un salto con cohete) y 12 m hasta una pared de 20 m; la meta es una línea 2 m dentro de su parte de arriba. Tocar la franja es falta; volver detrás de la salida anula el intento; límite 1 minuto. Cohetes y plasma sin límite, salud 100, armadura 200.
+- **`rjtunnel`, túnel con cohetes.** Pasillo de 128 m, 8 m de ancho y 8 m de alto (techo de *playerclip*: la luz entra), con una raya cada 32 m. Cajón de salida de 3 m; el reloj empieza en la línea de salida y para en la de llegada. La marca es la velocidad media: 128 m entre el tiempo. 5 cohetes por intento. Volver detrás de la salida anula el intento; límite 1 minuto. Técnica: salta y dispara al suelo detrás de ti; entre cohete y cohete, strafe jump. Salud 100, armadura 150.
 
 ---
 
@@ -159,6 +186,7 @@ Una explanada de césped con una parcela por familia de pruebas nuevas, de oeste
 
 - **Cómo se llega:** en el vestíbulo, al oeste de los puntos de aparición, hay cinco pads de colores (rojo tiro, naranja torre, amarillo saltos, verde circuito, azul claro hielo). Cada uno lleva a su parcela; el pad del mismo color en la parcela devuelve al vestíbulo. Cuando empieza una prueba con sede en el parque, los jugadores aparecen directamente en ella (en su salida o en los puntos de aparición de su estación).
 - **Pista de hielo:** 78 × 216 m de hielo resbaladizo (shader `textures/oly/ice` con `surfaceparm slick`) con vallas bajas y una entrada al sur. Las calles, curvas y puertas las pone O-29.
+- **Torre y campo de cohetes** (O-31, `venues/tower.py`): todo mira al norte. Al oeste, la pista y el campo del salto con granada, la pared de 24 m de `pctime` y la de 32 m con repisas de `pcledges`; en el centro, el campo del salto largo con cohete, la pared de 48 m de `rjdouble`, la de 64 m de `pcheight` y las dos plataformas de `gjplatform`; al este, el pasillo de `rpcombo` y el túnel de 128 m de `rjtunnel`. Las paredes llevan una escala de bandas cada 2 m.
 - Las demás parcelas están reservadas: cada familia construye su sede en su propio módulo del generador.
 
 **Sótano**
@@ -258,6 +286,7 @@ El mapa es un **prototipo**: está generado por script y todavía no se ha proba
   - **Vallas:** el bot busca la valla que tiene delante (un trazado con su caja, por encima de la altura de escalón) y salta para estar en lo alto del salto justo encima. No necesita saber dónde están las vallas en el mapa.
   - **Salto con jump pad:** corre hasta el pad sin saltar; el pad hace el resto. No hace *air strafe*, así que su marca es siempre la misma (unos 56 m en el estadio).
   - **Salto de longitud sin estación:** el bot busca a su alrededor una dirección llana y sin obstáculos con sitio para la carrera y el salto, toma tanta carrerilla como quepa (como mucho `oly_runUp`) y salta antes de pasarse. Aquí la marca va de la batida a la caída, así que batir antes apenas la cambia: los bots hacen casi siempre la misma (unos 7,2 m).
+- **Pruebas con armas (O-31):** no se han jugado a mano todavía; las alturas, distancias, salud y armadura están elegidas sobre el papel. El plasma y la granada no forman parte de los presets de `oly_physics` ni del hash de reglas de los récords: sus cvars (`g_knockback_pg(_self)`, `g_splashdamage_pg`, `g_knockback_gl`, ...) son las del factory del servidor, y si cambian las marcas se mezclan. Los bots no las juegan (un piloto no puede mirar hacia abajo).
 - **Instalación de prueba en Titan:** el `pak01.pk3` es el de la nightly, mientras que el ejecutable y los módulos se compilaron con el código de las Olimpiadas.
 
 Los pantallazos se hicieron con `r_vertexLight 0`, `r_picmip 0` y `r_fastsky 0`. Con un preset competitivo (vertex light, picmip alto) el mapa se ve casi negro.

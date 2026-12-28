@@ -258,7 +258,7 @@ def plan(rect, text):
         text((x0 + x1) / 2, face - 200, name)
     rect((GJP_X[0], GJP_LOW[0], GJP_X[1], GJP_LOW[1]), "#999")
     rect((GJP_X[0], GJP_HIGH[0], GJP_X[1], GJP_HIGH[1]), "#666")
-    text(sum(GJP_X) / 2, GJP_START - 200, "gjplatform")
+    text(sum(GJP_X) / 2, GJP_HIGH[1] + 200, "gjplatform")
     x0, x1 = RP_X
     rect((x0, RP_BACK, x1, RP_WALL_Y), "#c0503a")
     rect((x0, RP_START + RP_STRIP[0], x1, RP_START + RP_STRIP[1]), "#f0c020")
