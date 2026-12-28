@@ -95,7 +95,7 @@ if [ -z "$SKIP_MAP" ]; then
     echo "== stadium map"
     misc/olympics/stadium/build_stadium.sh "$root/build/olympics-map" > "$log/map.log" 2>&1 ||
         { tail -20 "$log/map.log"; echo "FAIL: stadium map"; exit 1; }
-    sed -n 's/^using /  /p; /^warning:/p' "$log/map.log"
+    sed -n 's/^using /  /p; /^[a-z]*: [0-9]* s$/s/^/  /p; /^warning:/p' "$log/map.log"
     # O-18, O-19: the flags' opaque shaders, by the names the cgame asks for
     for def in OLY_FLAG_SHADER OLY_FLAG_WHITE_SHADER; do
         flagshader=$(sed -n "s/^#define $def \"\\(.*\\)\"\$/\\1/p" code/game/bg_public.h)

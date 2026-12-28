@@ -177,7 +177,7 @@ def build(m):
     rx0, rx1 = RJ_X - RJ_HALF, RJ_X + RJ_HALF
     _floor(m, (rx0, LANE_Y, rx1, RJ_FOOT), T["track"])
     _floor(m, (rx0, RJ_FOOT, rx1, RJ_EDGE), T["plaza"])
-    m.ramp(rx0, rx1, RJ_FOOT, RJ_EDGE, ZG, ZG + RJ_RISE, T["plaza"])
+    m.ramp(rx0, rx1, RJ_FOOT, RJ_EDGE, ZG, ZG + RJ_RISE, T["plaza"], detail=True)
     _pit(m, rx0, rx1, RJ_EDGE, RJ_PIT)
     st["rampjump"] = {
         "start": pt(RJ_X, LANE_Y + START_BACK, ZG, 90), "mark": pt(RJ_X, RJ_EDGE, ZG + RJ_RISE, 90),
