@@ -101,7 +101,7 @@ A scripted pilot (`OLY_BotCommand`, cvar `oly_botPilot`) runs the long jump, tim
 
 Found by O-04. Bots stand still in race and Olympics: there are no items and no enemies. Give them a goal in Olympics: walk to the station start, wait for Ready and run the event. Long jump and sprint first. Then a smoke round with a bot can check that a mark is recorded (`Olympics: results …, 1 players`).
 
-## O-14 Checks with bots and the .aas on by default — first two bullets done; third backlog
+## O-14 Checks with bots and the .aas on by default — done
 
 Found by O-04 and O-11.
 - `check.sh` should run `SMOKE_BOT` whenever the pk3 has an `.aas`, and use the mbspc in netradiant-custom by default.
@@ -114,6 +114,11 @@ What was done (second bullet), and what turned out different from the descriptio
 - `OLY_ChatLines` copies its text first. `PrintMsg` calls `va()`, which has two buffers, so a `va()` string passed in was overwritten from the second client on. The "ended with no valid marks" line already did that.
 - smoke.sh reads the bots' marks from the `Olympics: mark` line, not the broadcast; it fails on any of these messages broadcast (red before the change: `broadcast: print "Sarge^7  ^36.68 m^7"`); and in a 40 s long jump it waits for `Olympics: left longjump 30`.
 - Bots can't make the other three: they never set records (and the smoke's `devmap` turns cheats on, so nobody saves marks); in icefall they spawn on the fixed middle platform and stand still, so nobody is out; and a heat is only run again after a pause, which `G_CommandPhaseAllowed` refuses while Olympics stays in the warmup. So check.sh greps the Olympics code for any broadcast print instead.
+
+What was done (third bullet):
+- netradiant-custom (commit 8216133) cloned into `~/src/other/netradiant-custom` on Titan and built with `make -j16 DEPENDENCIES_CHECK=off ASSIMP_INTERNAL=yes binaries-mbspc binaries-q3map2`: the dependency check fails on Qt (only the editor needs it) and there is no system assimp, so q3map2 links the bundled `install/libassimp_.so`. No source change was needed; the build_stadium.sh header has the command.
+- `build_stadium.sh /tmp/oly-stadium-titan` finds both tools in `install/` by default and builds the pk3 with `maps/oly_stadium.aas` in 3.5 min. Same file list as the Mac-built pk3 (b4e2d699); BSP 6568040 bytes (Mac 6567436), AAS 2412680 (Mac 2396964).
+- `SMOKE_BOT=1 misc/olympics/smoke.sh /tmp/oly-stadium-titan/oly_stadium.pk3`: SMOKE OK, the bots long jump, sprint, run the hurdles and the jump pad long jump, and walk through 14 AAS areas.
 
 ## O-15 A map on the command line must win over serverstartup — done (60e0a379)
 
