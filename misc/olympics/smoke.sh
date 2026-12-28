@@ -700,6 +700,36 @@ elif [ -n "$SMOKE_BOT" ]; then
         echo "  bots: $mj $(grep -E "$mark" "$log" | tail -1 | awk '{ print $6, $5 }')"
         send "oly_next"
     done
+    # O-36: the weapon events with a pilot (O-34 lets it look down). rjlong:
+    # the bot walks to the flag, stands still to arm, turns its back to the
+    # field, looks down, jumps and fires, and faces the field in the air.
+    # rjtunnel: armed in the start box, it runs over the line and rocket
+    # jumps (back turned, looking down) at every landing while its 5 rockets
+    # last. Each bot's best mark in the results, in bot_bounds.
+    for e in $bot_weapon; do
+        b_active=$(count "^Olympics: active $e \\(")
+        send "oly_event $e"
+        send "oly_next"
+        send "oly_next"
+        wait_for "^Olympics: active $e \\(" $((b_active + 1)) "$e with the bots"
+        n=0
+        while :; do
+            send "oly_status"
+            sleep 0.5
+            check_errors
+            alive || fail "engine died waiting for the bots' $e"
+            tail -5 "$log" | grep -q "^olympics: active, event $e, .*, 2 marks" && break
+            n=$((n + 1))
+            [ $n -lt 120 ] || fail "no $e mark from each bot after 60s (O-36)"
+        done
+        b_results=$(count "^Olympics: results $e@.*, 2 players")
+        send "oly_next"
+        wait_for "^Olympics: results $e@.*, 2 players" $((b_results + 1)) "$e results with the two bots"
+        awk -v e="$e" 'index($0, "Olympics: results " e "@") == 1 { n = 0; t = ""; next } /^Olympics: [12] 0 / && n < 2 { t = t $4 " " $5 " "; n++ } END { print t }' "$log" > "$tmp/wpn"
+        awk '{ exit NF < 4 }' "$tmp/wpn" && in_bounds "$e" $(awk '{ for (i = 2; i <= NF; i += 2) print $i }' "$tmp/wpn") ||
+            fail "the bots' $e marks are out of $(bounds "$e"): $(cat "$tmp/wpn")"
+        echo "  bots: $e $(cat "$tmp/wpn")"
+    done
     wait_s=20
     # no records, personal bests or medals for bots (the O-26 and O-35 steps
     # planted player files of their own)
@@ -747,37 +777,6 @@ elif [ -n "$SMOKE_BOT" ]; then
     echo "  bots: 30 seconds left, logged and not broadcast"
     send "set oly_roundTime 600"
     send "oly_next"
-
-    # O-36: the weapon events with a pilot (O-34 lets it look down). rjlong:
-    # the bot walks to the flag, stands still to arm, turns its back to the
-    # field, looks down, jumps and fires, and faces the field in the air.
-    # rjtunnel: armed in the start box, it runs over the line and rocket
-    # jumps (back turned, looking down) at every landing while its 5 rockets
-    # last. Each bot's best mark in the results, in bot_bounds.
-    for e in $bot_weapon; do
-        b_active=$(count "^Olympics: active $e \\(")
-        send "oly_event $e"
-        send "oly_next"
-        send "oly_next"
-        wait_for "^Olympics: active $e \\(" $((b_active + 1)) "$e with the bots"
-        n=0
-        while :; do
-            send "oly_status"
-            sleep 0.5
-            check_errors
-            alive || fail "engine died waiting for the bots' $e"
-            tail -5 "$log" | grep -q "^olympics: active, event $e, .*, 2 marks" && break
-            n=$((n + 1))
-            [ $n -lt 120 ] || fail "no $e mark from each bot after 60s (O-36)"
-        done
-        b_results=$(count "^Olympics: results $e@.*, 2 players")
-        send "oly_next"
-        wait_for "^Olympics: results $e@.*, 2 players" $((b_results + 1)) "$e results with the two bots"
-        awk -v e="$e" 'index($0, "Olympics: results " e "@") == 1 { n = 0; t = ""; next } /^Olympics: [12] 0 / && n < 2 { t = t $4 " " $5 " "; n++ } END { print t }' "$log" > "$tmp/wpn"
-        awk '{ exit NF < 4 }' "$tmp/wpn" && in_bounds "$e" $(awk '{ for (i = 2; i <= NF; i += 2) print $i }' "$tmp/wpn") ||
-            fail "the bots' $e marks are out of $(bounds "$e"): $(cat "$tmp/wpn")"
-        echo "  bots: $e $(cat "$tmp/wpn")"
-    done
 
     # O-31: the weapon events with no pilot: bots stand at the venue, no
     # mark, no foul, no error, and the round goes on to its podium.
