@@ -77,7 +77,7 @@ Oro, plata y bronce para los tres primeros de cada ronda. Hacen falta al menos `
 
 | Prueba (`oly_event`) | Qué hay que hacer | Marca | Arma | Formato |
 |---|---|---|---|---|
-| `longjump`: salto de longitud | Quieto en la bandera de salida, carrera y **un** salto antes de la línea. Hay que caer dentro del foso, a la misma altura. | metros desde la línea | guante | libre |
+| `longjump`: salto de longitud | Quieto en la bandera de salida y carrera, con los saltos (hops, strafe jumps) que quieras. Cuenta el salto en el aire al pasar la línea; pisar en la línea o más allá antes es falta. Hay que caer dentro del foso, a la misma altura, sin volver a saltar. | metros desde la línea | guante | libre |
 | `padjump`: salto con jump pad | Carrera, pisas el jump pad (justo antes de la línea) y haces *air strafe* todo lo que puedas. | metros desde la línea | guante | libre |
 | `strafe`: velocidad con strafe | Desde parado, la velocidad máxima que alcances en `oly_strafeTime` segundos (5). | m/s | guante | libre |
 | `strafejump`: strafe jump | Desde la bandera, coges velocidad y pasas por la puerta. Cuenta la velocidad al cruzarla. | m/s | guante | libre |
@@ -278,6 +278,7 @@ Los mensajes de la ronda van al chat de cada jugador uno a uno, no como difusió
 | `Olympics: intro\|practice\|active\|podium <prueba> (<clave>)` | Empieza cada fase. |
 | `Olympics: mark <prueba> <fase> <marca> <nombre>` | Un salto de longitud válido (la marca en milésimas: 6680 son 6,68 m). |
 | `Olympics: foul <prueba> <fase> <marca\|-> <nombre>: <motivo>` | Un salto nulo, con la distancia si se pudo medir. |
+| `Olympics: takeoff <prueba> <fase> <hops> <nombre>` | Con estación, el salto pasa la línea en el aire: cuántas veces tocó el suelo en la carrera antes. |
 | `Olympics: left <prueba> <segundos>` | Quedan 30 o 10 segundos de competición. |
 | `Olympics: out <prueba> <quedan> left <nombre>` | Alguien queda eliminado. |
 | `Olympics: record <clave> verified\|unverified <marca> <nombre>` | Nuevo récord del servidor. |

@@ -215,13 +215,23 @@ Found by V-08. In `code/renderergl2/tr_image.c:2700`, `tr.overbrightBits` become
 - Check `renderervk` (`tr_image.c:1890`).
 - **Proof:** in each renderer, with post-processing off and then on, on the same map, `gfxinfo` overbright bits and screenshot pixels must match. That needs a window, so it's Titan work.
 
-## O-23 Long jump: hops in the run-up are allowed, only the jump over the line counts — backlog
+## O-23 Long jump: hops in the run-up are allowed, only the jump over the line counts — done (needs eyes on Titan)
 
 Asked by the user. Today, with a station, the first time a player leaves the ground in the run-up becomes the measured jump, so strafe hopping to build speed ends as "landed before the line" and the only way to jump is to walk up. The athletics rule is wanted instead:
 - The run-up is free: any number of hops and strafe jumps before the line, no foul and no reset when landing before the line.
 - The measured jump is the one in the air when the player crosses the take-off line, inside the runway width. Distance from the line to the landing, as now.
 - Foul only for touching the ground on or past the line before the jump (stepped on the line), landing outside the pit, landing at another height, a second jump (auto hop) after crossing, or too long in the air.
 - Check `padjump` (same code) and the long jump bot pilot (O-22) still work. Without a station (`oly_runUp`) there is no line, so the rule stays as it is unless a clean way shows up.
+
+What was done:
+- With a station, `OLY_LongJump` keeps the attempt armed through the whole run-up: hops and landings before the line change nothing. Each frame goes through `OLY_LongJumpRunUp` (g_olympics_marks.h): on the ground on or past the line is "stepped on the line"; going over the line in the air, on the runway (the crossing point within `width`, at any height, because the jump pad throws players far above the line), starts the measured jump, with its take-off at the last ground point and the air time from there. Going over it wide of the runway is a foul. After the line nothing changed: the landing ends it (height, pit and distance checks as before), an auto hop or more than 5 s in the air is a foul.
+- The old "left the ground without jumping", "took off past the line" and "take off from the runway" fouls are gone with a station; without one (`oly_runUp`) the rule is unchanged.
+- `longjump` and `padjump` go to rule version 2, so their records start again (the no-station long jump too: it shares the version).
+- Rules, brief and the ready message say hops are fine and the jump goes over the line.
+- Bot pilot: the long jump bot hops down the runway while a hop still lands 6 m (`OLY_BOT_HOP_GAP`) before the line, runs the last stretch on the ground (so the jump is no chain jump) and jumps at the line as before. The jump pad bot does not hop.
+- A log line `Olympics: takeoff <event> <phase> <hops> <name>` says how many times the jumper landed in the run-up.
+- Proof: the regression models runs frame by frame (`TestRunUpRules`): hops then a jump over the line is a jump, walking on over the line is stepped on it, and the hopping bot always gets its jump with any take-off error. smoke.sh wants a take-off after hops from each bot and no long jump foul from them; the bots made 8 hops on the old 76 m runway and marked 4.9 and 5.1 m; padjump still marks 56 m. Not run red: with the old rule the hopping bot would foul at its first landing ("landed before the line").
+- Needs eyes on Titan: strafe hop down the runway and jump over the line; land a hop just before the line (no foul); step on the line (foul); hold jump over the line (auto hop foul); padjump.
 
 ## O-24 Barriers: no run-up from behind the start — backlog
 
