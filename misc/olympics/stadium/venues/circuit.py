@@ -249,7 +249,7 @@ def build_obstacles(m):
     m.box(OB_CX + th, ty0, ZG + OB_Z, x1, ty1, top, T["barrier"], top=T["facade"], detail=True)
     m.box(OB_CX - th, ty0, ZG + OB_Z + tz, OB_CX + th, ty1, top, T["barrier"], top=T["facade"], detail=True)
     m.box(x0, ty0, top, x1, ty1, top + 128, T["clip"], detail=True)
-    m.ramp(x0, x1, OB_RAMP[1], OB_RAMP[0], ZGRASS, ZG + OB_Z, T["track"])
+    m.ramp(x0, x1, OB_RAMP[1], OB_RAMP[0], ZGRASS, ZG + OB_Z, T["track"], detail=True)
     gates = [gate(OB_CX, y, 90, th if ty0 <= y <= ty1 else OB_HALF, z=ZG + OB_Z, height=tz // 2 if ty0 <= y <= ty1 else 48)
              for y in OB_CHECKPOINTS]
     return {"start": pt(OB_CX, OB_START, yaw=90), "mark": pt(OB_CX, OB_FINISH, ZG + OB_Z, yaw=90),

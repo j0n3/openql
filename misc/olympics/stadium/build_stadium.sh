@@ -4,7 +4,15 @@
 #   Q3MAP2=/path/to/q3map2 QL_BASEPATH=/path/with/baseq3 ./build_stadium.sh [outdir]
 # Without Q3MAP2 it takes q3map2 from the PATH, else the one in
 # netradiant-custom ($HOME/src/other/netradiant-custom/install/q3map2).
-# q3map2 runs single threaded: its threads crash on macOS (small stacks).
+#
+# Threads (O-41): on Linux q3map2 runs with one thread per CPU (nproc). On
+# macOS it runs single threaded: with -threads 2 or more its vis and light
+# crash with a bus error, although this q3map2 already asks for 8 MB thread
+# stacks (it has no -stacksize option to raise that). Q3MAP2_THREADS=N
+# overrides both. mbspc runs single threaded everywhere (its own source says
+# threads do not help it); BSPC_THREADS=N overrides that.
+# OLY_VIS=fast runs vis -fast (crude, more is drawn). Since O-41 the full vis
+# takes about a second, so check.sh and the install build both run it.
 #
 # Bots need maps/oly_stadium.aas. With a bspc (BSPC=/path, or mbspc or bspc
 # on the PATH, or netradiant-custom's install/mbspc) the script runs -bsp2aas
@@ -19,12 +27,28 @@
 #   make -j16 DEPENDENCIES_CHECK=off ASSIMP_INTERNAL=yes binaries-mbspc binaries-q3map2
 # (the dependency check asks for Qt, which only the editor needs; q3map2 then
 # links the bundled install/libassimp_.so).
-# The stadium takes about 25 s and 300 MB single threaded on the Mac; on Titan
-# the whole build takes 3.5 min (light 74 s, vis 61 s, mbspc 70 s). The .aas
-# is 2.3 MB.
+# Each step's time goes to the output. Until O-41 vis took 4 min on the Mac
+# and 9.5 min on Titan: q3map2's default 1024 unit blocks cut the open map
+# into some 2000 clusters, most of them sky. gen_stadium.py now sets
+# "_blocksize" "1024 1024 0" and most brushes are detail; see BACKLOG.md O-41
+# for the times.
 set -e
 here=$(cd "$(dirname "$0")" && pwd)
 out=${1:-$here/../../../build/olympics-map}
+# absolute: q3map2 runs from inside it and is given $out/fs
+mkdir -p "$out" && out=$(cd "$out" && pwd)
+if [ -z "$Q3MAP2_THREADS" ]; then
+    case "$(uname -s)" in
+        Darwin) Q3MAP2_THREADS=1 ;;
+        *) Q3MAP2_THREADS=$(nproc 2>/dev/null || getconf _NPROCESSORS_ONLN 2>/dev/null || echo 1) ;;
+    esac
+fi
+BSPC_THREADS=${BSPC_THREADS:-1}
+case "$OLY_VIS" in
+    ""|full) visflags= ;;
+    fast) visflags=-fast ;;
+    *) echo "OLY_VIS is full or fast, not $OLY_VIS"; exit 1 ;;
+esac
 if [ -z "$QL_BASEPATH" ]; then
     case "$(uname -s)" in
         Darwin) QL_BASEPATH="$HOME/Library/Application Support/ioquakelive" ;;
@@ -43,23 +67,29 @@ if [ -z "$BSPC" ]; then
 fi
 echo "using q3map2 $Q3MAP2"
 echo "using bspc ${BSPC:-none}"
-mkdir -p "$out"
+echo "using threads: q3map2 $Q3MAP2_THREADS, bspc $BSPC_THREADS; vis ${OLY_VIS:-full}"
 python3 "$here/gen_stadium.py" "$out"
 cd "$out"
 # our shaders (written by gen_stadium.py) as a second game path for q3map2
 mkdir -p fs/baseq3/scripts && cp scripts/oly_stadium.shader fs/baseq3/scripts/
-q() { "$Q3MAP2" -threads 1 -fs_basepath "$QL_BASEPATH" -fs_basepath "$out/fs" -game quakelive "$@"; }
+q() { "$Q3MAP2" -threads "$Q3MAP2_THREADS" -fs_basepath "$QL_BASEPATH" -fs_basepath "$out/fs" -game quakelive "$@"; }
+t0=$(date +%s)
+took() { t1=$(date +%s); echo "$1: $((t1 - t0)) s"; t0=$t1; }
 q -meta oly_stadium.map > bsp.log
 grep -i "leak" bsp.log && { echo "map leaks, see $out/bsp.log"; exit 1; }
-q -vis -saveprt oly_stadium.map > vis.log
+took bsp
+q -vis $visflags -saveprt oly_stadium.map > vis.log
+took vis
 q -light -fast -samples 2 -patchshadows oly_stadium.map > light.log
+took light
 rm -f oly_stadium.aas
 if [ -n "$BSPC" ] && [ "$BSPC" != none ]; then
     # without -forcesidesvisible mbspc stops with "no entities inside" on this map
-    "$BSPC" -threads 1 -optimize -forcesidesvisible -bsp2aas oly_stadium.bsp > aas.log 2>&1 ||
+    "$BSPC" -threads "$BSPC_THREADS" -optimize -forcesidesvisible -bsp2aas oly_stadium.bsp > aas.log 2>&1 ||
         { tail -20 aas.log; echo "bspc failed, see $out/aas.log"; exit 1; }
     [ -s oly_stadium.aas ] || { echo "bspc wrote no oly_stadium.aas, see $out/aas.log"; exit 1; }
     rm -f bspc.log
+    took bspc
 else
     echo "warning: no bspc (set BSPC=/path/to/mbspc): oly_stadium.pk3 has no .aas, so no bots"
 fi

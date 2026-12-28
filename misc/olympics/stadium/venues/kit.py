@@ -97,12 +97,12 @@ class MapWriter:
         faces = [(0, 1, 2)] + [(i, (i + 1) % n, n) for i in range(n)]
         self.world.append(self._brush(v, faces, [tex] * (n + 1), True))
 
-    def ramp(self, x0, x1, ylow, yhigh, zlow, zhigh, tex):
+    def ramp(self, x0, x1, ylow, yhigh, zlow, zhigh, tex, detail=False):
         """Wedge rising from (ylow, zlow) to (yhigh, zhigh), full height at yhigh."""
         v = [(x0, ylow, zlow), (x1, ylow, zlow), (x1, yhigh, zlow), (x0, yhigh, zlow),
              (x0, yhigh, zhigh), (x1, yhigh, zhigh)]
         faces = [(0, 1, 2), (0, 1, 5), (2, 3, 4), (0, 3, 4), (1, 2, 5)]
-        self.world.append(self._brush(v, faces, [tex] * 5))
+        self.world.append(self._brush(v, faces, [tex] * 5, detail))
 
     def entity(self, classname, brushes=None, **keys):
         self.entities.append((classname, keys, brushes or []))

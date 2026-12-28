@@ -83,9 +83,14 @@ def build(outdir):
     for v in PLOT_VENUES:
         plot_stations.update(v.build(m))
 
+    # O-41: q3map2 chops the world into 1024 unit blocks on x, y and z by
+    # default. Over this open map (510 x 645 m, 150 m high) that alone made
+    # some 2000 clusters, most of them empty sky, and vis took 4 minutes.
+    # Chop on x and y only: the columns still group brushes for collision and
+    # culling, and vis takes about a second.
     m.write(os.path.join(outdir, "oly_stadium.map"),
             {"message": "Olympics Stadium (prototype)", "_ambient": "24", "_lightmapscale": "2",
-             "gridsize": "256 256 256"})
+             "gridsize": "256 256 256", "_blocksize": "1024 1024 0"})
 
     found = {}
     for st in (infield.stations(), bowl.stations(), basement.stations(series), plot_stations):

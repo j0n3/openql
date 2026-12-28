@@ -48,8 +48,8 @@ def build_basement(m, hull):
 
     # lava room: lava over the floor, a ledge by the door, a floating ice platform
     ledge = ICE[1] + 192
-    m.box(ICE[0], ledge, ZB, ICE[2], ICE[3], ZB + 16, T["lava"])
-    m.box(ICE[0], ICE[1], ZB, ICE[2], ledge, ZB + 16, T["basefloor"])
+    m.box(ICE[0], ledge, ZB, ICE[2], ICE[3], ZB + 16, T["lava"], detail=True)
+    m.box(ICE[0], ICE[1], ZB, ICE[2], ledge, ZB + 16, T["basefloor"], detail=True)
     # the platform: a fixed centre and rings (func_door, targetname oly_shrinkN,
     # outermost first) that the game sinks into the lava during an elimination
     cx, cy = ICE_CENTER
@@ -63,13 +63,13 @@ def build_basement(m, hull):
         outer, inner = ICE_HALF[k], ICE_HALF[k - 1] if k else 0
         brushes = None if k == 0 else []
         for (x0, y0, x1, y1) in square_ring(outer, inner):
-            m.box(cx + x0, cy + y0, ICE_TOP - 32, cx + x1, cy + y1, ICE_TOP - 2, T["ice"], entity=brushes)
-            m.box(cx + x0, cy + y0, ICE_TOP - 2, cx + x1, cy + y1, ICE_TOP, T["slick"], entity=brushes)
+            m.box(cx + x0, cy + y0, ICE_TOP - 32, cx + x1, cy + y1, ICE_TOP - 2, T["ice"], entity=brushes, detail=True)
+            m.box(cx + x0, cy + y0, ICE_TOP - 2, cx + x1, cy + y1, ICE_TOP, T["slick"], entity=brushes, detail=True)
         if k:
             m.entity("func_door", brushes, targetname="oly_shrink%d" % (len(ICE_HALF) - k), angle="-2",
                      lip="-240", speed="60", wait="100000")
     pad = []
-    m.box(-320, ICE[1] + 32, ZB + 16, -192, ICE[1] + 160, ZB + 32, T["jumppad"])
+    m.box(-320, ICE[1] + 32, ZB + 16, -192, ICE[1] + 160, ZB + 32, T["jumppad"], detail=True)
     m.box(-320, ICE[1] + 32, ZB + 32, -192, ICE[1] + 160, ZB + 96, T["trigger"], entity=pad)
     m.entity("trigger_push", pad, target="ice_top")
     m.entity("target_position", targetname="ice_top", origin="-256 0 -300")
@@ -85,14 +85,14 @@ def build_basement(m, hull):
         lcy = (ly0 + ly1) // 2
         spawn_x = lx0 + LEDGE // 2                 # the simulation's x = 0
         size = lv["size"]
-        m.box(lx0, ly0, ZB, lx0 + 32, ly1, ZB + 16, T["basefloor"])     # two steps up to the ledge
-        m.box(lx0 + 32, ly0, ZB, lx0 + 64, ly1, ZB + 32, T["basefloor"])
-        m.box(lx0 + 64, ly0, ZB, lx0 + LEDGE, ly1, pz, T["basefloor"])   # start ledge
-        m.box(lx0 + LEDGE, ly0, ZB, lx1, ly1, ZB + 16, T["lava"])
+        m.box(lx0, ly0, ZB, lx0 + 32, ly1, ZB + 16, T["basefloor"], detail=True)     # two steps up to the ledge
+        m.box(lx0 + 32, ly0, ZB, lx0 + 64, ly1, ZB + 32, T["basefloor"], detail=True)
+        m.box(lx0 + 64, ly0, ZB, lx0 + LEDGE, ly1, pz, T["basefloor"], detail=True)   # start ledge
+        m.box(lx0 + LEDGE, ly0, ZB, lx1, ly1, ZB + 16, T["lava"], detail=True)
         boxes = []
         for c in lv["centres"]:
             x0, y0 = spawn_x + c - size // 2, lcy - size // 2
-            m.box(x0, y0, ZB + 16, x0 + size, y0 + size, pz, lv["texture"])  # a pillar out of the lava
+            m.box(x0, y0, ZB + 16, x0 + size, y0 + size, pz, lv["texture"], detail=True)  # a pillar out of the lava
             boxes.append([x0, y0, pz - 1, x0 + size, y0 + size, pz])
             plats.append((k, x0, lcy, size))
         assert boxes[-1][3] < lx1 - 64, "level %d does not fit its lane" % lv["level"]
