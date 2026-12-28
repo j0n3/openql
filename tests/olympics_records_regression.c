@@ -612,12 +612,54 @@ static void TestGenericParts(void) {
                                             "jump, again and again.", 72) != NULL);
 }
 
+// O-31: the weapon movement events' rules (g_oly_ev_weapon.c)
+static void TestWeaponEvents(void) {
+    // rocket long jump: from standing, in the start circle, behind the line
+    CHECK("rjlong fire ok", OLY_WpnStandingFire(10, -80, 0) == OLY_WPN_FIRE_OK);
+    CHECK("rjlong standing jump with air strafe", OLY_WpnStandingFire(40, -40, 150) == OLY_WPN_FIRE_OK);
+    CHECK("rjlong run-up", OLY_WpnStandingFire(40, -40, 320) == OLY_WPN_FIRE_MOVING);
+    CHECK("rjlong out of the circle", OLY_WpnStandingFire(65, -40, 0) == OLY_WPN_FIRE_AWAY);
+    CHECK("rjlong on the line", OLY_WpnStandingFire(30, 0, 0) == OLY_WPN_FIRE_PAST_LINE);
+    CHECK("rjlong past the line beats the rest", OLY_WpnStandingFire(100, 5, 400) == OLY_WPN_FIRE_PAST_LINE);
+    // double rocket: first from the ground (or 400 ms after), second in the air, no third
+    CHECK("rjdouble first from the ground", OLY_DoubleRocketFire(0, qtrue, 0, 400) == OLY_RJ2_FIRST);
+    CHECK("rjdouble first right after a jump", OLY_DoubleRocketFire(0, qfalse, 400, 400) == OLY_RJ2_FIRST);
+    CHECK("rjdouble first too late", OLY_DoubleRocketFire(0, qfalse, 401, 400) == OLY_RJ2_NOT_FROM_GROUND);
+    CHECK("rjdouble second in the air", OLY_DoubleRocketFire(1, qfalse, 900, 400) == OLY_RJ2_SECOND);
+    CHECK("rjdouble second on the ground", OLY_DoubleRocketFire(1, qtrue, 0, 400) == OLY_RJ2_SECOND_ON_GROUND);
+    CHECK("rjdouble third", OLY_DoubleRocketFire(2, qfalse, 900, 400) == OLY_RJ2_TOO_MANY);
+    // climbs: the top, a ledge, a fall, the floor before getting off it
+    CHECK("climb in the air", OLY_ClimbCheck(qfalse, 500, 24, 500, 792) == OLY_CLIMB_ON);
+    CHECK("climb at the top", OLY_ClimbCheck(qtrue, 792, 24, 792, 792) == OLY_CLIMB_TOP);
+    CHECK("climb at the top, a hair low", OLY_ClimbCheck(qtrue, 790.5f, 24, 792, 792) == OLY_CLIMB_TOP);
+    CHECK("climb on a ledge", OLY_ClimbCheck(qtrue, 280, 24, 400, 1048) == OLY_CLIMB_ON);
+    CHECK("climb fell", OLY_ClimbCheck(qtrue, 24, 24, 400, 792) == OLY_CLIMB_FELL);
+    CHECK("climb: walking to the wall is no fall", OLY_ClimbCheck(qtrue, 24, 24, 60, 792) == OLY_CLIMB_ON);
+    CHECK("climb: grass 8 lower is the floor too", OLY_ClimbCheck(qtrue, 16, 24, 300, 792) == OLY_CLIMB_FELL);
+    // grenade long jump: the boost belongs to the jump over the line
+    CHECK("gjlong boost in the flight", OLY_BoostedJump(5100, 5000));
+    CHECK("gjlong boost at the take-off", OLY_BoostedJump(4950, 5000));
+    CHECK("gjlong boost on an earlier hop", !OLY_BoostedJump(4800, 5000));
+    CHECK("gjlong no boost", !OLY_BoostedJump(0, 5000));
+    // rocket and plasma circuit: the strip
+    CHECK("rpcombo strip touched", OLY_InStrip(qtrue, 800, 736, 1248));
+    CHECK("rpcombo strip flown over", !OLY_InStrip(qfalse, 800, 736, 1248));
+    CHECK("rpcombo before the strip", !OLY_InStrip(qtrue, 735, 736, 1248));
+    CHECK("rpcombo after the strip", !OLY_InStrip(qtrue, 1249, 736, 1248));
+    // rocket tunnel: 128 m in 8 s is 16 m/s
+    CHECK("rjtunnel 16 m/s", OLY_AverageSpeedScore(4096, 8000) == 16000);
+    CHECK("rjtunnel 12.8 m/s", OLY_AverageSpeedScore(4096, 10000) == 12800);
+    CHECK("rjtunnel rounds", OLY_AverageSpeedScore(4096, 7000) == 18286);
+    CHECK("rjtunnel no time", OLY_AverageSpeedScore(4096, 0) == 0);
+}
+
 static void TestMarkRules(void) {
     TestPhysics();
     TestBotRules();
     TestBotPilots();
     TestRunUpRules();
     TestGenericParts();
+    TestWeaponEvents();
     // cl_guid: exactly 32 hex digits; the id is the first 16
     CHECK("guid id", OLY_GuidId("0123456789ABCDEF0123456789abcdef") == 0x0123456789abcdefull);
     CHECK("guid id", OLY_GuidId("fedcba98765432100000000000000000") == 0xfedcba9876543210ull);
