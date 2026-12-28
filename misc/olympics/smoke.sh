@@ -453,9 +453,9 @@ rjtunnel            15000  31000   18.2 m/s VQ3, 26.1 m/s CPM: a rocket jump at 
 # in_bounds name value...: every value is in name's range (a name not in the
 # table fails)
 in_bounds() {
-    b=$1
+    bound_name=$1
     shift
-    printf '%s\n' "$bot_bounds" | awk -v b="$b" -v vals="$*" '
+    printf '%s\n' "$bot_bounds" | awk -v b="$bound_name" -v vals="$*" '
         $1 == b { found = 1; n = split(vals, v, " "); if (n == 0) exit 1
                   for (i = 1; i <= n; i++) if (v[i] + 0 < $2 + 0 || v[i] + 0 > $3 + 0) exit 1 }
         END { if (!found) exit 1 }'
