@@ -737,3 +737,34 @@ The user asked for the new events in the rotation. `oly_playlist` (256 character
 - Event field `.physics`: the rotation picks it only under that `oly_physics` (`oly_event` still starts it). `pctime` is `cpm` (decision 2 of O-37, the simple option: a lower VQ3 wall is still open if wanted).
 - smoke.sh: `oly_playlist plasma` with three `oly_next` plays the three climbs under CPM and never `pctime` under VQ3.
 - `oly_playlist` is CVAR_ARCHIVE: a server whose config already has the old list keeps it until reset (`reset oly_playlist`).
+
+## O-41 Faster stadium compile — done (needs a Titan build)
+
+vis took 4 min on the Mac and 9.5 min on Titan, and check.sh rebuilds the map on every run. The cause was not the brushes: q3map2 chops the world into 1024 unit blocks on x, y **and z** by default (`blockSize` in q3map2.h, forced splits in facebsp.cpp). This map is 510 x 645 m and 150 m high, so that alone made about 2000 clusters, most of them empty sky. The stands, roof, masts and girders were already detail (`kit.py` `prism` is detail by default); only 259 world brushes were structural, 171 of them basement props.
+
+- **`"_blocksize" "1024 1024 0"`** in the worldspawn (`gen_stadium.py`): columns 1024 wide, no cuts in height. Same columns as before, so collision and culling still group brushes by column (the fullest leaf keeps 268 brushes, as before; the average empty leaf goes from 5 to 18, the merged sky). `"0 0 0"` would give 25 clusters; we kept the columns.
+- **Detail:** the basement props (lava floors, the lava room's ledge, the colour platforms' steps, ledges and pillars, the ice platform, its jump pad) and the two outdoor ramps (ramp jump, obstacle course). `kit.ramp` takes `detail=`. Structural now: the hull, the ground slab, the basement rock and the lobby's ramp, 70 world brushes. They seal the map and the basement rooms. No leak. No hint brushes: the stadium walls are detail and nothing large hides the park, so there is nothing to gain.
+- **Threads** (`build_stadium.sh`): q3map2 uses one thread per CPU on Linux, and 1 on macOS. Here `-threads 2` still crashes vis and light with a bus error, even though this q3map2 already asks for 8 MB thread stacks. It has no `-stacksize` option. `Q3MAP2_THREADS=N` overrides it. mbspc stays at 1: with `-threads 8` it writes the same .aas, byte for byte, in 40 s instead of 27 s. `BSPC_THREADS=N` overrides it. The script prints each step's time, and check.sh shows them.
+- **`OLY_VIS=fast`** runs `vis -fast`. Neither check.sh nor the install build uses it: the full vis now takes under a second.
+- The script now makes the outdir absolute. With a relative outdir, q3map2 did not find our shaders (`-fs_basepath $out/fs` after the `cd`), and the map came out with no sun.
+
+Before and after, on the Mac (M-series, 18 cores, single thread, same flags):
+
+| | before | after |
+|---|---|---|
+| portal clusters | 2185 | 479 |
+| portals | 5960 | 840 |
+| average visible | 61.8 % | 55.8 % |
+| vis | 233 s | 0 s |
+| bsp | 1 s | 1 s |
+| light | 46 s | 35 s |
+| mbspc | 27 s | 26 s |
+| whole build | 5 min 40 s | 1 min 2 s |
+| bsp after vis / after light | 4.6 / 8.5 MB | 3.8 / 7.8 MB |
+| lightmaps | 58 | 59 |
+| pk3 | 2.35 MB | 2.29 MB |
+| .aas | 2740492 bytes | 2740492 bytes |
+
+(mbspc's 27 s before comes from an earlier run; in the timed run it shared the CPU with another job and took 59 s.)
+
+Check on Titan: `misc/olympics/stadium/build_stadium.sh` prints `using threads: q3map2 N` with N = nproc, and the step times. vis should take seconds. Write the light and whole build times here. If q3map2 crashes there with threads, `Q3MAP2_THREADS=1` is the fallback. Then check by eye that the basement platforms, the ice platform and the two ramps light as before (detail brushes can split faces differently).
