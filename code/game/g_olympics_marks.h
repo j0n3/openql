@@ -810,6 +810,155 @@ static ID_INLINE int OLY_AimFlickNext(const float *yaws, int n, int used, int pr
     return -1;
 }
 
+// O-30, the movement jump events (g_oly_ev_jump.c): their pure rules. The
+// numbers are in docs/olympics/BACKLOG.md (O-30).
+#define OLY_CJ_RUNUP      256.0f  // circle jump: units moved from arming to the take-off, at most
+#define OLY_RAMP_MIN_RISE 16.0f   // ramp jump: a take-off this far above the runway is on the ramp
+#define OLY_TRAMP_RING    32.0f   // trampolines: the target's rings, one every metre
+#define OLY_TRAMP_RINGS   10      // ... 10 points in the middle one, 1 in the tenth
+#define OLY_ON_SQUARE     16.0f   // a player's box reaches this far past its origin: standing on an edge
+
+// Circle jump, one frame from arming to the take-off: runDist is how far the
+// player has moved since arming (every unit, so circling builds nothing),
+// d1 how far past the take-off line (negative before it), velZ the upward
+// speed. The jump is the first time the player leaves the ground, with a
+// jump, behind the line.
+typedef enum {
+    OLY_CJ_ON,       // still on the ground behind the line, within the run-up
+    OLY_CJ_JUMP,     // left the ground with a jump: the measured jump
+    OLY_CJ_STEPPED,  // on the ground on or past the line
+    OLY_CJ_LONG,     // moved more than OLY_CJ_RUNUP: that is a run-up
+    OLY_CJ_NOJUMP    // in the air without jumping (fell, or was pushed)
+} olyCircle_t;
+
+static ID_INLINE olyCircle_t OLY_CircleJumpStep(float runDist, float d1, qboolean onGround, qboolean wasOnGround,
+                                                float velZ) {
+    if (onGround) {
+        if (d1 >= 0) {
+            return OLY_CJ_STEPPED;
+        }
+        return runDist > OLY_CJ_RUNUP ? OLY_CJ_LONG : OLY_CJ_ON;
+    }
+    if (!wasOnGround || velZ <= 0) {
+        return OLY_CJ_NOJUMP;
+    }
+    return runDist > OLY_CJ_RUNUP ? OLY_CJ_LONG : OLY_CJ_JUMP;
+}
+
+// Ramp jump, one frame of the run-up: d1 is how far past the ramp's top edge
+// the player is (negative before it); rise how high above the runway the
+// player stands (on the ground) or last stood (in the air); wide: off to the
+// side of the ramp. Hops on the runway and the ramp are part of the run-up;
+// the measured flight is the one that goes past the edge after leaving the
+// ramp.
+typedef enum {
+    OLY_RAMP_ON,       // still running up (or standing on the edge's lip)
+    OLY_RAMP_JUMP,     // in the air past the edge, from the ramp: the measured flight
+    OLY_RAMP_NOTRAMP,  // in the air past the edge, but the take-off was not on the ramp
+    OLY_RAMP_WIDE,     // past the edge beside the ramp
+    OLY_RAMP_AROUND    // on the ground past the edge, at the runway's height: went round it
+} olyRamp_t;
+
+static ID_INLINE olyRamp_t OLY_RampStep(float d1, qboolean onGround, float rise, qboolean wide) {
+    if (d1 < 0) {
+        return OLY_RAMP_ON;
+    }
+    if (wide) {
+        return OLY_RAMP_WIDE;
+    }
+    if (onGround) {
+        return rise >= OLY_RAMP_MIN_RISE ? OLY_RAMP_ON : OLY_RAMP_AROUND;
+    }
+    return rise >= OLY_RAMP_MIN_RISE ? OLY_RAMP_JUMP : OLY_RAMP_NOTRAMP;
+}
+
+// Whether p stands on the square around a gate's point (the gate's width is
+// half its side), its box reaching margin units past the origin.
+static ID_INLINE qboolean OLY_OnSquare(const olyGate_t *g, const float *p, float margin) {
+    return (float)fabs(p[0] - g->origin[0]) <= g->width + margin &&
+           (float)fabs(p[1] - g->origin[1]) <= g->width + margin;
+}
+
+// Trampolines: which of the n pads (the station's gates, in order) p is
+// over, -1 none.
+static ID_INLINE int OLY_PadUnder(const olyGate_t *pads, int n, const float *p, float margin) {
+    int k;
+
+    for (k = 0; k < n; k++) {
+        if (OLY_OnSquare(&pads[k], p, margin)) {
+            return k;
+        }
+    }
+    return -1;
+}
+
+// Trampolines: a pad touched while next is the one due. 1: it is that one;
+// 0: no pad of the row, or one already used; -1: a pad skipped.
+static ID_INLINE int OLY_PadStep(int pad, int next) {
+    if (pad < 0 || pad < next) {
+        return 0;
+    }
+    return pad == next ? 1 : -1;
+}
+
+// Trampolines: the landing's points (thousandths) from its distance to the
+// target's centre: 10 in the middle ring, one less each metre out, none past
+// the tenth.
+static ID_INLINE int OLY_TrampolinePoints(float dist) {
+    int ring;
+
+    if (dist < 0) {
+        dist = 0;
+    }
+    ring = (int)(dist / OLY_TRAMP_RING);
+    return ring >= OLY_TRAMP_RINGS ? 0 : (OLY_TRAMP_RINGS - ring) * 1000;
+}
+
+// Controlled fall: a landing at p, standing on level (0: the top, at topZ;
+// k: on plats[k - 1]) of n platforms going down. On the same platform
+// (a hop) nothing changes; the next one down is a level more; anywhere else
+// ends the try.
+typedef enum {
+    OLY_DROP_SAME,    // back on the platform the player was on
+    OLY_DROP_NEXT,    // on the next platform down
+    OLY_DROP_MISSED   // anywhere else: the ground, or a platform skipped
+} olyDrop_t;
+
+static ID_INLINE olyDrop_t OLY_DropLanding(const olyGate_t *plats, int n, int level, const float *p, float topZ) {
+    float z = level > 0 && level <= n ? plats[level - 1].origin[2] : topZ;
+
+    if ((float)fabs(p[2] - z) <= 2 && (level <= 0 || level > n || OLY_OnSquare(&plats[level - 1], p, OLY_ON_SQUARE))) {
+        return OLY_DROP_SAME;
+    }
+    if (level >= 0 && level < n && (float)fabs(p[2] - plats[level].origin[2]) <= 2 &&
+        OLY_OnSquare(&plats[level], p, OLY_ON_SQUARE)) {
+        return OLY_DROP_NEXT;
+    }
+    return OLY_DROP_MISSED;
+}
+
+// Bot pilots (trampolines, drop): where a body at p moving at v comes down
+// to height z under gravity, on the way down (out: x, y). qfalse when it
+// never gets that low.
+static ID_INLINE qboolean OLY_LandingPoint(const float *p, const float *v, float z, float gravity, float *out) {
+    float dz = p[2] - z, d, t;
+
+    if (gravity <= 0) {
+        return qfalse;
+    }
+    d = v[2] * v[2] + 2 * gravity * dz;
+    if (d < 0) {
+        return qfalse;
+    }
+    t = (v[2] + (float)sqrt(d)) / gravity;
+    if (t < 0) {
+        return qfalse;
+    }
+    out[0] = p[0] + v[0] * t;
+    out[1] = p[1] + v[1] * t;
+    return qtrue;
+}
+
 /*
 ==============================================================================
 O-31, weapon movement events (g_oly_ev_weapon.c): rjlong, rjdouble, pcheight,

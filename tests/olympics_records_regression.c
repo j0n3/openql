@@ -902,6 +902,93 @@ static void TestCourseEvents(void) {
     }
 }
 
+// O-30, the movement jumps: their pure rules (g_oly_ev_jump.c)
+static void TestMoveJumpRules(void) {
+    olyGate_t pads[5], plats[3];
+    float p[3], v[3], land[2], top = 2264;
+    int k;
+
+    // circle jump: on the ground behind the line within 8 m of movement, then one jump
+    assert(OLY_CircleJumpStep(0, -64, qtrue, qtrue, 0) == OLY_CJ_ON);
+    assert(OLY_CircleJumpStep(200, -10, qtrue, qtrue, 0) == OLY_CJ_ON);
+    assert(OLY_CircleJumpStep(200, -10, qfalse, qtrue, 270) == OLY_CJ_JUMP);
+    assert(OLY_CircleJumpStep(200, 5, qfalse, qtrue, 270) == OLY_CJ_JUMP);  // took off behind, over it this frame
+    assert(OLY_CircleJumpStep(100, 0, qtrue, qtrue, 0) == OLY_CJ_STEPPED);
+    assert(OLY_CircleJumpStep(100, 30, qtrue, qtrue, 0) == OLY_CJ_STEPPED);
+    assert(OLY_CircleJumpStep(OLY_CJ_RUNUP + 1, -10, qtrue, qtrue, 0) == OLY_CJ_LONG);  // circling for speed
+    assert(OLY_CircleJumpStep(OLY_CJ_RUNUP + 1, -10, qfalse, qtrue, 270) == OLY_CJ_LONG);
+    assert(OLY_CircleJumpStep(100, -10, qfalse, qtrue, 0) == OLY_CJ_NOJUMP);  // walked off something
+    assert(OLY_CircleJumpStep(100, -10, qfalse, qfalse, 200) == OLY_CJ_NOJUMP);
+
+    // ramp jump: the run-up, then the flight past the edge, from the ramp
+    assert(OLY_RampStep(-900, qtrue, 0, qfalse) == OLY_RAMP_ON);
+    assert(OLY_RampStep(-600, qfalse, 0, qfalse) == OLY_RAMP_ON);     // a hop on the runway
+    assert(OLY_RampStep(-100, qtrue, 150, qfalse) == OLY_RAMP_ON);    // up the ramp
+    assert(OLY_RampStep(10, qtrue, 192, qfalse) == OLY_RAMP_ON);      // on the edge's lip
+    assert(OLY_RampStep(5, qfalse, 190, qfalse) == OLY_RAMP_JUMP);
+    assert(OLY_RampStep(5, qfalse, OLY_RAMP_MIN_RISE, qfalse) == OLY_RAMP_JUMP);  // a jump low on the ramp
+    assert(OLY_RampStep(5, qfalse, 0, qfalse) == OLY_RAMP_NOTRAMP);   // jumped over the ramp from the runway
+    assert(OLY_RampStep(5, qfalse, 190, qtrue) == OLY_RAMP_WIDE);
+    assert(OLY_RampStep(50, qtrue, 0, qfalse) == OLY_RAMP_AROUND);    // walked round it into the pit
+    assert(OLY_RampStep(50, qtrue, 0, qtrue) == OLY_RAMP_WIDE);
+
+    // trampolines: 5 pads 640 apart, half side 64; which pad, in order
+    for (k = 0; k < 5; k++) {
+        memset(&pads[k], 0, sizeof(pads[k]));
+        pads[k].origin[0] = 704, pads[k].origin[1] = 7616 + 640 * k, pads[k].origin[2] = 24;
+        pads[k].width = 64;
+    }
+    p[0] = 704 + 100, p[1] = 8256 - 30, p[2] = 40;
+    assert(OLY_PadUnder(pads, 5, p, 48) == 1);
+    p[0] = 704 + 113;
+    assert(OLY_PadUnder(pads, 5, p, 48) == -1);
+    p[0] = 704, p[1] = 7616 + 640 * 4 + 64;
+    assert(OLY_PadUnder(pads, 5, p, 48) == 4);
+    assert(OLY_PadStep(0, 0) == 1 && OLY_PadStep(2, 2) == 1);
+    assert(OLY_PadStep(3, 2) == -1 && OLY_PadStep(4, 1) == -1);   // skipped
+    assert(OLY_PadStep(1, 2) == 0 && OLY_PadStep(-1, 2) == 0);    // one already used, or none
+    // the target: 10 in the middle metre, one less each metre out, none past 10 m
+    assert(OLY_TrampolinePoints(0) == 10000 && OLY_TrampolinePoints(31.9f) == 10000);
+    assert(OLY_TrampolinePoints(32) == 9000 && OLY_TrampolinePoints(100) == 7000);
+    assert(OLY_TrampolinePoints(319) == 1000 && OLY_TrampolinePoints(320) == 0);
+    assert(OLY_TrampolinePoints(-5) == 10000 && OLY_TrampolinePoints(5000) == 0);
+
+    // controlled fall: 3 platforms 224 apart, each smaller
+    for (k = 0; k < 3; k++) {
+        memset(&plats[k], 0, sizeof(plats[k]));
+        plats[k].origin[0] = 0, plats[k].origin[1] = 400 * (k + 1), plats[k].origin[2] = top - 224 * (k + 1);
+        plats[k].width = 128 - 32 * k;
+    }
+    p[0] = 0, p[1] = 0, p[2] = top;
+    assert(OLY_DropLanding(plats, 3, 0, p, top) == OLY_DROP_SAME);    // a hop on the top
+    p[0] = 140, p[1] = 400, p[2] = top - 224;
+    assert(OLY_DropLanding(plats, 3, 0, p, top) == OLY_DROP_NEXT);    // on its edge (box past it)
+    assert(OLY_DropLanding(plats, 3, 1, p, top) == OLY_DROP_SAME);
+    p[0] = 150;
+    assert(OLY_DropLanding(plats, 3, 0, p, top) == OLY_DROP_MISSED);  // beside it
+    p[0] = 0, p[1] = 800, p[2] = top - 448;
+    assert(OLY_DropLanding(plats, 3, 0, p, top) == OLY_DROP_MISSED);  // one skipped
+    assert(OLY_DropLanding(plats, 3, 1, p, top) == OLY_DROP_NEXT);
+    p[1] = 1200, p[2] = top - 672;
+    assert(OLY_DropLanding(plats, 3, 2, p, top) == OLY_DROP_NEXT);
+    assert(OLY_DropLanding(plats, 3, 3, p, top) == OLY_DROP_SAME);    // on the bottom one
+    p[2] = -8;
+    assert(OLY_DropLanding(plats, 3, 3, p, top) == OLY_DROP_MISSED);  // the ground
+    // the drop's numbers: a walk off a level (224 u) lands under PM_CrashLand's
+    // first damage (delta 42 of v^2 / 10000), a jump off it (270 up) or a
+    // platform missed (448 u) above it
+    assert(2 * 800 * 224 * 0.0001f < 42 && 2 * 800 * (224 + 270.0f * 270 / 1600) * 0.0001f > 42);
+    assert(2 * 800 * 448 * 0.0001f > 62);  // EV_FALL_FAR, the full 10 of damage
+
+    // where a fall comes down: across from 256 up, and a pad's throw
+    p[0] = 0, p[1] = 0, p[2] = 280, v[0] = 400, v[1] = 0, v[2] = 0;
+    assert(OLY_LandingPoint(p, v, 24, 800, land) && fabsf(land[0] - 320) < 0.5f && fabsf(land[1]) < 0.01f);
+    v[2] = 640, p[2] = 24;  // a pad's throw: up 0.8 s and down again
+    assert(OLY_LandingPoint(p, v, 24, 800, land) && fabsf(land[0] - 640) < 0.5f);
+    p[2] = 0, v[2] = 0;
+    assert(!OLY_LandingPoint(p, v, 24, 800, land));  // below it already, going nowhere up
+}
+
 int main(void) {
     const uint64_t A = 76561198000000001ull, B = 76561198000000002ull, C = 76561198000000003ull;
     char text[8192];
@@ -1368,6 +1455,8 @@ int main(void) {
         assert(OLY_AimFlickNext(yaws, 16, 0xffff, 4, 40, 0.5f) == -1);
         assert(OLY_AimFlickNext(yaws, 16, 0, -1, 40, 0.999f) == 15 && OLY_AimFlickNext(yaws, 16, 0, -1, 40, 0) == 0);
     }
+
+    TestMoveJumpRules();  // O-30
 
     printf("olympics records: all checks passed (%s)\n", root);
     return 0;
