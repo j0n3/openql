@@ -74,6 +74,7 @@ typedef struct {
     olyPoint_t start;
     olyPoint_t mark;  // long jump foul line, strafe gate, time trial finish
     float width;      // half width of the lines
+    float back;       // how far the start area reaches behind the start (0: the default, O-24)
     int numSeries;
     olySeries_t series[OLYS_MAX_SERIES];
 } olyStation_t;

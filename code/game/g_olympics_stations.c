@@ -125,6 +125,7 @@ void OLYS_Load(void) {
         OLYS_ReadPoint(c, "start", &st->start);
         OLYS_ReadPoint(c, "mark", &st->mark);
         st->width = OJ_Float(c, "width", OLYS_DEFAULT_WIDTH);
+        st->back = OJ_Float(c, "back", 0);
         OLYS_ReadSeries(c, st);
     }
     G_Printf("olympics: %d stations from %s\n", olyNumStations, path);
@@ -161,6 +162,9 @@ qboolean OLYS_Save(void) {
             J_SetNode(o, "mark", OLYS_WritePoint(&st->mark));
         }
         J_SetFloat(o, "width", st->width);
+        if (st->back > 0) {
+            J_SetFloat(o, "back", st->back);
+        }
         if (st->numSeries) {
             jnode_t *series = J_Array();
             int s, p, k;
@@ -272,6 +276,10 @@ void OLYS_Hash(const olyStation_t *st, char *out, int size) {
 
     int s, p, k;
 
+    if (st->back > 0) {
+        // stations from before O-24 have none: their hash stays the same
+        Q_strcat(buf, sizeof(buf), va("|%.0f", st->back));
+    }
     for (; *text; text++) {
         h = (h ^ (unsigned char)*text) * 16777619u;
     }

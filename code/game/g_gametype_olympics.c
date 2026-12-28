@@ -131,6 +131,7 @@ typedef struct {
     int prevCmdTime;
     int raceStartCmd;     // time trial on the map's race course: command time at the start
     float runDist;        // long jump: distance moved since arming
+    int hops;             // long jump with a station: landings in the run-up, before the line (O-23)
     qboolean hinted;      // told to go to the start during this stop
     int series;           // platforms: the colour this player is on (earlier ones cleared)
     int platProgress;     // platforms: platforms cleared in that colour this try
@@ -244,8 +245,8 @@ static void OLY_IceFall(gentity_t *ent, olyClient_t *oc, qboolean onGround, floa
 
 static const olyEvent_t olyEvents[] = {
     {.name = "longjump", .category = "jump", .title = "Long jump",
-     .brief = "Run up, jump before the line, land in the pit.",
-     .rules = "From standing, run up (max %d u) and jump once. Land at take-off height.", .version = 1,
+     .brief = "Run up (hops are fine), jump over the line, land in the pit.",
+     .rules = "From standing, run up (max %d u) and jump once. Land at take-off height.", .version = 2,
      .higherIsBetter = qtrue, .mapScoped = qtrue, .weapon = WP_GAUNTLET, .unit = "m", .frame = OLY_LongJump,
      .markName = "line", .station = OLY_STATION_OPTIONAL, .decimals = 2},
     {.name = "strafe", .category = "movement", .title = "Strafe speed",
@@ -259,17 +260,19 @@ static const olyEvent_t olyEvents[] = {
      .frame = OLY_RocketHigh, .decimals = 2},
     {.name = "strafejump", .category = "movement", .title = "Strafe jump",
      .brief = "From the flag, build speed; your gate speed counts.",
-     .rules = "Stand at the start flag, then build speed and go through the gate. Your speed through the gate counts.",
-     .version = 1, .higherIsBetter = qtrue, .mapScoped = qtrue, .weapon = WP_GAUNTLET, .unit = "m/s",
+     .rules = "Stand at the start flag, then build speed and go through the gate. Your speed through the gate counts. "
+              "Going back behind the start ends the attempt.",
+     .version = 2, .higherIsBetter = qtrue, .mapScoped = qtrue, .weapon = WP_GAUNTLET, .unit = "m/s",
      .frame = OLY_StrafeJump, .markName = "gate", .station = OLY_STATION_REQUIRED, .decimals = 2},
     {.name = "timetrial", .category = "course", .title = "Time trial",
-     .brief = "Start line to finish line, as fast as you can.",
-     .rules = "Cross the start line and reach the finish as fast as you can.", .version = 1,
+     .brief = "From the start box to the finish line, as fast as you can.",
+     .rules = "Stand still in the start box behind the line, then cross it and reach the finish as fast as you can.",
+     .version = 2,
      .higherIsBetter = qfalse, .mapScoped = qtrue, .weapon = WP_GAUNTLET, .unit = "s", .frame = OLY_TimeTrial,
      .markName = "finish", .station = OLY_STATION_COURSE, .courseRules = qtrue, .decimals = 3, .spawnBack = 48},
     {.name = "sprint", .category = "course", .title = "Sprint final",
      .brief = "All start on GO; your best time to the finish counts.",
-     .rules = "%d heats. Everyone starts together on GO; your best time to the finish counts.", .version = 1,
+     .rules = "%d heats. Everyone starts together on GO; your best time to the finish counts.", .version = 2,
      .higherIsBetter = qfalse, .mapScoped = qtrue, .weapon = WP_GAUNTLET, .unit = "s", .frame = OLY_Sprint,
      .markName = "finish", .station = OLY_STATION_REQUIRED, .decimals = 3, .format = OLY_FMT_HEATS, .heats = 3,
      .heatTime = 20, .stationName = "timetrial", .spawnBack = 48},
@@ -287,14 +290,16 @@ static const olyEvent_t olyEvents[] = {
      .format = OLY_FMT_ELIM, .roundTime = 90, .noRecords = qtrue},
     {.name = "hurdles", .category = "course", .title = "100 m hurdles",
      .brief = "Clear the hurdles and reach the finish, fast.",
-     .rules = "Cross the start line, clear the hurdles and reach the finish as fast as you can.", .version = 1,
+     .rules = "Stand still in the start box behind the line, then clear the hurdles and reach the finish as fast as "
+              "you can.",
+     .version = 2,
      .higherIsBetter = qfalse, .mapScoped = qtrue, .weapon = WP_GAUNTLET, .unit = "s", .frame = OLY_TimeTrial,
      .markName = "finish", .station = OLY_STATION_REQUIRED, .decimals = 3, .spawnBack = 48},
     {.name = "padjump", .category = "jump", .title = "Jump pad long jump",
      .brief = "Hit the jump pad, air strafe, land in the pit.",
      .rules = "Stand at the start flag, run onto the jump pad and air strafe as far as you can. The distance from "
               "the line to where you land counts. Land inside the pit.",
-     .version = 1, .higherIsBetter = qtrue, .mapScoped = qtrue, .weapon = WP_GAUNTLET, .unit = "m",
+     .version = 2, .higherIsBetter = qtrue, .mapScoped = qtrue, .weapon = WP_GAUNTLET, .unit = "m",
      .frame = OLY_LongJump, .markName = "line", .station = OLY_STATION_REQUIRED, .courseRules = qtrue,
      .decimals = 2},
 };
@@ -365,8 +370,9 @@ static const char *OLY_Rules(const olyEvent_t *ev) {
     static char buf[256];
 
     if (!strcmp(ev->name, "longjump") && oly.hasStation) {
-        return "Stand at the start flag, run up and jump before the line. The distance from the line to where you "
-               "land counts. Land at take-off height, inside the pit.";
+        return "Stand at the start flag and run up: hops are fine. The jump that goes over the line counts, from "
+               "the line to where you land. Touching the ground on or past the line is a foul. Land at take-off "
+               "height, inside the pit.";
     }
     if (!strcmp(ev->name, "timetrial") && oly.useRaceCourse) {
         return "Run the map's race course: start to finish, as fast as you can.";
@@ -635,12 +641,25 @@ static qboolean OLY_AtStart(const gentity_t *ent) {
            fabs(o[2] - oly.station.start.origin[2]) < OLY_START_RADIUS;
 }
 
+// O-24: how far behind its start the station's start area reaches. The
+// stadium's stations say (gen_stadium.py: a wall stands there); stations
+// placed in game get the arming radius.
+static float OLY_StartBack(void) {
+    return oly.station.back > 0 ? oly.station.back : OLY_START_RADIUS;
+}
+
+// O-24: gone back behind the start area (round a wall, or where there is
+// none): a run-up from there would be longer than the station's.
+static qboolean OLY_BehindStart(const gentity_t *ent) {
+    return OLY_BehindStartArea(OLY_LineDist(&oly.station.start, ent->client->ps.origin), OLY_StartBack());
+}
+
 // Stood still long enough to arm. With a station, only at its start.
 static qboolean OLY_ReadyToArm(gentity_t *ent, olyClient_t *oc) {
     if (!oc->stillSince || level.time - oc->stillSince < OLY_STILL_TIME) {
         return qfalse;
     }
-    if (oly.hasStation && !OLY_AtStart(ent)) {
+    if (oly.hasStation && (!OLY_AtStart(ent) || OLY_BehindStart(ent))) {
         if (!oc->hinted) {
             oc->hinted = qtrue;
             OLY_CenterPrint(ent - g_entities, "Stand at the start flag to begin");
@@ -1057,11 +1076,15 @@ static void OLY_JumpFoul(gentity_t *ent, olyClient_t *oc, const char *reason, fl
 }
 
 // Long jump: arm by standing still, run up, one jump, land at the take-off
-// height. Without a station the run-up is limited to oly_runUp units and the
-// distance is take-off to landing; with one (athletics style) the run-up is
-// free, taking off past the line is a foul, and the distance is measured from
-// the line, along its direction, to the landing inside the pit. Every jump is
-// announced to everyone, and its landing is marked with a flag.
+// height. Without a station the run-up is limited to oly_runUp units, the
+// first time the player leaves the ground is the jump, and the distance is
+// take-off to landing. With one (athletics style, O-23) the run-up is free:
+// hops and strafe jumps before the line are part of it. The measured jump is
+// the one in the air as the player goes over the take-off line on the runway;
+// touching the ground on or past the line before that is a foul. The
+// distance is measured from the line, along its direction, to the landing
+// inside the pit. Every jump is announced to everyone, and its landing is
+// marked with a flag.
 static void OLY_LongJump(gentity_t *ent, olyClient_t *oc, qboolean onGround, float hspeed) {
     gclient_t *cl = ent->client;
     const olyPoint_t *line = &oly.station.mark;
@@ -1072,31 +1095,67 @@ static void OLY_LongJump(gentity_t *ent, olyClient_t *oc, qboolean onGround, flo
             oc->state = ATT_ARMED;
             VectorCopy(cl->ps.origin, oc->armOrigin);
             oc->runDist = 0;
+            oc->hops = 0;
             OLY_ClearLandMark(oc);  // a new attempt: the last landing goes
             if (oly.hasStation && !strcmp(oly.event->name, "padjump")) {
                 OLY_CenterPrint(ent - g_entities, "Ready: run onto the jump pad and air strafe");
             } else if (oly.hasStation) {
-                OLY_CenterPrint(ent - g_entities, "Ready: run up and jump before the line");
+                OLY_CenterPrint(ent - g_entities, "Ready: run up (hops are fine) and jump over the line");
             } else {
                 OLY_CenterPrint(ent - g_entities, va("Ready: run up (max %d u) and jump", oly.runUp));
             }
         }
         break;
     case ATT_ARMED:
+        if (oly.hasStation && OLY_BehindStart(ent)) {
+            OLY_Foul(ent, oc, "back behind the start: stand at the start flag again");  // O-24
+            break;
+        }
+        if (oly.hasStation) {
+            float d0 = OLY_LineDist(line, oc->prevOrigin), d1 = OLY_LineDist(line, cl->ps.origin);
+            qboolean wide = qfalse;
+
+            if (d0 < 0 && d1 >= 0) {
+                // where it went over the line: on the runway? Not how high:
+                // the jump pad throws players well above it, and the landing
+                // height is checked anyway
+                float frac = d0 / (d0 - d1);
+                vec3_t p;
+
+                p[0] = oc->prevOrigin[0] + (cl->ps.origin[0] - oc->prevOrigin[0]) * frac;
+                p[1] = oc->prevOrigin[1] + (cl->ps.origin[1] - oc->prevOrigin[1]) * frac;
+                p[2] = 0;
+                wide = fabs(OLY_LineSide(line, p)) > oly.station.width;
+            }
+            if (onGround && !oc->wasOnGround) {
+                oc->hops++;  // landed before the line: part of the run-up
+            }
+            switch (OLY_LongJumpRunUp(d0, d1, onGround, wide)) {
+            case OLY_RUNUP_STEPPED:
+                OLY_JumpFoul(ent, oc, "stepped on the line", 0, qfalse);
+                break;
+            case OLY_RUNUP_WIDE:
+                OLY_JumpFoul(ent, oc, "jump over the line on the runway, in line with the pit", 0, qfalse);
+                break;
+            case OLY_RUNUP_JUMP:
+                oc->state = ATT_AIRBORNE;
+                oc->startTime = oc->lastGroundTime;  // the flight started at the take-off
+                VectorCopy(oc->lastGroundOrigin, oc->takeoff);
+                G_LogPrintf("Olympics: takeoff %s %s %d %s\n", oly.event->name, olyPhaseNames[oly.phase], oc->hops,
+                            cl->pers.netname);
+                break;
+            default:
+                break;
+            }
+            break;
+        }
         // the run-up counts every unit moved, so circling in place builds no extra speed
         oc->runDist += OLY_Dist2D(cl->ps.origin, oc->prevOrigin);
-        if (!oly.hasStation && oc->runDist > oly.runUp) {
+        if (oc->runDist > oly.runUp) {
             OLY_Foul(ent, oc, "run-up too long, stop and try again");
-        } else if (oly.hasStation && onGround && OLY_LineDist(line, cl->ps.origin) > 0) {
-            OLY_JumpFoul(ent, oc, "stepped over the line", 0, qfalse);
         } else if (!onGround) {
             if (!oc->wasOnGround || cl->ps.velocity[2] <= 0) {
                 OLY_Foul(ent, oc, "you left the ground without jumping");
-            } else if (oly.hasStation && OLY_LineDist(line, oc->lastGroundOrigin) > 0) {
-                OLY_JumpFoul(ent, oc, "took off past the line", 0, qfalse);
-            } else if (oly.hasStation && (fabs(OLY_LineSide(line, oc->lastGroundOrigin)) > oly.station.width ||
-                                          fabs(oc->lastGroundOrigin[2] - line->origin[2]) > OLY_LINE_HEIGHT)) {
-                OLY_JumpFoul(ent, oc, "take off from the runway, in line with the pit", 0, qfalse);
             } else {
                 oc->state = ATT_AIRBORNE;
                 oc->startTime = level.time;
@@ -1153,12 +1212,18 @@ static void OLY_StrafeJump(gentity_t *ent, olyClient_t *oc, qboolean onGround, f
         }
         break;
     case ATT_ARMED:
-        if (hspeed > 20.0f) {
+        if (OLY_BehindStart(ent)) {
+            OLY_Foul(ent, oc, "back behind the start: stand at the start flag again");  // O-24
+        } else if (hspeed > 20.0f) {
             oc->state = ATT_RUNNING;
             oc->startTime = level.time;
         }
         break;
     case ATT_RUNNING:
+        if (OLY_BehindStart(ent)) {
+            OLY_Foul(ent, oc, "back behind the start: stand at the start flag again");  // O-24
+            break;
+        }
         switch (OLY_CrossLine(&oly.station.mark, oly.station.width, oc->prevOrigin, ent->client->ps.origin, &frac)) {
         case CROSS_HIT:
             OLY_Result(ent, oc, OLY_UnitsToScore(hspeed));
@@ -1179,13 +1244,21 @@ static void OLY_StrafeJump(gentity_t *ent, olyClient_t *oc, qboolean onGround, f
     }
 }
 
-// Time trial between a station's start and finish lines. Times come from the
-// client's command clock, interpolated to the moment each line was crossed.
-// On a map's race course the race points time it instead (OLY_RaceFinished).
+// Time trial between a station's start and finish lines. A run is armed
+// standing still in the start box (O-24: at most the station's "back" behind
+// the start line, within its width), and the clock starts on the way out of
+// the box over the line: no flying start from further back. Leaving the box
+// any other way, or coming back behind the start line during a run, disarms.
+// Times come from the client's command clock, interpolated to the moment
+// each line was crossed. On a map's race course the race points time it
+// instead (OLY_RaceFinished).
 static void OLY_TimeTrial(gentity_t *ent, olyClient_t *oc, qboolean onGround, float hspeed) {
+    const olyPoint_t *start = &oly.station.start;
     const float *origin = ent->client->ps.origin;
+    int clientNum = ent - g_entities;
     int cmdTime = ent->client->ps.commandTime;
     float frac;
+    qboolean inBox;
 
     if (!oly.hasStation) {
         return;
@@ -1193,24 +1266,46 @@ static void OLY_TimeTrial(gentity_t *ent, olyClient_t *oc, qboolean onGround, fl
     if (oc->prevCmdTime <= 0 || oc->prevCmdTime > cmdTime) {
         oc->prevCmdTime = cmdTime;  // first command after a spawn
     }
-    if (OLY_CrossLine(&oly.station.start, oly.station.width, oc->prevOrigin, origin, &frac) == CROSS_HIT) {
-        if (oc->state != ATT_RUNNING) {
-            OLY_CenterPrint(ent - g_entities, "^2Go!");
+    inBox = OLY_InStartBox(OLY_LineDist(start, origin), OLY_LineSide(start, origin), OLY_StartBack(),
+                           oly.station.width);
+    switch (oc->state) {
+    case ATT_ARMED:
+        if (OLY_CrossLine(start, oly.station.width, oc->prevOrigin, origin, &frac) == CROSS_HIT) {
+            OLY_CenterPrint(clientNum, "^2Go!");
+            oc->state = ATT_RUNNING;
+            oc->startTime = oc->prevCmdTime + (int)((cmdTime - oc->prevCmdTime) * frac);
+        } else if (!inBox) {
+            oc->state = ATT_IDLE;
+            oc->hinted = qfalse;
+            OLY_CenterPrint(clientNum, "Out of the start box\nStand still in it to start again");
         }
-        oc->state = ATT_RUNNING;  // crossing the start again restarts the clock
-        oc->startTime = oc->prevCmdTime + (int)((cmdTime - oc->prevCmdTime) * frac);
-        return;
-    }
-    if (oc->state != ATT_RUNNING) {
-        oc->state = ATT_IDLE;
-        return;
-    }
-    if (OLY_CrossLine(&oly.station.mark, oly.station.width, oc->prevOrigin, origin, &frac) == CROSS_HIT) {
-        int finish = oc->prevCmdTime + (int)((cmdTime - oc->prevCmdTime) * frac);
+        break;
+    case ATT_RUNNING:
+        if (OLY_LineDist(start, origin) < 0) {
+            // back behind the start line: the run is off, arm again in the box
+            OLY_ResetAttempt(oc);
+            OLY_CenterPrint(clientNum, "Back behind the start\nStand still in the start box to go again");
+        } else if (OLY_CrossLine(&oly.station.mark, oly.station.width, oc->prevOrigin, origin, &frac) == CROSS_HIT) {
+            int finish = oc->prevCmdTime + (int)((cmdTime - oc->prevCmdTime) * frac);
 
-        OLY_Result(ent, oc, finish - oc->startTime);  // thousandths of a second
-    } else if (cmdTime - oc->startTime > 600000) {
-        OLY_Foul(ent, oc, "time limit: 10 minutes");
+            OLY_Result(ent, oc, finish - oc->startTime);  // thousandths of a second
+        } else if (cmdTime - oc->startTime > 600000) {
+            OLY_Foul(ent, oc, "time limit: 10 minutes");
+        }
+        break;
+    default:
+        oc->state = ATT_IDLE;
+        if (!oc->stillSince || level.time - oc->stillSince < OLY_STILL_TIME) {
+            break;
+        }
+        if (inBox) {
+            oc->state = ATT_ARMED;
+            OLY_CenterPrint(clientNum, "Ready: the clock starts at the line");
+        } else if (!oc->hinted && OLY_LineDist(start, origin) < 0) {
+            oc->hinted = qtrue;
+            OLY_CenterPrint(clientNum, "Stand still in the start box, just behind the line");
+        }
+        break;
     }
 }
 
@@ -1761,8 +1856,8 @@ static void OLY_BotAimRunUp(gentity_t *ent, olyClient_t *oc) {
 }
 
 // Long jump and jump pad long jump: stand at the start until the attempt is
-// armed (the same still rule as players), run down the runway and jump just
-// before the line; at the jump pad run onto the pad, and the pad does the
+// armed (the same still rule as players), hop down the runway, run the last
+// stretch and jump just before the line; at the jump pad run onto the pad, and the pad does the
 // rest. Without a station, run where there is room, within oly_runUp.
 static void OLY_BotLongJump(gentity_t *ent, olyClient_t *oc, usercmd_t *ucmd, float *yaw) {
     const float *o = ent->client->ps.origin;
@@ -1808,10 +1903,14 @@ static void OLY_BotLongJump(gentity_t *ent, olyClient_t *oc, usercmd_t *ucmd, fl
     switch (oc->state) {
     case ATT_ARMED:
         ucmd->forwardmove = 127;
-        if (!pad && onGround &&
-            OLY_BotJumpNow(OLY_LineDist(&oly.station.mark, o) + OLY_BotErr(ent, oc, OLY_BOT_JUMP_ERROR, qtrue), speed,
-                           frameSec)) {
-            ucmd->upmove = 127;  // one frame only: holding it would hop again on landing
+        if (!pad && onGround) {
+            float lineDist = OLY_LineDist(&oly.station.mark, o);
+
+            // hops down the runway (O-23), then the jump over the line
+            if (OLY_BotJumpNow(lineDist + OLY_BotErr(ent, oc, OLY_BOT_JUMP_ERROR, qtrue), speed, frameSec) ||
+                OLY_BotHopNow(lineDist, speed, OLY_BotFlight(speed, OLY_BOT_JUMP_VEL, ent->client->ps.gravity))) {
+                ucmd->upmove = 127;  // one frame only: holding it would hop again on landing
+            }
         }
         break;
     case ATT_AIRBORNE:
@@ -1878,10 +1977,13 @@ static void OLY_BotRun(gentity_t *ent, olyClient_t *oc, usercmd_t *ucmd, float *
             OLY_BotHurdles(ent, oc, ucmd, *yaw);
         }
     } else if (OLY_LineDist(&oly.station.start, ent->client->ps.origin) < 0) {
-        // behind the start: stand a moment, then go
-        if (oc->botRun || (oc->stillSince && level.time - oc->stillSince >= OLY_STILL_TIME)) {
+        // in the start box: stand until the run is armed (O-24), then go
+        if (oc->botRun || oc->state == ATT_ARMED) {
             oc->botRun = qtrue;
             ucmd->forwardmove = 127;
+        }
+        if (oc->botRun && oc->state == ATT_IDLE) {
+            oc->botRun = qfalse;  // disarmed: stand again
         }
     } else {
         // past the start and not timed: finished, fouled or wide of the line

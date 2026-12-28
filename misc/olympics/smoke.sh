@@ -441,6 +441,15 @@ elif [ -n "$SMOKE_BOT" ]; then
     echo "  bots: long jump marks $(grep -E "$jump" "$log" | awk '{ printf "%s %.2f m ", $6, $5 / 1000 }')"
     grep -E "$jump" "$log" | awk '$5 < 4000 || $5 > 7500 { exit 1 }' ||
         fail "a bot's long jump mark is out of 4-7.5 m: $(grep -E "$jump" "$log" | tr '\n' ' ')"
+    # O-23: the run-up is free. The pilot hops down the runway (each hop
+    # lands before the line) and jumps over the line; the take-off log line
+    # counts the landings before it. Hops end no attempt and make no foul.
+    takeoff='^Olympics: takeoff longjump [a-z]+ [1-9][0-9]* (Sarge|Grunt)$'
+    grep -E "$takeoff" "$log" | grep -q "Sarge" && grep -E "$takeoff" "$log" | grep -q "Grunt" ||
+        fail "no long jump after hops in the run-up from each bot (O-23): $(grep "^Olympics: takeoff" "$log" | tr '\n' ' ')"
+    grep -E "^Olympics: foul longjump .* (Sarge|Grunt): " "$log" > "$tmp/err" &&
+        fail "a bot's hops in the run-up made a foul (O-23): $(head -1 "$tmp/err")"
+    echo "  bots: hops in the run-up $(grep -E "$takeoff" "$log" | awk '{ printf "%s %d ", $6, $5 }')"
     b_results=$(count "^Olympics: results longjump@.*, 2 players")
     send "oly_next"
     wait_for "^Olympics: results longjump@.*, 2 players" $((b_results + 1)) "long jump results with the two bots"
