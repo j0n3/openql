@@ -9,6 +9,8 @@
 #define OLY_KEY_LEN         128  // room for a 64 character map name
 #define OLY_UNITS_PER_METER 32.0f
 
+#include "g_olympics_marks.h"  // gates and targets (olyGate_t, olyTargetDef_t)
+
 // Mark pools: verified Steam ids never mix with unverified ones. Players with
 // no Steam id at all are keyed by their cl_guid in a pool (and a directory)
 // of their own, so their ids can never meet a Steam id.
@@ -46,6 +48,8 @@ qboolean OLY_RaceCourseActive(void);
 void OLY_RaceStarted(gentity_t *ent);
 int OLY_RaceFinished(gentity_t *ent);
 qboolean OLY_BotCommand(int clientNum, usercmd_t *ucmd);
+qboolean OLY_ForceFallDamage(gentity_t *ent);  // falls hurt in this event, whatever g_dmflags says (O-28)
+void OLY_MissileExploded(gentity_t *missile, const vec3_t origin);  // targets hit by splash (O-28)
 
 // g_olympics_stations.c
 // A station: where an event takes place on this map. Two points, each a
@@ -69,6 +73,13 @@ typedef struct {
     vec3_t maxs[OLYS_MAX_PLATS];
 } olySeries_t;
 
+// O-28: what a station can list for the new events, all optional: gates to
+// pass in order between start and mark, targets to shoot, and spawn points
+// (players appear there during its event's rounds; without them, at the start).
+#define OLYS_MAX_GATES   24
+#define OLYS_MAX_TARGETS 24
+#define OLYS_MAX_SPAWNS  16
+
 typedef struct {
     char event[32];
     olyPoint_t start;
@@ -77,6 +88,12 @@ typedef struct {
     float back;       // how far the start area reaches behind the start (0: the default, O-24)
     int numSeries;
     olySeries_t series[OLYS_MAX_SERIES];
+    int numGates;
+    olyGate_t gates[OLYS_MAX_GATES];
+    int numTargets;
+    olyTargetDef_t targets[OLYS_MAX_TARGETS];
+    int numSpawns;
+    olyPoint_t spawns[OLYS_MAX_SPAWNS];
 } olyStation_t;
 
 void OLYS_Load(void);

@@ -406,4 +406,289 @@ static ID_INLINE float OLY_FlagYaw(float runYaw) {
     return AngleNormalize360(runYaw + OLY_FLAG_TURN);
 }
 
+/*
+==============================================================================
+O-28: the generic parts the new events share (g_oly_generic.c): gates,
+targets, penalties, accuracy, and the check of every event's texts. Pure
+functions, so the records regression test covers them.
+==============================================================================
+*/
+
+// A gate across a course: its centre is a standing position (floor + 24),
+// yaw the direction it is passed in, width half its width, height how far
+// it reaches above and below the centre. Stations list them in order.
+typedef struct {
+    float origin[3];
+    float yaw;
+    float width;
+    float height;
+} olyGate_t;
+
+#define OLY_GATE_HEIGHT 128.0f  // a gate's height when the station gives none
+#define OLY_GATE_NEAR   4.0f    // a gate's plane crossed within this many widths of it is a missed gate
+
+typedef enum {
+    OLY_GATE_NONE,    // the move did not go through the gate's plane forward, near it
+    OLY_GATE_PASSED,  // through the gate
+    OLY_GATE_WIDE     // through its plane, beside it (or over or under it): missed
+} olyGateCross_t;
+
+// The move from a to b against one gate.
+static ID_INLINE olyGateCross_t OLY_GateCross(const olyGate_t *g, const float *a, const float *b) {
+    float dx = (float)cos(DEG2RAD(g->yaw)), dy = (float)sin(DEG2RAD(g->yaw));
+    float d0 = (a[0] - g->origin[0]) * dx + (a[1] - g->origin[1]) * dy;
+    float d1 = (b[0] - g->origin[0]) * dx + (b[1] - g->origin[1]) * dy;
+    float frac, px, py, pz, side, height = g->height > 0 ? g->height : OLY_GATE_HEIGHT;
+
+    if (!(d0 < 0 && d1 >= 0)) {
+        return OLY_GATE_NONE;
+    }
+    frac = d0 / (d0 - d1);
+    px = a[0] + (b[0] - a[0]) * frac;
+    py = a[1] + (b[1] - a[1]) * frac;
+    pz = a[2] + (b[2] - a[2]) * frac;
+    side = (py - g->origin[1]) * dx - (px - g->origin[0]) * dy;
+    if (side < 0) {
+        side = -side;
+    }
+    if (side <= g->width && pz >= g->origin[2] - height && pz <= g->origin[2] + height) {
+        return OLY_GATE_PASSED;
+    }
+    return side <= g->width * OLY_GATE_NEAR ? OLY_GATE_WIDE : OLY_GATE_NONE;
+}
+
+// A course's gates, in order, for one move from a to b. *next is the next
+// gate to pass. Passing a later gate first misses the ones before it; going
+// through the plane of the next one beside it misses that one. Returns how
+// many gates were missed in this move (0 or more); *next moves on past
+// every gate passed or missed.
+static ID_INLINE int OLY_GateStep(const olyGate_t *gates, int numGates, int *next, const float *a, const float *b) {
+    int k;
+
+    for (k = *next; k < numGates; k++) {
+        olyGateCross_t c = OLY_GateCross(&gates[k], a, b);
+
+        if (c == OLY_GATE_PASSED) {
+            int missed = k - *next;
+
+            *next = k + 1;
+            return missed;
+        }
+        if (c == OLY_GATE_WIDE && k == *next) {
+            *next = k + 1;
+            return 1;
+        }
+    }
+    return 0;
+}
+
+// A timed mark with its penalty (both in ms), never past the largest mark.
+static ID_INLINE int OLY_PenaltyTime(int msec, int penalty) {
+    if (penalty <= 0) {
+        return msec;
+    }
+    return msec > 0x7ffffffe - penalty ? 0x7ffffffe : msec + penalty;
+}
+
+// Accuracy as a mark: thousandths of a percent (decimals 1 shows "87.5 %").
+static ID_INLINE int OLY_Accuracy(int hits, int shots) {
+    if (shots <= 0 || hits <= 0) {
+        return 0;
+    }
+    if (hits > shots) {
+        hits = shots;
+    }
+    return (int)((long long)hits * 100000 / shots);
+}
+
+// Targets: a sphere (size is its radius) or an axis aligned box (size is
+// half its side), at origin. They pop up after delay ms, stay up ms (0:
+// until hit), and move: along a path (origin, path[0], ... and back to
+// origin, looping, at speed u/s), or thrown from origin with launch velocity
+// under gravity (a skeet launcher), or stand still.
+#define OLY_TARGET_MAX_PATH 8
+#define OLY_TARGET_MODEL "models/powerups/health/mega_sphere.md3"
+
+typedef enum {
+    OLY_SHAPE_SPHERE,
+    OLY_SHAPE_BOX
+} olyShape_t;
+
+typedef struct {
+    float origin[3];
+    int shape;            // olyShape_t
+    float size;
+    int delay;            // ms from the call that spawns it to when it pops up
+    int up;               // ms it stays up (0: until hit)
+    int numPath;
+    float path[OLY_TARGET_MAX_PATH][3];
+    float speed;          // along the path, u/s
+    qboolean launched;    // thrown with launch[] from origin
+    float launch[3];
+    char model[64];       // empty: OLY_TARGET_MODEL
+} olyTargetDef_t;
+
+// Where a target on a looping path is t ms after it started there.
+static ID_INLINE void OLY_PathPos(const float *origin, const float (*path)[3], int numPath, float speed, int t,
+                                  float *out) {
+    float len = 0, d;
+    int k, n = numPath + 1;
+
+    out[0] = origin[0], out[1] = origin[1], out[2] = origin[2];
+    if (numPath <= 0 || speed <= 0 || t <= 0) {
+        return;
+    }
+    for (k = 0; k < n; k++) {
+        const float *p = k ? path[k - 1] : origin, *q = k < numPath ? path[k] : origin;
+
+        len += (float)sqrt((q[0] - p[0]) * (q[0] - p[0]) + (q[1] - p[1]) * (q[1] - p[1]) + (q[2] - p[2]) * (q[2] - p[2]));
+    }
+    if (len <= 0) {
+        return;
+    }
+    d = (float)fmod(speed * t / 1000.0, len);
+    for (k = 0; k < n; k++) {
+        const float *p = k ? path[k - 1] : origin, *q = k < numPath ? path[k] : origin;
+        float seg = (float)sqrt((q[0] - p[0]) * (q[0] - p[0]) + (q[1] - p[1]) * (q[1] - p[1]) +
+                                (q[2] - p[2]) * (q[2] - p[2]));
+
+        if (d <= seg || k == n - 1) {
+            float f = seg > 0 ? d / seg : 0;
+
+            out[0] = p[0] + (q[0] - p[0]) * f;
+            out[1] = p[1] + (q[1] - p[1]) * f;
+            out[2] = p[2] + (q[2] - p[2]) * f;
+            return;
+        }
+        d -= seg;
+    }
+}
+
+// Where a launched target is t ms after the throw.
+static ID_INLINE void OLY_LaunchPos(const float *origin, const float *vel, float gravity, int t, float *out) {
+    float s = t > 0 ? t / 1000.0f : 0;
+
+    out[0] = origin[0] + vel[0] * s;
+    out[1] = origin[1] + vel[1] * s;
+    out[2] = origin[2] + vel[2] * s - 0.5f * gravity * s * s;
+}
+
+// A shot from start along dir (unit length) up to range against a target at
+// centre: whether it hits, and *dist, how far along the shot. widen makes the
+// target that much bigger (a shotgun's spread at that distance is added by
+// the caller with a second test).
+static ID_INLINE qboolean OLY_ShotHits(const float *start, const float *dir, float range, const float *centre,
+                                       int shape, float size, float *dist) {
+    if (shape == OLY_SHAPE_BOX) {
+        float tmin = 0, tmax = range;
+        int i;
+
+        for (i = 0; i < 3; i++) {
+            float lo = centre[i] - size - start[i], hi = centre[i] + size - start[i];
+
+            if (dir[i] > -1e-6f && dir[i] < 1e-6f) {
+                if (lo > 0 || hi < 0) {
+                    return qfalse;
+                }
+            } else {
+                float t0 = lo / dir[i], t1 = hi / dir[i];
+
+                if (t0 > t1) {
+                    float x = t0;
+
+                    t0 = t1;
+                    t1 = x;
+                }
+                if (t0 > tmin) {
+                    tmin = t0;
+                }
+                if (t1 < tmax) {
+                    tmax = t1;
+                }
+                if (tmin > tmax) {
+                    return qfalse;
+                }
+            }
+        }
+        *dist = tmin;
+        return qtrue;
+    } else {
+        float oc[3], b, c, h;
+
+        oc[0] = start[0] - centre[0], oc[1] = start[1] - centre[1], oc[2] = start[2] - centre[2];
+        b = oc[0] * dir[0] + oc[1] * dir[1] + oc[2] * dir[2];
+        c = oc[0] * oc[0] + oc[1] * oc[1] + oc[2] * oc[2] - size * size;
+        if (c <= 0) {
+            *dist = 0;  // the shot starts inside the target
+            return qtrue;
+        }
+        h = b * b - c;
+        if (b > 0 || h < 0) {
+            return qfalse;  // behind the shooter, or wide of it
+        }
+        *dist = -b - (float)sqrt(h);
+        return *dist <= range;
+    }
+}
+
+// How far an explosion at p is from a target's surface (0: inside it).
+static ID_INLINE float OLY_SplashDist(const float *p, const float *centre, int shape, float size) {
+    float d[3], len;
+    int i;
+
+    for (i = 0; i < 3; i++) {
+        d[i] = p[i] - centre[i];
+    }
+    if (shape == OLY_SHAPE_BOX) {
+        for (i = 0; i < 3; i++) {
+            float a = d[i] < 0 ? -d[i] : d[i];
+
+            d[i] = a > size ? a - size : 0;
+        }
+        return (float)sqrt(d[0] * d[0] + d[1] * d[1] + d[2] * d[2]);
+    }
+    len = (float)sqrt(d[0] * d[0] + d[1] * d[1] + d[2] * d[2]) - size;
+    return len > 0 ? len : 0;
+}
+
+// O-28, every event explains itself: why an event's texts are not good
+// enough, or NULL. The brief goes on one chat line after the title
+// ("Title: brief", width visible characters); the rules wrap into at most
+// OLY_RULES_LINES chat lines; the howto, when there is one, fits one line.
+#define OLY_RULES_LINES 4
+
+static ID_INLINE const char *OLY_TextProblem(const char *title, const char *brief, const char *rules,
+                                             const char *howto, int width) {
+    char wrapped[2048];
+    const char *p;
+    int lines = 1;
+
+    if (!title || !title[0]) {
+        return "no title";
+    }
+    if (!brief || !brief[0]) {
+        return "no brief";
+    }
+    if (Q_PrintStrlen(title) + 2 + Q_PrintStrlen(brief) > width) {
+        return "brief too long for one chat line";
+    }
+    if (!rules || !rules[0]) {
+        return "no rules";
+    }
+    if ((int)strlen(rules) >= (int)sizeof(wrapped) / 2) {
+        return "rules too long";
+    }
+    OLY_WrapText(rules, width, wrapped, sizeof(wrapped));
+    for (p = wrapped; *p; p++) {
+        lines += *p == '\n';
+    }
+    if (lines > OLY_RULES_LINES) {
+        return "rules longer than the chat lines they get";
+    }
+    if (howto && Q_PrintStrlen(howto) > width) {
+        return "howto too long for one chat line";
+    }
+    return NULL;
+}
+
 #endif

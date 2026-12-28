@@ -2108,6 +2108,13 @@ Q3GOBJ_ = \
   $(B)/$(BASEGAME)/game/g_gametype_obelisk.o \
   $(B)/$(BASEGAME)/game/g_gametype_race.o \
   $(B)/$(BASEGAME)/game/g_gametype_olympics.o \
+  $(B)/$(BASEGAME)/game/g_oly_ev_jump.o \
+  $(B)/$(BASEGAME)/game/g_oly_ev_course.o \
+  $(B)/$(BASEGAME)/game/g_oly_ev_arena.o \
+  $(B)/$(BASEGAME)/game/g_oly_ev_weapon.o \
+  $(B)/$(BASEGAME)/game/g_oly_ev_aim.o \
+  $(B)/$(BASEGAME)/game/g_oly_ev_team.o \
+  $(B)/$(BASEGAME)/game/g_oly_generic.o \
   $(B)/$(BASEGAME)/game/g_olympics_records.o \
   $(B)/$(BASEGAME)/game/g_olympics_physics.o \
   $(B)/$(BASEGAME)/game/g_olympics_json.o \

@@ -13,6 +13,8 @@
 # The smoke test runs a third time with a planted error, to prove it can fail,
 # then with the real Steam Quake Live configs (O-17; skipped without a Steam
 # path), and once more with a planted bad Steam config, to prove that can fail.
+# O-28: every event in the tables has a brief, rules (and howto) that fit the
+# chat lines and, when it needs one, a station in the stadium's station file.
 # Prints "OLYMPICS CHECK OK" at the end, or stops at the first failure.
 set -e
 root=$(cd "$(dirname "$0")/../.." && pwd)
@@ -35,14 +37,14 @@ mkdir -p "$log"
 echo "== game modules"
 make release BUILD_CLIENT=0 BUILD_SERVER=0 BUILD_GAME_QVM=0 -j4 > "$log/make.log" 2>&1 ||
     { tail -30 "$log/make.log"; echo "FAIL: game build, see $log/make.log"; exit 1; }
-grep -E "g_(gametype_)?olympics[a-z_]*\.c.*warning" "$log/make.log" &&
+grep -E "g_((gametype_)?olympics|oly)[a-z_]*\.[ch].*warning" "$log/make.log" &&
     { echo "FAIL: warnings in olympics code"; exit 1; }
 # O-10, O-11, O-14: a dedicated server echoes every broadcast print to its
 # console, so Olympics chat goes to each client (OLY_ChatLines) next to a log
 # line. The smoke test catches the messages bots can make; this catches the
 # rest (a new record, who is out, a heat run again).
 grep -n -E 'PrintMsg\(NULL|SendServerCommand\(-1, *(va\()?"print' code/game/g_gametype_olympics.c \
-    code/game/g_olympics_*.c && { echo "FAIL: a broadcast print in olympics code (use OLY_ChatLines)"; exit 1; }
+    code/game/g_olympics_*.c code/game/g_oly_*.c && { echo "FAIL: a broadcast print in olympics code (use OLY_ChatLines)"; exit 1; }
 
 echo "== records regression"
 b=build/release-$plat/baseq3
@@ -146,6 +148,14 @@ if [ -z "$SKIP_SMOKE" ]; then
         { cat "$log/smoke.out"; echo "FAIL: smoke test, see $log/smoke.log"; exit 1; }
     grep -E "^  (bots|physics):" "$log/smoke.out" || true
     tail -1 "$log/smoke.out"
+    # O-28: every event explains itself (brief, rules, howto within the chat
+    # lines), and every event that needs a station has one in the stadium's
+    # station file. The game checks its event tables at map start; smoke.sh
+    # fails on its "bad event" and "has no station" lines.
+    events=$(grep -E "^olympics: [0-9]+ events checked, " "$log/smoke.log" | tail -1)
+    echo "$events" | grep -q -E "^olympics: [0-9]+ events checked, 0 with bad texts, 0 without a station here\$" ||
+        { echo "FAIL: the event tables: ${events:-no \"events checked\" line} (see $log/smoke.log)"; exit 1; }
+    echo "  $(echo "$events" | sed 's/^olympics: //')"
     echo "== smoke with VQ3 physics"
     # O-26: the same run on a VQ3 server (the one above runs the default, CPM)
     SMOKE_PHYSICS=vq3 SMOKE_BOT=$bot SMOKE_LOG="$log/smoke-vq3.log" misc/olympics/smoke.sh "$pk3" \

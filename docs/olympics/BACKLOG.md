@@ -294,7 +294,7 @@ The user's request: every event explains itself, so a player who never saw it kn
 - Bots: a bot pilot only where it is cheap. An event with no pilot must not break a round with bots in it (bots stay at the start or spectate; the round ends on time).
 - smoke.sh: each new event gets at least one scripted pass that arms it, scores a mark and fouls it once, where a bot or a scripted client can do it; otherwise the regression test covers the scoring function.
 
-## O-28 Base for the new events: split the code, generic parts, Olympic park — backlog
+## O-28 Base for the new events: split the code, generic parts, Olympic park — done
 
 Do this before O-29 to O-33, so they can run in parallel without touching the same files.
 - **Split the game code.** `g_gametype_olympics.c` is over 3100 lines with every event in it. Move the shared helpers into a header (`g_olympics_local.h` or similar) and each family of events into its own file: `g_oly_ev_jump.c` (long jump, padjump, strafe, strafejump, rjhigh), `g_oly_ev_course.c` (time trial, sprint, hurdles, platforms), `g_oly_ev_arena.c` (icefall). The event table is built from one table per file, so a new event only adds lines to its family's file. Add the empty files for the new families too: `g_oly_ev_weapon.c` (rocket, plasma and grenade events), `g_oly_ev_aim.c` (targets), `g_oly_ev_team.c` (combined and team events). Update the Makefile and misc/msvc/qagame.vcxproj. Behaviour must not change: same smoke, same records.
@@ -305,6 +305,48 @@ Do this before O-29 to O-33, so they can run in parallel without touching the sa
 - **Ice.** A slick surface in the map (`surfaceparm slick` shader) for the ice events.
 - **Olympic park.** The infield is full. Extend the map around the stadium with venues for the new families: a shooting range (aim), a climbing tower and rocket field (weapon events), an ice rink, and a park circuit (courses). Split gen_stadium.py into one module per venue, with plots reserved for each family so O-29 to O-32 each own their module. Paths or teleporters from the lobby to each venue; players spawn at the venue of the event when its round starts.
 - **Guards.** The check.sh guard of the rules above (brief, rules, station per event). The records regression covers gates, targets and penalty seconds as pure functions.
+
+### Done: what the event agents (O-29 to O-33) use
+
+**Files.** Each family owns one file; nobody else edits it. Events never touch `g_gametype_olympics.c` (rounds, hooks, commands): if an event needs a hook it does not have, say so in the report instead of adding it there (four agents would collide).
+
+| Family | Code | Map venue (`misc/olympics/stadium/venues/`) | Plot (x0, y0, x1, y1) |
+|---|---|---|---|
+| course (O-29) | `g_oly_ev_course.c` | `circuit.py`; ice races `rink.py` | (1728, 6400, 4736, 14336); ice (4960, 6400, 7968, 14336) |
+| jump (O-30) | `g_oly_ev_jump.c` (its part) | `jumps.py` | (-1504, 6400, 1504, 14336) |
+| weapon (O-31) | `g_oly_ev_weapon.c` | `tower.py` | (-4736, 6400, -1728, 14336) |
+| aim (O-32) | `g_oly_ev_aim.c` | `range.py` | (-7968, 6400, -4960, 14336) |
+| team (O-33) | `g_oly_ev_team.c` | existing venues | — |
+
+Shared, read-only for the event agents: `g_olympics_local.h` (types, state, helpers), `g_oly_generic.c` (loadout, courses, targets, measures), `g_olympics_marks.h` (pure rules: add yours there, with tests in `tests/olympics_records_regression.c`), `venues/kit.py`, `venues/park.py`. The O-29 `run` event (200 m on the track) can use the bowl: its station goes in `circuit.py`'s `build()` return value (any venue may return any station).
+
+**Declaring an event.** One line in the family's table, above `OLY_EVENTS_END`; the tables are joined at init in the order jump, course, arena, weapon, aim, team (`oly_event` lists them in that order). Fields (`olyEvent_t`, `g_olympics_local.h`):
+- `.name` (playlist, records, station key), `.category` (rotation), `.title`, `.brief`, `.rules`, `.howto` (optional), `.version = 1`, `.unit`, `.decimals`, `.higherIsBetter`, `.mapScoped = qtrue`.
+- `.frame`: called every frame for each playing client in practice and competition, `(ent, oc, onGround, hspeed)`. The attempt is `oc->state` (`ATT_IDLE` → `ATT_ARMED` → `ATT_RUNNING`/`ATT_AIRBORNE`); helpers: `OLY_ReadyToArm` (still at the station's start), `OLY_BehindStart` (O-24), `OLY_LineDist`/`OLY_CrossLine` (lines), `OLY_Foul(ent, oc, reason)`, `OLY_Result(ent, oc, score)`. Scores are thousandths of the unit (`OLY_UnitsToScore(units)` for metres and m/s; times in ms). `oc->counter` and `oc->measure` are free for the event; `OLY_ResetAttempt` clears them.
+- `.station`: `OLY_STATION_REQUIRED` for anything with a venue (skipped on maps without its station); `.markName` when the station has a second point (finish, line, gate); `.stationName` to share another event's station.
+- `.courseRules = qtrue` if teleports, jump pads, water or pushes are part of it; otherwise any of them fouls the attempt before `.frame` runs. `.pushOk` lets a push through (rjhigh: its own rocket).
+- `.format` (`OLY_FMT_FREE`, `OLY_FMT_HEATS` with `.heats`, `.heatTime`, or `OLY_FMT_ELIM`), `.roundTime`, `.spawnBack`, `.noRecords`.
+- `.bot`: the bot pilot `(ent, oc, ucmd, &yaw)`, or NULL: bots then stand at the start and the round ends on time.
+- `.rulesText` / `.briefText`: text that depends on the round (a cvar, a station); `.fired`: the player fired (any weapon).
+- `.loadout = {.weapons, .ammo, .health, .armor, .selfDamage, .fallDamage}`: more weapons than `.weapon` (bit mask `1 << WP_*`), ammo per weapon (0: infinite), health (0: 100), armour, and whether own splash and falls cost health (falls then hurt whatever `g_dmflags` says). Applied at every spawn and kept full between attempts (idle or armed); during an attempt counted ammo is not refilled, and health only when nothing hurts. It is a rule, so it lives in the table (a change bumps `.version`), not in the station file.
+- `.gatePenalty`: ms per missed gate (0: a missed gate is a foul).
+- `.targetHit(ent, oc, target, hit)`, `.targetTimeout(ent, oc, target)`, `.targetMiss(ent, oc, weapon)`: target callbacks; `hit->weapon`, `hit->dist` (hitscan: from the eye; splash: explosion to the target's surface), `hit->point`.
+
+**Texts.** `brief`: "Title: brief" fits one chat line (72 visible characters); `rules`: at most 4 chat lines once wrapped at 72; `howto`: one line. The game checks every event at map start (`OLY_TextProblem`) and prints `olympics: N events checked, B with bad texts, S without a station here`; check.sh wants 0 and 0 on the stadium, and smoke.sh fails on any `bad event` or `has no station on this map` line. The rules show in the intro banner (with `How:` and the howto) and on `oly_rules [event]` (new player command); the intro chat stays at three lines (title and brief, format, PBs).
+
+**Station file (from the venue module's `build()`).** Points are standing positions (`kit.pt(x, y, z, yaw)`: floor + 24), yaw the direction of travel. On top of `start`, `mark`, `width`, `back`, a station may list:
+- `"gates": [{"x", "y", "z", "yaw", "width", "height"}]`, in order between start and mark: `width` is half the gate (default 128), `height` how far it reaches above and below its point (default 128). `OLY_CourseFrame(ent, oc)` is the whole timed course as the time trial runs it (armed still in the start box, clock at the start line, gates, finish, `OLY_TimedMark` adds `oc->penalty`); a frame of your own can call `OLY_CourseGates(ent, oc, from, to)` each frame and `OLY_CourseMissedAtFinish` at the finish. Going through a gate's plane beside it (within 4 widths) misses it; passing a later gate first misses the ones skipped.
+- `"targets": [{"x", "y", "z", "shape": "sphere"|"box", "size", "delay", "up", "path": [[x, y, z], ...], "speed", "launch": [vx, vy, vz], "model"}]`: size is the radius (or half side) of the hit test; `delay` ms before it pops up, `up` ms before it hides (0: until hit); it loops origin → path → origin at `speed` u/s, or is thrown with `launch` and falls (skeet), or stands. `model` defaults to the mega health sphere (stock QL models cannot be scaled: pick one whose size matches). The event spawns them: `OLY_TargetsSpawnAll(owner, delay)` or `OLY_TargetSpawn(owner, index, delay)`; owner is the client (only they see and can hit it) or -1 (anyone's, the shooter gets the hit). `OLY_TargetHide(target)` when a hit ends it, `OLY_TargetsLeft(owner)`, `OLY_TargetIndex(target)`, `OLY_TargetsClear(owner)`. Targets are cleared at every intro, at GO and at the podium. Hitscan (rail, MG, HMG, LG within 768, shotgun as a target 4.3% of the distance bigger) is tested when the player fires, the nearest target not behind a wall; rockets and grenades count as a shot when fired and hit every target within their splash radius when they explode. `oc->shots` and `oc->hits` count per attempt; accuracy is `OLY_Accuracy(oc->hits, oc->shots)` (thousandths of a percent: unit "%", decimals 1).
+- `"spawns": [{"x", "y", "z", "yaw"}]`: where players appear during the event's rounds (client number round the list); without them, the start (spread by `.spawnBack`). Not part of the station id.
+
+Gates and targets are part of the station id (records); stations without them keep their old id.
+
+**Measures.** Height: `OLY_TrackPeak(oc, origin)` (`oc->peak`), as rjhigh. Line distance: `OLY_LineDist(&oly.station.mark, p)`. Penalty: add ms to `oc->penalty`, score with `OLY_TimedMark(oc, msec)`. Accuracy above.
+
+**The park (map).** North of the stadium (the map's sky walls moved out to y 14592). Grass at z -8 (`ZGRASS`); paved floors are 8 proud, top at z 0 (`ZG`), like the infield. Each plot has a white border line, an arrival point at its south end (`park.arrival(family)`: plot centre x, y 6784, facing north) where the lobby's teleporter lands, and a pad back to the lobby 320 east and 128 south of it: keep a 768 x 512 area there clear. The lobby has five coloured pads (x -3776, y -448 aim, -224 weapon, 0 jump, 224 course, 448 ice). A paved walk runs along the plots' south ends (y 6080 to 6336). The rink (`rink.py`, built by O-28): ice `RINK = (5216, 7168, 7712, 14080)`, top z 0, shader `textures/oly/ice` (`surfaceparm slick`), boards 48 high with a 512 gap in the middle of the south side. Outdoors needs no lights: keep the stadium's sun 30, skylight 56 and `_ambient` 24 (tuned for `r_mapOverBrightBits 2`, comments in `venues/shaders.py`). Each venue module has `build(m)` (geometry inside `PLOT`; returns `{event: station}`) and `plan(rect, text)` (the plan SVG). `gen_stadium.py` builds them in order; `venues/kit.py` has the writer (`m.box`, `m.prism`, `m.ramp`, `m.entity`), textures `T` and `pen()` (O-24 start pens).
+
+**Judgement calls.** The loadout is in the code table, not the station file (it is a rule). The rules are not repeated in the intro chat (it keeps its three lines, O-16); they are in the banner and `oly_rules`. Team events (O-33) still need teams designed first. Target timers do not stop during a game pause (attempts are reset then anyway). The generic course, loadout and target code is exercised in the smoke test only through the time trial, hurdles and the stock loadout; gates and targets get their first in-game use with O-29 and O-32 (their pure rules are tested).
+
 
 ## O-29 Course events — backlog (after O-28; owns g_oly_ev_course.c and the park circuit venue)
 
