@@ -571,6 +571,11 @@ Left to the factory: `g_damage_pg/gl` (direct hits; no event hits itself directl
 - O-34 gave bot pilots pitch. Pilots for the O-31 weapon events where cheap: `rjlong` and `rjtunnel` first (O-31 said they become cheap), then plasma climbs and grenade jumps if a simple pilot scores; others stay `.bot = NULL`. Each pilot gets a smoke step that wants a mark in a range, with CPM and VQ3.
 - The smoke's flick rail lower bound (13.5 s) is 0.4 s under what the bots score now (13.875 s): too tight, a fast run fails the check. Make the bounds of every bot mark in smoke.sh come from one table with sane margins.
 
+## O-37 Follow-ups from O-35: plasma climb under VQ3, armour decay — backlog
+
+- **`pctime` can't be done under VQ3** (O-35's sums: each VQ3 plasma ball pushes about 72 u/s up, ten a second, less than gravity; a perfect climb levels off near 13.5 m, the wall is 24 m), and `pcheight` gives far lower marks. One venue serves both physics. Options: leave `pctime` out of VQ3 playlists, or a lower wall for VQ3. **Needs the user** after trying it on Titan.
+- **Armour above max health ticks down** one point a second during an attempt (loadouts give 200 or 150), so a 2 minute climb loses up to 120. Keep the loadout armour from decaying during an Olympics attempt (or give it as health-independent protection), so the start of an attempt and its end are under the same rules. Autonomous.
+
 ## O-26 Server physics: VQ3 (vanilla) or CPM — done (needs hands on Titan, below)
 
 Asked by the user: a server runs the Olympics with one physics or the other, chosen by the server admin, so every event is played with VQ3 or CPM movement. Records and personal bests are kept apart per physics, the marks saved so far are filed under the physics they were made with, and the HUD, the intro and the join menu say which physics the server runs.
