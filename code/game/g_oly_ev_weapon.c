@@ -778,7 +778,8 @@ const olyEvent_t olyEventsWeapon[] = {
               "circle and under 5 m/s: no run-up. The distance from the line to where you land counts. Land "
               "in the field, at take-off height.",
      .howto = "Face the field, look down, jump and fire at the floor behind your feet.",
-     .version = 1, .higherIsBetter = qtrue, .mapScoped = qtrue, .weapon = WP_ROCKET_LAUNCHER, .unit = "m",
+     .version = 1, .higherIsBetter = qtrue, .mapScoped = qtrue,
+     .view = OLY_VIEW_SOLO, .weapon = WP_ROCKET_LAUNCHER, .unit = "m",
      .frame = OLY_RocketLong, .markName = "line", .station = OLY_STATION_REQUIRED, .decimals = 2,
      .fired = OLY_RocketLongFired, .pushOk = OLY_RocketLongPush, .bot = OLY_BotRocketLong,
      .loadout = {.health = 100, .selfDamage = qtrue}},
@@ -788,7 +789,8 @@ const olyEvent_t olyEventsWeapon[] = {
               "in the air. Your highest point above take-off counts, read on the wall. Two rockets only; the "
               "attempt ends when you land.",
      .howto = "Jump by the wall; near the top, fire the 2nd at the wall by your feet.",
-     .version = 1, .higherIsBetter = qtrue, .mapScoped = qtrue, .weapon = WP_ROCKET_LAUNCHER, .unit = "m",
+     .version = 1, .higherIsBetter = qtrue, .mapScoped = qtrue,
+     .view = OLY_VIEW_SOLO, .weapon = WP_ROCKET_LAUNCHER, .unit = "m",
      .frame = OLY_RocketDouble, .markName = "top", .station = OLY_STATION_REQUIRED, .decimals = 2,
      .fired = OLY_RocketDoubleFired, .pushOk = OLY_RocketDoublePush,
      .loadout = {.health = 100, .armor = 100, .selfDamage = qtrue}},
@@ -798,7 +800,8 @@ const olyEvent_t olyEventsWeapon[] = {
               "plasma gun: your highest point above the floor in those 5 seconds counts. Touching the ground "
               "ends the climb.",
      .howto = "Face the wall, jump, fire at the wall under your feet, hold forward.",
-     .version = 1, .higherIsBetter = qtrue, .mapScoped = qtrue, .weapon = WP_PLASMAGUN, .unit = "m",
+     .version = 1, .higherIsBetter = qtrue, .mapScoped = qtrue,
+     .view = OLY_VIEW_SOLO, .weapon = WP_PLASMAGUN, .unit = "m",
      .frame = OLY_PlasmaHeight, .markName = "top", .station = OLY_STATION_REQUIRED, .decimals = 2,
      .fired = OLY_PlasmaHeightFired, .pushOk = OLY_WpnAnyOwnPush, .roundTime = 150,
      .loadout = {.health = 100, .armor = 200, .selfDamage = qtrue}},
@@ -807,7 +810,8 @@ const olyEvent_t olyEventsWeapon[] = {
      .rules = "Stand still at the flag. The clock starts when you move, jump or fire. Climb the wall with the "
               "plasma gun and stand on its top. Back on the floor ends the attempt. Time counts.",
      .howto = "Face the wall, jump, fire at the wall under your feet, hold forward.",
-     .version = 1, .higherIsBetter = qfalse, .mapScoped = qtrue, .weapon = WP_PLASMAGUN, .unit = "s",
+     .version = 1, .higherIsBetter = qfalse, .mapScoped = qtrue,
+     .view = OLY_VIEW_SOLO, .weapon = WP_PLASMAGUN, .unit = "s",
      .frame = OLY_ClimbTimed, .markName = "top", .station = OLY_STATION_REQUIRED, .decimals = 3,
      .fired = OLY_ClimbFired, .pushOk = OLY_WpnAnyOwnPush, .roundTime = 180,
      .loadout = {.health = 100, .armor = 200, .selfDamage = qtrue},
@@ -819,7 +823,8 @@ const olyEvent_t olyEventsWeapon[] = {
               "of the 32 m wall: rest on the ledges, pass the overhangs through their gaps. Back on the floor "
               "ends the attempt. Time counts.",
      .howto = "Under an overhang, strafe sideways as you climb, to its gap.",
-     .version = 1, .higherIsBetter = qfalse, .mapScoped = qtrue, .weapon = WP_PLASMAGUN, .unit = "s",
+     .version = 1, .higherIsBetter = qfalse, .mapScoped = qtrue,
+     .view = OLY_VIEW_SOLO, .weapon = WP_PLASMAGUN, .unit = "s",
      .frame = OLY_ClimbTimed, .markName = "top", .station = OLY_STATION_REQUIRED, .decimals = 3,
      .fired = OLY_ClimbFired, .pushOk = OLY_WpnAnyOwnPush, .roundTime = 240,
      .loadout = {.health = 100, .armor = 200, .selfDamage = qtrue}},
@@ -829,7 +834,8 @@ const olyEvent_t olyEventsWeapon[] = {
               "grenade's push; its distance from the line counts. Touching the ground on or past the line "
               "first is a foul. Land in the field, at take-off height.",
      .howto = "Throw a grenade at your feet ahead, run onto it, jump as it blows.",
-     .version = 1, .higherIsBetter = qtrue, .mapScoped = qtrue, .weapon = WP_GRENADE_LAUNCHER, .unit = "m",
+     .version = 1, .higherIsBetter = qtrue, .mapScoped = qtrue,
+     .view = OLY_VIEW_SOLO, .weapon = WP_GRENADE_LAUNCHER, .unit = "m",
      .frame = OLY_GrenadeLong, .markName = "line", .station = OLY_STATION_REQUIRED, .decimals = 2,
      .pushOk = OLY_GrenadeLongPush, .roundTime = 150,
      .loadout = {.health = 100, .armor = 100, .selfDamage = qtrue}},
@@ -838,7 +844,8 @@ const olyEvent_t olyEventsWeapon[] = {
      .rules = "Stand still at the flag. The clock starts when you move, jump or fire. Grenade jump onto the 8 m "
               "platform, then onto the 16 m one, and stand on it. Back on the floor ends the attempt.",
      .howto = "Drop a grenade at your feet and jump just as it explodes.",
-     .version = 1, .higherIsBetter = qfalse, .mapScoped = qtrue, .weapon = WP_GRENADE_LAUNCHER, .unit = "s",
+     .version = 1, .higherIsBetter = qfalse, .mapScoped = qtrue,
+     .view = OLY_VIEW_SOLO, .weapon = WP_GRENADE_LAUNCHER, .unit = "s",
      .frame = OLY_ClimbTimed, .markName = "top", .station = OLY_STATION_REQUIRED, .decimals = 3,
      .fired = OLY_ClimbFired, .pushOk = OLY_WpnAnyOwnPush, .roundTime = 180,
      .loadout = {.health = 100, .armor = 150, .selfDamage = qtrue}},
@@ -848,7 +855,8 @@ const olyEvent_t olyEventsWeapon[] = {
               "touching it, then climb the 20 m wall to the finish line on its top. Touching the strip is a "
               "foul. Time counts.",
      .howto = "Rocket jump just before the strip; at the wall, plasma climb.",
-     .version = 1, .higherIsBetter = qfalse, .mapScoped = qtrue, .weapon = WP_ROCKET_LAUNCHER, .unit = "s",
+     .version = 1, .higherIsBetter = qfalse, .mapScoped = qtrue,
+     .view = OLY_VIEW_SOLO, .weapon = WP_ROCKET_LAUNCHER, .unit = "s",
      .frame = OLY_RocketPlasma, .markName = "finish", .station = OLY_STATION_REQUIRED, .decimals = 3,
      .pushOk = OLY_WpnAnyOwnPush, .roundTime = 240,
      .loadout = {.weapons = 1 << WP_PLASMAGUN, .health = 100, .armor = 200, .selfDamage = qtrue}},
@@ -858,7 +866,8 @@ const olyEvent_t olyEventsWeapon[] = {
               "line as fast as you can, with 5 rockets to keep your speed up. Its length over your time is "
               "the mark. Going back behind the start ends the attempt.",
      .howto = "Jump and fire at the floor behind you; strafe jump between rockets.",
-     .version = 1, .higherIsBetter = qtrue, .mapScoped = qtrue, .weapon = WP_ROCKET_LAUNCHER, .unit = "m/s",
+     .version = 1, .higherIsBetter = qtrue, .mapScoped = qtrue,
+     .view = OLY_VIEW_SOLO, .weapon = WP_ROCKET_LAUNCHER, .unit = "m/s",
      .frame = OLY_RocketTunnel, .markName = "exit", .station = OLY_STATION_REQUIRED, .decimals = 2,
      .pushOk = OLY_WpnAnyOwnPush, .bot = OLY_BotRocketTunnel, .roundTime = 180,
      .loadout = {.ammo = 5, .health = 100, .armor = 150, .selfDamage = qtrue}},

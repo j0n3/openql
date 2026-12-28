@@ -211,6 +211,11 @@ typedef struct olyEvent_s {
     olyPhaseFunc_t phaseStart;  // a phase of its round starts (team events form their teams here)
     // O-38
     const char *physics;      // the rotation picks it only under this oly_physics (NULL: any; oly_event still starts it)
+    // O-39
+    int view;                 // OLY_VIEW_* (g_olympics_marks.h) for its round (intro, practice, competition; not the
+                              // podium): OLY_VIEW_SOLO, each player sees only themselves, their shots and targets, and
+                              // a spectator following a player what that player sees (OLY_VIEW_SOLO_PLAYERS: others'
+                              // bodies and sounds; OLY_VIEW_SOLO_SHOTS: others' shots). 0: everyone sees everyone
 } olyEvent_t;
 
 // The last line of every family table.
@@ -337,6 +342,13 @@ int OLY_TargetOwner(const gentity_t *target);
 void OLY_TargetsRunFrame(void);
 void OLY_TargetsFired(gentity_t *ent, olyClient_t *oc);
 void OLY_TargetsExplosion(gentity_t *missile, const vec3_t origin);
+//  view (O-39): the solo view of the round; set by the round settings (g_gametype_olympics.c)
+void OLY_ViewSet(int view);
+int OLY_View(void);
+int OLY_ViewHidden(void);
+void OLY_ViewFrame(void);
+void OLY_ViewReset(void);
+void OLY_ViewClientGone(gentity_t *ent);
 
 // g_oly_ev_team.c (O-33): the pentathlon's points, and the teams
 void OLY_ComboStart(void);

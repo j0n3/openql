@@ -775,6 +775,7 @@ void CalcMuzzlePointOrigin(gentity_t* ent, vec3_t origin, vec3_t forward, vec3_t
 }
 
 void FireWeapon(gentity_t* ent) {
+    OLY_ShotBegin(ent->s.number);  // Olympics solo view (O-39): what this shot makes is the shooter's
     OLY_WeaponFired(ent);
 
     if (ent->client->ps.powerups[PW_QUAD]) {
@@ -883,6 +884,7 @@ void FireWeapon(gentity_t* ent) {
             HAX_End(ent);
         }
     }
+    OLY_ShotEnd();
 }
 
 static void KamikazeRadiusDamage(vec3_t origin, gentity_t* attacker, float damage, float radius) {

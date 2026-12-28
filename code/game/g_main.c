@@ -3680,7 +3680,9 @@ void G_RunFrame(int levelTime) {
         }
 
         if (ent->s.eType == ET_MISSILE) {
+            OLY_ShotBegin(ent->r.ownerNum);  // Olympics solo view (O-39): its bounces and blasts are the shooter's
             G_RunMissile(ent);
+            OLY_ShotEnd();
             continue;
         }
 

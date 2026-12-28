@@ -1354,6 +1354,42 @@ static ID_INLINE qboolean OLY_TargetSeenBy(int vis, int owner, int viewer, int v
     }
 }
 
+// O-39: the solo view. An event's .view flags, for the length of its round:
+// each player sees only themselves, and a spectator following a player sees
+// what that player sees.
+#define OLY_VIEW_SOLO_PLAYERS 1  // others' player entities and their events (steps, fire and pain sounds, spawn flash)
+#define OLY_VIEW_SOLO_SHOTS   2  // others' shots: rail and LG beams, impacts, missiles and their explosions
+#define OLY_VIEW_SOLO         (OLY_VIEW_SOLO_PLAYERS | OLY_VIEW_SOLO_SHOTS)
+
+// The client mask of an entity of owner's under the solo view (when
+// OLY_TargetVis gives OLY_TVIS_MASK): the owner's view, which is the owner
+// and every spectator following them, and the free spectators (freeViewers,
+// a bit per client: spectators following nobody see everyone). notOwner: a
+// player's own event (a footstep, a shot's sound) sent to the others; the
+// owner and the followers have it from the playerState already.
+static ID_INLINE unsigned int OLY_SoloMask(int owner, unsigned int freeViewers, qboolean notOwner) {
+    unsigned int own = (owner >= 0 && owner < OLY_TVIS_MASK_CLIENTS) ? 1u << owner : 0;
+
+    return notOwner ? freeViewers & ~own : freeViewers | own;
+}
+
+// Whether a viewer gets an entity of owner's under the solo view, as the
+// server's snapshot decides (sv_snapshot.c): vis from OLY_TargetVis, mask
+// from OLY_SoloMask; viewer, view and spectator as in OLY_TargetSeenBy.
+// Over 32 slots (OLY_TVIS_SINGLE) the entity goes to the owner alone, and a
+// player's own event to nobody (the owner has it from the playerState).
+static ID_INLINE qboolean OLY_SoloSeenBy(int vis, unsigned int mask, int owner, qboolean notOwner, int viewer,
+                                         int view, qboolean spectator) {
+    switch (vis) {
+    case OLY_TVIS_ALL:
+        return qtrue;
+    case OLY_TVIS_MASK:
+        return view >= 0 && view < OLY_TVIS_MASK_CLIENTS && ((mask >> view) & 1u);
+    default:
+        return !notOwner && OLY_TargetSeenBy(OLY_TVIS_SINGLE, owner, viewer, view, spectator);
+    }
+}
+
 // O-35: the health an attempt starts with: the event's loadout (100 when it
 // sets none), never over the player's max health (a handicap lowers it; more
 // would tick down during the attempt). maxHealth 0 or less: no cap.
