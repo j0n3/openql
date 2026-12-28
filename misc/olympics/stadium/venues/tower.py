@@ -4,13 +4,13 @@ weapon plot. Everything runs north (+y, yaw 90) from the plot's south end:
     x:   west column (-4448..-3936)  middle (-3488..-2976)   east: rpcombo corridor, rocket tunnel
     y 7584  gjlong runway + field      rjlong field            rpcombo: start box, strip, 20 m wall
     y 10880 pctime wall (24 m)         rjdouble wall (48 m)    rjtunnel: 128 m channel
-    y 12416 pcledges wall (32 m)       pcheight wall (64 m)
+    y 12416 pcledges: 6 floors, 30 m   pcheight wall (64 m)
                                        gjplatform (8 m, 16 m)
 
 The numbers are rules (docs/olympics/BACKLOG.md, O-31): the code in
-g_oly_ev_weapon.c reads the stations, and OLY_RP_STRIP_FROM/TO there match
-RP_STRIP here. The climbing walls carry a height scale (a band every 2 m).
-Outdoors, no lights: the stadium's sun and ambient light it.
+g_oly_ev_weapon.c reads the stations; OLY_RP_STRIP_FROM/TO there match
+RP_STRIP here, and OLY_PCL_* there match PCL_* here. The climbing walls carry
+a height scale (a band every 2 m). Outdoors, no lights: the stadium's sun and ambient light it.
 """
 from .kit import *
 from .park import PLOTS
@@ -34,17 +34,34 @@ FIELD_STEP = 160                # a line across the fields every 5 m from the ta
 RJD_WALL = (MID, 10368, 256, 1536)     # rjdouble: 48 m, out of reach (a good double is ~16-20 m)
 PCH_WALL = (MID, 11520, 256, 2048)     # pcheight: 64 m, out of reach in the 5 s
 PCT_WALL = (WEST, 10880, 256, 768)     # pctime: 24 m to the top
-PCL_WALL = (WEST, 12416, 256, 1024)    # pcledges: 32 m to the top
+PCL_WALL = (WEST, 12416, 256, 960)     # pcledges: 30 m to the top (PCL_LEVELS x PCL_STEP)
 WALL_START = 96                         # the flag stands this far from the face
 BAND = 64                               # the height scale: a band every 2 m
 
-# pcledges: a full width ledge at 8 m; overhangs at 16 m (gap at the east end)
-# and 24 m (gap at the west end) that stick out 4 m; playerclip round the
-# rest of the block, so the only way up is the face
-PCL_LEDGE = (256, 48)                   # top, depth
-PCL_OVERHANGS = ((512, "east"), (768, "west"))
-PCL_OVER_DEPTH, PCL_GAP, PCL_SLAB = 128, 160, 32
-PCL_CLIP = 64                           # thicker than plasma's 20 u splash: nobody climbs the sides or back
+# pcledges (O-43): six floors stick out from the face, one every 5 m; the
+# top one is flush with the wall's top. Each floor has one hole against the
+# face, west on odd floors and east on even ones, so the way up weaves: climb
+# the face through a hole, step (or slide while climbing) 6 m sideways under
+# the next hole, climb through it. Playerclip round the sides, the back and
+# in front of the floors (from the first floor's underside up), so the holes
+# are the only way up. g_oly_ev_weapon.c OLY_PCL_* match these numbers.
+#
+#   from the front (looking north), west left:    from above, one floor:
+#
+#   6  ===========[  ]==  30 m (top)                     west        east
+#   5  ==[  ]===========  25 m                     face  +---[hole]---------+
+#   4  ===========[  ]==  20 m                           |   4 x 4 m        | 6 m
+#   3  ==[  ]===========  15 m                           |                  |
+#   2  ===========[  ]==  10 m                           +------------------+
+#   1  ==[  ]===========   5 m                                 16 m
+#      start flag, 2 m in front of the floors
+PCL_LEVELS, PCL_STEP = 6, 160           # floors, one every 5 m (top to top)
+PCL_SLAB = 32                           # floor thickness: 4 m clear between floors
+PCL_DEPTH = 192                         # floors stick out 6 m from the face
+PCL_HOLE_W, PCL_HOLE_D = 128, 128       # holes 4 x 4 m against the face (a player is 1 x 1 m)
+PCL_HOLE_X = 96                         # hole centre 3 m west (odd floors) or east (even) of the middle
+PCL_START = 64                          # the start flag, 2 m in front of the floors
+PCL_CLIP = 64                           # thicker than plasma's splash: nobody climbs round the floors
 
 # gjplatform: two platforms 12 m wide, one behind the other
 GJP_X = (-3424, -3040)
@@ -158,25 +175,39 @@ def _gjlong(m):
             "back": GJL_START - GJL_BACK, "spawns": _spawns(cx, GJL_START)}
 
 
+def pcl_hole(level):
+    """Floor level's hole, (x0, x1): west of the middle on odd floors, east on even ones."""
+    cx = sum(WEST) // 2 + (-PCL_HOLE_X if level % 2 else PCL_HOLE_X)
+    return cx - PCL_HOLE_W // 2, cx + PCL_HOLE_W // 2
+
+
 def _pcledges(m):
     (x0, x1), face, depth, height = PCL_WALL
-    _wall(m, PCL_WALL)
-    top, d = PCL_LEDGE
-    m.box(x0, face - d, ZG + top - PCL_SLAB, x1, face, ZG + top, T["facade"], top=T["apron"], detail=True)
-    for z, gap in PCL_OVERHANGS:
-        ox0, ox1 = (x0, x1 - PCL_GAP) if gap == "east" else (x0 + PCL_GAP, x1)
-        m.box(ox0, face - PCL_OVER_DEPTH, ZG + z - PCL_SLAB, ox1, face, ZG + z, T["facade"], top=T["apron"],
-              detail=True)
-    # playerclip round the sides (out past the overhangs) and the back
+    assert height == PCL_LEVELS * PCL_STEP
+    _scale_wall(m, x0, x1, face, face + depth, height)
+    front = face - PCL_DEPTH
+    _pave(m, x0, front - PCL_START - 192, x1, face, T["apron"])
+    for k in range(1, PCL_LEVELS + 1):
+        z1 = ZG + k * PCL_STEP
+        z0 = z1 - PCL_SLAB
+        hx0, hx1 = pcl_hole(k)
+        hy = face - PCL_HOLE_D
+        for bx0, by0, bx1, by1 in ((x0, front, x1, hy), (x0, hy, hx0, face), (hx1, hy, x1, face)):
+            m.box(bx0, by0, z0, bx1, by1, z1, T["facade"], top=T["apron"], detail=True)
+    # playerclip round the sides and the back, and in front of the floors from
+    # the first floor's underside up: bolts go through it, players do not
     zc = ZG + height + 256
-    y0c = face - PCL_OVER_DEPTH - 128
+    y0c = front - PCL_CLIP
     m.box(x0 - PCL_CLIP, y0c, ZGRASS, x0, face + depth + PCL_CLIP, zc, T["clip"], detail=True)
     m.box(x1, y0c, ZGRASS, x1 + PCL_CLIP, face + depth + PCL_CLIP, zc, T["clip"], detail=True)
     m.box(x0, face + depth, ZGRASS, x1, face + depth + PCL_CLIP, zc, T["clip"], detail=True)
+    m.box(x0, y0c, ZG + PCL_STEP - PCL_SLAB, x1, front, zc, T["clip"], detail=True)
     # the clip's foot drawn on the floor
     for r in ((x0 - PCL_CLIP, y0c, x0, face), (x1, y0c, x1 + PCL_CLIP, face)):
         m.box(r[0], r[1], ZGRASS, r[2], r[3], ZG - 4, T["line"], detail=True)
-    return _wall_station(PCL_WALL)
+    cx = (x0 + x1) // 2
+    return {"start": pt(cx, front - PCL_START, ZG, NORTH), "mark": pt(cx, face + 32, ZG + height, NORTH),
+            "width": (x1 - x0) // 2, "spawns": _spawns(cx, front - PCL_START - 64)}
 
 
 def _gjplatform(m):
@@ -251,11 +282,18 @@ def plan(rect, text):
         rect((x0, line, x1, line + RJL_FIELD), "#bdb8ae")
     text(sum(MID) / 2, RJL_LINE + 600, "rjlong")
     text(sum(WEST) / 2, GJL_LINE + 600, "gjlong")
-    for spec, name in ((RJD_WALL, "rjdouble 48 m"), (PCH_WALL, "pcheight 64 m"), (PCT_WALL, "pctime 24 m"),
-                       (PCL_WALL, "pcledges 32 m")):
+    for spec, name in ((RJD_WALL, "rjdouble 48 m"), (PCH_WALL, "pcheight 64 m"), (PCT_WALL, "pctime 24 m")):
         (x0, x1), face, depth, height = spec
         rect((x0, face, x1, face + depth), "#555")
         text((x0 + x1) / 2, face - 200, name)
+    # pcledges: the wall, the floors in front of it and their holes (odd floors west, even east)
+    (x0, x1), face, depth, height = PCL_WALL
+    rect((x0, face, x1, face + depth), "#555")
+    rect((x0, face - PCL_DEPTH, x1, face), "#999")
+    for k, colour in ((1, "#2a4f9f"), (2, "#c0503a")):
+        hx0, hx1 = pcl_hole(k)
+        rect((hx0, face - PCL_HOLE_D, hx1, face), colour)
+    text((x0 + x1) / 2, face - PCL_DEPTH - 200, "pcledges 30 m, 6 floors")
     rect((GJP_X[0], GJP_LOW[0], GJP_X[1], GJP_LOW[1]), "#999")
     rect((GJP_X[0], GJP_HIGH[0], GJP_X[1], GJP_HIGH[1]), "#666")
     text(sum(GJP_X) / 2, GJP_HIGH[1] + 200, "gjplatform")

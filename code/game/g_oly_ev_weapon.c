@@ -7,7 +7,8 @@
 // attempt. The pure rules are in g_olympics_marks.h (O-31 block).
 //
 // Bots (O-36): rjlong and rjtunnel have a pilot (O-34 lets a pilot look
-// down); in the others bots stand at the start and the round ends on time.
+// down), and pcledges one since O-43; in the others bots stand at the start
+// and the round ends on time.
 
 #include "g_olympics_local.h"
 
@@ -767,6 +768,83 @@ static void OLY_BotRocketTunnel(gentity_t *ent, olyClient_t *oc, usercmd_t *ucmd
 
 /*
 ==============================================================================
+Plasma climb, ledges (O-43): a pilot that climbs the whole course. On a floor
+(or the ground) it walks to the wall under the next hole, just inside the
+hole's edge on the side of the hole after it. There it faces the wall, looks
+down, jumps and holds fire and forward, keeping to that spot. Once its feet
+are over the next floor it stops firing and turns to the next hole's side
+and runs onto the floor (forward: in the air CPM's sideways strafe alone is
+too slow to get off the hole before it falls back through). Off the spot it
+never fires, so a late bolt that lifts it off a floor does not start a climb
+in the wrong place. A climb that falls short lands on the floor it left, and
+it tries again. Nothing is timed: other plasma numbers change the time, not
+whether it gets up.
+==============================================================================
+*/
+
+#define OLY_PCL_LEVELS     6        // tower.py PCL_LEVELS: floors, the top one flush with the wall's top
+#define OLY_PCL_STEP       160.0f   // PCL_STEP: a floor every 5 m
+#define OLY_PCL_HOLE_X     96.0f    // PCL_HOLE_X: hole centres this far west or east of the middle
+#define OLY_PCL_MARK_IN    32.0f    // the station's mark stands this far past the face, on the top
+#define WPN_BOT_PCL_PITCH  70.0f    // degrees down at the wall by the feet
+#define WPN_BOT_PCL_EDGE   32.0f    // climbs this far from the hole's centre, towards the next hole
+#define WPN_BOT_PCL_FACE   16.0f    // a standing player's origin this far from the face touches it
+#define WPN_BOT_PCL_STILL  40.0f    // jumps at the spot once slower than this
+
+static void OLY_BotPlasmaLedges(gentity_t *ent, olyClient_t *oc, usercmd_t *ucmd, float *yaw) {
+    gclient_t *cl = ent->client;
+    const float *o = cl->ps.origin;
+    const olyPoint_t *start = &oly.station.start;
+    float face = oly.station.mark.origin[1] - OLY_PCL_MARK_IN, x, dx, dy, near;
+    qboolean onGround = cl->ps.groundEntityNum != ENTITYNUM_NONE;
+    int side;
+
+    if (oc->state == ATT_IDLE) {
+        if (o[2] > start->origin[2] + 32) {
+            OLY_BotBackToStart(ent, oc);  // on the floors after a climb: stand, then a spawn point
+        } else if (WPN_BotToFlag(ent, ucmd, yaw)) {
+            *yaw = start->yaw;
+        }
+        return;
+    }
+    // armed or climbing: oc->counter is the floor the bot stands on (or last stood on)
+    if (onGround) {
+        oc->counter = OLY_LedgeFloor(o[2], start->origin[2], OLY_PCL_STEP, OLY_PCL_LEVELS);
+    }
+    *yaw = start->yaw;
+    if (oc->counter >= OLY_PCL_LEVELS) {
+        return;  // on the top: the frame takes the time
+    }
+    side = OLY_LedgeHoleSide(oc->counter);
+    if (!onGround && o[2] >= start->origin[2] + (oc->counter + 1) * OLY_PCL_STEP + 8) {
+        *yaw = side > 0 ? 180 : 0;  // feet over the next floor: off the hole, towards the next one
+        ucmd->forwardmove = 127;
+        return;
+    }
+    x = start->origin[0] + side * (OLY_PCL_HOLE_X - WPN_BOT_PCL_EDGE);
+    dx = x - o[0];
+    dy = face - WPN_BOT_PCL_FACE - o[1];
+    near = onGround ? 8 : 40;
+    if (fabs(dx) > near || dy > near) {
+        // not at the spot: walk there, slowing down near it (or steer there in the air), no firing
+        *yaw = RAD2DEG(atan2(dy, dx));
+        ucmd->forwardmove = Com_Clamp(24, 127, sqrt(dx * dx + dy * dy) * 2);
+        return;
+    }
+    if (onGround && VectorLength(cl->ps.velocity) > WPN_BOT_PCL_STILL) {
+        return;  // at the spot: stop first (VQ3 has no air control to stop a drift)
+    }
+    oc->botPitch = WPN_BOT_PCL_PITCH;
+    ucmd->forwardmove = 127;
+    ucmd->rightmove = Com_Clamp(-127, 127, dx * 8);
+    ucmd->buttons |= BUTTON_ATTACK;
+    if (onGround) {
+        ucmd->upmove = 127;
+    }
+}
+
+/*
+==============================================================================
 The table: one line per event, OLY_EVENTS_END last
 ==============================================================================
 */
@@ -818,15 +896,16 @@ const olyEvent_t olyEventsWeapon[] = {
      // VQ3 plasma pushes less than gravity: the climb levels off near 13.5 m, under the 24 m top
      .physics = "cpm"},
     {.name = "pcledges", .category = "plasma", .title = "Plasma climb, ledges",
-     .brief = "Climb past ledges and overhangs to the top.",
-     .rules = "Stand still at the flag. The clock starts when you move, jump or fire. Plasma climb to the top "
-              "of the 32 m wall: rest on the ledges, pass the overhangs through their gaps. Back on the floor "
-              "ends the attempt. Time counts.",
-     .howto = "Under an overhang, strafe sideways as you climb, to its gap.",
-     .version = 1, .higherIsBetter = qfalse, .mapScoped = qtrue,
+     .brief = "Climb up through the holes, weaving to the top.",
+     .rules = "Stand still at the flag. The clock starts when you move, jump or fire. Six floors, 5 m apart, "
+              "each with one hole by the wall: west, east, west... Plasma climb up through every hole and "
+              "stand on the 30 m top. Back on the ground ends the attempt. Time counts.",
+     .howto = "Plasma up the face through a hole, then slide sideways to the next one.",
+     // O-43: a wall with holes, not ledges and overhangs (version 1 had a full width ledge in the way)
+     .version = 2, .higherIsBetter = qfalse, .mapScoped = qtrue,
      .view = OLY_VIEW_SOLO, .weapon = WP_PLASMAGUN, .unit = "s",
      .frame = OLY_ClimbTimed, .markName = "top", .station = OLY_STATION_REQUIRED, .decimals = 3,
-     .fired = OLY_ClimbFired, .pushOk = OLY_WpnAnyOwnPush, .roundTime = 240,
+     .fired = OLY_ClimbFired, .pushOk = OLY_WpnAnyOwnPush, .bot = OLY_BotPlasmaLedges, .roundTime = 240,
      .loadout = {.health = 100, .armor = 200, .selfDamage = qtrue}},
     {.name = "gjlong", .category = "grenade", .title = "Grenade long jump",
      .brief = "Run up, grenade jump over the line, land far.",
