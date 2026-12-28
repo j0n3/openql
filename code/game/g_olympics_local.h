@@ -16,7 +16,7 @@
 #include "g_olympics_marks.h"
 
 #define OLY_MAX_ENTRIES   128
-#define OLY_MAX_PLAYLIST  32
+#define OLY_MAX_PLAYLIST  64
 #define OLY_MAX_EVENTS    64
 #define OLY_STILL_SPEED   5.0f
 #define OLY_STILL_TIME    500
@@ -209,6 +209,8 @@ typedef struct olyEvent_s {
     const char *legs;         // a combined event: its legs, event names separated by spaces, played in a row
     int minPlayers;           // the rotation skips it with fewer players (oly_event still starts it)
     olyPhaseFunc_t phaseStart;  // a phase of its round starts (team events form their teams here)
+    // O-38
+    const char *physics;      // the rotation picks it only under this oly_physics (NULL: any; oly_event still starts it)
 } olyEvent_t;
 
 // The last line of every family table.

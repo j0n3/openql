@@ -115,6 +115,7 @@ void OLYP_Apply(char *rules, int size);
 void OLYP_Restore(void);
 void OLYP_RulesHash(char *out, int size);
 const char *OLYP_Title(void);
+const char *OLYP_Name(void);
 
 // g_olympics_records.c
 typedef struct {

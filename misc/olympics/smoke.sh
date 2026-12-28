@@ -419,6 +419,32 @@ second=$(sed -n -E 's/^Olympics: intro (strafe|rjhigh) \(.*/\1/p' "$log" | tail 
     fail "oly_next on an idle round did not go on down oly_playlist (\"$first\", then \"$second\")"
 echo "  playlist: oly_next from idle started $first, then $second"
 to_idle "$second"
+
+# O-38: a category in oly_playlist is its events, and the rotation skips an
+# event made for the other physics: three oly_next on "plasma" play pcheight,
+# pctime and pcledges under CPM, and never pctime under VQ3.
+if [ "$stations" != 0 ]; then
+    send "set oly_playlist plasma"
+    got=""
+    for i in 1 2 3; do
+        b=$(count "^Olympics: intro pc[a-z]+ \\(")
+        send "oly_next"
+        wait_for "^Olympics: intro pc[a-z]+ \\(" $((b + 1)) "intro of a plasma event from the category playlist"
+        ev=$(sed -n -E 's/^Olympics: intro (pc[a-z]+) \(.*/\1/p' "$log" | tail -1)
+        got="${got:+$got }$ev"
+        to_idle "$ev"
+    done
+    set -- $got
+    if [ "$physics" = vq3 ]; then
+        case " $got " in *" pctime "*) fail "oly_playlist plasma under vq3 played pctime ($got)" ;; esac
+        case " $got " in *" pcheight "*) ;; *) fail "oly_playlist plasma under vq3 never played pcheight ($got)" ;; esac
+        case " $got " in *" pcledges "*) ;; *) fail "oly_playlist plasma under vq3 never played pcledges ($got)" ;; esac
+    else
+        [ "$(printf '%s\n' "$@" | sort -u | tr '\n' ' ')" = "pcheight pcledges pctime " ] ||
+            fail "oly_playlist plasma under cpm played \"$got\", wanted pcheight, pctime and pcledges"
+    fi
+    echo "  playlist: category plasma under $physics played $got"
+fi
 send "reset oly_playlist"
 send "reset oly_rotation"
 gamestate "after the playlist"

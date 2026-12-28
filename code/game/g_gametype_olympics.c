@@ -31,7 +31,7 @@ static const struct {
     int flags;
 } olyCvars[] = {
     {&oly_enable, "oly_enable", "0", CVAR_ARCHIVE | CVAR_LATCH | CVAR_SERVERINFO},
-    {&oly_playlist, "oly_playlist", "longjump strafe rjhigh strafejump timetrial sprint platforms icefall hurdles padjump", CVAR_ARCHIVE},
+    {&oly_playlist, "oly_playlist", "all", CVAR_ARCHIVE},
     {&oly_introTime, "oly_introTime", "15", CVAR_ARCHIVE},
     {&oly_roundTime, "oly_roundTime", "120", CVAR_ARCHIVE},
     {&oly_podiumTime, "oly_podiumTime", "10", CVAR_ARCHIVE},
@@ -1224,9 +1224,25 @@ Rounds
 ==============================================================================
 */
 
-// The playlist order. With oly_rotation "category" the events are interleaved
-// by category: the first event of each category, then the second of each,
-// and so on (categories in order of first appearance in oly_playlist).
+// Adds an event to the playlist once.
+static void OLY_PlaylistAdd(const olyEvent_t **events, int *numEvents, const olyEvent_t *ev) {
+    int i;
+
+    for (i = 0; i < *numEvents; i++) {
+        if (events[i] == ev) {
+            return;
+        }
+    }
+    if (*numEvents < OLY_MAX_PLAYLIST) {
+        events[(*numEvents)++] = ev;
+    }
+}
+
+// The playlist order. Each word of oly_playlist is an event, a category (its
+// events, in table order) or "all" (every event); an event named twice plays
+// once. With oly_rotation "category" the events are interleaved by category:
+// the first event of each category, then the second of each, and so on
+// (categories in order of first appearance in the playlist).
 static int OLY_BuildRotation(const olyEvent_t **out, int max) {
     char list[MAX_CVAR_VALUE_STRING];
     const olyEvent_t *events[OLY_MAX_PLAYLIST];
@@ -1236,14 +1252,24 @@ static int OLY_BuildRotation(const olyEvent_t **out, int max) {
     int numEvents = 0, numCategories = 0, n = 0, i, c;
 
     Q_strncpyz(list, oly_playlist.string, sizeof(list));
-    for (p = strtok(list, " ,"); p && numEvents < OLY_MAX_PLAYLIST; p = strtok(NULL, " ,")) {
+    for (p = strtok(list, " ,"); p; p = strtok(NULL, " ,")) {
         const olyEvent_t *ev = OLY_FindEvent(p);
+        qboolean all = !Q_stricmp(p, "all");
+        qboolean found = qfalse;
 
-        if (!ev) {
-            G_Printf("olympics: unknown event '%s' in oly_playlist\n", p);
+        if (ev) {
+            OLY_PlaylistAdd(events, &numEvents, ev);
             continue;
         }
-        events[numEvents++] = ev;
+        for (i = 0; i < olyNumEvents; i++) {
+            if (all || !Q_stricmp(olyEvents[i]->category, p)) {
+                OLY_PlaylistAdd(events, &numEvents, olyEvents[i]);
+                found = qtrue;
+            }
+        }
+        if (!found) {
+            G_Printf("olympics: unknown event or category '%s' in oly_playlist\n", p);
+        }
     }
 
     if (Q_stricmp(oly_rotation.string, "category")) {
@@ -1284,7 +1310,8 @@ static const olyEvent_t *OLY_NextEvent(void) {
     for (i = 0; i < count; i++) {
         const olyEvent_t *ev = rotation[oly.playlistPos++ % count];
 
-        if (OLY_EventAvailable(ev) && OLY_NumPlaying() >= ev->minPlayers) {
+        if (OLY_EventAvailable(ev) && OLY_NumPlaying() >= ev->minPlayers &&
+            (!ev->physics || !Q_stricmp(ev->physics, OLYP_Name()))) {
             return ev;
         }
     }

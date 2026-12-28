@@ -327,7 +327,7 @@ En `oly_stadium` todas las estaciones vienen ya en el pk3. Solo hay que colocarl
 | Cvar | Por defecto | Para qué |
 |---|---|---|
 | `oly_enable` | 0 | Activa el modo. Se aplica al cargar el mapa y requiere race. |
-| `oly_playlist` | `longjump strafe rjhigh strafejump timetrial sprint platforms icefall hurdles padjump` | Las pruebas que entran en la rotación. |
+| `oly_playlist` | `all` | Las pruebas que entran en la rotación. Cada palabra es una prueba (`longjump`), una familia (`jump`, `movement`, `course`, `arena`, `rocket`, `plasma`, `grenade`, `aim`, `combined`, `team`: todas sus pruebas) o `all` (todas). Una prueba repetida se juega una vez. La rotación se salta las de equipo sin jugadores suficientes y `pctime` con física VQ3 (en VQ3 el plasma no vence a la gravedad); `oly_event` las arranca igual. |
 | `oly_rotation` | `category` | `category` alterna tipos de prueba (salto, movimiento, carrera…). Cualquier otro valor sigue el orden de la lista. |
 | `oly_introTime` | 15 | Segundos de intro. |
 | `oly_practiceTime` | 30 | Segundos de práctica (0 la desactiva). |

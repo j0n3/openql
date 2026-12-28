@@ -66,6 +66,11 @@ const char *OLYP_Title(void) {
     return olyp.phys ? olyp.phys->title : "";
 }
 
+// The physics this map runs ("vq3" or "cpm").
+const char *OLYP_Name(void) {
+    return olyp.phys ? olyp.phys->name : OLY_PHYSICS_DEFAULT;
+}
+
 // Whether a record key is of an event played with the plasma gun or the
 // grenade launcher (or of one this game does not know).
 static qboolean OLYP_PlasmaOrGrenadeKey(const char *key) {

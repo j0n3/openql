@@ -574,7 +574,7 @@ Found by O-32, the first real user of the targets (O-28). Each one needed shared
 - The start flag on each aim spot.
 - The bots looking up and down (flickrail high targets, skeet, flyingtarget with rockets).
 
-## O-35 Physics presets cover plasma and grenade; new events in the playlist — presets, health cap done; bot pitch done by O-34/O-36; playlist needs the user
+## O-35 Physics presets cover plasma and grenade; new events in the playlist — done (playlist by O-38)
 
 Found by O-31.
 - **Done (below):** the `oly_physics` presets (O-26) and the record rules hash set the rocket's knockback but not the plasma gun's or the grenade's: those come from the factory, so an admin changing them mixes marks. Add `g_knockback_pg(_self)`, `g_splashdamage_pg`, `g_splashradius_pg`, `g_velocity_pg`, `weapon_reload_pg` and the `_gl` ones to both presets (VQ3 and CPM values) and to the hash. Records of the O-31 events are new, so no migration.
@@ -631,7 +631,7 @@ Left to the factory: `g_damage_pg/gl` (direct hits; no event hits itself directl
 - **Found:** `pcheight`'s 64 m wall is meant to be out of reach in the 5 s, but a CPM bot climbing at 70° peaks at about 73 m (over the top, then onto it). CPM's plasma did not change in O-35, so this stands: a number for the user to look at with O-37.
 - **smoke.sh:** one table, `bot_bounds`, has every bot mark's range (name, low, high in the log's units, what the bots score); `in_bounds name value...` checks them and `bounds name` prints a range for the failure. Rule limits (10 points, 8 levels, 24 to 200 m) stay; the others have about 15 % or more round what the bots score under both physics. Changes: flickrail 12-60 s (was 13.5), sprint and hurdles 8.5-12 s, padjump 45-68 m, run and bhopcurve 17.5-24 s, slalom 14-19.5 s, iceline 8.3-12 s, runrail 26-40 s, circlejump 4-8 m, rampjump 7-16 m, long jump 3.5-7.5 m (4-8 m with no station); rjlong 9-14.5 m, rjtunnel 15-31 m/s. The weapon step (`bot_weapon`, the events with a pilot) runs a round of each and wants each bot's best mark from the results in range; `pctime` still checks bots without a pilot stand and the round goes on.
 
-## O-37 Follow-ups from O-35: plasma climb under VQ3, armour decay — armour done; pctime under VQ3 needs the user
+## O-37 Follow-ups from O-35: plasma climb under VQ3, armour decay — done (pctime CPM-only in the rotation by O-38)
 
 - **`pctime` can't be done under VQ3** (O-35's sums: each VQ3 plasma ball pushes about 72 u/s up, ten a second, less than gravity; a perfect climb levels off near 13.5 m, the wall is 24 m), and `pcheight` gives far lower marks. One venue serves both physics. Options: leave `pctime` out of VQ3 playlists, or a lower wall for VQ3. **Needs the user** after trying it on Titan.
 - **Armour above max health ticks down** one point a second during an attempt (loadouts give 200 or 150), so a 2 minute climb loses up to 120. Keep the loadout armour from decaying during an Olympics attempt (or give it as health-independent protection), so the start of an attempt and its end are under the same rules. Autonomous. **Done:** `OLY_ArmorDecays` (g_olympics_marks.h, tested) says no while an attempt runs (state past armed) and the armour is at most the loadout's; `ClientTimerActions` asks `OLY_ArmorTicksDown` before the tick. Only damage takes it now; between attempts the loadout refills it as before; outside Olympics nothing changes. No event's numbers relied on the decay: no mark reads armour, it only made long self-damage attempts (rocket and plasma climbs, 150 to 200 armour) a little less forgiving towards their end.
@@ -729,3 +729,11 @@ Found on Titan (Linux, fork-build 957965b0) while setting up the multiplayer ser
 - **V-10 (in the map, needs eyes):** sun 60, skylight 112, `_ambient` 48, twice V-09. Measured on the BSP: median lightmap byte 24→48, p90 73→143. The sunlit ground is about byte 60, under the cap of 127, so the track should come out near 150,40,30 on screen. Check on Titan after R-01 that it looks sunny and that sand and seats don't clip. The brief was: after R-01, raise the stadium's brightness (sun, skylight, ambient and tints) without saturating the lightmap. Then compare gl1 and gl2 again on Titan, also with `r_enablePostProcess 0`. Check the roof girders too.
 - **V-09 brief (kept for history):** V-08's values are now in the map: sun 30, skylight 56, ambient 24, matte track tint on white, and tints of target ÷ light. Check on Titan that gl1 and gl2 now look alike: track red (~150,40,30), sand tan with visible lines, seats blue. Also check the stands under the roof (ambient 24).
 - **V-05:** the O-01 and O-05 work in game: the red landing flag (model and height on the sand), the pit distance lines, how readable the rules and PB lines are in chat, and whether resending the intro banner flickers.
+
+## O-38 Every event in the rotation; pctime only under CPM — done
+
+The user asked for the new events in the rotation. `oly_playlist` (256 characters, 32 entries) could not hold 39 names, so:
+- Each word of `oly_playlist` is an event, a category (its events, in table order) or `all`; an event named twice plays once. `OLY_MAX_PLAYLIST` is 64. Default `all`, with `oly_rotation category` interleaving the families.
+- Event field `.physics`: the rotation picks it only under that `oly_physics` (`oly_event` still starts it). `pctime` is `cpm` (decision 2 of O-37, the simple option: a lower VQ3 wall is still open if wanted).
+- smoke.sh: `oly_playlist plasma` with three `oly_next` plays the three climbs under CPM and never `pctime` under VQ3.
+- `oly_playlist` is CVAR_ARCHIVE: a server whose config already has the old list keeps it until reset (`reset oly_playlist`).

@@ -810,7 +810,9 @@ const olyEvent_t olyEventsWeapon[] = {
      .version = 1, .higherIsBetter = qfalse, .mapScoped = qtrue, .weapon = WP_PLASMAGUN, .unit = "s",
      .frame = OLY_ClimbTimed, .markName = "top", .station = OLY_STATION_REQUIRED, .decimals = 3,
      .fired = OLY_ClimbFired, .pushOk = OLY_WpnAnyOwnPush, .roundTime = 180,
-     .loadout = {.health = 100, .armor = 200, .selfDamage = qtrue}},
+     .loadout = {.health = 100, .armor = 200, .selfDamage = qtrue},
+     // VQ3 plasma pushes less than gravity: the climb levels off near 13.5 m, under the 24 m top
+     .physics = "cpm"},
     {.name = "pcledges", .category = "plasma", .title = "Plasma climb, ledges",
      .brief = "Climb past ledges and overhangs to the top.",
      .rules = "Stand still at the flag. The clock starts when you move, jump or fire. Plasma climb to the top "
