@@ -1068,6 +1068,7 @@ void OLY_ClientDisconnect(gentity_t *ent) {
     }
     OLY_ClearLandMark(&olyClients[clientNum]);
     OLY_TargetsClear(clientNum);
+    OLY_ViewClientGone(ent);  // O-39: the slot is shown again before someone else takes it
     Com_Memset(&olyClients[clientNum], 0, sizeof(olyClients[clientNum]));
 }
 
@@ -1433,6 +1434,50 @@ static const olyEvent_t *olyForcedEvent;
 static qboolean olyComboContinue;
 
 // A phase of the round starts: the event's hook (O-33: team events form teams).
+/*
+O-39: the round settings. What an event changes for the length of its round
+(intro, practice and competition) is set here when its round starts and
+undone at its podium, so everyone is seen on the podium. The round can also
+go without a podium (another oly_event, oly_next to idle, nobody left, the
+intermission, a map change): OLY_RunFrame calls this every frame with the
+event whose round is live (NULL when none is), so whatever ends a round
+undoes its settings in the same frame. Per-round tweaks for later events go
+here too: apply them from ev, undo them when ev changes.
+- view: the solo view (.view, OLY_VIEW_*; g_oly_generic.c). A player who
+  joins mid-round gets it on the next frame (OLY_ViewFrame).
+*/
+static const olyEvent_t *olyRoundSettings;  // the event whose settings are applied, or NULL
+
+static void OLY_RoundSettings(const olyEvent_t *ev) {
+    if (ev == olyRoundSettings) {
+        return;
+    }
+    if (olyRoundSettings && olyRoundSettings->view) {
+        OLY_ViewSet(0);
+        G_LogPrintf("Olympics: view off %s\n", olyRoundSettings->name);
+    }
+    olyRoundSettings = ev;
+    if (ev && ev->view) {
+        OLY_ViewSet(ev->view);
+        G_LogPrintf("Olympics: view %s on %s\n", ev->view == OLY_VIEW_SOLO ? "solo" : va("%d", ev->view), ev->name);
+    }
+}
+
+// The event whose round is live now (its settings apply), or NULL.
+static const olyEvent_t *OLY_RoundLive(void) {
+    if (level.intermissionTime || level.intermissionQueued) {
+        return NULL;
+    }
+    switch (oly.phase) {
+    case OLY_PHASE_INTRO:
+    case OLY_PHASE_PRACTICE:
+    case OLY_PHASE_ACTIVE:
+        return oly.event;
+    default:
+        return NULL;
+    }
+}
+
 static void OLY_PhaseStart(void) {
     if (oly.event && oly.event->phaseStart) {
         oly.event->phaseStart(oly.phase);
@@ -1489,6 +1534,7 @@ static void OLY_StartIntro(void) {
     }
     oly.numEntries = 0;
     oly.phase = OLY_PHASE_INTRO;
+    OLY_RoundSettings(oly.event);  // O-39: before the respawns (their spawn flash)
     oly.phaseEnd = level.time + oly_introTime.integer * 1000;
     oly.introReprint = level.time + OLY_INTRO_REPRINT;
     oly.lastCountdown = 0;
@@ -1719,6 +1765,7 @@ static void OLY_FinishActive(void) {
     OLY_EndRound(qtrue);
     OLY_ChatPBs();  // with this round's new bests
     oly.phase = OLY_PHASE_PODIUM;
+    OLY_RoundSettings(NULL);  // O-39: everyone is seen on the podium
     oly.phaseEnd = level.time + oly_podiumTime.integer * 1000;
     G_LogPrintf("Olympics: podium %s (%s)\n", oly.event->name, oly.key);
 }
@@ -2350,6 +2397,8 @@ void OLY_RunFrame(void) {
         return;
     }
     OLY_RunPhases();
+    OLY_RoundSettings(OLY_RoundLive());  // O-39: whatever ended a round undoes its settings
+    OLY_ViewFrame();
     OLY_TargetsRunFrame();
     OLY_PublishCur();
 }
@@ -2419,6 +2468,8 @@ void OLY_Init(void) {
 
     Com_Memset(&oly, 0, sizeof(oly));
     Com_Memset(olyClients, 0, sizeof(olyClients));
+    olyRoundSettings = NULL;  // O-39: a new map starts with nothing applied
+    OLY_ViewReset();
     OLY_JoinEvents();
     // a map_restart keeps the configstrings: start from no event
     olyCurSent[0] = '\0';
@@ -2454,6 +2505,7 @@ void OLY_Shutdown(void) {
         OLY_EndRound(qfalse);
     }
     oly.phase = OLY_PHASE_IDLE;
+    OLY_RoundSettings(NULL);  // O-39
     if (oly.forcedNoPlayerClip) {
         // the next map may not run Olympics; it sets this again if it does
         trap_Cvar_Set("pmove_noPlayerClip", "0");
@@ -2862,16 +2914,23 @@ qboolean OLY_ConsoleCommand(const char *cmd) {
         return qtrue;
     }
     if (!Q_stricmp(cmd, "oly_status")) {
+        char view[64] = "";
+
+        if (OLY_View() == OLY_VIEW_SOLO) {
+            Com_sprintf(view, sizeof(view), ", view solo, %d hidden", OLY_ViewHidden());  // O-39
+        } else if (OLY_View()) {
+            Com_sprintf(view, sizeof(view), ", view %d, %d hidden", OLY_View(), OLY_ViewHidden());
+        }
         if (!OLY_Enabled()) {
             G_Printf("olympics is not enabled\n");
             return qtrue;
         }
-        G_Printf("olympics: %s, event %s%s, key %s, %d s left, %d marks\n", olyPhaseNames[oly.phase],
+        G_Printf("olympics: %s, event %s%s, key %s, %d s left, %d marks%s\n", olyPhaseNames[oly.phase],
                  oly.event ? oly.event->name : "-",
                  oly.combo && oly.event != oly.combo ? va(" (%s %d/%d)", oly.combo->name, oly.comboLeg + 1,
                                                           OLY_ComboNumLegs(oly.combo)) : "",
                  oly.key[0] ? oly.key : "-",
-                 oly.phase == OLY_PHASE_IDLE ? 0 : (oly.phaseEnd - level.time) / 1000, oly.numEntries);
+                 oly.phase == OLY_PHASE_IDLE ? 0 : (oly.phaseEnd - level.time) / 1000, oly.numEntries, view);
         // O-40: what the clients have (CS_OLY_CUR, with the phase's end) and the clock it is on
         OLY_PublishCur();
         G_Printf("olympics: oly_cur \"%s\" at %d\n", olyCurSent, level.time);

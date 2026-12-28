@@ -330,6 +330,7 @@ Shared, read-only for the event agents: `g_olympics_local.h` (types, state, help
 - `.rulesText` / `.briefText`: text that depends on the round (a cvar, a station); `.fired`: the player fired (any weapon).
 - `.loadout = {.weapons, .ammo, .health, .armor, .selfDamage, .fallDamage}`: more weapons than `.weapon` (bit mask `1 << WP_*`), ammo per weapon (0: infinite), health (0: 100), armour, and whether own splash and falls cost health (falls then hurt whatever `g_dmflags` says). Applied at every spawn and kept full between attempts (idle or armed); during an attempt counted ammo is not refilled, and health only when nothing hurts. It is a rule, so it lives in the table (a change bumps `.version`), not in the station file.
 - `.gatePenalty`: ms per missed gate (0: a missed gate is a foul).
+- `.view` (O-39): `OLY_VIEW_SOLO` for an individual event where everyone starts on the same spot: during its round each player sees only themselves, their shots and their targets (see O-39).
 - `.targetHit(ent, oc, target, hit)`, `.targetTimeout(ent, oc, target)`, `.targetMiss(ent, oc, weapon)`: target callbacks; `hit->weapon`, `hit->dist` (hitscan: from the eye; splash: explosion to the target's surface), `hit->point`.
 
 **Texts.** `brief`: "Title: brief" fits one chat line (72 visible characters); `rules`: at most 4 chat lines once wrapped at 72; `howto`: one line. The game checks every event at map start (`OLY_TextProblem`) and prints `olympics: N events checked, B with bad texts, S without a station here`; check.sh wants 0 and 0 on the stadium, and smoke.sh fails on any `bad event` or `has no station on this map` line. The rules show in the intro banner (with `How:` and the howto) and on `oly_rules [event]` (new player command); the intro chat stays at three lines (title and brief, format, PBs).
@@ -737,6 +738,54 @@ The user asked for the new events in the rotation. `oly_playlist` (256 character
 - Event field `.physics`: the rotation picks it only under that `oly_physics` (`oly_event` still starts it). `pctime` is `cpm` (decision 2 of O-37, the simple option: a lower VQ3 wall is still open if wanted).
 - smoke.sh: `oly_playlist plasma` with three `oly_next` plays the three climbs under CPM and never `pctime` under VQ3.
 - `oly_playlist` is CVAR_ARCHIVE: a server whose config already has the old list keeps it until reset (`reset oly_playlist`).
+
+## O-39 Solo view per event — done (needs two humans on Titan, below)
+
+The user, on a LAN server: in `flickrail` everybody stands on the same spot at the flag, blocking each other and the targets. During the round each player should see only themselves (and their own targets, already so since O-34): no other players, no other rails. Set at the start of the round and undone after it, as a general mechanism for per-round tweaks.
+
+### Done
+
+- **Event field `.view`** (`olyEvent_t`): `OLY_VIEW_SOLO_PLAYERS` (others' player entities and their events: steps, jumps, fire and pain sounds, the spawn flash), `OLY_VIEW_SOLO_SHOTS` (others' shots: rail trails, LG bolt and impacts, bullet and shotgun impacts, rockets, plasma, grenades and their bounces and blasts); `OLY_VIEW_SOLO` is both, and the only value the tables use. Defined in g_olympics_marks.h. Not a scoring rule: no `.version` bump, no record key change.
+- **Round settings** (`OLY_RoundSettings`, g_gametype_olympics.c): the one place for what an event changes during its round. Applied in `OLY_StartIntro` before the respawns (so the spawn flash is hidden too), undone in `OLY_FinishActive` at the podium; and `OLY_RunFrame` calls it every frame with the event whose round is live (intro, practice or competition, no intermission; else NULL), so whatever else ends a round (another `oly_event`, oly_next to idle, nobody left, the intermission, a combined event's leg podium) undoes it in the same frame. `OLY_Shutdown` undoes it at map change; `OLY_Init` starts from nothing. Log: `Olympics: view solo on <event>` / `Olympics: view off <event>`; `oly_status` adds `, view solo, N hidden`. Later per-round tweaks go in that function (its comment says so).
+- **Who sees whom** (g_oly_generic.c, section View): O-34's approach. The server sends an `SVF_CLIENTMASK` entity to the viewers whose view (playerState `clientNum`: themselves, or the player they follow) is in the mask, so the mask follows a spectator's follow target by itself. The mask is the owner's bit plus the **free spectators'** bits (`OLY_SoloMask`, pure): a spectator following nobody (or a player waiting out a heat round) sees everyone, as without the view; refreshed every frame (`OLY_ViewFrame`), so a player who joins or starts following mid-round is covered on the next frame. A playing client sees only itself; a follower sees exactly the followed player, their shots and targets. Over 32 slots (where the mask would stop the server) the O-34 fallback: `SVF_SINGLECLIENT` owner, so players still see only themselves but spectators see nobody (followers have the first-person view).
+- **Players' own events.** The game sends a player's predictable events (steps, `EV_FIRE_WEAPON`, jumps, pain) to the others as a temp entity flagged `SVF_NOTSINGLECLIENT` (`SendPendingPredictableEvents`): they do not ride on the player entity, so hiding the entity alone would leave the sounds. That entity is switched to a mask of the free spectators only (the owner and the followers have the events from the playerState); over 32 slots, `SVF_NOCLIENT`.
+- **Shots.** `OLY_ShotBegin(client)` / `OLY_ShotEnd()` around `FireWeapon` (g_weapon.c) and around `G_RunMissile` for each missile (g_main.c); `G_InitGentity` (g_utils.c) tells the view code about each entity made in between, and at the end the temp entities and missiles among them get the owner's mask. Entities their maker already addressed (a target's hit burst, damage plums, a target popping up) are left alone. Missiles keep their mask for their whole flight and their blast (it is an event on the missile itself). Nothing happens unless the round's view has the shots flag, so outside the Olympics nothing changes.
+- **Blocking.** The Olympics already set `pmove_noPlayerClip 1` (`OLY_Init`; missiles skip players too), so hidden players pass through each other and cannot push anyone off the flag. Nothing to add.
+- **Leaving.** `OLY_ClientDisconnect` puts the player entity's flags back before the slot is reused; a reused client slot is cleaned in `G_InitGentity` too.
+
+### Which events
+
+| Event | View | Why |
+|---|---|---|
+| `flickrail`, `skeet`, `lgtrack`, `rocketmove`, `raildist`, `flyingtarget` | solo | everyone on one shooting spot (`.startFlag`), individual, own targets; others block the view and their rails cross yours |
+| `runrail` | solo | individual against the clock in one lane with own targets; others' bodies and rails in the lane get in the way |
+| `rjlong`, `rjdouble`, `pcheight`, `pctime`, `pcledges`, `gjplatform` | solo | everyone at one flag or wall foot; others' rockets, plasma and grenades are noise and hide the wall and the field |
+| `gjlong`, `rpcombo`, `rjtunnel` | solo | one start box or run-up, individual; others' explosions in your lane |
+| course events (`timetrial`, `sprint`, `hurdles`, `run`, `bhopcurve`, `slalom`, `obstacles`, `iceline`, `icecircuit`, `platforms`) | off | races: seeing rivals is part of it (sprint heats side by side) |
+| movement jumps (`longjump`, `strafejump`, `padjump`, `circlejump`, `rampjump`, `trampoline`, `drop`, `strafe`) | off | no weapons and nothing to aim at; others pass through you, so a shared start blocks nothing |
+| `rjhigh` | off | no station: players spread anywhere, no shared spot |
+| `icefall` | off | elimination: you must see who is still standing |
+| `relay`, `teamtrial` | off | team events: you watch your team-mates |
+| `pentathlon` | per leg | each leg is its own event, with its own view (`flickrail` and `rjlong` solo) |
+
+### Tests
+
+- `OLY_SoloMask` and `OLY_SoloSeenBy` (pure, g_olympics_marks.h) in `tests/olympics_records_regression.c`: the owner sees themselves, another player does not, a follower sees the followed player and not another, a free spectator sees everyone; a player's own event reaches only the free spectators; no free spectators; slot 31; over 32 slots. Shown red once by a mutation (own events to the owner too).
+- smoke.sh: `solo_events` lists the events with the view. Every round with nobody (`rounds`, now with `flickrail:clock`; `rjlong:next` already there) wants `Olympics: view solo on <event>` at its start for those events and no view line for the others, and `Olympics: view off <event>` by its podium. The bot step, for each aim event with a pilot (all solo): during the round `oly_status` says `view solo, 2 hidden` (both bots hidden from each other), the podium logs `view off` and `oly_status` there has no view.
+
+### Needs two humans on Titan
+
+- Two players on `flickrail`: neither sees the other, nor the other's rails, impacts or spawn flash, nor hears their steps or shots. Same on `rocketmove` and `rjlong` (rockets and blasts) and `pcheight` (plasma).
+- A third client as spectator: `follow` one of them: you see only that one, their rails and their targets; switch to the other: now only the other. Free flying (no follow): you see both and their shots, not their targets.
+- The podium: everyone sees everyone again. `oly_event flickrail` in the middle of a round of `skeet`, and a course event after `flickrail`: no one stays hidden.
+- Someone joining mid-round, and someone leaving and another taking the slot: the new player is hidden from the others and sees only themselves; the newcomer to the slot is visible on a normal round.
+- The cgame on a hidden player: any leftover (a shadow, a name over the head with `cg_drawCrosshairNames`, the LG beam, a gib) would mean something rides outside the player entity.
+
+### Left open
+
+- Over 32 slots spectators see nobody in a solo round (the server cannot mask those client numbers). A server change (a mask over more bits) would lift it; not needed for the LAN.
+- A dead player's body (`CopyToBodyQue`) copies the hidden player's flags: it shows only to its owner and sinks as usual. Only `drop` hurts players, and it has no view.
+- Chat and the scoreboard still name everyone (they are not entities).
 
 ## O-40 Phase countdown and Olympics scoreboard — done (needs eyes on Titan, below)
 

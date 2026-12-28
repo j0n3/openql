@@ -70,6 +70,9 @@ stations=${SMOKE_STATIONS:-$(unzip -p "$pk3" olympics/maps/oly_stadium.json 2> /
 weapon_events="rjlong rjdouble pcheight pctime pcledges gjlong gjplatform rpcombo rjtunnel"
 # O-36: the ones with a bot pilot (the bot step wants a mark from each bot)
 bot_weapon="rjlong rjtunnel"
+# O-39: the events with the solo view (each player sees only themselves)
+solo_events="flickrail runrail skeet lgtrack rocketmove raildist flyingtarget $weapon_events"
+is_solo() { case " $solo_events " in *" $1 "*) return 0 ;; esac; return 1; }
 if [ "$stations" = 0 ]; then
     events=${SMOKE_EVENTS:-"longjump strafe rjhigh"}
     rounds=${SMOKE_ROUNDS:-"longjump:clock"}
@@ -77,7 +80,7 @@ else
     events=${SMOKE_EVENTS:-"longjump strafe rjhigh strafejump timetrial sprint platforms icefall hurdles padjump
         flickrail runrail skeet lgtrack rocketmove raildist flyingtarget $weapon_events
         run bhopcurve slalom obstacles iceline icecircuit pentathlon relay teamtrial"}
-    rounds=${SMOKE_ROUNDS:-"longjump:clock sprint:next icefall:next rjlong:next"}
+    rounds=${SMOKE_ROUNDS:-"longjump:clock sprint:next icefall:next rjlong:next flickrail:clock"}
 fi
 # O-30: the movement jumps, in the park's jump venue
 [ -z "$SMOKE_EVENTS" ] && [ "$stations" != 0 ] && events="$events circlejump rampjump trampoline drop"
@@ -359,8 +362,17 @@ for r in $rounds; do
             *) eval "b_$phase=\$(count '^Olympics: $phase $e \(')" ;;
         esac
     done
+    b_von=$(count "^Olympics: view [a-z0-9]+ on $e\$")
+    b_voff=$(count "^Olympics: view off $e\$")
     send "oly_event $e"
     wait_for "^Olympics: intro $e \\(" $((b_intro + 1)) "intro of $e (round)"
+    # O-39: the solo view is set when the round starts (before the intro
+    # line's respawns) and only for the events that have it
+    if is_solo "$e"; then
+        [ "$(count "^Olympics: view solo on $e\$")" -gt "$b_von" ] || fail "no solo view at the start of $e (O-39)"
+    else
+        [ "$(count "^Olympics: view [a-z0-9]+ on $e\$")" -eq "$b_von" ] || fail "$e set a view it does not have (O-39)"
+    fi
     # oly_next ends the phase at once (O-11): two quick ones step from the
     # intro through practice to the competition, neither lost nor skipped
     [ "$driver" = next ] && { send "oly_next"; send "oly_next"; }
@@ -378,6 +390,10 @@ for r in $rounds; do
         wait_for "^Olympics: $phase $e \\(" "$want" "$phase of $e"
     done
     wait_for "^Olympics: results $e@" $((b_results + 1)) "results of $e"
+    # O-39: undone at the podium, so everyone is seen there
+    if is_solo "$e"; then
+        [ "$(count "^Olympics: view off $e\$")" -gt "$b_voff" ] || fail "the solo view of $e not undone at its podium (O-39)"
+    fi
     # nobody is there for the next intro: the podium leaves the round idle
     # (oly_next is sent once: a second one on an idle round would start the
     # next event's intro)
@@ -773,6 +789,24 @@ elif [ -n "$SMOKE_BOT" ]; then
         in_bounds "$aim" "$(grep -E "$mark" "$log" | tail -1 | awk '{ print $5 }')" ||
             fail "a bot's $aim mark is out of $(bounds "$aim"): $(grep -E "$mark" "$log" | tail -1)"
         echo "  bots: $aim $(grep -E "$mark" "$log" | tail -1 | awk '{ print $6, $5 }')"
+        if is_solo "$aim"; then
+            # O-39: during the round both bots are hidden from each other;
+            # the podium shows everyone again
+            b_status=$(count "^olympics: active, event $aim, .*, view solo, 2 hidden\$")
+            send "oly_status"
+            wait_for "^olympics: active, event $aim, .*, view solo, 2 hidden\$" $((b_status + 1)) \
+                "both bots hidden from each other in $aim (O-39)"
+            b_voff=$(count "^Olympics: view off $aim\$")
+            send "oly_next"
+            wait_for "^Olympics: view off $aim\$" $((b_voff + 1)) "the solo view of $aim undone at its podium (O-39)"
+            b_status=$(count "^olympics: podium, event $aim, ")
+            send "oly_status"
+            wait_for "^olympics: podium, event $aim, " $((b_status + 1)) "status of the $aim podium"
+            grep -E "^olympics: podium, event $aim, " "$log" | tail -1 | grep -q "view" &&
+                fail "a view left on at the $aim podium (O-39): $(grep -E "^olympics: podium, event $aim, " "$log" | tail -1)"
+            echo "  bots: $aim solo view, both hidden, shown at the podium"
+            continue
+        fi
         send "oly_next"
     done
     # O-30: the movement jumps. The pilots walk from the spawns to the start

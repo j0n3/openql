@@ -1884,6 +1884,38 @@ int main(void) {
         CHECK("vis single follower", !OLY_TargetSeenBy(OLY_TVIS_SINGLE, 3, 5, 3, qtrue));
     }
 
+    {
+        // O-39: the solo view. Players 3 and 4; spectator 5 follows 3;
+        // spectator 6 follows nobody (a free spectator: sees everyone).
+        unsigned int freeViewers = 1u << 6;
+        unsigned int shot = OLY_SoloMask(3, freeViewers, qfalse);  // 3's body, rails, rockets
+        unsigned int ev = OLY_SoloMask(3, freeViewers, qtrue);     // 3's footstep, sent to the others
+        int vis = OLY_TargetVis(3, 16);
+
+        CHECK("solo flags", (OLY_VIEW_SOLO & OLY_VIEW_SOLO_PLAYERS) && (OLY_VIEW_SOLO & OLY_VIEW_SOLO_SHOTS) &&
+                                OLY_VIEW_SOLO_PLAYERS != OLY_VIEW_SOLO_SHOTS);
+        CHECK("solo mask", shot == ((1u << 3) | (1u << 6)) && ev == (1u << 6));
+        CHECK("solo owner sees own", OLY_SoloSeenBy(vis, shot, 3, qfalse, 3, 3, qfalse));
+        CHECK("solo other player", !OLY_SoloSeenBy(vis, shot, 3, qfalse, 4, 4, qfalse));
+        CHECK("solo follower", OLY_SoloSeenBy(vis, shot, 3, qfalse, 5, 3, qtrue));
+        CHECK("solo follower of the other", !OLY_SoloSeenBy(vis, OLY_SoloMask(4, freeViewers, qfalse), 4, qfalse, 5, 3, qtrue));
+        CHECK("solo free spectator", OLY_SoloSeenBy(vis, shot, 3, qfalse, 6, 6, qtrue));
+        // own events: the owner and the followers play them from the playerState
+        CHECK("solo event owner", !OLY_SoloSeenBy(vis, ev, 3, qtrue, 3, 3, qfalse));
+        CHECK("solo event follower", !OLY_SoloSeenBy(vis, ev, 3, qtrue, 5, 3, qtrue));
+        CHECK("solo event other", !OLY_SoloSeenBy(vis, ev, 3, qtrue, 4, 4, qfalse));
+        CHECK("solo event free spectator", OLY_SoloSeenBy(vis, ev, 3, qtrue, 6, 6, qtrue));
+        // no free spectators: the owner's view alone
+        CHECK("solo mask alone", OLY_SoloMask(3, 0, qfalse) == (1u << 3) && OLY_SoloMask(3, 0, qtrue) == 0);
+        CHECK("solo mask slot 31", OLY_SoloMask(31, 0, qfalse) == (1u << 31));
+        // over 32 slots: the owner alone, own events to nobody
+        CHECK("solo single owner", OLY_SoloSeenBy(OLY_TVIS_SINGLE, 0, 3, qfalse, 3, 3, qfalse));
+        CHECK("solo single other", !OLY_SoloSeenBy(OLY_TVIS_SINGLE, 0, 3, qfalse, 4, 4, qfalse));
+        CHECK("solo single free spectator", !OLY_SoloSeenBy(OLY_TVIS_SINGLE, 0, 3, qfalse, 6, 6, qtrue));
+        CHECK("solo single event", !OLY_SoloSeenBy(OLY_TVIS_SINGLE, 0, 3, qtrue, 6, 6, qtrue) &&
+                                       !OLY_SoloSeenBy(OLY_TVIS_SINGLE, 0, 3, qtrue, 3, 3, qfalse));
+    }
+
     TestMoveJumpRules();  // O-30
     TestTeamEvents();     // O-33
 

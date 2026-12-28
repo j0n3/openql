@@ -220,6 +220,7 @@ void G_InitGentity(gentity_t* e) {
     e->s.number = e - g_entities;
     e->r.ownerNum = ENTITYNUM_NONE;
     e->spawnTime = level.time;  // Olympics (O-36): a missile's fire time (its trTime is 0 once it explodes)
+    OLY_EntitySpawned(e);       // Olympics solo view (O-39)
 }
 
 gentity_t* G_Spawn(void) {

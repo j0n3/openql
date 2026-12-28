@@ -742,6 +742,7 @@ void SendPendingPredictableEvents(playerState_t* ps) {
         t->s.otherEntityNum = ps->clientNum;
         t->r.svFlags |= SVF_NOTSINGLECLIENT;
         t->r.singleClient = ps->clientNum;
+        OLY_PlayerEvent(t, ps->clientNum, qtrue);  // Olympics solo view (O-39): not to the other players
         ps->externalEvent = extEvent;
     }
 }

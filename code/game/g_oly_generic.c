@@ -684,3 +684,260 @@ qboolean OLY_MissileFuse(gentity_t *missile, const vec3_t from, const vec3_t to,
     VectorMA(at, len > 1 ? len - 1 : 0, bestFrom, at);
     return qtrue;
 }
+
+/*
+==============================================================================
+View (O-39): the solo view of an event's round
+==============================================================================
+
+An event with .view (OLY_VIEW_SOLO_*) hides every player from every other
+for the length of its round: each player sees only themselves, their shots
+and their targets; a spectator following a player sees what that player
+sees; a free spectator (following nobody) sees everyone. The server sends an
+entity flagged SVF_CLIENTMASK to the viewers whose view (playerState
+clientNum: themselves, or the player they follow) is in its mask, so a
+follower needs nothing of their own; the mask has the owner's bit and the
+free spectators' bits (OLY_SoloMask), refreshed every frame. Over 32 slots
+the mask would stop the server (as for the targets, O-34): an entity goes
+to its owner alone (SVF_SINGLECLIENT) and a player's own events to nobody.
+
+What is hidden:
+- players (OLY_VIEW_SOLO_PLAYERS): the player entities of everyone playing,
+  the events the game sends the others for a player (SendPendingPredictableEvents:
+  steps, jumps, fire and pain sounds; the owner and the followers play them
+  from the playerState) and the spawn flash (ClientSpawn);
+- shots (OLY_VIEW_SOLO_SHOTS): every temp entity and missile made while a
+  player fires (FireWeapon: rail trails, bullet and LG impacts, the LG bolt,
+  shotgun blasts, rockets, plasma, grenades) or while a player's missile
+  runs (G_RunMissile: its bounces and explosions ride on it). Entities their
+  maker already addressed (a target's hit burst, damage plums) are left as
+  they are.
+Players already pass through each other in the Olympics (pmove_noPlayerClip
+1, OLY_Init), so hidden players never block each other.
+*/
+
+enum {
+    OLY_VK_NONE,
+    OLY_VK_SHOT,   // the owner's view and the free spectators: a player entity, a shot
+    OLY_VK_EVENT   // a player's own event sent to the others: the free spectators only
+};
+
+typedef struct {
+    byte kind;     // OLY_VK_*; 0: not ours
+    byte owner;    // the client whose it is
+} olyViewEnt_t;
+
+#define OLY_VIEW_MAX_PENDING 64
+
+static int olyView;                          // the OLY_VIEW_* flags of the round now (OLY_ViewSet)
+static unsigned int olyFreeViewers;          // a bit per free spectator, this frame
+static olyViewEnt_t olyViewEnts[MAX_GENTITIES];
+static int olyShotOwner = -1;                // OLY_ShotBegin..OLY_ShotEnd: whose shot is running
+static int olyPending[OLY_VIEW_MAX_PENDING]; // entities made during that shot
+static int olyNumPending;
+
+// Hides e from everyone but owner's view (and the free spectators).
+static void OLY_ViewHide(gentity_t *e, int kind, int owner) {
+    olyViewEnt_t *v = &olyViewEnts[e->s.number];
+
+    if (!v->kind) {
+        // only what nobody addressed yet; a player's event: the one the game made for the others
+        if (kind == OLY_VK_EVENT) {
+            if (!(e->r.svFlags & SVF_NOTSINGLECLIENT) || e->r.singleClient != owner) {
+                return;
+            }
+        } else if (e->r.svFlags & (SVF_SINGLECLIENT | SVF_NOTSINGLECLIENT | SVF_CLIENTMASK | SVF_BROADCAST)) {
+            return;
+        }
+    }
+    v->kind = (byte)kind;
+    v->owner = (byte)owner;
+    e->r.svFlags &= ~(SVF_CLIENTMASK | SVF_SINGLECLIENT | SVF_NOTSINGLECLIENT);
+    if (OLY_TargetVis(owner, level.maxclients) == OLY_TVIS_MASK) {
+        e->r.svFlags |= SVF_CLIENTMASK;
+        e->r.singleClient = (int)OLY_SoloMask(owner, olyFreeViewers, kind == OLY_VK_EVENT);
+    } else if (kind == OLY_VK_EVENT) {
+        e->r.svFlags |= SVF_NOCLIENT;
+    } else {
+        e->r.svFlags |= SVF_SINGLECLIENT;
+        e->r.singleClient = owner;
+    }
+}
+
+// Puts e back as it was before OLY_ViewHide.
+static void OLY_ViewShow(gentity_t *e) {
+    olyViewEnt_t *v = &olyViewEnts[e->s.number];
+
+    if (!v->kind) {
+        return;
+    }
+    e->r.svFlags &= ~(SVF_CLIENTMASK | SVF_SINGLECLIENT);
+    if (v->kind == OLY_VK_EVENT) {
+        e->r.svFlags &= ~SVF_NOCLIENT;
+        e->r.svFlags |= SVF_NOTSINGLECLIENT;
+        e->r.singleClient = v->owner;
+    } else {
+        e->r.singleClient = 0;
+    }
+    v->kind = OLY_VK_NONE;
+}
+
+// Who is a free spectator this frame: connected, watching (a spectator, or a
+// player waiting out a round) and following nobody.
+static unsigned int OLY_ViewFreeViewers(void) {
+    unsigned int mask = 0;
+    int i;
+
+    for (i = 0; i < level.maxclients && i < OLY_TVIS_MASK_CLIENTS; i++) {
+        gclient_t *cl = g_entities[i].client;
+
+        if (!g_entities[i].inuse || !cl || cl->pers.connected != CON_CONNECTED) {
+            continue;
+        }
+        if ((cl->sess.sessionTeam == TEAM_SPECTATOR || cl->ps.pm_type == PM_SPECTATOR) &&
+            cl->sess.spectatorState != SPECTATOR_FOLLOW) {
+            mask |= 1u << i;
+        }
+    }
+    return mask;
+}
+
+// The round's view flags (OLY_VIEW_*; 0: everyone sees everyone). Turning
+// it off shows everything again at once.
+void OLY_ViewSet(int view) {
+    int i;
+
+    if (view == olyView) {
+        return;
+    }
+    olyView = view;
+    if (view) {
+        OLY_ViewFrame();
+        return;
+    }
+    for (i = 0; i < MAX_GENTITIES; i++) {
+        if (olyViewEnts[i].kind) {
+            if (g_entities[i].inuse) {
+                OLY_ViewShow(&g_entities[i]);
+            }
+            olyViewEnts[i].kind = OLY_VK_NONE;
+        }
+    }
+    olyShotOwner = -1;
+    olyNumPending = 0;
+}
+
+// Map start: nothing is ours.
+void OLY_ViewReset(void) {
+    Com_Memset(olyViewEnts, 0, sizeof(olyViewEnts));
+    olyView = 0;
+    olyFreeViewers = 0;
+    olyShotOwner = -1;
+    olyNumPending = 0;
+}
+
+int OLY_View(void) {
+    return olyView;
+}
+
+// Every frame: the player entities of everyone playing are hidden from the
+// others, and the masks follow who is a free spectator now.
+void OLY_ViewFrame(void) {
+    int i;
+
+    if (!olyView) {
+        return;
+    }
+    olyFreeViewers = OLY_ViewFreeViewers();
+    for (i = 0; i < level.maxclients; i++) {
+        gentity_t *ent = &g_entities[i];
+        qboolean hide = (olyView & OLY_VIEW_SOLO_PLAYERS) && OLY_IsPlaying(ent) &&
+                        ent->client->ps.pm_type != PM_SPECTATOR;
+
+        if (hide) {
+            OLY_ViewHide(ent, OLY_VK_SHOT, i);
+        } else if (olyViewEnts[i].kind) {
+            OLY_ViewShow(ent);
+        }
+    }
+    for (i = MAX_CLIENTS; i < level.num_entities; i++) {
+        olyViewEnt_t *v = &olyViewEnts[i];
+
+        if (!v->kind) {
+            continue;
+        }
+        if (!g_entities[i].inuse) {
+            v->kind = OLY_VK_NONE;
+        } else {
+            OLY_ViewHide(&g_entities[i], v->kind, v->owner);
+        }
+    }
+}
+
+// How many players are hidden from the others now (oly_status).
+int OLY_ViewHidden(void) {
+    int i, n = 0;
+
+    for (i = 0; i < level.maxclients; i++) {
+        n += olyViewEnts[i].kind != OLY_VK_NONE;
+    }
+    return n;
+}
+
+// A player leaves: their entity is shown again before the slot is reused.
+void OLY_ViewClientGone(gentity_t *ent) {
+    OLY_ViewShow(ent);
+}
+
+// G_InitGentity: a new entity is nobody's; one made during a player's shot
+// is the shooter's (OLY_ShotEnd).
+void OLY_EntitySpawned(gentity_t *e) {
+    int n = e->s.number;
+
+    if (n < 0 || n >= MAX_GENTITIES) {
+        return;
+    }
+    if (olyViewEnts[n].kind) {
+        if (n < MAX_CLIENTS) {
+            OLY_ViewShow(e);  // a client slot keeps its svFlags: put them back
+        }
+        olyViewEnts[n].kind = OLY_VK_NONE;  // others were cleared by G_FreeEntity
+    }
+    if (olyShotOwner >= 0 && olyNumPending < OLY_VIEW_MAX_PENDING) {
+        olyPending[olyNumPending++] = n;
+    }
+}
+
+// FireWeapon and G_RunMissile: what is made between these two is clientNum's shot.
+void OLY_ShotBegin(int clientNum) {
+    olyNumPending = 0;
+    olyShotOwner = ((olyView & OLY_VIEW_SOLO_SHOTS) && clientNum >= 0 && clientNum < MAX_CLIENTS) ? clientNum : -1;
+}
+
+void OLY_ShotEnd(void) {
+    int i, owner = olyShotOwner;
+
+    olyShotOwner = -1;
+    if (owner < 0) {
+        return;
+    }
+    for (i = 0; i < olyNumPending; i++) {
+        gentity_t *e = &g_entities[olyPending[i]];
+
+        // temp entities and missiles; a target popping up is the event's (O-34)
+        if (e->inuse && (e->s.eType == ET_MISSILE || e->s.eType >= ET_EVENTS)) {
+            OLY_ViewHide(e, OLY_VK_SHOT, owner);
+        }
+    }
+    olyNumPending = 0;
+}
+
+// An event of clientNum's: event qtrue for the copy the game sends the
+// others (SendPendingPredictableEvents), qfalse for one everyone gets (the
+// spawn flash).
+void OLY_PlayerEvent(gentity_t *e, int clientNum, qboolean event) {
+    if (!(olyView & OLY_VIEW_SOLO_PLAYERS) || !e || clientNum < 0 || clientNum >= MAX_CLIENTS) {
+        return;
+    }
+    OLY_ViewHide(e, event ? OLY_VK_EVENT : OLY_VK_SHOT, clientNum);
+}

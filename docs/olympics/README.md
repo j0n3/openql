@@ -135,6 +135,17 @@ Cada prueba con estación tiene una zona de salida cerrada por detrás (O-24): e
 
 Cada prueba explica en pantalla por qué un intento no vale. Por ejemplo: "stepped over the line", "landed outside the pit", "one jump only" o "missed the gate". Un intento con falta no da marca. Te colocas de nuevo y vuelves a intentarlo.
 
+### Vista en solitario (O-39)
+
+En las pruebas individuales en las que todos salen del mismo sitio, cada jugador **solo se ve a sí mismo** durante la ronda (presentación, práctica y competición): los demás jugadores son invisibles, y también sus disparos (rayos del rail y del LG, impactos, cohetes, plasma, granadas y sus explosiones), sus pasos y el sonido de sus armas. Así nadie tapa a nadie en la bandera ni ve rayos ajenos cruzando el campo. Tus blancos ya eran solo tuyos (O-34). Los jugadores se atraviesan siempre en las Olimpiadas (`pmove_noPlayerClip 1`), así que tampoco se empujan.
+
+- **Espectador que sigue a un jugador** (`follow`): ve exactamente lo que ve ese jugador: a él, sus disparos y sus blancos, y a nadie más.
+- **Espectador libre** (sin seguir a nadie): ve a todos los jugadores y sus disparos (no sus blancos, como antes).
+- **En el podio** todo vuelve a la normalidad y todos se ven. También se quita al cancelar la ronda, al cambiar de prueba con `oly_event`, al cambiar de mapa y cuando alguien se va; quien entra a mitad de ronda la tiene desde el primer momento.
+- **Servidores de más de 32 plazas:** el servidor no admite la máscara de clientes ahí; cada jugador sigue viéndose solo a sí mismo, pero los espectadores no ven a nadie (los que siguen a un jugador lo ven en primera persona).
+
+La tienen las siete pruebas de puntería (`flickrail`, `runrail`, `skeet`, `lgtrack`, `rocketmove`, `raildist`, `flyingtarget`) y las nueve pruebas con armas (`rjlong`, `rjdouble`, `pcheight`, `pctime`, `pcledges`, `gjlong`, `gjplatform`, `rpcombo`, `rjtunnel`). No la tienen las carreras, los saltos de movimiento, `icefall` ni las pruebas por equipos, donde ver a los rivales es parte del juego. En el pentatlón, cada prueba lleva la suya. `oly_status` dice `view solo, N hidden` mientras está puesta.
+
 ### Las plataformas de colores
 
 Los niveles siguen los colores de los cinturones de kárate, de blanco a negro. Todos empiezan con un hueco de **256 u**, el más corto que ya no se puede saltar solo corriendo (sin strafe se llega a unos 252 u). Después, cada hueco es un porcentaje más largo que el anterior. Ese porcentaje y el tamaño de las plataformas suben con el nivel:
@@ -178,7 +189,7 @@ Cómo se mide: el tiempo desde que se cruza la línea de salida hasta la de meta
 
 ### Pruebas de puntería (O-32, O-34)
 
-En el campo de tiro del parque (parcela oeste). Munición infinita salvo donde se dice. Cada jugador ve y dispara solo a sus propios blancos (discos rojos y blancos del tamaño de su zona de impacto, centrados en ella: 14 u de radio salvo donde se dice); los disparos de otros nunca cuentan. Quien sigue a un jugador como espectador ve sus blancos. Un acierto suena (el pitido de acierto, `cg_hitBeep` 1 a 3 o 10) y hace un pequeño destello en el blanco. Un cohete o una granada que pasa por un blanco explota en él (espoleta de proximidad). Salvo en *run and rail*, se tira desde un **puesto**: un cuadrado blanco con la bandera de salida. Te quedas quieto en él medio segundo y empieza el intento; el primer blanco sale 1 s después (2 s en el skeet), y el reloj o la cuenta empiezan con él, así que esperar no da ventaja. **Salir del puesto** (más de 2 m) es falta: el intento no da marca. Un intento que dura más de 90 s se anula.
+En el campo de tiro del parque (parcela oeste). Munición infinita salvo donde se dice. Cada jugador ve y dispara solo a sus propios blancos (discos rojos y blancos del tamaño de su zona de impacto, centrados en ella: 14 u de radio salvo donde se dice); los disparos de otros nunca cuentan. Quien sigue a un jugador como espectador ve sus blancos. Un acierto suena (el pitido de acierto, `cg_hitBeep` 1 a 3 o 10) y hace un pequeño destello en el blanco. Un cohete o una granada que pasa por un blanco explota en él (espoleta de proximidad). Salvo en *run and rail*, se tira desde un **puesto**: un cuadrado blanco con la bandera de salida. Te quedas quieto en él medio segundo y empieza el intento; el primer blanco sale 1 s después (2 s en el skeet), y el reloj o la cuenta empiezan con él, así que esperar no da ventaja. **Salir del puesto** (más de 2 m) es falta: el intento no da marca. Un intento que dura más de 90 s se anula. Todas tienen la vista en solitario (O-39): no ves a los demás tiradores ni sus disparos.
 
 | Prueba (`oly_event`) | Qué hay que hacer | Cómo se mide | Faltas y penalizaciones | Arma |
 |---|---|---|---|---|
@@ -209,7 +220,7 @@ En la parcela de saltos del parque (la del medio, pad amarillo del vestíbulo). 
 
 ### Pruebas con armas: cohete, plasma y granada (O-31)
 
-Se juegan en la torre y el campo de cohetes del parque olímpico (pad naranja del vestíbulo). En todas el daño propio está activado: la salud y la armadura son parte de la prueba y se rellenan antes de cada intento. Las caídas no hacen daño. Funcionan con las dos físicas (`oly_physics`): el cohete, el plasma y la granada cambian con ellas (VQ3: los de Quake 3, cohete con salpicadura 100, empuje 1, tope 200; CPM: los del factory race de Quake Live, cohete con 84, 1,1, tope 160, plasma con empuje propio 1,3 y radio 32, granada a 800). En VQ3 el plasma empuja menos que la gravedad: una escalada perfecta llega a unos 13 m y `pctime` (muro de 24 m) es probablemente imposible (ver "Estado"). Bots (O-36): juegan `rjlong` (van a la bandera, se quedan quietos, se dan la vuelta, miran al suelo, saltan y disparan, y en el aire miran al campo: unos 11 m en VQ3 y 12 m en CPM) y `rjtunnel` (cruzan la línea corriendo y hacen un salto con cohete en cada aterrizaje mientras les quedan cohetes: unos 18 m/s en VQ3 y 26 m/s en CPM). En las demás se quedan en la salida y la ronda acaba por tiempo.
+Se juegan en la torre y el campo de cohetes del parque olímpico (pad naranja del vestíbulo). En todas el daño propio está activado: la salud y la armadura son parte de la prueba y se rellenan antes de cada intento. Las caídas no hacen daño. Funcionan con las dos físicas (`oly_physics`): el cohete, el plasma y la granada cambian con ellas (VQ3: los de Quake 3, cohete con salpicadura 100, empuje 1, tope 200; CPM: los del factory race de Quake Live, cohete con 84, 1,1, tope 160, plasma con empuje propio 1,3 y radio 32, granada a 800). En VQ3 el plasma empuja menos que la gravedad: una escalada perfecta llega a unos 13 m y `pctime` (muro de 24 m) es probablemente imposible (ver "Estado"). Bots (O-36): juegan `rjlong` (van a la bandera, se quedan quietos, se dan la vuelta, miran al suelo, saltan y disparan, y en el aire miran al campo: unos 11 m en VQ3 y 12 m en CPM) y `rjtunnel` (cruzan la línea corriendo y hacen un salto con cohete en cada aterrizaje mientras les quedan cohetes: unos 18 m/s en VQ3 y 26 m/s en CPM). En las demás se quedan en la salida y la ronda acaba por tiempo. Todas tienen la vista en solitario (O-39): no ves a los demás ni sus cohetes, plasma o granadas.
 
 - **`rjlong`, salto largo con cohete.** Quieto en la bandera; un cohete desde el suelo o justo después de saltar (400 ms), dentro del círculo de salida (64 u), detrás de la línea y a menos de 5 m/s (no vale coger carrera). Cuenta la distancia desde la línea, en su dirección, hasta donde caes; hay que caer dentro del campo (16 m de ancho, 64 m de largo, una raya cada 5 m) y a la misma altura. Faltas: segundo cohete, disparar fuera del círculo, pasado de la línea o corriendo, pisar la línea antes de despegar, caer fuera o antes de la línea, que el cohete no te empuje, más de 8 s en el aire. Técnica: mirando al campo, mira hacia abajo, salta y dispara al suelo justo detrás de los pies. Salud 100, sin armadura.
 - **`rjdouble`, doble cohete en altura.** Quieto en la bandera, a 3 m de una pared de 48 m con una banda cada 2 m. Primer cohete desde el suelo (o 400 ms después de saltar), el segundo en el aire. Cuenta el punto más alto sobre el despegue; el intento acaba al tocar el suelo. Faltas: segundo cohete desde el suelo, tercer cohete, aterrizar sin haber disparado el segundo. Técnica: salta con el primero pegado a la pared; cerca de lo más alto, dispara el segundo a la pared a la altura de los pies. Salud 100, armadura 100.
@@ -323,8 +334,8 @@ Una explanada de césped con una parcela por familia de pruebas nuevas, de oeste
 |---|---|
 | `oly_event <prueba>` | Salta a esa prueba ya. La ronda en curso termina sin medallas. |
 | `oly_next` | Termina la fase actual (intro, práctica, competición o podio) y pasa a la siguiente. Funciona sin jugadores: la ronda llega al podio y, si no hay nadie para la siguiente prueba, se queda parada. En una ronda parada, empieza la siguiente prueba de la lista. |
-| `oly_status` | Fase, prueba, clave de récords, tiempo restante y número de marcas, y en otra línea lo que tienen los clientes (`olympics: oly_cur "<configstring>" at <hora del servidor>`, con el final de la fase). |
-| `oly_board` | La clasificación que recibe un cliente al pulsar TAB, tal como se manda (`olympics: board "..."`). |
+| `oly_status` | Fase, prueba, clave de récords, tiempo restante y número de marcas; con la vista en solitario (O-39), `view solo` y cuántos jugadores están ocultos. En otra línea, lo que tienen los clientes (`olympics: oly_cur "<configstring>" at <hora del servidor>`, con el final de la fase, O-40). |
+| `oly_board` | La clasificación que recibe un cliente al pulsar TAB, tal como se manda (`olympics: board "..."`, O-40). |
 | `oly_save` | Guarda las estaciones del mapa. |
 
 **Administradores** (jugador local o privilegios ≥ 2)
@@ -402,7 +413,7 @@ Los pantallazos se hicieron con `r_vertexLight 0`, `r_picmip 0` y `r_fastsky 0`.
 |---|---|
 | `code/game/g_gametype_olympics.c` | Fases de la ronda, formatos, ganchos del juego y comandos. Une las tablas de pruebas de cada familia al arrancar. |
 | `code/game/g_oly_ev_jump.c`, `_course.c`, `_arena.c`, `_weapon.c`, `_aim.c`, `_team.c` | Las pruebas de cada familia: su lógica, su piloto de bots y su tabla. `_team.c` tiene además los equipos y los puntos del pentatlón. |
-| `code/game/g_oly_generic.c` | Partes comunes (O-28): equipamiento por prueba, recorridos con puertas, dianas y medidas. |
+| `code/game/g_oly_generic.c` | Partes comunes (O-28): equipamiento por prueba, recorridos con puertas, dianas y medidas; la vista en solitario (O-39). |
 | `code/game/g_olympics_local.h` | Tipos y funciones que comparten los ficheros de arriba. |
 | `code/game/g_olympics_marks.h` | Reglas puras (puertas, impactos, penalizaciones, precisión, textos de las pruebas), cubiertas por el test de récords. |
 | `code/game/g_olympics_records.c` | Récords, marcas personales y medallas por SteamID. |
