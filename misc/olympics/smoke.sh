@@ -258,6 +258,14 @@ old_file=$tmp/home/baseq3/olympics/players/$old_id.json
 mkdir -p "$(dirname "$old_file")"
 printf '{"steamId": "%s", "lastName": "Old", "pb": {"longjump@*#r1-%s": {"score": 7000, "date": "2026-01-01 10:00:00", "attempts": 3}}, "medals": {"gold": 1, "silver": 0, "bronze": 0}}' \
     "$old_id" "$legacy" > "$old_file"
+# O-35: marks saved from O-26 to O-35, keyed without the plasma gun and the
+# grenade: filed under the new rules, but a plasma event's only when the
+# factory's plasma and grenade are the preset's (the race factory's are CPM's)
+o26=$(sed -n -E 's/^olympics: marks from before O-35 \(rules ([a-z0-9]+-[0-9a-f]{8})\).*/\1/p' "$log" | tail -1)
+[ -n "$o26" ] || fail "no \"olympics: marks from before O-35\" line"
+mid_file=$tmp/home/baseq3/olympics/players/76561198000000098.json
+printf '{"steamId": "76561198000000098", "lastName": "Mid", "pb": {"longjump@*#r1-%s": {"score": 6000, "date": "2026-12-28 10:00:00", "attempts": 1}, "pctime@oly_stadium~0e0e0e0e#r1-%s": {"score": 40000, "date": "2026-12-28 10:01:00", "attempts": 1}}, "medals": {"gold": 0, "silver": 0, "bronze": 0}}' \
+    "$o26" "$o26" > "$mid_file"
 inits=$(count_lines "^olympics: physics ")
 send "map_restart 0"
 wait_for "^olympics: physics " $((inits + 1)) "the physics line after map_restart"
@@ -272,6 +280,15 @@ else
         fail "no line saying the old marks are left alone on vq3"
     grep -q "\"longjump@\*#r1-$legacy\"" "$old_file" || fail "a vq3 server touched the old mark: $(cat "$old_file")"
 fi
+if [ "$physics" = cpm ]; then
+    wait_for "^olympics: 2 marks from before O-35 in 1 verified player files now keyed $rules\$" 1 "the O-35 marks filed"
+    grep -q "\"pctime@oly_stadium~0e0e0e0e#r1-$rules\"" "$mid_file" || fail "the plasma mark is not filed under $rules: $(cat "$mid_file")"
+else
+    wait_for "^olympics: 1 marks from before O-35 in 1 verified player files now keyed $rules\$" 1 "the O-35 long jump filed"
+    grep -q "\"pctime@oly_stadium~0e0e0e0e#r1-$o26\"" "$mid_file" || fail "a vq3 server moved the plasma mark: $(cat "$mid_file")"
+fi
+grep -q "\"longjump@\*#r1-$rules\"" "$mid_file" || fail "the O-35 long jump is not filed under $rules: $(cat "$mid_file")"
+echo "  physics: O-35 marks ($o26) filed under $rules$([ "$physics" = vq3 ] && echo ", the plasma one left")"
 echo "  physics: $physics, keys $rules, the mark from before O-26 ($legacy) $([ "$physics" = cpm ] && echo "filed under it" || echo "left alone")"
 
 # with SMOKE_STEAM the error to catch is a planted config, not this event
@@ -684,10 +701,10 @@ elif [ -n "$SMOKE_BOT" ]; then
         send "oly_next"
     done
     wait_s=20
-    # no records, personal bests or medals for bots (the O-26 step planted
-    # one player file of its own)
+    # no records, personal bests or medals for bots (the O-26 and O-35 steps
+    # planted player files of their own)
     found=$(find "$tmp/home" -path "*olympics/*" -name "*.json" ! -path "*olympics/maps/*" \
-        ! -name "$old_id.json" 2> /dev/null | head -3)
+        ! -name "$old_id.json" ! -name "$(basename "$mid_file")" 2> /dev/null | head -3)
     [ -z "$found" ] || fail "bot marks were saved: $found"
     echo "  bots: no records or personal bests saved"
 

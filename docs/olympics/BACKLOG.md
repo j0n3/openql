@@ -522,13 +522,49 @@ Found by O-32, the first real user of the targets (O-28). Each one needed shared
 - The start flag on each aim spot.
 - The bots looking up and down (flickrail high targets, skeet, flyingtarget with rockets).
 
-## O-35 Physics presets cover plasma and grenade; new events in the playlist — backlog
+## O-35 Physics presets cover plasma and grenade; new events in the playlist — in progress (presets and health cap done; playlist and bot pitch open)
 
 Found by O-31.
-- The `oly_physics` presets (O-26) and the record rules hash set the rocket's knockback but not the plasma gun's or the grenade's: those come from the factory, so an admin changing them mixes marks. Add `g_knockback_pg(_self)`, `g_splashdamage_pg`, `g_splashradius_pg`, `g_velocity_pg`, `weapon_reload_pg` and the `_gl` ones to both presets (VQ3 and CPM values) and to the hash. Records of the O-31 events are new, so no migration.
+- **Done (below):** the `oly_physics` presets (O-26) and the record rules hash set the rocket's knockback but not the plasma gun's or the grenade's: those come from the factory, so an admin changing them mixes marks. Add `g_knockback_pg(_self)`, `g_splashdamage_pg`, `g_splashradius_pg`, `g_velocity_pg`, `weapon_reload_pg` and the `_gl` ones to both presets (VQ3 and CPM values) and to the hash. Records of the O-31 events are new, so no migration.
 - The new events (O-29 to O-32) are not in `oly_playlist` yet: they are played with `oly_event`. Once tried by hand, add them, maybe one playlist per family. Decide with the user.
 - Bot pilots can't set pitch (`OLY_BotCommand` resets it after the pilot): see O-34. With pitch, `rjlong` and `rjtunnel` pilots are cheap. Done in O-36.
-- Found by O-30: `OLY_ApplyLoadout`/`OLY_FillHealth` give 100 health even to handicapped bots (max health 50), whose health then ticks down. Cap the fill at `STAT_MAX_HEALTH`. `drop` detects falls by `MOD_FALLING` meanwhile.
+- **Done (below):** found by O-30: `OLY_ApplyLoadout`/`OLY_FillHealth` give 100 health even to handicapped bots (max health 50), whose health then ticks down. Cap the fill at `STAT_MAX_HEALTH`. `drop` detects falls by `MOD_FALLING` meanwhile.
+
+### Done: plasma and grenade in the presets
+
+Both presets set 50 cvars now (11 new), and the rules hash covers 58 (the same 11 added at the end). VQ3 takes Quake 3's values (`fire_plasma`/`fire_grenade`: splash 15 within 20, grenade at 700; Quake 3's knockback is the damage, so every scale is 1). CPM takes Quake Live's `race` factory (`scripts/factories.txt` in pak00) as its rocket already did: CPMA's own weapon changes are not modelled, and the CPM marks saved so far (Titan and smoke run `race`) were made with exactly these values.
+
+| cvar | engine default | QL `race` | VQ3 | CPM |
+|---|---|---|---|---|
+| `g_knockback_pg` (others) | 1.10 | 1.25 | 1 | 1.25 |
+| `g_knockback_pg_self` | 1.30 | 1.30 | 1 | 1.30 |
+| `g_splashdamage_pg` | 15 | 15 | 15 | 15 |
+| `g_splashradius_pg` | 20 | 32 | 20 | 32 |
+| `g_velocity_pg` | 2000 | 2000 | 2000 | 2000 |
+| `weapon_reload_pg` | 100 | 100 | 100 | 100 |
+| `g_knockback_gl` (also yourself: there is no `_gl_self`) | 1.10 | 1.10 | 1 | 1.10 |
+| `g_splashdamage_gl` | 100 | 100 | 100 | 100 |
+| `g_splashradius_gl` | 150 | 150 | 150 | 150 |
+| `g_velocity_gl` | 700 | 800 | 700 | 800 |
+| `weapon_reload_gl` | 800 | 800 | 800 | 800 |
+
+Left to the factory: `g_damage_pg/gl` (direct hits; no event hits itself directly), `g_accelFactor_pg`, `weapon_gravity_pg` (no factory sets them).
+
+- **Code:** the rule list moved to `g_olympics_physics.h` (`olyRuleCvars`, `OLY_RULES_LEGACY` 46, `OLY_RULES_O26` 47, `OLY_WeaponRule`), so the test sees it. The map start log says `olympics: physics cpm, N cvars set, record keys cpm-<hash>`, then `olympics: marks from before O-35 (rules cpm-<O-26 hash>) are filed under cpm-<hash>`.
+- **Migration, decided:** the hash changes for every event, and the marks saved so far were set today on test servers, but the O-26 machinery made it cheap, so they move. At map start the game also hashes the O-26 list (the first 47 cvars: the preset's movement and rocket, the same values as now) and `OLYR_AddMigration` files keys ending in `#r<N>-<physics>-<that hash>` under the new rules (merged as in O-26, `.bak` first; log `olympics: N marks from before O-35 in M ... player files now keyed ...`). The marks of the plasma and grenade events (`pcheight`, `pctime`, `pcledges`, `gjlong`, `gjplatform`, `rpcombo`, by the event's weapon and loadout) only move when the factory's plasma and grenade cvars were the preset's: true for CPM on `race`, false for VQ3, whose plasma and grenade marks keep their old keys (other rules, never ranked against the new ones). `OLYR_SetMigration` now clears a list of up to two migrations; a pre-O-26 mark goes straight to the new rules.
+- **The O-31 events under both presets** (estimates with `G_Damage`'s numbers, not played): CPM is the factory O-31 was designed on, so nothing changes. VQ3:
+  - plasma climbs: a point-blank bolt by your feet pushes 15 × 1 × 5 × 0.95 ≈ 72 u/s up, 10 a second: 716 u/s² against gravity 800 (CPM: 19 × 5 × 0.95 ≈ 91, 906 u/s², it climbs). So a VQ3 plasma climb only slows the fall: from a jump (270 u/s) a perfect climb tops out near 270²/(2 × 84) ≈ 430 u, 13.5 m, after 3 s. `pcheight` still scores (much lower than CPM: kept apart anyway). `pctime` (24 m wall, no rest) is impossible in VQ3. `pcledges` (ledge at 8 m, overhangs at 16 and 24 m to stand on) and `rpcombo` (20 m wall, rockets for the climb's start) look possible.
+  - grenades: a grenade at your feet with a jump gives 270 + 500 = 770 u/s, about 11.6 m (CPM 820 u/s, 13 m): `gjplatform`'s 8 m and 8 m more are in reach, `gjlong` throws at 700.
+  - Not changed: one venue serves both physics, and a lower `pctime` wall would make it trivial in CPM. Options for the user after trying it on Titan: leave `pctime` out of VQ3 playlists, or a VQ3 station with a lower top. Also seen: armour over max health (200, 150) ticks down 1 a second during an attempt (`ClientTimerActions`), so a 2-minute climb loses up to 120 of it; not changed.
+
+### Done: health cap
+
+`OLY_LoadoutHealth` (g_olympics_marks.h): the loadout's health (100 when the event sets none), never over `STAT_MAX_HEALTH` (a handicap of 50 gives 50). `OLY_ApplyLoadout` and `OLY_FillHealth` use it, so a handicapped bot's health no longer ticks down from 100 between attempts.
+
+### Tests
+
+- **`tests/olympics_records_regression.c`:** every cvar a preset sets is in the rules (but `g_knockback_rl` and `g_knockback_z`, pushes on others), the 11 new rules are in both presets, the list positions of the O-26 and legacy hashes, the VQ3 and CPM values above, `OLY_MigrateKey` on `<physics>-<hash>` keys; a planted O-26-era file: a VQ3 migration with a skip moves the long jump and leaves the plasma mark and the other physics' keys; a CPM one with both migrations moves a pre-O-26 mark straight to the new rules; a third migration is not kept, the same rules or none move nothing. `OLY_LoadoutHealth` with and without a handicap. Red once: without the 11 rules (`preset vq3 sets g_knockback_pg, which is not in the record rules`), without CPM's plasma and grenade (`same cvar count`), with no health cap (`handicap caps the loadout health`).
+- **smoke.sh:** plants O-26-era long jump and `pctime` marks under the logged O-26 rules: after `map_restart` both are filed under the new rules on CPM (race factory), only the long jump on VQ3.
 
 ## O-36 Bot pilots for the weapon events; smoke margins — done
 
@@ -539,9 +575,14 @@ Found by O-31.
 
 - **The rocket of the attempt was never taken (a bug since rjhigh).** `rjhigh`, `rjlong` and `rjdouble` tell the attempt's own rocket by its fire time, `s.pos.trTime`; but an exploding missile goes through `G_SetOrigin` (g_missile.c) before its splash, which sets `trTime` to 0, so every rocket that hit something fouled the attempt ("pushed by something else"; `OLY_Foul` logs nothing, so the smoke never saw it). Now `G_InitGentity` (g_utils.c) stamps `spawnTime` (a free gentity field) and the three checks use it (`OLY_WpnAttemptRocket` in g_oly_ev_weapon.c, `OLY_RocketHighPush` in g_oly_ev_jump.c). The rules did not change.
 - **Pilots** (g_oly_ev_weapon.c, after the events): a rocket jump is one command that turns the bot's back to the way it goes, looks down (`oc->botPitch`), jumps and fires; the next command faces the way again. Nothing is timed: the bots fire when the launcher is ready and they stand still (rjlong) or land (rjtunnel), so other rocket numbers change the marks, not whether there is one. `rjlong`: to the flag, still, a rocket at 60° down, then forward in the air toward the field's middle: 11.08 m VQ3, 12.08 m CPM. `rjtunnel`: armed in the box, over the line running, a rocket at 50° down (back turned, still running) at every landing while the 5 rockets last: 18.25 m/s VQ3, 26.13 m/s CPM. Both bots score the same (no aim error), no fouls. They depend on the rocket's preset values only (O-26), not on the plasma or the grenade.
-- **No plasma or grenade pilot.** A plasma climb (walk to the wall, jump, hold forward, fire at the wall under the feet) climbs in CPM at 60° to 72° down (`pcheight` 72 to 74 m in 5 s, `pctime` 3.3 s), but in VQ3 (no air control) only at exactly 72°: 71° and 73° do not reach the 24 m top. Too fragile for the smoke, and O-35 changes the plasma's numbers. Grenade jumps need fuse timing and steering onto platforms or over a line: not cheap. They keep `.bot = NULL`.
-- **Found:** `pcheight`'s 64 m wall is meant to be out of reach in the 5 s, but a CPM bot climbing at 70° peaks at about 73 m (over the top, then onto it). A number for the owner of the rules to look at (with O-35's plasma presets).
+- **No plasma or grenade pilot.** A plasma climb pilot (walk to the wall, jump, hold forward, fire at the wall under the feet, stop firing over the top) was tried before O-35 landed, with the factory's plasma (the race factory: CPM's preset values now) under both movements. CPM climbs at any angle from 60° to 72° down: `pcheight` 72 to 74 m in 5 s, `pctime` 3.3 s. VQ3 movement (no air control) climbed only at exactly 72°: 71° and 73° never reached the 24 m top. With O-35's VQ3 plasma (weaker: see O-37) a VQ3 climb tops out lower still. Too fragile for the smoke, so no pilot. Grenade jumps need fuse timing and steering onto platforms or over a line: not cheap. They keep `.bot = NULL`.
+- **Found:** `pcheight`'s 64 m wall is meant to be out of reach in the 5 s, but a CPM bot climbing at 70° peaks at about 73 m (over the top, then onto it). CPM's plasma did not change in O-35, so this stands: a number for the user to look at with O-37.
 - **smoke.sh:** one table, `bot_bounds`, has every bot mark's range (name, low, high in the log's units, what the bots score); `in_bounds name value...` checks them and `bounds name` prints a range for the failure. Rule limits (10 points, 8 levels, 24 to 200 m) stay; the others have about 15 % or more round what the bots score under both physics. Changes: flickrail 12-60 s (was 13.5), sprint and hurdles 8.5-12 s, padjump 45-68 m, run and bhopcurve 17.5-24 s, slalom 14-19.5 s, iceline 8.3-12 s, runrail 26-40 s, circlejump 4-8 m, rampjump 7-16 m, long jump 3.5-7.5 m (4-8 m with no station); rjlong 9-14.5 m, rjtunnel 15-31 m/s. The weapon step (`bot_weapon`, the events with a pilot) runs a round of each and wants each bot's best mark from the results in range; `pctime` still checks bots without a pilot stand and the round goes on.
+
+## O-37 Follow-ups from O-35: plasma climb under VQ3, armour decay — backlog
+
+- **`pctime` can't be done under VQ3** (O-35's sums: each VQ3 plasma ball pushes about 72 u/s up, ten a second, less than gravity; a perfect climb levels off near 13.5 m, the wall is 24 m), and `pcheight` gives far lower marks. One venue serves both physics. Options: leave `pctime` out of VQ3 playlists, or a lower wall for VQ3. **Needs the user** after trying it on Titan.
+- **Armour above max health ticks down** one point a second during an attempt (loadouts give 200 or 150), so a 2 minute climb loses up to 120. Keep the loadout armour from decaying during an Olympics attempt (or give it as health-independent protection), so the start of an attempt and its end are under the same rules. Autonomous.
 
 ## O-26 Server physics: VQ3 (vanilla) or CPM — done (needs hands on Titan, below)
 
