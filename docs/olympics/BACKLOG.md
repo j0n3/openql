@@ -238,6 +238,15 @@ The user wants more events; details come later. Ideas so far:
 - **Grenade jumps:** jumps that need grenade boosts (distance, height or a course).
 - Also from before: the flying target, and moving platforms, icefall and padjump from the basement into the stadium.
 
+## O-26 Server physics: VQ3 (vanilla) or CPM — backlog
+
+Asked by the user: a server runs the Olympics with one physics or the other, chosen by the server admin, so every event is played with VQ3 or CPM movement.
+- A server setting (for example `oly_physics vq3|cpm`, or one Olympics factory per physics) that sets the `pmove_*` cvars to a VQ3 preset or a CPM preset. Quake Live's own presets are VQL and PQL, close to but not the same as VQ3 and CPM: find out what the engine's pmove can do, get as close as it allows, and write down what differs.
+- Client prediction must match: find how the `pmove_*` settings reach the client (configstring, serverinfo or factory) and check a client predicts with the server's physics, with no prediction errors.
+- **Records and personal bests are kept apart per physics**: a CPM jump never beats a VQ3 record. The physics goes into the record key or the file layout, with a migration for the records saved so far (they were saved with the race factory's physics: find out which one and file them under it).
+- The HUD, the intro and the join menu say which physics the server runs.
+- The Titan server script (`olympics-server.sh`) gets a way to pick it.
+
 ## Need eyes (checked with screenshots on Titan, not by agents)
 
 - **V-01:** the track red is too dark, almost maroon. Use a brighter tinted shader of our own.
