@@ -105,6 +105,11 @@ if [ -z "$SKIP_SMOKE" ]; then
     make release BUILD_CLIENT=1 BUILD_GAME_QVM=0 BUILD_RENDERER_OPENGL1=0 BUILD_RENDERER_OPENGL2=0 \
         BUILD_RENDERER_VULKAN=0 -j4 > "$log/make-engine.log" 2>&1 ||
         { tail -30 "$log/make-engine.log"; echo "FAIL: engine build, see $log/make-engine.log"; exit 1; }
+    echo "== dedicated server stops on SIGTERM and SIGINT"
+    # O-27: like quit, with no "SIGNAL FAULT" and no hang
+    SIGTERM_LOG="$log/sigterm" misc/olympics/sigterm.sh > "$log/sigterm.out" 2>&1 ||
+        { cat "$log/sigterm.out"; echo "FAIL: dedicated server shutdown on a signal, see $log/sigterm-*.log"; exit 1; }
+    tail -1 "$log/sigterm.out"
     pk3=$root/build/olympics-map/oly_stadium.pk3
     # bots walk the map when it has an .aas (O-14); SMOKE_BOT=0 turns them off
     if [ "$SMOKE_BOT" = 0 ]; then
