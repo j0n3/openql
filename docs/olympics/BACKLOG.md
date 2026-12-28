@@ -530,6 +530,11 @@ Found by O-31.
 - Bot pilots can't set pitch (`OLY_BotCommand` resets it after the pilot): see O-34. With pitch, `rjlong` and `rjtunnel` pilots are cheap.
 - Found by O-30: `OLY_ApplyLoadout`/`OLY_FillHealth` give 100 health even to handicapped bots (max health 50), whose health then ticks down. Cap the fill at `STAT_MAX_HEALTH`. `drop` detects falls by `MOD_FALLING` meanwhile.
 
+## O-36 Bot pilots for the weapon events; smoke margins — backlog
+
+- O-34 gave bot pilots pitch. Pilots for the O-31 weapon events where cheap: `rjlong` and `rjtunnel` first (O-31 said they become cheap), then plasma climbs and grenade jumps if a simple pilot scores; others stay `.bot = NULL`. Each pilot gets a smoke step that wants a mark in a range, with CPM and VQ3.
+- The smoke's flick rail lower bound (13.5 s) is 0.4 s under what the bots score now (13.875 s): too tight, a fast run fails the check. Make the bounds of every bot mark in smoke.sh come from one table with sane margins.
+
 ## O-26 Server physics: VQ3 (vanilla) or CPM — done (needs hands on Titan, below)
 
 Asked by the user: a server runs the Olympics with one physics or the other, chosen by the server admin, so every event is played with VQ3 or CPM movement. Records and personal bests are kept apart per physics, the marks saved so far are filed under the physics they were made with, and the HUD, the intro and the join menu say which physics the server runs.
