@@ -157,7 +157,9 @@ fi
 # The game modules come from the build's iobin.pk3 (linked into the staged
 # basepath); the engine extracts them into the temporary homepath. The map comes
 # from the command line, as on a real server, so serverstartup must not run.
-timeout 180 "$bin" +set dedicated 1 +set com_build 1 +set net_enabled 0 \
+# The engine's whole life is capped: 300 s (the bot rounds of O-30 and O-34
+# took a full run past the old 180 s).
+timeout 300 "$bin" +set dedicated 1 +set com_build 1 +set net_enabled 0 \
     "$@" +set fs_homepath "$tmp/home" +set fs_basepath "$tmp/base" \
     +set sv_idleExit 0 +set oly_enable 1 ${SMOKE_BOT:++set bot_enable 1} \
     ${SMOKE_PHYSICS:++set oly_physics $SMOKE_PHYSICS} \
