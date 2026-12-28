@@ -490,7 +490,7 @@ flickrail           12000  60000   13.9-30 s: 10 targets, a 1.5 s reload between
 flyingtarget        0      40000   hits in 30 s, a rocket each 0.8 s at best
 raildist            24000  200000  24 m to 200 m
 lgtrack             1      100000  some of the 10 s on target
-runrail             26000  40000   30.4 s: 64 m and 8 x 3 s for the targets it does not shoot
+runrail             27000  45000   32.0-35.1 s: 200 m in 20 s, 14 or 13 of 18 hit (one rail each 1.5 s), 3 s per one left
 circlejump          4000   8000    5.8-6.3 m: a plain standing jump, 6.75 m at most
 rampjump            7000   16000   9.5-11.7 m: from a 6 m edge at running speed
 trampoline          1000   10000   1 to 10 points
@@ -709,8 +709,10 @@ elif [ -n "$SMOKE_BOT" ]; then
     done
     # O-32: the aim events with a pilot. A bot walks onto the shooting spot,
     # stands still to start, turns and looks up or down (O-34) to each of its
-    # targets and fires once aimed, with an aim error by skill. Run and rail:
-    # it runs the lane without shooting, so all 8 targets add their 3 s.
+    # targets and fires once aimed, with an aim error by skill. Run and rail
+    # (O-42): it runs the 200 m lane shooting the targets it can see as it
+    # goes, turning round for the glass-cased ones once past them; the
+    # reload leaves 4 or 5 of the 18 up at the finish.
     # O-34: in flyingtarget it shoots rockets, led by their flight, so the
     # proximity fuse runs in the game.
     wait_s=45

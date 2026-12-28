@@ -1690,8 +1690,12 @@ int main(void) {
         assert(OLY_AimFlickPenalty(0, 0) == 0 && OLY_AimFlickPenalty(3, 0) == 1500);
         assert(OLY_AimFlickPenalty(2, 1) == 2000 && OLY_AimFlickPenalty(-1, -1) == 0);
         assert(OLY_PenaltyTime(14250, OLY_AimFlickPenalty(1, 1)) == 15750);
-        // run and rail: 3 s a target still up at the finish
+        // run and rail: 3 s a target still up at the finish (O-42: 18 targets,
+        // 6 behind glass, the same 3 s each; a target left costs more than a
+        // rail reload, so stopping or turning round to shoot one pays)
         assert(OLY_AimRunRailPenalty(0) == 0 && OLY_AimRunRailPenalty(8) == 24000);
+        assert(OLY_AimRunRailPenalty(1) == 3000 && OLY_AimRunRailPenalty(18) == 54000);
+        assert(OLY_AimRunRailPenalty(-1) == 0 && OLY_AIM_RUNRAIL_LEFT > 1500);
         // moving target: 10 points on the ball, none at 120 units, linear between
         assert(OLY_AimRocketPoints(0) == 10000 && OLY_AimRocketPoints(-5) == 10000);
         assert(OLY_AimRocketPoints(60) == 5000 && OLY_AimRocketPoints(12) == 9000);
