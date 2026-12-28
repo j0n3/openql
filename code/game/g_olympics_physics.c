@@ -13,34 +13,10 @@
 // with the player state (PMF_PROMODE). oly_physics is in the serverinfo, so
 // the HUD and the join menu can say which one the server runs.
 
-#include "g_local.h"
-#include "g_olympics.h"
+#include "g_olympics_local.h"
 #include "g_olympics_physics.h"
 
 vmCvar_t oly_physics;
-
-// Physics that change what a mark is worth. Their values form the hash in
-// every record key, so marks made under other physics never mix. The first
-// OLYP_LEGACY_RULES are the list from before O-26: marks saved then have the
-// hash of those alone.
-static const char *olyRuleCvars[] = {
-    "g_speed", "g_gravity", "sv_fps", "g_knockback", "g_knockback_rl_self", "g_knockback_z_self",
-    "g_max_knockback", "g_velocity_rl", "g_splashradius_rl", "weapon_reload_rl", "g_gauntletSpeedFactor",
-    "pmove_AirAccel", "pmove_AirControl", "pmove_AirStepFriction", "pmove_AirSteps", "pmove_AirStopAccel",
-    "pmove_AutoHop", "pmove_BunnyHop", "pmove_ChainJump", "pmove_ChainJumpVelocity",
-    "pmove_CircleStrafeFriction", "pmove_CrouchSlide", "pmove_CrouchSlideFriction", "pmove_CrouchSlideTime",
-    "pmove_CrouchStepJump", "pmove_DoubleJump", "pmove_JumpTimeDeltaMin", "pmove_JumpVelocity",
-    "pmove_JumpVelocityMax", "pmove_JumpVelocityScaleAdd", "pmove_JumpVelocityTimeThreshold",
-    "pmove_JumpVelocityTimeThresholdOffset", "pmove_RampJump", "pmove_RampJumpScale", "pmove_StepHeight",
-    "pmove_StepJump", "pmove_StepJumpVelocity", "pmove_StrafeAccel", "pmove_WalkAccel", "pmove_WalkFriction",
-    "pmove_WaterSwimScale", "pmove_WaterWadeScale", "pmove_WishSpeed", "pmove_noPlayerClip",
-    // event parameters
-    "oly_runUp", "oly_strafeTime",
-    // O-26: the rocket's splash pushes a rocket jump (VQ3 100, Quake Live 84)
-    "g_splashdamage_rl",
-};
-
-#define OLYP_LEGACY_RULES 46  // olyRuleCvars up to oly_strafeTime
 
 #define OLYP_MAX_SAVED 64
 
@@ -82,7 +58,7 @@ static void OLYP_Hash(int count, char *out, int size) {
 void OLYP_RulesHash(char *out, int size) {
     char hash[16];
 
-    OLYP_Hash((int)ARRAY_LEN(olyRuleCvars), hash, sizeof(hash));
+    OLYP_Hash(OLY_NUM_RULES, hash, sizeof(hash));
     Com_sprintf(out, size, "%s-%s", olyp.phys ? olyp.phys->name : OLY_PHYSICS_DEFAULT, hash);
 }
 
@@ -90,12 +66,32 @@ const char *OLYP_Title(void) {
     return olyp.phys ? olyp.phys->title : "";
 }
 
+// Whether a record key is of an event played with the plasma gun or the
+// grenade launcher (or of one this game does not know).
+static qboolean OLYP_PlasmaOrGrenadeKey(const char *key) {
+    char name[64];
+    const olyEvent_t *ev;
+    int weapons;
+
+    Q_strncpyz(name, key, sizeof(name));
+    if (strchr(name, '@')) {
+        *strchr(name, '@') = '\0';
+    }
+    ev = OLY_FindEvent(name);
+    if (!ev) {
+        return qtrue;
+    }
+    weapons = (1 << ev->weapon) | ev->loadout.weapons;
+    return (weapons & ((1 << WP_PLASMAGUN) | (1 << WP_GRENADE_LAUNCHER))) != 0;
+}
+
 // Map start: sets the preset of oly_physics and gives the rules part of this
 // map's record keys.
 void OLYP_Apply(char *rules, int size) {
     const olyPhysics_t *phys = OLY_FindPhysics(oly_physics.string);
     const olyPhysics_t *legacy;
-    char legacyHash[16], value[MAX_CVAR_VALUE_STRING];
+    char legacyHash[16], o26Rules[32], value[MAX_CVAR_VALUE_STRING];
+    qboolean weaponsChanged = qfalse;
     int i;
 
     OLYP_Restore();  // a second start without a shutdown: back to the factory's first
@@ -109,7 +105,7 @@ void OLYP_Apply(char *rules, int size) {
     }
 
     // marks saved before O-26: the factory's physics, keyed by the old list alone
-    OLYP_Hash(OLYP_LEGACY_RULES, legacyHash, sizeof(legacyHash));
+    OLYP_Hash(OLY_RULES_LEGACY, legacyHash, sizeof(legacyHash));
     trap_Cvar_VariableStringBuffer("pmove_AirControl", value, sizeof(value));
     legacy = OLY_LegacyPhysics(value);
 
@@ -118,6 +114,9 @@ void OLYP_Apply(char *rules, int size) {
         if (!strcmp(value, phys->cvars[i].value)) {
             continue;
         }
+        if (OLY_WeaponRule(phys->cvars[i].name) && atof(value) != atof(phys->cvars[i].value)) {
+            weaponsChanged = qtrue;  // the factory's plasma or grenade is not the preset's
+        }
         Q_strncpyz(olyp.savedName[olyp.numSaved], phys->cvars[i].name, sizeof(olyp.savedName[0]));
         Q_strncpyz(olyp.savedValue[olyp.numSaved], value, sizeof(olyp.savedValue[0]));
         olyp.numSaved++;
@@ -125,6 +124,10 @@ void OLYP_Apply(char *rules, int size) {
     }
     olyp.phys = phys;
     OLYP_RulesHash(rules, size);
+    // marks saved from O-26 to O-35: the preset's movement and rocket (the
+    // same cvars as now) and the factory's plasma gun and grenade launcher
+    OLYP_Hash(OLY_RULES_O26, value, sizeof(value));
+    Com_sprintf(o26Rules, sizeof(o26Rules), "%s-%s", phys->name, value);
 
     G_Printf("olympics: physics %s, %d cvars set, record keys %s\n", phys->name, olyp.numSaved, rules);
     if (legacy == phys) {
@@ -136,6 +139,14 @@ void OLYP_Apply(char *rules, int size) {
         G_Printf("olympics: marks from before O-26 (rules %s) were made with %s, not %s: left as they are\n",
                  legacyHash, legacy->name, phys->name);
     }
+    // O-35: those marks get the new rules. Where the factory's plasma gun or
+    // grenade launcher was not the preset's, the events played with them keep
+    // their old keys (other rules, apart from the new marks).
+    OLYR_AddMigration(o26Rules, rules, "O-35", weaponsChanged ? OLYP_PlasmaOrGrenadeKey : NULL);
+    G_Printf("olympics: marks from before O-35 (rules %s) are filed under %s%s\n", o26Rules, rules,
+             weaponsChanged ? ", but not plasma and grenade events: the factory's plasma gun or grenade launcher "
+                              "is not the preset's"
+                            : "");
 }
 
 // Map end: the cvars the preset changed get their values back.

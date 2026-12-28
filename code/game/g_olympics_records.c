@@ -46,9 +46,19 @@ static qboolean olyBoardsFullWarned;
 
 static olyPlayerFile_t olyFile;
 
-// O-26: keys ending in "-<from>" (made before O-26) become "-<to>"
-static char olyMigrateFrom[16];
-static char olyMigrateTo[32];
+// Keys ending in "-<from>" become "-<to>": marks from before O-26 (from is the
+// hash alone) and, since O-35, from before the plasma and grenade cvars joined
+// the rules (from is "<physics>-<hash>"). skip: keys that stay as they are.
+#define OLYR_MAX_MIGRATIONS 2
+
+static struct {
+    char from[32];
+    char to[32];
+    char label[16];  // "O-26": the log says "marks from before O-26"
+    qboolean (*skip)(const char *key);
+    int moved, files;
+} olyMigrations[OLYR_MAX_MIGRATIONS];
+static int olyNumMigrations;
 static char olyFileBuf[OLYR_FILE_MAX + 1];
 
 static const char *OLYR_Dir(olyPool_t pool) {
@@ -330,27 +340,53 @@ static int OLYR_BoardInsert(olyPool_t pool, const char *key, uint64_t steamId, c
 }
 
 void OLYR_SetMigration(const char *fromHash, const char *toRules) {
-    Q_strncpyz(olyMigrateFrom, fromHash ? fromHash : "", sizeof(olyMigrateFrom));
-    Q_strncpyz(olyMigrateTo, toRules ? toRules : "", sizeof(olyMigrateTo));
+    olyNumMigrations = 0;
+    OLYR_AddMigration(fromHash, toRules, "O-26", NULL);
 }
 
-// Gives a player's marks from before O-26 their new keys. A mark whose new
-// key the file already has is merged into it: the better score (with its
+void OLYR_AddMigration(const char *fromRules, const char *toRules, const char *label,
+                       qboolean (*skip)(const char *key)) {
+    if (!fromRules || !fromRules[0] || !toRules || !toRules[0] || !strcmp(fromRules, toRules) ||
+        olyNumMigrations >= OLYR_MAX_MIGRATIONS) {
+        return;
+    }
+    Com_Memset(&olyMigrations[olyNumMigrations], 0, sizeof(olyMigrations[0]));
+    Q_strncpyz(olyMigrations[olyNumMigrations].from, fromRules, sizeof(olyMigrations[0].from));
+    Q_strncpyz(olyMigrations[olyNumMigrations].to, toRules, sizeof(olyMigrations[0].to));
+    Q_strncpyz(olyMigrations[olyNumMigrations].label, label ? label : "", sizeof(olyMigrations[0].label));
+    olyMigrations[olyNumMigrations].skip = skip;
+    olyNumMigrations++;
+}
+
+// The new key of a mark saved under older rules (qtrue), and which migration.
+static qboolean OLYR_MigratedKey(const char *key, char *out, int size, int *which) {
+    int m;
+
+    for (m = 0; m < olyNumMigrations; m++) {
+        if (OLY_MigrateKey(key, olyMigrations[m].from, olyMigrations[m].to, out, size) &&
+            !(olyMigrations[m].skip && olyMigrations[m].skip(key))) {
+            *which = m;
+            return qtrue;
+        }
+    }
+    return qfalse;
+}
+
+// Gives a player's marks saved under older rules their new keys. A mark whose
+// new key the file already has is merged into it: the better score (with its
 // date) stays, the attempts add up. Returns how many marks it moved.
 static int OLYR_MigrateFile(olyPlayerFile_t *pf) {
     char key[OLY_KEY_LEN];
-    int i, moved = 0;
+    int i, m, moved = 0, movedBy[OLYR_MAX_MIGRATIONS] = {0};
 
-    if (!olyMigrateFrom[0]) {
-        return 0;
-    }
     for (i = 0; i < pf->numPB; i++) {
         olyPB_t *pb = &pf->pb[i], *to;
 
-        if (!OLY_MigrateKey(pb->key, olyMigrateFrom, olyMigrateTo, key, sizeof(key))) {
+        if (!OLYR_MigratedKey(pb->key, key, sizeof(key), &m)) {
             continue;
         }
         moved++;
+        movedBy[m]++;
         to = OLYR_FindPB(pf, key, qfalse);
         if (!to) {
             Q_strncpyz(pb->key, key, sizeof(pb->key));
@@ -365,6 +401,10 @@ static int OLYR_MigrateFile(olyPlayerFile_t *pf) {
         pf->numPB--;
         i--;
     }
+    for (m = 0; m < olyNumMigrations; m++) {
+        olyMigrations[m].moved += movedBy[m];
+        olyMigrations[m].files += movedBy[m] > 0;
+    }
     return moved;
 }
 
@@ -372,9 +412,12 @@ static void OLYR_RebuildPool(olyPool_t pool) {
     static char list[OLYR_LIST_MAX];
     const char *dir = OLYR_Dir(pool);
     char *name;
-    int numFiles, i, j, players = 0, migrated = 0, migratedFiles = 0;
+    int numFiles, i, j, m, players = 0;
 
     olyNumBoards[pool] = 0;
+    for (m = 0; m < olyNumMigrations; m++) {
+        olyMigrations[m].moved = olyMigrations[m].files = 0;
+    }
     numFiles = trap_FS_GetFileList(dir, ".json", list, sizeof(list));
     name = list;
     for (i = 0; i < numFiles; i++) {
@@ -383,12 +426,8 @@ static void OLYR_RebuildPool(olyPool_t pool) {
         uint64_t steamId = OLYR_IdFromFileName(pool, name);
 
         if (steamId && OLYR_Load(pool, steamId, &olyFile) == OLYR_FILE_OK) {
-            int moved = OLYR_MigrateFile(&olyFile);
-
-            if (moved) {
+            if (OLYR_MigrateFile(&olyFile)) {
                 OLYR_Save(pool, &olyFile);
-                migrated += moved;
-                migratedFiles++;
             }
             players++;
             for (j = 0; j < olyFile.numPB; j++) {
@@ -403,10 +442,13 @@ static void OLYR_RebuildPool(olyPool_t pool) {
                  pool == OLY_POOL_VERIFIED ? "verified" : pool == OLY_POOL_GUID ? "guid" : "unverified",
                  olyNumBoards[pool]);
     }
-    if (migrated) {
-        G_Printf("olympics: %d marks from before O-26 in %d %s player files now keyed %s\n", migrated,
-                 migratedFiles, pool == OLY_POOL_VERIFIED ? "verified" : pool == OLY_POOL_GUID ? "guid" : "unverified",
-                 olyMigrateTo);
+    for (m = 0; m < olyNumMigrations; m++) {
+        if (olyMigrations[m].moved) {
+            G_Printf("olympics: %d marks from before %s in %d %s player files now keyed %s\n", olyMigrations[m].moved,
+                     olyMigrations[m].label, olyMigrations[m].files,
+                     pool == OLY_POOL_VERIFIED ? "verified" : pool == OLY_POOL_GUID ? "guid" : "unverified",
+                     olyMigrations[m].to);
+        }
     }
 }
 

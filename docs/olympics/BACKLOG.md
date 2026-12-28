@@ -522,13 +522,49 @@ Found by O-32, the first real user of the targets (O-28). Each one needed shared
 - The start flag on each aim spot.
 - The bots looking up and down (flickrail high targets, skeet, flyingtarget with rockets).
 
-## O-35 Physics presets cover plasma and grenade; new events in the playlist — backlog
+## O-35 Physics presets cover plasma and grenade; new events in the playlist — in progress (presets and health cap done; playlist and bot pitch open)
 
 Found by O-31.
-- The `oly_physics` presets (O-26) and the record rules hash set the rocket's knockback but not the plasma gun's or the grenade's: those come from the factory, so an admin changing them mixes marks. Add `g_knockback_pg(_self)`, `g_splashdamage_pg`, `g_splashradius_pg`, `g_velocity_pg`, `weapon_reload_pg` and the `_gl` ones to both presets (VQ3 and CPM values) and to the hash. Records of the O-31 events are new, so no migration.
+- **Done (below):** the `oly_physics` presets (O-26) and the record rules hash set the rocket's knockback but not the plasma gun's or the grenade's: those come from the factory, so an admin changing them mixes marks. Add `g_knockback_pg(_self)`, `g_splashdamage_pg`, `g_splashradius_pg`, `g_velocity_pg`, `weapon_reload_pg` and the `_gl` ones to both presets (VQ3 and CPM values) and to the hash. Records of the O-31 events are new, so no migration.
 - The new events (O-29 to O-32) are not in `oly_playlist` yet: they are played with `oly_event`. Once tried by hand, add them, maybe one playlist per family. Decide with the user.
 - Bot pilots can't set pitch (`OLY_BotCommand` resets it after the pilot): see O-34. With pitch, `rjlong` and `rjtunnel` pilots are cheap.
-- Found by O-30: `OLY_ApplyLoadout`/`OLY_FillHealth` give 100 health even to handicapped bots (max health 50), whose health then ticks down. Cap the fill at `STAT_MAX_HEALTH`. `drop` detects falls by `MOD_FALLING` meanwhile.
+- **Done (below):** found by O-30: `OLY_ApplyLoadout`/`OLY_FillHealth` give 100 health even to handicapped bots (max health 50), whose health then ticks down. Cap the fill at `STAT_MAX_HEALTH`. `drop` detects falls by `MOD_FALLING` meanwhile.
+
+### Done: plasma and grenade in the presets
+
+Both presets set 50 cvars now (11 new), and the rules hash covers 58 (the same 11 added at the end). VQ3 takes Quake 3's values (`fire_plasma`/`fire_grenade`: splash 15 within 20, grenade at 700; Quake 3's knockback is the damage, so every scale is 1). CPM takes Quake Live's `race` factory (`scripts/factories.txt` in pak00) as its rocket already did: CPMA's own weapon changes are not modelled, and the CPM marks saved so far (Titan and smoke run `race`) were made with exactly these values.
+
+| cvar | engine default | QL `race` | VQ3 | CPM |
+|---|---|---|---|---|
+| `g_knockback_pg` (others) | 1.10 | 1.25 | 1 | 1.25 |
+| `g_knockback_pg_self` | 1.30 | 1.30 | 1 | 1.30 |
+| `g_splashdamage_pg` | 15 | 15 | 15 | 15 |
+| `g_splashradius_pg` | 20 | 32 | 20 | 32 |
+| `g_velocity_pg` | 2000 | 2000 | 2000 | 2000 |
+| `weapon_reload_pg` | 100 | 100 | 100 | 100 |
+| `g_knockback_gl` (also yourself: there is no `_gl_self`) | 1.10 | 1.10 | 1 | 1.10 |
+| `g_splashdamage_gl` | 100 | 100 | 100 | 100 |
+| `g_splashradius_gl` | 150 | 150 | 150 | 150 |
+| `g_velocity_gl` | 700 | 800 | 700 | 800 |
+| `weapon_reload_gl` | 800 | 800 | 800 | 800 |
+
+Left to the factory: `g_damage_pg/gl` (direct hits; no event hits itself directly), `g_accelFactor_pg`, `weapon_gravity_pg` (no factory sets them).
+
+- **Code:** the rule list moved to `g_olympics_physics.h` (`olyRuleCvars`, `OLY_RULES_LEGACY` 46, `OLY_RULES_O26` 47, `OLY_WeaponRule`), so the test sees it. The map start log says `olympics: physics cpm, N cvars set, record keys cpm-<hash>`, then `olympics: marks from before O-35 (rules cpm-<O-26 hash>) are filed under cpm-<hash>`.
+- **Migration, decided:** the hash changes for every event, and the marks saved so far were set today on test servers, but the O-26 machinery made it cheap, so they move. At map start the game also hashes the O-26 list (the first 47 cvars: the preset's movement and rocket, the same values as now) and `OLYR_AddMigration` files keys ending in `#r<N>-<physics>-<that hash>` under the new rules (merged as in O-26, `.bak` first; log `olympics: N marks from before O-35 in M ... player files now keyed ...`). The marks of the plasma and grenade events (`pcheight`, `pctime`, `pcledges`, `gjlong`, `gjplatform`, `rpcombo`, by the event's weapon and loadout) only move when the factory's plasma and grenade cvars were the preset's: true for CPM on `race`, false for VQ3, whose plasma and grenade marks keep their old keys (other rules, never ranked against the new ones). `OLYR_SetMigration` now clears a list of up to two migrations; a pre-O-26 mark goes straight to the new rules.
+- **The O-31 events under both presets** (estimates with `G_Damage`'s numbers, not played): CPM is the factory O-31 was designed on, so nothing changes. VQ3:
+  - plasma climbs: a point-blank bolt by your feet pushes 15 × 1 × 5 × 0.95 ≈ 72 u/s up, 10 a second: 716 u/s² against gravity 800 (CPM: 19 × 5 × 0.95 ≈ 91, 906 u/s², it climbs). So a VQ3 plasma climb only slows the fall: from a jump (270 u/s) a perfect climb tops out near 270²/(2 × 84) ≈ 430 u, 13.5 m, after 3 s. `pcheight` still scores (much lower than CPM: kept apart anyway). `pctime` (24 m wall, no rest) is impossible in VQ3. `pcledges` (ledge at 8 m, overhangs at 16 and 24 m to stand on) and `rpcombo` (20 m wall, rockets for the climb's start) look possible.
+  - grenades: a grenade at your feet with a jump gives 270 + 500 = 770 u/s, about 11.6 m (CPM 820 u/s, 13 m): `gjplatform`'s 8 m and 8 m more are in reach, `gjlong` throws at 700.
+  - Not changed: one venue serves both physics, and a lower `pctime` wall would make it trivial in CPM. Options for the user after trying it on Titan: leave `pctime` out of VQ3 playlists, or a VQ3 station with a lower top. Also seen: armour over max health (200, 150) ticks down 1 a second during an attempt (`ClientTimerActions`), so a 2-minute climb loses up to 120 of it; not changed.
+
+### Done: health cap
+
+`OLY_LoadoutHealth` (g_olympics_marks.h): the loadout's health (100 when the event sets none), never over `STAT_MAX_HEALTH` (a handicap of 50 gives 50). `OLY_ApplyLoadout` and `OLY_FillHealth` use it, so a handicapped bot's health no longer ticks down from 100 between attempts.
+
+### Tests
+
+- **`tests/olympics_records_regression.c`:** every cvar a preset sets is in the rules (but `g_knockback_rl` and `g_knockback_z`, pushes on others), the 11 new rules are in both presets, the list positions of the O-26 and legacy hashes, the VQ3 and CPM values above, `OLY_MigrateKey` on `<physics>-<hash>` keys; a planted O-26-era file: a VQ3 migration with a skip moves the long jump and leaves the plasma mark and the other physics' keys; a CPM one with both migrations moves a pre-O-26 mark straight to the new rules; a third migration is not kept, the same rules or none move nothing. `OLY_LoadoutHealth` with and without a handicap. Red once: without the 11 rules (`preset vq3 sets g_knockback_pg, which is not in the record rules`), without CPM's plasma and grenade (`same cvar count`), with no health cap (`handicap caps the loadout health`).
+- **smoke.sh:** plants O-26-era long jump and `pctime` marks under the logged O-26 rules: after `map_restart` both are filed under the new rules on CPM (race factory), only the long jump on VQ3.
 
 ## O-36 Bot pilots for the weapon events; smoke margins — backlog
 
