@@ -1,6 +1,8 @@
 // Olympics, jump events: long jump, jump pad long jump, strafe speed, strafe
-// jump and rocket high jump. New jump events (O-30) go here too: their frame
-// function, their bot pilot if any, and a line in olyEventsJump[] at the end.
+// jump and rocket high jump; and the movement jumps of O-30 (circle jump,
+// ramp jump, trampolines, controlled fall), in the park's jump venue
+// (misc/olympics/stadium/venues/jumps.py). Each event: its frame function,
+// its bot pilot if any, and a line in olyEventsJump[] at the end.
 
 #include "g_olympics_local.h"
 
@@ -430,6 +432,470 @@ static void OLY_BotLongJump(gentity_t *ent, olyClient_t *oc, usercmd_t *ucmd, fl
 
 /*
 ==============================================================================
+O-30, movement jumps: circle jump, ramp jump, trampolines, controlled fall
+==============================================================================
+*/
+
+// The numbers are in docs/olympics/BACKLOG.md (O-30); the pure rules
+// (OLY_CircleJumpStep, OLY_RampStep, OLY_PadStep, OLY_TrampolinePoints,
+// OLY_DropLanding) in g_olympics_marks.h. The trampoline pads and the drop
+// platforms are the station's gates: a point on top (standing height) and
+// half the side as the width.
+#define MJ_BACK_WAIT    2000   // after a try, ms standing still far from the start before going back to it
+#define MJ_BACK_FAR     256.0f // ... far: this much away from the start, or 32 below it (the spawns are nearer)
+#define MJ_TRAMP_AIR    10000  // trampolines: ms from the first pad to the landing, at most
+#define MJ_DROP_STOP    5000   // drop: ms standing still on a platform that end the try there
+#define MJ_DROP_TRY     60000  // drop: ms a try may take
+#define MJ_PAD_MARGIN   48.0f  // trampolines: how far past a pad's side a touch still names that pad
+
+// What a movement jump keeps besides olyClient_t.
+typedef struct {
+    int prevPad;      // trampolines: the jump pad touched last frame (entity number, 0: none)
+    int nextPad;      // trampolines: the pad due next (0 to the station's gates)
+    int level;        // drop: the platform stood on (0: the top)
+    int startHealth;  // drop: health when the try started
+} mjClient_t;
+
+static mjClient_t mjClients[MAX_CLIENTS];
+
+static mjClient_t *MJ_Client(const gentity_t *ent) {
+    return &mjClients[ent - g_entities];
+}
+
+// After a try (or arriving anywhere), standing still away from the start
+// for a moment takes the player back to it: the pits and the bottom of the
+// tower are a long walk from the start. Returns qtrue when it did.
+static qboolean MJ_BackToStart(gentity_t *ent, olyClient_t *oc) {
+    const float *o = ent->client->ps.origin;
+
+    if (oc->state != ATT_IDLE || !oc->stillSince || level.time - oc->stillSince < MJ_BACK_WAIT ||
+        (OLY_Dist2D(o, oly.station.start.origin) <= MJ_BACK_FAR && o[2] > oly.station.start.origin[2] - 32)) {
+        return qfalse;
+    }
+    ClientSpawn(ent);
+    return qtrue;
+}
+
+// A mark: the landing flag (when there is a landing), a line for everyone.
+static void MJ_Mark(gentity_t *ent, olyClient_t *oc, int score, const vec3_t landing, const char *extra) {
+    char what[128];
+    int flags;
+
+    if (landing) {
+        OLY_LandMark(oc, landing, oly.station.mark.yaw);
+    }
+    flags = OLY_Result(ent, oc, score);
+    Com_sprintf(what, sizeof(what), "^3%s^7%s%s", OLY_FormatScore(oly.event->name, score), extra ? extra : "",
+                (flags & OLYR_NEW_RECORD) ? "  ^2NEW RECORD" : (flags & OLYR_NEW_PB) ? "  ^2NEW PB" : "");
+    OLY_AnnounceJump(ent, what, score, NULL);
+}
+
+// The landing of a circle jump or a ramp jump: past the line (the station's
+// mark), inside the pit (its width either side), at landZ. One jump only.
+static void MJ_Airborne(gentity_t *ent, olyClient_t *oc, qboolean onGround, float landZ, const char *before) {
+    gclient_t *cl = ent->client;
+    const olyPoint_t *line = &oly.station.mark;
+    float dist = OLY_LineDist(line, cl->ps.origin);
+
+    if (onGround) {
+        if (dist <= 0) {
+            OLY_JumpFoul(ent, oc, before, 0, qtrue);
+        } else if (fabs(OLY_LineSide(line, cl->ps.origin)) > oly.station.width ||
+                   fabs(cl->ps.origin[2] - landZ) > 1.0f) {
+            OLY_JumpFoul(ent, oc, "landed outside the pit", dist, qtrue);
+        } else {
+            MJ_Mark(ent, oc, OLY_UnitsToScore(dist), cl->ps.origin, NULL);
+        }
+    } else if (oc->prevVelZ <= 0 && cl->ps.velocity[2] > 0) {
+        OLY_JumpFoul(ent, oc, "one jump only: release jump before landing", dist, qtrue);
+    } else if (level.time - oc->startTime > OLY_JUMP_AIR_TIME) {
+        OLY_JumpFoul(ent, oc, "too long in the air", dist, qfalse);
+    }
+}
+
+// Circle jump: stand still at the start flag (just behind the line, a wall
+// behind), then one jump. The first time the player leaves the ground is
+// the jump; it must be a jump, from behind the line, after at most
+// OLY_CJ_RUNUP units of movement. The distance is from the line to the
+// landing, in the pit at the take-off height.
+static void MJ_CircleJump(gentity_t *ent, olyClient_t *oc, qboolean onGround, float hspeed) {
+    gclient_t *cl = ent->client;
+
+    switch (oc->state) {
+    case ATT_IDLE:
+        if (MJ_BackToStart(ent, oc)) {
+            break;
+        }
+        if (OLY_ReadyToArm(ent, oc)) {
+            oc->state = ATT_ARMED;
+            oc->runDist = 0;
+            OLY_ClearLandMark(oc);
+            OLY_CenterPrint(ent - g_entities, "Ready: one circle jump over the line\n(8 m of movement at most)");
+        }
+        break;
+    case ATT_ARMED:
+        if (OLY_BehindStart(ent)) {
+            OLY_Foul(ent, oc, "back behind the start: stand at the start flag again");
+            break;
+        }
+        oc->runDist += OLY_Dist2D(cl->ps.origin, oc->prevOrigin);
+        switch (OLY_CircleJumpStep(oc->runDist, OLY_LineDist(&oly.station.mark, cl->ps.origin), onGround,
+                                   oc->wasOnGround, cl->ps.velocity[2])) {
+        case OLY_CJ_STEPPED:
+            OLY_JumpFoul(ent, oc, "stepped on the line", 0, qfalse);
+            break;
+        case OLY_CJ_LONG:
+            OLY_Foul(ent, oc, "more than 8 m of run-up: stand still and try again");
+            break;
+        case OLY_CJ_NOJUMP:
+            OLY_Foul(ent, oc, "you left the ground without jumping");
+            break;
+        case OLY_CJ_JUMP:
+            oc->state = ATT_AIRBORNE;
+            oc->startTime = oc->lastGroundTime;
+            VectorCopy(oc->lastGroundOrigin, oc->takeoff);
+            break;
+        default:
+            break;
+        }
+        break;
+    case ATT_AIRBORNE:
+        MJ_Airborne(ent, oc, onGround, oc->takeoff[2], "landed before the line");
+        break;
+    default:
+        OLY_ResetAttempt(oc);
+        break;
+    }
+}
+
+// Ramp jump: stand at the start flag, run up (hops are fine), up the ramp
+// and off its top edge (the station's mark). The flight that goes past the
+// edge must start on the ramp; the distance is from the edge to the landing
+// in the pit below, at the runway's height.
+static void MJ_RampJump(gentity_t *ent, olyClient_t *oc, qboolean onGround, float hspeed) {
+    gclient_t *cl = ent->client;
+    const olyPoint_t *edge = &oly.station.mark;
+    float rise;
+
+    switch (oc->state) {
+    case ATT_IDLE:
+        if (MJ_BackToStart(ent, oc)) {
+            break;
+        }
+        if (OLY_ReadyToArm(ent, oc)) {
+            oc->state = ATT_ARMED;
+            OLY_ClearLandMark(oc);
+            OLY_CenterPrint(ent - g_entities, "Ready: run up the ramp and jump off its top edge");
+        }
+        break;
+    case ATT_ARMED:
+        if (OLY_BehindStart(ent)) {
+            OLY_Foul(ent, oc, "back behind the start: stand at the start flag again");
+            break;
+        }
+        rise = (onGround ? cl->ps.origin[2] : oc->lastGroundOrigin[2]) - oly.station.start.origin[2];
+        switch (OLY_RampStep(OLY_LineDist(edge, cl->ps.origin), onGround, rise,
+                             fabs(OLY_LineSide(edge, cl->ps.origin)) > oly.station.width)) {
+        case OLY_RAMP_JUMP:
+            oc->state = ATT_AIRBORNE;
+            oc->startTime = oc->lastGroundTime;
+            VectorCopy(oc->lastGroundOrigin, oc->takeoff);
+            break;
+        case OLY_RAMP_NOTRAMP:
+            OLY_JumpFoul(ent, oc, "take off from the ramp, not the runway", 0, qfalse);
+            break;
+        case OLY_RAMP_WIDE:
+            OLY_JumpFoul(ent, oc, "go off the ramp's top edge, not beside it", 0, qfalse);
+            break;
+        case OLY_RAMP_AROUND:
+            OLY_Foul(ent, oc, "go up the ramp, not round it");
+            break;
+        default:
+            break;
+        }
+        break;
+    case ATT_AIRBORNE:
+        MJ_Airborne(ent, oc, onGround, oly.station.start.origin[2], "landed before the edge");
+        break;
+    default:
+        OLY_ResetAttempt(oc);
+        break;
+    }
+}
+
+// Trampolines: stand at the start flag and run onto the first pad. Each pad
+// throws the player a little off the next one, so every hop needs steering
+// in the air. Every pad in order, then the landing on the target (the
+// station's mark): points by its distance to the centre. Touching the
+// ground before, or a pad out of order, is a foul.
+static void MJ_Trampoline(gentity_t *ent, olyClient_t *oc, qboolean onGround, float hspeed) {
+    gclient_t *cl = ent->client;
+    mjClient_t *mc = MJ_Client(ent);
+    int padEnt = cl->ps.jumppad_ent;
+    int numPads = oly.station.numGates;
+    int pad = -1, step = 0;
+    char why[64];
+
+    if (padEnt && padEnt != mc->prevPad) {
+        pad = OLY_PadUnder(oly.station.gates, numPads, cl->ps.origin, MJ_PAD_MARGIN);
+        step = OLY_PadStep(pad, oc->state == ATT_RUNNING ? mc->nextPad : 0);
+    }
+    mc->prevPad = padEnt;
+
+    switch (oc->state) {
+    case ATT_IDLE:
+        if (MJ_BackToStart(ent, oc)) {
+            break;
+        }
+        if (OLY_ReadyToArm(ent, oc)) {
+            oc->state = ATT_ARMED;
+            OLY_ClearLandMark(oc);
+            OLY_CenterPrint(ent - g_entities, va("Ready: run onto the first pad\n%d pads, then the target", numPads));
+        }
+        break;
+    case ATT_ARMED:
+        if (OLY_BehindStart(ent)) {
+            OLY_Foul(ent, oc, "back behind the start: stand at the start flag again");
+        } else if (step > 0) {
+            oc->state = ATT_RUNNING;
+            oc->startTime = level.time;
+            mc->nextPad = 1;
+        } else if (step < 0) {
+            OLY_Foul(ent, oc, "start on the first pad");
+        }
+        break;
+    case ATT_RUNNING:
+        if (step > 0) {
+            mc->nextPad++;
+            OLY_CenterPrint(ent - g_entities, mc->nextPad < numPads ? va("Pad %d of %d", mc->nextPad, numPads) :
+                                                                       "Now the target!");
+        } else if (step < 0) {
+            Com_sprintf(why, sizeof(why), "skipped pad %d", mc->nextPad + 1);
+            OLY_JumpFoul(ent, oc, why, 0, qtrue);
+        } else if (onGround && !padEnt) {
+            if (mc->nextPad < numPads) {
+                Com_sprintf(why, sizeof(why), "missed pad %d", mc->nextPad + 1);
+                OLY_JumpFoul(ent, oc, why, 0, qtrue);
+            } else {
+                float dist = OLY_Dist2D(cl->ps.origin, oly.station.mark.origin);
+                int points = fabs(cl->ps.origin[2] - oly.station.mark.origin[2]) <= 2 ?
+                             OLY_TrampolinePoints(dist) : 0;
+
+                if (points > 0) {
+                    Com_sprintf(why, sizeof(why), "  (%.1f m from the centre)", dist / OLY_UNITS_PER_METER);
+                    MJ_Mark(ent, oc, points, cl->ps.origin, why);
+                } else {
+                    OLY_JumpFoul(ent, oc, "landed outside the rings", 0, qtrue);
+                }
+            }
+        } else if (level.time - oc->startTime > MJ_TRAMP_AIR) {
+            OLY_JumpFoul(ent, oc, "too long in the air", 0, qfalse);
+        }
+        break;
+    default:
+        OLY_ResetAttempt(oc);
+        break;
+    }
+}
+
+// Controlled fall: the end of a try. The lowest platform reached is the
+// mark; none is a foul.
+static void MJ_DropEnd(gentity_t *ent, olyClient_t *oc, const char *why) {
+    mjClient_t *mc = MJ_Client(ent);
+    char extra[96];
+
+    if (mc->level <= 0) {
+        Com_sprintf(extra, sizeof(extra), "^1No mark:^7 %s", why);
+        OLY_CenterPrint(ent - g_entities, extra);
+        Com_sprintf(extra, sizeof(extra), "^1foul^7 (%s)", why);
+        OLY_AnnounceJump(ent, extra, OLY_NO_SCORE, why);
+        OLY_ResetAttempt(oc);
+        return;
+    }
+    Com_sprintf(extra, sizeof(extra), "  (%s)", why);
+    MJ_Mark(ent, oc, mc->level * 1000, NULL, extra);
+}
+
+// Controlled fall: stand at the start flag on top of the tower and step off
+// onto the platform below, then the next, down the tower. Falls hurt here
+// (the loadout): a landing that costs health, or one anywhere but on the
+// next platform, ends the try. The platforms are the station's gates, top
+// to bottom; the mark is the lowest one reached.
+static void MJ_Drop(gentity_t *ent, olyClient_t *oc, qboolean onGround, float hspeed) {
+    gclient_t *cl = ent->client;
+    mjClient_t *mc = MJ_Client(ent);
+    int n = oly.station.numGates;
+    qboolean hurt;
+    char why[64];
+
+    switch (oc->state) {
+    case ATT_IDLE:
+        if (MJ_BackToStart(ent, oc)) {
+            break;
+        }
+        if (OLY_ReadyToArm(ent, oc)) {
+            oc->state = ATT_ARMED;
+            OLY_CenterPrint(ent - g_entities, "Ready: step off onto the platform below\nWalk off, don't jump");
+        }
+        break;
+    case ATT_ARMED:
+        if (!onGround) {
+            oc->state = ATT_RUNNING;
+            oc->startTime = level.time;
+            mc->level = 0;
+            mc->startHealth = cl->ps.stats[STAT_HEALTH];
+        }
+        break;
+    case ATT_RUNNING:
+        hurt = cl->ps.stats[STAT_HEALTH] < mc->startHealth;
+        if (onGround && !oc->wasOnGround) {
+            switch (OLY_DropLanding(oly.station.gates, n, mc->level, cl->ps.origin, oly.station.start.origin[2])) {
+            case OLY_DROP_NEXT:
+                if (hurt) {
+                    Com_sprintf(why, sizeof(why), "the landing on platform %d hurt you", mc->level + 1);
+                    MJ_DropEnd(ent, oc, why);
+                } else if (++mc->level >= n) {
+                    MJ_DropEnd(ent, oc, "the bottom!");
+                } else {
+                    OLY_CenterPrint(ent - g_entities, va("Platform %d of %d", mc->level, n));
+                }
+                return;
+            case OLY_DROP_SAME:
+                if (hurt) {
+                    MJ_DropEnd(ent, oc, "the landing hurt you");
+                } else if (mc->level == 0) {
+                    oc->state = ATT_ARMED;  // a hop on the top: not started yet
+                }
+                return;
+            default:
+                Com_sprintf(why, sizeof(why), "missed platform %d", mc->level + 1);
+                MJ_DropEnd(ent, oc, why);
+                return;
+            }
+        }
+        if (hurt) {
+            MJ_DropEnd(ent, oc, "the fall hurt you");
+        } else if (onGround && oc->stillSince && level.time - oc->stillSince >= MJ_DROP_STOP) {
+            MJ_DropEnd(ent, oc, "stopped");
+        } else if (level.time - oc->startTime > MJ_DROP_TRY) {
+            MJ_DropEnd(ent, oc, "time is up");
+        }
+        break;
+    default:
+        OLY_ResetAttempt(oc);
+        break;
+    }
+}
+
+// Bot pilots of the movement jumps: walk from a spawn to the start flag.
+// Further away (in a pit, below the tower) stand still: MJ_BackToStart
+// takes the bot back.
+static void MJ_BotToStart(gentity_t *ent, usercmd_t *ucmd, float *yaw) {
+    const float *o = ent->client->ps.origin;
+    const float *s = oly.station.start.origin;
+    float d = OLY_Dist2D(o, s);
+
+    if (d > 24 && d <= MJ_BACK_FAR && fabs(o[2] - s[2]) < 32) {
+        *yaw = OLY_AimYawTo(o, s);
+        ucmd->forwardmove = 64;
+    } else {
+        *yaw = oly.station.start.yaw;
+    }
+}
+
+// In the air: push toward aim, so the landing at height z comes down on it.
+static void MJ_BotSteer(gentity_t *ent, const vec3_t aim, float z, usercmd_t *ucmd, float *yaw) {
+    gclient_t *cl = ent->client;
+    float land[2], dx, dy;
+
+    if (!OLY_LandingPoint(cl->ps.origin, cl->ps.velocity, z, cl->ps.gravity, land)) {
+        return;
+    }
+    dx = aim[0] - land[0];
+    dy = aim[1] - land[1];
+    if (dx * dx + dy * dy > 8 * 8) {
+        *yaw = (float)(atan2(dy, dx) * 180.0 / M_PI);
+        ucmd->forwardmove = 127;
+    }
+}
+
+// Circle jump and ramp jump: run straight down the station (no circle: a
+// plain standing jump at the line, or a jump near the ramp's top) and jump
+// just before the line or the edge, early by the bot's skill (at the circle
+// jump's line by less: the start is only 2 m behind it).
+static void MJ_BotJump(gentity_t *ent, olyClient_t *oc, usercmd_t *ucmd, float *yaw) {
+    gclient_t *cl = ent->client;
+    const float *v = cl->ps.velocity;
+    float frameSec = level.frametime > 0 ? level.frametime / 1000.0f : 0.05f;
+    float speed = sqrt(v[0] * v[0] + v[1] * v[1]);
+    qboolean onGround = cl->ps.groundEntityNum != ENTITYNUM_NONE;
+    qboolean ramp = !strcmp(oly.event->name, "rampjump");
+
+    if (oc->state != ATT_ARMED && oc->state != ATT_AIRBORNE) {
+        oc->botDrawn = qfalse;
+        MJ_BotToStart(ent, ucmd, yaw);
+        return;
+    }
+    *yaw = oly.station.start.yaw;
+    ucmd->forwardmove = 127;
+    if (oc->state == ATT_ARMED && onGround &&
+        (!ramp || cl->ps.origin[2] - oly.station.start.origin[2] >= OLY_RAMP_MIN_RISE) &&
+        OLY_BotJumpNow(OLY_LineDist(&oly.station.mark, cl->ps.origin) +
+                           OLY_BotErr(ent, oc, ramp ? OLY_BOT_JUMP_ERROR : 24.0f, qtrue),
+                       speed, frameSec)) {
+        ucmd->upmove = 127;
+    }
+}
+
+// Trampolines: run onto the first pad, then steer each hop onto the next
+// pad, and the last onto the target's centre.
+static void MJ_BotTrampoline(gentity_t *ent, olyClient_t *oc, usercmd_t *ucmd, float *yaw) {
+    mjClient_t *mc = MJ_Client(ent);
+    vec3_t aim;
+
+    switch (oc->state) {
+    case ATT_ARMED:
+        *yaw = oly.station.start.yaw;
+        ucmd->forwardmove = 127;
+        break;
+    case ATT_RUNNING:
+        if (mc->nextPad < oly.station.numGates) {
+            VectorCopy(oly.station.gates[mc->nextPad].origin, aim);
+            MJ_BotSteer(ent, aim, aim[2] + 16, ucmd, yaw);  // the pad's trigger takes the player 16 above it
+        } else {
+            VectorCopy(oly.station.mark.origin, aim);
+            MJ_BotSteer(ent, aim, aim[2], ucmd, yaw);
+        }
+        break;
+    default:
+        MJ_BotToStart(ent, ucmd, yaw);
+        break;
+    }
+}
+
+// Controlled fall: walk off toward the next platform's centre (never jump),
+// steer down onto it.
+static void MJ_BotDrop(gentity_t *ent, olyClient_t *oc, usercmd_t *ucmd, float *yaw) {
+    gclient_t *cl = ent->client;
+    mjClient_t *mc = MJ_Client(ent);
+    const olyGate_t *next;
+    int level = oc->state == ATT_RUNNING ? mc->level : 0;
+
+    if ((oc->state != ATT_ARMED && oc->state != ATT_RUNNING) || level >= oly.station.numGates) {
+        MJ_BotToStart(ent, ucmd, yaw);
+        return;
+    }
+    next = &oly.station.gates[level];
+    if (cl->ps.groundEntityNum != ENTITYNUM_NONE) {
+        *yaw = OLY_AimYawTo(cl->ps.origin, next->origin);
+        ucmd->forwardmove = 127;
+    } else {
+        MJ_BotSteer(ent, next->origin, next->origin[2], ucmd, yaw);
+    }
+}
+
+/*
+==============================================================================
 Rules and briefs that depend on the round
 ==============================================================================
 */
@@ -500,5 +966,42 @@ const olyEvent_t olyEventsJump[] = {
      .version = 2, .higherIsBetter = qtrue, .mapScoped = qtrue, .weapon = WP_GAUNTLET, .unit = "m",
      .frame = OLY_LongJump, .markName = "line", .station = OLY_STATION_REQUIRED, .courseRules = qtrue,
      .decimals = 2, .bot = OLY_BotLongJump},
+    // O-30, movement jumps
+    {.name = "circlejump", .category = "jump", .title = "Circle jump",
+     .brief = "From standing, one circle jump over the line.",
+     .rules = "Stand still at the start flag, then one jump: the first time you leave the ground. Take off behind "
+              "the line after at most 8 m of movement; the distance from the line to where you land counts. Land "
+              "in the pit, at take-off height.",
+     .howto = "Start side-on: forward+strafe, turn 90 degrees to the line, jump.",
+     .version = 1, .higherIsBetter = qtrue, .mapScoped = qtrue, .weapon = WP_GAUNTLET, .unit = "m",
+     .frame = MJ_CircleJump, .markName = "line", .station = OLY_STATION_REQUIRED, .decimals = 2,
+     .bot = MJ_BotJump},
+    {.name = "rampjump", .category = "jump", .title = "Ramp jump",
+     .brief = "Run up the ramp, jump off its top edge, land in the pit.",
+     .rules = "Stand at the start flag and run up (hops are fine), up the ramp and off its top edge. The flight "
+              "must start on the ramp; the distance from the edge to where you land in the pit counts. Going "
+              "round the ramp or past the side of its edge is a foul.",
+     .howto = "Jump near the top of the ramp: with CPM the slope adds to the jump.",
+     .version = 1, .higherIsBetter = qtrue, .mapScoped = qtrue, .weapon = WP_GAUNTLET, .unit = "m",
+     .frame = MJ_RampJump, .markName = "edge", .station = OLY_STATION_REQUIRED, .decimals = 2,
+     .bot = MJ_BotJump},
+    {.name = "trampoline", .category = "jump", .title = "Trampolines",
+     .brief = "Bounce from pad to pad, then land on the target's centre.",
+     .rules = "Stand at the start flag and run onto the first pad. Each pad throws you a little off the next: "
+              "steer in the air to land on all 5 in order. On the target, the middle ring scores 10 points, one "
+              "less each ring out. Touching the ground before is a foul.",
+     .howto = "In the air, hold a move key toward the pad: you drift that way.",
+     .version = 1, .higherIsBetter = qtrue, .mapScoped = qtrue, .weapon = WP_GAUNTLET, .unit = "points",
+     .frame = MJ_Trampoline, .markName = "target", .station = OLY_STATION_REQUIRED, .courseRules = qtrue,
+     .decimals = 0, .bot = MJ_BotTrampoline},
+    {.name = "drop", .category = "movement", .title = "Controlled fall",
+     .brief = "Step down the tower, platform to platform, unhurt.",
+     .rules = "Stand at the start flag on top of the tower and step off onto the platform below, then the next: "
+              "8 levels, each smaller and further. Falls hurt here: a landing that costs health, or missing a "
+              "platform, ends the try. The lowest platform reached counts.",
+     .howto = "Walk off, never jump: the extra height makes the landing hurt.",
+     .version = 1, .higherIsBetter = qtrue, .mapScoped = qtrue, .weapon = WP_GAUNTLET, .unit = "levels",
+     .frame = MJ_Drop, .markName = "bottom", .station = OLY_STATION_REQUIRED, .decimals = 0,
+     .bot = MJ_BotDrop, .loadout = {.fallDamage = qtrue}},
     OLY_EVENTS_END
 };
