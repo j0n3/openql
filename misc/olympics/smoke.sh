@@ -428,8 +428,8 @@ circlejump          4000   8000    5.8-6.3 m: a plain standing jump, 6.75 m at m
 rampjump            7000   16000   9.5-11.7 m: from a 6 m edge at running speed
 trampoline          1000   10000   1 to 10 points
 drop                1000   8000    1 to 8 levels
-rjlong              RJLONG_BOUNDS
-rjtunnel            RJTUNNEL_BOUNDS
+rjlong              9000   14500   11.1 m VQ3, 12.1 m CPM: one rocket from standing, back to the field
+rjtunnel            15000  31000   18.2 m/s VQ3, 26.1 m/s CPM: a rocket jump at each landing, 5 rockets
 '
 # in_bounds name value...: every value is in name's range (a name not in the
 # table fails)

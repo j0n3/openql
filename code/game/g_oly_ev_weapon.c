@@ -39,10 +39,11 @@ static qboolean OLY_WpnOwnPush(gentity_t *targ, gentity_t *inflictor, gentity_t 
            inflictor->s.weapon < WP_NUM_WEAPONS && (weapons & (1 << inflictor->s.weapon));
 }
 
-// The attempt's own rocket: fired after it started (a rocket's pre-step is under 100 ms).
+// The attempt's own rocket: fired after it started. Not by its trTime: an
+// exploding missile's G_SetOrigin clears that before the splash (O-36).
 static qboolean OLY_WpnAttemptRocket(olyClient_t *oc, gentity_t *targ, gentity_t *inflictor, gentity_t *attacker) {
     return oc->state == ATT_RUNNING && OLY_WpnOwnPush(targ, inflictor, attacker, 1 << WP_ROCKET_LAUNCHER) &&
-           inflictor->s.pos.trTime + 100 >= oc->startTime;
+           inflictor->spawnTime >= oc->startTime;
 }
 
 // A jump measured from the line: a foul everyone hears about, with the distance when it went past the line.
