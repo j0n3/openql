@@ -137,6 +137,8 @@ static unsigned NameToAFunc( const char *funcname )
 
 static int NameToSrcBlendMode( const char *name )
 {
+	name = R_OpaqueTargetBlendName( name );	// R-03, tr_dstalpha.h
+
 	if ( !Q_stricmp( name, "GL_ONE" ) )
 	{
 		return GLS_SRCBLEND_ONE;
@@ -180,6 +182,8 @@ static int NameToSrcBlendMode( const char *name )
 
 static int NameToDstBlendMode( const char *name )
 {
+	name = R_OpaqueTargetBlendName( name );	// R-03, tr_dstalpha.h
+
 	if ( !Q_stricmp( name, "GL_ONE" ) )
 	{
 		return GLS_DSTBLEND_ONE;
