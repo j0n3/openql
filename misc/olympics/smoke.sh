@@ -74,7 +74,7 @@ if [ "$stations" = 0 ]; then
 else
     events=${SMOKE_EVENTS:-"longjump strafe rjhigh strafejump timetrial sprint platforms icefall hurdles padjump
         flickrail runrail skeet lgtrack rocketmove raildist flyingtarget $weapon_events
-        run bhopcurve slalom obstacles iceline icecircuit"}
+        run bhopcurve slalom obstacles iceline icecircuit pentathlon relay teamtrial"}
     rounds=${SMOKE_ROUNDS:-"longjump:clock sprint:next icefall:next rjlong:next"}
 fi
 # O-30: the movement jumps, in the park's jump venue
@@ -158,7 +158,9 @@ fi
 # The game modules come from the build's iobin.pk3 (linked into the staged
 # basepath); the engine extracts them into the temporary homepath. The map comes
 # from the command line, as on a real server, so serverstartup must not run.
-timeout 420 "$bin" +set dedicated 1 +set com_build 1 +set net_enabled 0 \
+# The engine's whole life is capped: 600 s (O-33's team rounds and the five
+# pentathlon legs with the bots added about 2 minutes to the bot step).
+timeout 600 "$bin" +set dedicated 1 +set com_build 1 +set net_enabled 0 \
     "$@" +set fs_homepath "$tmp/home" +set fs_basepath "$tmp/base" \
     +set sv_idleExit 0 +set oly_enable 1 ${SMOKE_BOT:++set bot_enable 1} \
     ${SMOKE_PHYSICS:++set oly_physics $SMOKE_PHYSICS} \
@@ -297,7 +299,10 @@ for e in $events; do
     send "oly_event $e"
     wait_for "^Olympics: intro $e \\(" $((before + 1)) "intro of $e"
     send "oly_status"
-    wait_for "^olympics: intro, event $e, " $((before + 1)) "status of $e"
+    # O-33: a combined event's intro is its first leg's
+    st=$e
+    [ "$e" = pentathlon ] && st="longjump \\(pentathlon 1/5\\)"
+    wait_for "^olympics: intro, event $st, " $((before + 1)) "status of $e"
     echo "  $e: intro ok"
 done
 
@@ -679,6 +684,91 @@ elif [ -n "$SMOKE_BOT" ]; then
         echo "  bots: $mj $(grep -E "$mark" "$log" | tail -1 | awk '{ print $6, $5 }')"
         send "oly_next"
     done
+    # O-33: the team events. Two bots make one team (against the clock),
+    # formed at the intro (log line "Olympics: team <event> 1 <names>").
+    # Relay: two legs of the 100 m, the second bot released when the first
+    # crosses the finish: about 2 x 10 s. Team trial: both run the bunny hop
+    # curve, the time is the second one in: about 21 s. The team's time is
+    # each member's mark, so both bots get the same one.
+    wait_s=30
+    for c in relay:18000:26000 teamtrial:19000:27000; do
+        e=${c%%:*}
+        lo=${c#*:}
+        hi=${lo#*:}
+        lo=${lo%%:*}
+        b_team=$(count "^Olympics: team $e 1 ")
+        b_active=$(count "^Olympics: active $e \\(")
+        send "oly_event $e"
+        wait_for "^Olympics: team $e 1 " $((b_team + 1)) "the team of $e formed (O-33)"
+        grep -E "^Olympics: team $e 1 " "$log" | tail -1 | grep -q "Sarge" &&
+            grep -E "^Olympics: team $e 1 " "$log" | tail -1 | grep -q "Grunt" ||
+            fail "both bots in team 1 of $e: $(grep -E "^Olympics: team $e " "$log" | tail -1)"
+        send "oly_next"
+        send "oly_next"
+        wait_for "^Olympics: active $e \\(" $((b_active + 1)) "$e with the bots (O-33)"
+        n=0
+        while :; do
+            send "oly_status"
+            sleep 0.5
+            check_errors
+            alive || fail "engine died waiting for the bots' $e"
+            tail -5 "$log" | grep -q "^olympics: active, event $e, .*, 2 marks" && break
+            n=$((n + 1))
+            [ $n -lt 120 ] || fail "no $e team time for the bots after 60s (O-33)"
+        done
+        b_results=$(count "^Olympics: results $e@.*, 2 players")
+        send "oly_next"
+        wait_for "^Olympics: results $e@.*, 2 players" $((b_results + 1)) "$e results with the two bots"
+        awk -v e="$e" 'index($0, "Olympics: results " e "@") == 1 { n = 0; t = ""; next } /^Olympics: [12] 0 / && n < 2 { t = t $4 " " $5 " ms "; n++ } END { print t }' "$log" > "$tmp/team"
+        awk -v lo="$lo" -v hi="$hi" '{ for (i = 2; i <= NF; i += 3) if ($i < lo + 0 || $i > hi + 0) exit 1; exit NF < 6 || $2 != $5 }' "$tmp/team" ||
+            fail "the bots' $e team time is out of $lo-$hi ms, or not the same for both: $(cat "$tmp/team")"
+        echo "  bots: $e team $(cat "$tmp/team")"
+        send "oly_next"
+    done
+    # O-33: the pentathlon. Five legs in a row, each a round of its own; the
+    # bots mark in the four legs with a pilot (none in rjlong). After the
+    # fifth podium, the pentathlon's podium: each bot's mark is its points
+    # summed (log lines "Olympics: points pentathlon <leg> <points> <total> <name>").
+    penta="longjump hurdles circlejump flickrail rjlong"
+    for leg in $penta; do echo "$leg $(count "^Olympics: intro $leg \\(")"; done > "$tmp/penta"
+    b_pod=$(count "^Olympics: podium pentathlon \\(")
+    send "oly_event pentathlon"
+    wait_s=45
+    for leg in $penta; do
+        pi=$(awk -v l="$leg" '$1 == l { print $2 }' "$tmp/penta")
+        wait_for "^Olympics: intro $leg \\(" $((pi + 1)) "pentathlon leg $leg"
+        b_active=$(count "^Olympics: active $leg \\(")
+        send "oly_next"
+        send "oly_next"
+        wait_for "^Olympics: active $leg \\(" $((b_active + 1)) "pentathlon leg $leg under way"
+        if [ "$leg" != rjlong ]; then
+            n=0
+            while :; do
+                send "oly_status"
+                sleep 0.5
+                check_errors
+                alive || fail "engine died in the pentathlon's $leg"
+                tail -5 "$log" | grep -q -E "^olympics: active, event $leg \\(pentathlon [1-5]/5\\), .*, [12] marks" && break
+                n=$((n + 1))
+                [ $n -lt 120 ] || fail "no mark from a bot in the pentathlon's $leg after 60s (O-33)"
+            done
+        fi
+        b_lp=$(count "^Olympics: podium $leg \\(")
+        send "oly_next"
+        wait_for "^Olympics: podium $leg \\(" $((b_lp + 1)) "podium of the pentathlon's $leg"
+        send "oly_next"
+    done
+    wait_for "^Olympics: podium pentathlon \\(" $((b_pod + 1)) "the pentathlon's podium"
+    grep -q -E "^Olympics: results pentathlon@.*, 2 players" "$log" || fail "no pentathlon results for the two bots"
+    for who in Sarge Grunt; do
+        total=$(grep -E "^Olympics: points pentathlon [a-z]+ [0-9]+ [0-9]+ $who\$" "$log" | tail -1 | awk '{ print $6 }')
+        mark=$(grep -E "^Olympics: mark pentathlon active [0-9]+ $who\$" "$log" | tail -1 | awk '{ print $5 }')
+        hp=$(grep -E "^Olympics: points pentathlon hurdles [0-9]+ [0-9]+ $who\$" "$log" | tail -1 | awk '{ print $5 }')
+        [ -n "$total" ] && [ "${total:-0}" -gt 0 ] && [ "${mark:-0}" = "$((total * 1000))" ] && [ "${hp:-0}" -gt 0 ] ||
+            fail "$who's pentathlon: points $total, mark $mark, hurdles $hp (O-33)"
+        echo "  bots: pentathlon $who $total points (hurdles $hp)"
+    done
+    send "oly_next"
     wait_s=20
     # no records, personal bests or medals for bots (the O-26 and O-35 steps
     # planted player files of their own)

@@ -1061,6 +1061,232 @@ static ID_INLINE int OLY_AverageSpeedScore(float units, int msec) {
     return (int)((double)units * 1000000.0 / (32.0 * msec) + 0.5);
 }
 
+// O-33, combined and team events: their pure rules. Tests in
+// tests/olympics_records_regression.c (TestTeamEvents).
+
+// Teams for a team event of n players: none under 2, one team of 2 or 3
+// (against the clock), else ceil(n/4) teams but at least 2: every team has 2
+// to 4 players and sizes differ by one at most.
+#define OLY_TEAM_MAX     4
+#define OLY_MAX_TEAMS    16
+
+static ID_INLINE int OLY_TeamCount(int n) {
+    int k;
+
+    if (n < 2) {
+        return 0;
+    }
+    if (n <= 3) {
+        return 1;
+    }
+    k = (n + OLY_TEAM_MAX - 1) / OLY_TEAM_MAX;
+    k = k < 2 ? 2 : k;
+    return k > OLY_MAX_TEAMS ? OLY_MAX_TEAMS : k;
+}
+
+// How many players team t (0-based) of k gets out of n: the first n % k
+// teams one more.
+static ID_INLINE int OLY_TeamSize(int n, int k, int t) {
+    return k > 0 ? n / k + (t < n % k ? 1 : 0) : 0;
+}
+
+// Balanced teams: players with a personal best (pb[i], OLY_NO_SCORE for none)
+// best first, then those without one in the order of rnd[i] (random draws,
+// lowest first), dealt in snake order (1, 2, ..., k, k, ..., 1, 1, ...) into
+// teams with room. teamOf[i] gets 1..k (0 when there are no teams). Returns k.
+static ID_INLINE int OLY_FormTeams(const int *pb, const float *rnd, int n, qboolean higherIsBetter, int *teamOf) {
+    int order[64], count[OLY_MAX_TEAMS];
+    int k = OLY_TeamCount(n), i, j, t = 0, dir = 1;
+
+    for (i = 0; i < n; i++) {
+        teamOf[i] = 0;
+    }
+    if (!k || n > 64) {
+        return 0;
+    }
+    for (i = 0; i < n; i++) {
+        order[i] = i;
+    }
+    // insertion sort: known PBs first, best first; then the rest by rnd
+    for (i = 1; i < n; i++) {
+        int cur = order[i];
+
+        for (j = i; j > 0; j--) {
+            int prev = order[j - 1];
+            qboolean known = pb[cur] != OLY_NO_SCORE, prevKnown = pb[prev] != OLY_NO_SCORE;
+            qboolean before;
+
+            if (known != prevKnown) {
+                before = known;
+            } else if (known) {
+                before = higherIsBetter ? pb[cur] > pb[prev] : pb[cur] < pb[prev];
+            } else {
+                before = rnd[cur] < rnd[prev];
+            }
+            if (!before) {
+                break;
+            }
+            order[j] = prev;
+        }
+        order[j] = cur;
+    }
+    for (i = 0; i < k; i++) {
+        count[i] = 0;
+    }
+    for (i = 0; i < n; i++) {
+        while (count[t] >= OLY_TeamSize(n, k, t)) {
+            // full: on along the snake (each end is taken twice in a row)
+            if (dir > 0 && t == k - 1) {
+                dir = -1;
+            } else if (dir < 0 && t == 0) {
+                dir = 1;
+            } else {
+                t += dir;
+            }
+        }
+        teamOf[order[i]] = t + 1;
+        count[t]++;
+        if (dir > 0 && t == k - 1) {
+            dir = -1;
+        } else if (dir < 0 && t == 0) {
+            dir = 1;
+        } else {
+            t += dir;
+        }
+    }
+    return k;
+}
+
+// Medals for a team round, ranking best first (teammates share a mark):
+// each person in the 1st, 2nd and 3rd team (by the team's best place) gets
+// that medal. Bots take none, a team of bots only takes no place, and it
+// takes two teams with a person in them and minPlayers people. team[i] 0
+// is a team of one. Returns whether medals were given.
+static ID_INLINE qboolean OLY_AssignTeamMedals(const int *team, const qboolean *bot, int n, qboolean complete,
+                                               int minPlayers, int *medal) {
+    int placeOf[OLY_MAX_TEAMS + 1];
+    int i, j, people = 0, teams = 0, place = 0;
+
+    for (i = 0; i < n; i++) {
+        medal[i] = 0;
+        people += !bot[i];
+    }
+    for (i = 0; i <= OLY_MAX_TEAMS; i++) {
+        placeOf[i] = -1;
+    }
+    // teams with a person in them
+    for (i = 0; i < n; i++) {
+        qboolean seen = qfalse, human = qfalse;
+
+        for (j = 0; j < i && !seen; j++) {
+            seen = team[i] > 0 && team[j] == team[i];
+        }
+        if (seen) {
+            continue;
+        }
+        for (j = i; j < n; j++) {
+            if ((j == i || (team[i] > 0 && team[j] == team[i])) && !bot[j]) {
+                human = qtrue;
+            }
+        }
+        teams += human;
+    }
+    if (!complete || people < minPlayers || teams < 2) {
+        return qfalse;
+    }
+    for (i = 0; i < n; i++) {
+        int t = team[i] > 0 && team[i] <= OLY_MAX_TEAMS ? team[i] : 0;
+        qboolean human = qfalse;
+
+        if (t && placeOf[t] >= 0) {
+            medal[i] = bot[i] ? 0 : placeOf[t];
+            continue;
+        }
+        for (j = i; j < n; j++) {
+            if ((j == i || (t && team[j] == t)) && !bot[j]) {
+                human = qtrue;
+            }
+        }
+        if (!human || place >= 3) {
+            if (t) {
+                placeOf[t] = 0;
+            }
+            continue;
+        }
+        place++;
+        if (t) {
+            placeOf[t] = place;
+        }
+        medal[i] = bot[i] ? 0 : place;
+    }
+    return qtrue;
+}
+
+// Pentathlon: the five legs, and the points each leg's mark is worth,
+// decathlon style: 1000 * (d / |ref - zero|)^(quarters / 4), d how much
+// better than zero the mark is. Marks in thousandths of the event's unit.
+#define OLY_PENTATHLON_LEGS "longjump hurdles circlejump flickrail rjlong"
+#define OLY_PENTATHLON_NUM  5
+
+typedef struct {
+    const char *event;
+    qboolean higherIsBetter;
+    int zero;      // the mark worth 0 points
+    int ref;       // the mark worth 1000
+    int quarters;  // the exponent, in quarters
+} olyPointsRow_t;
+
+static const olyPointsRow_t olyPentathlonTable[OLY_PENTATHLON_NUM] = {
+    {"longjump", qtrue, 2000, 8000, 6},
+    {"hurdles", qfalse, 16000, 8000, 7},
+    {"circlejump", qtrue, 3000, 9000, 6},
+    {"flickrail", qfalse, 40000, 10000, 5},
+    {"rjlong", qtrue, 2000, 14000, 5},
+};
+
+static ID_INLINE int OLY_Points(const olyPointsRow_t *row, int score) {
+    double x, root, p = 1.0;
+    int q;
+
+    if (!row || score == OLY_NO_SCORE || row->ref == row->zero) {
+        return 0;
+    }
+    x = (double)(row->higherIsBetter ? score - row->zero : row->zero - score) / fabs((double)(row->ref - row->zero));
+    if (x <= 0) {
+        return 0;
+    }
+    root = sqrt(sqrt(x));
+    for (q = 0; q < row->quarters; q++) {
+        p *= root;
+    }
+    return (int)(1000.0 * p + 1e-6);
+}
+
+static ID_INLINE const olyPointsRow_t *OLY_PentathlonRow(const char *event) {
+    int i;
+
+    for (i = 0; i < OLY_PENTATHLON_NUM; i++) {
+        if (!Q_stricmp(olyPentathlonTable[i].event, event)) {
+            return &olyPentathlonTable[i];
+        }
+    }
+    return NULL;
+}
+
+// Relay: who runs leg `leg` of a team of `size` (in leg order): the legs go
+// round the team, so in a team smaller than the others the first runners run
+// again. -1 for no one.
+static ID_INLINE int OLY_RelayRunner(int leg, int size) {
+    return size > 0 && leg >= 0 ? leg % size : -1;
+}
+
+// Team time trial: the time counts at the m-th member in. A try can still
+// make it while finished + still able (running, or waiting within the start
+// window) reach m.
+static ID_INLINE qboolean OLY_TeamTrialAlive(int finished, int able, int m) {
+    return finished + able >= m;
+}
+
 // O-34, targets: the proximity fuse and who sees a client's targets.
 //
 // A rocket or grenade goes off on a target it passes within the target's
