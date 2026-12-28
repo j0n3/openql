@@ -309,6 +309,11 @@ static void TestPhysics(void) {
     CHECK("loadout health under the max", OLY_LoadoutHealth(80, 100) == 80 && OLY_LoadoutHealth(80, 125) == 80);
     CHECK("no max health, no cap", OLY_LoadoutHealth(100, 0) == 100);
 
+    // O-37: armour over max health ticks down, but not the loadout's during an attempt
+    CHECK("loadout armour holds in an attempt", !OLY_ArmorDecays(qtrue, 200, 200) && !OLY_ArmorDecays(qtrue, 150, 200));
+    CHECK("armour decays outside an attempt", OLY_ArmorDecays(qfalse, 200, 200) && OLY_ArmorDecays(qfalse, 150, 0));
+    CHECK("armour over the loadout decays", OLY_ArmorDecays(qtrue, 201, 200) && OLY_ArmorDecays(qtrue, 150, 0));
+
     // marks from before O-26: the factory's AirControl says which physics
     CHECK("legacy pql", OLY_LegacyPhysics("1") == OLY_FindPhysics("cpm"));
     CHECK("legacy vql", OLY_LegacyPhysics("0") == OLY_FindPhysics("vq3") && OLY_LegacyPhysics("") == OLY_FindPhysics("vq3"));

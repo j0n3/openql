@@ -48,6 +48,7 @@ qboolean OLY_RaceCourseActive(void);
 void OLY_RaceStarted(gentity_t *ent);
 int OLY_RaceFinished(gentity_t *ent);
 qboolean OLY_BotCommand(int clientNum, usercmd_t *ucmd);
+qboolean OLY_ArmorTicksDown(gentity_t *ent);  // armour over max health ticks down, not the loadout's in an attempt (O-37)
 qboolean OLY_ForceFallDamage(gentity_t *ent);  // falls hurt in this event, whatever g_dmflags says (O-28)
 void OLY_MissileExploded(gentity_t *missile, const vec3_t origin);  // targets hit by splash (O-28)
 qboolean OLY_MissileFuse(gentity_t *missile, const vec3_t from, const vec3_t to, vec3_t at);  // goes off on a target (O-34)

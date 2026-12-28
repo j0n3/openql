@@ -1363,4 +1363,12 @@ static ID_INLINE int OLY_LoadoutHealth(int loadoutHealth, int maxHealth) {
     return maxHealth > 0 && health > maxHealth ? maxHealth : health;
 }
 
+// O-37: whether armour over max health ticks down this second (the caller
+// has seen it is over). During an Olympics attempt the loadout's armour
+// does not: only damage takes it, so an attempt ends under the rules it
+// started with. Armour over the loadout (or anywhere else) still does.
+static ID_INLINE qboolean OLY_ArmorDecays(qboolean attempt, int armor, int loadoutArmor) {
+    return !attempt || armor > loadoutArmor;
+}
+
 #endif
