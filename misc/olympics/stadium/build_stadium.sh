@@ -15,7 +15,13 @@
 #   make binaries-mbspc            -> install/mbspc
 # On Apple silicon its q_platform.h knows no arm64, so pass the arch:
 #   make binaries-mbspc CPPFLAGS='-DARCH_STRING=\"arm64\" -DQ3_LITTLE_ENDIAN'
-# The stadium takes about 25 s and 300 MB single threaded; the .aas is 2.3 MB.
+# On Linux (Titan, Fedora) both tools build without Qt or a system assimp:
+#   make -j16 DEPENDENCIES_CHECK=off ASSIMP_INTERNAL=yes binaries-mbspc binaries-q3map2
+# (the dependency check asks for Qt, which only the editor needs; q3map2 then
+# links the bundled install/libassimp_.so).
+# The stadium takes about 25 s and 300 MB single threaded on the Mac; on Titan
+# the whole build takes 3.5 min (light 74 s, vis 61 s, mbspc 70 s). The .aas
+# is 2.3 MB.
 set -e
 here=$(cd "$(dirname "$0")" && pwd)
 out=${1:-$here/../../../build/olympics-map}
