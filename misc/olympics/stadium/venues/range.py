@@ -2,9 +2,12 @@
 
   - long rail (raildist): a 512 wide lane with a white line every 16 m,
     targets from 24 m to 200 m, a white backstop at the far end;
-  - run and rail (runrail): a 64 m red lane closed by low walls, a start box
-    with a pen behind it (O-24), the finish, and 8 targets over the lane
-    (two past the finish: hit them before you cross), a backstop behind;
+  - run and rail (runrail): a 200 m red lane closed by low walls, a start
+    box with a pen behind it (O-24), the finish, and 18 targets over the
+    lane at both sides and many heights (two past the finish: hit them
+    before you cross), a backstop behind. Six of them (O-42) stand in a
+    glass case open at the back: the glass stops rails, so they can only be
+    hit once you are past them, turned round;
   - a paved walk north from the arrival;
   - the east column, one shooting spot after another going north: flick rail
     (a bay walled on three sides), lightning tracking (a bay, the target
@@ -40,14 +43,29 @@ RD_END = RD_SPOT + RD_FIRST + RD_STEP * (RD_COUNT - 1) + 128
 RD_UP = 4000
 RD_SIZE, RD_GROW = 14, 2                          # 14 at 24 m, 2 more each: 36 at 200 m (O-34)
 
-# run and rail
-RR_X, RR_HALF = X0 + 992, 352
-RR_START, RR_FINISH = Y0 + 960, Y0 + 3008         # 64 m
-RR_TARGETS = [(-256, 7872, 114), (224, 8128, 50), (-96, 8384, 200), (288, 8576, 90), (-288, 8832, 50),
-              (128, 9024, 160), (-160, 9600, 70), (192, 9792, 130)]
-RR_LANE_END = RR_FINISH + 256
-RR_BACKSTOP = 10048
-
+# run and rail (O-42: 200 m, 18 targets, 6 behind glass)
+RR_X, RR_HALF = X0 + 1008, 352
+RR_START = Y0 + 896
+RR_FINISH = RR_START + 6400                       # 200 m
+# (dx, dy from the start line, z above the floor, behind glass); the glass
+# ones stand off the middle of the lane, where a runner (and the bot) goes
+RR_TARGETS = [(-256, 448, 114, 0), (224, 832, 50, 0), (-208, 1216, 72, 1), (96, 1600, 200, 0),
+              (288, 1920, 90, 0), (224, 2304, 120, 1), (-288, 2624, 50, 0), (128, 2944, 160, 0),
+              (-224, 3328, 48, 1), (-96, 3648, 240, 0), (256, 3968, 70, 0), (208, 4352, 96, 1),
+              (-160, 4672, 130, 0), (32, 4992, 300, 0), (-224, 5312, 140, 1), (224, 5632, 60, 1),
+              (-192, 6528, 70, 0), (192, 6656, 130, 0)]
+RR_LANE_END = RR_FINISH + 384
+RR_BACKSTOP = RR_LANE_END + 64
+# the glass case round a target (O-42): a front pane on the side the runner
+# comes from, two side panes and a lid, open at the back. Inside it is 64
+# wide, the front 32 before the target's centre, the open back 16 past it
+# (the target's hit sphere, 14, is all inside), the lid 32 above it; the
+# panes are 8 thick and reach down into the floor. From anywhere before the
+# open back a shot has to cross a pane; from the lane past it the target
+# shows through the opening.
+GLASS_TEX = "oly/glass"
+GLASS_IN, GLASS_T = 32, 8                          # inner half width, pane thickness
+GLASS_FRONT, GLASS_BACK, GLASS_LID = 32, 16, 32
 WALK = (X0 + 1408, Y0, X0 + 1536, Y1 - 384)
 
 # the east column
@@ -86,6 +104,12 @@ FT_SIZE = 20                                        # O-34: rockets too (their f
 
 assert RD_END + 192 < Y1 and FT_SPOT + 768 < Y1 and CX + 704 < X1 and RD_X - RD_HALF > X0
 assert RR_X + RR_HALF + 16 < WALK[0] and WALK[2] <= CX - 704
+assert RR_X - RR_HALF - 16 >= RD_X + RD_HALF + 64 and RR_BACKSTOP + 64 <= Y1 - 128
+assert len(RR_TARGETS) <= 24 and all(-RR_HALF + 64 <= t[0] <= RR_HALF - 64 for t in RR_TARGETS)
+# a glass case leaves room to run past it on the side of the middle, and
+# stands before the finish with room to turn round
+assert all(abs(dx) - GLASS_IN - GLASS_T >= 128 and dy + 768 <= RR_FINISH - RR_START
+           for dx, dy, z, g in RR_TARGETS if g)
 
 
 def _floor(m, r, tex):
@@ -108,6 +132,17 @@ def _spot(m, x, y, pad=True):
     if pad:
         _floor(m, (x - SPOT_PAD, y - SPOT_PAD, x + SPOT_PAD, y + SPOT_PAD), T["plaza"])
     m.box(x - 32, y - 32, ZG, x + 32, y + 32, ZG + 1, T["line"], detail=True)
+
+
+def _glass_case(m, x, y, z):
+    """A target's glass case (O-42), open at the back (north): front pane,
+    side panes and lid, touching but not overlapping (no doubled glass)."""
+    i, t, top = GLASS_IN, GLASS_T, z + GLASS_LID
+    front, back = y - GLASS_FRONT, y + GLASS_BACK
+    m.box(x - i - t, front - t, ZGRASS, x + i + t, front, top, GLASS_TEX, detail=True)
+    for sx in (x - i - t, x + i):
+        m.box(sx, front, ZGRASS, sx + t, back, top, GLASS_TEX, detail=True)
+    m.box(x - i - t, front - t, top, x + i + t, back, top + t, GLASS_TEX, detail=True)
 
 
 def _target(x, y, z, **kw):
@@ -166,10 +201,13 @@ def build(m):
     m.box(RR_X - RR_HALF, back - PEN_WALL, ZG + PEN_HEIGHT, RR_X + RR_HALF, back, ZG + PEN_CLIP, T["clip"],
           detail=True)
     _wall(m, (RR_X - RR_HALF - 64, RR_BACKSTOP, RR_X + RR_HALF + 64, RR_BACKSTOP + 64))
+    for dx, dy, z, glass in RR_TARGETS:
+        if glass:
+            _glass_case(m, RR_X + dx, RR_START + dy, ZG + z)
     st["runrail"] = {
         "start": pt(RR_X, RR_START, ZG, 90), "mark": pt(RR_X, RR_FINISH, ZG, 90), "width": RR_HALF,
         "back": TRACK_BACK,
-        "targets": [_target(RR_X + dx, y, z) for dx, y, z in RR_TARGETS]}
+        "targets": [_target(RR_X + dx, RR_START + dy, ZG + z) for dx, dy, z, glass in RR_TARGETS]}
 
     _floor(m, WALK, T["plaza"])
 
@@ -240,8 +278,12 @@ def plan(rect, text):
     text(RD_X, RD_SPOT - 300, "Tiro largo")
     rect((RR_X - RR_HALF, RR_START - TRACK_BACK, RR_X + RR_HALF, RR_LANE_END), "#c0503a")
     rect((RR_X - RR_HALF - 64, RR_BACKSTOP, RR_X + RR_HALF + 64, RR_BACKSTOP + 64), wall, None, "#777")
-    for dx, y, z in RR_TARGETS:
-        rect((RR_X + dx - 16, y - 16, RR_X + dx + 16, y + 16), "#3a66cc")
+    for dx, dy, z, glass in RR_TARGETS:
+        x, y = RR_X + dx, RR_START + dy
+        if glass:  # the case, open at the back (north)
+            rect((x - GLASS_IN - GLASS_T, y - GLASS_FRONT - GLASS_T, x + GLASS_IN + GLASS_T, y + GLASS_BACK),
+                 "#cfe8f5", None, "#5a9fc0")
+        rect((x - 16, y - 16, x + 16, y + 16), "#3a66cc")
     text(RR_X, RR_START - 300, "Correr y rail")
     rect(WALK, paved)
     for bay in (FL_BAY, LG_BAY):
