@@ -6,9 +6,8 @@
 // armour are part of each event's budget; they are full again at every
 // attempt. The pure rules are in g_olympics_marks.h (O-31 block).
 //
-// Bots: none of these has a pilot. A pilot sets only the bot's yaw
-// (OLY_BotCommand keeps its pitch level), and every event here needs a
-// weapon aimed down; bots stand at the start and the round ends on time.
+// Bots (O-36): rjlong and rjtunnel have a pilot (O-34 lets a pilot look
+// down); in the others bots stand at the start and the round ends on time.
 
 #include "g_olympics_local.h"
 
@@ -645,6 +644,128 @@ static void OLY_RocketTunnel(gentity_t *ent, olyClient_t *oc, qboolean onGround,
 
 /*
 ==============================================================================
+Bot pilots (O-36). A rocket jump: in one command the bot turns its back to
+the way it goes, looks down at the floor behind it (oc->botPitch, O-34),
+jumps and fires; the next command it faces the way again. Nothing is timed:
+the bots fire when they stand still (rjlong) or land (rjtunnel) with the
+launcher ready, so a change of the rocket's numbers changes the marks, not
+whether there is one.
+==============================================================================
+*/
+
+#define WPN_BOT_RJL_PITCH  60.0f   // rjlong: degrees down, back to the field
+#define WPN_BOT_RT_PITCH   50.0f   // rjtunnel: lower, for a flatter push under the lid
+#define WPN_BOT_AHEAD      512.0f  // steering: the point on the centre line this far ahead
+
+// The yaw to a point WPN_BOT_AHEAD ahead on pt's centre line, from where the
+// bot is: the bot keeps to the middle of its lane or field.
+static float WPN_BotLaneYaw(gentity_t *ent, const olyPoint_t *pt) {
+    const float *o = ent->client->ps.origin;
+    float a = DEG2RAD(pt->yaw), along;
+    vec2_t dir, to;
+
+    dir[0] = cos(a);
+    dir[1] = sin(a);
+    along = (o[0] - pt->origin[0]) * dir[0] + (o[1] - pt->origin[1]) * dir[1] + WPN_BOT_AHEAD;
+    to[0] = pt->origin[0] + dir[0] * along - o[0];
+    to[1] = pt->origin[1] + dir[1] * along - o[1];
+    return RAD2DEG(atan2(to[1], to[0]));
+}
+
+static qboolean WPN_BotLauncherReady(gentity_t *ent) {
+    const playerState_t *ps = &ent->client->ps;
+
+    return ps->weapon == WP_ROCKET_LAUNCHER && ps->weaponstate == WEAPON_READY && ps->weaponTime <= 0 &&
+           ps->ammo[WP_ROCKET_LAUNCHER] != 0;
+}
+
+// This command: back to the way (travelYaw), look down pitch degrees, jump
+// and fire. run: hold the run on (backwards, facing back).
+static void WPN_BotRocketJump(olyClient_t *oc, usercmd_t *ucmd, float *yaw, float travelYaw, float pitch,
+                              qboolean run) {
+    *yaw = AngleNormalize180(travelYaw + 180);
+    oc->botPitch = pitch;
+    ucmd->forwardmove = run ? -127 : 0;
+    ucmd->upmove = 127;
+    ucmd->buttons |= BUTTON_ATTACK;
+}
+
+// Walks to the station's start flag; qtrue once on it.
+static qboolean WPN_BotToFlag(gentity_t *ent, usercmd_t *ucmd, float *yaw) {
+    const float *o = ent->client->ps.origin, *s = oly.station.start.origin;
+    float d = OLY_Dist2D(o, s);
+
+    if (d <= OLY_START_RADIUS / 2) {
+        return qtrue;
+    }
+    *yaw = RAD2DEG(atan2(s[1] - o[1], s[0] - o[0]));
+    ucmd->forwardmove = d > 96 ? 127 : 48;
+    return qfalse;
+}
+
+// Rocket long jump: to the flag, stand still to arm, then one rocket jump
+// from standing; in the air it faces the field and holds forward.
+static void OLY_BotRocketLong(gentity_t *ent, olyClient_t *oc, usercmd_t *ucmd, float *yaw) {
+    gclient_t *cl = ent->client;
+    const olyPoint_t *line = &oly.station.mark;
+
+    switch (oc->state) {
+    case ATT_RUNNING:
+        *yaw = WPN_BotLaneYaw(ent, line);
+        if (cl->ps.groundEntityNum == ENTITYNUM_NONE) {
+            ucmd->forwardmove = 127;
+        }
+        break;
+    case ATT_ARMED:
+        *yaw = line->yaw;
+        if (cl->ps.groundEntityNum != ENTITYNUM_NONE && WPN_BotLauncherReady(ent) &&
+            VectorLength(cl->ps.velocity) < OLY_STILL_SPEED) {
+            WPN_BotRocketJump(oc, ucmd, yaw, line->yaw, WPN_BOT_RJL_PITCH, qfalse);
+        }
+        break;
+    default:
+        // idle: back to the flag and stand still there (that arms it)
+        if (WPN_BotToFlag(ent, ucmd, yaw)) {
+            *yaw = line->yaw;
+        }
+        break;
+    }
+}
+
+// Rocket tunnel: armed standing still in the start box, run over the line;
+// in the tunnel a rocket jump at every landing while rockets last, a run
+// after that.
+static void OLY_BotRocketTunnel(gentity_t *ent, olyClient_t *oc, usercmd_t *ucmd, float *yaw) {
+    gclient_t *cl = ent->client;
+    const olyPoint_t *start = &oly.station.start;
+
+    *yaw = start->yaw;
+    if (oc->state == ATT_RUNNING) {
+        float travel = WPN_BotLaneYaw(ent, start);
+
+        *yaw = travel;
+        ucmd->forwardmove = 127;
+        if (cl->ps.groundEntityNum != ENTITYNUM_NONE && WPN_BotLauncherReady(ent)) {
+            WPN_BotRocketJump(oc, ucmd, yaw, travel, WPN_BOT_RT_PITCH, qtrue);
+        }
+    } else if (OLY_LineDist(start, cl->ps.origin) < 0) {
+        // in the start box: stand until the run is armed, then go
+        if (oc->botRun || oc->state == ATT_ARMED) {
+            oc->botRun = qtrue;
+            ucmd->forwardmove = 127;
+        }
+        if (oc->botRun && oc->state == ATT_IDLE) {
+            oc->botRun = qfalse;
+        }
+    } else {
+        // past the exit (or back from a reset): stand, then back to the start
+        oc->botRun = qfalse;
+        OLY_BotBackToStart(ent, oc);
+    }
+}
+
+/*
+==============================================================================
 The table: one line per event, OLY_EVENTS_END last
 ==============================================================================
 */
@@ -658,7 +779,7 @@ const olyEvent_t olyEventsWeapon[] = {
      .howto = "Face the field, look down, jump and fire at the floor behind your feet.",
      .version = 1, .higherIsBetter = qtrue, .mapScoped = qtrue, .weapon = WP_ROCKET_LAUNCHER, .unit = "m",
      .frame = OLY_RocketLong, .markName = "line", .station = OLY_STATION_REQUIRED, .decimals = 2,
-     .fired = OLY_RocketLongFired, .pushOk = OLY_RocketLongPush,
+     .fired = OLY_RocketLongFired, .pushOk = OLY_RocketLongPush, .bot = OLY_BotRocketLong,
      .loadout = {.health = 100, .selfDamage = qtrue}},
     {.name = "rjdouble", .category = "rocket", .title = "Double rocket jump",
      .brief = "Two rockets, the 2nd in the air; the top counts.",
@@ -736,7 +857,7 @@ const olyEvent_t olyEventsWeapon[] = {
      .howto = "Jump and fire at the floor behind you; strafe jump between rockets.",
      .version = 1, .higherIsBetter = qtrue, .mapScoped = qtrue, .weapon = WP_ROCKET_LAUNCHER, .unit = "m/s",
      .frame = OLY_RocketTunnel, .markName = "exit", .station = OLY_STATION_REQUIRED, .decimals = 2,
-     .pushOk = OLY_WpnAnyOwnPush, .roundTime = 180,
+     .pushOk = OLY_WpnAnyOwnPush, .bot = OLY_BotRocketTunnel, .roundTime = 180,
      .loadout = {.ammo = 5, .health = 100, .armor = 150, .selfDamage = qtrue}},
     OLY_EVENTS_END
 };
