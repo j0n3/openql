@@ -68,8 +68,9 @@ stations=${SMOKE_STATIONS:-$(unzip -p "$pk3" olympics/maps/oly_stadium.json 2> /
 # O-31: the weapon movement events (their rules are in the records
 # regression, TestWeaponEvents)
 weapon_events="rjlong rjdouble pcheight pctime pcledges gjlong gjplatform rpcombo rjtunnel"
-# O-36: the ones with a bot pilot (the bot step wants a mark from each bot)
-bot_weapon="rjlong rjtunnel"
+# O-36: the ones with a bot pilot (the bot step wants a mark from each bot);
+# O-43 added pcledges
+bot_weapon="rjlong rjtunnel pcledges"
 # O-39: the events with the solo view (each player sees only themselves)
 solo_events="flickrail runrail skeet lgtrack rocketmove raildist flyingtarget $weapon_events"
 is_solo() { case " $solo_events " in *" $1 "*) return 0 ;; esac; return 1; }
@@ -496,6 +497,7 @@ trampoline          1000   10000   1 to 10 points
 drop                1000   8000    1 to 8 levels
 rjlong              9000   14500   11.1 m VQ3, 12.1 m CPM: one rocket from standing, back to the field
 rjtunnel            15000  31000   18.2 m/s VQ3, 26.1 m/s CPM: a rocket jump at each landing, 5 rockets
+pcledges            8500   14000   11.1-11.3 s VQ3, 10.1-10.3 s CPM: 6 floors, each hole at the first try
 '
 # in_bounds name value...: every value is in name's range (a name not in the
 # table fails)
@@ -855,7 +857,9 @@ elif [ -n "$SMOKE_BOT" ]; then
     # field, looks down, jumps and fires, and faces the field in the air.
     # rjtunnel: armed in the start box, it runs over the line and rocket
     # jumps (back turned, looking down) at every landing while its 5 rockets
-    # last. Each bot's best mark in the results, in bot_bounds.
+    # last. pcledges (O-43): from the flag to the wall under each next hole,
+    # stopped, a plasma climb through it, then forward onto the floor; up the
+    # six floors to the top. Each bot's best mark in the results, in bot_bounds.
     for e in $bot_weapon; do
         b_active=$(count "^Olympics: active $e \\(")
         send "oly_event $e"

@@ -1038,6 +1038,22 @@ static ID_INLINE olyClimb_t OLY_ClimbCheck(qboolean onGround, float z, float sta
     return OLY_CLIMB_ON;
 }
 
+// Plasma climb, ledges (O-43): the floor a player standing at height z is on
+// (0: the ground at startZ; 1..levels: the floors, step apart, a standing
+// origin height each), and the side of the hole that leads up from a floor:
+// the next floor's hole, west (-1) on odd floors and east (+1) on even ones
+// (tower.py pcl_hole).
+static ID_INLINE int OLY_LedgeFloor(float z, float startZ, float step, int levels) {
+    float f = (z - startZ) / step + 0.5f;
+    int k = f <= 0 ? 0 : (int)f;
+
+    return k > levels ? levels : k;
+}
+
+static ID_INLINE int OLY_LedgeHoleSide(int level) {
+    return ((level + 1) & 1) ? -1 : 1;
+}
+
 // Grenade long jump: the jump over the line needs a grenade's push, during
 // the flight or as it took off (boostTime, the last push's level time, 0:
 // none; takeoffTime, the last time on the ground before the flight). A push
