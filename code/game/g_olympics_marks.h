@@ -325,6 +325,40 @@ static ID_INLINE float OLY_BotRunUpFor(float clear, float runUp, float flight) {
     return run < 64 ? 0 : run;
 }
 
+// O-23: the long jump with a station, athletics style. One frame of the
+// run-up, in the take-off line's frame: d0 and d1 are how far past the line
+// the player was at the frame's start and end (negative before it); wide:
+// the move went over the line wide of the runway (or far above or below it).
+// The run-up is free: hops and landings before the line change nothing. The
+// measured jump is the one in the air as it goes over the line on the runway.
+typedef enum {
+    OLY_RUNUP_ON,       // still running up
+    OLY_RUNUP_JUMP,     // over the line in the air, on the runway: the measured jump
+    OLY_RUNUP_STEPPED,  // on the ground on or past the line: stepped on it
+    OLY_RUNUP_WIDE      // past the line in the air, but not over it on the runway
+} olyRunUp_t;
+
+static ID_INLINE olyRunUp_t OLY_LongJumpRunUp(float d0, float d1, qboolean onGround, qboolean wide) {
+    if (d1 < 0) {
+        return OLY_RUNUP_ON;
+    }
+    if (onGround) {
+        return OLY_RUNUP_STEPPED;
+    }
+    return (d0 < 0 && !wide) ? OLY_RUNUP_JUMP : OLY_RUNUP_WIDE;
+}
+
+// O-23: the long jump bot hops down the runway while a hop of flight units
+// still lands OLY_BOT_HOP_GAP before the line; then it runs the rest on the
+// ground (long enough that the jump is no chain jump) and jumps at the line
+// (OLY_BotJumpNow). lineDist is negative before the line.
+#define OLY_BOT_HOP_GAP   192.0f
+#define OLY_BOT_HOP_SPEED 250.0f  // up to running speed first
+
+static ID_INLINE qboolean OLY_BotHopNow(float lineDist, float speed, float flight) {
+    return speed >= OLY_BOT_HOP_SPEED && lineDist + flight + OLY_BOT_HOP_GAP < 0;
+}
+
 // Round medals for a ranking, best first: only people get them, and only
 // people count for the minimum (bots run the events but never take a medal
 // from anyone). medal[i] gets an olyMedal_t for ranked[i], by value (this

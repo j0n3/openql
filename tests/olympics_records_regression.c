@@ -352,11 +352,88 @@ static void TestBotPilots(void) {
     CHECK("flight", fabsf(OLY_BotFlight(320, 275, 800) - 220) < 0.01f);
 }
 
+// A run down a long jump runway with a station (O-23), frame by frame: a
+// model of bg_pmove's flight on flat ground. hopUntil: the runner hops while
+// a hop still lands that far before the line (0: no hops; the bot's rule,
+// OLY_BotHopNow, with -1); jumpErr: the bot's early take-off error. Returns
+// how the run-up ended, and the landings before the line in *hops.
+static olyRunUp_t RunUp(float start, float speed, float frame, float hopUntil, float jumpErr, int *hops) {
+    const float jumpVel = 275, gravity = 800;
+    float x = start, z = 0, vz = 0, flight = OLY_BotFlight(speed, jumpVel, gravity);
+    qboolean onGround = qtrue;
+    int n;
+
+    *hops = 0;
+    for (n = 0; n < 10000; n++) {
+        float x0 = x;
+        olyRunUp_t r;
+
+        if (onGround) {
+            qboolean hop = hopUntil < 0 ? OLY_BotHopNow(x, speed, flight) : (hopUntil > 0 && x + flight + hopUntil < 0);
+
+            if (hop || OLY_BotJumpNow(x + jumpErr, speed, frame)) {
+                onGround = qfalse;
+                vz = jumpVel;
+            }
+        }
+        x += speed * frame;
+        if (!onGround) {
+            z += vz * frame - 0.5f * gravity * frame * frame;
+            vz -= gravity * frame;
+            if (z <= 0) {
+                z = 0;
+                onGround = qtrue;
+                if (x < 0) {
+                    (*hops)++;
+                }
+            }
+        }
+        r = OLY_LongJumpRunUp(x0, x, onGround, qfalse);
+        if (r != OLY_RUNUP_ON) {
+            return r;
+        }
+    }
+    return OLY_RUNUP_ON;
+}
+
+// O-23: the long jump with a station. Hops and landings before the line are
+// the run-up; the jump in the air over the line is the measured one.
+static void TestLongJumpRunUp(void) {
+    float frame, err;
+    int hops;
+
+    CHECK("run-up: before the line, on the ground", OLY_LongJumpRunUp(-300, -290, qtrue, qfalse) == OLY_RUNUP_ON);
+    CHECK("run-up: a landing before the line is no foul", OLY_LongJumpRunUp(-10, -2, qtrue, qfalse) == OLY_RUNUP_ON);
+    CHECK("run-up: in the air before the line", OLY_LongJumpRunUp(-200, -190, qfalse, qfalse) == OLY_RUNUP_ON);
+    CHECK("run-up: over the line in the air", OLY_LongJumpRunUp(-5, 3, qfalse, qfalse) == OLY_RUNUP_JUMP);
+    CHECK("run-up: on the line on the ground", OLY_LongJumpRunUp(-5, 0, qtrue, qfalse) == OLY_RUNUP_STEPPED);
+    CHECK("run-up: past the line on the ground", OLY_LongJumpRunUp(-5, 3, qtrue, qfalse) == OLY_RUNUP_STEPPED);
+    CHECK("run-up: over the line wide of the runway", OLY_LongJumpRunUp(-5, 3, qfalse, qtrue) == OLY_RUNUP_WIDE);
+    CHECK("run-up: past the line in the air, never over it", OLY_LongJumpRunUp(4, 9, qfalse, qfalse) == OLY_RUNUP_WIDE);
+
+    // a player who hops down the runway and jumps at the line has a jump,
+    // after landings before the line; one who walks on over it steps on it
+    for (frame = 0.025f; frame <= 0.1f; frame += 0.025f) {
+        CHECK("run-up: hops, then the jump over the line",
+              RunUp(-1280, 320, frame, 64, 0, &hops) == OLY_RUNUP_JUMP && hops >= 3);
+        CHECK("run-up: no jump, stepped on the line", RunUp(-1280, 320, frame, 0, -1000, &hops) == OLY_RUNUP_STEPPED);
+        // the bot: hops while one still lands OLY_BOT_HOP_GAP before the
+        // line, runs on and jumps over it, with any early take-off error
+        for (err = 0; err <= OLY_BOT_JUMP_ERROR; err += 16) {
+            CHECK("run-up: the bot hops and jumps over the line",
+                  RunUp(-1280, 320, frame, -1, err, &hops) == OLY_RUNUP_JUMP && hops >= 3);
+        }
+    }
+    CHECK("bot hop: not before running speed", !OLY_BotHopNow(-1000, 100, 220));
+    CHECK("bot hop: not near the line", !OLY_BotHopNow(-400, 320, 220) && OLY_BotHopNow(-420, 320, 220));
+}
+
 // Marks against a personal best, the cl_guid key of players without Steam,
 // and the elimination rule that lets one player play alone.
 static void TestMarkRules(void) {
     TestBotRules();
     TestBotPilots();
+    TestLongJumpRunUp();
     // cl_guid: exactly 32 hex digits; the id is the first 16
     CHECK("guid id", OLY_GuidId("0123456789ABCDEF0123456789abcdef") == 0x0123456789abcdefull);
     CHECK("guid id", OLY_GuidId("fedcba98765432100000000000000000") == 0xfedcba9876543210ull);
