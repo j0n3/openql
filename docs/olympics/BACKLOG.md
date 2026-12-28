@@ -420,7 +420,7 @@ Weapons with infinite ammo unless said; only your own shots count. Code in `g_ol
 
 **smoke.sh:** all seven intros (station loaded, texts checked); with bots, a round each of flickrail, raildist, lgtrack and runrail where a bot arms and makes a mark in a sane range (log line `Olympics: mark <event> active <score> <bot>`). The station count is now read from the pk3's station file (it was fixed at 7, and every event agent adds stations). skeet, rocketmove and flyingtarget have no scripted shooter: their scoring rules are in the regression test (`OLY_AimRocketPoints`, `OLY_AimTrackShare`, `OLY_AimFlickPenalty`, `OLY_AimRunRailPenalty`, `OLY_AimRangeDist`, `OLY_AimFlickNext`).
 
-**Where the targets fall short** (O-28 asked: the shared code was not changed; these need a hook or a change in `g_oly_generic.c`, `g_missile.c` or `g_gametype_olympics.c`):
+**Where the targets fall short** (O-28 asked: the shared code was not changed; these need a hook or a change in `g_oly_generic.c`, `g_missile.c` or `g_gametype_olympics.c`; all done by O-34, see there):
 - Rockets and grenades go through targets (contents 0) and only go off on the world, so nothing explodes in the air: the flying target is rail only (the backlog said rail or rockets) and the moving target rolls on the floor. A proximity fuse (a missile goes off when it passes within a target's size) would allow both.
 - The hit sphere is centred on the entity origin, but the mega health sphere is drawn about 5 u higher (its model's bounds are z -7 to 17). The hit size is 14 to cover most of it; the hit test should use the model's centre.
 - Targets are `SVF_SINGLECLIENT`: a spectator following a player does not see that player's targets.
@@ -438,9 +438,9 @@ Weapons with infinite ammo unless said; only your own shots count. Code in `g_ol
 - **Team time trial (`teamtrial`):** the team runs the course; the time of the last one in counts.
 - Needs teams in the Olympics mode (it is race, free for all): design that first and write it down here.
 
-## O-34 Targets: what O-32 found missing — backlog (shared code: g_oly_generic.c, cgame)
+## O-34 Targets: what O-32 found missing — done (needs eyes and hands on Titan, below)
 
-Found by O-32, the first real user of the targets (O-28). Each one needs shared code, so O-32 left them:
+Found by O-32, the first real user of the targets (O-28). Each one needed shared code, so O-32 left them:
 - **Rockets and grenades pass through targets** and only explode on the world. Add a proximity fuse (or make targets solid to the owner's missiles) so a rocket explodes on a target. Then `flyingtarget` can allow rockets (the backlog asked for rail or rockets) and `rocketmove`'s ball need not roll on the ground.
 - **Hit feedback:** no sound or effect on a hit, only centre prints. Add a hit sound and a small burst on the target, for the shooter.
 - **Spectators can't see targets** (only their owner does), so following a player shows him shooting at nothing. Show a client's targets to whoever follows him.
@@ -448,7 +448,26 @@ Found by O-32, the first real user of the targets (O-28). Each one needs shared 
 - **Fixed size:** stock QL models can't be scaled, so every target is a sphere of about 12 u. A scalable target (a shader on a sprite or a generated model in the stadium pk3) would let far targets (raildist at 150-200 m) be bigger and skeet discs look like discs.
 - **Bot pilot can't pitch:** bots only shoot targets at eye height. Let the pilot aim in pitch too.
 - **Start flags need a mark:** with no `markName` the core places no start flag, so O-32's stations carry a dummy `mark`. Let a station have a start flag on its own.
-Verdict: the O-32 events use the new parts (rockets in flyingtarget, rocketmove target in the air if it plays better), regression tests for the fuse and the spectator visibility rule, smoke passes.
+
+### Done
+
+- **Proximity fuse** (`OLY_MissileFuse`, g_oly_generic.c, called from `G_RunMissile` in g_missile.c before the world impact): a player's rocket or grenade that passes within a target's size of it (the target's own motion in the frame included: `OLY_FuseHit`, pure, in g_olympics_marks.h) goes off there, on the target's surface, so the splash test that follows gives distance 0. Only the owner's targets (or anyone's, owner -1), only while an event with targets is live. Plasma is left out.
+- **Spectators:** targets (and the hit burst) go to the owner and to every spectator following the owner (`SVF_CLIENTMASK`, `OLY_TargetVis`/`OLY_TargetSeenBy`, pure). The server stops with an error on a client mask when a viewer's client number is 32 or more, so on servers with more than 32 slots the old rule stays: the owner alone.
+- **Hit feedback:** every target hit bumps the shooter's `PERS_HITS`, so the cgame plays its hit beep (and a follower hears it: the playerState is the followed one's). It sounds with `cg_hitBeep` 1 to 3 and 10; modes 4 to 9 play from the damage plum, which a target hit has not. A hitscan hit also shows a small plasma burst on the target (a temp entity with the target's visibility; at most one per 250 ms, for the lightning gun); a rocket's own blast is its burst.
+- **Centred and scalable:** a target without a `model` is tagged `OLY_FLAG_TARGET` (generic1) with its hit size in `angles2[0]`; the cgame draws it as a sprite of that radius (a sphere's outline: centred on the hit test, any size) with `textures/oly/target` (red and white rings with a dark rim, alpha tested, fullbright), shipped in the stadium pk3 (`venues/shaders.py`, `write_target_tga`). A map without the shader (`trap_R_RegisterShader` 0) or an older cgame draws the mega health sphere as before. A `model` in the station file still draws that model. A separate clay look for skeet was left out: the disc reads as a disc already.
+- **Bot pitch:** `oc->botPitch` (degrees, down positive) is zeroed before the pilot runs and sent after it (`OLY_BotCommand`); pilots that do not set it look level as before. The aim pilots look at their target (`vectoangles`); a still target is shot once yaw and pitch have settled, a moving one once seen for 350 ms. For O-35: the `rjlong` and `rjtunnel` pilots can now look down.
+- **Start flag on its own:** `.startFlag = qtrue` in the event table plants the start flag on a station with no second point. Six aim events use it and dropped their dummy `markName`/`mark`/`width` (their station ids change; `runrail` keeps its finish). icefall (no second point either) is unchanged.
+- **The aim events use them:** `flyingtarget` v2: railgun and rocket launcher (infinite), radius 20; a rocket counts when it goes off on the target (fuse: distance under 2), a splash near it does not; its bot shoots rockets led by their flight time, so the smoke test runs the fuse in the game. `rocketmove` v2: the ball is radius 24 and a rocket that reaches it goes off on it; it still rolls on the ground (the floor next to it keeps scoring: in the air, a miss gives nothing and the event turns into flyingtarget). `raildist` v2: targets grow with distance, radius 14 at 24 m and 2 more each (36 at 200 m). `skeet` gets the rail bot. flickrail, lgtrack and skeet scoring did not change (no version bump), only their station ids.
+- **Tests:** `OLY_FuseHit` (near and wide passes, short of it and past it, a moving target crossed, a box, a missile inside) and the visibility rule (owner, follower, free spectator, other player, over 32 slots) in `tests/olympics_records_regression.c`; each guard shown red once by a mutation (target motion ignored; owner alone; a mask on any server size). smoke.sh: the bot loop adds `flyingtarget` (rockets, 0 to 40 hits) and flickrail's lower bound is now 13.5 s (bots that pitch hit all ten: nine 1.5 s reloads).
+
+### Needs eyes and hands on Titan
+
+- The disc: does it read against the grass, the white walls and the sky; at 200 m (radius 36); is the alpha edge clean in both renderers and with `r_mapOverBrightBits` 2; skeet discs and the flying target.
+- Fire rockets at `flyingtarget` and `rocketmove`: does the rocket go off on the target where it looks like it touched? Grenades at any target.
+- Follow a player with `follow` in an aim event: you see their targets, hear their hit beep and see the bursts. A free-flying spectator sees none.
+- The hit beep with your `cg_hitBeep`, and the plasma burst: too much in `lgtrack`?
+- The start flag on each aim spot.
+- The bots looking up and down (flickrail high targets, skeet, flyingtarget with rockets).
 
 ## O-35 Physics presets cover plasma and grenade; new events in the playlist — backlog
 

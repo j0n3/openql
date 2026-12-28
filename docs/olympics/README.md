@@ -140,9 +140,9 @@ Las distancias salen de la física real del juego. Un simulador (`misc/olympics/
 ![Nivel negro](img/13-platforms-black.jpg)
 ![Desde la repisa del nivel verde](img/14-platforms-ledge-green.jpg)
 
-### Pruebas de puntería (O-32)
+### Pruebas de puntería (O-32, O-34)
 
-En el campo de tiro del parque (parcela oeste). Munición infinita salvo donde se dice. Cada jugador ve y dispara solo a sus propios blancos (esferas de megavida, radio de impacto 14 u); los disparos de otros nunca cuentan. Salvo en *run and rail*, se tira desde un **puesto**: un cuadrado blanco con la bandera de salida. Te quedas quieto en él medio segundo y empieza el intento; el primer blanco sale 1 s después (2 s en el skeet), y el reloj o la cuenta empiezan con él, así que esperar no da ventaja. **Salir del puesto** (más de 2 m) es falta: el intento no da marca. Un intento que dura más de 90 s se anula.
+En el campo de tiro del parque (parcela oeste). Munición infinita salvo donde se dice. Cada jugador ve y dispara solo a sus propios blancos (discos rojos y blancos del tamaño de su zona de impacto, centrados en ella: 14 u de radio salvo donde se dice); los disparos de otros nunca cuentan. Quien sigue a un jugador como espectador ve sus blancos. Un acierto suena (el pitido de acierto, `cg_hitBeep` 1 a 3 o 10) y hace un pequeño destello en el blanco. Un cohete o una granada que pasa por un blanco explota en él (espoleta de proximidad). Salvo en *run and rail*, se tira desde un **puesto**: un cuadrado blanco con la bandera de salida. Te quedas quieto en él medio segundo y empieza el intento; el primer blanco sale 1 s después (2 s en el skeet), y el reloj o la cuenta empiezan con él, así que esperar no da ventaja. **Salir del puesto** (más de 2 m) es falta: el intento no da marca. Un intento que dura más de 90 s se anula.
 
 | Prueba (`oly_event`) | Qué hay que hacer | Cómo se mide | Faltas y penalizaciones | Arma |
 |---|---|---|---|---|
@@ -150,13 +150,13 @@ En el campo de tiro del parque (parcela oeste). Munición infinita salvo donde s
 | `runrail`: correr y rail | Quieto en el cajón de salida (3 m), cruzas la salida y corres 64 m hasta la meta por una calle roja con paredes bajas. Hay 8 blancos sobre la calle, a distintas alturas; dos están pasada la meta (hay que darles antes de cruzarla). | segundos de la salida a la meta, más penalizaciones | cada blanco aún en pie al cruzar la meta: +3 s; volver detrás de la salida anula la carrera | railgun |
 | `skeet`: skeet | 20 platos, uno cada 2,5 s, salen de las dos casetas (izquierda y derecha, por turnos) y cruzan el campo por delante; cada uno vuela 1,5 s. | platos acertados de 20 | salir del puesto | railgun o escopeta, a elegir |
 | `lgtrack`: seguimiento con LG | Un blanco se mueve 10 s delante de ti (a 14 m, de lado a lado, subiendo y bajando, a 300 u/s). | % de esos 10 s con el rayo encima: celdas que aciertan de las 200 que dispara el LG en 10 s (no disparar cuenta como fallar) | salir del puesto | lightning gun |
-| `rocketmove`: blanco móvil | 10 cohetes contra una bola que rueda por el suelo a 32 m (a 256 u/s, con giros). | puntos: cada cohete da hasta 10 según lo cerca que explote de la bola (10 encima, 0 a 120 u o más); máximo 100 | salir del puesto | lanzacohetes, 10 cohetes |
-| `raildist`: tiro largo | Blancos de uno en uno, cada uno 16 m más lejos: de 24 m a 200 m (12 blancos), 4 s cada uno. Un disparo por blanco. | metros del blanco más lejano acertado (la distancia por la calle, no la lateral) | el primer fallo o blanco que se va termina el intento; fallar el primero es falta | railgun |
-| `flyingtarget`: blanco volante | Un blanco vuela en bucle sobre el campo, de 10 a 20 m de altura, a 420 u/s, durante 30 s. | aciertos en 30 s | salir del puesto | railgun |
+| `rocketmove`: blanco móvil | 10 cohetes contra una bola (radio 24) que rueda por el suelo a 32 m (a 256 u/s, con giros). Un cohete que llega a la bola explota en ella. | puntos: cada cohete da hasta 10 según lo cerca que explote de la bola (10 encima, 0 a 120 u o más); máximo 100 | salir del puesto | lanzacohetes, 10 cohetes |
+| `raildist`: tiro largo | Blancos de uno en uno, cada uno 16 m más lejos: de 24 m a 200 m (12 blancos), 4 s cada uno; crecen con la distancia (radio 14 el primero, 2 más cada uno: 36 a 200 m). Un disparo por blanco. | metros del blanco más lejano acertado (la distancia por la calle, no la lateral) | el primer fallo o blanco que se va termina el intento; fallar el primero es falta | railgun |
+| `flyingtarget`: blanco volante | Un blanco (radio 20) vuela en bucle sobre el campo, de 10 a 20 m de altura, a 420 u/s, durante 30 s. | aciertos en 30 s: rail, o cohete que explota en él (la salpicadura cerca no cuenta) | salir del puesto | railgun y lanzacohetes |
 
 Las líneas blancas de la calle de tiro largo están cada 16 m, a la distancia de cada blanco. Los blancos están a la altura de los ojos de alguien de pie donde se puede, para que los bots puedan jugar.
 
-**Bots.** Un bot gira pero nunca mira arriba ni abajo, así que solo dispara a los blancos a la altura de sus ojos. Juegan `flickrail` (deja ir los blancos altos o bajos), `raildist` (con un error de puntería según su nivel), `lgtrack` (sigue el blanco y acierta cuando pasa a su altura) y `runrail` (corre sin disparar). En `skeet`, `rocketmove` y `flyingtarget` se quedan quietos y la ronda acaba por tiempo.
+**Bots.** Un bot gira y mira arriba o abajo hacia el blanco (O-34). Juegan `flickrail`, `raildist` (con un error de puntería según su nivel), `lgtrack` (sigue el blanco), `skeet` (rail), `flyingtarget` (con cohetes, adelantando el tiro) y `runrail` (corre sin disparar). En `rocketmove` se quedan quietos y la ronda acaba por tiempo.
 
 ### Pruebas con armas: cohete, plasma y granada (O-31)
 
