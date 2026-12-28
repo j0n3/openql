@@ -348,13 +348,43 @@ Gates and targets are part of the station id (records); stations without them ke
 **Judgement calls.** The loadout is in the code table, not the station file (it is a rule). The rules are not repeated in the intro chat (it keeps its three lines, O-16); they are in the banner and `oly_rules`. Team events (O-33) still need teams designed first. Target timers do not stop during a game pause (attempts are reset then anyway). The generic course, loadout and target code is exercised in the smoke test only through the time trial, hurdles and the stock loadout; gates and targets get their first in-game use with O-29 and O-32 (their pure rules are tested).
 
 
-## O-29 Course events — backlog (after O-28; owns g_oly_ev_course.c and the park circuit venue)
+## O-29 Course events — done (needs eyes and hands on Titan, below)
+
+The plan:
 
 - **Running only (`run`):** 200 m on the track. Jumping is a foul: no strafe or bunny hop tricks, just ground running. Time counts.
 - **Bunny hop curve (`bhopcurve`):** a U-shaped or figure-8 lane with gates on the bends. Any movement technique. Time counts; a missed gate is a foul.
 - **Slalom (`slalom`):** poles to pass on alternate sides, gates between them. Time counts; touching a pole or missing a gate adds 2 s.
 - **Obstacle course (`obstacles`):** steps, gaps to jump, a narrow beam, a low tunnel to crouch through. Time counts; falling off sends you back to the last checkpoint.
 - **Ice race (`iceline`):** 100 m straight on ice. **Ice circuit (`icecircuit`):** a short ice track with bends and gates. Time counts.
+
+### Done
+
+All six are timed courses (`g_oly_ev_course.c`): the generic `OLY_CourseFrame` of O-28 (armed standing still in a 3 m start box, the clock from the start line to the finish line, gates in order), gauntlet only, no damage, `.version` 1, seconds with 3 decimals, lower is better. Players spawn in the start box (`.spawnBack` 48). Venues: `venues/circuit.py` (the park circuit, and the 200 m's box and lines on the stadium track) and `venues/rink.py`. The station file now has 13 stations (smoke.sh's default count).
+
+| Event | Where | Course | Fouls, penalties | Round |
+|---|---|---|---|---|
+| `run` | stadium track: east bend, north straight, lanes 1-4 | 200 m anticlockwise, measured 10 u (30 cm) out from lane 1's inside edge: 2496 u of bend (start at 20.6 degrees on the east bend) and 3904 u of straight to x -1600 | a jump (in the air going up faster than 50 u/s, `OLY_RunJumped`), in the box too; 6 gates every 12 degrees round the bend across lanes 1-4 (160 either side): leaving the lanes is a missed gate, a foul | `oly_roundTime` |
+| `bhopcurve` | park circuit, west | an S of three 12 m lanes (384 u) between two medians 4 m high (128 u, more than CPM's double jump), bends of 472 u outer radius round the medians' ends; 207 m along the lanes' middle | 5 gates on each bend, a missed gate is a foul. Any technique. (A U cannot be a course here: its finish faces back, and the game wants the start behind the finish.) | 180 s |
+| `slalom` | park circuit, middle | a 16 m lane (512 u), 140 m; 10 striped poles 6 m high on the lane's middle, 12 m apart (384 u), the first 16 m from the start; each pole's white floor line shows the side to pass (left first, then alternating); its gate is that side, 120 u either side of a point 128 u off the pole | +2 s per pole passed on the wrong side (`.gatePenalty` 2000) and +2 s per touch of a pole (a box 2 u wider than the player, from above step height, touches something solid; counted when the touch begins, `OLY_TouchBegins`). Straight down one side: 5 gates missed, +10 s, slower than weaving | `oly_roundTime` |
+| `obstacles` | park circuit, east | 116 m: run-in, 3 steps of 40 u (a jump each: more than a step up, less than a jump), a deck 120 u over a sand pit with gaps of 3, 4 and 5 m (96, 128, 160 u; a run jumps about 216 u), a beam 16 u wide and 24 m long, a tunnel 16 m long and 48 u high inside (standing is 56, crouched 40; playerclip above it), the finish on the deck, a ramp down | a fall (standing 48 u below the last checkpoint, `OLY_FellOff`) puts you back, still, at the last checkpoint passed (4 gates: top of the steps, after the gaps, after the beam, in the tunnel; the tunnel's gate is only 24 u high, so going over the tunnel misses it, a foul); the clock runs on. `.courseRules` (the move back is a teleport) | 180 s |
+| `iceline` | rink, west | 100 m straight on ice in a 16 m lane, from a concrete mat (nobody can stand still on ice); 108 m of ice after the finish to slide out on; a board 4 m high keeps the circuit apart | none but the common ones; anything goes (on slick ground acceleration is the air's, so strafing speeds you up) | `oly_roundTime` |
+| `icecircuit` | rink, east | three 14 m lanes (448 u) between two islands 7 m wide (224 u, 128 high), two hairpins 14 m deep closed by boards; start mat in lane 1, finish in lane 3; 220 m | 6 gates (each lane's ends and each hairpin's middle), a missed gate is a foul | 180 s |
+
+Finish lines on ice are paint with grip, so they lie 16 u past the finish (a player's box reaches them as the origin crosses the line). The 200 m's start line and finish line are 1 u proud of the stadium track (its floor is the bowl's).
+
+**Rules in `g_olympics_marks.h`** (O-29 block at the end): `OLY_RunJumped`, `OLY_FellOff`, `OLY_LastCheckpoint`, `OLY_TouchBegins`, `OLY_SLALOM_PENALTY`. Regression (`TestCourseEvents`): the jump rule, the slalom's gates with the stadium's numbers (weaving misses none; straight down one side or along the lane's edge misses 5, +10 s), touches, falls, checkpoints, the tunnel's gate.
+
+**Bots.** `OLY_BotCourse`: the time trial's pilot, and on the run it heads for the next gate's centre, then the finish; it never jumps. Used by `run`, `bhopcurve`, `slalom` and `iceline`; `obstacles` and `icecircuit` have no pilot (bots stand at the start; the round ends on time). smoke.sh: the six events step through their intros (the game's text and station check passes), and with bots a round of each piloted event gives a time from each bot within a range a foul or a penalty would leave (run 19-24 s, bhopcurve 19-25 s, slalom 15-19 s, iceline 9-13 s). The fouls and penalties are covered by the regression test, not by the smoke (a bot that fouls on purpose is not cheap). The smoke's engine timeout went from 180 to 420 s (the bot step is longer).
+
+**For the lander.** The default `oly_playlist` (`g_gametype_olympics.c`, shared) does not list the new events; add them if they should be in the default rotation. smoke.sh's default station count is 13 with O-29 alone: add the other agents' stations to it when merging.
+
+**Needs eyes and hands on Titan:**
+- The 200 m: the start box on the east bend (pen walls rotated to the bend), the start and finish lines 1 u over the track (no flicker, no stumble); a run hugging lane 1 is 20 s at 320 u/s.
+- The bunny hop curve: is a 12 m lane and a 472 u bend fun at bunny hop speed? The medians at 4 m: high enough to stop jumping over with CPM?
+- The slalom: does the pole touch fire only on real touches (it would also fire on anything solid beside the lane: there is nothing); can the poles and their white lines be read from the start?
+- The obstacle course: can every gap be jumped in VQ3 from a run on the deck; does the tunnel force a crouch and is it readable; does a fall put you back cleanly (no hitch, facing the course)?
+- The ice races: how they feel (VQ3 and CPM); whether the finish strip's grip is noticed; whether the hairpins are too hard on ice (boards to bounce off); the ice's look.
 
 ## O-30 Movement jump events — backlog (after O-28; owns its part of g_oly_ev_jump.c and a jump venue)
 

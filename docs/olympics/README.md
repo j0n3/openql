@@ -143,7 +143,7 @@ Seis pruebas de tiempo, todas con salida en cajón (quieto dentro, el reloj empi
 Cómo se mide: el tiempo desde que se cruza la línea de salida hasta la de meta, interpolado al instante del cruce, más las penalizaciones. Las puertas están en el fichero de estaciones (`gates`): cada una es un tramo de línea que hay que cruzar hacia delante; cruzar su plano a su lado cuenta como puerta fallada, y pasar una puerta posterior falla las que se hayan saltado. Volver detrás de la línea de salida anula el intento, como en la contrarreloj.
 
 - **Hielo:** en el hielo no hay rozamiento: se acelera y se gira despacio, y no te paras solo. Por eso las dos salidas están en una alfombra de hormigón (en el hielo no se puede estar quieto). El strafe funciona como en el aire: moviendo el ratón y alternando izquierda y derecha se gana velocidad. Las líneas de meta son de pintura con agarre, así que están justo pasada la meta.
-- **Bots:** corren el 200 m, la curva, el slalom y los 100 m en hielo yendo al centro de cada puerta, sin saltar (tiempos de unos 20,6 s, 20,6 s, 16,3 s y 10 s). En obstáculos y en el circuito de hielo se quedan en la salida.
+- **Bots:** corren el 200 m, la curva, el slalom y los 100 m en hielo yendo al centro de cada puerta, sin saltar (tiempos de unos 20,6 s, 20,6 s, 16,7 s y 9,8 s). En obstáculos y en el circuito de hielo se quedan en la salida.
 
 ---
 
