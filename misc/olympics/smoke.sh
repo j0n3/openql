@@ -65,13 +65,16 @@ iobin=$root/build/release-$plat/baseq3/iobin.pk3
 # the stations the map must load: as many as its station file lists
 stations=${SMOKE_STATIONS:-$(unzip -p "$pk3" olympics/maps/oly_stadium.json 2> /dev/null |
     python3 -c 'import json, sys; print(len(json.load(sys.stdin)["stations"]))' 2> /dev/null || echo 7)}
+# O-31: the weapon movement events (no bot pilot: no scripted mark here; their
+# rules are in the records regression, TestWeaponEvents)
+weapon_events="rjlong rjdouble pcheight pctime pcledges gjlong gjplatform rpcombo rjtunnel"
 if [ "$stations" = 0 ]; then
     events=${SMOKE_EVENTS:-"longjump strafe rjhigh"}
     rounds=${SMOKE_ROUNDS:-"longjump:clock"}
 else
     events=${SMOKE_EVENTS:-"longjump strafe rjhigh strafejump timetrial sprint platforms icefall hurdles padjump
-        flickrail runrail skeet lgtrack rocketmove raildist flyingtarget"}
-    rounds=${SMOKE_ROUNDS:-"longjump:clock sprint:next icefall:next"}
+        flickrail runrail skeet lgtrack rocketmove raildist flyingtarget $weapon_events"}
+    rounds=${SMOKE_ROUNDS:-"longjump:clock sprint:next icefall:next rjlong:next"}
 fi
 log=${SMOKE_LOG:-$root/build/olympics-check/smoke.log}
 [ "$SMOKE_BOT" = 0 ] && SMOKE_BOT=
@@ -640,6 +643,24 @@ elif [ -n "$SMOKE_BOT" ]; then
     echo "  bots: 30 seconds left, logged and not broadcast"
     send "set oly_roundTime 600"
     send "oly_next"
+
+    # O-31: the weapon events have no bot pilot (a pilot cannot aim down).
+    # With bots in a round of one, they stand at the venue: no mark, no foul,
+    # no error, and the round goes on to its podium.
+    for e in rjlong pctime rjtunnel; do
+        b_active=$(count "^Olympics: active $e \\(")
+        b_podium=$(count "^Olympics: podium $e \\(")
+        send "oly_event $e"
+        send "oly_next"
+        send "oly_next"
+        wait_for "^Olympics: active $e \\(" $((b_active + 1)) "$e with the bots"
+        sleep 2
+        grep -E "^Olympics: (mark|foul) $e .*(Sarge|Grunt)" "$log" > "$tmp/err" &&
+            fail "a bot without a pilot made a mark or a foul in $e: $(head -1 "$tmp/err")"
+        send "oly_next"
+        wait_for "^Olympics: podium $e \\(" $((b_podium + 1)) "podium of $e with the bots"
+    done
+    echo "  bots: rjlong, pctime and rjtunnel (no pilot) went on with the bots standing"
     send "kick allbots"
 
     # Bots stand still in race (no items, no enemies), so this reloads the map
