@@ -1028,4 +1028,13 @@ static ID_INLINE int OLY_AverageSpeedScore(float units, int msec) {
     return (int)((double)units * 1000000.0 / (32.0 * msec) + 0.5);
 }
 
+// O-35: the health an attempt starts with: the event's loadout (100 when it
+// sets none), never over the player's max health (a handicap lowers it; more
+// would tick down during the attempt). maxHealth 0 or less: no cap.
+static ID_INLINE int OLY_LoadoutHealth(int loadoutHealth, int maxHealth) {
+    int health = loadoutHealth > 0 ? loadoutHealth : 100;
+
+    return maxHealth > 0 && health > maxHealth ? maxHealth : health;
+}
+
 #endif

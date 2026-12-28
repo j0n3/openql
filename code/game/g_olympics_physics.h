@@ -29,7 +29,7 @@ typedef struct {
 // or crouch step jump, no air steps (VQ3's step check), step 18, jump 270, no
 // holding jump to hop, no forward bunny hop speed. Rocket as in Quake 3: speed
 // 900, splash 100, knockback 1 (also on yourself), push capped at 200, the
-// splash's 24 up.
+// splash's 24 up. Plasma gun and grenade launcher as in Quake 3 too (O-35).
 static const olyPhysCvar_t olyPhysVQ3[] = {
     {"pmove_AirControl", "0"},
     {"pmove_AirAccel", "1.0f"},
@@ -70,14 +70,28 @@ static const olyPhysCvar_t olyPhysVQ3[] = {
     {"g_velocity_rl", "900"},
     {"g_splashdamage_rl", "100"},
     {"g_splashradius_rl", "120"},
+    // O-35: plasma gun and grenade launcher as in Quake 3 (knockback 1, the
+    // plasma's splash 15 within 20, the grenade thrown at 700)
+    {"g_knockback_pg", "1"},
+    {"g_knockback_pg_self", "1"},
+    {"g_splashdamage_pg", "15"},
+    {"g_splashradius_pg", "20"},
+    {"g_velocity_pg", "2000"},
+    {"weapon_reload_pg", "100"},
+    {"g_knockback_gl", "1"},
+    {"g_splashdamage_gl", "100"},
+    {"g_splashradius_gl", "150"},
+    {"g_velocity_gl", "700"},
+    {"weapon_reload_gl", "800"},
 };
 
 // CPM: Challenge ProMode's movement as far as PQL gets. PQL's air control,
 // stop and strafe accel and walk accel; CPM's double jump (+100 up within
 // 400 ms of the last jump, also on stairs: chain jump 3 with a 400 ms window),
 // additive ramp jumps, air steps and step jumps, step 18, jump 270, holding
-// jump hops, no forward bunny hop speed. The rocket stays as in Quake Live's
-// race factory (PQL): CPM's own rocket is not modelled.
+// jump hops, no forward bunny hop speed. The rocket, the plasma gun and the
+// grenade launcher stay as in Quake Live's race factory (PQL): CPM's own
+// weapons are not modelled.
 static const olyPhysCvar_t olyPhysCPM[] = {
     {"pmove_AirControl", "1"},
     {"pmove_AirAccel", "1.0f"},
@@ -118,7 +132,62 @@ static const olyPhysCvar_t olyPhysCPM[] = {
     {"g_velocity_rl", "1000"},
     {"g_splashdamage_rl", "84"},
     {"g_splashradius_rl", "120"},
+    // O-35: plasma gun and grenade launcher as in Quake Live's race factory
+    // (PQL): the plasma pushes others 1.25 and yourself 1.3 within 32, the
+    // grenade is thrown at 800 and pushes 1.1
+    {"g_knockback_pg", "1.25"},
+    {"g_knockback_pg_self", "1.30"},
+    {"g_splashdamage_pg", "15"},
+    {"g_splashradius_pg", "32"},
+    {"g_velocity_pg", "2000"},
+    {"weapon_reload_pg", "100"},
+    {"g_knockback_gl", "1.10"},
+    {"g_splashdamage_gl", "100"},
+    {"g_splashradius_gl", "150"},
+    {"g_velocity_gl", "800"},
+    {"weapon_reload_gl", "800"},
 };
+
+// Physics that change what a mark is worth. Their values form the hash in
+// every record key, so marks made under other physics never mix. The first
+// OLY_RULES_O26 are the list from before O-35 (marks saved then have the hash
+// of those), the first OLY_RULES_LEGACY the list from before O-26.
+static const char *const olyRuleCvars[] = {
+    "g_speed", "g_gravity", "sv_fps", "g_knockback", "g_knockback_rl_self", "g_knockback_z_self",
+    "g_max_knockback", "g_velocity_rl", "g_splashradius_rl", "weapon_reload_rl", "g_gauntletSpeedFactor",
+    "pmove_AirAccel", "pmove_AirControl", "pmove_AirStepFriction", "pmove_AirSteps", "pmove_AirStopAccel",
+    "pmove_AutoHop", "pmove_BunnyHop", "pmove_ChainJump", "pmove_ChainJumpVelocity",
+    "pmove_CircleStrafeFriction", "pmove_CrouchSlide", "pmove_CrouchSlideFriction", "pmove_CrouchSlideTime",
+    "pmove_CrouchStepJump", "pmove_DoubleJump", "pmove_JumpTimeDeltaMin", "pmove_JumpVelocity",
+    "pmove_JumpVelocityMax", "pmove_JumpVelocityScaleAdd", "pmove_JumpVelocityTimeThreshold",
+    "pmove_JumpVelocityTimeThresholdOffset", "pmove_RampJump", "pmove_RampJumpScale", "pmove_StepHeight",
+    "pmove_StepJump", "pmove_StepJumpVelocity", "pmove_StrafeAccel", "pmove_WalkAccel", "pmove_WalkFriction",
+    "pmove_WaterSwimScale", "pmove_WaterWadeScale", "pmove_WishSpeed", "pmove_noPlayerClip",
+    // event parameters
+    "oly_runUp", "oly_strafeTime",
+    // O-26: the rocket's splash pushes a rocket jump (VQ3 100, Quake Live 84)
+    "g_splashdamage_rl",
+    // O-35: the plasma gun and the grenade launcher (plasma climbs, grenade jumps)
+    "g_knockback_pg", "g_knockback_pg_self", "g_splashdamage_pg", "g_splashradius_pg", "g_velocity_pg",
+    "weapon_reload_pg", "g_knockback_gl", "g_splashdamage_gl", "g_splashradius_gl", "g_velocity_gl",
+    "weapon_reload_gl",
+};
+
+#define OLY_NUM_RULES ((int)(sizeof(olyRuleCvars) / sizeof(olyRuleCvars[0])))
+#define OLY_RULES_LEGACY 46  // olyRuleCvars up to oly_strafeTime: before O-26
+#define OLY_RULES_O26 47     // up to g_splashdamage_rl: O-26 to O-35
+
+// Whether a rule cvar is one O-35 added (plasma gun and grenade launcher).
+static ID_INLINE qboolean OLY_WeaponRule(const char *cvar) {
+    int i;
+
+    for (i = OLY_RULES_O26; cvar && i < OLY_NUM_RULES; i++) {
+        if (!Q_stricmp(cvar, olyRuleCvars[i])) {
+            return qtrue;
+        }
+    }
+    return qfalse;
+}
 
 typedef struct {
     const char *name;   // oly_physics value, and the tag in record keys

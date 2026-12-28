@@ -40,8 +40,8 @@ static void OLY_FillAmmo(gclient_t *cl) {
 
 static void OLY_FillHealth(gentity_t *ent) {
     const olyLoadout_t *lo = OLY_Loadout();
-    int health = lo->health > 0 ? lo->health : 100;
     gclient_t *cl = ent->client;
+    int health = OLY_LoadoutHealth(lo->health, cl->ps.stats[STAT_MAX_HEALTH]);
 
     if (cl->ps.stats[STAT_HEALTH] < health) {
         ent->health = cl->ps.stats[STAT_HEALTH] = health;
@@ -69,7 +69,7 @@ void OLY_ApplyLoadout(gentity_t *ent) {
     for (i = 0; i < MAX_POWERUPS; i++) {
         cl->ps.powerups[i] = 0;
     }
-    ent->health = cl->ps.stats[STAT_HEALTH] = lo->health > 0 ? lo->health : 100;
+    ent->health = cl->ps.stats[STAT_HEALTH] = OLY_LoadoutHealth(lo->health, cl->ps.stats[STAT_MAX_HEALTH]);
     ent->s.armor = cl->ps.stats[STAT_ARMOR] = lo->armor;
 }
 

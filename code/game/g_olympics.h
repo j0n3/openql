@@ -136,7 +136,13 @@ typedef enum {
 
 // Marks saved before O-26 have keys ending in "-<fromHash>": at the next
 // OLYR_Init they get "-<toRules>" in their files ("cpm-<hash>"). NULLs: none.
+// It clears the migrations added before.
 void OLYR_SetMigration(const char *fromHash, const char *toRules);
+// O-35: one more migration, keys ending in "-<fromRules>" ("cpm-<old hash>")
+// get "-<toRules>", but not those skip says (NULL: all). label names the rules
+// change in the log ("marks from before O-35").
+void OLYR_AddMigration(const char *fromRules, const char *toRules, const char *label,
+                       qboolean (*skip)(const char *key));
 void OLYR_Init(void);
 int OLYR_Submit(olyPool_t pool, uint64_t steamId, const char *name, const char *key, int score);
 void OLYR_RoundResult(olyPool_t pool, uint64_t steamId, const char *name, const char *key, int attempts,

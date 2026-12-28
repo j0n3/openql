@@ -250,6 +250,65 @@ static void TestPhysics(void) {
                             atoi(OLY_PhysicsValue(OLY_FindPhysics("vq3"), "g_splashdamage_rl")) == 100);
     CHECK("not in a preset", OLY_PhysicsValue(OLY_FindPhysics("cpm"), "pmove_noPlayerClip") == NULL);
 
+    // O-35: every cvar a preset sets is in the record rules (but the pushes
+    // on others, which no event uses), so a mark is keyed by all of them
+    for (p = 0; p < OLY_NUM_PHYSICS; p++) {
+        for (i = 0; i < olyPhysicsList[p].numCvars; i++) {
+            const char *name = olyPhysicsList[p].cvars[i].name;
+            int r;
+
+            for (r = 0; r < OLY_NUM_RULES && Q_stricmp(name, olyRuleCvars[r]); r++) {
+            }
+            if (r == OLY_NUM_RULES && strcmp(name, "g_knockback_rl") && strcmp(name, "g_knockback_z")) {
+                fprintf(stderr, "FAILED preset %s sets %s, which is not in the record rules\n",
+                        olyPhysicsList[p].name, name);
+                abort();
+            }
+        }
+    }
+    // and the plasma gun's and the grenade's are in both presets
+    for (i = OLY_RULES_O26; i < OLY_NUM_RULES; i++) {
+        if (!OLY_PhysicsValue(OLY_FindPhysics("vq3"), olyRuleCvars[i]) ||
+            !OLY_PhysicsValue(OLY_FindPhysics("cpm"), olyRuleCvars[i])) {
+            fprintf(stderr, "FAILED %s is not in both presets\n", olyRuleCvars[i]);
+            abort();
+        }
+    }
+    CHECK("rules before O-35", OLY_RULES_LEGACY == 46 && !strcmp(olyRuleCvars[OLY_RULES_LEGACY - 1], "oly_strafeTime") &&
+                                   OLY_RULES_O26 == 47 && !strcmp(olyRuleCvars[OLY_RULES_O26 - 1], "g_splashdamage_rl"));
+    CHECK("weapon rules", OLY_NUM_RULES == 58 && OLY_WeaponRule("g_knockback_pg_self") && OLY_WeaponRule("weapon_reload_gl") &&
+                              !OLY_WeaponRule("g_splashdamage_rl") && !OLY_WeaponRule("pmove_AirControl") &&
+                              !OLY_WeaponRule(NULL));
+    // VQ3: Quake 3's plasma gun and grenade launcher; CPM: Quake Live's race factory
+    CHECK("vq3 plasma", atof(OLY_PhysicsValue(OLY_FindPhysics("vq3"), "g_knockback_pg_self")) == 1 &&
+                            atoi(OLY_PhysicsValue(OLY_FindPhysics("vq3"), "g_splashradius_pg")) == 20 &&
+                            atoi(OLY_PhysicsValue(OLY_FindPhysics("vq3"), "g_splashdamage_pg")) == 15);
+    CHECK("vq3 grenade", atof(OLY_PhysicsValue(OLY_FindPhysics("vq3"), "g_knockback_gl")) == 1 &&
+                             atoi(OLY_PhysicsValue(OLY_FindPhysics("vq3"), "g_velocity_gl")) == 700);
+    CHECK("cpm plasma", atof(OLY_PhysicsValue(OLY_FindPhysics("cpm"), "g_knockback_pg_self")) == 1.3 &&
+                            atof(OLY_PhysicsValue(OLY_FindPhysics("cpm"), "g_knockback_pg")) == 1.25 &&
+                            atoi(OLY_PhysicsValue(OLY_FindPhysics("cpm"), "g_splashradius_pg")) == 32);
+    CHECK("cpm grenade", atof(OLY_PhysicsValue(OLY_FindPhysics("cpm"), "g_knockback_gl")) == 1.1 &&
+                             atoi(OLY_PhysicsValue(OLY_FindPhysics("cpm"), "g_velocity_gl")) == 800);
+    CHECK("same reloads", atoi(OLY_PhysicsValue(OLY_FindPhysics("vq3"), "weapon_reload_pg")) == 100 &&
+                              atoi(OLY_PhysicsValue(OLY_FindPhysics("cpm"), "weapon_reload_pg")) == 100 &&
+                              atoi(OLY_PhysicsValue(OLY_FindPhysics("vq3"), "weapon_reload_gl")) == 800 &&
+                              atoi(OLY_PhysicsValue(OLY_FindPhysics("cpm"), "weapon_reload_gl")) == 800);
+    // a key of the O-26 rules ("<physics>-<hash>") moves to the new rules
+    CHECK("migrate O-26 rules", OLY_MigrateKey("longjump@*#r3-cpm-1a2b3c4d", "cpm-1a2b3c4d", "cpm-99999999", out,
+                                               sizeof(out)) &&
+                                    !strcmp(out, "longjump@*#r3-cpm-99999999"));
+    CHECK("O-26 rules of the other physics", !OLY_MigrateKey("longjump@*#r3-vq3-1a2b3c4d", "cpm-1a2b3c4d",
+                                                             "cpm-99999999", out, sizeof(out)));
+    CHECK("legacy hash leaves O-26 keys", !OLY_MigrateKey("longjump@*#r3-cpm-1a2b3c4d", "1a2b3c4d", "cpm-99999999",
+                                                          out, sizeof(out)));
+
+    // O-35: the loadout's health, capped at the player's max health (handicap)
+    CHECK("loadout health", OLY_LoadoutHealth(100, 100) == 100 && OLY_LoadoutHealth(0, 100) == 100);
+    CHECK("handicap caps the loadout health", OLY_LoadoutHealth(100, 50) == 50 && OLY_LoadoutHealth(0, 50) == 50);
+    CHECK("loadout health under the max", OLY_LoadoutHealth(80, 100) == 80 && OLY_LoadoutHealth(80, 125) == 80);
+    CHECK("no max health, no cap", OLY_LoadoutHealth(100, 0) == 100);
+
     // marks from before O-26: the factory's AirControl says which physics
     CHECK("legacy pql", OLY_LegacyPhysics("1") == OLY_FindPhysics("cpm"));
     CHECK("legacy vql", OLY_LegacyPhysics("0") == OLY_FindPhysics("vq3") && OLY_LegacyPhysics("") == OLY_FindPhysics("vq3"));
@@ -896,6 +955,11 @@ static void TestMoveJumpRules(void) {
     assert(!OLY_LandingPoint(p, v, 24, 800, land));  // below it already, going nowhere up
 }
 
+// O-35: the skip of a test migration, the plasma climb's keys
+static qboolean SkipPlasmaKey(const char *key) {
+    return !strncmp(key, "pctime@", 7);
+}
+
 int main(void) {
     const uint64_t A = 76561198000000001ull, B = 76561198000000002ull, C = 76561198000000003ull;
     char text[8192];
@@ -1134,6 +1198,64 @@ int main(void) {
               OLYR_Submit(OLY_POOL_VERIFIED, 76561198000000077ull, "Old", "longjump@*#r1-cpm-1234abcd", 6900) == 0);
         CHECK("vq3 marks apart", OLYR_Submit(OLY_POOL_VERIFIED, 76561198000000077ull, "Old",
                                              "longjump@*#r1-vq3-1234abcd", 5000) == (OLYR_NEW_PB | OLYR_NEW_RECORD));
+        OLYR_SetMigration(NULL, NULL);
+    }
+
+    // O-35: marks saved from O-26 to O-35 (the plasma gun and the grenade
+    // were not in the rules) get the new rules, but the plasma and grenade
+    // events' only when the factory's weapons were the preset's
+    {
+        const char *f = "olympics/players/76561198000000078.json";
+        const olyRecord_t *recs;
+        char path[1024];
+        FILE *fp;
+
+        snprintf(path, sizeof(path), "%s/%s", root, f);
+        MakeDirs(path);
+        fp = fopen(path, "wb");
+        fputs("{\"steamId\": \"76561198000000078\", \"lastName\": \"Mid\", \"pb\": {"
+              "\"longjump@*#r1-vq3-11112222\": {\"score\": 6000, \"date\": \"2026-12-28 10:00:00\", \"attempts\": 2},"
+              "\"pctime@oly_stadium~0e0e0e0e#r1-vq3-11112222\": {\"score\": 40000, \"date\": \"2026-12-28 10:01:00\", \"attempts\": 1},"
+              "\"longjump@*#r1-cpm-11112222\": {\"score\": 6100, \"date\": \"2026-12-28 10:02:00\", \"attempts\": 1},"
+              "\"strafe@*#r1-0badf00d\": {\"score\": 9000, \"date\": \"2026-01-03 10:00:00\", \"attempts\": 1}},"
+              " \"medals\": {\"gold\": 0, \"silver\": 0, \"bronze\": 0}}", fp);
+        fclose(fp);
+
+        // a VQ3 server whose factory's plasma gun is not the preset's: no
+        // pre-O-26 migration (those are cpm), the O-35 one skips plasma events
+        OLYR_SetMigration(NULL, NULL);
+        OLYR_AddMigration("vq3-11112222", "vq3-33334444", "O-35", SkipPlasmaKey);
+        OLYR_Init();
+        CHECK("O-35 mark moved", OLYR_Board(OLY_POOL_VERIFIED, "longjump@*#r1-vq3-33334444", &recs) == 1 &&
+                                     recs[0].score == 6000 && !strcmp(recs[0].date, "2026-12-28 10:00:00"));
+        CHECK("O-35 old key gone", OLYR_Board(OLY_POOL_VERIFIED, "longjump@*#r1-vq3-11112222", &recs) == 0);
+        CHECK("plasma mark left", OLYR_Board(OLY_POOL_VERIFIED, "pctime@oly_stadium~0e0e0e0e#r1-vq3-11112222", &recs) == 1 &&
+                                      OLYR_Board(OLY_POOL_VERIFIED, "pctime@oly_stadium~0e0e0e0e#r1-vq3-33334444", &recs) == 0);
+        CHECK("other physics left", OLYR_Board(OLY_POOL_VERIFIED, "longjump@*#r1-cpm-11112222", &recs) == 1);
+        CHECK("pre-O-26 left", OLYR_Board(OLY_POOL_VERIFIED, "strafe@*#r1-0badf00d", &recs) == 1);
+        CHECK("O-35 file rewritten", ReadFile(f, text, sizeof(text)) > 0 && strstr(text, "\"longjump@*#r1-vq3-33334444\"") &&
+                                         strstr(text, "\"pctime@oly_stadium~0e0e0e0e#r1-vq3-11112222\""));
+
+        // a CPM server with the race factory: both migrations, every event
+        OLYR_SetMigration("0badf00d", "cpm-55556666");
+        OLYR_AddMigration("cpm-11112222", "cpm-55556666", "O-35", NULL);
+        OLYR_AddMigration("cpm-77778888", "cpm-55556666", "O-35", NULL);  // a third is not kept
+        OLYR_Init();
+        CHECK("O-35 cpm moved", OLYR_Board(OLY_POOL_VERIFIED, "longjump@*#r1-cpm-55556666", &recs) == 1 &&
+                                    recs[0].score == 6100);
+        CHECK("pre-O-26 straight to the new rules", OLYR_Board(OLY_POOL_VERIFIED, "strafe@*#r1-cpm-55556666", &recs) == 1);
+        CHECK("vq3 keys left on cpm", OLYR_Board(OLY_POOL_VERIFIED, "pctime@oly_stadium~0e0e0e0e#r1-vq3-11112222", &recs) == 1);
+        // the same rules or none: nothing to do
+        OLYR_SetMigration(NULL, NULL);
+        OLYR_AddMigration("cpm-55556666", "cpm-55556666", "O-35", NULL);
+        OLYR_AddMigration("", "cpm-55556666", "O-35", NULL);
+        ReadFile(f, text, sizeof(text));
+        {
+            char again[8192];
+
+            OLYR_Init();
+            CHECK("O-35 nothing more", ReadFile(f, again, sizeof(again)) > 0 && !strcmp(text, again));
+        }
         OLYR_SetMigration(NULL, NULL);
     }
 
