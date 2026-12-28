@@ -810,4 +810,106 @@ static ID_INLINE int OLY_AimFlickNext(const float *yaws, int n, int used, int pr
     return -1;
 }
 
+/*
+==============================================================================
+O-31, weapon movement events (g_oly_ev_weapon.c): rjlong, rjdouble, pcheight,
+pctime, pcledges, gjlong, gjplatform, rpcombo, rjtunnel
+==============================================================================
+*/
+
+// Rocket long jump, "from standing": the rocket is fired in the start circle
+// (startDist from the flag, 2D), behind the line (lineDist negative before
+// it) and at walking pace at most: a standing jump with some air strafe stays
+// under it, a run does not.
+#define OLY_WPN_START_RADIUS 64.0f
+#define OLY_WPN_STAND_SPEED  160.0f   // 5 m/s
+
+typedef enum {
+    OLY_WPN_FIRE_OK,
+    OLY_WPN_FIRE_AWAY,       // out of the start circle
+    OLY_WPN_FIRE_PAST_LINE,  // on or past the line
+    OLY_WPN_FIRE_MOVING      // faster than OLY_WPN_STAND_SPEED: a run-up
+} olyWpnFire_t;
+
+static ID_INLINE olyWpnFire_t OLY_WpnStandingFire(float startDist, float lineDist, float hspeed) {
+    if (lineDist >= 0) {
+        return OLY_WPN_FIRE_PAST_LINE;
+    }
+    if (startDist > OLY_WPN_START_RADIUS) {
+        return OLY_WPN_FIRE_AWAY;
+    }
+    return hspeed > OLY_WPN_STAND_SPEED ? OLY_WPN_FIRE_MOVING : OLY_WPN_FIRE_OK;
+}
+
+// Double rocket high jump: what a rocket means, given the rockets already
+// fired in this attempt, whether the player stands on the ground and how
+// long ago (ms) the player last did. The first comes from the ground or right
+// after a jump (graceMs), the second in the air; a third is a foul.
+typedef enum {
+    OLY_RJ2_FIRST,
+    OLY_RJ2_SECOND,
+    OLY_RJ2_NOT_FROM_GROUND,  // first rocket, too long after leaving the ground
+    OLY_RJ2_SECOND_ON_GROUND, // second rocket from the ground
+    OLY_RJ2_TOO_MANY
+} olyRj2Fire_t;
+
+static ID_INLINE olyRj2Fire_t OLY_DoubleRocketFire(int fired, qboolean onGround, int msSinceGround, int graceMs) {
+    if (fired <= 0) {
+        return (onGround || msSinceGround <= graceMs) ? OLY_RJ2_FIRST : OLY_RJ2_NOT_FROM_GROUND;
+    }
+    if (fired >= 2) {
+        return OLY_RJ2_TOO_MANY;
+    }
+    return onGround ? OLY_RJ2_SECOND_ON_GROUND : OLY_RJ2_SECOND;
+}
+
+// Climbs (plasma climbs, grenade platform): where a climb stands. On the
+// ground at the top (topZ, a standing origin height) it is done; back on the
+// floor (near startZ) once it had got off it (peak OLY_CLIMB_OFF above) it
+// fell. Ground at any other height is a ledge: the climb goes on.
+#define OLY_CLIMB_OFF   64.0f
+#define OLY_CLIMB_FLOOR 16.0f
+
+typedef enum {
+    OLY_CLIMB_ON,
+    OLY_CLIMB_TOP,
+    OLY_CLIMB_FELL
+} olyClimb_t;
+
+static ID_INLINE olyClimb_t OLY_ClimbCheck(qboolean onGround, float z, float startZ, float peak, float topZ) {
+    if (!onGround) {
+        return OLY_CLIMB_ON;
+    }
+    if (z >= topZ - 2) {
+        return OLY_CLIMB_TOP;
+    }
+    if (peak >= startZ + OLY_CLIMB_OFF && z < startZ + OLY_CLIMB_FLOOR) {
+        return OLY_CLIMB_FELL;
+    }
+    return OLY_CLIMB_ON;
+}
+
+// Grenade long jump: the jump over the line needs a grenade's push, during
+// the flight or as it took off (boostTime, the last push's level time, 0:
+// none; takeoffTime, the last time on the ground before the flight). A push
+// lands in the frame before the player leaves the ground: 100 ms of slack.
+static ID_INLINE qboolean OLY_BoostedJump(int boostTime, int takeoffTime) {
+    return boostTime > 0 && boostTime >= takeoffTime - 100;
+}
+
+// Rocket and plasma circuit: on the ground in the striped strip, from
+// stripFrom to stripTo units past the start line (lineDist).
+static ID_INLINE qboolean OLY_InStrip(qboolean onGround, float lineDist, float stripFrom, float stripTo) {
+    return onGround && lineDist >= stripFrom && lineDist <= stripTo;
+}
+
+// Rocket tunnel: the mark is the average speed, units in msec, in
+// thousandths of a metre per second (32 units a metre). 0 for no time.
+static ID_INLINE int OLY_AverageSpeedScore(float units, int msec) {
+    if (msec <= 0 || units <= 0) {
+        return 0;
+    }
+    return (int)((double)units * 1000000.0 / (32.0 * msec) + 0.5);
+}
+
 #endif
