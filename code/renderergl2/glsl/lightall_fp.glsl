@@ -633,7 +633,12 @@ void main()
   #endif
 
   #if defined(USE_PBR)
-	gl_FragColor.rgb = sqrt(gl_FragColor.rgb);
+	// R-04: never the root of something below zero.  A channel can come out a
+	// hair under it (rounding, or a negative term in the sum: seen on the
+	// chamfers of r_edgeChip with r_ssr), and its root is NaN.  The NaN shows
+	// as nothing on screen, but r_ssgi gathered it as the brightest light it
+	// allows (white frost and smears on oly_stadium under r_pbr 1).
+	gl_FragColor.rgb = sqrt(max(gl_FragColor.rgb, vec3(0.0)));
   #endif
 
 #else
