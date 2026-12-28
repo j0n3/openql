@@ -3180,6 +3180,9 @@ void ClientCommand(int clientNum) {
     }
     if (Q_stricmp(cmd, "score") == 0) {
         Cmd_Score_f(ent);
+        if (OLY_Enabled()) {
+            OLY_SendBoard(ent);  // O-40: only to whoever asked, while their TAB is held
+        }
         return;
     }
     if (Q_stricmp(cmd, "acc") == 0) {

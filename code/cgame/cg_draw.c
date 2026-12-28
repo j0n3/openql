@@ -2741,6 +2741,171 @@ static const char *cg_endScoreboards[] = {
 	"endteamscore_menu_ft", "endteamscore_menu_dom", "endteamscore_menu_ad"
 };
 
+// O-40: the Olympics scoreboard (TAB), from the olyboard command the
+// server sends with the scores: the event and phase, the countdown and the
+// record, then the round's ranking: place, player, mark with its unit and
+// PB; a team event's team instead of the PB; a combined event's points per
+// leg and total. Medals in colour at the podium. Drawn instead of the race
+// scoreboard menu, which knows nothing of marks.
+static void CG_DrawOlympicsTextRight(float right, float y, float scale, vec4_t color, const char *text) {
+	CG_DrawText(right - (float)CG_DrawTextWidth(text, scale, 0, 0), y, 0, scale, color, text, 0, 0,
+				ITEM_TEXTSTYLE_SHADOWED);
+}
+
+static void CG_DrawOlympicsScoreboard(void) {
+	static vec4_t back = {0.0f, 0.0f, 0.0f, 0.7f};
+	static vec4_t band = {1.0f, 1.0f, 1.0f, 0.04f};
+	static vec4_t mine = {0.3f, 0.6f, 1.0f, 0.22f};
+	static vec4_t white = {1.0f, 1.0f, 1.0f, 1.0f};
+	static vec4_t grey = {0.7f, 0.7f, 0.7f, 1.0f};
+	static vec4_t gold = {1.0f, 0.82f, 0.2f, 1.0f};
+	static vec4_t silver = {0.82f, 0.84f, 0.9f, 1.0f};
+	static vec4_t bronze = {0.86f, 0.54f, 0.3f, 1.0f};
+	static vec4_t cur3 = {1.0f, 0.95f, 0.6f, 1.0f};
+	const float x0 = 50.0f, w = 540.0f, top = 40.0f, rowH = 15.0f;
+	const float titleScale = 0.34f, scale = 0.22f, headScale = 0.18f;
+	const cgOlympicsCur_t *cur = CG_OlympicsCurrent();
+	const cgOlympicsBoard_t *b = &cgs.olympicsBoard;
+	qboolean teams = (b->flags & CG_OLY_BOARD_TEAMS) ? qtrue : qfalse;
+	char title[96], clock[48], record[96], sub[160], text[64];
+	float y, xPlace = x0 + 12.0f, xName = x0 + 62.0f, rMark, rPB = 0.0f, rLeg0 = 0.0f, legW = 40.0f, rTotal = 0.0f,
+		xTeam = 0.0f, bottom;
+	int i, k, me = cg.snap ? cg.snap->ps.clientNum : cg.clientNum, maxRows, shown;
+
+	CG_SetWidescreen(WIDESCREEN_CENTER);
+	CG_OlympicsHudLine(cur, cgs.olympicsPhysics, title, sizeof(title));
+	if (!title[0]) {
+		Q_strncpyz(title, "Olympics", sizeof(title));
+	}
+	CG_OlympicsCountdown(cur, cg.time, clock, sizeof(clock));
+	if (cgs.olympicsBoardValid) {
+		CG_OlympicsRecordLine(b, cur, record, sizeof(record));
+	} else {
+		record[0] = '\0';
+	}
+	Com_sprintf(sub, sizeof(sub), "%s%s%s", clock, clock[0] && record[0] ? "     " : "", record);
+
+	// the columns
+	if (b->legs > 0) {
+		rMark = x0 + 230.0f;
+		rPB = x0 + 300.0f;
+		legW = 38.0f;
+		rLeg0 = x0 + 495.0f - legW * b->legs;
+		rTotal = x0 + w - 12.0f;
+	} else if (teams) {
+		xTeam = x0 + 300.0f;
+		rMark = x0 + w - 20.0f;
+	} else {
+		rMark = x0 + 380.0f;
+		rPB = x0 + w - 20.0f;
+	}
+
+	maxRows = cgs.olympicsBoardValid ? b->numRows : 0;
+	if (maxRows > 22) {
+		maxRows = 22;
+	}
+	bottom = top + 62.0f + rowH * (maxRows > 0 ? maxRows : 1) + 22.0f;
+	CG_FillRect(x0, top, w, bottom - top, back);
+
+	y = top + 8.0f + CG_DrawTextCapHeight(titleScale, 0);
+	CG_DrawText(320.0f - (float)CG_DrawTextWidth(title, titleScale, 0, 0) * 0.5f, y, 0, titleScale, white, title, 0, 0,
+				ITEM_TEXTSTYLE_SHADOWED);
+	if (sub[0]) {
+		y += 8.0f + CG_DrawTextCapHeight(scale, 0);
+		CG_DrawText(320.0f - (float)CG_DrawTextWidth(sub, scale, 0, 0) * 0.5f, y, 0, scale, grey, sub, 0, 0,
+					ITEM_TEXTSTYLE_SHADOWED);
+	}
+
+	// the heading
+	y = top + 62.0f;
+	CG_DrawText(xPlace, y, 0, headScale, grey, "#", 0, 0, 0);
+	CG_DrawText(xName, y, 0, headScale, grey, "PLAYER", 0, 0, 0);
+	CG_OlympicsMarkHeading(cur, text, sizeof(text));
+	CG_DrawOlympicsTextRight(rMark, y, headScale, grey, text);
+	if (teams) {
+		CG_DrawText(xTeam, y, 0, headScale, grey, "TEAM", 0, 0, 0);
+	} else {
+		CG_DrawOlympicsTextRight(rPB, y, headScale, grey, "PB");
+	}
+	for (k = 0; k < b->legs; k++) {
+		CG_DrawOlympicsTextRight(rLeg0 + legW * (k + 1), y, headScale, k == b->curLeg ? cur3 : grey, va("%d", k + 1));
+	}
+	if (b->legs > 0) {
+		CG_DrawOlympicsTextRight(rTotal, y, headScale, grey, "TOTAL");
+	}
+
+	if (!cgs.olympicsBoardValid || !b->numRows) {
+		const char *none = cgs.olympicsBoardValid ? "Nobody is playing" : "Between events";
+
+		y += rowH + 4.0f;
+		CG_DrawText(320.0f - (float)CG_DrawTextWidth(none, scale, 0, 0) * 0.5f, y, 0, scale, grey, none, 0, 0,
+					ITEM_TEXTSTYLE_SHADOWED);
+		CG_SetWidescreen(WIDESCREEN_STRETCH);
+		return;
+	}
+
+	shown = 0;
+	for (i = 0; i < maxRows; i++) {
+		const cgOlympicsRow_t *r = &b->rows[i];
+		const clientInfo_t *ci = r->client >= 0 ? &cgs.clientinfo[r->client] : NULL;
+		float *placeColor = white;
+		char name[64], mark[32];
+
+		y += rowH;
+		if (ci && r->client == me) {
+			CG_FillRect(x0 + 4.0f, y - rowH + 3.0f, w - 8.0f, rowH, mine);
+		} else if (i & 1) {
+			CG_FillRect(x0 + 4.0f, y - rowH + 3.0f, w - 8.0f, rowH, band);
+		}
+		switch (r->medal) {
+		case 1: placeColor = gold; break;
+		case 2: placeColor = silver; break;
+		case 3: placeColor = bronze; break;
+		default: break;
+		}
+		if (r->medal) {
+			CG_FillRect(xPlace - 8.0f, y - 8.0f, 5.0f, 8.0f, placeColor);
+		}
+		CG_OlympicsPlaceText(r->place, text, sizeof(text));
+		// a teammate shares the place: shown on the first of the team only
+		if (teams && i > 0 && r->place && b->rows[i - 1].place == r->place) {
+			text[0] = '\0';
+		}
+		CG_DrawText(xPlace, y, 0, scale, placeColor, text, 0, 0, ITEM_TEXTSTYLE_SHADOWED);
+
+		if (ci) {
+			Com_sprintf(name, sizeof(name), "%s%s", ci->infoValid ? ci->name : "?", ci->botSkill > 0 ? "^7 (bot)" : "");
+		} else {
+			Com_sprintf(name, sizeof(name), "%s^7 (left)", r->name);
+		}
+		CG_DrawText(xName, y, 0, scale, white, name, 0, b->legs > 0 ? 18 : 28, ITEM_TEXTSTYLE_SHADOWED);
+
+		CG_OlympicsFormatCurMark(r->mark, cur, mark, sizeof(mark));
+		CG_DrawOlympicsTextRight(rMark, y, scale, white, mark[0] ? mark : "-");
+		if (teams) {
+			if (r->team > 0) {
+				CG_DrawText(xTeam, y, 0, scale, white, va("Team %d", r->team), 0, 0, ITEM_TEXTSTYLE_SHADOWED);
+			}
+		} else {
+			CG_OlympicsFormatCurMark(r->pb, cur, mark, sizeof(mark));
+			CG_DrawOlympicsTextRight(rPB, y, scale, grey, mark[0] ? mark : "-");
+		}
+		for (k = 0; k < b->legs; k++) {
+			CG_DrawOlympicsTextRight(rLeg0 + legW * (k + 1), y, scale, k == b->curLeg ? cur3 : white,
+									 va("%d", r->points[k]));
+		}
+		if (b->legs > 0) {
+			CG_DrawOlympicsTextRight(rTotal, y, scale, gold, va("%d", CG_OlympicsBoardTotal(b, r)));
+		}
+		shown++;
+	}
+	if (b->numRows > shown) {
+		y += rowH;
+		CG_DrawText(xName, y, 0, headScale, grey, va("and %d more", b->numRows - shown), 0, 0, 0);
+	}
+	CG_SetWidescreen(WIDESCREEN_STRETCH);
+}
+
 static qboolean CG_DrawScoreboard(void) {
 	static qboolean firstTime = qtrue;
 	menuDef_t *menu;
@@ -2772,6 +2937,15 @@ static qboolean CG_DrawScoreboard(void) {
 			cg.scoresRequestTime = cg.time;
 			cg.scoreRefresh = cg.time;
 			trap_SendClientCommand("score");
+		}
+
+		if (cgs.olympics && cgs.olympicsBoardSeen && pmType != PM_INTERMISSION) {
+			// O-40: the Olympics board, from a server that sends it
+			CG_DrawOlympicsScoreboard();
+			if (++cg.deferredPlayerLoading > 10) {
+				CG_LoadDeferredPlayers();
+			}
+			return qtrue;
 		}
 
 		if (pmType == PM_INTERMISSION) {
@@ -3991,28 +4165,75 @@ static void CG_DrawVersion(void) {
 	CG_SetWidescreen(WIDESCREEN_STRETCH);
 }
 
-// Olympics: the current event and its phase (CS_OLY_CUR), one small line at
-// the top centre, where the race box was. Nothing between rounds.
+// Olympics: a box at the top centre, where the race box was: the phase's
+// countdown (O-40, "PRACTICE 0:42", from the end in CS_OLY_CUR), the event
+// and its phase under it, and the player's team in a team event. Centred on
+// the screen (the caller draws it in WIDESCREEN_CENTER). Nothing between
+// rounds.
 static void CG_DrawOlympicsHud(void) {
 	static vec4_t color = {1.0f, 1.0f, 1.0f, 0.85f};
-	const float scale = 0.22f;
-	char line[80];
-	int w;
+	static vec4_t white = {1.0f, 1.0f, 1.0f, 1.0f};
+	static vec4_t hurry = {1.0f, 0.82f, 0.2f, 1.0f};
+	static vec4_t last = {1.0f, 0.35f, 0.3f, 1.0f};
+	static vec4_t paused = {0.7f, 0.7f, 0.7f, 1.0f};
+	static vec4_t back = {0.0f, 0.0f, 0.0f, 0.45f};
+	const float bigScale = 0.30f, scale = 0.22f;
+	const cgOlympicsCur_t *cur;
+	char clock[48], line[80];
+	float *clockColor = white;
+	float y, top = 2.0f, w = 0.0f, h;
+	int secs;
 
 	if (!cgs.olympics || cg.showScores || cg.scoreBoardShowing || cg.showJoinMenu) {
 		return;
 	}
-	CG_OlympicsHudLine(CG_OlympicsCurrent(), cgs.olympicsPhysics, line, sizeof(line));
+	cur = CG_OlympicsCurrent();
+	CG_OlympicsHudLine(cur, cgs.olympicsPhysics, line, sizeof(line));
 	if (!line[0]) {
 		return;
 	}
-	w = CG_DrawTextWidth(line, scale, 0, 0);
-	CG_DrawText((float)(320 - w / 2), 6 + CG_DrawTextCapHeight(scale, 0), 0, scale, color, line, 0, 0,
-				ITEM_TEXTSTYLE_SHADOWED);
-	// a team event (O-33): the player's team on a second line
+	secs = CG_OlympicsCountdown(cur, cg.time, clock, sizeof(clock));
+	if (cur && cur->end < 0) {
+		clockColor = paused;
+	} else if (secs >= 0 && secs <= 3 && strcmp(cur->phase, "podium")) {
+		clockColor = last;
+	} else if (secs >= 0 && secs <= 10 && strcmp(cur->phase, "podium")) {
+		clockColor = hurry;
+	}
+
+	// the box round all the lines
+	if (clock[0]) {
+		w = (float)CG_DrawTextWidth(clock, bigScale, 0, 0);
+	}
+	if ((float)CG_DrawTextWidth(line, scale, 0, 0) > w) {
+		w = (float)CG_DrawTextWidth(line, scale, 0, 0);
+	}
+	if (cgs.olympicsTeam[0] && (float)CG_DrawTextWidth(cgs.olympicsTeam, scale, 0, 0) > w) {
+		w = (float)CG_DrawTextWidth(cgs.olympicsTeam, scale, 0, 0);
+	}
+	h = 4.0f + CG_DrawTextCapHeight(scale, 0) + 4.0f;
+	if (clock[0]) {
+		h += CG_DrawTextCapHeight(bigScale, 0) + 6.0f;
+	}
 	if (cgs.olympicsTeam[0]) {
-		w = CG_DrawTextWidth(cgs.olympicsTeam, scale, 0, 0);
-		CG_DrawText((float)(320 - w / 2), 10 + 2 * CG_DrawTextCapHeight(scale, 0) + 4, 0, scale, color,
+		h += CG_DrawTextCapHeight(scale, 0) + 5.0f;
+	}
+	CG_FillRect(320.0f - w * 0.5f - 8.0f, top, w + 16.0f, h, back);
+
+	y = top + 4.0f;
+	if (clock[0]) {
+		y += CG_DrawTextCapHeight(bigScale, 0);
+		CG_DrawText(320.0f - (float)CG_DrawTextWidth(clock, bigScale, 0, 0) * 0.5f, y, 0, bigScale, clockColor,
+					clock, 0, 0, ITEM_TEXTSTYLE_SHADOWED);
+		y += 6.0f;
+	}
+	y += CG_DrawTextCapHeight(scale, 0);
+	CG_DrawText(320.0f - (float)CG_DrawTextWidth(line, scale, 0, 0) * 0.5f, y, 0, scale, color, line, 0, 0,
+				ITEM_TEXTSTYLE_SHADOWED);
+	// a team event (O-33): the player's team on a line of its own
+	if (cgs.olympicsTeam[0]) {
+		y += 5.0f + CG_DrawTextCapHeight(scale, 0);
+		CG_DrawText(320.0f - (float)CG_DrawTextWidth(cgs.olympicsTeam, scale, 0, 0) * 0.5f, y, 0, scale, color,
 					cgs.olympicsTeam, 0, 0, ITEM_TEXTSTYLE_SHADOWED);
 	}
 }

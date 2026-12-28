@@ -868,18 +868,137 @@ static void TestMarkRules(void) {
         char cur[MAX_STRING_CHARS];
         cgOlympicsCur_t got;
 
-        OLY_FormatCur(cur, sizeof(cur), "longjump", "m", 2, qtrue, "active", "Long jump");
-        CHECK("oly_cur text", !strcmp(cur, "longjump\\m\\2\\1\\active\\Long jump"));
+        OLY_FormatCur(cur, sizeof(cur), "longjump", "m", 2, qtrue, "active", "Long jump", 0, NULL);
+        CHECK("oly_cur text", !strcmp(cur, "longjump\\m\\2\\1\\active\\Long jump\\0\\"));
         CHECK("oly_cur reads back", CG_OlympicsParseCur(cur, &got) && !strcmp(got.event, "longjump") &&
                                         !strcmp(got.unit, "m") && got.decimals == 2 && got.higherIsBetter &&
                                         !strcmp(got.phase, "active") && !strcmp(got.title, "Long jump"));
-        OLY_FormatCur(cur, sizeof(cur), "sprint", "s", 3, qfalse, "intro", "Sprint final");
+        OLY_FormatCur(cur, sizeof(cur), "sprint", "s", 3, qfalse, "intro", "Sprint final", 0, NULL);
         CHECK("oly_cur lower is better", CG_OlympicsParseCur(cur, &got) && !got.higherIsBetter && got.decimals == 3);
-        OLY_FormatCur(cur, sizeof(cur), NULL, "m", 2, qtrue, "idle", "x");
+        OLY_FormatCur(cur, sizeof(cur), NULL, "m", 2, qtrue, "idle", "x", 0, NULL);
         CHECK("oly_cur no event", !strcmp(cur, "") && !CG_OlympicsParseCur(cur, &got));
         // a backslash in a field would shift the others: it never gets through
-        OLY_FormatCur(cur, sizeof(cur), "longjump", "m", 2, qtrue, "active", "Long\\jump");
+        OLY_FormatCur(cur, sizeof(cur), "longjump", "m", 2, qtrue, "active", "Long\\jump", 0, NULL);
         CHECK("oly_cur no backslash in fields", CG_OlympicsParseCur(cur, &got) && !strcmp(got.title, "Long/jump"));
+
+        // O-40: the phase's end, for the HUD's countdown, and a heat's clock
+        OLY_FormatCur(cur, sizeof(cur), "longjump", "m", 2, qtrue, "practice", "Long jump", 61000, "");
+        CHECK("oly_cur end text", !strcmp(cur, "longjump\\m\\2\\1\\practice\\Long jump\\61000\\"));
+        CHECK("oly_cur end reads back", CG_OlympicsParseCur(cur, &got) && got.end == 61000 && !got.heat &&
+                                            !strcmp(got.title, "Long jump"));
+        OLY_FormatCur(cur, sizeof(cur), "sprint", "s", 3, qfalse, "active", "Sprint final", 90000, "2/3/1");
+        CHECK("oly_cur heat reads back", CG_OlympicsParseCur(cur, &got) && got.end == 90000 && got.heat == 2 &&
+                                             got.heats == 3 && got.heatRunning);
+        OLY_FormatCur(cur, sizeof(cur), "sprint", "s", 3, qfalse, "active", "Sprint final", -4200, "1/3/0");
+        CHECK("oly_cur paused", CG_OlympicsParseCur(cur, &got) && got.end == -4200 && got.heat == 1 && !got.heatRunning);
+        // an empty title keeps the end in its place
+        OLY_FormatCur(cur, sizeof(cur), "strafe", "m/s", 1, qtrue, "intro", "", 15000, NULL);
+        CHECK("oly_cur no title", CG_OlympicsParseCur(cur, &got) && !got.title[0] && got.end == 15000);
+        // a server before O-40: no end, no countdown
+        CHECK("oly_cur old server", CG_OlympicsParseCur("longjump\\m\\2\\1\\active\\Long jump", &got) &&
+                                        !got.end && !got.heat);
+    }
+
+    // O-40: the scoreboard (olyboard), written by the game, read by the cgame
+    {
+        char board[OLY_BOARD_SIZE], pbuf[32];
+        static cgOlympicsBoard_t got;
+        olyBoardRow_t row;
+        int marks[6] = {8120, 7900, 7900, OLY_NO_SCORE, OLY_NO_SCORE, 7000};
+        int teams[6] = {2, 1, 1, 0, 0, 0}, teamMarks[6] = {41000, 41000, 43000, 43000, OLY_NO_SCORE, 44000};
+        int teamOf[6] = {2, 2, 1, 1, 3, 3}, places[6];
+        int i;
+
+        // places: 1, 2, 3 as the podium ranks; no mark: 0
+        OLY_BoardPlaces(marks, NULL, 4, places);
+        CHECK("board places", places[0] == 1 && places[1] == 2 && places[2] == 3 && places[3] == 0);
+        // a team event: teammates share the team's place, which counts teams
+        OLY_BoardPlaces(teamMarks, teamOf, 6, places);
+        CHECK("board team places", places[0] == 1 && places[1] == 1 && places[2] == 2 && places[3] == 2 &&
+                                       places[4] == 0 && places[5] == 3);
+        (void)teams;
+
+        OLY_FormatBoardHeader(board, sizeof(board), 0, 8450, "Ann\\\"x", 0, 0);
+        CHECK("board header", !strcmp(board, "1\\0\\8450\\Ann''x\\0\\0"));
+        memset(&row, 0, sizeof(row));
+        row.place = 1;
+        row.client = 3;
+        row.mark = 8120;
+        row.pb = 8300;
+        CHECK("board row", OLY_AppendBoardRow(board, sizeof(board), &row, 0));
+        row.place = 0;
+        row.client = 5;
+        row.mark = OLY_NO_SCORE;
+        row.pb = OLY_NO_SCORE;
+        CHECK("board row no mark", OLY_AppendBoardRow(board, sizeof(board), &row, 0));
+        row.place = 2;
+        row.client = -1;
+        row.mark = 7000;
+        row.medal = 0;
+        row.name = "Bob the; \"Left\"";
+        CHECK("board row left", OLY_AppendBoardRow(board, sizeof(board), &row, 0));
+        CHECK("board text", !strcmp(board, "1\\0\\8450\\Ann''x\\0\\0\\1 3 8120 8300 0 0\\0 5 - - 0 0"
+                                           "\\2 -1 7000 - 0 0 Bob the' 'Left'"));
+        CHECK("board no quote or ;", !strchr(board, '"') && !strchr(board, ';'));
+        CHECK("board reads back", CG_OlympicsParseBoard(board, &got) && got.record == 8450 &&
+                                      !strcmp(got.recordName, "Ann''x") && got.numRows == 3 && !got.legs);
+        CHECK("board row 1", got.rows[0].place == 1 && got.rows[0].client == 3 && got.rows[0].mark == 8120 &&
+                                 got.rows[0].pb == 8300 && !got.rows[0].medal);
+        CHECK("board row 2", got.rows[1].place == 0 && got.rows[1].client == 5 &&
+                                 got.rows[1].mark == CG_OLY_NO_MARK && got.rows[1].pb == CG_OLY_NO_MARK);
+        CHECK("board row left", got.rows[2].client == -1 && got.rows[2].mark == 7000 &&
+                                    !strcmp(got.rows[2].name, "Bob the' 'Left'"));
+
+        // a combined event: points per leg, the total is their sum; medals and teams
+        OLY_FormatBoardHeader(board, sizeof(board), OLY_BOARD_TEAMS | OLY_BOARD_UNVERIFIED, OLY_NO_SCORE, "nobody", 5, 2);
+        CHECK("board header no record", !strcmp(board, "1\\3\\-\\\\5\\2"));
+        memset(&row, 0, sizeof(row));
+        row.place = 1;
+        row.client = 0;
+        row.mark = 12345;
+        row.pb = OLY_NO_SCORE;
+        row.team = 2;
+        row.medal = 1;
+        for (i = 0; i < 5; i++) {
+            row.points[i] = 100 * (i + 1);
+        }
+        CHECK("board legs row", OLY_AppendBoardRow(board, sizeof(board), &row, 5));
+        CHECK("board legs reads back", CG_OlympicsParseBoard(board, &got) && got.legs == 5 && got.curLeg == 2 &&
+                                           (got.flags & CG_OLY_BOARD_TEAMS) && (got.flags & CG_OLY_BOARD_UNVERIFIED) &&
+                                           got.record == CG_OLY_NO_MARK && got.numRows == 1 &&
+                                           got.rows[0].team == 2 && got.rows[0].medal == 1 &&
+                                           got.rows[0].points[4] == 500 && CG_OlympicsBoardTotal(&got, &got.rows[0]) == 1500);
+
+        // the board fits a server command: rows that would not fit are left out
+        OLY_FormatBoardHeader(board, sizeof(board), 0, 8450, "Ann", 5, 0);
+        memset(&row, 0, sizeof(row));
+        row.client = -1;
+        row.name = "A rather long player name here!!";
+        row.mark = 123456789;
+        row.pb = 123456789;
+        for (i = 0; i < 5; i++) {
+            row.points[i] = 1000;
+        }
+        for (i = 0; i < OLY_BOARD_MAX_ROWS && OLY_AppendBoardRow(board, sizeof(board), &row, 5); i++) {
+        }
+        CHECK("board size", i < OLY_BOARD_MAX_ROWS && (int)strlen(board) < OLY_BOARD_SIZE &&
+                                (int)strlen(va("olyboard \"%s\"", board)) <= 1022);
+        CHECK("board cut reads back", CG_OlympicsParseBoard(board, &got) && got.numRows == i);
+        // empty (between rounds) and unknown versions are no board
+        CHECK("board empty", !CG_OlympicsParseBoard("", &got) && !got.numRows);
+        CHECK("board version", !CG_OlympicsParseBoard("2\\0\\-\\\\0\\0\\1 0 1 - 0 0", &got));
+        // a bad row is skipped
+        CHECK("board bad row", CG_OlympicsParseBoard("1\\0\\-\\\\0\\0\\1 0\\2 1 500 - 0 0", &got) &&
+                                   got.numRows == 1 && got.rows[0].place == 2);
+
+        CG_OlympicsPlaceText(1, pbuf, sizeof(pbuf));
+        CHECK("place 1st", !strcmp(pbuf, "1st"));
+        CG_OlympicsPlaceText(12, pbuf, sizeof(pbuf));
+        CHECK("place 12th", !strcmp(pbuf, "12th"));
+        CG_OlympicsPlaceText(23, pbuf, sizeof(pbuf));
+        CHECK("place 23rd", !strcmp(pbuf, "23rd"));
+        CG_OlympicsPlaceText(0, pbuf, sizeof(pbuf));
+        CHECK("place none", !strcmp(pbuf, "-"));
     }
 }
 

@@ -35,6 +35,7 @@ void OLY_WeaponFired(gentity_t *ent);
 void OLY_ClientPushed(gentity_t *targ, gentity_t *inflictor, gentity_t *attacker);
 qboolean OLY_ClientCommand(gentity_t *ent, const char *cmd);
 qboolean OLY_ConsoleCommand(const char *cmd);
+void OLY_SendBoard(gentity_t *ent);  // O-40: the Olympics scoreboard, with the answer to "score"
 qboolean OLY_AbsorbSelfDamage(gentity_t *targ, gentity_t *attacker);
 qboolean OLY_AllowPlayerHit(gentity_t *targ, gentity_t *attacker);
 qboolean OLY_PlayersCanHit(void);

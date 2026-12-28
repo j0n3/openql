@@ -262,6 +262,97 @@ int main(void) {
         assert(!strcmp(buf, "Long jump -"));
     }
 
+    /* O-40: the phase's countdown in the HUD's top box, from the end the
+     * server publishes in CS_OLY_CUR (its clock is the cgame's cg.time) */
+    {
+        cgOlympicsCur_t cur;
+        char buf[64];
+
+        assert(CG_OlympicsParseCur("longjump\\m\\2\\1\\practice\\Long jump\\61000\\", &cur));
+        assert(cur.end == 61000 && !cur.heat);
+        assert(CG_OlympicsCountdown(&cur, 19000, buf, sizeof(buf)) == 42);
+        assert(!strcmp(buf, "PRACTICE 0:42"));
+        /* rounded up: 41.001 s left is still 0:42 */
+        assert(CG_OlympicsCountdown(&cur, 19999, buf, sizeof(buf)) == 42);
+        assert(CG_OlympicsCountdown(&cur, 20000, buf, sizeof(buf)) == 41);
+        /* past the end (the next phase is on its way): 0:00, never negative */
+        assert(CG_OlympicsCountdown(&cur, 70000, buf, sizeof(buf)) == 0);
+        assert(!strcmp(buf, "PRACTICE 0:00"));
+        CG_OlympicsParseCur("longjump\\m\\2\\1\\active\\Long jump\\200000\\", &cur);
+        assert(CG_OlympicsCountdown(&cur, 110000, buf, sizeof(buf)) == 90);
+        assert(!strcmp(buf, "COMPETITION 1:30"));
+        CG_OlympicsParseCur("longjump\\m\\2\\1\\intro\\Long jump\\15000\\", &cur);
+        CG_OlympicsCountdown(&cur, 3000, buf, sizeof(buf));
+        assert(!strcmp(buf, "INTRO 0:12"));
+        CG_OlympicsParseCur("longjump\\m\\2\\1\\podium\\Long jump\\10000\\", &cur);
+        CG_OlympicsCountdown(&cur, 2000, buf, sizeof(buf));
+        assert(!strcmp(buf, "PODIUM 0:08"));
+        /* paused: the time left stands still, whatever the clock says */
+        CG_OlympicsParseCur("longjump\\m\\2\\1\\active\\Long jump\\-42000\\", &cur);
+        assert(CG_OlympicsCountdown(&cur, 999999, buf, sizeof(buf)) == 42);
+        assert(!strcmp(buf, "COMPETITION 0:42 (PAUSED)"));
+        /* heats: the heat's clock, and its countdown to GO */
+        CG_OlympicsParseCur("sprint\\s\\3\\0\\active\\Sprint final\\50000\\2/3/1", &cur);
+        assert(cur.heat == 2 && cur.heats == 3 && cur.heatRunning);
+        CG_OlympicsCountdown(&cur, 36000, buf, sizeof(buf));
+        assert(!strcmp(buf, "HEAT 2/3 0:14"));
+        CG_OlympicsParseCur("sprint\\s\\3\\0\\active\\Sprint final\\50000\\3/3/0", &cur);
+        CG_OlympicsCountdown(&cur, 47500, buf, sizeof(buf));
+        assert(!strcmp(buf, "HEAT 3/3 GO IN 0:03"));
+        /* a bad heat field is no heat */
+        CG_OlympicsParseCur("sprint\\s\\3\\0\\active\\Sprint final\\50000\\4/3/1", &cur);
+        assert(!cur.heat);
+        /* no countdown: a server before O-40, no end, idle, unknown phase, no event */
+        CG_OlympicsParseCur("longjump\\m\\2\\1\\active\\Long jump", &cur);
+        assert(CG_OlympicsCountdown(&cur, 0, buf, sizeof(buf)) == -1 && !buf[0]);
+        CG_OlympicsParseCur("longjump\\m\\2\\1\\idle\\Long jump\\0\\", &cur);
+        assert(CG_OlympicsCountdown(&cur, 0, buf, sizeof(buf)) == -1 && !buf[0]);
+        CG_OlympicsParseCur("longjump\\m\\2\\1\\overtime\\Long jump\\5000\\", &cur);
+        assert(CG_OlympicsCountdown(&cur, 0, buf, sizeof(buf)) == -1 && !buf[0]);
+        assert(CG_OlympicsCountdown(NULL, 0, buf, sizeof(buf)) == -1 && !buf[0]);
+        /* long rounds: minutes and seconds */
+        CG_OlympicsParseCur("bhopcurve\\s\\3\\0\\active\\Bunny hop\\181000\\", &cur);
+        CG_OlympicsCountdown(&cur, 1000, buf, sizeof(buf));
+        assert(!strcmp(buf, "COMPETITION 3:00"));
+        /* cut to the buffer */
+        CG_OlympicsCountdown(&cur, 1000, buf, 6);
+        assert(!strcmp(buf, "COMPE"));
+    }
+
+    /* O-40: the scoreboard's mark heading and record line */
+    {
+        cgOlympicsCur_t cur;
+        cgOlympicsBoard_t board;
+        char buf[96];
+
+        CG_OlympicsParseCur("longjump\\m\\2\\1\\active\\Long jump\\1\\", &cur);
+        CG_OlympicsMarkHeading(&cur, buf, sizeof(buf));
+        assert(!strcmp(buf, "MARK (m)"));
+        CG_OlympicsParseCur("sprint\\s\\3\\0\\active\\Sprint\\1\\", &cur);
+        CG_OlympicsMarkHeading(&cur, buf, sizeof(buf));
+        assert(!strcmp(buf, "TIME (s)"));
+        CG_OlympicsParseCur("pentathlon\\points\\0\\1\\podium\\Pentathlon\\1\\", &cur);
+        CG_OlympicsMarkHeading(&cur, buf, sizeof(buf));
+        assert(!strcmp(buf, "POINTS"));
+        CG_OlympicsMarkHeading(NULL, buf, sizeof(buf));
+        assert(!strcmp(buf, "MARK"));
+
+        CG_OlympicsParseCur("longjump\\m\\2\\1\\active\\Long jump\\1\\", &cur);
+        assert(CG_OlympicsParseBoard("1\\0\\8456\\Ann\\0\\0", &board));
+        CG_OlympicsRecordLine(&board, &cur, buf, sizeof(buf));
+        assert(!strcmp(buf, "Record 8.45 m  Ann^7"));
+        assert(CG_OlympicsParseBoard("1\\2\\8456\\Ann\\0\\0", &board));
+        CG_OlympicsRecordLine(&board, &cur, buf, sizeof(buf));
+        assert(!strcmp(buf, "Record 8.45 m  Ann^7 (unverified)"));
+        assert(CG_OlympicsParseBoard("1\\0\\-\\\\0\\0", &board));
+        CG_OlympicsRecordLine(&board, &cur, buf, sizeof(buf));
+        assert(!strcmp(buf, "No record yet"));
+        /* team events keep no records */
+        assert(CG_OlympicsParseBoard("1\\1\\-\\\\0\\0\\1 0 41000 - 2 0", &board));
+        CG_OlympicsRecordLine(&board, &cur, buf, sizeof(buf));
+        assert(!strcmp(buf, "") && board.numRows == 1 && board.rows[0].team == 2);
+    }
+
     /* O-18: Olympics flags are drawn where the game put them, not spun or
      * hidden as race checkpoints; only in Olympics, and only when tagged */
     assert(CG_OlympicsStaticFlag(qtrue, OLY_FLAG_STATIC));

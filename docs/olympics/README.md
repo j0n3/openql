@@ -53,7 +53,25 @@ Cada prueba es una ronda con estas fases:
 | **Competición** | 120 s (`oly_roundTime`) o lo que fije la prueba | Cuentan las marcas. Quien entra en mitad de una prueba de tandas o de eliminación espera como espectador a la siguiente. |
 | **Podio** | 10 s (`oly_podiumTime`) | Clasificación de la ronda y medallas. Después empieza la siguiente prueba de la lista. |
 
-Durante la ronda, una línea pequeña arriba en el centro del HUD dice la prueba y la fase ("Long jump - practice"). Entre rondas no sale. La pantalla de carga y el menú para unirse dicen "Olympics" en lugar de "Race".
+Durante la ronda, arriba en el centro del HUD (donde el race tenía la caja "LAST TIME") hay un recuadro con la **cuenta atrás de la fase** en grande y, debajo, la prueba y la fase en pequeño ("Long jump - practice"). Entre rondas no sale. La pantalla de carga y el menú para unirse dicen "Olympics" en lugar de "Race".
+
+### Cuenta atrás (O-40)
+
+La cuenta atrás sale en las cuatro fases: `INTRO 0:12`, `PRACTICE 0:42`, `COMPETITION 1:30` y `PODIUM 0:08` (cuánto falta para la siguiente prueba). En las pruebas de tandas, durante la competición cuenta el reloj de cada tanda: `HEAT 2/3 GO IN 0:03` hasta el "GO" y `HEAT 2/3 0:14` mientras corre. En la eliminación es el tiempo máximo de la ronda (puede acabar antes, cuando queda uno). Con la partida en pausa, el tiempo se congela y sale `(PAUSED)`. En los últimos 10 segundos de la intro, la práctica y la competición se pone amarilla, y en los 3 últimos, roja.
+
+El servidor solo manda cuándo acaba la fase, una vez por fase (en el configstring de la prueba actual, `CS_OLY_CUR`), y el cliente cuenta con su propio reloj, así que no gasta red. Un cliente viejo o un servidor de antes de O-40 no muestran la cuenta atrás, pero todo lo demás funciona.
+
+### Clasificación con TAB (O-40)
+
+TAB abre la clasificación de las Olimpiadas en lugar de la del race:
+
+- **Título:** la prueba y la fase ("Long jump - competition (CPM)"; en el pentatlón, "Pentathlon 2/5: 100 m hurdles"), y debajo la cuenta atrás y el récord del servidor ("Record 8.45 m  Ann"; si solo hay marcas no verificadas, el mejor de ellas con "(unverified)").
+- **Columnas:** puesto, jugador, la mejor marca de la ronda con su unidad (`MARK (m)`, `TIME (s)`…) y su marca personal (PB) en esa prueba. Quien aún no tiene marca sale al final sin puesto. Tu fila va resaltada en azul; los bots llevan "(bot)" y quien se ha ido con marca, "(left)".
+- **Podio:** en la fase de podio, los puestos con medalla salen en oro, plata y bronce (con las mismas reglas que las medallas de verdad: sin bots y con `oly_minMedalPlayers`).
+- **Pruebas por equipos:** en lugar del PB, el equipo de cada uno; los del mismo equipo comparten puesto y marca. No hay récord (no se guardan).
+- **Pentatlón:** además de la marca y el PB de la prueba en curso, los puntos de cada una de las cinco pruebas (la que se juega, en amarillo, con los puntos que daría la marca que lleva cada uno) y el total, y la tabla va ordenada por el total. En el podio final la marca es el total.
+
+El servidor manda esta tabla solo a quien la pide, una vez por segundo mientras tiene TAB pulsado (con la respuesta a `score`); sin nadie mirando, no cuesta nada. Caben unas 20 a 30 filas, según lo largas que sean.
 
 ![Banner de presentación de una prueba](img/16-hud-intro.jpg)
 
@@ -316,7 +334,8 @@ Una explanada de césped con una parcela por familia de pruebas nuevas, de oeste
 |---|---|
 | `oly_event <prueba>` | Salta a esa prueba ya. La ronda en curso termina sin medallas. |
 | `oly_next` | Termina la fase actual (intro, práctica, competición o podio) y pasa a la siguiente. Funciona sin jugadores: la ronda llega al podio y, si no hay nadie para la siguiente prueba, se queda parada. En una ronda parada, empieza la siguiente prueba de la lista. |
-| `oly_status` | Fase, prueba, clave de récords, tiempo restante y número de marcas; con la vista en solitario (O-39), `view solo` y cuántos jugadores están ocultos. |
+| `oly_status` | Fase, prueba, clave de récords, tiempo restante y número de marcas; con la vista en solitario (O-39), `view solo` y cuántos jugadores están ocultos. En otra línea, lo que tienen los clientes (`olympics: oly_cur "<configstring>" at <hora del servidor>`, con el final de la fase, O-40). |
+| `oly_board` | La clasificación que recibe un cliente al pulsar TAB, tal como se manda (`olympics: board "..."`, O-40). |
 | `oly_save` | Guarda las estaciones del mapa. |
 
 **Administradores** (jugador local o privilegios ≥ 2)
@@ -371,7 +390,7 @@ Con `sv_cheats 1` no se guarda ninguna marca.
 
 El mapa es un **prototipo**: está generado por script y todavía no se ha probado con varios jugadores.
 
-- **HUD del race:** durante la ronda siguen apareciendo mensajes del modo race que no pintan nada aquí: "The match will begin when more players join", "Press MOUSE3 to respawn" y la caja "LAST TIME".
+- **HUD del race:** los mensajes del race que no pintan nada aquí ("The match will begin when more players join", "Press MOUSE3 to respawn", la caja "LAST TIME") ya no salen (O-02); en el sitio de la caja va la cuenta atrás de la fase (O-40). Un cliente de antes de esos cambios los sigue mostrando.
 - **Pista:** el rojo de las calles sale demasiado oscuro, casi granate.
 - **Gradas:** quedan en sombra bajo la cubierta y se ven oscuras.
 - **Borde del mapa:** desde fuera del estadio, el césped se corta de golpe donde empiezan los muros de cielo.
