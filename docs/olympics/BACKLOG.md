@@ -256,7 +256,7 @@ What was done:
 - Proof: regression (`TestRunUpRules`: behind the start area, the start box from behind or the side never arms; the station's `back` is saved, loaded and changes the id only when set); check.sh checks every station with a run-up has a `back`. Smoke: long jump bots (4 hops each on 40 m), hurdles from the box (9.8 s), sprint, jump pad, all green. A player running from behind a wall is not tested in the smoke (bots cannot be put there).
 - Needs eyes on Titan, event by event: the pens look right and are not in the way of the flags; try to go round each wall and run in (the attempt must end, or not arm); hurdles/time trial: stand in the box, go; step out of the box backwards or sideways (it must say "Out of the start box"); the long jump with 40 m of hops still feels right.
 
-## O-25 New events — backlog (to be defined with the user, one by one)
+## O-25 New events — split into O-28 to O-33 (the user asked for all of them: build them, then test, polish and drop by hand)
 
 The user wants more events; details come later. Ideas so far:
 - **Flick rail:** targets that appear, hit them with the railgun as fast as possible.
@@ -266,6 +266,74 @@ The user wants more events; details come later. Ideas so far:
 - **Plasma climb, several kinds:** climb walls with the plasma gun (height, time, different wall shapes).
 - **Grenade jumps:** jumps that need grenade boosts (distance, height or a course).
 - Also from before: the flying target, and moving platforms, icefall and padjump from the basement into the stadium.
+
+## Rules for every new event (O-29 to O-33)
+
+The user's request: every event explains itself, so a player who never saw it knows what to do.
+- `.brief`: one line, shown in the HUD line and the intro banner. `.rules`: the full rules, said in chat at the intro and on `oly_rules`. Both say what to do, what counts, and what is a foul, in plain words. Add a `.howto` line if the event needs a technique hint (for example "fire the plasma at the wall under your feet while you jump").
+- Each event: its own `.version` (1), unit, higher or lower is better, weapon and ammo, whether self damage and fall damage count, round time, and a start that can't be cheated (O-24: no run-up from behind the start).
+- Each event has a venue in the map, with its start flag, signs or floor markings where they help, and spawn points used when its round starts.
+- README: one section per event (what, how it is measured, fouls). check.sh guard: every event in the table has a non-empty brief and rules under the chat length limit, and its station exists in the map's station file.
+- Bots: a bot pilot only where it is cheap. An event with no pilot must not break a round with bots in it (bots stay at the start or spectate; the round ends on time).
+- smoke.sh: each new event gets at least one scripted pass that arms it, scores a mark and fouls it once, where a bot or a scripted client can do it; otherwise the regression test covers the scoring function.
+
+## O-28 Base for the new events: split the code, generic parts, Olympic park — backlog
+
+Do this before O-29 to O-33, so they can run in parallel without touching the same files.
+- **Split the game code.** `g_gametype_olympics.c` is over 3100 lines with every event in it. Move the shared helpers into a header (`g_olympics_local.h` or similar) and each family of events into its own file: `g_oly_ev_jump.c` (long jump, padjump, strafe, strafejump, rjhigh), `g_oly_ev_course.c` (time trial, sprint, hurdles, platforms), `g_oly_ev_arena.c` (icefall). The event table is built from one table per file, so a new event only adds lines to its family's file. Add the empty files for the new families too: `g_oly_ev_weapon.c` (rocket, plasma and grenade events), `g_oly_ev_aim.c` (targets), `g_oly_ev_team.c` (combined and team events). Update the Makefile and misc/msvc/qagame.vcxproj. Behaviour must not change: same smoke, same records.
+- **Course gates.** A station can list an ordered set of gates (centre, width, height, facing). A course is start, gates in order, finish. Missing a gate is a foul or adds penalty seconds (per event). Reused by slalom, obstacle course, bunny hop curve, ice races and relays.
+- **Targets.** A target entity the game spawns from the station file: a shape and size, a hit test by weapon (hitscan trace for rail, LG and shotgun; splash distance for rockets and grenades), pop-up and hide times, a path to move along, and a launcher (skeet). Callbacks for the event: hit, miss, time out. Shots from other players never count.
+- **Measures.** Reuse the height and line distance measures, add penalty seconds to timed scores, and an accuracy percentage.
+- **Per-event loadout.** Weapon, ammo (infinite or counted), health and armour, self damage on or off, fall damage on or off, set at the start of each attempt.
+- **Ice.** A slick surface in the map (`surfaceparm slick` shader) for the ice events.
+- **Olympic park.** The infield is full. Extend the map around the stadium with venues for the new families: a shooting range (aim), a climbing tower and rocket field (weapon events), an ice rink, and a park circuit (courses). Split gen_stadium.py into one module per venue, with plots reserved for each family so O-29 to O-32 each own their module. Paths or teleporters from the lobby to each venue; players spawn at the venue of the event when its round starts.
+- **Guards.** The check.sh guard of the rules above (brief, rules, station per event). The records regression covers gates, targets and penalty seconds as pure functions.
+
+## O-29 Course events — backlog (after O-28; owns g_oly_ev_course.c and the park circuit venue)
+
+- **Running only (`run`):** 200 m on the track. Jumping is a foul: no strafe or bunny hop tricks, just ground running. Time counts.
+- **Bunny hop curve (`bhopcurve`):** a U-shaped or figure-8 lane with gates on the bends. Any movement technique. Time counts; a missed gate is a foul.
+- **Slalom (`slalom`):** poles to pass on alternate sides, gates between them. Time counts; touching a pole or missing a gate adds 2 s.
+- **Obstacle course (`obstacles`):** steps, gaps to jump, a narrow beam, a low tunnel to crouch through. Time counts; falling off sends you back to the last checkpoint.
+- **Ice race (`iceline`):** 100 m straight on ice. **Ice circuit (`icecircuit`):** a short ice track with bends and gates. Time counts.
+
+## O-30 Movement jump events — backlog (after O-28; owns its part of g_oly_ev_jump.c and a jump venue)
+
+- **Circle jump (`circlejump`):** from standing at the line, one circle jump: no run-up, a single jump. Distance counts.
+- **Ramp jump (`rampjump`):** run up to a ramp, jump off its top edge. Distance from the edge to the landing counts (a height version can come later). Best with CPM physics, but works with both.
+- **Trampolines (`trampoline`):** a row of jump pads; go from pad to pad and land on the target at the end. Score: points by how close to the target's centre.
+- **Controlled fall (`drop`):** fall from a high platform onto a small platform below, landing without losing health (fall damage on). Score: the smallest platform reached, in levels.
+
+## O-31 Weapon movement events — backlog (after O-28; owns g_oly_ev_weapon.c and the tower and rocket field)
+
+Self damage on; health refilled at each attempt.
+- **Rocket long jump (`rjlong`):** one rocket, from standing at the line; distance to the landing at the same height counts.
+- **Double rocket high jump (`rjdouble`):** two rockets, the second fired in the air; the highest point counts.
+- **Plasma climb, height (`pcheight`):** climb a flat wall with the plasma gun; the highest point counts.
+- **Plasma climb, time (`pctime`):** climb to the top ledge of a tall wall; time counts.
+- **Plasma climb, ledges (`pcledges`):** a wall with ledges and overhangs; reach the top; time counts.
+- **Grenade jump, distance (`gjlong`):** grenades only; distance counts.
+- **Grenade jump, high platform (`gjplatform`):** reach a high platform using grenades; time counts.
+- **Rocket and plasma circuit (`rpcombo`):** a short circuit that needs a rocket jump and a plasma climb; time counts.
+- **Rocket speed tunnel (`rjtunnel`):** a long tunnel; keep speed up with rockets; the average speed through it counts.
+
+## O-32 Aim events — backlog (after O-28; owns g_oly_ev_aim.c and the shooting range)
+
+Weapons with infinite ammo unless said; only your own shots count.
+- **Flick rail (`flickrail`):** targets pop up one at a time around you; hit 10 with the railgun. Time counts; a miss adds 0.5 s.
+- **Run and rail (`runrail`):** run a lane and hit targets along it with the railgun. Time counts; a missed target adds 3 s.
+- **Skeet (`skeet`):** discs launched into the air; hit as many as you can out of 20 with railgun or shotgun (two variants if cheap). Hits count.
+- **Lightning tracking (`lgtrack`):** a target moves on a path for 10 s; keep the lightning gun on it. Accuracy (%) counts.
+- **Rockets at a moving target (`rocketmove`):** 10 rockets at a target moving across a field; points by how close each one explodes. Points count.
+- **Long rail (`raildist`):** targets further away each time; elimination at the first miss; the farthest hit counts.
+- **Flying target (`flyingtarget`):** a target flying a path above the field; hit it as many times as you can in 30 s with rail or rockets.
+
+## O-33 Combined and team events — backlog (after O-29 to O-32)
+
+- **Pentathlon (`pentathlon`):** five events in a row (chosen from the others); each mark gives points from a table; the sum counts.
+- **Relay (`relay`):** teams of two to four; each runs a leg and hands over by touching a zone. Team time counts.
+- **Team time trial (`teamtrial`):** the team runs the course; the time of the last one in counts.
+- Needs teams in the Olympics mode (it is race, free for all): design that first and write it down here.
 
 ## O-26 Server physics: VQ3 (vanilla) or CPM — done (needs hands on Titan, below)
 
