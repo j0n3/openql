@@ -460,7 +460,7 @@ Code in `g_oly_ev_weapon.c` (nine events, category `rocket`, `plasma` or `grenad
 | `rjdouble` | still at the flag, 3 m from a 48 m wall with a 2 m scale; 1st rocket as rjhigh | peak above take-off, m | 2nd rocket from the ground, a 3rd, landing without the 2nd | RL, health 100, armour 100 (two point-blank VQ3 rockets are 100 damage) | 120 s |
 | `pcheight` | still at the flag, 3 m from a 64 m wall; 5 s from the first shot or jump | peak above the floor in the 5 s, m | did not climb (the climb ends on touching ground) | PG, health 100, armour 200 | 150 s |
 | `pctime` | still at the flag; the clock starts on the first move (16 u), jump or shot | time to stand on top of a 24 m wall | back on the floor after getting 2 m off it, 2 min | PG, health 100, armour 200 (about 40 point-blank bolts) | 180 s |
-| `pcledges` | as pctime | time to the top of a 32 m wall: full ledge at 8 m, 4 m overhangs at 16 m (gap east) and 24 m (gap west), 5 m gaps; playerclip round the sides and back | as pctime | as pctime | 240 s |
+| `pcledges` | as pctime | time to the top of a 32 m wall: full ledge at 8 m, 4 m overhangs at 16 m (gap east) and 24 m (gap west), 5 m gaps; playerclip round the sides and back (O-43 replaced it: six floors with holes, 30 m) | as pctime | as pctime | 240 s |
 | `gjlong` | the long jump's runway: 20 m from a pen, hops fine (O-23 rules) | line to landing, m | the jump over the line had no grenade push (at take-off or in the air), stepped on the line, landed outside/elsewhere | GL infinite, health 100, armour 100 | 150 s |
 | `gjplatform` | as pctime | time to stand on a 16 m platform behind an 8 m one (one grenade jump tops out near 13 m) | as pctime | GL, health 100, armour 150 | 180 s |
 | `rpcombo` | 3 m start box, clock at the line | time to the finish line 2 m onto a 20 m wall; 23 m of run-up, then a 16 m striped strip | touching the strip, back behind the start, 1 min | RL + PG infinite, health 100, armour 200 | 240 s |
@@ -859,3 +859,51 @@ The user asked for a much longer `runrail` lane with the targets spread out, so 
 - Turn round past it: from the middle of the lane it should show through the opening from about 3 m past; from the far side a bit later. Is that comfortable, or should the case be shallower?
 - Running round the cases at full speed: room enough on both sides? Does anyone get stuck on a corner?
 - The two glass targets close together near the finish: fun or annoying?
+
+## O-43 Plasma climb ledges: a wall with holes — done (needs hands on Titan, below)
+
+The user, playing: `pcledges` was impossible, with no gap or place to climb through. The cause: the full width ledge at 8 m stuck out 1.5 m from the face, and a plasma climb hugs the face, so every climb hit its head under it. The 16 and 24 m overhangs had gaps; the 8 m ledge had none. The user's idea: a wall with holes to climb through, weaving left and right.
+
+### The course (`venues/tower.py`, `PCL_*`)
+
+- The same place and wall width: the west column (16 m, x -4448..-3936), face at y 12416, 8 m deep block.
+- **Six floors**, one every **5 m** (tops at 5, 10, 15, 20, 25, 30 m; 1 m slabs, so **4 m clear** between floors). They stick out **6 m** from the face, across the whole width. The top floor is flush with the wall's top: that is the finish (the station's mark, 1 m onto the wall's top, as before; `OLY_ClimbCheck` takes any ground at that height).
+- **One hole per floor**, **4 × 4 m** (128 × 128 u), against the face, its centre **3 m west** of the middle on odd floors (1, 3, 5) and **3 m east** on even ones (2, 4, 6). Hole centres are 6 m apart sideways; between the two columns of holes 2 m of floor stays solid, so the floor under a hole is always solid and a failed climb lands back on the floor it left. A player is 1 × 1 m (32 u), 1.75 m tall (56 u): 1.5 m of margin each side in a hole, 2.25 m of headroom over a standing player between floors.
+- **Playerclip** round the sides and the back as before, and now also **in front of the floors** from the first floor's underside up: bolts go through clip, players do not. Without it a skilled CPM player could climb round the front edges of the floors like stairs and skip every hole. So the only way up is through the holes; you can't fall off the front either, only down a hole.
+- The start flag is 2 m in front of the first floor, under the open sky (the clock starts on moving off it, as in `pctime`).
+- The svg plan draws the floors and the two columns of holes (blue: odd floors, red: even).
+
+### Scoring
+
+Time to the top, unchanged (`OLY_ClimbTimed`, no new rule): the clock starts when you move, jump or fire at the flag and stops standing on the top floor. Back on the ground after getting 2 m off it is a foul; dropping to a lower floor is not (the clock runs on). 2 minutes. `.version` 2, so the version 1 marks (on the impossible wall) are not ranked against these. The texts say six floors, the holes, west then east, and the howto: "Plasma up the face through a hole, then slide sideways to the next one."
+
+### Feasibility, with the presets' numbers
+
+A point-blank bolt on the wall by the feet: knockback = int(splash 15 × `g_knockback_pg_self`) (the full 15 when the blast touches the bbox), velocity = knockback × `g_knockback` 1000 / 200, about 95 % of it up (the push points from the blast to the player's centre, plus `g_knockback_z_self` 24). `weapon_reload_pg` 100: ten bolts a second. Gravity 800.
+
+| | VQ3 | CPM |
+|---|---|---|
+| knockback per bolt | 15 × 1 = 15: 75 u/s, ~71 up | int(15 × 1.3) = 19: 95 u/s, ~90 up |
+| splash radius | 20 (miss by a few units and it drops fast) | 32 |
+| per second, against gravity 800 | 710: net -90 u/s² (the climb slows down) | 900: net +100 u/s² (it speeds up) |
+| from a standing jump (270 + the first bolt on the floor) | 270² / (2 × 90) ≈ 405 u (12.7 m) from the jump alone; more with the first bolt on the floor | no limit |
+| one 5 m stage (160 u, standing origin to standing origin) | about 0.65 s, a third of the reach | about 0.5 s |
+| measured, bot (`pcheight`-style climb from standing, 70° down) | peak 14.8 m | 74 m in 5 s |
+| measured, bot, one stage | 261 u/s after the jump, 208 u/s 0.6 s later: 5 m done with 200 u/s to spare | 300 → 350 u/s |
+
+Sideways: the next hole is 6 m from the last (at least 3 m of travel from inside one hole to inside the next). On a floor you walk it (320 u/s, about 0.5 s). In the air, CPM's air control makes a pure sidestep slow (about 35 u/s: PQL's strafe wish speed 35, O-26), but forward plus sideways is plain air acceleration (320 u/s² along the diagonal), and turning to the side and pressing forward is faster still; VQ3 has 320 u/s² either way. So "slide sideways while climbing" is a skill shortcut, not a must: the floors are always there to land on. Leaving a hole at the top needs 1.5 m sideways (or 3 m back from the face) before you fall back through it; the hole's side next to the next hole is the natural way.
+
+Both physics can do it, so no `.physics`: `pcledges` stays in the VQ3 rotation (smoke's O-38 step already wants it there).
+
+### Bot pilot (`OLY_BotPlasmaLedges`, `g_oly_ev_weapon.c`)
+
+To the flag, still, then for each floor: walk to the wall under the next hole, 1 m from its centre towards the hole after, slowing down near it, and stop there (VQ3 has no air control: a bot that jumped while still walking drifted out of the column and gave up); face the wall, look 70° down, jump, hold fire and forward, a little sidestep to keep to the spot; feet 8 u over the next floor: stop firing, turn to the next hole's side and run forward onto the floor. Off the spot it never fires (a late bolt kicking it up off a floor used to start a climb in the wrong place). The floor it is on comes from its height: `OLY_LedgeFloor` and `OLY_LedgeHoleSide` (`g_olympics_marks.h`, tested in `TestWeaponEvents`). The geometry is in `OLY_PCL_*`, matching `PCL_*` in tower.py.
+
+Result, two bots, three attempts each, every floor at the first try: **VQ3 11.1-11.3 s, CPM 10.1-10.3 s**. `smoke.sh` runs it in the weapon bot step (`bot_weapon`), bounds 8.5-14 s in `bot_bounds`.
+
+### Needs hands on Titan
+
+- Play it under both physics: the first climb from the flag, each hole, leaving a hole at the top onto the floor, the 6 m walk or slide to the next hole, the top. Is 5 m per stage too easy in CPM, or right for VQ3? A good human should beat the bots' 10-11 s.
+- Try to cheat: climb round the front of the floors, the sides or the back (the clip should stop you); jump from a floor to the one above without the plasma (4 m clear: you should not reach it).
+- Try the weave without landing (CPM): through a hole, slide to the next one under the floor above, up through it.
+- Look: the holes from below (light through them) and from above, the slabs' white sides, the wall's 2 m bands behind the floors.

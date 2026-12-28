@@ -700,6 +700,16 @@ static void TestWeaponEvents(void) {
     CHECK("climb fell", OLY_ClimbCheck(qtrue, 24, 24, 400, 792) == OLY_CLIMB_FELL);
     CHECK("climb: walking to the wall is no fall", OLY_ClimbCheck(qtrue, 24, 24, 60, 792) == OLY_CLIMB_ON);
     CHECK("climb: grass 8 lower is the floor too", OLY_ClimbCheck(qtrue, 16, 24, 300, 792) == OLY_CLIMB_FELL);
+    // plasma climb ledges (O-43): which floor, and which side the way up is
+    CHECK("ledges on the ground", OLY_LedgeFloor(24, 24, 160, 6) == 0);
+    CHECK("ledges on grass 8 lower", OLY_LedgeFloor(16, 24, 160, 6) == 0);
+    CHECK("ledges on floor 1", OLY_LedgeFloor(184, 24, 160, 6) == 1);
+    CHECK("ledges on floor 1, a hair low", OLY_LedgeFloor(182.5f, 24, 160, 6) == 1);
+    CHECK("ledges on the top floor", OLY_LedgeFloor(984, 24, 160, 6) == 6);
+    CHECK("ledges above the top", OLY_LedgeFloor(1400, 24, 160, 6) == 6);
+    CHECK("ledges: from the ground, hole 1 is west", OLY_LedgeHoleSide(0) == -1);
+    CHECK("ledges: from floor 1, hole 2 is east", OLY_LedgeHoleSide(1) == 1);
+    CHECK("ledges: from floor 4, hole 5 is west", OLY_LedgeHoleSide(4) == -1);
     // grenade long jump: the boost belongs to the jump over the line
     CHECK("gjlong boost in the flight", OLY_BoostedJump(5100, 5000));
     CHECK("gjlong boost at the take-off", OLY_BoostedJump(4950, 5000));
