@@ -691,6 +691,39 @@ static ID_INLINE const char *OLY_TextProblem(const char *title, const char *brie
     return NULL;
 }
 
+// O-29, course events (run, bhopcurve, slalom, obstacles, iceline,
+// icecircuit): their pure rules. Tests in tests/olympics_records_regression.c.
+
+// run: feet on the ground. In the air and going up is a jump; walking off
+// an edge only goes down, and a step up keeps the player on the ground.
+#define OLY_RUN_JUMP_VZ 50.0f
+
+static ID_INLINE qboolean OLY_RunJumped(qboolean onGround, float velZ) {
+    return !onGround && velZ > OLY_RUN_JUMP_VZ;
+}
+
+// obstacles: standing this far below the last checkpoint is a fall (the
+// course is 120 u above the pit; the steps up to it are 40 u each).
+#define OLY_FALL_DROP 48.0f
+
+static ID_INLINE qboolean OLY_FellOff(qboolean onGround, float z, float checkpointZ) {
+    return onGround && z < checkpointZ - OLY_FALL_DROP;
+}
+
+// obstacles: the checkpoint a fall goes back to, the last gate passed (-1:
+// none yet, the start).
+static ID_INLINE int OLY_LastCheckpoint(int nextGate) {
+    return nextGate > 0 ? nextGate - 1 : -1;
+}
+
+// slalom: touching a pole costs this much, once per touch (a touch counts
+// when it begins, however long the player rubs along the pole).
+#define OLY_SLALOM_PENALTY 2000
+
+static ID_INLINE qboolean OLY_TouchBegins(qboolean touching, qboolean wasTouching) {
+    return touching && !wasTouching;
+}
+
 // O-32, the aim events (g_oly_ev_aim.c): their pure rules.
 #define OLY_AIM_FLICK_MISS     500    // flick rail: ms added per shot that hits nothing
 #define OLY_AIM_FLICK_LETGO    1000   // ... per target let go (it hid again unhit)

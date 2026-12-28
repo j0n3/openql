@@ -73,7 +73,8 @@ if [ "$stations" = 0 ]; then
     rounds=${SMOKE_ROUNDS:-"longjump:clock"}
 else
     events=${SMOKE_EVENTS:-"longjump strafe rjhigh strafejump timetrial sprint platforms icefall hurdles padjump
-        flickrail runrail skeet lgtrack rocketmove raildist flyingtarget $weapon_events"}
+        flickrail runrail skeet lgtrack rocketmove raildist flyingtarget $weapon_events
+        run bhopcurve slalom obstacles iceline icecircuit"}
     rounds=${SMOKE_ROUNDS:-"longjump:clock sprint:next icefall:next rjlong:next"}
 fi
 # O-30: the movement jumps, in the park's jump venue
@@ -157,9 +158,7 @@ fi
 # The game modules come from the build's iobin.pk3 (linked into the staged
 # basepath); the engine extracts them into the temporary homepath. The map comes
 # from the command line, as on a real server, so serverstartup must not run.
-# The engine's whole life is capped: 300 s (the bot rounds of O-30 and O-34
-# took a full run past the old 180 s).
-timeout 300 "$bin" +set dedicated 1 +set com_build 1 +set net_enabled 0 \
+timeout 420 "$bin" +set dedicated 1 +set com_build 1 +set net_enabled 0 \
     "$@" +set fs_homepath "$tmp/home" +set fs_basepath "$tmp/base" \
     +set sv_idleExit 0 +set oly_enable 1 ${SMOKE_BOT:++set bot_enable 1} \
     ${SMOKE_PHYSICS:++set oly_physics $SMOKE_PHYSICS} \
@@ -576,6 +575,42 @@ elif [ -n "$SMOKE_BOT" ]; then
         fail "a bot's jump pad long jump mark is out of 40-80 m: $(grep -E "$pad" "$log" | tr '\n' ' ')"
     echo "  bots: jump pad long jump marks $(grep -E "$pad" "$log" | awk '{ printf "%s %.2f m ", $6, $5 / 1000 }')"
     send "oly_next"
+    # O-29: the courses with a pilot. Armed standing in the start box, the
+    # bots head for each gate's middle and on to the finish, never jumping
+    # (the 200 m fouls a jump): a time from each, in a range that a missed
+    # gate (a foul, or +2 s in the slalom) or a pole touched would leave.
+    #   run        200 m round the east bend at 320 u/s, lanes 1-4' middle: about 20.6 s
+    #   bhopcurve  207 m S, through the bends' 10 gates: about 20.6 s
+    #   slalom     140 m weaving through 10 gates: about 16.7 s
+    #   iceline    100 m on ice from the concrete mat: about 10 s
+    for c in run:19000:24000 bhopcurve:19000:25000 slalom:15000:19000 iceline:9000:13000; do
+        e=${c%%:*}
+        lo=${c#*:}
+        hi=${lo#*:}
+        lo=${lo%%:*}
+        b_active=$(count "^Olympics: active $e \\(")
+        send "oly_event $e"
+        send "oly_next"
+        send "oly_next"
+        wait_for "^Olympics: active $e \\(" $((b_active + 1)) "$e with the bots (O-29)"
+        n=0
+        while :; do
+            send "oly_status"
+            sleep 0.5
+            check_errors
+            alive || fail "engine died waiting for the bots' $e"
+            tail -5 "$log" | grep -q "^olympics: active, event $e, .*, 2 marks" && break
+            n=$((n + 1))
+            [ $n -lt 80 ] || fail "no $e time from each bot after 40s (O-29)"
+        done
+        b_results=$(count "^Olympics: results $e@.*, 2 players")
+        send "oly_next"
+        wait_for "^Olympics: results $e@.*, 2 players" $((b_results + 1)) "$e results with the two bots"
+        awk -v e="$e" 'index($0, "Olympics: results " e "@") == 1 { n = 0; t = ""; next } /^Olympics: [12] 0 / && n < 2 { t = t $4 " " $5 " ms "; n++ } END { print t }' "$log" > "$tmp/course"
+        awk -v lo="$lo" -v hi="$hi" '{ for (i = 2; i <= NF; i += 3) if ($i < lo + 0 || $i > hi + 0) exit 1; exit NF < 6 }' "$tmp/course" ||
+            fail "the bots' $e times are out of $lo-$hi ms: $(cat "$tmp/course")"
+        echo "  bots: $e $(cat "$tmp/course")"
+    done
     # O-32: the aim events with a pilot. A bot walks onto the shooting spot,
     # stands still to start, turns and looks up or down (O-34) to each of its
     # targets and fires once aimed, with an aim error by skill. Run and rail:
