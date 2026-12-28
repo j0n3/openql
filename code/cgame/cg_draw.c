@@ -4009,6 +4009,12 @@ static void CG_DrawOlympicsHud(void) {
 	w = CG_DrawTextWidth(line, scale, 0, 0);
 	CG_DrawText((float)(320 - w / 2), 6 + CG_DrawTextCapHeight(scale, 0), 0, scale, color, line, 0, 0,
 				ITEM_TEXTSTYLE_SHADOWED);
+	// a team event (O-33): the player's team on a second line
+	if (cgs.olympicsTeam[0]) {
+		w = CG_DrawTextWidth(cgs.olympicsTeam, scale, 0, 0);
+		CG_DrawText((float)(320 - w / 2), 10 + 2 * CG_DrawTextCapHeight(scale, 0) + 4, 0, scale, color,
+					cgs.olympicsTeam, 0, 0, ITEM_TEXTSTYLE_SHADOWED);
+	}
 }
 
 static void CG_Draw2D(stereoFrame_t stereoFrame) {
