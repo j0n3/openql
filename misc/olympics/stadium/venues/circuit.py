@@ -5,10 +5,10 @@ the stadium's track (east bend, then the north straight), so its start box
 and lines are built here too. Gates go in the station file; the numbers are
 in docs/olympics/BACKLOG.md (O-29).
 
-    x 1856      3136 3328   3840 4096       4608
-    | bhop U lane  |  | slalom |  | obstacles |      north: bend / finish
-    |  W  |med| E  |  | poles  |  | pit, deck |
-    start   finish     start        start            south: the walk
+    x 1760         3264 3328   3840 4096       4608
+    | bhop S lanes    |  | slalom |  | obstacles |      north: bends, finishes
+    | 1 |m| 2 |m| 3   |  | poles  |  | pit, deck |
+    start              start        start              south: the walk
 """
 import math
 
@@ -21,14 +21,22 @@ PLOT_X0, PLOT_Y0, PLOT_X1, PLOT_Y1 = PLOT
 WALL_H = 128            # lane walls: higher than any jump (CPM's double jump reaches about 100)
 
 # ---------------------------------------------------------------- bunny hop curve
-# A U: up the west leg, round the bend at the north end of the median, down
-# the east leg. 213 m along the middle of the lane.
-BH_W0, BH_W1, BH_E0, BH_E1 = 1856, 2304, 2688, 3136   # west leg, median between, east leg (448 wide legs)
-BH_START, BH_FINISH = 7168, 7296                       # start line (west leg), finish line (east leg)
-BH_TOP = 9984                                          # the median's north end: the bend's centre line
-BH_C = ((BH_W1 + BH_E0) // 2, BH_TOP)                  # bend centre
-BH_RIN, BH_ROUT = (BH_E0 - BH_W1) // 2, (BH_E0 - BH_W1) // 2 + (BH_W1 - BH_W0)   # 192, 640
+# An S of three lanes (12 m wide) between two medians: up the first lane,
+# round the north bend, down the middle lane, round the south bend, up the
+# last lane to the finish. 207 m along the lanes' middle. (A U would finish
+# facing back the way it started: the game wants the start behind the
+# finish, as on every course.)
+BH_X0 = 1760
+BH_LANE, BH_MEDIAN = 384, 176
+BH_L = [BH_X0 + k * (BH_LANE + BH_MEDIAN) for k in range(3)]   # each lane's west edge
+BH_START, BH_TOP, BH_BOTTOM, BH_FINISH = 7168, 9600, 8192, 9216
+BH_RIN, BH_ROUT = BH_MEDIAN // 2, BH_MEDIAN // 2 + BH_LANE      # 88, 472: the bends round each median's end
 BH_SEGS = 12
+
+
+def bh_cx(k):
+    return BH_L[k] + BH_LANE // 2
+
 
 # ---------------------------------------------------------------- slalom
 SL_X0, SL_X1 = 3328, 3840                 # the lane, 16 m wide
@@ -160,34 +168,42 @@ def build_run(m):
 
 # ---------------------------------------------------------------- the park courses
 def build_bhop(m):
-    # floors: the legs (with their lines) and the bend's ring
-    lines = [((BH_W0, BH_START - 16, BH_W1, BH_START), T["line"]),
-             ((BH_E0, BH_FINISH - 16, BH_E1, BH_FINISH), T["line"])]
-    pave(m, (BH_W0, BH_START - TRACK_BACK - PEN_WALL, BH_W1, BH_TOP), lines, T["track"])
-    pave(m, (BH_E0, BH_START - TRACK_BACK - PEN_WALL, BH_E1, BH_TOP), lines, T["track"])
-    cx, cy = BH_C
-    for k in range(BH_SEGS):
-        a0, a1 = 180 * k / BH_SEGS, 180 * (k + 1) / BH_SEGS
-        ring = lambda a, r: (cx + r * math.cos(math.radians(a)), cy + r * math.sin(math.radians(a)))
-        m.prism([ring(a0, BH_RIN), ring(a1, BH_RIN), ring(a1, BH_ROUT), ring(a0, BH_ROUT)], ZGRASS, ZG, T["track"])
-        m.prism([ring(a0, BH_ROUT), ring(a1, BH_ROUT), ring(a1, BH_ROUT + 16), ring(a0, BH_ROUT + 16)],
+    # the medians: median 1 from the start line to the north bend, median 2
+    # from the south bend to the north bend's outer wall
+    med = [(BH_L[0] + BH_LANE, BH_START, BH_L[1], BH_TOP), (BH_L[1] + BH_LANE, BH_BOTTOM, BH_L[2], BH_TOP)]
+    bends = [((med[0][0] + med[0][2]) // 2, BH_TOP, 0, 180), ((med[1][0] + med[1][2]) // 2, BH_BOTTOM, 180, 360)]
+    # floors: the three lanes (start and finish lines in them) and the bends
+    pave(m, (BH_L[0], BH_START - TRACK_BACK - PEN_WALL, BH_L[0] + BH_LANE, BH_TOP),
+         [((BH_L[0], BH_START - 16, BH_L[0] + BH_LANE, BH_START), T["line"])], T["track"])
+    pave(m, (BH_L[1], BH_BOTTOM, BH_L[1] + BH_LANE, BH_TOP), [], T["track"])
+    pave(m, (BH_L[2], BH_BOTTOM, BH_L[2] + BH_LANE, BH_TOP),
+         [((BH_L[2], BH_FINISH, BH_L[2] + BH_LANE, BH_FINISH + 16), T["line"])], T["track"])
+    for cx, cy, a0, a1 in bends:
+        def ring(a, r):
+            return (cx + r * math.cos(math.radians(a)), cy + r * math.sin(math.radians(a)))
+
+        for k in range(BH_SEGS):
+            s0, s1 = a0 + (a1 - a0) * k / BH_SEGS, a0 + (a1 - a0) * (k + 1) / BH_SEGS
+            m.prism([ring(s0, BH_RIN), ring(s1, BH_RIN), ring(s1, BH_ROUT), ring(s0, BH_ROUT)], ZGRASS, ZG, T["track"])
+            m.prism([ring(s0, BH_ROUT), ring(s1, BH_ROUT), ring(s1, BH_ROUT + 16), ring(s0, BH_ROUT + 16)],
+                    ZGRASS, ZG + WALL_H, T["barrier"], top=T["facade"])
+        # the median's end is round: the inside of the bend
+        m.prism([ring(a0 + (a1 - a0) * k / BH_SEGS, BH_RIN) for k in range(BH_SEGS + 1)],
                 ZGRASS, ZG + WALL_H, T["barrier"], top=T["facade"])
-    # the lane's walls: from the start line on, so the start box is open at its sides
-    wall(m, BH_W0 - 16, BH_START, BH_W0, BH_TOP)
-    wall(m, BH_E1, BH_START, BH_E1 + 16, BH_TOP)
-    wall(m, BH_W1, BH_START, BH_E0, BH_TOP)
-    # the median's north end is round: the inside of the bend
-    m.prism([(cx + BH_RIN * math.cos(math.radians(180 * k / BH_SEGS)),
-              cy + BH_RIN * math.sin(math.radians(180 * k / BH_SEGS))) for k in range(BH_SEGS + 1)],
-            ZGRASS, ZG + WALL_H, T["barrier"], top=T["facade"])
-    rpen(m, (BH_W0 + BH_W1) // 2, BH_START, 90, (BH_W1 - BH_W0) // 2, TRACK_BACK)
-    # gates round the bend, every 45 degrees, from the west leg's top to the east leg's
-    rmid = (BH_RIN + BH_ROUT) // 2
-    gates = [gate(round(cx + rmid * math.cos(math.radians(a))), round(cy + rmid * math.sin(math.radians(a))),
-                  (a - 90) % 360, (BH_ROUT - BH_RIN) // 2) for a in (180, 135, 90, 45, 0)]
-    half = (BH_W1 - BH_W0) // 2
-    return {"start": pt((BH_W0 + BH_W1) // 2, BH_START, yaw=90), "mark": pt((BH_E0 + BH_E1) // 2, BH_FINISH, yaw=270),
-            "width": half - 16, "back": TRACK_BACK, "gates": gates}
+    for r in med:
+        wall(m, *r)
+    # the outer walls: from the start line on, so the start box is open at its sides
+    wall(m, BH_L[0] - 16, BH_START, BH_L[0], BH_TOP)
+    wall(m, BH_L[2] + BH_LANE, BH_BOTTOM, BH_L[2] + BH_LANE + 16, BH_TOP)
+    rpen(m, bh_cx(0), BH_START, 90, BH_LANE // 2, TRACK_BACK)
+    # gates every 45 degrees round each bend: the north one clockwise, the south one anticlockwise
+    rmid, half = (BH_RIN + BH_ROUT) // 2, (BH_ROUT - BH_RIN) // 2
+    gates = []
+    for (cx, cy, _, _), angles, turn in ((bends[0], (180, 135, 90, 45, 0), -90), (bends[1], (180, 225, 270, 315, 360), 90)):
+        gates += [gate(round(cx + rmid * math.cos(math.radians(a))), round(cy + rmid * math.sin(math.radians(a))),
+                       (a + turn) % 360, half) for a in angles]
+    return {"start": pt(bh_cx(0), BH_START, yaw=90), "mark": pt(bh_cx(2), BH_FINISH, yaw=90),
+            "width": BH_LANE // 2 - 16, "back": TRACK_BACK, "gates": gates}
 
 
 def build_slalom(m):
@@ -247,11 +263,12 @@ def build(m):
 
 
 def plan(rect, text):
-    rect((BH_W0, BH_START, BH_W1, BH_TOP), "#c0503a")
-    rect((BH_E0, BH_START, BH_E1, BH_TOP), "#c0503a")
-    rect((BH_W0, BH_TOP, BH_E1, BH_TOP + BH_ROUT), "#c0503a")
-    rect((BH_W1, BH_START, BH_E0, BH_TOP), "#2a4f9f")
-    text((BH_W0 + BH_E1) / 2, BH_START - 300, "Curva bhop")
+    rect((BH_L[0], BH_START, BH_L[2] + BH_LANE, BH_TOP), "#c0503a")
+    rect((BH_L[0], BH_TOP, BH_L[1] + BH_LANE, BH_TOP + BH_ROUT), "#c0503a")
+    rect((BH_L[1], BH_BOTTOM - BH_ROUT, BH_L[2] + BH_LANE, BH_BOTTOM), "#c0503a")
+    rect((BH_L[0] + BH_LANE, BH_START, BH_L[1], BH_TOP), "#2a4f9f")
+    rect((BH_L[1] + BH_LANE, BH_BOTTOM, BH_L[2], BH_TOP), "#2a4f9f")
+    text(bh_cx(1), BH_START - 300, "Curva bhop")
     rect((SL_X0, SL_START, SL_X1, SL_FINISH), "#c0503a")
     for y in SL_POLES:
         rect((SL_CX - 24, y - 24, SL_CX + 24, y + 24), "#f0c020")

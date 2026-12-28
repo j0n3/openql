@@ -342,11 +342,11 @@ const olyEvent_t olyEventsCourse[] = {
      .frame = OLY_Run, .markName = "finish", .station = OLY_STATION_REQUIRED, .decimals = 3, .spawnBack = 48,
      .bot = OLY_BotCourse},
     {.name = "bhopcurve", .category = "course", .title = "Bunny hop curve",
-     .brief = "Up the lane, round the bend, back down; any technique.",
-     .rules = "Stand still in the start box, then go up the west lane, round the bend through its 5 gates and "
-              "down the east lane to the finish. Any movement goes: strafe jumps, bunny hops. Missing a gate is "
-              "a foul. Time counts.",
-     .howto = "Keep jumping through the bend and turn with the mouse while you strafe.",
+     .brief = "An S of three lanes and two bends; any technique goes.",
+     .rules = "Stand still in the start box, then go up the first lane, round the north bend, down the middle "
+              "lane, round the south bend and up the last lane to the finish. Any movement goes: strafe jumps, "
+              "bunny hops. Each bend has 5 gates: missing one is a foul. Time counts.",
+     .howto = "Keep jumping through the bends and turn with the mouse while you strafe.",
      .version = 1, .higherIsBetter = qfalse, .mapScoped = qtrue, .weapon = WP_GAUNTLET, .unit = "s",
      .frame = OLY_TimeTrial, .markName = "finish", .station = OLY_STATION_REQUIRED, .decimals = 3,
      .spawnBack = 48, .roundTime = 180, .bot = OLY_BotCourse},

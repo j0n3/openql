@@ -127,6 +127,24 @@ Las distancias salen de la física real del juego. Un simulador (`misc/olympics/
 ![Nivel negro](img/13-platforms-black.jpg)
 ![Desde la repisa del nivel verde](img/14-platforms-ledge-green.jpg)
 
+### Circuito y hielo (O-29)
+
+Seis pruebas de tiempo, todas con salida en cajón (quieto dentro, el reloj empieza al cruzar la línea; O-24) y guante. Gana el menor tiempo. Los jugadores aparecen en la salida de la prueba cuando empieza su ronda.
+
+| Prueba (`oly_event`) | Dónde | Qué hay que hacer | Faltas y penalizaciones | Tiempo de ronda |
+|---|---|---|---|---|
+| `run`: 200 m | Estadio: curva este y recta norte, calles 1 a 4 | Correr 200 m en sentido antihorario, de la salida en la curva a la meta de la recta norte (x -1600). | Saltar es falta (también en el cajón). Salirse de las calles 1 a 4 se salta una puerta: falta. | `oly_roundTime` |
+| `bhopcurve`: curva de bunny hop | Parque, circuito (oeste) | Una S de tres calles: subir por la primera, dar la curva norte, bajar por la del medio, dar la curva sur y subir por la última hasta la meta. Cada curva tiene 5 puertas. Vale cualquier técnica (strafe, bunny hop). 207 m. | Saltarse una puerta es falta. | 180 s |
+| `slalom`: slalom | Parque, circuito (centro) | Pasar los 10 postes, cada uno por el lado de su línea blanca (el primero por la izquierda y luego alternando), y cruzar la meta. 140 m. | Pasar un poste por el lado malo suma 2 s; tocar un poste suma 2 s (cada toque). | `oly_roundTime` |
+| `obstacles`: obstáculos | Parque, circuito (este) | Subir 3 escalones (hay que saltarlos), saltar 3 huecos (3, 4 y 5 m), cruzar una viga de 50 cm, pasar agachado por un túnel bajo y llegar a la meta en la plataforma. 116 m. | Caer al foso te devuelve, quieto, al último punto de control (arriba de los escalones, tras los huecos, tras la viga); el reloj sigue. | 180 s |
+| `iceline`: 100 m en hielo | Pista de hielo (oeste) | Salir de la alfombra de hormigón y recorrer 100 m de hielo hasta la meta. Vale todo: correr, strafe, saltar. | Ninguna aparte de las comunes. | `oly_roundTime` |
+| `icecircuit`: circuito de hielo | Pista de hielo (este) | Subir por la primera calle, dar la horquilla, bajar por la del medio, dar la segunda horquilla y subir por la última hasta la meta. 220 m. | Saltarse una puerta es falta. | 180 s |
+
+Cómo se mide: el tiempo desde que se cruza la línea de salida hasta la de meta, interpolado al instante del cruce, más las penalizaciones. Las puertas están en el fichero de estaciones (`gates`): cada una es un tramo de línea que hay que cruzar hacia delante; cruzar su plano a su lado cuenta como puerta fallada, y pasar una puerta posterior falla las que se hayan saltado. Volver detrás de la línea de salida anula el intento, como en la contrarreloj.
+
+- **Hielo:** en el hielo no hay rozamiento: se acelera y se gira despacio, y no te paras solo. Por eso las dos salidas están en una alfombra de hormigón (en el hielo no se puede estar quieto). El strafe funciona como en el aire: moviendo el ratón y alternando izquierda y derecha se gana velocidad. Las líneas de meta son de pintura con agarre, así que están justo pasada la meta.
+- **Bots:** corren el 200 m, la curva, el slalom y los 100 m en hielo yendo al centro de cada puerta, sin saltar (tiempos de unos 20,6 s, 20,6 s, 16,3 s y 10 s). En obstáculos y en el circuito de hielo se quedan en la salida.
+
 ---
 
 ## 4. El estadio (`oly_stadium`)
@@ -158,7 +176,9 @@ El estadio es un óvalo en el centro de una explanada de césped. Los muros exte
 Una explanada de césped con una parcela por familia de pruebas nuevas, de oeste a este: tiro (O-32), torre y campo de cohetes (O-31), saltos (O-30), circuito (O-29) y pista de hielo (O-29). Cada parcela mide 94 × 248 m, tiene un borde blanco y, en su extremo sur, el punto de llegada y un pad de vuelta al vestíbulo. Un paseo pavimentado une los extremos sur de las parcelas.
 
 - **Cómo se llega:** en el vestíbulo, al oeste de los puntos de aparición, hay cinco pads de colores (rojo tiro, naranja torre, amarillo saltos, verde circuito, azul claro hielo). Cada uno lleva a su parcela; el pad del mismo color en la parcela devuelve al vestíbulo. Cuando empieza una prueba con sede en el parque, los jugadores aparecen directamente en ella (en su salida o en los puntos de aparición de su estación).
-- **Pista de hielo:** 78 × 216 m de hielo resbaladizo (shader `textures/oly/ice` con `surfaceparm slick`) con vallas bajas y una entrada al sur. Las calles, curvas y puertas las pone O-29.
+- **Circuito** (O-29), de oeste a este: la curva de bunny hop (una S de tres calles rojas de 12 m entre dos medianas azules de 4 m de alto; curvas de 472 u de radio exterior), el slalom (calle de 16 m, 10 postes a rayas cada 12 m con la línea blanca del lado por donde se pasan) y los obstáculos (foso de arena con una plataforma a 120 u: escalones de 40 u, huecos, viga de 16 u, túnel de 48 u de alto, meta y rampa de bajada). Las tres salidas, en el extremo sur, con su cajón.
+- **Pista de hielo:** 78 × 216 m de hielo resbaladizo (shader `textures/oly/ice` con `surfaceparm slick`) con vallas bajas y una entrada al sur. Al oeste, la calle de los 100 m en hielo (16 m de ancho, alfombra de salida de hormigón y 108 m de hielo para frenar después de la meta), separada por una valla alta del circuito de hielo: tres calles de 14 m entre dos islas de 7 m, con dos horquillas cerradas por vallas.
+- **200 m** (O-29): en la pista del estadio. La salida está en la curva este (cajón con su pared, línea blanca) y la meta en la recta norte, en x -1600, frente a la salida de los 100 m.
 - Las demás parcelas están reservadas: cada familia construye su sede en su propio módulo del generador.
 
 **Sótano**

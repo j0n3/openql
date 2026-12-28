@@ -570,7 +570,7 @@ elif [ -n "$SMOKE_BOT" ]; then
     # (the 200 m fouls a jump): a time from each, in a range that a missed
     # gate (a foul, or +2 s in the slalom) or a pole touched would leave.
     #   run        200 m round the east bend at 320 u/s, lanes 1-4' middle: about 20.6 s
-    #   bhopcurve  213 m U, through the bend's 5 gates: about 21.2 s
+    #   bhopcurve  207 m S, through the bends' 10 gates: about 20.6 s
     #   slalom     140 m weaving through 10 gates: about 16.3 s
     #   iceline    100 m on ice from the concrete mat: about 10 s
     for c in run:19000:24000 bhopcurve:19000:25000 slalom:15000:19000 iceline:9000:13000; do
