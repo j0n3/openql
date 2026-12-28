@@ -247,6 +247,10 @@ Asked by the user: a server runs the Olympics with one physics or the other, cho
 - The HUD, the intro and the join menu say which physics the server runs.
 - The Titan server script (`olympics-server.sh`) gets a way to pick it.
 
+## O-27 Dedicated server hangs on SIGTERM — backlog
+
+Found on Titan (Linux, fork-build 957965b0) while setting up the multiplayer server: a dedicated server (`+set dedicated 1`) stopped with SIGTERM prints `DOUBLE SIGNAL FAULT: Received signal 11` and hangs; it needs `kill -9`. Ctrl+C in the foreground probably does the same. The server script works around it by sending `quit` through `com_pipefile`. Expected: SIGTERM and SIGINT shut the server down cleanly (same as `quit`), with no segfault. Find why the shutdown path segfaults in dedicated mode with no client (the O-15/dedicated change skips CL_Init, so a client shutdown call on an uninitialised client is a likely suspect) and fix it. Verdict: a test or smoke step that starts a dedicated server, sends SIGTERM and checks it exits within a few seconds with no "SIGNAL FAULT" in the log.
+
 ## Need eyes (checked with screenshots on Titan, not by agents)
 
 - **V-01:** the track red is too dark, almost maroon. Use a brighter tinted shader of our own.
