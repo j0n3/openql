@@ -58,6 +58,7 @@ olyState_t oly;
 
 static void OLY_ResetRings(void);
 static void OLY_EndRound(qboolean complete);
+static int OLY_NumPlaying(void);
 
 /*
 ==============================================================================
@@ -308,8 +309,22 @@ static const olyStation_t *OLY_EventStation(const olyEvent_t *ev, qboolean *race
 
 static qboolean OLY_EventAvailable(const olyEvent_t *ev) {
     qboolean raceCourse;
-    const olyStation_t *st = OLY_EventStation(ev, &raceCourse);
+    const olyStation_t *st;
 
+    if (ev->legs) {
+        // a combined event (O-33): every leg must be playable here
+        int i, n = OLY_ComboNumLegs(ev);
+
+        for (i = 0; i < n; i++) {
+            const olyEvent_t *leg = OLY_ComboLeg(ev, i);
+
+            if (!leg || leg->legs || !OLY_EventAvailable(leg)) {
+                return qfalse;
+            }
+        }
+        return n > 0;
+    }
+    st = OLY_EventStation(ev, &raceCourse);
     switch (ev->station) {
     case OLY_STATION_REQUIRED:
     case OLY_STATION_SERIES:
@@ -319,6 +334,57 @@ static qboolean OLY_EventAvailable(const olyEvent_t *ev) {
     default:
         return qtrue;
     }
+}
+
+// O-33, combined events: leg `leg` (0-based) of a combined event, or NULL.
+const olyEvent_t *OLY_ComboLeg(const olyEvent_t *combo, int leg) {
+    char list[256];
+    char *p;
+    int i = 0;
+
+    if (!combo || !combo->legs || leg < 0) {
+        return NULL;
+    }
+    Q_strncpyz(list, combo->legs, sizeof(list));
+    for (p = strtok(list, " "); p; p = strtok(NULL, " "), i++) {
+        if (i == leg) {
+            return OLY_FindEvent(p);
+        }
+    }
+    return NULL;
+}
+
+int OLY_ComboNumLegs(const olyEvent_t *combo) {
+    const char *p;
+    int n = 0;
+    qboolean word = qfalse;
+
+    if (!combo || !combo->legs) {
+        return 0;
+    }
+    for (p = combo->legs; *p; p++) {
+        if (*p != ' ' && !word) {
+            n++;
+        }
+        word = *p != ' ';
+    }
+    return n;
+}
+
+// The round's title: the event's, or "Pentathlon 2/5: 100 m hurdles" in a
+// leg of a combined event.
+const char *OLY_RoundTitle(void) {
+    static char buf[96];
+
+    if (!oly.event) {
+        return "";
+    }
+    if (oly.combo && oly.event != oly.combo) {
+        Com_sprintf(buf, sizeof(buf), "%s %d/%d: %s", oly.combo->title, oly.comboLeg + 1,
+                    OLY_ComboNumLegs(oly.combo), oly.event->title);
+        return buf;
+    }
+    return oly.event->title;
 }
 
 /*
@@ -613,6 +679,25 @@ static int OLY_ClientPB(int clientNum) {
     return pb;
 }
 
+// O-33: a player's personal best in another event as this map plays it
+// (team balance), or OLY_NO_SCORE.
+int OLY_EventPB(int clientNum, const olyEvent_t *ev) {
+    char key[OLY_KEY_LEN];
+    qboolean raceCourse;
+    const olyStation_t *st;
+    uint64_t id;
+    int pool = OLY_ClientStore(clientNum, trap_GetSteamID(clientNum), &id);
+    int pb = OLY_NO_SCORE;
+
+    if (pool < 0 || !ev || ev->noRecords || ev->legs) {
+        return OLY_NO_SCORE;
+    }
+    st = OLY_EventStation(ev, &raceCourse);
+    OLY_BuildKey(ev, st, raceCourse, key, sizeof(key));
+    OLYR_PersonalBest((olyPool_t)pool, id, key, &pb);
+    return pb;
+}
+
 // "^37.42 m^7  PB 7.10 m  ^2+0.32^7": a mark next to the personal best it is up against.
 static const char *OLY_MarkAgainstPB(int score, int pb) {
     static char buf[128];
@@ -686,6 +771,7 @@ int OLY_RecordMark(gentity_t *ent, olyClient_t *oc, int score, qboolean newAttem
     Q_strncpyz(e->name, cl->pers.netname, sizeof(e->name));
     e->clientNum = clientNum;
     e->bot = (ent->r.svFlags & SVF_BOT) ? qtrue : qfalse;
+    e->team = olyClients[clientNum].team;
     if (newAttempt) {
         e->attempts++;
     }
@@ -1198,7 +1284,7 @@ static const olyEvent_t *OLY_NextEvent(void) {
     for (i = 0; i < count; i++) {
         const olyEvent_t *ev = rotation[oly.playlistPos++ % count];
 
-        if (OLY_EventAvailable(ev)) {
+        if (OLY_EventAvailable(ev) && OLY_NumPlaying() >= ev->minPlayers) {
             return ev;
         }
     }
@@ -1230,7 +1316,7 @@ static void OLY_IntroMessage(int clientNum) {
     char msg[512];
     int count, pb;
 
-    Com_sprintf(msg, sizeof(msg), "^3%s^7 (%s physics)\n%s", oly.event->title, OLYP_Title(),
+    Com_sprintf(msg, sizeof(msg), "^3%s^7 (%s physics)\n%s", OLY_RoundTitle(), OLYP_Title(),
                 OLY_Rules(oly.event));
     if (oly.event->howto) {
         Q_strcat(msg, sizeof(msg), va("\n^5How:^7 %s", oly.event->howto));
@@ -1310,19 +1396,44 @@ static void OLY_ChatIntro(void) {
         break;
     }
     OLY_PBsLine(pbs, sizeof(pbs));
-    OLY_IntroChat(oly.event->title, OLY_Brief(oly.event), how, pbs, OLY_CHAT_LINE, text, sizeof(text));
+    OLY_IntroChat(OLY_RoundTitle(), OLY_Brief(oly.event), how, pbs, OLY_CHAT_LINE, text, sizeof(text));
     OLY_ChatLines(text);
 }
 
 // oly_event: the event the next intro starts, instead of the playlist's
 static const olyEvent_t *olyForcedEvent;
+// O-33: the next intro is the next leg of the combined event under way
+static qboolean olyComboContinue;
+
+// A phase of the round starts: the event's hook (O-33: team events form teams).
+static void OLY_PhaseStart(void) {
+    if (oly.event && oly.event->phaseStart) {
+        oly.event->phaseStart(oly.phase);
+    }
+}
 
 static void OLY_StartIntro(void) {
     int i;
 
     const olyStation_t *st;
 
-    oly.event = olyForcedEvent ? olyForcedEvent : OLY_NextEvent();
+    OLY_TeamsClear();  // O-33: last round's teams (and their HUD line) go
+    if (olyComboContinue && oly.combo) {
+        oly.event = OLY_ComboLeg(oly.combo, oly.comboLeg);
+    } else {
+        oly.event = olyForcedEvent ? olyForcedEvent : OLY_NextEvent();
+        oly.combo = NULL;
+        if (oly.event->legs) {
+            // a combined event (O-33): its legs are the rounds, one after another
+            oly.combo = oly.event;
+            oly.comboLeg = 0;
+            OLY_ComboStart();
+            oly.event = OLY_ComboLeg(oly.combo, 0);
+            G_LogPrintf("Olympics: intro %s (leg 1 of %d, %s)\n", oly.combo->name, OLY_ComboNumLegs(oly.combo),
+                        oly.event->name);
+        }
+    }
+    olyComboContinue = qfalse;
     olyForcedEvent = NULL;
     oly.runUp = oly_runUp.integer;
     oly.strafeTime = oly_strafeTime.integer;
@@ -1384,6 +1495,7 @@ static void OLY_StartIntro(void) {
     }
     CalculateRanks();
     OLY_ChatIntro();  // after the respawns: the PBs line lists who plays now
+    OLY_PhaseStart();
 }
 
 // The intro banner stays up for the whole intro: a centre print fades after
@@ -1427,7 +1539,8 @@ static void OLY_StartPractice(void) {
     oly.phaseEnd = level.time + oly_practiceTime.integer * 1000;
     G_LogPrintf("Olympics: practice %s (%s)\n", oly.event->name, oly.key);
     trap_SendServerCommand(-1, va("cp \"^3PRACTICE^7 %d seconds\n%s\nMarks count from GO\"", oly_practiceTime.integer,
-                                  oly.event->title));
+                                  OLY_RoundTitle()));
+    OLY_PhaseStart();
 }
 
 // Heats: everyone back behind the start, frozen, and a countdown to GO.
@@ -1549,10 +1662,11 @@ static void OLY_StartActive(void) {
         break;
     default:
         oly.phaseEnd = level.time + roundTime * 1000;
-        trap_SendServerCommand(-1, va("cp \"^2GO!^7 %s\n%d seconds, best attempt counts\"", oly.event->title,
+        trap_SendServerCommand(-1, va("cp \"^2GO!^7 %s\n%d seconds, best attempt counts\"", OLY_RoundTitle(),
                                       roundTime));
         break;
     }
+    OLY_PhaseStart();
 }
 
 // The competition is over: survivors of an elimination get their mark, then results.
@@ -1657,10 +1771,10 @@ static void OLY_EndRound(qboolean complete) {
     static const char *places[] = {"^31st^7", "^72nd^7", "^13rd^7"};
     olyEntry_t ranked[OLY_MAX_ENTRIES];
     qboolean bots[OLY_MAX_ENTRIES];
-    int medalOf[OLY_MAX_ENTRIES];
+    int medalOf[OLY_MAX_ENTRIES], teams[OLY_MAX_ENTRIES];
     char podium[512], table[2048];
     int i, n = 0;
-    qboolean medals;
+    qboolean medals, anyTeam = qfalse;
 
     for (i = 0; i < oly.numEntries; i++) {
         olyEntry_t *e = &oly.entries[i];
@@ -1689,9 +1803,19 @@ static void OLY_EndRound(qboolean complete) {
     qsort(ranked, n, sizeof(ranked[0]), OLY_SortEntries);
     for (i = 0; i < n; i++) {
         bots[i] = ranked[i].bot;
+        teams[i] = ranked[i].team;
+        anyTeam |= teams[i] > 0;
     }
-    // bots are ranked with everyone, but neither take a medal nor count for the minimum
-    medals = OLY_AssignMedals(bots, n, complete, oly_minMedalPlayers.integer, medalOf);
+    // bots are ranked with everyone, but neither take a medal nor count for
+    // the minimum; in a team round each member of a team on the podium gets its medal
+    if (anyTeam) {
+        medals = OLY_AssignTeamMedals(teams, bots, n, complete, oly_minMedalPlayers.integer, medalOf);
+    } else {
+        medals = OLY_AssignMedals(bots, n, complete, oly_minMedalPlayers.integer, medalOf);
+    }
+    if (complete && oly.combo && oly.event != oly.combo) {
+        OLY_ComboLegResults(ranked, n);  // O-33: the leg's points
+    }
 
     // the chat gets the table per client (OLY_ChatLines): a dedicated console
     // shows the round's results once, as the log lines below
@@ -1702,18 +1826,18 @@ static void OLY_EndRound(qboolean complete) {
         return;
     }
 
-    Com_sprintf(table, sizeof(table), "^3Olympics: results for %s%s^7\n", oly.event->title,
-                medals ? "" : (complete ? " (no medals: too few players)" : " (round cut short: no medals)"));
-    Com_sprintf(podium, sizeof(podium), "^3%s^7", oly.event->title);
+    Com_sprintf(table, sizeof(table), "^3Olympics: results for %s%s^7\n", OLY_RoundTitle(),
+                medals ? "" : (complete ? (anyTeam ? " (no medals: too few players or teams)" : " (no medals: too few players)") : " (round cut short: no medals)"));
+    Com_sprintf(podium, sizeof(podium), "^3%s^7", OLY_RoundTitle());
     for (i = 0; i < n; i++) {
         olyEntry_t *e = &ranked[i];
         olyMedal_t medal = (olyMedal_t)medalOf[i];
         const char *score = OLY_FormatScore(oly.event->name, e->score);
 
         if (i < 10) {
-            Q_strcat(table, sizeof(table), va("  %2d. %s^7  %s  (%d attempts)%s%s\n", i + 1, e->name, score,
-                                              e->attempts, e->bot ? "  (bot)" : "",
-                                              e->clientNum < 0 ? "  (left)" : ""));
+            Q_strcat(table, sizeof(table), va("  %2d. %s^7  %s  (%d attempts)%s%s%s\n", i + 1, e->name, score,
+                                              e->attempts, e->team ? va("  team %d", e->team) : "",
+                                              e->bot ? "  (bot)" : "", e->clientNum < 0 ? "  (left)" : ""));
         }
         if (medal != OLY_MEDAL_NONE) {
             Q_strcat(podium, sizeof(podium), va("\n%s %s^7  %s", places[medal - OLY_MEDAL_GOLD], e->name, score));
@@ -1727,6 +1851,29 @@ static void OLY_EndRound(qboolean complete) {
     }
     OLY_ChatLines(table);
     trap_SendServerCommand(-1, va("cp \"%s\"", podium));
+}
+
+// O-33: after the last leg, the combined event's own results: each player's
+// total points is their mark (saved as a personal best and record, like any
+// mark), then its podium.
+static void OLY_ComboPodium(void) {
+    oly.event = oly.combo;
+    oly.hasStation = qfalse;
+    oly.useRaceCourse = qfalse;
+    Com_Memset(&oly.station, 0, sizeof(oly.station));
+    OLY_ComputeRulesHash(oly.rulesHash, sizeof(oly.rulesHash));
+    OLY_BuildKey(oly.event, NULL, qfalse, oly.key, sizeof(oly.key));
+    OLY_FreeMarkers();
+    oly.numEntries = 0;
+    oly.phase = OLY_PHASE_ACTIVE;  // the marks are taken as a competition's
+    oly.activeStart = level.time;
+    G_LogPrintf("Olympics: active %s (%s)\n", oly.event->name, oly.key);
+    OLY_ComboFinalMarks();
+    OLY_EndRound(qtrue);
+    OLY_ChatPBs();
+    oly.phase = OLY_PHASE_PODIUM;
+    oly.phaseEnd = level.time + oly_podiumTime.integer * 1000;
+    G_LogPrintf("Olympics: podium %s (%s)\n", oly.event->name, oly.key);
 }
 
 // Ends the current phase and starts the next one. The frame calls it when a
@@ -1751,10 +1898,21 @@ static void OLY_NextPhase(void) {
         OLY_FinishActive();
         break;
     case OLY_PHASE_PODIUM:
-        if (OLY_NumPlaying() > 0) {
-            OLY_StartIntro();
-        } else {
+        if (OLY_NumPlaying() <= 0) {
+            oly.combo = NULL;  // nobody left: a combined event under way is dropped
             oly.phase = OLY_PHASE_IDLE;
+        } else if (oly.combo && oly.event != oly.combo) {
+            // O-33: a leg is over; the next leg, or the combined event's podium
+            if (oly.comboLeg + 1 < OLY_ComboNumLegs(oly.combo)) {
+                oly.comboLeg++;
+                olyComboContinue = qtrue;
+                OLY_StartIntro();
+            } else {
+                OLY_ComboPodium();
+            }
+        } else {
+            oly.combo = NULL;
+            OLY_StartIntro();
         }
         break;
     }
@@ -1774,7 +1932,7 @@ static void OLY_PublishCur(void) {
 
     if (ev) {
         OLY_FormatCur(cur, sizeof(cur), ev->name, ev->unit, ev->decimals, ev->higherIsBetter,
-                      olyPhaseNames[oly.phase], ev->title);
+                      olyPhaseNames[oly.phase], OLY_RoundTitle());
     } else {
         cur[0] = '\0';
     }
@@ -1907,6 +2065,20 @@ static void OLY_CheckEvents(void) {
         }
         if (!problem && OLY_FindEvent(ev->name) != ev) {
             problem = "its name is taken by another event";
+        }
+        if (!problem && ev->legs) {
+            int k, legs = OLY_ComboNumLegs(ev);
+
+            for (k = 0; k < legs && !problem; k++) {
+                const olyEvent_t *leg = OLY_ComboLeg(ev, k);
+
+                if (!leg || leg->legs) {
+                    problem = "a leg is not an event, or is itself combined";
+                }
+            }
+            if (!legs) {
+                problem = "a combined event with no legs";
+            }
         }
         if (problem) {
             G_Printf("olympics: bad event %s: %s\n", ev->name, problem);
@@ -2360,8 +2532,11 @@ qboolean OLY_ConsoleCommand(const char *cmd) {
             G_Printf("olympics is not enabled\n");
             return qtrue;
         }
-        G_Printf("olympics: %s, event %s, key %s, %d s left, %d marks\n", olyPhaseNames[oly.phase],
-                 oly.event ? oly.event->name : "-", oly.key[0] ? oly.key : "-",
+        G_Printf("olympics: %s, event %s%s, key %s, %d s left, %d marks\n", olyPhaseNames[oly.phase],
+                 oly.event ? oly.event->name : "-",
+                 oly.combo && oly.event != oly.combo ? va(" (%s %d/%d)", oly.combo->name, oly.comboLeg + 1,
+                                                          OLY_ComboNumLegs(oly.combo)) : "",
+                 oly.key[0] ? oly.key : "-",
                  oly.phase == OLY_PHASE_IDLE ? 0 : (oly.phaseEnd - level.time) / 1000, oly.numEntries);
         return qtrue;
     }

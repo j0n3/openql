@@ -1622,6 +1622,12 @@ static void CG_ServerCommand(void) {
         return;
     }
 
+    // Olympics team events (O-33): the player's team, shown under the HUD's event line
+    if (!strcmp(cmd, "olyteam")) {
+        Q_strncpyz(cgs.olympicsTeam, CG_Argv(1), sizeof(cgs.olympicsTeam));
+        return;
+    }
+
     if (!strcmp(cmd, "pcp")) {
         CG_CenterPrint(CG_Argv(1), 90, 0.4f);
         CG_Printf("%s\n", CG_Argv(1));

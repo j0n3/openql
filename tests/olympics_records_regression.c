@@ -967,6 +967,141 @@ static void TestCourseEvents(void) {
 }
 
 // O-30, the movement jumps: their pure rules (g_oly_ev_jump.c)
+// O-33: team forming, team medals, the pentathlon's points table, relay legs
+static void TestTeamEvents(void) {
+    int pb[64], teamOf[64], medal[16], team[16], sum[OLY_MAX_TEAMS + 1], size[OLY_MAX_TEAMS + 1];
+    float rnd[64];
+    qboolean bot[16];
+    int n, i, k;
+
+    // how many teams: none alone, one of 2 or 3 against the clock, then 2 or more of 2 to 4
+    CHECK("teams of 0", OLY_TeamCount(0) == 0);
+    CHECK("teams of 1", OLY_TeamCount(1) == 0);
+    CHECK("teams of 2", OLY_TeamCount(2) == 1);
+    CHECK("teams of 3", OLY_TeamCount(3) == 1);
+    CHECK("teams of 4", OLY_TeamCount(4) == 2);
+    CHECK("teams of 5", OLY_TeamCount(5) == 2);
+    CHECK("teams of 8", OLY_TeamCount(8) == 2);
+    CHECK("teams of 9", OLY_TeamCount(9) == 3);
+    CHECK("teams of 13", OLY_TeamCount(13) == 4);
+    CHECK("teams of 64", OLY_TeamCount(64) == 16);
+    // every team 2 to 4, sizes one apart at most, everyone in one
+    for (n = 2; n <= 64; n++) {
+        for (i = 0; i < n; i++) {
+            pb[i] = (i % 3) ? 10000 + i * 37 % 1000 : OLY_NO_SCORE;
+            rnd[i] = (float)((i * 7919) % 101) / 101.0f;
+        }
+        k = OLY_FormTeams(pb, rnd, n, qfalse, teamOf);
+        CHECK("forming gives the team count", k == OLY_TeamCount(n));
+        memset(size, 0, sizeof(size));
+        for (i = 0; i < n; i++) {
+            CHECK("everyone in a team", teamOf[i] >= 1 && teamOf[i] <= k);
+            size[teamOf[i]]++;
+        }
+        for (i = 1; i <= k; i++) {
+            CHECK("a team of 2 to 4", size[i] >= 2 && size[i] <= OLY_TEAM_MAX);
+            CHECK("sizes one apart", size[i] - size[k] <= 1 && size[i] >= size[k]);
+            CHECK("the size rule", size[i] == OLY_TeamSize(n, k, i - 1));
+        }
+    }
+    // snake draft: PBs 1..8 s (lower is better) make 1+4+5+8 against 2+3+6+7
+    for (i = 0; i < 8; i++) {
+        pb[i] = (8 - i) * 1000;  // listed slowest first: the order must come from the PBs
+        rnd[i] = 0;
+    }
+    CHECK("eight make two teams", OLY_FormTeams(pb, rnd, 8, qfalse, teamOf) == 2);
+    memset(sum, 0, sizeof(sum));
+    for (i = 0; i < 8; i++) {
+        sum[teamOf[i]] += pb[i] / 1000;
+    }
+    CHECK("snake: fastest in team 1", teamOf[7] == 1);
+    CHECK("snake: 2nd and 3rd in team 2", teamOf[6] == 2 && teamOf[5] == 2);
+    CHECK("snake: balanced sums", sum[1] == 18 && sum[2] == 18);
+    // higher is better: the best mark first
+    for (i = 0; i < 4; i++) {
+        pb[i] = (i + 1) * 1000;
+    }
+    OLY_FormTeams(pb, rnd, 4, qtrue, teamOf);
+    CHECK("higher is better: best and worst together", teamOf[3] == 1 && teamOf[0] == 1 && teamOf[2] == 2);
+    // no PB (and bots): after those with one, in the random draw's order
+    pb[0] = OLY_NO_SCORE, pb[1] = 5000, pb[2] = OLY_NO_SCORE, pb[3] = 9000, pb[4] = OLY_NO_SCORE;
+    rnd[0] = 0.9f, rnd[2] = 0.1f, rnd[4] = 0.5f;
+    OLY_FormTeams(pb, rnd, 5, qfalse, teamOf);
+    // order: 1 (5 s), 3 (9 s), 2 (draw 0.1), 4 (0.5), 0 (0.9); teams of 3 and 2; snake 1 2 2 1 1
+    CHECK("unknowns after the known", teamOf[1] == 1 && teamOf[3] == 2 && teamOf[2] == 2 && teamOf[4] == 1 &&
+                                          teamOf[0] == 1);
+    CHECK("one player: no teams", OLY_FormTeams(pb, rnd, 1, qfalse, teamOf) == 0 && teamOf[0] == 0);
+
+    // team medals: three teams of two people, ranked by the team's mark
+    for (i = 0; i < 6; i++) {
+        team[i] = 1 + i / 2;
+        bot[i] = qfalse;
+    }
+    CHECK("team medals given", OLY_AssignTeamMedals(team, bot, 6, qtrue, 2, medal));
+    CHECK("teammates share the medal", medal[0] == 1 && medal[1] == 1 && medal[2] == 2 && medal[3] == 2 &&
+                                           medal[4] == 3 && medal[5] == 3);
+    // a bot in a team takes none; a team of bots only takes no place
+    team[0] = 3, team[1] = 3, team[2] = 1, team[3] = 1, team[4] = 2, team[5] = 2;
+    bot[0] = bot[1] = qtrue;
+    bot[3] = qtrue;
+    CHECK("team medals with bots", OLY_AssignTeamMedals(team, bot, 6, qtrue, 2, medal));
+    CHECK("bot team skipped, bot member none", medal[0] == 0 && medal[1] == 0 && medal[2] == 1 && medal[3] == 0 &&
+                                                   medal[4] == 2 && medal[5] == 2);
+    // one team alone (against the clock), a short round, too few people: none
+    for (i = 0; i < 3; i++) {
+        team[i] = 1;
+        bot[i] = qfalse;
+    }
+    CHECK("one team: no medals", !OLY_AssignTeamMedals(team, bot, 3, qtrue, 2, medal) && !medal[0]);
+    team[2] = 2;
+    CHECK("cut short: no medals", !OLY_AssignTeamMedals(team, bot, 3, qfalse, 2, medal));
+    CHECK("too few people: no medals", !OLY_AssignTeamMedals(team, bot, 3, qtrue, 4, medal));
+    // more than three teams: the fourth gets none
+    for (i = 0; i < 8; i++) {
+        team[i] = 1 + i / 2;
+        bot[i] = qfalse;
+    }
+    OLY_AssignTeamMedals(team, bot, 8, qtrue, 2, medal);
+    CHECK("fourth team none", medal[5] == 3 && medal[6] == 0 && medal[7] == 0);
+
+    // pentathlon: the table matches the legs, B is 0 points and R 1000
+    {
+        char legs[] = OLY_PENTATHLON_LEGS;
+        char *p = strtok(legs, " ");
+
+        for (i = 0; i < OLY_PENTATHLON_NUM; i++, p = strtok(NULL, " ")) {
+            const olyPointsRow_t *row = &olyPentathlonTable[i];
+
+            CHECK("a leg per row", p && !strcmp(p, row->event) && OLY_PentathlonRow(p) == row);
+            CHECK("B gives 0", OLY_Points(row, row->zero) == 0);
+            CHECK("R gives 1000", OLY_Points(row, row->ref) == 1000);
+            CHECK("worse than B gives 0", OLY_Points(row, row->higherIsBetter ? row->zero - 500 : row->zero + 500) == 0);
+            CHECK("no mark gives 0", OLY_Points(row, OLY_NO_SCORE) == 0);
+            CHECK("better than R gives more",
+                  OLY_Points(row, row->higherIsBetter ? row->ref + 500 : row->ref - 500) > 1000);
+        }
+        CHECK("five legs", p == NULL);
+    }
+    CHECK("longjump 5 m", OLY_Points(OLY_PentathlonRow("longjump"), 5000) == 353);
+    CHECK("hurdles 10 s", OLY_Points(OLY_PentathlonRow("hurdles"), 10000) == 604);
+    CHECK("circlejump 6 m", OLY_Points(OLY_PentathlonRow("circlejump"), 6000) == 353);
+    CHECK("flickrail 30 s", OLY_Points(OLY_PentathlonRow("flickrail"), 30000) == 253);
+    CHECK("rjlong 8 m", OLY_Points(OLY_PentathlonRow("rjlong"), 8000) == 420);
+    CHECK("not a leg", OLY_PentathlonRow("sprint") == NULL && OLY_Points(NULL, 5000) == 0);
+    // time saved is worth more near the top (exponent over 1)
+    CHECK("hurdles: 9 to 8 s beats 15 to 14 s",
+          OLY_Points(OLY_PentathlonRow("hurdles"), 8000) - OLY_Points(OLY_PentathlonRow("hurdles"), 9000) >
+              OLY_Points(OLY_PentathlonRow("hurdles"), 14000) - OLY_Points(OLY_PentathlonRow("hurdles"), 15000));
+
+    // relay: legs go round the team; a team of 3 among teams of 4 runs its first again
+    CHECK("relay leg 1", OLY_RelayRunner(0, 4) == 0);
+    CHECK("relay leg 4 of a team of 3", OLY_RelayRunner(3, 3) == 0);
+    CHECK("relay no team", OLY_RelayRunner(0, 0) == -1);
+    // team trial: alive while enough can still come in
+    CHECK("trial alive", OLY_TeamTrialAlive(1, 2, 3));
+    CHECK("trial over", !OLY_TeamTrialAlive(1, 1, 3));
+}
+
 static void TestMoveJumpRules(void) {
     olyGate_t pads[5], plats[3];
     float p[3], v[3], land[2], top = 2264;
@@ -1631,6 +1766,7 @@ int main(void) {
     }
 
     TestMoveJumpRules();  // O-30
+    TestTeamEvents();     // O-33
 
     printf("olympics records: all checks passed (%s)\n", root);
     return 0;

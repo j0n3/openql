@@ -120,6 +120,8 @@ typedef struct {
     int targetsDone;      // aim: targets hit, missed or timed out this attempt
     int counter;          // free for the event: a count it keeps during an attempt
     float measure;        // free for the event: a distance, a height, points...
+    // O-33
+    int team;             // team events: the player's team this round (1..), 0 none; cleared at every intro
 } olyClient_t;
 
 struct olyEvent_s;
@@ -132,6 +134,8 @@ typedef const char *(*olyTextFunc_t)(const struct olyEvent_s *ev);
 typedef void (*olyFiredFunc_t)(gentity_t *ent, olyClient_t *oc);
 // a push during an attempt: qtrue when it is part of the attempt (else a foul)
 typedef qboolean (*olyPushFunc_t)(gentity_t *targ, olyClient_t *oc, gentity_t *inflictor, gentity_t *attacker);
+// O-33: a phase of the event's round starts (intro, practice, competition), after the respawns
+typedef void (*olyPhaseFunc_t)(int phase);
 
 typedef enum {
     OLY_STATION_NONE,      // played anywhere
@@ -201,6 +205,10 @@ typedef struct olyEvent_s {
     olyTargetHitFunc_t targetHit;     // a target of the player's was hit by the player
     olyTargetFunc_t targetTimeout;    // a target of the player's hid again without being hit
     olyMissFunc_t targetMiss;         // a shot of the player's hit no target
+    // O-33
+    const char *legs;         // a combined event: its legs, event names separated by spaces, played in a row
+    int minPlayers;           // the rotation skips it with fewer players (oly_event still starts it)
+    olyPhaseFunc_t phaseStart;  // a phase of its round starts (team events form their teams here)
 } olyEvent_t;
 
 // The last line of every family table.
@@ -226,6 +234,7 @@ typedef struct {
     qboolean bot;         // a bot's mark: ranked, but never saved and never a medal
     olyPool_t pool;
     uint64_t recordId;    // the id in that pool: the Steam id, or the cl_guid id
+    int team;             // team events: the player's team when the mark was made (0: none)
 } olyEntry_t;
 
 typedef struct {
@@ -255,6 +264,8 @@ typedef struct {
     qboolean heatRestart; // heats: a pause stopped the heat; run it again
     qboolean forcedNoPlayerClip;
     int playlistPos;
+    const olyEvent_t *combo;  // O-33: the combined event under way (its legs are the rounds), or NULL
+    int comboLeg;             // ... the leg being played (0-based)
     olyEntry_t entries[OLY_MAX_ENTRIES];
     int numEntries;
 } olyState_t;
@@ -293,6 +304,11 @@ void OLY_Eliminate(gentity_t *ent, olyClient_t *oc);
 void OLY_BotBackToStart(gentity_t *ent, olyClient_t *oc);
 float OLY_BotErr(gentity_t *ent, olyClient_t *oc, float maxErr, qboolean oneWay);
 const olyEvent_t *OLY_FindEvent(const char *name);
+// O-33
+int OLY_EventPB(int clientNum, const olyEvent_t *ev);
+const olyEvent_t *OLY_ComboLeg(const olyEvent_t *combo, int leg);
+int OLY_ComboNumLegs(const olyEvent_t *combo);
+const char *OLY_RoundTitle(void);
 
 // g_oly_generic.c (O-28): loadout, timed courses with gates, targets, measures
 //  loadout (the event's .loadout; the core applies it at spawns and between attempts)
@@ -319,5 +335,11 @@ int OLY_TargetOwner(const gentity_t *target);
 void OLY_TargetsRunFrame(void);
 void OLY_TargetsFired(gentity_t *ent, olyClient_t *oc);
 void OLY_TargetsExplosion(gentity_t *missile, const vec3_t origin);
+
+// g_oly_ev_team.c (O-33): the pentathlon's points, and the teams
+void OLY_ComboStart(void);
+void OLY_ComboLegResults(const olyEntry_t *ranked, int n);
+void OLY_ComboFinalMarks(void);
+void OLY_TeamsClear(void);
 
 #endif
