@@ -1447,6 +1447,7 @@ typedef struct {
 
     gametype_t gametype;
     qboolean olympics;  // race server with oly_enable: CG_OlympicsFromServerinfo
+    char olympicsPhysics[8];  // "VQ3", "CPM" or "": CG_OlympicsPhysicsFromServerinfo (O-26)
     int teamsize;
     int teamSizeMin;
     int teamForceBalance;

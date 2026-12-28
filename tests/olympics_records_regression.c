@@ -10,6 +10,7 @@
  */
 #include "../code/game/g_local.h"
 #include "../code/game/g_olympics_marks.h"
+#include "../code/game/g_olympics_physics.h"
 #include "../code/cgame/cg_olympics.h"
 #undef NDEBUG  /* the checks below do real work */
 #include <assert.h>
@@ -216,6 +217,63 @@ static void ExpectDelta(int score, int pb, int decimals, const char *want) {
     }
 }
 
+// O-26: the physics presets and the keys of marks from before O-26.
+static void TestPhysics(void) {
+    char out[OLY_KEY_LEN];
+    int p, i;
+
+    // both presets set the same cvars, in the same order: switching from one
+    // to the other leaves nothing of the first behind
+    CHECK("two presets", OLY_NUM_PHYSICS == 2);
+    for (p = 1; p < OLY_NUM_PHYSICS; p++) {
+        CHECK("same cvar count", olyPhysicsList[p].numCvars == olyPhysicsList[0].numCvars);
+        for (i = 0; i < olyPhysicsList[0].numCvars; i++) {
+            CHECK("same cvars", !strcmp(olyPhysicsList[p].cvars[i].name, olyPhysicsList[0].cvars[i].name));
+            CHECK("a value for each", olyPhysicsList[p].cvars[i].value[0] != '\0');
+        }
+    }
+    CHECK("find by name", OLY_FindPhysics("vq3") == &olyPhysicsList[0] && OLY_FindPhysics("CPM") == &olyPhysicsList[1]);
+    CHECK("unknown physics", !OLY_FindPhysics("pql") && !OLY_FindPhysics("") && !OLY_FindPhysics(NULL));
+    CHECK("default physics", OLY_FindPhysics(OLY_PHYSICS_DEFAULT) != NULL);
+    // VQ3 is VQL (no PMF_PROMODE) with its additions off; CPM is PQL
+    CHECK("vq3 no air control", atof(OLY_PhysicsValue(OLY_FindPhysics("vq3"), "pmove_AirControl")) == 0);
+    CHECK("cpm air control", atof(OLY_PhysicsValue(OLY_FindPhysics("cpm"), "pmove_AirControl")) != 0);
+    CHECK("vq3 no chain jump bonus", atof(OLY_PhysicsValue(OLY_FindPhysics("vq3"), "pmove_JumpVelocityScaleAdd")) == 0);
+    CHECK("vq3 no ramp jump", atoi(OLY_PhysicsValue(OLY_FindPhysics("vq3"), "pmove_RampJump")) == 0);
+    CHECK("cpm double jump",
+          atoi(OLY_PhysicsValue(OLY_FindPhysics("cpm"), "pmove_ChainJumpVelocity")) == 100 &&
+              atof(OLY_PhysicsValue(OLY_FindPhysics("cpm"), "pmove_JumpVelocityTimeThreshold")) *
+                      atof(OLY_PhysicsValue(OLY_FindPhysics("cpm"), "pmove_JumpVelocityTimeThresholdOffset")) == 400);
+    CHECK("jump 270", atoi(OLY_PhysicsValue(OLY_FindPhysics("vq3"), "pmove_JumpVelocity")) == 270 &&
+                          atoi(OLY_PhysicsValue(OLY_FindPhysics("cpm"), "pmove_JumpVelocity")) == 270);
+    CHECK("vq3 rocket", atoi(OLY_PhysicsValue(OLY_FindPhysics("vq3"), "g_velocity_rl")) == 900 &&
+                            atoi(OLY_PhysicsValue(OLY_FindPhysics("vq3"), "g_splashdamage_rl")) == 100);
+    CHECK("not in a preset", OLY_PhysicsValue(OLY_FindPhysics("cpm"), "pmove_noPlayerClip") == NULL);
+
+    // marks from before O-26: the factory's AirControl says which physics
+    CHECK("legacy pql", OLY_LegacyPhysics("1") == OLY_FindPhysics("cpm"));
+    CHECK("legacy vql", OLY_LegacyPhysics("0") == OLY_FindPhysics("vq3") && OLY_LegacyPhysics("") == OLY_FindPhysics("vq3"));
+
+    // their keys get the physics in front of the new hash
+    CHECK("migrate any map", OLY_MigrateKey("longjump@*#r3-1a2b3c4d", "1a2b3c4d", "cpm-99999999", out, sizeof(out)) &&
+                                 !strcmp(out, "longjump@*#r3-cpm-99999999"));
+    CHECK("migrate station",
+          OLY_MigrateKey("longjump@oly_stadium~abcd1234#r12-1a2b3c4d", "1a2b3c4d", "cpm-99999999", out, sizeof(out)) &&
+              !strcmp(out, "longjump@oly_stadium~abcd1234#r12-cpm-99999999"));
+    CHECK("migrate race course", OLY_MigrateKey("timetrial@oly_stadium~race#r1-1a2b3c4d", "1a2b3c4d", "vq3-0", out,
+                                                sizeof(out)) &&
+                                     !strcmp(out, "timetrial@oly_stadium~race#r1-vq3-0"));
+    CHECK("already migrated", !OLY_MigrateKey("longjump@*#r3-cpm-1a2b3c4d", "1a2b3c4d", "cpm-99999999", out, sizeof(out)));
+    CHECK("other rules", !OLY_MigrateKey("longjump@*#r3-1a2b3c4e", "1a2b3c4d", "cpm-99999999", out, sizeof(out)));
+    CHECK("no version", !OLY_MigrateKey("longjump@*#r-1a2b3c4d", "1a2b3c4d", "cpm-99999999", out, sizeof(out)) &&
+                            !OLY_MigrateKey("longjump@*-1a2b3c4d", "1a2b3c4d", "cpm-99999999", out, sizeof(out)) &&
+                            !OLY_MigrateKey("1-1a2b3c4d", "1a2b3c4d", "cpm-99999999", out, sizeof(out)));
+    CHECK("no migration set", !OLY_MigrateKey("longjump@*#r3-1a2b3c4d", "", "cpm-99999999", out, sizeof(out)) &&
+                                  !OLY_MigrateKey("longjump@*#r3-1a2b3c4d", "1a2b3c4d", NULL, out, sizeof(out)));
+    CHECK("out too small", !OLY_MigrateKey("longjump@*#r3-1a2b3c4d", "1a2b3c4d", "cpm-99999999", out, 26) &&
+                               OLY_MigrateKey("longjump@*#r3-1a2b3c4d", "1a2b3c4d", "cpm-99999999", out, 27));
+}
+
 // Bots (O-13): when the pilot jumps, and who gets the medals.
 static void TestBotRules(void) {
     int medal[8];
@@ -355,6 +413,7 @@ static void TestBotPilots(void) {
 // Marks against a personal best, the cl_guid key of players without Steam,
 // and the elimination rule that lets one player play alone.
 static void TestMarkRules(void) {
+    TestPhysics();
     TestBotRules();
     TestBotPilots();
     // cl_guid: exactly 32 hex digits; the id is the first 16
@@ -684,6 +743,67 @@ int main(void) {
         assert(OLYR_Submit(OLY_POOL_VERIFIED, A, "Alpha", LJ, 17000) == (OLYR_NEW_PB | OLYR_NEW_RECORD));
         assert(ReadFile("olympics/players/76561198000000001.json", text, sizeof(text)) > 0);
         assert(strstr(text, "\"score\" : 17000"));
+    }
+
+    // O-26: marks saved before O-26 (no physics in the key) are filed under the
+    // physics they were made with when the server runs it; others stay
+    {
+        const char *pre = "olympics/players/76561198000000077.json";
+        const olyRecord_t *recs;
+        char path[1024];
+        FILE *fp;
+
+        snprintf(path, sizeof(path), "%s/%s", root, pre);
+        fp = fopen(path, "wb");
+        fputs("{\"steamId\": \"76561198000000077\", \"lastName\": \"Old\", \"pb\": {"
+              "\"longjump@*#r1-0badf00d\": {\"score\": 7000, \"date\": \"2026-01-01 10:00:00\", \"attempts\": 4},"
+              "\"longjump@*#r1-cpm-1234abcd\": {\"score\": 6500, \"date\": \"2026-12-27 10:00:00\", \"attempts\": 2},"
+              "\"rjhigh@oly_stadium~0f0f0f0f#r2-0badf00d\": {\"score\": 300, \"date\": \"2026-01-02 10:00:00\", \"attempts\": 1},"
+              "\"strafe@dm6#r1-aaaaaaaa\": {\"score\": 9000, \"date\": \"2026-01-03 10:00:00\", \"attempts\": 1}},"
+              " \"medals\": {\"gold\": 2, \"silver\": 0, \"bronze\": 1}}", fp);
+        fclose(fp);
+
+        // a server on VQ3: the PQL marks are not its, they wait
+        OLYR_SetMigration(NULL, NULL);
+        OLYR_Init();
+        CHECK("vq3 leaves old marks", OLYR_Board(OLY_POOL_VERIFIED, "longjump@*#r1-0badf00d", &recs) == 1);
+        CHECK("vq3 file untouched", ReadFile(pre, text, sizeof(text)) > 0 && strstr(text, "#r1-0badf00d"));
+
+        // the server on CPM, the physics they were made with: filed under it
+        OLYR_SetMigration("0badf00d", "cpm-1234abcd");
+        OLYR_Init();
+        CHECK("old key gone", OLYR_Board(OLY_POOL_VERIFIED, "longjump@*#r1-0badf00d", &recs) == 0);
+        CHECK("merged into cpm, the better mark",
+              OLYR_Board(OLY_POOL_VERIFIED, "longjump@*#r1-cpm-1234abcd", &recs) == 1 && recs[0].score == 7000 &&
+                  !strcmp(recs[0].date, "2026-01-01 10:00:00"));
+        CHECK("station key filed",
+              OLYR_Board(OLY_POOL_VERIFIED, "rjhigh@oly_stadium~0f0f0f0f#r2-cpm-1234abcd", &recs) == 1 &&
+                  recs[0].score == 300);
+        CHECK("other rules untouched", OLYR_Board(OLY_POOL_VERIFIED, "strafe@dm6#r1-aaaaaaaa", &recs) == 1);
+        CHECK("never under vq3", OLYR_Board(OLY_POOL_VERIFIED, "longjump@*#r1-vq3-1234abcd", &recs) == 0);
+        CHECK("pb under cpm", OLYR_PersonalBest(OLY_POOL_VERIFIED, 76561198000000077ull, "longjump@*#r1-cpm-1234abcd",
+                                                &score) && score == 7000);
+        CHECK("file rewritten", ReadFile(pre, text, sizeof(text)) > 0 && !strstr(text, "-0badf00d") &&
+                                    strstr(text, "\"longjump@*#r1-cpm-1234abcd\"") && strstr(text, "\"attempts\" : 6") &&
+                                    strstr(text, "\"gold\" : 2") && strstr(text, "\"lastName\" : \"Old\""));
+        CHECK("backup written", ReadFile("olympics/players/76561198000000077.bak", text, sizeof(text)) > 0 &&
+                                    strstr(text, "cpm-1234abcd"));
+        // the other players' marks are not touched
+        ExpectBoard(OLY_POOL_VERIFIED, LJ, 3, (uint64_t[]){A, B, C}, (int[]){17000, 16500, 16500});
+        // a second start moves nothing more
+        ReadFile(pre, text, sizeof(text));
+        {
+            char again[8192];
+
+            OLYR_Init();
+            CHECK("migrated once", ReadFile(pre, again, sizeof(again)) > 0 && !strcmp(text, again));
+        }
+        // the mark from before is a CPM mark now: a CPM mark has to beat it
+        CHECK("cpm mark below the old one",
+              OLYR_Submit(OLY_POOL_VERIFIED, 76561198000000077ull, "Old", "longjump@*#r1-cpm-1234abcd", 6900) == 0);
+        CHECK("vq3 marks apart", OLYR_Submit(OLY_POOL_VERIFIED, 76561198000000077ull, "Old",
+                                             "longjump@*#r1-vq3-1234abcd", 5000) == (OLYR_NEW_PB | OLYR_NEW_RECORD));
+        OLYR_SetMigration(NULL, NULL);
     }
 
     // stations: placed, saved and loaded back; incomplete ones are not playable

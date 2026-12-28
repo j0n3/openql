@@ -12,6 +12,21 @@ static ID_INLINE qboolean CG_OlympicsFromServerinfo(const char *info) {
            atoi(Info_ValueForKey(info, "oly_enable")) != 0;
 }
 
+// The physics an Olympics server runs (O-26): oly_physics in the serverinfo,
+// as players see it ("VQ3", "CPM"); empty from a server that does not say
+// (before O-26) or says something this cgame does not know.
+static ID_INLINE void CG_OlympicsPhysicsFromServerinfo(const char *info, char *buf, int size) {
+    const char *value = Info_ValueForKey(info, "oly_physics");
+
+    if (!Q_stricmp(value, "vq3")) {
+        Q_strncpyz(buf, "VQ3", size);
+    } else if (!Q_stricmp(value, "cpm")) {
+        Q_strncpyz(buf, "CPM", size);
+    } else {
+        Q_strncpyz(buf, "", size);
+    }
+}
+
 // The race box in the stock HUD menus (hud, min_hud, comp_hud) is drawn by
 // items named raceBackground1..3, raceStatus and raceTimes. Olympics hides them.
 static ID_INLINE qboolean CG_OlympicsHidesHudItem(const char *name) {
@@ -161,16 +176,22 @@ static ID_INLINE const char *CG_OlympicsGametypeName(qboolean olympics, const ch
 }
 
 // The join menu's "gametype - map" line (intro.menu, CG_GAME_TYPE_MAP):
-// "Olympics - Olympics Stadium" on an Olympics server.
-static ID_INLINE void CG_OlympicsGametypeMap(qboolean olympics, const char *name, const char *map, char *buf,
-                                             int size) {
-    Com_sprintf(buf, size, "%s - %s", CG_OlympicsGametypeName(olympics, name), map);
+// "Olympics CPM - Olympics Stadium" on an Olympics server, with the physics
+// it runs (O-26) when it says.
+static ID_INLINE void CG_OlympicsGametypeMap(qboolean olympics, const char *physics, const char *name,
+                                             const char *map, char *buf, int size) {
+    if (olympics && physics && physics[0]) {
+        Com_sprintf(buf, size, "%s %s - %s", CG_OlympicsGametypeName(olympics, name), physics, map);
+    } else {
+        Com_sprintf(buf, size, "%s - %s", CG_OlympicsGametypeName(olympics, name), map);
+    }
 }
 
 // The HUD line: the event's title (or name) and its phase, "Long jump -
-// practice". Empty between rounds (idle) and with no event. A phase this
-// cgame does not know shows the title alone.
-static ID_INLINE void CG_OlympicsHudLine(const cgOlympicsCur_t *cur, char *buf, int size) {
+// practice", then the physics when the server says (O-26): "Long jump -
+// practice (CPM)". Empty between rounds (idle) and with no event. A phase
+// this cgame does not know shows the title alone.
+static ID_INLINE void CG_OlympicsHudLine(const cgOlympicsCur_t *cur, const char *physics, char *buf, int size) {
     static const char *const phases[][2] = {
         {"intro", "intro"}, {"practice", "practice"}, {"active", "competition"}, {"podium", "podium"},
     };
@@ -191,6 +212,9 @@ static ID_INLINE void CG_OlympicsHudLine(const cgOlympicsCur_t *cur, char *buf, 
         Com_sprintf(buf, size, "%s - %s", title, phase);
     } else {
         Com_sprintf(buf, size, "%s", title);
+    }
+    if (physics && physics[0]) {
+        Q_strcat(buf, size, va(" (%s)", physics));
     }
 }
 

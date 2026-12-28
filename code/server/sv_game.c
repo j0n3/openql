@@ -876,6 +876,10 @@ static qboolean SV_GI_VerifySteamAuth(int clientNum) {
     return qtrue;
 }
 
+static int SV_GI_FS_GetFileList(const char* path, const char* extension, char* listbuf, int bufsize) {
+    return FS_GetFileList(path, extension, listbuf, bufsize);
+}
+
 static qboolean SV_GI_IsSteamAuthenticated(int clientNum) {
     client_t* cl;
 
@@ -1095,6 +1099,7 @@ static void SV_PopulateGameImports(void) {
     sv_gameImports.trap_GenerateMatchGUID      = SV_GI_GenerateMatchGUID;
     sv_gameImports.trap_StatsEvent             = SV_GI_StatsEvent;
     sv_gameImports.trap_IsSteamAuthenticated   = SV_GI_IsSteamAuthenticated;
+    sv_gameImports.trap_FS_GetFileList         = SV_GI_FS_GetFileList;
 }
 
 static void SV_UnloadGameLibrary(void) {

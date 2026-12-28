@@ -66,22 +66,7 @@ static const struct {
     {&oly_botError, "oly_botError", "1", CVAR_ARCHIVE},
 };
 
-// Physics that change what a mark is worth. Their values form the hash in
-// every record key, so marks made under other physics never mix.
-static const char *olyRuleCvars[] = {
-    "g_speed", "g_gravity", "sv_fps", "g_knockback", "g_knockback_rl_self", "g_knockback_z_self",
-    "g_max_knockback", "g_velocity_rl", "g_splashradius_rl", "weapon_reload_rl", "g_gauntletSpeedFactor",
-    "pmove_AirAccel", "pmove_AirControl", "pmove_AirStepFriction", "pmove_AirSteps", "pmove_AirStopAccel",
-    "pmove_AutoHop", "pmove_BunnyHop", "pmove_ChainJump", "pmove_ChainJumpVelocity",
-    "pmove_CircleStrafeFriction", "pmove_CrouchSlide", "pmove_CrouchSlideFriction", "pmove_CrouchSlideTime",
-    "pmove_CrouchStepJump", "pmove_DoubleJump", "pmove_JumpTimeDeltaMin", "pmove_JumpVelocity",
-    "pmove_JumpVelocityMax", "pmove_JumpVelocityScaleAdd", "pmove_JumpVelocityTimeThreshold",
-    "pmove_JumpVelocityTimeThresholdOffset", "pmove_RampJump", "pmove_RampJumpScale", "pmove_StepHeight",
-    "pmove_StepJump", "pmove_StepJumpVelocity", "pmove_StrafeAccel", "pmove_WalkAccel", "pmove_WalkFriction",
-    "pmove_WaterSwimScale", "pmove_WaterWadeScale", "pmove_WishSpeed", "pmove_noPlayerClip",
-    // event parameters
-    "oly_runUp", "oly_strafeTime",
-};
+// The rule cvars that key records, and the physics presets: g_olympics_physics.c
 
 // A round: intro (the event's banner; arrivals still play) -> practice (marks
 // do not count; arrivals still play) -> competition (arrivals wait for the
@@ -488,23 +473,7 @@ static float OLY_Dist2D(const vec3_t a, const vec3_t b) {
 }
 
 static void OLY_ComputeRulesHash(char *out, int size) {
-    char value[MAX_CVAR_VALUE_STRING];
-    unsigned int h = 2166136261u;
-    int i;
-    const char *p;
-
-    for (i = 0; i < (int)ARRAY_LEN(olyRuleCvars); i++) {
-        trap_Cvar_VariableStringBuffer(olyRuleCvars[i], value, sizeof(value));
-        for (p = olyRuleCvars[i]; *p; p++) {
-            h = (h ^ (unsigned char)*p) * 16777619u;
-        }
-        h = (h ^ '=') * 16777619u;
-        for (p = value; *p; p++) {
-            h = (h ^ (unsigned char)*p) * 16777619u;
-        }
-        h = (h ^ ';') * 16777619u;
-    }
-    Com_sprintf(out, size, "%08x", h);
+    OLYP_RulesHash(out, size);  // "<physics>-<hash>" (O-26)
 }
 
 // The key of an event's records: event, where (any map, the map, or a station
@@ -2035,7 +2004,8 @@ static void OLY_IntroMessage(int clientNum) {
     char msg[512];
     int count, pb;
 
-    Com_sprintf(msg, sizeof(msg), "^3%s^7\n%s", oly.event->title, OLY_Rules(oly.event));
+    Com_sprintf(msg, sizeof(msg), "^3%s^7 (%s physics)\n%s", oly.event->title, OLYP_Title(),
+                OLY_Rules(oly.event));
     count = OLYR_Board(OLY_POOL_VERIFIED, oly.key, &recs);
     if (count) {
         Q_strcat(msg, sizeof(msg), va("\nRecord: %s (%s^7)", OLY_FormatScore(oly.event->name, recs[0].score),
@@ -2683,6 +2653,7 @@ void OLY_RegisterCvars(void) {
     for (i = 0; i < (int)ARRAY_LEN(olyCvars); i++) {
         trap_Cvar_Register(olyCvars[i].vmCvar, olyCvars[i].name, olyCvars[i].def, olyCvars[i].flags);
     }
+    OLYP_RegisterCvars();
 }
 
 void OLY_Init(void) {
@@ -2709,7 +2680,7 @@ void OLY_Init(void) {
         G_Printf("olympics: this engine cannot confirm Steam ids; marks are %s\n",
                  oly_requireSteamAuth.integer ? "not saved" : "saved as unverified");
     }
-    OLY_ComputeRulesHash(oly.rulesHash, sizeof(oly.rulesHash));
+    OLYP_Apply(oly.rulesHash, sizeof(oly.rulesHash));  // the physics preset (O-26), before the records load
     oly.markerModel = G_ModelIndex(OLY_MARKER_MODEL);
     oly.landMarkModel = G_ModelIndex(OLY_LANDMARK_MODEL);
     OLYS_Load();
@@ -2734,6 +2705,7 @@ void OLY_Shutdown(void) {
         trap_Cvar_Set("pmove_noPlayerClip", "0");
         oly.forcedNoPlayerClip = qfalse;
     }
+    OLYP_Restore();  // the physics preset's cvars get their values back (O-26)
 }
 
 static void OLY_Cmd_Top(gentity_t *ent) {

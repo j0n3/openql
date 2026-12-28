@@ -238,14 +238,72 @@ The user wants more events; details come later. Ideas so far:
 - **Grenade jumps:** jumps that need grenade boosts (distance, height or a course).
 - Also from before: the flying target, and moving platforms, icefall and padjump from the basement into the stadium.
 
-## O-26 Server physics: VQ3 (vanilla) or CPM — backlog
+## O-26 Server physics: VQ3 (vanilla) or CPM — done (needs hands on Titan, below)
 
-Asked by the user: a server runs the Olympics with one physics or the other, chosen by the server admin, so every event is played with VQ3 or CPM movement.
-- A server setting (for example `oly_physics vq3|cpm`, or one Olympics factory per physics) that sets the `pmove_*` cvars to a VQ3 preset or a CPM preset. Quake Live's own presets are VQL and PQL, close to but not the same as VQ3 and CPM: find out what the engine's pmove can do, get as close as it allows, and write down what differs.
-- Client prediction must match: find how the `pmove_*` settings reach the client (configstring, serverinfo or factory) and check a client predicts with the server's physics, with no prediction errors.
-- **Records and personal bests are kept apart per physics**: a CPM jump never beats a VQ3 record. The physics goes into the record key or the file layout, with a migration for the records saved so far (they were saved with the race factory's physics: find out which one and file them under it).
-- The HUD, the intro and the join menu say which physics the server runs.
-- The Titan server script (`olympics-server.sh`) gets a way to pick it.
+Asked by the user: a server runs the Olympics with one physics or the other, chosen by the server admin, so every event is played with VQ3 or CPM movement. Records and personal bests are kept apart per physics, the marks saved so far are filed under the physics they were made with, and the HUD, the intro and the join menu say which physics the server runs.
+
+### Research
+
+- **What this pmove can do (`bg_pmove.c`).** Each player moves with one of two hard-coded rule sets: PQL when `PMF_PROMODE` is set, VQL otherwise. `ClientSpawn` sets the flag when `pmove_AirControl` is not 0. `PM_SetMovementConfig` runs on every move and sets these from the flag, so their cvars do nothing:
+  - PQL: air control 150, air accel 1.1, air stop accel 2.5, strafe accel 70, strafe wish speed 35, walk accel 15, circle-strafe friction 5.5, chain jump mode 3.
+  - VQL: no air control, air accel 1, walk accel 10, wish speed 400, chain jump mode 1.
+
+  So `pmove_AirAccel`, `pmove_AirStopAccel`, `pmove_StrafeAccel`, `pmove_WishSpeed`, `pmove_WalkAccel`, `pmove_CircleStrafeFriction` and `pmove_ChainJump` do nothing, and `pmove_AirControl` is only an on/off switch. Everything else does come from cvars: `JumpVelocity`; the chain jump's window and bonuses (`ChainJumpVelocity`, `StepJumpVelocity`, `JumpVelocityScaleAdd`, `JumpVelocityTimeThreshold(Offset)`); `RampJump(Scale)`, `JumpVelocityMax`, `StepJump`, `CrouchStepJump`; `AirSteps` (0 is Quake 3's step check); `StepHeight`, `AutoHop`; `BunnyHop` (QL's forward over-acceleration); `JumpTimeDeltaMin`, `WalkFriction`, the water scales, `DoubleJump` and `CrouchSlide`. The rocket's push comes from `g_knockback`, `g_knockback_rl(_self)`, `g_knockback_z(_self)` (the splash's push up, Quake 3's `dir[2] += 24`), `g_max_knockback`, `g_splashdamage_rl` (the splash damage is the push), `g_splashradius_rl` and `g_velocity_rl`.
+- **Factories (`sv_factories.c`).** They load from `scripts/factories.txt` (QL's pak00) and `*.factories`. `SV_ApplyFactory` sets a factory's cvars and puts the previous factory's back on a switch. QL's `race` factory is PQL: `pmove_AirControl 1`, `pmove_RampJump 1`, `pmove_JumpTimeDeltaMin 50`, `pmove_WeaponRaiseTime/DropTime 10`, `pmove_noPlayerClip 1`, `g_knockback_rl 1.10`, `g_knockback_pg 1.25`, `g_knockback_z 40`, `g_max_knockback 160`. `vca` has the same; `duel` only tweaks VQL. No factory sets the accel cvars, since they would do nothing.
+- **Prediction.** `G_SendPmoveInfo` puts 32 `pmove_*` cvars in `CS_PMOVEINFO` on the frame after one changes, and `CG_ParsePmoveParams` sets the same `PM_Set*` values on the client. `pmove_AirControl`, `pmove_DoubleJump` and `pmove_CrouchSlide` are not in that configstring. They only act through `pm_flags` (`PMF_PROMODE`, `PMF_DOUBLE_JUMPED`, `PMF_CROUCH_SLIDE`), which comes with the player state (24 bits on the wire). So the client predicts PQL or VQL from the flag and everything else from the configstring. The rocket cvars are server only (no prediction). Nothing new had to be sent. `oly_physics` goes in the serverinfo for the HUD and menus only.
+- **Records.** Keys were `<event>@<scope>#r<version>-<hash>`, where the hash is FNV-1a over 46 rule cvars, every `pmove_*` among them. So marks made with different physics already never met, but nothing said which physics a key was. On Titan and in smoke.sh the server runs `map oly_stadium race`, so every mark saved so far is PQL, the CPM-like physics. With the stock race factory their rules hash is `4e138a76`; the pre-O-26 game module prints exactly that.
+- **Found on the way:** the game's `trap_FS_GetFileList` was a stub that returned no files (the game API had no import for it). So the server boards were never rebuilt from the player files at map start: a restart forgot every record until someone set a new mark. Personal bests worked, because they open the player's file by name. Fixed below (game API 12).
+
+### Presets (`code/game/g_olympics_physics.h`)
+
+Both presets set the same 39 cvars, so neither leaves anything of the other behind. `oly_physics` is latched, archived and in the serverinfo; the default is `cpm`, because the records saved so far are PQL. At map start `OLYP_Apply` sets the preset's cvars and logs `olympics: physics cpm, 11 cvars set, record keys cpm-4fc250ed`. At map end `OLYP_Restore` puts back what it changed, so the next map, Olympics or not, starts from the factory's values. An unknown value falls back to `cpm` with a log line.
+
+- **VQ3:** VQL (no `PMF_PROMODE`) with QL's additions off:
+  - jumps: 270 flat, with no chain bonus (`JumpVelocityScaleAdd 0`, since mode 1 is forced), no ramp jump, no step or crouch-step jump, no minimum time between jumps
+  - steps: no air steps, step height 18
+  - no hold-to-hop (`AutoHop 0`) and no QL forward bunny hop
+  - water 0.5/0.7
+  - rocket: 900 u/s, splash 100 within 120, knockback 1 (on yourself too), push cap 200, 24 up.
+
+  **What differs from real VQ3:** only what cvars reach was audited. Hard-coded differences between QL's pmove and Q3's (stop speed, overclip, landing, knockback time) were not. Physics frames follow the client's command rate (there is no `pmove_fixed` here), so 125 fps jump heights depend on the player's `com_maxfps`, as in Quake 3. Weapon switch times stay the factory's (10 ms; Quake 3 is 200/250). `AutoHop 0` is vanilla, but players used to holding jump will notice.
+- **CPM:** PQL, which gives CPM's air control 150, air stop accel 2.5 and strafe accel 70. On top of that:
+  - CPM's double jump: +100 up when jumping within 400 ms of the last jump, also on stairs. That is chain mode 3 with a 400 ms window and an offset of 1, so the tapering branch never runs, with `ChainJumpVelocity` and `StepJumpVelocity` 100.
+  - additive ramp jumps, air steps, step jumps
+  - step height 18, jump 270, hold-to-hop on, no QL bunny hop, no crouch-step jump
+  - water 0.5/0.7.
+
+  **What differs from real CPM:** air accel 1.1 instead of 1 and strafe wish speed 35 instead of 30. Walk accel 15 and circle-strafe friction 5.5 are PQL's; CPMA's ground values were not checked against its source. All of these are hard-coded in `PM_SetMovementConfig`, and changing them would change PQL for every QL factory and break prediction for older clients. The rocket stays as QL's race factory (PQL: 1000 u/s, splash 84, knockback 1.1, cap 160, 40 up on others, 24 on yourself). CPM's rocket and its other weapon, armour and item changes are out of scope.
+- **The stadium under both:** jumpsim takes a physics now (`jumpsim <run-up> <cap> <jumps> <last cap> vq3|cpm`). With the existing `platform_levels.json` and `design_levels.py`'s slack, every platform level is still reachable. Tightest margins: QL defaults 55 u, VQ3 46 u, CPM 78 u. Perfect hops are about 1.5% shorter in VQ3 (jump 270) and about 9% longer in CPM.
+
+### Records kept apart
+
+- The rules part of every key is now `<physics>-<hash>`, as in `longjump@*#r3-cpm-1a2b3c4d`. The hash also covers `g_splashdamage_rl` now. `oly.rulesHash` holds it, so the check for "physics changed during the round" covers the physics too. The rule list and the hash moved from `g_gametype_olympics.c` to `g_olympics_physics.c`.
+- **Migration:** before setting the preset, the game hashes the old 46-cvar list as the cvars are then, which is the factory's values, since the preset puts its own back at map end. The factory's `pmove_AirControl` says which physics those marks are (1 → cpm, 0 → vq3). When the server runs that physics, `OLYR_Init` rewrites every player file's keys that end in `#r<N>-<that hash>` to `#r<N>-cpm-<new hash>`. The `.bak` is written first, and a key the file already has is merged: the better mark keeps its date and the attempts add up. It logs `olympics: N marks from before O-26 in M verified player files now keyed cpm-...`. A VQ3 server leaves them alone (`... were made with cpm, not vq3: left as they are`), and they move the first time the server runs CPM. The old PQL marks then count as CPM marks, although they were made with jump 275, QL's bunny hop and splash 84: so their flights were about 2% longer (4% higher) than under the CPM preset. An admin who wants a clean CPM board deletes them.
+- **Game API 12:** `trap_FS_GetFileList` is a new import at the end of `gameImport_t`. Engines before 12 still get the old no-files behaviour. Side effect: the game now also reads QL's `scripts/extras.arena` and `holiday.arena`, as the engine already did (167 arenas parsed instead of 148).
+
+### Shown to players
+
+- The HUD line is `Long jump - practice (CPM)`, and the intro banner title is `Long jump (CPM physics)`.
+- The join menu shows `Olympics CPM - Olympics Stadium`. Older servers that say nothing show the line as before.
+- The cgame reads `oly_physics` from the serverinfo (`CG_OlympicsPhysicsFromServerinfo`).
+
+### Tests
+
+- **`tests/olympics_records_regression.c`:**
+  - `TestPhysics`: both presets set the same cvars; the key values of each preset; legacy physics from AirControl; `OLY_MigrateKey` on any-map, station and race-course keys, on keys already migrated, other hashes, malformed keys and a small buffer.
+  - A planted pre-O-26 file is left alone with no migration, then filed under cpm: merged with an existing cpm mark (the better score and its date kept, attempts summed), the station key filed, other rules untouched, no vq3 key, the `.bak` written, nothing moved on a second start, and a CPM mark must beat the old one while VQ3 marks start apart.
+- **`tests/olympics_hud_regression.c`:** the serverinfo parse, the HUD line and the join menu line with and without a physics.
+- **smoke.sh (`SMOKE_PHYSICS`):** checks the physics log line. It plants a pre-O-26 mark under the logged rules hash and runs `map_restart 0`, then checks the physics line is the same and that the mark was filed under cpm on a cpm server and left alone on a vq3 one. It also checks every round's results key has the physics in it. check.sh runs the main smoke with the default (cpm) and adds a VQ3 smoke with bots and stations.
+- **Result:** `misc/olympics/check.sh` ends with `OLYMPICS CHECK OK`. In the VQ3 run the bots still clear every hurdle (10.0 s, the same as CPM); the sprint takes 10.198 s instead of 10.174 s (walk accel 10 instead of 15); the long jumps without a station are 6.75 m.
+
+### Needs hands and eyes on Titan
+
+- **How each physics feels:** `+set oly_physics vq3` or `cpm` (latched: it applies at the next map). Try strafe jumping, CPM air control and double jumps on stairs and ramps, and how high a VQ3 rocket jump goes in `rjhigh` (splash 100, cap 200) compared with CPM.
+- **Prediction:** `cg_showmiss 1` while strafe jumping, double jumping, ramp jumping and rocket jumping in both. There should be no prediction misses beyond the usual ones on rocket pushes. Also switch the server from one physics to the other without restarting the client.
+- **What players see:** the HUD line `(CPM)`, the banner `(CPM physics)` and the join menu `Olympics CPM - ...`.
+- **Records:** the first CPM start on Titan should log the migration line, and `olympics/players/*.json` should have `-cpm-` keys afterwards. Boards now survive a restart (`oly_top`).
+- **`olympics-server.sh`** (on Titan, not in this repo) needs a way to pick the physics, for example `+set oly_physics ${OLY_PHYSICS:-cpm}`.
+- **Bots:** the hurdles pilot still times its jumps with `OLY_BOT_JUMP_VEL` 275, not the preset's 270. It is left alone because O-23/O-24 change that file, and smoke shows the bots still clear the hurdles under VQ3.
 
 ## Need eyes (checked with screenshots on Titan, not by agents)
 

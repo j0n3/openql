@@ -40,6 +40,11 @@
 #                  the configs did, and fails if the engine wrote into either.
 #   SMOKE_STEAMPATH  with SMOKE_STEAM, use this Steam path instead of the one
 #                  the engine finds (to test a planted config)
+#   SMOKE_PHYSICS  oly_physics for the run, vq3 or cpm (O-26; default: none
+#                  set, so the game's default, cpm). Checks the log line, that
+#                  a planted mark from before O-26 (keyed by the race factory's
+#                  rules hash, PQL) is filed under cpm only on a cpm server,
+#                  and that every round's key has the physics in it
 # Prints "SMOKE OK" or "SMOKE FAIL: <reason>" and exits non zero on failure.
 set -e
 root=$(cd "$(dirname "$0")/../.." && pwd)
@@ -69,6 +74,8 @@ log=${SMOKE_LOG:-$root/build/olympics-check/smoke.log}
 steam=${SMOKE_STEAM:-}
 [ "$steam" = 0 ] && steam=
 wait_s=20
+physics=${SMOKE_PHYSICS:-cpm}
+case "$physics" in vq3|cpm) ;; *) echo "SMOKE FAIL: SMOKE_PHYSICS must be vq3 or cpm"; exit 1 ;; esac
 
 expect_fail=${SMOKE_EXPECT_FAIL:-}
 fail() {
@@ -144,6 +151,7 @@ fi
 timeout 180 "$bin" +set dedicated 1 +set com_build 1 +set net_enabled 0 \
     "$@" +set fs_homepath "$tmp/home" +set fs_basepath "$tmp/base" \
     +set sv_idleExit 0 +set oly_enable 1 ${SMOKE_BOT:++set bot_enable 1} \
+    ${SMOKE_PHYSICS:++set oly_physics $SMOKE_PHYSICS} \
     +devmap oly_stadium race < "$tmp/in" > "$log" 2>&1 &
 pid=$!
 exec 3> "$tmp/in"
@@ -182,6 +190,7 @@ wait_for() {
     fail "no $3 after ${wait_s}s (hang or missing line)"
 }
 
+count_lines() { grep -c -E -e "$1" "$log" || true; }
 started=$(date +%s)
 wait_for "--- Common Initialization Complete ---" 1 "engine start"
 [ "$(grep -A1 "^Current search path:" "$log" | sed -n 2p)" = "$tmp/home/baseq3" ] ||
@@ -223,6 +232,36 @@ else
 fi
 grep -q "$want" "$log" ||
     fail "map did not load $stations stations: $(grep "^olympics: .*station" "$log" | head -1 | grep . || echo "no \"olympics: ... station\" line")"
+# O-26: the physics preset, at map start, and the records it keys
+line=$(grep -E "^olympics: physics " "$log" | tail -1)
+echo "$line" | grep -q -E "^olympics: physics $physics, [0-9]+ cvars set, record keys $physics-[0-9a-f]{8}\$" ||
+    fail "no \"olympics: physics $physics, ...\" line: ${line:-none}"
+rules=${line##* }
+legacy=$(sed -n -E 's/^olympics: marks from before O-26 \(rules ([0-9a-f]{8}).*/\1/p' "$log" | tail -1)
+[ -n "$legacy" ] || fail "no \"olympics: marks from before O-26\" line"
+# a mark saved before O-26 on the race factory (PQL): filed under cpm on a
+# cpm server, left alone on a vq3 one. The game reads the files at map start.
+old_id=76561198000000099
+old_file=$tmp/home/baseq3/olympics/players/$old_id.json
+mkdir -p "$(dirname "$old_file")"
+printf '{"steamId": "%s", "lastName": "Old", "pb": {"longjump@*#r1-%s": {"score": 7000, "date": "2026-01-01 10:00:00", "attempts": 3}}, "medals": {"gold": 1, "silver": 0, "bronze": 0}}' \
+    "$old_id" "$legacy" > "$old_file"
+inits=$(count_lines "^olympics: physics ")
+send "map_restart 0"
+wait_for "^olympics: physics " $((inits + 1)) "the physics line after map_restart"
+again=$(grep -E "^olympics: physics " "$log" | tail -1)
+[ "$again" = "$line" ] || fail "the physics changed over a map_restart: \"$line\", then \"$again\""
+if [ "$physics" = cpm ]; then
+    wait_for "^olympics: 1 marks from before O-26 in 1 verified player files now keyed $rules\$" 1 "the old mark filed under cpm"
+    grep -q "\"longjump@\*#r1-$rules\"" "$old_file" && ! grep -q -- "-$legacy\"" "$old_file" ||
+        fail "the old mark is not filed under $rules: $(cat "$old_file")"
+else
+    grep -q "^olympics: marks from before O-26 (rules $legacy) were made with cpm, not vq3: left as they are" "$log" ||
+        fail "no line saying the old marks are left alone on vq3"
+    grep -q "\"longjump@\*#r1-$legacy\"" "$old_file" || fail "a vq3 server touched the old mark: $(cat "$old_file")"
+fi
+echo "  physics: $physics, keys $rules, the mark from before O-26 ($legacy) $([ "$physics" = cpm ] && echo "filed under it" || echo "left alone")"
+
 # with SMOKE_STEAM the error to catch is a planted config, not this event
 [ -n "$expect_fail" ] && [ -z "$steam" ] && send "oly_event smoke_expect_fail"
 
@@ -322,6 +361,9 @@ for r in $rounds; do
 done
 
 gamestate "after the rounds"
+# O-26: every round's marks are keyed with the physics it ran
+grep "^Olympics: results " "$log" | grep -v -E "#r[0-9]+-$rules, " > "$tmp/err" &&
+    fail "a round keyed without $rules: $(head -1 "$tmp/err")"
 
 # O-18: oly_next on an idle round starts the next event of oly_playlist. Two
 # events (both need no station): the first oly_next starts one of them, and
@@ -514,8 +556,10 @@ elif [ -n "$SMOKE_BOT" ]; then
         fail "a bot's jump pad long jump mark is out of 40-80 m: $(grep -E "$pad" "$log" | tr '\n' ' ')"
     echo "  bots: jump pad long jump marks $(grep -E "$pad" "$log" | awk '{ printf "%s %.2f m ", $6, $5 / 1000 }')"
     send "oly_next"
-    # no records, personal bests or medals for bots
-    found=$(find "$tmp/home" -path "*olympics/*" -name "*.json" ! -path "*olympics/maps/*" 2> /dev/null | head -3)
+    # no records, personal bests or medals for bots (the O-26 step planted
+    # one player file of its own)
+    found=$(find "$tmp/home" -path "*olympics/*" -name "*.json" ! -path "*olympics/maps/*" \
+        ! -name "$old_id.json" 2> /dev/null | head -3)
     [ -z "$found" ] || fail "bot marks were saved: $found"
     echo "  bots: no records or personal bests saved"
 

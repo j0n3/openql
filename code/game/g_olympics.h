@@ -88,6 +88,14 @@ const olyStation_t *OLYS_At(int index);
 qboolean OLYS_Dirty(void);
 void OLYS_Hash(const olyStation_t *st, char *out, int size);
 
+// g_olympics_physics.c (O-26)
+extern vmCvar_t oly_physics;
+void OLYP_RegisterCvars(void);
+void OLYP_Apply(char *rules, int size);
+void OLYP_Restore(void);
+void OLYP_RulesHash(char *out, int size);
+const char *OLYP_Title(void);
+
 // g_olympics_records.c
 typedef struct {
     uint64_t steamId;
@@ -108,6 +116,9 @@ typedef enum {
     OLY_MEDAL_BRONZE
 } olyMedal_t;
 
+// Marks saved before O-26 have keys ending in "-<fromHash>": at the next
+// OLYR_Init they get "-<toRules>" in their files ("cpm-<hash>"). NULLs: none.
+void OLYR_SetMigration(const char *fromHash, const char *toRules);
 void OLYR_Init(void);
 int OLYR_Submit(olyPool_t pool, uint64_t steamId, const char *name, const char *key, int score);
 void OLYR_RoundResult(olyPool_t pool, uint64_t steamId, const char *name, const char *key, int attempts,

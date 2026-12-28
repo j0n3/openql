@@ -2109,6 +2109,7 @@ Q3GOBJ_ = \
   $(B)/$(BASEGAME)/game/g_gametype_race.o \
   $(B)/$(BASEGAME)/game/g_gametype_olympics.o \
   $(B)/$(BASEGAME)/game/g_olympics_records.o \
+  $(B)/$(BASEGAME)/game/g_olympics_physics.o \
   $(B)/$(BASEGAME)/game/g_olympics_json.o \
   $(B)/$(BASEGAME)/game/g_olympics_stations.o \
   $(B)/$(BASEGAME)/game/g_gametype_rr.o \
