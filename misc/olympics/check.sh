@@ -97,6 +97,14 @@ if [ -z "$SKIP_MAP" ]; then
         unzip -l "$root/build/olympics-map/oly_stadium.pk3" "$img" > /dev/null ||
             { echo "FAIL: the stadium pk3 has no $img (gen_stadium.py FLAG_BODIES, build_stadium.sh)"; exit 1; }
     done
+    # O-24: every station with a run-up says how far its start area reaches
+    # back (a wall stands there in the map)
+    unzip -p "$root/build/olympics-map/oly_stadium.pk3" olympics/maps/oly_stadium.json | python3 -c '
+import json, sys
+st = json.load(sys.stdin)["stations"]
+bad = [e for e in ("longjump", "padjump", "strafejump", "timetrial", "hurdles") if not st.get(e, {}).get("back")]
+print("  start areas: " + " ".join("%s %d m" % (e, st[e]["back"] // 32) for e in st if st[e].get("back")))
+sys.exit(1 if bad else 0)' || { echo "FAIL: a station with a run-up has no \"back\" (gen_stadium.py, O-24)"; exit 1; }
     printf '%s\n' "$shaders" | awk '/^textures\/oly\/flag_/{f=1} f&&/rgbGen const/{bad=1} /^}/{f=0} END{exit bad}' ||
         { echo "FAIL: a flag shader uses rgbGen const, which r_overBrightBits doubles (O-20)"; exit 1; }
 fi

@@ -59,6 +59,7 @@ T = {
     "hurdle": "base_trim/cautionstripes_01",
     "rail": "base_trim/border11",
     "tower": "base_support/support1shiny",
+    "clip": "common/clip",
     "lamp": "base_light/ceil1_38",
 }
 
@@ -101,24 +102,36 @@ WALL = 64
 LOBBY = (-3840, -1280, -3200, 1280)
 STAIRWELL = (-3456, -768, -3200, 768)    # ramp down to the basement (kept from the first layout)
 LANE_X0 = -3136
+# O-24: each run-up is closed behind its start by a pen (pen()): a wall across
+# the back and a short one down each side, with playerclip above it, so no
+# run-up is longer than chosen here. The game checks the same start areas
+# (the station's "back"), for whoever goes round a wall.
+LJ_RUNUP = 1280      # long jump, back wall to the take-off line: 40 m, the athletics runway (4-5 hops)
+PJ_RUNUP = 640       # jump pad long jump: 20 m; the pad sets the speed, the run only has to reach it
+START_BACK = 64      # runways: the start flag stands this far in front of the back wall
+TRACK_BACK = 96      # 100 m, hurdles, time trial: a 3 m start box behind the start line
+PEN_WALL, PEN_SIDE, PEN_HEIGHT, PEN_CLIP = 16, 48, 64, 256
 PJ_Y = (1408, 1664)                      # jump pad long jump: runway, pad, pit
 PJ_LINE = LANE_X0 + 1280
-PJ_RUNWAY = (LANE_X0, PJ_Y[0], PJ_LINE - 16, PJ_Y[1])
+PJ_BACK = PJ_LINE - PJ_RUNUP
+PJ_RUNWAY = (PJ_BACK, PJ_Y[0], PJ_LINE - 16, PJ_Y[1])
 PJ_PAD = (PJ_LINE - 144, PJ_Y[0] + 48, PJ_LINE - 16, PJ_Y[1] - 48)   # flush with the runway
 PJ_BOARD = (PJ_LINE - 16, PJ_Y[0], PJ_LINE, PJ_Y[1])
 PJ_PIT = (PJ_LINE, PJ_Y[0], 3456, PJ_Y[1])
 PJ_APEX = (900, 448)                     # the pad aims at this point (ahead of the pad, height)
 LJ_Y = (896, 1152)                       # long jump
 LJ_LINE = -576
-LJ_RUNWAY = (LANE_X0, LJ_Y[0], LJ_LINE - 16, LJ_Y[1])
+LJ_BACK = LJ_LINE - LJ_RUNUP
+LJ_RUNWAY = (LJ_BACK, LJ_Y[0], LJ_LINE - 16, LJ_Y[1])
 LJ_BOARD = (LJ_LINE - 16, LJ_Y[0], LJ_LINE, LJ_Y[1])
 LJ_PIT = (LJ_LINE, LJ_Y[0], LJ_LINE + 1664, LJ_Y[1])
 PIT_MARK_STEP = 32                       # a distance line across the pits every metre from the take-off line
 PIT_MARK_THIN, PIT_MARK_WIDE = 2, 6      # line widths; the wide one every 5 m
 SJ_Y = (-256, 256)                       # strafe jump lane
 SJ_START = -3008
-SJ_GATE = SJ_START + 3904
-SJ_LANE = (LANE_X0, SJ_Y[0], 4096, SJ_Y[1])
+SJ_GATE = SJ_START + 3904                # strafe jump: 124 m from the back wall to the gate
+SJ_BACK = SJ_START - START_BACK
+SJ_LANE = (SJ_BACK, SJ_Y[0], 4096, SJ_Y[1])
 RJ_ZONE = (1280, -1664, 3328, -768)      # rocket high jump, scale on its east side
 RJ_SCALE = (3360, -1536, 3392, -896)
 
@@ -128,6 +141,7 @@ SP_Y = (-(R_INFIELD + 4 * LANE_W), -R_INFIELD)
 HU_Y = (-R_TRACK, -(R_INFIELD + 4 * LANE_W))
 HU_HURDLES = [SP_START + 416 + 272 * k for k in range(10)]   # 13 m to the first, then every 8.5 m
 HU_HEIGHT = 32                           # above step height (18): it has to be jumped
+TRACK_PEN_X = SP_START - TRACK_BACK      # the start boxes' back wall, across all 8 lanes
 
 
 class MapWriter:
@@ -453,6 +467,20 @@ def build_basement(m):
 
 
 # ---------------------------------------------------------------- build
+def pen(m, back, y0, y1):
+    """O-24: closes a run-up (along +x, y0 to y1 wide) behind x = back: a
+    painted wall across the back and a short one down each side, and
+    playerclip above them so nobody jumps over."""
+    for x0, wy0, x1, wy1 in ((back - PEN_WALL, y0 - PEN_WALL, back, y1 + PEN_WALL),
+                             (back, y0 - PEN_WALL, back + PEN_SIDE, y0),
+                             (back, y1, back + PEN_SIDE, y1 + PEN_WALL)):
+        m.box(x0, wy0, ZGRASS, x1, wy1, ZG + PEN_HEIGHT, T["barrier"], detail=True)
+        m.box(x0, wy0, ZG + PEN_HEIGHT, x1, wy1, ZG + PEN_CLIP, T["clip"], detail=True)
+
+
+PENS = [(LJ_BACK, LJ_Y), (PJ_BACK, PJ_Y), (SJ_BACK, SJ_Y), (TRACK_PEN_X, (-R_TRACK, -R_INFIELD))]
+
+
 def pit_marks(line, pit):
     """White distance lines across a pit, flush with the sand like the boards:
     one every metre from the take-off line, a wider one every 5 m."""
@@ -515,6 +543,9 @@ def build(outdir):
             m.box(hx, y1 - 6, ZG, hx + 6, y1, ZG + HU_HEIGHT - 6, T["rail"], detail=True)
             m.box(hx, y0, ZG + HU_HEIGHT - 6, hx + 6, y1, ZG + HU_HEIGHT, T["hurdle"], detail=True)
 
+    for back, (y0, y1) in PENS:
+        pen(m, back, y0, y1)
+
     # jump pad long jump: the pad is part of the runway, the trigger sits on it
     trig = []
     m.box(PJ_PAD[0], PJ_PAD[1], ZG, PJ_PAD[2], PJ_PAD[3], ZG + 16, T["trigger"], entity=trig)
@@ -560,15 +591,16 @@ def build(outdir):
         return {"x": x, "y": y, "z": z + EYE, "yaw": yaw}
 
     stations = {"stations": {
-        "longjump": {"start": pt(LJ_RUNWAY[0] + 128, sum(LJ_Y) // 2), "mark": pt(LJ_LINE, sum(LJ_Y) // 2),
-                     "width": (LJ_Y[1] - LJ_Y[0]) // 2},
-        "padjump": {"start": pt(PJ_RUNWAY[0] + 128, sum(PJ_Y) // 2), "mark": pt(PJ_LINE, sum(PJ_Y) // 2),
-                    "width": (PJ_Y[1] - PJ_Y[0]) // 2},
+        "longjump": {"start": pt(LJ_BACK + START_BACK, sum(LJ_Y) // 2), "mark": pt(LJ_LINE, sum(LJ_Y) // 2),
+                     "width": (LJ_Y[1] - LJ_Y[0]) // 2, "back": START_BACK},
+        "padjump": {"start": pt(PJ_BACK + START_BACK, sum(PJ_Y) // 2), "mark": pt(PJ_LINE, sum(PJ_Y) // 2),
+                    "width": (PJ_Y[1] - PJ_Y[0]) // 2, "back": START_BACK},
         "hurdles": {"start": pt(SP_START, sum(HU_Y) // 2), "mark": pt(SP_FINISH, sum(HU_Y) // 2),
-                    "width": (HU_Y[1] - HU_Y[0]) // 2 - 16},
-        "strafejump": {"start": pt(SJ_START, sum(SJ_Y) // 2), "mark": pt(SJ_GATE, sum(SJ_Y) // 2), "width": 192},
+                    "width": (HU_Y[1] - HU_Y[0]) // 2 - 16, "back": TRACK_BACK},
+        "strafejump": {"start": pt(SJ_START, sum(SJ_Y) // 2), "mark": pt(SJ_GATE, sum(SJ_Y) // 2), "width": 192,
+                       "back": START_BACK},
         "timetrial": {"start": pt(SP_START, sum(SP_Y) // 2), "mark": pt(SP_FINISH, sum(SP_Y) // 2),
-                      "width": (SP_Y[1] - SP_Y[0]) // 2 - 16},
+                      "width": (SP_Y[1] - SP_Y[0]) // 2 - 16, "back": TRACK_BACK},
         "platforms": {"start": series[0]["start"], "series": series},
         "icefall": {"start": pt(ICE_CENTER[0], ICE_CENTER[1], ICE_TOP, 90)},
     }}
@@ -816,6 +848,10 @@ def write_plan(path, plats):
     rect(RJ_SCALE, *G, "#222")
     for hx in HU_HURDLES:
         rect((hx, HU_Y[0], hx + 12, HU_Y[1]), *G, "#f0c020")
+    for back, (y0, y1) in PENS:  # the start pens (O-24)
+        for r in ((back - PEN_WALL, y0 - PEN_WALL, back, y1 + PEN_WALL), (back, y0 - PEN_WALL, back + PEN_SIDE, y0),
+                  (back, y1, back + PEN_SIDE, y1 + PEN_WALL)):
+            rect(r, *G, "#2a4f9f")
     text(-3520, 1500, *G, "Vestíbulo")
     text(-1000, sum(LJ_Y) / 2, *G, "Longitud")
     text(-2500, sum(PJ_Y) / 2, *G, "Jump pad")

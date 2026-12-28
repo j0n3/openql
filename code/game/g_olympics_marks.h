@@ -359,6 +359,21 @@ static ID_INLINE qboolean OLY_BotHopNow(float lineDist, float speed, float fligh
     return speed >= OLY_BOT_HOP_SPEED && lineDist + flight + OLY_BOT_HOP_GAP < 0;
 }
 
+// O-24: start areas. startDist is how far a player is past a station's start
+// (negative behind it) and side how far off its centre line; the start area
+// reaches back units behind the start. Behind it, a run-up would be longer
+// than the station's.
+static ID_INLINE qboolean OLY_BehindStartArea(float startDist, float back) {
+    return startDist < -back;
+}
+
+// Courses (time trial, hurdles, sprint): the start box, where a run is armed
+// standing still, is behind the start line, at most back units, and within
+// width of the centre line. The clock starts on the way out over the line.
+static ID_INLINE qboolean OLY_InStartBox(float startDist, float side, float back, float width) {
+    return startDist < 0 && !OLY_BehindStartArea(startDist, back) && side >= -width && side <= width;
+}
+
 // Round medals for a ranking, best first: only people get them, and only
 // people count for the minimum (bots run the events but never take a medal
 // from anyone). medal[i] gets an olyMedal_t for ranked[i], by value (this

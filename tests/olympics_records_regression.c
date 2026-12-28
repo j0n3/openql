@@ -397,8 +397,9 @@ static olyRunUp_t RunUp(float start, float speed, float frame, float hopUntil, f
 }
 
 // O-23: the long jump with a station. Hops and landings before the line are
-// the run-up; the jump in the air over the line is the measured one.
-static void TestLongJumpRunUp(void) {
+// the run-up; the jump in the air over the line is the measured one. O-24:
+// no run-up from behind a station's start area.
+static void TestRunUpRules(void) {
     float frame, err;
     int hops;
 
@@ -424,6 +425,17 @@ static void TestLongJumpRunUp(void) {
                   RunUp(-1280, 320, frame, -1, err, &hops) == OLY_RUNUP_JUMP && hops >= 3);
         }
     }
+    // O-24: start areas. Behind the area's back the attempt ends; a course's
+    // run is only armed inside the start box, so a run from behind it never
+    // starts the clock, and leaving the box backwards or sideways disarms
+    CHECK("start: at the flag", !OLY_BehindStartArea(0, 64) && !OLY_BehindStartArea(-64, 64));
+    CHECK("start: behind the wall", OLY_BehindStartArea(-64.5f, 64) && OLY_BehindStartArea(-400, 64));
+    CHECK("start: ahead of the start is not behind it", !OLY_BehindStartArea(2000, 64));
+    CHECK("start box: inside", OLY_InStartBox(-48, 0, 96, 144) && OLY_InStartBox(-96, 144, 96, 144) &&
+                                   OLY_InStartBox(-1, -144, 96, 144));
+    CHECK("start box: from further back, no", !OLY_InStartBox(-97, 0, 96, 144) && !OLY_InStartBox(-600, 0, 96, 144));
+    CHECK("start box: out to the side, no", !OLY_InStartBox(-48, 145, 96, 144) && !OLY_InStartBox(-48, -200, 96, 144));
+    CHECK("start box: on or past the line, no", !OLY_InStartBox(0, 0, 96, 144) && !OLY_InStartBox(10, 0, 96, 144));
     CHECK("bot hop: not before running speed", !OLY_BotHopNow(-1000, 100, 220));
     CHECK("bot hop: not near the line", !OLY_BotHopNow(-400, 320, 220) && OLY_BotHopNow(-420, 320, 220));
 }
@@ -433,7 +445,7 @@ static void TestLongJumpRunUp(void) {
 static void TestMarkRules(void) {
     TestBotRules();
     TestBotPilots();
-    TestLongJumpRunUp();
+    TestRunUpRules();
     // cl_guid: exactly 32 hex digits; the id is the first 16
     CHECK("guid id", OLY_GuidId("0123456789ABCDEF0123456789abcdef") == 0x0123456789abcdefull);
     CHECK("guid id", OLY_GuidId("fedcba98765432100000000000000000") == 0xfedcba9876543210ull);
@@ -799,6 +811,20 @@ int main(void) {
         st->mark.origin[1] = 332;
         OLYS_Hash(st, h2, sizeof(h2));
         assert(strcmp(h1, h2));
+
+        // O-24: the start area's depth is saved when set, and is part of the
+        // id; a station without one keeps the id it had before O-24
+        assert(OLYS_Get("longjump")->back == 0 && !strstr(text, "\"back\""));
+        OLYS_Hash(st, h1, sizeof(h1));
+        st->back = 64;
+        OLYS_Hash(st, h2, sizeof(h2));
+        assert(strcmp(h1, h2));
+        assert(OLYS_Save());
+        assert(ReadFile("olympics/maps/olytest.json", text, sizeof(text)) > 0 && strstr(text, "\"back\" : 64"));
+        OLYS_Load();
+        assert(OLYS_Get("longjump")->back == 64);
+        OLYS_Hash(OLYS_Get("longjump"), h1, sizeof(h1));
+        assert(!strcmp(h1, h2));
 
         assert(OLYS_Remove("strafejump") && !OLYS_Remove("strafejump") && OLYS_Count() == 1);
         assert(OLYS_Save());

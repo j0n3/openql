@@ -233,9 +233,28 @@ What was done:
 - Proof: the regression models runs frame by frame (`TestRunUpRules`): hops then a jump over the line is a jump, walking on over the line is stepped on it, and the hopping bot always gets its jump with any take-off error. smoke.sh wants a take-off after hops from each bot and no long jump foul from them; the bots made 8 hops on the old 76 m runway and marked 4.9 and 5.1 m; padjump still marks 56 m. Not run red: with the old rule the hopping bot would foul at its first landing ("landed before the line").
 - Needs eyes on Titan: strafe hop down the runway and jump over the line; land a hop just before the line (no foul); step on the line (foul); hold jump over the line (auto hop foul); padjump.
 
-## O-24 Barriers: no run-up from behind the start — backlog
+## O-24 Barriers: no run-up from behind the start — done (needs eyes on Titan)
 
 Asked by the user. In some events a player can go backwards past the start area to build more speed, which is cheating. Go through every event with a station (long jump, padjump, strafe jump, strafe speed, sprint, time trial, hurdles, rocket high jump) and close the back of each start area or runway: walls or `playerclip` in `gen_stadium.py`, plus a game-side check where a wall is not possible (for example, an attempt only arms or starts from inside the start box). Each event gets a run-up length chosen on purpose, written down here. The user will go through the events one by one by hand afterwards.
+
+Run-up lengths chosen (back wall to the line or gate):
+
+| Event | Run-up | Why |
+|---|---|---|
+| `longjump` | 40 m (1280 u); was 76 m | the athletics runway minimum; 4 bot hops, a few strafe jumps of speed |
+| `padjump` | 20 m (640 u); was 40 m | the pad sets the velocity (trigger_push), the run only has to reach it |
+| `strafejump` | 124 m (3968 u) to the gate; was open behind | the event is the speed built over that distance; only the back is closed |
+| `timetrial`, `hurdles`, `sprint` | a 3 m (96 u) start box, then 100 m; was a flying start from anywhere | room to stand and step off, none to strafe jump up to speed before the clock |
+| `rjhigh`, `strafe` | none (no station, from standing) | a run-up adds no rocket height; strafe speed already starts standing still |
+
+What was done:
+- gen_stadium.py: `pen()` closes each run-up: a painted wall (2 m, `oly/paint_blue`) across the back and 1.5 m down each side, with `common/clip` above it up to 8 m. Pens behind the long jump, jump pad and strafe jump runways, and across all 8 lanes 3 m behind the 100 m start. The long jump and jump pad runways now start at their walls (grass behind), and their start flags are 2 m in front of them. The plan shows the pens.
+- Stations get `"back"`: how far the start area reaches behind `start` (64 u on the runways, 96 u on the track; stations placed in game get 64). It is saved, and part of the station id when set (older stations keep theirs).
+- Game: on the runways (long jump, jump pad, strafe jump) an attempt arms only at the start flag and not behind the start area, and going behind it during the attempt ends it ("back behind the start"). The time trial, the hurdles and the sprint practice arm only standing still inside the start box (behind the start line, within `back` and the width); the clock starts on the way out over the line. Leaving the box backwards or sideways disarms, and coming back behind the start line during a run stops it (crossing the start again no longer restarts the clock). Sprint heats are unchanged (held on the line until GO).
+- `strafejump`, `timetrial`, `sprint` and `hurdles` go to rule version 2; rules and briefs say so.
+- Bots: the run pilot waits for its run to be armed in the box, then goes. The .aas is rebuilt with the walls.
+- Proof: regression (`TestRunUpRules`: behind the start area, the start box from behind or the side never arms; the station's `back` is saved, loaded and changes the id only when set); check.sh checks every station with a run-up has a `back`. Smoke: long jump bots (4 hops each on 40 m), hurdles from the box (9.8 s), sprint, jump pad, all green. A player running from behind a wall is not tested in the smoke (bots cannot be put there).
+- Needs eyes on Titan, event by event: the pens look right and are not in the way of the flags; try to go round each wall and run in (the attempt must end, or not arm); hurdles/time trial: stand in the box, go; step out of the box backwards or sideways (it must say "Out of the start box"); the long jump with 40 m of hops still feels right.
 
 ## O-25 New events — backlog (to be defined with the user, one by one)
 
