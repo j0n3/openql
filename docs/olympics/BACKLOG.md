@@ -191,9 +191,21 @@ What was done, and what turned out different from the description:
 - Why `bot_pause` drops bots: a paused bot AI reads no server commands, and `SV_BotGetConsoleMessage` is what keeps a bot's `lastPacketTime` fresh, so it times out after `sv_timeout`.
 - smoke.sh (SMOKE_BOT): in a long jump under way, `sv_timeout 2` and `bot_pause 1` time both bots out; Sarge is added again into the same round and must make a mark. Red before the fix ("no long jump mark from Sarge, timed out and added again into the round (O-21)"), green after.
 
-## R-03 opengl2 girders about 19% darker than opengl1 — backlog
+## R-03 opengl2 girders about 19% darker than opengl1 — done (needs eyes on Titan)
 
 V-12: `base_support/support1shiny` (stock) gives 32,28,25 on gl1 and 26,23,20 on gl2. The lightmap data agrees, and `r_ao` / `r_contactShadows` don't explain it. gl1 with `r_fbo 0` gives 27,23,20, the same as gl2, which points to the destination alpha in its lightmap stage (`GL_DST_COLOR GL_ONE_MINUS_DST_ALPHA`). Likely the render FBO alpha differs: check the gl1 and gl2 FBO formats and alpha writes. Low priority, because this is a stock shader and the difference is small.
+
+Diagnosis. The ticket's pointer (destination alpha in the lightmap stage) is right, but it is opengl1 that is off, not opengl2, and the two FBOs don't differ: both are RGBA with real alpha.
+- The shader (pak00.pk3 `scripts/base_support.shader`): stage 1 `tinfx.jpg` env map, opaque (alpha 1); stage 2 `support1shiny.png` (RGBA) `blendfunc blend`, which leaves dst alpha `a² + (1 - a)`, below 1 wherever the texture is partly transparent; stage 3 `$lightmap` with `GL_DST_COLOR GL_ONE_MINUS_DST_ALPHA`, so the pixel is `colour × light + colour × (1 - dst alpha)`.
+- Reference: the game window has no alpha channel (`sdl_glimp.c` asks `SDL_GL_ALPHA_SIZE 0`), so dst alpha reads 1 and the stage is a plain `filter` (`colour × light`). That is the darker look, and how Quake III / Quake Live shaders were made to look.
+- opengl1 `r_fbo 1`: draws into an `RGBA8`/`RGBA16` render FBO (`tr_arb.c` `FBO_Init`) and parses the blend factors as written, so the stored alpha lets part of the unlit colour through: brighter (32,28,25). With `r_fbo 0` it draws to the window: reference (27,23,20).
+- opengl2: its render FBO is `RGBA8`/`RGBA16`/`RGBA16F` too, but `r_ignoreDstAlpha` (from ioquake3, default 1, `tr_init.c`) makes the shader parser turn `GL_DST_ALPHA` into `GL_ONE` and `GL_ONE_MINUS_DST_ALPHA` into `GL_ZERO` (`tr_shader.c` `NameTo*BlendMode`), so it gives the reference with or without its FBO (26,23,20).
+- Fix (opengl1, no cvar): `NameToSrcBlendMode` / `NameToDstBlendMode` do the same substitution through a shared pure function, `R_OpaqueTargetBlendName` (`code/renderercommon/tr_dstalpha.h`). On the window it changes nothing (alpha already reads 1); with the FBO it gives the window look. opengl2 keeps its own cvar code.
+- Trade-off: every shader with a dst alpha blend factor gets darker on opengl1 with `r_fbo 1` (the default), on every map, back to what `r_fbo 0`, opengl2 and the window give. These are rare in stock content (`support1shiny` and the like); nothing in our code draws with dst alpha through shader text.
+- For the stadium this means the roof girders get the darker opengl2 look on opengl1 too (V-09 saw "lit grating on gl1, almost black on gl2"). If they should be brighter, that is a map change (our own girder shader or more light there), not a renderer one.
+- Not done: `renderervk` parses the factors as written and draws into an alpha attachment, so it likely has the opengl1 bug. Same one-line fix in its `tr_shader.c` if Titan shows it.
+- Guard: `tests/renderer_dstalpha_regression.c` (run by check.sh) models the three stages on each renderer, with and without FBO, against the window, over several texture alphas; with `-DR03_OLD_LOGIC` (opengl1 before the fix) it fails 31 cases. check.sh also greps that opengl1 calls the function and that `r_ignoreDstAlpha` still defaults to 1.
+- **Proof on Titan:** a map with `textures/base_support/support1shiny` (the stadium roof girders, the V-12 spot), same position and view, `r_mapOverBrightBits 2`. Screenshot the girder pixel in: opengl1 `r_fbo 1`, opengl1 `r_fbo 0`, opengl2 with post-processing on, opengl2 with `r_enablePostProcess 0`. All four must give about 26,23,20 (before: opengl1 `r_fbo 1` gave 32,28,25). Optionally `renderervk` too, to decide the follow-up above.
 
 ## O-19 Small Olympics follow-ups — first two bullets done (a6800855, needs eyes); third backlog
 

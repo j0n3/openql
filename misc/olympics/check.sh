@@ -77,6 +77,18 @@ build/renderer-overbright-test > "$log/overbright.log" 2>&1 ||
 awk '/^static void DrawSkySide/,/^}/' code/renderergl2/tr_sky.c | grep -q 'color\[2\] = tr.identityLight;' ||
     { echo "FAIL: opengl2 DrawSkySide no longer draws the skybox at tr.identityLight (R-02)"; exit 1; }
 
+echo "== renderer dst alpha regression"
+cc tests/renderer_dstalpha_regression.c -Icode/qcommon -o build/renderer-dstalpha-test \
+    > "$log/dstalpha-build.log" 2>&1 ||
+    { tail -20 "$log/dstalpha-build.log"; echo "FAIL: renderer dst alpha regression build"; exit 1; }
+build/renderer-dstalpha-test > "$log/dstalpha.log" 2>&1 ||
+    { tail -20 "$log/dstalpha.log"; echo "FAIL: renderer dst alpha regression"; exit 1; }
+# R-03: the test above models the parse; this ties it to the code
+[ "$(grep -c 'name = R_OpaqueTargetBlendName( name );' code/renderergl1/tr_shader.c)" = 2 ] ||
+    { echo "FAIL: opengl1 NameTo*BlendMode no longer parse dst alpha as a window does (R-03)"; exit 1; }
+grep -q 'Cvar_Get("r_ignoreDstAlpha", "1"' code/renderergl2/tr_init.c ||
+    { echo "FAIL: opengl2 r_ignoreDstAlpha no longer defaults to 1 (R-03)"; exit 1; }
+
 if [ -z "$SKIP_MAP" ]; then
     echo "== stadium map"
     misc/olympics/stadium/build_stadium.sh "$root/build/olympics-map" > "$log/map.log" 2>&1 ||
