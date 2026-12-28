@@ -292,7 +292,7 @@ static void OLY_RocketHighFired(gentity_t *ent, olyClient_t *oc) {
 static qboolean OLY_RocketHighPush(gentity_t *targ, olyClient_t *oc, gentity_t *inflictor, gentity_t *attacker) {
     if (oc->state == ATT_RUNNING && attacker == targ && inflictor && inflictor != targ &&
         inflictor->s.weapon == WP_ROCKET_LAUNCHER &&
-        inflictor->s.pos.trTime + 100 >= oc->startTime  /* fired by this attempt (pre-step < 100 ms) */) {
+        inflictor->spawnTime >= oc->startTime  /* fired by this attempt (O-36: trTime is 0 once it explodes) */) {
         oc->rocketLift = qtrue;
         return qtrue;
     }

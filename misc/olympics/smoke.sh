@@ -65,9 +65,11 @@ iobin=$root/build/release-$plat/baseq3/iobin.pk3
 # the stations the map must load: as many as its station file lists
 stations=${SMOKE_STATIONS:-$(unzip -p "$pk3" olympics/maps/oly_stadium.json 2> /dev/null |
     python3 -c 'import json, sys; print(len(json.load(sys.stdin)["stations"]))' 2> /dev/null || echo 7)}
-# O-31: the weapon movement events (no bot pilot: no scripted mark here; their
-# rules are in the records regression, TestWeaponEvents)
+# O-31: the weapon movement events (their rules are in the records
+# regression, TestWeaponEvents)
 weapon_events="rjlong rjdouble pcheight pctime pcledges gjlong gjplatform rpcombo rjtunnel"
+# O-36: the ones with a bot pilot (the bot step wants a mark from each bot)
+bot_weapon="rjlong rjtunnel"
 if [ "$stations" = 0 ]; then
     events=${SMOKE_EVENTS:-"longjump strafe rjhigh"}
     rounds=${SMOKE_ROUNDS:-"longjump:clock"}
@@ -426,6 +428,45 @@ gamestate "after the playlist"
 grep "^Server: " "$log" | grep -v -x "Server: oly_stadium" > "$tmp/err" &&
     fail "serverstartup or a config loaded another map over the command line's: $(head -1 "$tmp/err")"
 
+# O-36: the range each bot mark must fall in, one line per mark: name, low,
+# high, in the log's units (ms for times; thousandths of a metre, a m/s, a
+# point or a hit otherwise), then what the bots score. A limit the rules set
+# (10 points, 8 levels, 24 to 200 m) is the rule's; the others leave a margin
+# of about 15 % or more round what the bots score under CPM and VQ3.
+bot_bounds='
+longjump_nostation  4000   8000    6.75 m: take-off to landing at full speed, about 220 u
+longjump            3500   7500    4.5-6.3 m: a skill 1 bot takes off up to 2 m early
+sprint              8500   12000   10.17-10.2 s: 100 m at 320 u/s
+hurdles             8500   12000   10.0 s: a cleared hurdle costs no speed
+padjump             45000  68000   56.09 m: no air strafe, always the same
+run                 17500  24000   20.6 s: 200 m round the east bend, lanes 1-4 middle
+bhopcurve           17500  24000   20.6 s: 207 m S through 10 gates
+slalom              14000  19500   16.7-16.8 s: 140 m weaving through 10 gates
+iceline             8300   12000   9.8-9.9 s: 100 m on ice from the concrete mat
+flickrail           12000  60000   13.9-30 s: 10 targets, a 1.5 s reload between shots
+flyingtarget        0      40000   hits in 30 s, a rocket each 0.8 s at best
+raildist            24000  200000  24 m to 200 m
+lgtrack             1      100000  some of the 10 s on target
+runrail             26000  40000   30.4 s: 64 m and 8 x 3 s for the targets it does not shoot
+circlejump          4000   8000    5.8-6.3 m: a plain standing jump, 6.75 m at most
+rampjump            7000   16000   9.5-11.7 m: from a 6 m edge at running speed
+trampoline          1000   10000   1 to 10 points
+drop                1000   8000    1 to 8 levels
+rjlong              9000   14500   11.1 m VQ3, 12.1 m CPM: one rocket from standing, back to the field
+rjtunnel            15000  31000   18.2 m/s VQ3, 26.1 m/s CPM: a rocket jump at each landing, 5 rockets
+'
+# in_bounds name value...: every value is in name's range (a name not in the
+# table fails)
+in_bounds() {
+    bound_name=$1
+    shift
+    printf '%s\n' "$bot_bounds" | awk -v b="$bound_name" -v vals="$*" '
+        $1 == b { found = 1; n = split(vals, v, " "); if (n == 0) exit 1
+                  for (i = 1; i <= n; i++) if (v[i] + 0 < $2 + 0 || v[i] + 0 > $3 + 0) exit 1 }
+        END { if (!found) exit 1 }'
+}
+bounds() { printf '%s\n' "$bot_bounds" | awk -v b="$1" '$1 == b { print $2 "-" $3 }'; }
+
 if [ -n "$SMOKE_BOT" ] && [ "$stations" = 0 ]; then
     # O-22: the long jump on a map with no station. From standing anywhere,
     # at most oly_runUp of run-up, one jump, measured from the take-off to
@@ -450,9 +491,8 @@ if [ -n "$SMOKE_BOT" ] && [ "$stations" = 0 ]; then
     wait_s=20
     grep -E "$jump" "$log" | grep -q "Sarge" && grep -E "$jump" "$log" | grep -q "Grunt" ||
         fail "a long jump mark from each bot without a station: $(grep -E "$jump" "$log" | tr '\n' ' ')"
-    # take-off to landing at full speed is about 220 u (6.9 m)
-    grep -E "$jump" "$log" | awk '$5 < 4000 || $5 > 7500 { exit 1 }' ||
-        fail "a bot's long jump mark without a station is out of 4-7.5 m: $(grep -E "$jump" "$log" | tr '\n' ' ')"
+    in_bounds longjump_nostation $(grep -E "$jump" "$log" | awk '{ print $5 }') ||
+        fail "a bot's long jump mark without a station is out of $(bounds longjump_nostation): $(grep -E "$jump" "$log" | tr '\n' ' ')"
     echo "  bots: long jump marks without a station $(grep -E "$jump" "$log" | awk '{ printf "%s %.2f m ", $6, $5 / 1000 }')"
     send "oly_next"
     send "kick allbots"
@@ -513,8 +553,8 @@ elif [ -n "$SMOKE_BOT" ]; then
         sleep 0.1
     done
     echo "  bots: long jump marks $(grep -E "$jump" "$log" | awk '{ printf "%s %.2f m ", $6, $5 / 1000 }')"
-    grep -E "$jump" "$log" | awk '$5 < 4000 || $5 > 7500 { exit 1 }' ||
-        fail "a bot's long jump mark is out of 4-7.5 m: $(grep -E "$jump" "$log" | tr '\n' ' ')"
+    in_bounds longjump $(grep -E "$jump" "$log" | awk '{ print $5 }') ||
+        fail "a bot's long jump mark is out of $(bounds longjump): $(grep -E "$jump" "$log" | tr '\n' ' ')"
     # O-23: the run-up is free. The pilot hops down the runway (each hop
     # lands before the line) and jumps over the line; the take-off log line
     # counts the landings before it. Hops end no attempt and make no foul.
@@ -547,13 +587,11 @@ elif [ -n "$SMOKE_BOT" ]; then
     send "oly_next"
     wait_for "^Olympics: results sprint@.*, 2 players" $((b_results + 1)) "sprint results with the two bots"
     wait_s=20
-    sed -n 's/^Olympics: 1 0 \([A-Za-z]*\) \([0-9]*\)$/\1 \2/p' "$log" | tail -1 | {
-        read -r who ms
-        # 100 m at 320 u/s is 10 s
-        [ "${ms:-0}" -ge 8000 ] && [ "${ms:-0}" -le 14000 ] || { echo "bad"; exit 1; }
-        echo "  bots: sprint won by $who in $ms ms"
-    } > "$tmp/sprint" || fail "sprint winner's time out of range: $(grep "^Olympics: 1 " "$log" | tail -1)"
-    cat "$tmp/sprint"
+    sed -n 's/^Olympics: 1 0 \([A-Za-z]*\) \([0-9]*\)$/\1 \2/p' "$log" | tail -1 > "$tmp/sprint"
+    read -r who ms < "$tmp/sprint" || true
+    in_bounds sprint "${ms:-0}" ||
+        fail "sprint winner's time out of $(bounds sprint) ms: $(grep "^Olympics: 1 " "$log" | tail -1)"
+    echo "  bots: sprint won by $who in $ms ms"
     # O-22: the hurdles. The pilot finds each hurdle ahead and jumps so the
     # top of the jump is over it; a time means every hurdle was cleared
     # (hitting one stops the bot) through the finish.
@@ -576,9 +614,8 @@ elif [ -n "$SMOKE_BOT" ]; then
     send "oly_next"
     wait_for "^Olympics: results hurdles@.*, 2 players" $((b_results + 1)) "hurdles results with the two bots"
     awk '/^Olympics: results hurdles@/ { n = 0; t = ""; next } /^Olympics: [12] 0 / && n < 2 { t = t $4 " " $5 " ms "; n++ } END { print t }' "$log" > "$tmp/hurdles"
-    # 100 m at 320 u/s is 10 s, and a cleared hurdle costs no speed
-    awk '{ for (i = 2; i <= NF; i += 3) if ($i < 9000 || $i > 13000) exit 1; exit NF < 6 }' "$tmp/hurdles" ||
-        fail "the bots' hurdles times are out of 9-13 s: $(cat "$tmp/hurdles")"
+    awk '{ exit NF < 6 }' "$tmp/hurdles" && in_bounds hurdles $(awk '{ for (i = 2; i <= NF; i += 3) print $i }' "$tmp/hurdles") ||
+        fail "the bots' hurdles times are out of $(bounds hurdles) ms: $(cat "$tmp/hurdles")"
     echo "  bots: hurdles $(cat "$tmp/hurdles")"
     # O-22: the jump pad long jump. The pilot runs onto the pad and does not
     # jump; the pad throws the bot into the pit, and the line measures it.
@@ -593,23 +630,16 @@ elif [ -n "$SMOKE_BOT" ]; then
     wait_s=20
     grep -E "$pad" "$log" | grep -q "Sarge" && grep -E "$pad" "$log" | grep -q "Grunt" ||
         fail "a jump pad long jump mark from each bot: $(grep -E "$pad" "$log" | tr '\n' ' ')"
-    grep -E "$pad" "$log" | awk '$5 < 40000 || $5 > 80000 { exit 1 }' ||
-        fail "a bot's jump pad long jump mark is out of 40-80 m: $(grep -E "$pad" "$log" | tr '\n' ' ')"
+    in_bounds padjump $(grep -E "$pad" "$log" | awk '{ print $5 }') ||
+        fail "a bot's jump pad long jump mark is out of $(bounds padjump): $(grep -E "$pad" "$log" | tr '\n' ' ')"
     echo "  bots: jump pad long jump marks $(grep -E "$pad" "$log" | awk '{ printf "%s %.2f m ", $6, $5 / 1000 }')"
     send "oly_next"
     # O-29: the courses with a pilot. Armed standing in the start box, the
     # bots head for each gate's middle and on to the finish, never jumping
     # (the 200 m fouls a jump): a time from each, in a range that a missed
-    # gate (a foul, or +2 s in the slalom) or a pole touched would leave.
-    #   run        200 m round the east bend at 320 u/s, lanes 1-4' middle: about 20.6 s
-    #   bhopcurve  207 m S, through the bends' 10 gates: about 20.6 s
-    #   slalom     140 m weaving through 10 gates: about 16.7 s
-    #   iceline    100 m on ice from the concrete mat: about 10 s
-    for c in run:19000:24000 bhopcurve:19000:25000 slalom:15000:19000 iceline:9000:13000; do
-        e=${c%%:*}
-        lo=${c#*:}
-        hi=${lo#*:}
-        lo=${lo%%:*}
+    # gate (a foul, or +2 s in the slalom) or a pole touched would leave
+    # (bot_bounds).
+    for e in run bhopcurve slalom iceline; do
         b_active=$(count "^Olympics: active $e \\(")
         send "oly_event $e"
         send "oly_next"
@@ -629,8 +659,8 @@ elif [ -n "$SMOKE_BOT" ]; then
         send "oly_next"
         wait_for "^Olympics: results $e@.*, 2 players" $((b_results + 1)) "$e results with the two bots"
         awk -v e="$e" 'index($0, "Olympics: results " e "@") == 1 { n = 0; t = ""; next } /^Olympics: [12] 0 / && n < 2 { t = t $4 " " $5 " ms "; n++ } END { print t }' "$log" > "$tmp/course"
-        awk -v lo="$lo" -v hi="$hi" '{ for (i = 2; i <= NF; i += 3) if ($i < lo + 0 || $i > hi + 0) exit 1; exit NF < 6 }' "$tmp/course" ||
-            fail "the bots' $e times are out of $lo-$hi ms: $(cat "$tmp/course")"
+        awk '{ exit NF < 6 }' "$tmp/course" && in_bounds "$e" $(awk '{ for (i = 2; i <= NF; i += 3) print $i }' "$tmp/course") ||
+            fail "the bots' $e times are out of $(bounds "$e") ms: $(cat "$tmp/course")"
         echo "  bots: $e $(cat "$tmp/course")"
     done
     # O-32: the aim events with a pilot. A bot walks onto the shooting spot,
@@ -649,13 +679,8 @@ elif [ -n "$SMOKE_BOT" ]; then
         send "oly_next"
         wait_for "^Olympics: active $aim \\(" $((b_active + 1)) "$aim with the bots"
         wait_for "$mark" $((b_mark + 1)) "a $aim mark from a bot (O-32)"
-        grep -E "$mark" "$log" | tail -1 | awk -v e="$aim" '
-            e == "flickrail" && ($5 < 13500 || $5 > 60000) { exit 1 }   # 10 targets: a 1.5 s reload between shots
-            e == "flyingtarget" && ($5 < 0 || $5 > 40000) { exit 1 }    # 30 s, a rocket each 0.8 s at best
-            e == "raildist" && ($5 < 24000 || $5 > 200000) { exit 1 }   # 24 m to 200 m
-            e == "lgtrack" && ($5 <= 0 || $5 > 100000) { exit 1 }       # some of the 10 s on target
-            e == "runrail" && ($5 < 24000 + 5000 || $5 > 24000 + 15000) { exit 1 }  # 64 m and 8 x 3 s' ||
-            fail "a bot's $aim mark is out of range: $(grep -E "$mark" "$log" | tail -1)"
+        in_bounds "$aim" "$(grep -E "$mark" "$log" | tail -1 | awk '{ print $5 }')" ||
+            fail "a bot's $aim mark is out of $(bounds "$aim"): $(grep -E "$mark" "$log" | tail -1)"
         echo "  bots: $aim $(grep -E "$mark" "$log" | tail -1 | awk '{ print $6, $5 }')"
         send "oly_next"
     done
@@ -675,12 +700,8 @@ elif [ -n "$SMOKE_BOT" ]; then
         send "oly_next"
         wait_for "^Olympics: active $mj \\(" $((b_active + 1)) "$mj with the bots"
         wait_for "$mark" $((b_mark + 1)) "a $mj mark from a bot (O-30)"
-        grep -E "$mark" "$log" | tail -1 | awk -v e="$mj" '
-            e == "circlejump" && ($5 < 3000 || $5 > 8000) { exit 1 }   # a plain standing jump: 6.75 m at most
-            e == "rampjump" && ($5 < 5000 || $5 > 25000) { exit 1 }    # from a 6 m edge at running speed
-            e == "trampoline" && ($5 < 1000 || $5 > 10000) { exit 1 }  # 1 to 10 points
-            e == "drop" && ($5 < 1000 || $5 > 8000) { exit 1 }         # 1 to 8 levels' ||
-            fail "a bot's $mj mark is out of range: $(grep -E "$mark" "$log" | tail -1)"
+        in_bounds "$mj" "$(grep -E "$mark" "$log" | tail -1 | awk '{ print $5 }')" ||
+            fail "a bot's $mj mark is out of $(bounds "$mj"): $(grep -E "$mark" "$log" | tail -1)"
         echo "  bots: $mj $(grep -E "$mark" "$log" | tail -1 | awk '{ print $6, $5 }')"
         send "oly_next"
     done
@@ -769,6 +790,36 @@ elif [ -n "$SMOKE_BOT" ]; then
         echo "  bots: pentathlon $who $total points (hurdles $hp)"
     done
     send "oly_next"
+    # O-36: the weapon events with a pilot (O-34 lets it look down). rjlong:
+    # the bot walks to the flag, stands still to arm, turns its back to the
+    # field, looks down, jumps and fires, and faces the field in the air.
+    # rjtunnel: armed in the start box, it runs over the line and rocket
+    # jumps (back turned, looking down) at every landing while its 5 rockets
+    # last. Each bot's best mark in the results, in bot_bounds.
+    for e in $bot_weapon; do
+        b_active=$(count "^Olympics: active $e \\(")
+        send "oly_event $e"
+        send "oly_next"
+        send "oly_next"
+        wait_for "^Olympics: active $e \\(" $((b_active + 1)) "$e with the bots"
+        n=0
+        while :; do
+            send "oly_status"
+            sleep 0.5
+            check_errors
+            alive || fail "engine died waiting for the bots' $e"
+            tail -5 "$log" | grep -q "^olympics: active, event $e, .*, 2 marks" && break
+            n=$((n + 1))
+            [ $n -lt 120 ] || fail "no $e mark from each bot after 60s (O-36)"
+        done
+        b_results=$(count "^Olympics: results $e@.*, 2 players")
+        send "oly_next"
+        wait_for "^Olympics: results $e@.*, 2 players" $((b_results + 1)) "$e results with the two bots"
+        awk -v e="$e" 'index($0, "Olympics: results " e "@") == 1 { n = 0; t = ""; next } /^Olympics: [12] 0 / && n < 2 { t = t $4 " " $5 " "; n++ } END { print t }' "$log" > "$tmp/wpn"
+        awk '{ exit NF < 4 }' "$tmp/wpn" && in_bounds "$e" $(awk '{ for (i = 2; i <= NF; i += 2) print $i }' "$tmp/wpn") ||
+            fail "the bots' $e marks are out of $(bounds "$e"): $(cat "$tmp/wpn")"
+        echo "  bots: $e $(cat "$tmp/wpn")"
+    done
     wait_s=20
     # no records, personal bests or medals for bots (the O-26 and O-35 steps
     # planted player files of their own)
@@ -817,10 +868,9 @@ elif [ -n "$SMOKE_BOT" ]; then
     send "set oly_roundTime 600"
     send "oly_next"
 
-    # O-31: the weapon events have no bot pilot (a pilot cannot aim down).
-    # With bots in a round of one, they stand at the venue: no mark, no foul,
-    # no error, and the round goes on to its podium.
-    for e in rjlong pctime rjtunnel; do
+    # O-31: the weapon events with no pilot: bots stand at the venue, no
+    # mark, no foul, no error, and the round goes on to its podium.
+    for e in pctime; do
         b_active=$(count "^Olympics: active $e \\(")
         b_podium=$(count "^Olympics: podium $e \\(")
         send "oly_event $e"
@@ -833,7 +883,7 @@ elif [ -n "$SMOKE_BOT" ]; then
         send "oly_next"
         wait_for "^Olympics: podium $e \\(" $((b_podium + 1)) "podium of $e with the bots"
     done
-    echo "  bots: rjlong, pctime and rjtunnel (no pilot) went on with the bots standing"
+    echo "  bots: pctime (no pilot) went on with the bots standing"
     send "kick allbots"
 
     # Bots stand still in race (no items, no enemies), so this reloads the map
