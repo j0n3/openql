@@ -69,7 +69,7 @@ Durante la ronda, una línea pequeña arriba en el centro del HUD dice la prueba
 
 ### Medallas
 
-Oro, plata y bronce para los tres primeros de cada ronda. Hacen falta al menos `oly_minMedalPlayers` jugadores (2 por defecto) para que se repartan.
+Oro, plata y bronce para los tres primeros de cada ronda. Hacen falta al menos `oly_minMedalPlayers` jugadores (2 por defecto) para que se repartan. En las pruebas por equipos la medalla es para todos los del equipo (O-33).
 
 ---
 
@@ -202,6 +202,35 @@ Se juegan en la torre y el campo de cohetes del parque olímpico (pad naranja de
 - **`gjplatform`, plataformas con granada.** Desde la bandera, subir con saltos de granada a una plataforma de 8 m y desde ella a la de 16 m (un salto de granada da unos 13 m como mucho: hacen falta los dos). El reloj empieza al moverte, saltar o disparar y para de pie arriba. Volver al suelo es falta. Salud 100, armadura 150.
 - **`rpcombo`, cohete y plasma.** Pasillo cerrado: cajón de salida de 3 m, 23 m de carrera, una franja rayada de 16 m que no se puede tocar (se cruza con un salto con cohete) y 12 m hasta una pared de 20 m; la meta es una línea 2 m dentro de su parte de arriba. Tocar la franja es falta; volver detrás de la salida anula el intento; límite 1 minuto. Cohetes y plasma sin límite, salud 100, armadura 200.
 - **`rjtunnel`, túnel con cohetes.** Pasillo de 128 m, 8 m de ancho y 8 m de alto (techo de *playerclip*: la luz entra), con una raya cada 32 m. Cajón de salida de 3 m; el reloj empieza en la línea de salida y para en la de llegada. La marca es la velocidad media: 128 m entre el tiempo. 5 cohetes por intento. Volver detrás de la salida anula el intento; límite 1 minuto. Técnica: salta y dispara al suelo detrás de ti; entre cohete y cohete, strafe jump. Salud 100, armadura 150.
+
+### Pruebas combinadas y por equipos (O-33)
+
+**Equipos.** El modo sigue siendo race, todos contra todos: no se usan los equipos rojo y azul del motor. Los equipos los hace el juego al empezar cada ronda de una prueba por equipos (en la intro, y otra vez al "GO" si alguien ha entrado o salido entretanto), con quien esté jugando:
+
+- Con 2 o 3 jugadores, un solo equipo que juega contra el reloj (sin medallas). Con 4 o más, ceil(n/4) equipos (al menos 2), de 2 a 4 jugadores y como mucho uno de diferencia entre ellos (4: 2+2, 5: 3+2, 9: 3+3+3).
+- Equilibrados por la marca personal de cada uno en el recorrido de la prueba (relevos: la contrarreloj de 100 m; contrarreloj por equipos: la curva de bunny hop): primero los que tienen PB, del mejor al peor, luego los que no (y los bots) al azar, repartidos en serpiente (1, 2, ..., k, k, ..., 1).
+- Se anuncian en el chat (`Teams: 1: Ann, Bob | 2: Cid, Dan`), con un aviso en el centro a cada uno y en una segunda línea del HUD, debajo de la de la prueba (`Team 2: Cid, Dan`).
+- Un jugador solo no puede jugarlas: con menos de 2 jugadores se saltan en la rotación (`oly_event` las arranca igual, pero nadie tiene equipo y la ronda acaba por tiempo). Quien entra durante la competición espera a la siguiente ronda.
+- Formato libre: cada equipo hace tantos intentos como quiera y cuenta el mejor. La marca del equipo es la de cada uno de sus jugadores en la clasificación (sale con `team N`). **Medallas por equipo:** todos los del primer, segundo y tercer equipo (si hay al menos 2 equipos con alguna persona). **Sin récords ni PB:** los equipos cambian cada ronda, así que un récord de un equipo concreto casi nunca se volvería a disputar.
+
+| Prueba (`oly_event`) | Qué hay que hacer | Cómo se mide | Faltas |
+|---|---|---|---|
+| `relay`: relevos | En la recta de 100 m de la contrarreloj. Todo el equipo espera quieto en el cajón de salida. El primero corre de la salida a la meta; al cruzarla, el siguiente recibe "GO!" y sale desde el cajón; y así hasta el último. Hay tantas postas como jugadores tiene el equipo más grande: en un equipo más pequeño, el primero vuelve a correr (vuelve solo al cajón al acabar su posta). | segundos, de la salida del primero a la llegada del último (incluye lo que se tarda en salir en cada relevo) | salir antes de tu relevo (salida falsa, también si sale otro del equipo al que aún le toca correr), volver detrás de la salida, más de 3 minutos: el intento del equipo no vale |
+| `teamtrial`: contrarreloj por equipos | En la curva de bunny hop (la S del parque). Todo el equipo quieto en el cajón; el reloj del equipo empieza cuando cruza la salida el primero, y los demás tienen 10 s para salir. Cada uno hace el recorrido pasando sus puertas. | segundos hasta que llega el último del equipo (si los equipos son de distinto tamaño, el que hace el número del equipo más pequeño: uno más grande puede perder al más lento) | quien se salta una puerta, vuelve detrás de la salida o sale tarde queda fuera de ese intento; si ya no pueden llegar suficientes, el intento no vale; más de 3 minutos |
+
+Después de cada intento (con marca o sin ella) el equipo vuelve al cajón. Los bots juegan las dos: esperan quietos en el cajón y salen cuando les toca, hacia la siguiente puerta y la meta.
+
+**`pentathlon`: pentatlón.** Cinco pruebas seguidas, cada una una ronda normal (intro, práctica, competición y podio; sus marcas, PB, récords y medallas cuentan para esa prueba como siempre): `longjump`, `hurdles`, `circlejump`, `flickrail` y `rjlong`. El título dice la posta (`Pentathlon 2/5: 100 m hurdles`). La mejor marca de cada uno en cada prueba da puntos con una tabla al estilo del decatlón, P = 1000 · (d / |R − B|)^C, con d lo que la marca mejora a B (sin marca o peor que B: 0 puntos):
+
+| Prueba | B (0 puntos) | R (1000 puntos) | C |
+|---|---|---|---|
+| salto de longitud | 2,00 m | 8,00 m | 1,5 |
+| 100 m vallas | 16,000 s | 8,000 s | 1,75 |
+| circle jump | 3,00 m | 9,00 m | 1,5 |
+| flick rail | 40,00 s | 10,00 s | 1,25 |
+| salto largo con cohete | 2,00 m | 14,00 m | 1,25 |
+
+Después de cada prueba el chat da la clasificación. Tras el podio de la quinta viene el del pentatlón: la marca es la suma de los puntos, con medallas, PB y récord como cualquier marca individual. Quien llega tarde suma 0 en las que se perdió. Cambiar de prueba con `oly_event` o de mapa a mitad lo cancela (sin marca de pentatlón). En `oly_playlist` cuenta como una entrada. Los bots juegan las cuatro primeras (en el salto con cohete se quedan quietos: 0 puntos).
 
 ---
 
@@ -353,7 +382,7 @@ Los pantallazos se hicieron con `r_vertexLight 0`, `r_picmip 0` y `r_fastsky 0`.
 | Fichero | Contenido |
 |---|---|
 | `code/game/g_gametype_olympics.c` | Fases de la ronda, formatos, ganchos del juego y comandos. Une las tablas de pruebas de cada familia al arrancar. |
-| `code/game/g_oly_ev_jump.c`, `_course.c`, `_arena.c` | Las pruebas de cada familia: su lógica, su piloto de bots y su tabla. `_weapon.c`, `_aim.c` y `_team.c` esperan a O-31, O-32 y O-33. |
+| `code/game/g_oly_ev_jump.c`, `_course.c`, `_arena.c`, `_weapon.c`, `_aim.c`, `_team.c` | Las pruebas de cada familia: su lógica, su piloto de bots y su tabla. `_team.c` tiene además los equipos y los puntos del pentatlón. |
 | `code/game/g_oly_generic.c` | Partes comunes (O-28): equipamiento por prueba, recorridos con puertas, dianas y medidas. |
 | `code/game/g_olympics_local.h` | Tipos y funciones que comparten los ficheros de arriba. |
 | `code/game/g_olympics_marks.h` | Reglas puras (puertas, impactos, penalizaciones, precisión, textos de las pruebas), cubiertas por el test de récords. |
