@@ -121,7 +121,7 @@ Los niveles siguen los colores de los cinturones de kárate, de blanco a negro. 
 | 9 | oro | +9% | 256 → 556 | 72 | ~760 |
 | 10 | negro | +10% | 256 → 604 | 64 | ~830 |
 
-Las distancias salen de la física real del juego. Un simulador (`misc/olympics/stadium/jumpsim.c`) compila el `bg_pmove.c` del juego con un bot que hace strafe perfecto, y el diseño de los niveles comprueba que ese bot puede completar cada uno saliendo parado de la repisa. Caer en la lava te devuelve al principio de tu nivel.
+Las distancias salen de la física real del juego. Un simulador (`misc/olympics/stadium/jumpsim.c`) compila el `bg_pmove.c` del juego con un bot que hace strafe perfecto, y el diseño de los niveles comprueba que ese bot puede completar cada uno saliendo parado de la repisa (también con las físicas `vq3` y `cpm`: `jumpsim ... vq3`). Caer en la lava te devuelve al principio de tu nivel.
 
 ![Nivel blanco](img/12-platforms-white.jpg)
 ![Nivel negro](img/13-platforms-black.jpg)
@@ -220,6 +220,7 @@ En `oly_stadium` todas las estaciones vienen ya en el pk3. Solo hay que colocarl
 | `oly_runUp` | 256 | Carrerilla máxima del salto de longitud en mapas sin estación. |
 | `oly_botPilot` | 1 | Los bots corren las pruebas que saben hacer (salto de longitud, también sin estación, salto con jump pad, contrarreloj, vallas y sprint) con las mismas reglas que los jugadores. 0: se quedan quietos. |
 | `oly_botError` | 1 | Escala del error de batida de los bots, mayor cuanto menor es su nivel: en el salto de longitud un bot de nivel 1 bate hasta 2 m antes de la línea (nunca después, así que no hace nulos) y uno de nivel 5 hasta 0,4 m. En las vallas el error va hacia los dos lados, pero siempre deja pasar la valla. 0: todos los bots baten perfecto. |
+| `oly_physics` | `cpm` | Física de todas las pruebas: `vq3` (Quake 3 vanilla) o `cpm` (CPM hasta donde llega la física PQL de Quake Live). Se aplica al cargar el mapa: pone los `pmove_*` y el empuje del cohete del preset y los devuelve a su valor al cambiar de mapa. Sale en el serverinfo, en el HUD, en el banner de la intro y en el menú de unirse. Detalles en `docs/olympics/BACKLOG.md` (O-26). |
 | `oly_landMarkTime` | 8 | Segundos que la bandera roja marca dónde cayó un salto de longitud (0: sin bandera). El siguiente intento del mismo jugador la quita antes. |
 
 Con `sv_cheats 1` no se guarda ninguna marca.
@@ -229,7 +230,8 @@ Con `sv_cheats 1` no se guarda ninguna marca.
 ## 7. Récords y marcas personales
 
 - **Dónde se guardan:** cada jugador tiene un fichero `olympics/players/<steamid>.json` con sus mejores marcas, intentos y medallas. Las marcas no verificadas van a `olympics/unverified/players/`.
-- **Qué marcas se comparan:** cada marca se guarda bajo una clave con la prueba, el mapa (o la estación) y una huella de las reglas. Así solo se comparan marcas hechas en las mismas condiciones. Si cambia la física del servidor (gravedad, velocidad…), la huella cambia y las marcas empiezan de cero.
+- **Qué marcas se comparan:** cada marca se guarda bajo una clave con la prueba, el mapa (o la estación), la física (`vq3` o `cpm`) y una huella de las reglas, por ejemplo `longjump@*#r3-cpm-1a2b3c4d`. Así solo se comparan marcas hechas en las mismas condiciones: una marca CPM nunca bate un récord VQ3. Si cambia la física del servidor (gravedad, velocidad…), la huella cambia y las marcas empiezan de cero.
+- **Marcas de antes de O-26:** no llevaban la física en la clave. Se hicieron con la factory `race` de Quake Live, que es PQL, así que al arrancar un servidor `cpm` pasan a la clave `cpm` (se reescribe el fichero; el `.bak` guarda la copia). Un servidor `vq3` las deja como están.
 - **Bots:** aparecen en la clasificación de la ronda, pero nunca se guardan sus marcas (ni récords ni marcas personales) y no ganan medallas: las medallas son para los tres primeros jugadores humanos, y para el mínimo de `oly_minMedalPlayers` solo cuentan humanos.
 - **Pruebas sin récords:** las de eliminación, como `icefall`, no guardan récords porque la marca depende de los rivales. Las medallas sí se guardan.
 
@@ -261,6 +263,7 @@ Los pantallazos se hicieron con `r_vertexLight 0`, `r_picmip 0` y `r_fastsky 0`.
 |---|---|
 | `code/game/g_gametype_olympics.c` | Fases de la ronda, formatos, lógica de cada prueba y comandos. |
 | `code/game/g_olympics_records.c` | Récords, marcas personales y medallas por SteamID. |
+| `code/game/g_olympics_physics.c`, `g_olympics_physics.h` | `oly_physics`: presets VQ3 y CPM, huella de las reglas y migración de claves antiguas. |
 | `code/game/g_olympics_stations.c` | Estaciones por mapa (`olympics/maps/<mapa>.json`). |
 | `code/game/g_olympics_json.c` | Lector JSON. |
 | `tests/olympics_records_regression.c` | Tests de récords y estaciones. |

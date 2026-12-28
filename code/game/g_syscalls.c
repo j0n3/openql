@@ -527,6 +527,18 @@ int trap_GeneticParentsAndChildSelection(int numranks, float* ranks, int* parent
 
 int g_engineApiVersion;
 
+// Engines before API 12 list no files: the game goes without (no extra
+// .arena and .bot files, no Olympics boards rebuilt at map start).
+int trap_FS_GetFileList(const char* path, const char* extension, char* listbuf, int bufsize) {
+    if (g_engineApiVersion < GAME_API_FILE_LIST || !imports->trap_FS_GetFileList) {
+        if (bufsize > 0) {
+            listbuf[0] = '\0';
+        }
+        return 0;
+    }
+    return imports->trap_FS_GetFileList(path, extension, listbuf, bufsize);
+}
+
 qboolean trap_IsSteamAuthenticated(int clientNum) {
     if (g_engineApiVersion < GAME_API_STEAM_AUTH || !imports->trap_IsSteamAuthenticated) {
         return qfalse;
@@ -569,7 +581,6 @@ qboolean trap_AreasConnected(int area1, int area2) { (void)area1; (void)area2; r
 qboolean trap_GetEntityToken(char* buffer, int bufferSize) {
     return imports->trap_GetEntityToken(buffer, bufferSize);
 }
-int trap_FS_GetFileList(const char* path, const char* extension, char* listbuf, int bufsize) { (void)path; (void)extension; (void)listbuf; (void)bufsize; return 0; }
 int trap_FS_Seek(fileHandle_t f, long offset, int origin) { (void)f; (void)offset; (void)origin; return 0; }
 int trap_DebugPolygonCreate(int color, int numPoints, vec3_t* points) { (void)color; (void)numPoints; (void)points; return 0; }
 void trap_DebugPolygonDelete(int id) { (void)id; }

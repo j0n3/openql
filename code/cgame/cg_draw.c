@@ -4002,7 +4002,7 @@ static void CG_DrawOlympicsHud(void) {
 	if (!cgs.olympics || cg.showScores || cg.scoreBoardShowing || cg.showJoinMenu) {
 		return;
 	}
-	CG_OlympicsHudLine(CG_OlympicsCurrent(), line, sizeof(line));
+	CG_OlympicsHudLine(CG_OlympicsCurrent(), cgs.olympicsPhysics, line, sizeof(line));
 	if (!line[0]) {
 		return;
 	}

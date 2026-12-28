@@ -22,9 +22,12 @@ Foundation, Inc., 51 Franklin St, Fifth Floor, Boston, MA  02110-1301  USA
 #ifndef G_PUBLIC_H
 #define G_PUBLIC_H
 
-#define GAME_API_VERSION 11
+#define GAME_API_VERSION 12
 // Version 11 adds trap_IsSteamAuthenticated at the end of gameImport_t.
 #define GAME_API_STEAM_AUTH 11
+// Version 12 adds trap_FS_GetFileList at the end of gameImport_t (O-26: the
+// Olympics records are rebuilt from the player files at map start).
+#define GAME_API_FILE_LIST 12
 
 #define SVF_NOCLIENT 0x00000001
 
@@ -289,6 +292,9 @@ typedef struct {
 
      // API 11: Steam confirmed this client's ticket (only present when the engine reports >= 11)
      qboolean(*trap_IsSteamAuthenticated)(int clientNum);
+
+     // API 12: files in a directory, as FS_GetFileList (only present when the engine reports >= 12)
+     int     (*trap_FS_GetFileList)(const char *path, const char *extension, char *listbuf, int bufsize);
 
 } gameImport_t;
 

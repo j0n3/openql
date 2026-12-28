@@ -174,12 +174,38 @@ int main(void) {
     {
         char buf[64];
 
-        CG_OlympicsGametypeMap(qtrue, "Race", "Olympics Stadium (prototype)", buf, sizeof(buf));
+        CG_OlympicsGametypeMap(qtrue, "", "Race", "Olympics Stadium (prototype)", buf, sizeof(buf));
         assert(!strcmp(buf, "Olympics - Olympics Stadium (prototype)"));
-        CG_OlympicsGametypeMap(qfalse, "Race", "Olympics Stadium (prototype)", buf, sizeof(buf));
+        CG_OlympicsGametypeMap(qfalse, "", "Race", "Olympics Stadium (prototype)", buf, sizeof(buf));
         assert(!strcmp(buf, "Race - Olympics Stadium (prototype)"));
-        CG_OlympicsGametypeMap(qtrue, "Race", "x", buf, 6);
+        CG_OlympicsGametypeMap(qtrue, "", "Race", "x", buf, 6);
         assert(!strcmp(buf, "Olymp"));
+        /* O-26: with the physics the server runs; not off Olympics, nor when unknown */
+        CG_OlympicsGametypeMap(qtrue, "CPM", "Race", "Olympics Stadium", buf, sizeof(buf));
+        assert(!strcmp(buf, "Olympics CPM - Olympics Stadium"));
+        CG_OlympicsGametypeMap(qtrue, "VQ3", "Race", "Olympics Stadium", buf, sizeof(buf));
+        assert(!strcmp(buf, "Olympics VQ3 - Olympics Stadium"));
+        CG_OlympicsGametypeMap(qfalse, "CPM", "Race", "Olympics Stadium", buf, sizeof(buf));
+        assert(!strcmp(buf, "Race - Olympics Stadium"));
+        CG_OlympicsGametypeMap(qtrue, NULL, "Race", "Olympics Stadium", buf, sizeof(buf));
+        assert(!strcmp(buf, "Olympics - Olympics Stadium"));
+    }
+
+    /* O-26: the physics from the serverinfo, as players see it */
+    {
+        char phys[8];
+
+        CG_OlympicsPhysicsFromServerinfo("\\g_gametype\\2\\oly_enable\\1\\oly_physics\\cpm", phys, sizeof(phys));
+        assert(!strcmp(phys, "CPM"));
+        CG_OlympicsPhysicsFromServerinfo("\\oly_physics\\vq3\\g_gametype\\2", phys, sizeof(phys));
+        assert(!strcmp(phys, "VQ3"));
+        CG_OlympicsPhysicsFromServerinfo("\\oly_physics\\VQ3", phys, sizeof(phys));
+        assert(!strcmp(phys, "VQ3"));
+        /* a server from before O-26, or a value this cgame does not know: nothing */
+        CG_OlympicsPhysicsFromServerinfo("\\g_gametype\\2\\oly_enable\\1", phys, sizeof(phys));
+        assert(!strcmp(phys, ""));
+        CG_OlympicsPhysicsFromServerinfo("\\oly_physics\\vql", phys, sizeof(phys));
+        assert(!strcmp(phys, ""));
     }
 
     /* O-18: the HUD line, title and phase; nothing while idle or with no event */
@@ -188,38 +214,52 @@ int main(void) {
         char buf[64];
 
         CG_OlympicsParseCur("longjump\\m\\2\\1\\active\\Long jump", &cur);
-        CG_OlympicsHudLine(&cur, buf, sizeof(buf));
+        CG_OlympicsHudLine(&cur, "", buf, sizeof(buf));
         assert(!strcmp(buf, "Long jump - competition"));
         CG_OlympicsParseCur("longjump\\m\\2\\1\\practice\\Long jump", &cur);
-        CG_OlympicsHudLine(&cur, buf, sizeof(buf));
+        CG_OlympicsHudLine(&cur, "", buf, sizeof(buf));
         assert(!strcmp(buf, "Long jump - practice"));
         CG_OlympicsParseCur("sprint\\s\\3\\0\\intro\\Sprint", &cur);
-        CG_OlympicsHudLine(&cur, buf, sizeof(buf));
+        CG_OlympicsHudLine(&cur, "", buf, sizeof(buf));
         assert(!strcmp(buf, "Sprint - intro"));
         CG_OlympicsParseCur("sprint\\s\\3\\0\\podium\\Sprint", &cur);
-        CG_OlympicsHudLine(&cur, buf, sizeof(buf));
+        CG_OlympicsHudLine(&cur, "", buf, sizeof(buf));
         assert(!strcmp(buf, "Sprint - podium"));
         /* no title: the event's name */
         CG_OlympicsParseCur("sprint\\s\\3\\0\\active", &cur);
-        CG_OlympicsHudLine(&cur, buf, sizeof(buf));
+        CG_OlympicsHudLine(&cur, "", buf, sizeof(buf));
         assert(!strcmp(buf, "sprint - competition"));
         /* a phase this cgame does not know: the title alone */
         CG_OlympicsParseCur("sprint\\s\\3\\0\\overtime\\Sprint", &cur);
-        CG_OlympicsHudLine(&cur, buf, sizeof(buf));
+        CG_OlympicsHudLine(&cur, "", buf, sizeof(buf));
         assert(!strcmp(buf, "Sprint"));
         /* idle (between rounds), no event, Olympics off: no line */
         CG_OlympicsParseCur("sprint\\s\\3\\0\\idle\\Sprint", &cur);
-        CG_OlympicsHudLine(&cur, buf, sizeof(buf));
+        CG_OlympicsHudLine(&cur, "", buf, sizeof(buf));
         assert(!strcmp(buf, ""));
         CG_OlympicsParseCur("", &cur);
-        CG_OlympicsHudLine(&cur, buf, sizeof(buf));
+        CG_OlympicsHudLine(&cur, "", buf, sizeof(buf));
         assert(!strcmp(buf, ""));
-        CG_OlympicsHudLine(NULL, buf, sizeof(buf));
+        CG_OlympicsHudLine(NULL, "", buf, sizeof(buf));
         assert(!strcmp(buf, ""));
         /* cut to the buffer, never overflowed */
         CG_OlympicsParseCur("longjump\\m\\2\\1\\active\\Long jump", &cur);
-        CG_OlympicsHudLine(&cur, buf, 6);
+        CG_OlympicsHudLine(&cur, "", buf, 6);
         assert(!strcmp(buf, "Long "));
+        /* O-26: the physics after the phase; not on an idle round */
+        CG_OlympicsHudLine(&cur, "CPM", buf, sizeof(buf));
+        assert(!strcmp(buf, "Long jump - competition (CPM)"));
+        CG_OlympicsParseCur("sprint\\s\\3\\0\\intro\\Sprint", &cur);
+        CG_OlympicsHudLine(&cur, "VQ3", buf, sizeof(buf));
+        assert(!strcmp(buf, "Sprint - intro (VQ3)"));
+        CG_OlympicsHudLine(&cur, NULL, buf, sizeof(buf));
+        assert(!strcmp(buf, "Sprint - intro"));
+        CG_OlympicsParseCur("sprint\\s\\3\\0\\idle\\Sprint", &cur);
+        CG_OlympicsHudLine(&cur, "VQ3", buf, sizeof(buf));
+        assert(!strcmp(buf, ""));
+        CG_OlympicsParseCur("longjump\\m\\2\\1\\active\\Long jump", &cur);
+        CG_OlympicsHudLine(&cur, "CPM", buf, 12);
+        assert(!strcmp(buf, "Long jump -"));
     }
 
     /* O-18: Olympics flags are drawn where the game put them, not spun or

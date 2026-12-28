@@ -4,12 +4,15 @@
 // File: olympics/players/<steamid>.json (verified Steam ids)
 //       olympics/unverified/players/<steamid>.json (oly_requireSteamAuth 0)
 //       olympics/unverified/guid/<16 hex digits>.json (no Steam id: cl_guid)
-// Key:  <event>@<map or *>#r<rules version>-<physics hash>
+// Key:  <event>@<map or *>#r<rules version>-<physics>-<rules hash>
+//       ("longjump@*#r3-cpm-1a2b3c4d"; before O-26 there was no <physics>:
+//       OLYR_SetMigration files those keys under the physics they were made with)
 
 #include "g_local.h"
 #include "g_json.h"
 #include "g_olympics.h"
 #include "g_olympics_json.h"
+#include "g_olympics_physics.h"
 
 #define OLYR_MAX_PB       128
 #define OLYR_MAX_BOARDS   128
@@ -42,6 +45,10 @@ static int olyNumBoards[OLY_NUM_POOLS];
 static qboolean olyBoardsFullWarned;
 
 static olyPlayerFile_t olyFile;
+
+// O-26: keys ending in "-<from>" (made before O-26) become "-<to>"
+static char olyMigrateFrom[16];
+static char olyMigrateTo[32];
 static char olyFileBuf[OLYR_FILE_MAX + 1];
 
 static const char *OLYR_Dir(olyPool_t pool) {
@@ -322,11 +329,50 @@ static int OLYR_BoardInsert(olyPool_t pool, const char *key, uint64_t steamId, c
     return pos;
 }
 
+void OLYR_SetMigration(const char *fromHash, const char *toRules) {
+    Q_strncpyz(olyMigrateFrom, fromHash ? fromHash : "", sizeof(olyMigrateFrom));
+    Q_strncpyz(olyMigrateTo, toRules ? toRules : "", sizeof(olyMigrateTo));
+}
+
+// Gives a player's marks from before O-26 their new keys. A mark whose new
+// key the file already has is merged into it: the better score (with its
+// date) stays, the attempts add up. Returns how many marks it moved.
+static int OLYR_MigrateFile(olyPlayerFile_t *pf) {
+    char key[OLY_KEY_LEN];
+    int i, moved = 0;
+
+    if (!olyMigrateFrom[0]) {
+        return 0;
+    }
+    for (i = 0; i < pf->numPB; i++) {
+        olyPB_t *pb = &pf->pb[i], *to;
+
+        if (!OLY_MigrateKey(pb->key, olyMigrateFrom, olyMigrateTo, key, sizeof(key))) {
+            continue;
+        }
+        moved++;
+        to = OLYR_FindPB(pf, key, qfalse);
+        if (!to) {
+            Q_strncpyz(pb->key, key, sizeof(pb->key));
+            continue;
+        }
+        if (OLYR_Better(key, pb->score, to->score)) {
+            to->score = pb->score;
+            Q_strncpyz(to->date, pb->date, sizeof(to->date));
+        }
+        to->attempts += pb->attempts;
+        memmove(pb, pb + 1, (pf->numPB - i - 1) * sizeof(olyPB_t));
+        pf->numPB--;
+        i--;
+    }
+    return moved;
+}
+
 static void OLYR_RebuildPool(olyPool_t pool) {
     static char list[OLYR_LIST_MAX];
     const char *dir = OLYR_Dir(pool);
     char *name;
-    int numFiles, i, j, players = 0;
+    int numFiles, i, j, players = 0, migrated = 0, migratedFiles = 0;
 
     olyNumBoards[pool] = 0;
     numFiles = trap_FS_GetFileList(dir, ".json", list, sizeof(list));
@@ -337,6 +383,13 @@ static void OLYR_RebuildPool(olyPool_t pool) {
         uint64_t steamId = OLYR_IdFromFileName(pool, name);
 
         if (steamId && OLYR_Load(pool, steamId, &olyFile) == OLYR_FILE_OK) {
+            int moved = OLYR_MigrateFile(&olyFile);
+
+            if (moved) {
+                OLYR_Save(pool, &olyFile);
+                migrated += moved;
+                migratedFiles++;
+            }
             players++;
             for (j = 0; j < olyFile.numPB; j++) {
                 OLYR_BoardInsert(pool, olyFile.pb[j].key, olyFile.steamId, olyFile.lastName,
@@ -349,6 +402,11 @@ static void OLYR_RebuildPool(olyPool_t pool) {
         G_Printf("olympics: %d %s player files, %d record keys\n", players,
                  pool == OLY_POOL_VERIFIED ? "verified" : pool == OLY_POOL_GUID ? "guid" : "unverified",
                  olyNumBoards[pool]);
+    }
+    if (migrated) {
+        G_Printf("olympics: %d marks from before O-26 in %d %s player files now keyed %s\n", migrated,
+                 migratedFiles, pool == OLY_POOL_VERIFIED ? "verified" : pool == OLY_POOL_GUID ? "guid" : "unverified",
+                 olyMigrateTo);
     }
 }
 

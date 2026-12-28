@@ -2,7 +2,7 @@
 # Olympics verdict: game modules build, records regression test, stadium map
 # builds without leaks, and a smoke test loads the map in a dedicated engine
 # (no window), steps through every event and runs whole rounds, then again
-# with the map's station file taken out. Run from anywhere:
+# with the map's station file taken out, and with VQ3 physics (O-26). Run from anywhere:
 #   misc/olympics/check.sh              (Q3MAP2, BSPC and QL_BASEPATH as in
 #                                        build_stadium.sh: netradiant-custom's
 #                                        q3map2 and mbspc by default)
@@ -132,8 +132,15 @@ if [ -z "$SKIP_SMOKE" ]; then
     echo "== smoke"
     SMOKE_BOT=$bot SMOKE_LOG="$log/smoke.log" misc/olympics/smoke.sh "$pk3" > "$log/smoke.out" 2>&1 ||
         { cat "$log/smoke.out"; echo "FAIL: smoke test, see $log/smoke.log"; exit 1; }
-    grep "^  bots:" "$log/smoke.out" || true
+    grep -E "^  (bots|physics):" "$log/smoke.out" || true
     tail -1 "$log/smoke.out"
+    echo "== smoke with VQ3 physics"
+    # O-26: the same run on a VQ3 server (the one above runs the default, CPM)
+    SMOKE_PHYSICS=vq3 SMOKE_BOT=$bot SMOKE_LOG="$log/smoke-vq3.log" misc/olympics/smoke.sh "$pk3" \
+        > "$log/smoke-vq3.out" 2>&1 ||
+        { cat "$log/smoke-vq3.out"; echo "FAIL: smoke test with VQ3 physics, see $log/smoke-vq3.log"; exit 1; }
+    grep -E "^  (bots|physics):" "$log/smoke-vq3.out" || true
+    tail -1 "$log/smoke-vq3.out"
     echo "== smoke without stations"
     # the same map with its station file taken out: the mode must say so
     nost=$root/build/olympics-map/nostations

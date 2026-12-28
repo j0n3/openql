@@ -518,6 +518,7 @@ void CG_ParseServerinfo(void) {
 
     cgs.gametype = atoi(Info_ValueForKey(info, "g_gametype"));
     cgs.olympics = CG_OlympicsFromServerinfo(info);
+    CG_OlympicsPhysicsFromServerinfo(info, cgs.olympicsPhysics, sizeof(cgs.olympicsPhysics));
     cgs.ioqlServer = !Q_stricmp(Info_ValueForKey(info, "com_gamename"), PRODUCT_NAME);
     version = Info_ValueForKey(info, "version");
     cgs.ioqlVersion = Q_stricmpn(version, PRODUCT_NAME " v", sizeof(PRODUCT_NAME " v") - 1) ? 0 : BG_IoqlVersion(version + sizeof(PRODUCT_NAME " v") - 1);
