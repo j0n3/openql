@@ -724,4 +724,90 @@ static ID_INLINE qboolean OLY_TouchBegins(qboolean touching, qboolean wasTouchin
     return touching && !wasTouching;
 }
 
+// O-32, the aim events (g_oly_ev_aim.c): their pure rules.
+#define OLY_AIM_FLICK_MISS     500    // flick rail: ms added per shot that hits nothing
+#define OLY_AIM_FLICK_LETGO    1000   // ... per target let go (it hid again unhit)
+#define OLY_AIM_RUNRAIL_LEFT   3000   // run and rail: ms added per target still up at the finish
+#define OLY_AIM_ROCKET_RADIUS  120.0f // moving target: a rocket scores within this of the ball
+#define OLY_AIM_ROCKET_POINTS  10000  // ... and this much (thousandths: 10 points) on it
+
+static ID_INLINE int OLY_AimFlickPenalty(int misses, int letGo) {
+    return (misses > 0 ? misses * OLY_AIM_FLICK_MISS : 0) + (letGo > 0 ? letGo * OLY_AIM_FLICK_LETGO : 0);
+}
+
+static ID_INLINE int OLY_AimRunRailPenalty(int left) {
+    return left > 0 ? left * OLY_AIM_RUNRAIL_LEFT : 0;
+}
+
+// Moving target: a rocket's points (thousandths) from how far from the
+// ball's surface it went off: all of them on it, none at the radius.
+static ID_INLINE int OLY_AimRocketPoints(float dist) {
+    if (dist <= 0) {
+        return OLY_AIM_ROCKET_POINTS;
+    }
+    if (dist >= OLY_AIM_ROCKET_RADIUS) {
+        return 0;
+    }
+    return (int)(OLY_AIM_ROCKET_POINTS * (1.0f - dist / OLY_AIM_ROCKET_RADIUS) + 0.5f);
+}
+
+// Lightning tracking: the share of the time on target, as a mark
+// (thousandths of a percent): cells that hit out of the cells the gun fires
+// in that time (one every refire ms), so not firing counts as off target.
+static ID_INLINE int OLY_AimTrackShare(int hits, int durationMs, int refireMs) {
+    if (durationMs <= 0 || refireMs <= 0) {
+        return 0;
+    }
+    return OLY_Accuracy(hits, durationMs / refireMs);
+}
+
+// The yaw (degrees, 0 to 360) from a to b.
+static ID_INLINE float OLY_AimYawTo(const float *a, const float *b) {
+    float yaw = (float)(atan2(b[1] - a[1], b[0] - a[0]) * 180.0 / M_PI);
+
+    return yaw < 0 ? yaw + 360.0f : yaw;
+}
+
+// Down a range: how far p is from start along yaw (degrees), on the ground.
+static ID_INLINE float OLY_AimRangeDist(const float *start, float yaw, const float *p) {
+    double r = yaw * M_PI / 180.0;
+
+    return (float)((p[0] - start[0]) * cos(r) + (p[1] - start[1]) * sin(r));
+}
+
+// Flick rail: the next target to show, drawn with r (0 to 1) from the ones
+// not used yet (bits of used) at least apart degrees of yaw from the last
+// one (prev, -1: none); when none is that far, from any not used. -1: all
+// used.
+static ID_INLINE int OLY_AimFlickNext(const float *yaws, int n, int used, int prev, float apart, float r) {
+    int pass, k, count, pick;
+
+    if (r < 0) {
+        r = 0;
+    }
+    for (pass = 0; pass < 2; pass++) {
+        count = 0;
+        for (k = 0; k < n && k < 31; k++) {
+            float d = prev >= 0 ? (float)fabs(fmod(yaws[k] - yaws[prev] + 540.0, 360.0) - 180.0) : 360.0f;
+
+            count += !(used & (1 << k)) && (pass || d >= apart);
+        }
+        if (!count) {
+            continue;
+        }
+        pick = (int)(r * count);
+        if (pick >= count) {
+            pick = count - 1;
+        }
+        for (k = 0; k < n && k < 31; k++) {
+            float d = prev >= 0 ? (float)fabs(fmod(yaws[k] - yaws[prev] + 540.0, 360.0) - 180.0) : 360.0f;
+
+            if (!(used & (1 << k)) && (pass || d >= apart) && pick-- == 0) {
+                return k;
+            }
+        }
+    }
+    return -1;
+}
+
 #endif

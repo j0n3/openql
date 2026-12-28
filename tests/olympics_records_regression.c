@@ -1280,6 +1280,53 @@ int main(void) {
     assert(!(OLY_FLAG_WHITE & (OLY_FLAG_NOPEDESTAL | OLY_FLAG_STATIC | OLY_FLAG_OPAQUE)));
     assert(OLY_FLAG_GENERIC1 <= 0xff && OLY_LANDMARK_GENERIC1 <= 0xff);  // generic1 is 8 bits on the wire
 
+    // O-32, the aim events: their pure rules (g_oly_ev_aim.c)
+    {
+        float yaws[16], start[3] = {0, 0, 24}, p[3];
+        int k, used = 0, prev = -1;
+
+        // flick rail: 0.5 s a shot that hits nothing, 1 s a target let go, on a time
+        assert(OLY_AimFlickPenalty(0, 0) == 0 && OLY_AimFlickPenalty(3, 0) == 1500);
+        assert(OLY_AimFlickPenalty(2, 1) == 2000 && OLY_AimFlickPenalty(-1, -1) == 0);
+        assert(OLY_PenaltyTime(14250, OLY_AimFlickPenalty(1, 1)) == 15750);
+        // run and rail: 3 s a target still up at the finish
+        assert(OLY_AimRunRailPenalty(0) == 0 && OLY_AimRunRailPenalty(8) == 24000);
+        // moving target: 10 points on the ball, none at 120 units, linear between
+        assert(OLY_AimRocketPoints(0) == 10000 && OLY_AimRocketPoints(-5) == 10000);
+        assert(OLY_AimRocketPoints(60) == 5000 && OLY_AimRocketPoints(12) == 9000);
+        assert(OLY_AimRocketPoints(120) == 0 && OLY_AimRocketPoints(500) == 0);
+        // lightning tracking: cells that hit out of those 10 s of fire make (one each 50 ms)
+        assert(OLY_AimTrackShare(200, 10000, 50) == 100000);
+        assert(OLY_AimTrackShare(150, 10000, 50) == 75000);
+        assert(OLY_AimTrackShare(250, 10000, 50) == 100000);  // never above 100 %
+        assert(OLY_AimTrackShare(0, 10000, 50) == 0 && OLY_AimTrackShare(10, 0, 50) == 0);
+        // long rail: distance down the range, whatever the target's offset sideways
+        p[0] = 160, p[1] = 768, p[2] = 50;
+        assert(fabsf(OLY_AimRangeDist(start, 90, p) - 768) < 0.01f);
+        p[0] = 300, p[1] = -40;
+        assert(fabsf(OLY_AimRangeDist(start, 0, p) - 300) < 0.01f);
+        assert(fabsf(OLY_AimYawTo(start, p) - (360 - 7.595f)) < 0.01f);
+        p[0] = 0, p[1] = 100;
+        assert(fabsf(OLY_AimYawTo(start, p) - 90) < 0.01f);
+        // flick rail: 10 draws from the 16 places, never one twice, each at least
+        // 40 degrees from the last while any such place is left
+        for (k = 0; k < 16; k++) {
+            yaws[k] = 90 - 75 + 10 * k;
+        }
+        for (k = 0; k < 10; k++) {
+            int i = OLY_AimFlickNext(yaws, 16, used, prev, 40, (float)((k * 7919) % 100) / 100.0f);
+
+            assert(i >= 0 && i < 16 && !(used & (1 << i)));
+            assert(prev < 0 || fabsf(yaws[i] - yaws[prev]) >= 40);
+            used |= 1 << i;
+            prev = i;
+        }
+        // when nothing far enough is left, any place not used yet; -1 when all are used
+        assert(OLY_AimFlickNext(yaws, 16, 0xffff & ~(1 << 5), 4, 40, 0.5f) == 5);
+        assert(OLY_AimFlickNext(yaws, 16, 0xffff, 4, 40, 0.5f) == -1);
+        assert(OLY_AimFlickNext(yaws, 16, 0, -1, 40, 0.999f) == 15 && OLY_AimFlickNext(yaws, 16, 0, -1, 40, 0) == 0);
+    }
+
     printf("olympics records: all checks passed (%s)\n", root);
     return 0;
 }
