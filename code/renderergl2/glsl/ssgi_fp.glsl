@@ -5,9 +5,12 @@
 // The gather runs at half resolution (a quarter at r_ssgiQuality 0), the
 // low resolution below.
 //
-// PASS_HOT      low resolution, into the alpha of the lit frame: the light the
-//               red-hot texels (lava) send on top of their colour.  The mips
-//               then average it, so it is judged once, at full detail.
+// PASS_HOT      low resolution: the lit frame, with anything not finite or
+//               below zero taken out (R-04), and in its alpha the light the
+//               emitters send on top of their colour: red-hot texels (lava)
+//               and texels near white on screen (fire, lamps), both judged
+//               without last frame's bounce.  The mips then average it, so
+//               it is judged once, at full detail.
 // PASS_GEO      low resolution: the view distance (the nearest of a 2x2 of
 //               the scene depth) and the view space normal rebuilt from
 //               the depth, on each axis from the neighbour closest in depth.
@@ -109,7 +112,7 @@ float ScreenExposure()
 #define EMISSIVE 3.0
 
 // How much an emitter near white sends on top of its colour, from its
-// luminance on screen (see Emission).
+// luminance on screen (PASS_HOT).
 float NearWhite(float luma)
 {
 	return EMISSIVE * smoothstep(0.4, 0.9, luma) / max(luma, 1.0);
@@ -138,17 +141,37 @@ float NearWhite(float luma)
 // corner it stands in glows.  So the level is what is left of its red without
 // last frame's bounce (all of it, where the surface took its colour's share),
 // which never grows with it.
+//
+// R-04: the same holds for what looks near white.  Judged in the trace, with
+// the bounce in it, a wall the bounce lit close to white sent three times its
+// colour, lit its neighbours close to white in turn, and in a few frames a
+// whole stretch of the blue barrier of oly_stadium, or the grass around a
+// start box, burned white or yellow green.  So it is judged here too, on the
+// colour without last frame's bounce.
+//
+// Out alpha: the extra light of either, in units of the brightest channel of
+// the frame there (red, for something red-hot: the trace takes its hue).
 void main()
 {
 	float exposure = max(ScreenExposure(), 1e-4);
-	vec3 c = clamp(texture(u_Input, u_Params.xy + var_TexCoords * u_Params.zw).rgb * exposure, 0.0, MAX_LIGHT);
+	// R-04: one NaN or Inf texel of the frame spreads through every mip over
+	// it, and the gather's min() turns NaN into MAX_LIGHT on some drivers: a
+	// patch lit at 32 times white.  What is not a finite light gives none.
+	vec3 frame = texture(u_Input, u_Params.xy + var_TexCoords * u_Params.zw).rgb;
+	if (any(isnan(frame)) || any(isinf(frame)))
+		frame = vec3(0.0);
+	frame = max(frame, vec3(0.0));
+	vec3 c = clamp(frame * exposure, 0.0, MAX_LIGHT);
 	float red = max(c.r, 1e-4);
 	float hot = (1.0 - smoothstep(0.2, 0.35, c.g / red)) * smoothstep(0.0, 0.06, (c.g - c.b) / red);
-	float level = max(c.r - u_Params2.z * texture(u_Light, var_TexCoords).r * exposure, 0.0);
+	// what the pixel shows without last frame's bounce
+	vec3 own = max(c - u_Params2.z * texture(u_Light, var_TexCoords).rgb * exposure, vec3(0.0));
+	float level = own.r;
 	float send = EMISSIVE_HOT * hot * smoothstep(0.3, 0.7, level) / max(level, 1.0);
+	float white = NearWhite(dot(own, vec3(0.299, 0.587, 0.114)));
 
-	// in units of the red channel of the frame
-	out_Color = vec4(0.0, 0.0, 0.0, max(send - NearWhite(dot(c, vec3(0.299, 0.587, 0.114))), 0.0) * level / exposure);
+	// rgb the frame, cleaned; a the emitters' extra, in the frame's units
+	out_Color = vec4(frame, max(send * level, white * max(own.r, max(own.g, own.b))) / exposure);
 }
 #endif
 
@@ -207,15 +230,14 @@ void main()
 
 // How much of its colour a pixel of the frame sends, from its brightness on
 // screen.  Dim pixels send less: what the bounce itself lit in a dark corner
-// feeds little back into the next frame.  Pixels near white on screen (fire,
-// explosions, lamps) send more, as emitters do: the bounce is of them.  Lava
-// gets its share from PASS_HOT.
-// The part that grows with the light never passes 1 and the extra is
-// bounded, so the loop through the next frame stays below the strength
-// times the albedo.
+// feeds little back into the next frame.  Emitters (fire, explosions, lamps
+// near white on screen, and lava) send more: that extra comes from PASS_HOT,
+// judged without the bounce (R-04).
+// This part never passes 1 and the extra does not grow with the bounce, so
+// the loop through the next frame stays below the strength times the albedo.
 float Emission(float luma)
 {
-	return luma / (luma + 0.05) + NearWhite(luma);
+	return luma / (luma + 0.05);
 }
 
 // GTAO's cosine weighted arc between the view vector and the angle h (in
@@ -335,8 +357,8 @@ void main()
 				float lod = log2(max(spacing, 1.0));
 				vec4 lit = textureLod(u_Light, suv, lod);
 				vec3 L = min(lit.rgb, vec3(maxLight));
-				// the red-hot texels' light has their red and the hue around them
-				vec3 hot = L * (lit.a / max(L.r, 1e-4));
+				// the emitters' extra (PASS_HOT) has the hue around them
+				vec3 hot = L * (lit.a / max(max(L.r, L.g), max(L.b, 1e-4)));
 				L = L * Emission(dot(L, vec3(0.299, 0.587, 0.114)) * exposure) + hot;
 
 				sliceLight += L * (max(arcH - arcNew, 0.0) * facing * smoothstep(0.0, 0.06, edge));
