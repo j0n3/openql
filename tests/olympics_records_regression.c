@@ -809,6 +809,99 @@ static void TestMarkRules(void) {
     }
 }
 
+// O-29, course events: the pure rules of the 200 m (no jumps), the slalom
+// (gates beside the poles, touches) and the obstacle course (falls and
+// checkpoints), with the stadium's numbers (venues/circuit.py).
+
+// Walks from a to b in 8 u steps through a course's gates; returns the gates missed.
+static int WalkGates(const olyGate_t *gates, int n, int *next, const float *a, const float *b) {
+    float p[3], q[3];
+    int k, steps, missed = 0;
+
+    steps = (int)(sqrtf((b[0] - a[0]) * (b[0] - a[0]) + (b[1] - a[1]) * (b[1] - a[1])) / 8) + 1;
+    VectorCopy(a, p);
+    for (k = 1; k <= steps; k++) {
+        q[0] = a[0] + (b[0] - a[0]) * k / steps;
+        q[1] = a[1] + (b[1] - a[1]) * k / steps;
+        q[2] = a[2] + (b[2] - a[2]) * k / steps;
+        missed += OLY_GateStep(gates, n, next, p, q);
+        VectorCopy(q, p);
+    }
+    return missed;
+}
+
+static void TestCourseEvents(void) {
+    olyGate_t slalom[10];
+    float a[3], b[3];
+    int k, next, missed;
+
+    // 200 m: a jump is going up off the ground; a step down or up is not
+    CHECK("run: a jump", OLY_RunJumped(qfalse, 270));
+    CHECK("run: on the ground", !OLY_RunJumped(qtrue, 270));
+    CHECK("run: walking off an edge", !OLY_RunJumped(qfalse, -120));
+    CHECK("run: a small bump", !OLY_RunJumped(qfalse, OLY_RUN_JUMP_VZ));
+
+    // slalom: 10 poles on x 3584, every 384 from y 7808; gates 128 west and
+    // east by turns, 120 either side
+    for (k = 0; k < 10; k++) {
+        slalom[k].origin[0] = 3584 + (k % 2 ? 128 : -128);
+        slalom[k].origin[1] = 7808 + 384 * k;
+        slalom[k].origin[2] = 24;
+        slalom[k].yaw = 90;
+        slalom[k].width = 120;
+        slalom[k].height = 0;
+    }
+    // weaving through each gate's middle: none missed
+    next = missed = 0;
+    VectorSet(a, 3584, 7296, 24);
+    for (k = 0; k < 10; k++) {
+        VectorCopy(slalom[k].origin, b);
+        missed += WalkGates(slalom, 10, &next, a, b);
+        VectorCopy(b, a);
+        b[1] += 1;  // a step past the gate's line
+        missed += WalkGates(slalom, 10, &next, a, b);
+        VectorCopy(b, a);
+    }
+    VectorSet(b, 3584, 11776, 24);
+    missed += WalkGates(slalom, 10, &next, a, b);
+    CHECK("slalom: weaving misses no gate", missed == 0 && next == 10);
+    // straight down the east side: every west gate is missed, 10 s
+    next = 0;
+    VectorSet(a, 3584 + 128, 7296, 24);
+    VectorSet(b, 3584 + 128, 11776, 24);
+    missed = WalkGates(slalom, 10, &next, a, b);
+    CHECK("slalom: straight down one side misses 5", missed == 5 && next == 10);
+    CHECK("slalom: 5 missed gates cost 10 s", OLY_PenaltyTime(14000, missed * OLY_SLALOM_PENALTY) == 24000);
+    // straight down the west edge of the lane, 248 out: still beside the east gates
+    next = 0;
+    VectorSet(a, 3584 - 248, 7296, 24);
+    VectorSet(b, 3584 - 248, 11776, 24);
+    CHECK("slalom: the lane's edge misses 5", WalkGates(slalom, 10, &next, a, b) == 5);
+    // a touch counts once, when it begins
+    CHECK("slalom: a touch begins", OLY_TouchBegins(qtrue, qfalse));
+    CHECK("slalom: rubbing along is the same touch", !OLY_TouchBegins(qtrue, qtrue));
+    CHECK("slalom: no touch", !OLY_TouchBegins(qfalse, qtrue) && !OLY_TouchBegins(qfalse, qfalse));
+
+    // obstacles: the deck is 120 over the pit (a standing origin of 144);
+    // in the pit (24) is a fall, a 40 u step down is not; in the air is not yet
+    CHECK("obstacles: in the pit", OLY_FellOff(qtrue, 24, 144));
+    CHECK("obstacles: falling, not landed", !OLY_FellOff(qfalse, 24, 144));
+    CHECK("obstacles: on the deck", !OLY_FellOff(qtrue, 144, 144));
+    CHECK("obstacles: a step down", !OLY_FellOff(qtrue, 104, 144));
+    CHECK("obstacles: back to the start's checkpoint", OLY_LastCheckpoint(0) == -1);
+    CHECK("obstacles: back to the last gate passed", OLY_LastCheckpoint(3) == 2);
+    // the tunnel's gate: 48 wide inside, 24 above and below a standing origin
+    {
+        const olyGate_t tunnel = {{4352, 10720, 144}, 90, 48, 24};
+
+        VectorSet(a, 4352, 10700, 144);
+        VectorSet(b, 4352, 10740, 144);
+        CHECK("obstacles: through the tunnel", OLY_GateCross(&tunnel, a, b) == OLY_GATE_PASSED);
+        a[2] = b[2] = 144 + 128;
+        CHECK("obstacles: over the tunnel misses it", OLY_GateCross(&tunnel, a, b) == OLY_GATE_WIDE);
+    }
+}
+
 // O-30, the movement jumps: their pure rules (g_oly_ev_jump.c)
 static void TestMoveJumpRules(void) {
     olyGate_t pads[5], plats[3];
@@ -905,6 +998,7 @@ int main(void) {
     assert(mkdtemp(root));
 
     TestMarkRules();
+    TestCourseEvents();  // O-29
     OLYR_Init();  // empty directory: no boards
 
     // first mark: personal best and server record
