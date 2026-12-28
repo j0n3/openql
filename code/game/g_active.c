@@ -486,7 +486,7 @@ void ClientTimerActions(gentity_t* ent, int msec) {
             } else {
                 countDown = !armor_tiered.integer && client->ps.stats[STAT_RUNE] != 1;
             }
-            if (countDown) {
+            if (countDown && OLY_ArmorTicksDown(ent)) {
                 client->ps.stats[STAT_ARMOR]--;
                 ent->s.armor = client->ps.stats[STAT_ARMOR];
             }

@@ -91,6 +91,16 @@ void OLY_KeepLoadout(gentity_t *ent, olyClient_t *oc) {
     }
 }
 
+// O-37: whether this client's armour over max health ticks down this
+// second. During an attempt the event's loadout armour holds (between
+// attempts OLY_KeepLoadout refills it anyway); outside Olympics it does.
+qboolean OLY_ArmorTicksDown(gentity_t *ent) {
+    qboolean attempt = OLY_Enabled() && ent && ent->client && OLY_Live() && oly.event &&
+                       olyClients[ent - g_entities].state > ATT_ARMED;
+
+    return OLY_ArmorDecays(attempt, ent->client->ps.stats[STAT_ARMOR], attempt ? OLY_Loadout()->armor : 0);
+}
+
 qboolean OLY_ForceFallDamage(gentity_t *ent) {
     return OLY_Enabled() && ent && ent->client && OLY_Live() && oly.event && oly.event->loadout.fallDamage;
 }
