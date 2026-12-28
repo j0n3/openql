@@ -166,6 +166,9 @@ static void OLY_RocketLong(gentity_t *ent, olyClient_t *oc, qboolean onGround, f
         }
     } else if (oc->leftGround) {
         OLY_WpnLanding(ent, oc, oc->rocketLift, "the rocket did not push you");
+    } else if (OLY_LineDist(&oly.station.mark, ent->client->ps.origin) >= 0) {
+        // walked over the line waiting for the rocket: no run-up past it
+        OLY_WpnJumpFoul(ent, oc, "stepped on the line", 0, qfalse);
     } else if (level.time - oc->startTime > OLY_WPN_LIFT_WAIT) {
         OLY_ResetAttempt(oc);
         OLY_CenterPrint(ent - g_entities, "The rocket did not lift you\nStand still at the flag again");
