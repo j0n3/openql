@@ -164,7 +164,7 @@ check_errors() {
     if grep -q -E "SDL using driver|GL_RENDERER|Initializing OpenGL|Initializing Renderer" "$log"; then
         fail "the engine started a renderer: a window may have opened"
     fi
-    if grep -n -E "^\*\*\*\*\*\*|^ERROR:|Sys_Error|Segmentation|usage: oly_event|olympics: (could not parse|unknown event|brief of)|has a bad size|olympics is not enabled" "$log" > "$tmp/err"; then
+    if grep -n -E "^\*\*\*\*\*\*|^ERROR:|Sys_Error|Segmentation|usage: oly_event|olympics: (could not parse|unknown event|bad event|event [a-z0-9_]+ has no station on this map)|has a bad size|olympics is not enabled" "$log" > "$tmp/err"; then
         fail "error in the console: $(head -1 "$tmp/err")"
     fi
     # noise a dedicated Olympics server must not print (O-10, O-11, O-14):

@@ -13,6 +13,8 @@
 # The smoke test runs a third time with a planted error, to prove it can fail,
 # then with the real Steam Quake Live configs (O-17; skipped without a Steam
 # path), and once more with a planted bad Steam config, to prove that can fail.
+# O-28: every event in the tables has a brief, rules (and howto) that fit the
+# chat lines and, when it needs one, a station in the stadium's station file.
 # Prints "OLYMPICS CHECK OK" at the end, or stops at the first failure.
 set -e
 root=$(cd "$(dirname "$0")/../.." && pwd)
@@ -134,6 +136,14 @@ if [ -z "$SKIP_SMOKE" ]; then
         { cat "$log/smoke.out"; echo "FAIL: smoke test, see $log/smoke.log"; exit 1; }
     grep -E "^  (bots|physics):" "$log/smoke.out" || true
     tail -1 "$log/smoke.out"
+    # O-28: every event explains itself (brief, rules, howto within the chat
+    # lines), and every event that needs a station has one in the stadium's
+    # station file. The game checks its event tables at map start; smoke.sh
+    # fails on its "bad event" and "has no station" lines.
+    events=$(grep -E "^olympics: [0-9]+ events checked, " "$log/smoke.log" | tail -1)
+    echo "$events" | grep -q -E "^olympics: [0-9]+ events checked, 0 with bad texts, 0 without a station here\$" ||
+        { echo "FAIL: the event tables: ${events:-no \"events checked\" line} (see $log/smoke.log)"; exit 1; }
+    echo "  $(echo "$events" | sed 's/^olympics: //')"
     echo "== smoke with VQ3 physics"
     # O-26: the same run on a VQ3 server (the one above runs the default, CPM)
     SMOKE_PHYSICS=vq3 SMOKE_BOT=$bot SMOKE_LOG="$log/smoke-vq3.log" misc/olympics/smoke.sh "$pk3" \
