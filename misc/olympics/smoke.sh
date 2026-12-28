@@ -73,6 +73,8 @@ else
         flickrail runrail skeet lgtrack rocketmove raildist flyingtarget"}
     rounds=${SMOKE_ROUNDS:-"longjump:clock sprint:next icefall:next"}
 fi
+# O-30: the movement jumps, in the park's jump venue
+[ -z "$SMOKE_EVENTS" ] && [ "$stations" != 0 ] && events="$events circlejump rampjump trampoline drop"
 log=${SMOKE_LOG:-$root/build/olympics-check/smoke.log}
 [ "$SMOKE_BOT" = 0 ] && SMOKE_BOT=
 steam=${SMOKE_STEAM:-}
@@ -591,6 +593,31 @@ elif [ -n "$SMOKE_BOT" ]; then
             e == "runrail" && ($5 < 24000 + 5000 || $5 > 24000 + 15000) { exit 1 }  # 64 m and 8 x 3 s' ||
             fail "a bot's $aim mark is out of range: $(grep -E "$mark" "$log" | tail -1)"
         echo "  bots: $aim $(grep -E "$mark" "$log" | tail -1 | awk '{ print $6, $5 }')"
+        send "oly_next"
+    done
+    # O-30: the movement jumps. The pilots walk from the spawns to the start
+    # flag and stand still to arm. Circle jump: a plain run of 2 m and a jump
+    # at the line; ramp jump: up the ramp, a jump near its top edge;
+    # trampolines: onto the first pad, then steer each throw onto the next
+    # pad and the last onto the target; drop: walk off toward the next
+    # platform and steer down onto it (falls hurt here).
+    wait_s=60
+    for mj in circlejump rampjump trampoline drop; do
+        mark="^Olympics: mark $mj active [0-9]+ (Sarge|Grunt)\$"
+        b_mark=$(count "$mark")
+        b_active=$(count "^Olympics: active $mj \\(")
+        send "oly_event $mj"
+        send "oly_next"
+        send "oly_next"
+        wait_for "^Olympics: active $mj \\(" $((b_active + 1)) "$mj with the bots"
+        wait_for "$mark" $((b_mark + 1)) "a $mj mark from a bot (O-30)"
+        grep -E "$mark" "$log" | tail -1 | awk -v e="$mj" '
+            e == "circlejump" && ($5 < 3000 || $5 > 8000) { exit 1 }   # a plain standing jump: 6.75 m at most
+            e == "rampjump" && ($5 < 5000 || $5 > 25000) { exit 1 }    # from a 6 m edge at running speed
+            e == "trampoline" && ($5 < 1000 || $5 > 10000) { exit 1 }  # 1 to 10 points
+            e == "drop" && ($5 < 1000 || $5 > 8000) { exit 1 }         # 1 to 8 levels' ||
+            fail "a bot's $mj mark is out of range: $(grep -E "$mark" "$log" | tail -1)"
+        echo "  bots: $mj $(grep -E "$mark" "$log" | tail -1 | awk '{ print $6, $5 }')"
         send "oly_next"
     done
     wait_s=20

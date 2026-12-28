@@ -453,7 +453,6 @@ typedef struct {
     int prevPad;      // trampolines: the jump pad touched last frame (entity number, 0: none)
     int nextPad;      // trampolines: the pad due next (0 to the station's gates)
     int level;        // drop: the platform stood on (0: the top)
-    int startHealth;  // drop: health when the try started
 } mjClient_t;
 
 static mjClient_t mjClients[MAX_CLIENTS];
@@ -743,11 +742,12 @@ static void MJ_Drop(gentity_t *ent, olyClient_t *oc, qboolean onGround, float hs
             oc->state = ATT_RUNNING;
             oc->startTime = level.time;
             mc->level = 0;
-            mc->startHealth = cl->ps.stats[STAT_HEALTH];
         }
         break;
     case ATT_RUNNING:
-        hurt = cl->ps.stats[STAT_HEALTH] < mc->startHealth;
+        // a fall that cost health during this try (not health dropping: with a
+        // handicap it ticks down to the lower maximum on its own)
+        hurt = cl->lasthurt_mod[0] == MOD_FALLING && cl->lasthurt_time[0] >= oc->startTime;
         if (onGround && !oc->wasOnGround) {
             switch (OLY_DropLanding(oly.station.gates, n, mc->level, cl->ps.origin, oly.station.start.origin[2])) {
             case OLY_DROP_NEXT:
