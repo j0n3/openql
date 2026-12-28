@@ -412,6 +412,18 @@ Weapons with infinite ammo unless said; only your own shots count. Code in `g_ol
 - **Team time trial (`teamtrial`):** the team runs the course; the time of the last one in counts.
 - Needs teams in the Olympics mode (it is race, free for all): design that first and write it down here.
 
+## O-34 Targets: what O-32 found missing — backlog (shared code: g_oly_generic.c, cgame)
+
+Found by O-32, the first real user of the targets (O-28). Each one needs shared code, so O-32 left them:
+- **Rockets and grenades pass through targets** and only explode on the world. Add a proximity fuse (or make targets solid to the owner's missiles) so a rocket explodes on a target. Then `flyingtarget` can allow rockets (the backlog asked for rail or rockets) and `rocketmove`'s ball need not roll on the ground.
+- **Hit feedback:** no sound or effect on a hit, only centre prints. Add a hit sound and a small burst on the target, for the shooter.
+- **Spectators can't see targets** (only their owner does), so following a player shows him shooting at nothing. Show a client's targets to whoever follows him.
+- **Visual offset:** the mega health sphere draws about 5 u above the hit centre (O-32 used hit radius 14 to compensate). Draw targets centred on their hit test, or use a model that is.
+- **Fixed size:** stock QL models can't be scaled, so every target is a sphere of about 12 u. A scalable target (a shader on a sprite or a generated model in the stadium pk3) would let far targets (raildist at 150-200 m) be bigger and skeet discs look like discs.
+- **Bot pilot can't pitch:** bots only shoot targets at eye height. Let the pilot aim in pitch too.
+- **Start flags need a mark:** with no `markName` the core places no start flag, so O-32's stations carry a dummy `mark`. Let a station have a start flag on its own.
+Verdict: the O-32 events use the new parts (rockets in flyingtarget, rocketmove target in the air if it plays better), regression tests for the fuse and the spectator visibility rule, smoke passes.
+
 ## O-26 Server physics: VQ3 (vanilla) or CPM — done (needs hands on Titan, below)
 
 Asked by the user: a server runs the Olympics with one physics or the other, chosen by the server admin, so every event is played with VQ3 or CPM movement. Records and personal bests are kept apart per physics, the marks saved so far are filed under the physics they were made with, and the HUD, the intro and the join menu say which physics the server runs.
