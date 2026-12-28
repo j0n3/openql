@@ -573,12 +573,13 @@ elif [ -n "$SMOKE_BOT" ]; then
     echo "  bots: jump pad long jump marks $(grep -E "$pad" "$log" | awk '{ printf "%s %.2f m ", $6, $5 / 1000 }')"
     send "oly_next"
     # O-32: the aim events with a pilot. A bot walks onto the shooting spot,
-    # stands still to start, turns to each of its targets (it never looks up
-    # or down, so it only shoots those level with its eye) and fires once
-    # aimed, with an aim error by skill. Run and rail: it runs the lane
-    # without shooting, so all 8 targets add their 3 s.
+    # stands still to start, turns and looks up or down (O-34) to each of its
+    # targets and fires once aimed, with an aim error by skill. Run and rail:
+    # it runs the lane without shooting, so all 8 targets add their 3 s.
+    # O-34: in flyingtarget it shoots rockets, led by their flight, so the
+    # proximity fuse runs in the game.
     wait_s=45
-    for aim in flickrail raildist lgtrack runrail; do
+    for aim in flickrail raildist lgtrack runrail flyingtarget; do
         mark="^Olympics: mark $aim active [0-9]+ (Sarge|Grunt)\$"
         b_mark=$(count "$mark")
         b_active=$(count "^Olympics: active $aim \\(")
@@ -588,7 +589,8 @@ elif [ -n "$SMOKE_BOT" ]; then
         wait_for "^Olympics: active $aim \\(" $((b_active + 1)) "$aim with the bots"
         wait_for "$mark" $((b_mark + 1)) "a $aim mark from a bot (O-32)"
         grep -E "$mark" "$log" | tail -1 | awk -v e="$aim" '
-            e == "flickrail" && ($5 < 15000 || $5 > 60000) { exit 1 }   # 10 targets: 1.5 s each at best
+            e == "flickrail" && ($5 < 13500 || $5 > 60000) { exit 1 }   # 10 targets: a 1.5 s reload between shots
+            e == "flyingtarget" && ($5 < 0 || $5 > 40000) { exit 1 }    # 30 s, a rocket each 0.8 s at best
             e == "raildist" && ($5 < 24000 || $5 > 200000) { exit 1 }   # 24 m to 200 m
             e == "lgtrack" && ($5 <= 0 || $5 > 100000) { exit 1 }       # some of the 10 s on target
             e == "runrail" && ($5 < 24000 + 5000 || $5 > 24000 + 15000) { exit 1 }  # 64 m and 8 x 3 s' ||

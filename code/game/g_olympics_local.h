@@ -110,6 +110,7 @@ typedef struct {
     qboolean botAimed;    // bot pilot, long jump without a station: way and run-up picked
     float botYaw;         // ... the way to run
     float botRunUp;       // ... and how much run-up (0: no room here)
+    float botPitch;       // bot pilot (O-34): the pitch to look at, degrees, down positive; level unless the pilot sets it
     // O-28, the generic parts (g_oly_generic.c); all cleared by OLY_ResetAttempt
     int nextGate;         // courses: the next gate of the station to pass
     int gatesMissed;      // courses: gates passed by on the wrong side or skipped
@@ -186,6 +187,7 @@ typedef struct olyEvent_s {
     int heatTime;             // heats: seconds each heat lasts after GO
     int roundTime;            // seconds of competition, 0: oly_roundTime
     const char *stationName;  // play on another event's station (NULL: its own)
+    qboolean startFlag;       // O-34: a flag at the start when there is no markName (where to stand)
     int spawnBack;            // spawn this far behind the start, spread across the line
     qboolean noRecords;       // only the round counts (medals still do)
     // O-28
@@ -313,6 +315,7 @@ void OLY_TargetHide(gentity_t *target);
 void OLY_TargetsClear(int owner);
 int OLY_TargetsLeft(int owner);
 int OLY_TargetIndex(const gentity_t *target);
+int OLY_TargetOwner(const gentity_t *target);
 void OLY_TargetsRunFrame(void);
 void OLY_TargetsFired(gentity_t *ent, olyClient_t *oc);
 void OLY_TargetsExplosion(gentity_t *missile, const vec3_t origin);

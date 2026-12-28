@@ -12,12 +12,13 @@
     ball rolling on it and a backstop), skeet (two houses that throw the
     discs) and the flying target (open sky).
 
-Each spot is a white square on a paved pad; the station's start is on it.
-Only one event runs at a time and every player sees only their own targets,
-so the fields may overlap. The targets are the mega health sphere (radius
-12, drawn 5 units above its origin; hit size 14), level with a standing
-eye (z 50) where a bot should be able to hit them. The numbers are in
-docs/olympics/BACKLOG.md (O-32).
+Each spot is a white square on a paved pad; the station's start is on it
+(the start flag is planted there: the spot stations have no second point).
+Only one event runs at a time and every player sees only their own targets
+(and whoever follows them), so the fields may overlap. The targets are
+drawn as discs as big as their hit test and centred on it (O-34,
+textures/oly/target): hit size 14 unless said. The numbers are in
+docs/olympics/BACKLOG.md (O-32, O-34).
 """
 import math
 
@@ -27,7 +28,7 @@ from .park import PLOTS
 PLOT = PLOTS["aim"]
 X0, Y0, X1, Y1 = PLOT
 EYE_Z = ZG + EYE + 26       # a standing player's eye (origin + viewheight 26)
-SIZE = 14                   # hit radius of every target (the sphere's 12 and a little)
+SIZE = 14                   # hit radius of a target, unless said
 WALL_H = 384                # backstops and bay walls
 
 # long rail
@@ -37,6 +38,7 @@ RD_FIRST, RD_STEP, RD_COUNT = 768, 512, 12        # 24 m, then 16 m more each: 2
 RD_OFFSETS = [0, 96, -128, 160, -64, 128, -160, 64, -96, 192, -192, 0]
 RD_END = RD_SPOT + RD_FIRST + RD_STEP * (RD_COUNT - 1) + 128
 RD_UP = 4000
+RD_SIZE, RD_GROW = 14, 2                          # 14 at 24 m, 2 more each: 36 at 200 m (O-34)
 
 # run and rail
 RR_X, RR_HALF = X0 + 992, 352
@@ -69,6 +71,7 @@ RM_Y = RM_SPOT + 1024
 RM_FIELD = (CX - 704, RM_Y - 320, CX + 704, RM_Y + 320)
 RM_PATH = [(-576, 0), (576, 0), (192, 128), (-320, -128)]
 RM_SPEED = 256
+RM_SIZE = 24                                        # the ball (O-34: a rocket goes off on it)
 RM_BACKSTOP = RM_FIELD[3] + 192
 
 SK_SPOT = RM_BACKSTOP + 384                         # skeet
@@ -79,6 +82,7 @@ SK_DISCS, SK_EVERY = 20, 2500
 FT_SPOT = SK_SPOT + 1280                            # flying target
 FT_PATH = [(-640, 512, 320), (0, 768, 576), (640, 512, 384), (320, 384, 640), (-320, 384, 448)]
 FT_SPEED, FT_UP = 420, 30000
+FT_SIZE = 20                                        # O-34: rockets too (their fuse is this size)
 
 assert RD_END + 192 < Y1 and FT_SPOT + 768 < Y1 and CX + 704 < X1 and RD_X - RD_HALF > X0
 assert RR_X + RR_HALF + 16 < WALK[0] and WALK[2] <= CX - 704
@@ -144,8 +148,9 @@ def build(m):
         _line(m, (x, RD_SPOT + SPOT_PAD, x + 16, RD_END))
     _wall(m, (RD_X - RD_HALF - 64, RD_END, RD_X + RD_HALF + 64, RD_END + 64))
     st["raildist"] = {
-        "start": pt(RD_X, RD_SPOT, ZG, 90), "mark": pt(RD_X, RD_END, ZG, 90), "width": RD_HALF,
-        "targets": [_target(RD_X + RD_OFFSETS[k], RD_SPOT + RD_FIRST + RD_STEP * k, EYE_Z, up=RD_UP)
+        "start": pt(RD_X, RD_SPOT, ZG, 90),
+        "targets": [_target(RD_X + RD_OFFSETS[k], RD_SPOT + RD_FIRST + RD_STEP * k, EYE_Z, up=RD_UP,
+                            size=RD_SIZE + RD_GROW * k)
                     for k in range(RD_COUNT)],
         "spawns": _spawns(RD_X, RD_SPOT)}
 
@@ -179,8 +184,7 @@ def build(m):
         a = math.radians(-75 + 10 * k)
         ring.append(_target(int(round(CX + FL_RADIUS * math.sin(a))), int(round(FL_SPOT + FL_RADIUS * math.cos(a))),
                             ZG + FL_Z[k], up=FL_UP))
-    st["flickrail"] = {"start": pt(CX, FL_SPOT, ZG, 90), "mark": pt(CX, FL_BAY[3], ZG, 90),
-                       "width": FL_BAY[2] - CX, "targets": ring, "spawns": _spawns(CX, FL_SPOT)}
+    st["flickrail"] = {"start": pt(CX, FL_SPOT, ZG, 90), "targets": ring, "spawns": _spawns(CX, FL_SPOT)}
 
     # lightning tracking: a bay, the target moving across in front of its back wall
     _floor(m, LG_BAY, T["plaza"])
@@ -190,7 +194,7 @@ def build(m):
         _wall(m, (x, LG_BAY[1] + 128, x + 64, LG_BAY[3]))
     p0 = LG_PATH[0]
     st["lgtrack"] = {
-        "start": pt(CX, LG_SPOT, ZG, 90), "mark": pt(CX, LG_BAY[3], ZG, 90), "width": LG_BAY[2] - CX,
+        "start": pt(CX, LG_SPOT, ZG, 90),
         "targets": [_target(CX + p0[0], LG_Y + p0[1], ZG + p0[2], up=LG_UP, speed=LG_SPEED,
                             path=[[CX + dx, LG_Y + dy, ZG + z] for dx, dy, z in LG_PATH[1:]])],
         "spawns": _spawns(CX, LG_SPOT)}
@@ -199,10 +203,10 @@ def build(m):
     _spot(m, CX, RM_SPOT)
     _floor(m, RM_FIELD, T["plaza"])
     _wall(m, (RM_FIELD[0] - 64, RM_BACKSTOP, RM_FIELD[2] + 64, RM_BACKSTOP + 64), 256)
-    z = ZG + SIZE
+    z = ZG + RM_SIZE
     st["rocketmove"] = {
-        "start": pt(CX, RM_SPOT, ZG, 90), "mark": pt(CX, RM_BACKSTOP, ZG, 90), "width": RM_FIELD[2] - CX,
-        "targets": [_target(CX + RM_PATH[0][0], RM_Y + RM_PATH[0][1], z, speed=RM_SPEED,
+        "start": pt(CX, RM_SPOT, ZG, 90),
+        "targets": [_target(CX + RM_PATH[0][0], RM_Y + RM_PATH[0][1], z, size=RM_SIZE, speed=RM_SPEED,
                             path=[[CX + dx, RM_Y + dy, z] for dx, dy in RM_PATH[1:]])],
         "spawns": _spawns(CX, RM_SPOT)}
 
@@ -212,15 +216,15 @@ def build(m):
         hx = CX + side * SK_HOUSE_X
         m.box(hx - SK_HOUSE // 2, SK_HOUSE_Y - SK_HOUSE // 2, ZGRASS, hx + SK_HOUSE // 2, SK_HOUSE_Y + SK_HOUSE // 2,
               ZG + SK_HOUSE_H, T["barrier"], top=T["facade"], detail=True)
-    st["skeet"] = {"start": pt(CX, SK_SPOT, ZG, 90), "mark": pt(CX, SK_SPOT + 1024, ZG, 90), "width": 704,
+    st["skeet"] = {"start": pt(CX, SK_SPOT, ZG, 90),
                    "targets": _skeet_discs(), "spawns": _spawns(CX, SK_SPOT)}
 
     # flying target: loops above the open field to the north
     _spot(m, CX, FT_SPOT)
     p0 = FT_PATH[0]
     st["flyingtarget"] = {
-        "start": pt(CX, FT_SPOT, ZG, 90), "mark": pt(CX, FT_SPOT + 768, ZG, 90), "width": 704,
-        "targets": [_target(CX + p0[0], FT_SPOT + p0[1], ZG + p0[2], up=FT_UP, speed=FT_SPEED,
+        "start": pt(CX, FT_SPOT, ZG, 90),
+        "targets": [_target(CX + p0[0], FT_SPOT + p0[1], ZG + p0[2], size=FT_SIZE, up=FT_UP, speed=FT_SPEED,
                             path=[[CX + dx, FT_SPOT + dy, ZG + z] for dx, dy, z in FT_PATH[1:]])],
         "spawns": _spawns(CX, FT_SPOT)}
     return st

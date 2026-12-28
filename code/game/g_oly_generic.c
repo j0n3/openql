@@ -249,6 +249,26 @@ typedef struct {
 } olyTarget_t;
 
 static olyTarget_t olyTargets[OLY_MAX_TARGETS];
+static int olyBurstTime[MAX_CLIENTS];  // O-34: level.time of the last hit burst shown to each owner
+
+#define OLY_BURST_GAP 250  // ms between two hit bursts for one owner (the lightning gun hits 20 times a second)
+
+// O-34: who is sent an entity of owner's (a target, a hit burst): the owner
+// and the spectators following them, or everyone (OLY_TargetVis).
+static void OLY_TargetVisApply(gentity_t *e, int owner) {
+    switch (OLY_TargetVis(owner, level.maxclients)) {
+    case OLY_TVIS_MASK:
+        e->r.svFlags |= SVF_CLIENTMASK;
+        e->r.singleClient = 1 << owner;
+        break;
+    case OLY_TVIS_SINGLE:
+        e->r.svFlags |= SVF_SINGLECLIENT;
+        e->r.singleClient = owner;
+        break;
+    default:
+        break;
+    }
+}
 
 static olyTarget_t *OLY_TargetOf(const gentity_t *ent) {
     int i;
@@ -306,7 +326,9 @@ static void OLY_TargetMove(olyTarget_t *t) {
 
 // A target of the station (index in its "targets") for owner (a client, or
 // -1: anyone's), showing delay ms from now plus its own delay. Only its
-// owner sees it.
+// owner and whoever follows them see it (O-34). Without a model of its own
+// the cgame draws it as a disc of its size facing the viewer, centred on its
+// hit test (OLY_FLAG_TARGET; older cgames draw OLY_TARGET_MODEL).
 gentity_t *OLY_TargetSpawn(int owner, int index, int delay) {
     const olyTargetDef_t *td;
     olyTarget_t *t = NULL;
@@ -330,12 +352,13 @@ gentity_t *OLY_TargetSpawn(int owner, int index, int delay) {
     e->classname = "oly_target";
     e->s.eType = ET_GENERAL;
     e->s.modelindex = G_ModelIndex((char *)(td->model[0] ? td->model : OLY_TARGET_MODEL));
-    e->r.contents = 0;  // shots and players go through: the hit tests are ours
-    e->r.svFlags |= SVF_NOCLIENT;  // until it pops up
-    if (owner >= 0) {
-        e->r.svFlags |= SVF_SINGLECLIENT;
-        e->r.singleClient = owner;
+    if (!td->model[0]) {
+        e->s.generic1 = OLY_FLAG_TARGET;
+        e->s.angles2[0] = td->size;
     }
+    e->r.contents = 0;  // shots and players go through: the hit tests are ours (rockets: OLY_MissileFuse)
+    e->r.svFlags |= SVF_NOCLIENT;  // until it pops up
+    OLY_TargetVisApply(e, owner);
     G_SetOrigin(e, (float *)td->origin);
     t->ent = e;
     t->owner = owner;
@@ -391,6 +414,13 @@ int OLY_TargetsLeft(int owner) {
         n += olyTargets[i].ent && olyTargets[i].owner == owner;
     }
     return n;
+}
+
+// Whose target an entity is: a client, -1 for anyone's, -2 for no target.
+int OLY_TargetOwner(const gentity_t *target) {
+    const olyTarget_t *t = OLY_TargetOf(target);
+
+    return t ? t->owner : -2;
 }
 
 // The index in the station's "targets" of a target entity (-1: not one).
@@ -465,6 +495,25 @@ static qboolean OLY_IsHitscan(int weapon, float *range) {
     }
 }
 
+// O-34: a hit sounds and shows, for the shooter and whoever follows them:
+// the hit beep (PERS_HITS, as a hit on a player) and a small burst on the
+// target (at most one each OLY_BURST_GAP).
+static void OLY_HitFeedback(gentity_t *ent, const vec3_t point) {
+    int owner = ent - g_entities;
+    gentity_t *burst;
+    vec3_t up = {0, 0, 1};
+
+    ent->client->ps.persistant[PERS_HITS]++;
+    if (olyBurstTime[owner] && level.time >= olyBurstTime[owner] && level.time - olyBurstTime[owner] < OLY_BURST_GAP) {
+        return;
+    }
+    olyBurstTime[owner] = level.time;
+    burst = G_TempEntity((float *)point, EV_MISSILE_MISS);
+    burst->s.eventParm = DirToByte(up);
+    burst->s.weapon = WP_PLASMAGUN;
+    OLY_TargetVisApply(burst, owner);
+}
+
 // The player fired, in an event with targets: a hitscan shot is tested at
 // once against the player's targets (the nearest one it reaches counts);
 // a rocket or grenade counts as a shot now and hits on its explosion
@@ -522,6 +571,7 @@ void OLY_TargetsFired(gentity_t *ent, olyClient_t *oc) {
     hit.weapon = weapon;
     hit.dist = bestDist;
     VectorMA(eye, bestDist, forward, hit.point);
+    OLY_HitFeedback(ent, hit.point);
     oly.event->targetHit(ent, oc, best->ent, &hit);
 }
 
@@ -566,6 +616,7 @@ void OLY_TargetsExplosion(gentity_t *missile, const vec3_t origin) {
     }
     if (n) {
         oc->hits++;
+        ent->client->ps.persistant[PERS_HITS]++;  // the hit beep; the rocket's own blast is the burst
     } else if (oly.event->targetMiss) {
         oly.event->targetMiss(ent, oc, missile->s.weapon);
     }
@@ -575,4 +626,51 @@ void OLY_MissileExploded(gentity_t *missile, const vec3_t origin) {
     if (OLY_Enabled() && missile && OLY_Live()) {
         OLY_TargetsExplosion(missile, origin);
     }
+}
+
+// O-34, the proximity fuse: a player's rocket or grenade moving from `from`
+// to `to` this frame goes off on the first of the player's targets it
+// passes within the target's size of (OLY_FuseHit, the target's own motion
+// in the frame included). qtrue with *at, where it goes off: on the
+// target's surface where the target is now, so the splash test that follows
+// (OLY_TargetsExplosion) finds it there.
+qboolean OLY_MissileFuse(gentity_t *missile, const vec3_t from, const vec3_t to, vec3_t at) {
+    int owner = missile->r.ownerNum, i, prevTime = level.time - (level.frametime > 0 ? level.frametime : 50);
+    float best = 2, len;
+    vec3_t bestFrom, bestTo;
+
+    if (!OLY_Enabled() || !OLY_Live() || !oly.event || !oly.event->targetHit || missile->s.eType != ET_MISSILE ||
+        (missile->s.weapon != WP_ROCKET_LAUNCHER && missile->s.weapon != WP_GRENADE_LAUNCHER) || owner < 0 ||
+        owner >= level.maxclients || !OLY_IsPlaying(&g_entities[owner])) {
+        return qfalse;
+    }
+    for (i = 0; i < OLY_MAX_TARGETS; i++) {
+        olyTarget_t *t = &olyTargets[i];
+        const olyTargetDef_t *td;
+        vec3_t c0, c1;
+        float frac;
+
+        if (!t->ent || !t->up || (t->owner >= 0 && t->owner != owner)) {
+            continue;
+        }
+        td = OLY_TargetDef(t);
+        OLY_TargetPosAt(t, prevTime > t->popTime ? prevTime : t->popTime, c0);
+        OLY_TargetPosAt(t, level.time, c1);
+        if (OLY_FuseHit(from, to, c0, c1, td->shape, td->size, &frac) && frac < best) {
+            best = frac;
+            VectorSubtract(from, c0, bestFrom);  // the missile seen from the target
+            VectorSubtract(to, c1, bestTo);
+            VectorCopy(c1, at);
+        }
+    }
+    if (best > 1) {
+        return qfalse;
+    }
+    for (i = 0; i < 3; i++) {
+        bestFrom[i] += (bestTo[i] - bestFrom[i]) * best;
+    }
+    // a unit inside the surface: G_ExplodeMissile snaps the point to whole units
+    len = VectorNormalize(bestFrom);
+    VectorMA(at, len > 1 ? len - 1 : 0, bestFrom, at);
+    return qtrue;
 }

@@ -175,3 +175,44 @@ textures/oly/%s
 }
 """ % (_name, _rgb)
 
+
+# O-34: the targets (OLY_TARGET_SHADER in code/game/bg_public.h). The cgame
+# draws each one as a sprite, a disc facing the viewer as big as its hit
+# test and centred on it, so any size reads true. Red and white rings with a
+# dark rim (against the white walls and the sky), cut out with an alpha test
+# (no sorting), fullbright as the flags (identityLighting, O-20).
+TARGET_IMAGE = "target"
+
+SHADERS += """
+textures/oly/target
+{
+	qer_editorimage textures/oly/target.tga
+	nopicmip
+	cull none
+	{
+		map textures/oly/target.tga
+		alphaFunc GE128
+		depthWrite
+		rgbGen identityLighting
+	}
+}
+"""
+
+
+def write_target_tga(path, size=64):
+    """The target's disc: a 32-bit TGA, transparent outside the circle."""
+    red, white, rim = (210, 24, 18), (240, 240, 240), (30, 30, 30)
+    header = bytes([0, 0, 2, 0, 0, 0, 0, 0, 0, 0, 0, 0, size, 0, size, 0, 32, 8])
+    px = bytearray()
+    for y in range(size):
+        for x in range(size):
+            r = ((x + 0.5 - size / 2) ** 2 + (y + 0.5 - size / 2) ** 2) ** 0.5 / (size / 2)
+            if r > 1:
+                c, a = rim, 0
+            elif r > 0.9:
+                c, a = rim, 255
+            else:
+                c, a = (red if int(r * 5 / 0.9) % 2 == 0 else white), 255
+            px += bytes([c[2], c[1], c[0], a])
+    with open(path, "wb") as f:
+        f.write(header + bytes(px))

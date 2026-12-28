@@ -1275,6 +1275,53 @@ int main(void) {
         assert(OLY_AimFlickNext(yaws, 16, 0, -1, 40, 0.999f) == 15 && OLY_AimFlickNext(yaws, 16, 0, -1, 40, 0) == 0);
     }
 
+    // O-34, targets: the proximity fuse and who sees a client's targets
+    {
+        float c0[3] = {0, 0, 0}, c1[3] = {0, 0, 0}, from[3], to[3], frac;
+
+        // a rocket passing 10 units from a still sphere of 14 goes off on it; at 20 it does not
+        from[0] = -100, from[1] = 10, from[2] = 0, to[0] = 100, to[1] = 10, to[2] = 0;
+        CHECK("fuse near pass", OLY_FuseHit(from, to, c0, c1, OLY_SHAPE_SPHERE, 14, &frac));
+        CHECK("fuse near pass frac", frac > 0.44f && frac < 0.48f);  // 100 - sqrt(14^2 - 10^2) = 90.2 of 200
+        from[1] = to[1] = 20;
+        CHECK("fuse wide pass", !OLY_FuseHit(from, to, c0, c1, OLY_SHAPE_SPHERE, 14, &frac));
+        // short of it, or already past it, in this frame: no
+        from[1] = to[1] = 0, to[0] = -30;
+        CHECK("fuse short", !OLY_FuseHit(from, to, c0, c1, OLY_SHAPE_SPHERE, 14, &frac));
+        from[0] = 30, to[0] = 100;
+        CHECK("fuse past", !OLY_FuseHit(from, to, c0, c1, OLY_SHAPE_SPHERE, 14, &frac));
+        // a moving target: the missile would miss where the target was and where
+        // it is, but they cross (target 0 -> 200 on x, missile 100,-100 -> 100,100)
+        from[0] = 100, from[1] = -100, to[0] = 100, to[1] = 100;
+        c1[0] = 200;
+        CHECK("fuse moving target", OLY_FuseHit(from, to, c0, c1, OLY_SHAPE_SPHERE, 14, &frac));
+        CHECK("fuse moving target frac", frac > 0.4f && frac < 0.5f);
+        // ... and running beside it, never closer than 50: no
+        c1[0] = 0, from[0] = to[0] = 50, from[1] = -100, to[1] = 100;
+        CHECK("fuse beside", !OLY_FuseHit(from, to, c0, c1, OLY_SHAPE_SPHERE, 14, &frac));
+        // a box target, and a missile still inside one
+        from[0] = to[0] = 12, from[1] = -100, to[1] = 100;
+        CHECK("fuse box", OLY_FuseHit(from, to, c0, c1, OLY_SHAPE_BOX, 14, &frac));
+        from[0] = to[0] = 15;
+        CHECK("fuse box wide", !OLY_FuseHit(from, to, c0, c1, OLY_SHAPE_BOX, 14, &frac));
+        from[0] = from[1] = to[0] = to[1] = 5;
+        CHECK("fuse inside", OLY_FuseHit(from, to, c0, c1, OLY_SHAPE_SPHERE, 14, &frac) && frac == 0);
+
+        // visibility: anyone's targets are everyone's
+        CHECK("vis anyone", OLY_TargetVis(-1, 16) == OLY_TVIS_ALL && OLY_TargetSeenBy(OLY_TVIS_ALL, -1, 3, 3, qtrue));
+        // on up to 32 slots: the owner (3) and a spectator (5) following them;
+        // not a free spectator (view 5), nor another player (view 4)
+        CHECK("vis mask", OLY_TargetVis(3, 16) == OLY_TVIS_MASK && OLY_TargetVis(31, 32) == OLY_TVIS_MASK);
+        CHECK("vis owner", OLY_TargetSeenBy(OLY_TargetVis(3, 16), 3, 3, 3, qfalse));
+        CHECK("vis follower", OLY_TargetSeenBy(OLY_TargetVis(3, 16), 3, 5, 3, qtrue));
+        CHECK("vis free spectator", !OLY_TargetSeenBy(OLY_TargetVis(3, 16), 3, 5, 5, qtrue));
+        CHECK("vis other player", !OLY_TargetSeenBy(OLY_TargetVis(3, 16), 3, 4, 4, qfalse));
+        // over 32 slots the mask would stop the server: the owner alone
+        CHECK("vis single", OLY_TargetVis(3, 64) == OLY_TVIS_SINGLE && OLY_TargetVis(40, 64) == OLY_TVIS_SINGLE);
+        CHECK("vis single owner", OLY_TargetSeenBy(OLY_TVIS_SINGLE, 3, 3, 3, qfalse));
+        CHECK("vis single follower", !OLY_TargetSeenBy(OLY_TVIS_SINGLE, 3, 5, 3, qtrue));
+    }
+
     printf("olympics records: all checks passed (%s)\n", root);
     return 0;
 }
