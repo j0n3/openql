@@ -127,6 +127,24 @@ Las distancias salen de la física real del juego. Un simulador (`misc/olympics/
 ![Nivel negro](img/13-platforms-black.jpg)
 ![Desde la repisa del nivel verde](img/14-platforms-ledge-green.jpg)
 
+### Pruebas de puntería (O-32)
+
+En el campo de tiro del parque (parcela oeste). Munición infinita salvo donde se dice. Cada jugador ve y dispara solo a sus propios blancos (esferas de megavida, radio de impacto 14 u); los disparos de otros nunca cuentan. Salvo en *run and rail*, se tira desde un **puesto**: un cuadrado blanco con la bandera de salida. Te quedas quieto en él medio segundo y empieza el intento; el primer blanco sale 1 s después (2 s en el skeet), y el reloj o la cuenta empiezan con él, así que esperar no da ventaja. **Salir del puesto** (más de 2 m) es falta: el intento no da marca. Un intento que dura más de 90 s se anula.
+
+| Prueba (`oly_event`) | Qué hay que hacer | Cómo se mide | Faltas y penalizaciones | Arma |
+|---|---|---|---|---|
+| `flickrail`: flick rail | 10 blancos salen de uno en uno a tu alrededor (de 16 sitios en un arco de 150° a 16 m, a varias alturas), 3 s cada uno. Cada uno sale a 40° o más del anterior, 0,3 s después de acertar el anterior. | segundos del primer blanco al último, más penalizaciones (menos es mejor) | disparo que no da: +0,5 s; blanco que se va sin acertar: +1 s; salir del puesto | railgun |
+| `runrail`: correr y rail | Quieto en el cajón de salida (3 m), cruzas la salida y corres 64 m hasta la meta por una calle roja con paredes bajas. Hay 8 blancos sobre la calle, a distintas alturas; dos están pasada la meta (hay que darles antes de cruzarla). | segundos de la salida a la meta, más penalizaciones | cada blanco aún en pie al cruzar la meta: +3 s; volver detrás de la salida anula la carrera | railgun |
+| `skeet`: skeet | 20 platos, uno cada 2,5 s, salen de las dos casetas (izquierda y derecha, por turnos) y cruzan el campo por delante; cada uno vuela 1,5 s. | platos acertados de 20 | salir del puesto | railgun o escopeta, a elegir |
+| `lgtrack`: seguimiento con LG | Un blanco se mueve 10 s delante de ti (a 14 m, de lado a lado, subiendo y bajando, a 300 u/s). | % de esos 10 s con el rayo encima: celdas que aciertan de las 200 que dispara el LG en 10 s (no disparar cuenta como fallar) | salir del puesto | lightning gun |
+| `rocketmove`: blanco móvil | 10 cohetes contra una bola que rueda por el suelo a 32 m (a 256 u/s, con giros). | puntos: cada cohete da hasta 10 según lo cerca que explote de la bola (10 encima, 0 a 120 u o más); máximo 100 | salir del puesto | lanzacohetes, 10 cohetes |
+| `raildist`: tiro largo | Blancos de uno en uno, cada uno 16 m más lejos: de 24 m a 200 m (12 blancos), 4 s cada uno. Un disparo por blanco. | metros del blanco más lejano acertado (la distancia por la calle, no la lateral) | el primer fallo o blanco que se va termina el intento; fallar el primero es falta | railgun |
+| `flyingtarget`: blanco volante | Un blanco vuela en bucle sobre el campo, de 10 a 20 m de altura, a 420 u/s, durante 30 s. | aciertos en 30 s | salir del puesto | railgun |
+
+Las líneas blancas de la calle de tiro largo están cada 16 m, a la distancia de cada blanco. Los blancos están a la altura de los ojos de alguien de pie donde se puede, para que los bots puedan jugar.
+
+**Bots.** Un bot gira pero nunca mira arriba ni abajo, así que solo dispara a los blancos a la altura de sus ojos. Juegan `flickrail` (deja ir los blancos altos o bajos), `raildist` (con un error de puntería según su nivel), `lgtrack` (sigue el blanco y acierta cuando pasa a su altura) y `runrail` (corre sin disparar). En `skeet`, `rocketmove` y `flyingtarget` se quedan quietos y la ronda acaba por tiempo.
+
 ---
 
 ## 4. El estadio (`oly_stadium`)
@@ -159,6 +177,7 @@ Una explanada de césped con una parcela por familia de pruebas nuevas, de oeste
 
 - **Cómo se llega:** en el vestíbulo, al oeste de los puntos de aparición, hay cinco pads de colores (rojo tiro, naranja torre, amarillo saltos, verde circuito, azul claro hielo). Cada uno lleva a su parcela; el pad del mismo color en la parcela devuelve al vestíbulo. Cuando empieza una prueba con sede en el parque, los jugadores aparecen directamente en ella (en su salida o en los puntos de aparición de su estación).
 - **Pista de hielo:** 78 × 216 m de hielo resbaladizo (shader `textures/oly/ice` con `surfaceparm slick`) con vallas bajas y una entrada al sur. Las calles, curvas y puertas las pone O-29.
+- **Campo de tiro** (O-32, parcela oeste): la calle del tiro largo (oeste, con una línea cada 16 m y un parapeto blanco al fondo), la calle roja de *run and rail* con su cajón de salida, un paseo hacia el norte, y en la columna este los puestos uno tras otro: flick rail (una bahía con paredes en tres lados), seguimiento con LG (otra bahía), blanco móvil (campo pavimentado con parapeto), skeet (dos casetas) y blanco volante (cielo abierto).
 - Las demás parcelas están reservadas: cada familia construye su sede en su propio módulo del generador.
 
 **Sótano**

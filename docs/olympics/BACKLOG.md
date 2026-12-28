@@ -376,16 +376,34 @@ Self damage on; health refilled at each attempt.
 - **Rocket and plasma circuit (`rpcombo`):** a short circuit that needs a rocket jump and a plasma climb; time counts.
 - **Rocket speed tunnel (`rjtunnel`):** a long tunnel; keep speed up with rockets; the average speed through it counts.
 
-## O-32 Aim events — backlog (after O-28; owns g_oly_ev_aim.c and the shooting range)
+## O-32 Aim events — done (needs eyes and hands on Titan, below)
 
-Weapons with infinite ammo unless said; only your own shots count.
-- **Flick rail (`flickrail`):** targets pop up one at a time around you; hit 10 with the railgun. Time counts; a miss adds 0.5 s.
-- **Run and rail (`runrail`):** run a lane and hit targets along it with the railgun. Time counts; a missed target adds 3 s.
-- **Skeet (`skeet`):** discs launched into the air; hit as many as you can out of 20 with railgun or shotgun (two variants if cheap). Hits count.
-- **Lightning tracking (`lgtrack`):** a target moves on a path for 10 s; keep the lightning gun on it. Accuracy (%) counts.
-- **Rockets at a moving target (`rocketmove`):** 10 rockets at a target moving across a field; points by how close each one explodes. Points count.
-- **Long rail (`raildist`):** targets further away each time; elimination at the first miss; the farthest hit counts.
-- **Flying target (`flyingtarget`):** a target flying a path above the field; hit it as many times as you can in 30 s with rail or rockets.
+Weapons with infinite ammo unless said; only your own shots count. Code in `g_oly_ev_aim.c`, venue in `venues/range.py` (the shooting range, west plot), pure rules at the end of `g_olympics_marks.h` (tests at the end of `tests/olympics_records_regression.c`), README section "Pruebas de puntería (O-32)".
+
+**Common to the events shot from a spot** (all but runrail): the station's start is a white square on a paved pad, with the start flag. Stand still on it (500 ms, `OLY_ReadyToArm`) and the try starts; the first target shows 1 s later (2 s in skeet) and the clock or the count starts with it, so waiting gains nothing. Leaving the spot (more than 64 u, `OLY_AtStart`) is a foul; a try over 90 s is called off. Targets: the mega health sphere (radius about 12), hit size 14. Each station's `mark` is the far end of its field with `width` its half width, only so the core plants flags there (it plants none without a `markName`). The bot pilots (flickrail, raildist, lgtrack, runrail) walk onto the spot, turn to the target up and fire once aimed; they never look up or down (`OLY_BotCommand` keeps pitch 0), so they only shoot targets level with their eye.
+
+| Event | What | Mark | Numbers (why) | Bot |
+|---|---|---|---|---|
+| `flickrail` | 10 targets one by one, drawn from 16 places on a 150° arc, 16 m away (512 u), half at eye height, the rest 26 to 190 high | s from the first target to the last, lower better, 2 decimals | up 3 s each (rail reload 1.5 s plus a flick); next one 0.3 s after a hit and at least 40° from the last; missed shot +0.5 s, target let go +1 s (on top of the 3 s it cost) | yes: hits the eye-level ones, lets the rest go |
+| `runrail` | start box (3 m, pen behind, `OLY_CourseFrame`), 64 m red lane with low walls, 8 targets over it (2 past the finish) | s start to finish + 3 s per target still up at the finish | 64 m is ~7 s of running; 8 shots at 1.5 s reload do not fit in that, and 3 s per target left is more than a reload: stopping to shoot pays | runs, no shots (24 s of penalties) |
+| `skeet` | 20 discs, one every 2.5 s, left and right house in turn, each thrown a bit differently (vx 380-460, vy 120-360, vz 520-640 u/s), 1.5 s in the air | hits of 20 | rail or shotgun (loadout), player's pick: the shotgun's hit size grows 4.3% of the distance, the rail reaches. 2.5 s gives one rail shot per disc; round 180 s (a try is 52 s) | no (needs pitch) |
+| `lgtrack` | one target on a 6-point loop 14 m ahead, 300 u/s (a strafing player), z 40 to 130 | % of 10 s on target: hitting cells / (10 s / LG refire 50 ms), so not firing counts as off; 1 decimal | 10 s, LG range 768 > the farthest point (604) | yes: tracks with a one-frame lead |
+| `rocketmove` | a ball rolling on a paved field 32 m away, 256 u/s on a 4-point loop; 10 rockets (counted ammo) | points: each rocket up to 10 by how close to the ball's surface it goes off (10 on it, linear to 0 at 120 u, the rocket's splash) | rockets pass through targets and go off only on the world, so the ball rolls on the floor: shoot the floor where it will be. The try ends when the 10 have gone off, or 4 s after the 10th is fired | no |
+| `raildist` | 12 targets one at a time, 24 m to 200 m, 16 m apart (768 u + 512 u each), offset sideways up to 6 m, 4 s each; a white line on the lane at each | m of the farthest hit, down the range (not sideways) | one shot each: a miss or a target let go ends the try; missing the first is a foul (no mark) | yes, with a yaw error of up to 0.5° at skill 1 (`OLY_BotErr`): hits out to about 60-120 m |
+| `flyingtarget` | one target on a 5-point loop 12-24 m ahead and 10-20 m up, 420 u/s, for 30 s | rail hits in 30 s (at most 20, the reload) | railgun only (see below) | no |
+
+**smoke.sh:** all seven intros (station loaded, texts checked); with bots, a round each of flickrail, raildist, lgtrack and runrail where a bot arms and makes a mark in a sane range (log line `Olympics: mark <event> active <score> <bot>`). The station count is now read from the pk3's station file (it was fixed at 7, and every event agent adds stations). skeet, rocketmove and flyingtarget have no scripted shooter: their scoring rules are in the regression test (`OLY_AimRocketPoints`, `OLY_AimTrackShare`, `OLY_AimFlickPenalty`, `OLY_AimRunRailPenalty`, `OLY_AimRangeDist`, `OLY_AimFlickNext`).
+
+**Where the targets fall short** (O-28 asked: the shared code was not changed; these need a hook or a change in `g_oly_generic.c`, `g_missile.c` or `g_gametype_olympics.c`):
+- Rockets and grenades go through targets (contents 0) and only go off on the world, so nothing explodes in the air: the flying target is rail only (the backlog said rail or rockets) and the moving target rolls on the floor. A proximity fuse (a missile goes off when it passes within a target's size) would allow both.
+- The hit sphere is centred on the entity origin, but the mega health sphere is drawn about 5 u higher (its model's bounds are z -7 to 17). The hit size is 14 to cover most of it; the hit test should use the model's centre.
+- Targets are `SVF_SINGLECLIENT`: a spectator following a player does not see that player's targets.
+- No hit feedback but our centre prints: a sound (or a small explosion) on a hit would help a lot, especially in lgtrack.
+- A bot pilot cannot set its pitch, so bots skip any target above or below their eye.
+- A station without `markName` gets no flag at all, so every aim event has a `mark` (the field's end) only for the flags.
+- Stock models cannot be scaled: every target is a 12 u sphere; a disc for skeet and a bigger ball for rocketmove would read better.
+
+**Needs eyes and hands on Titan:** walk the range (teleporter red pad in the lobby, or `oly_event <name>`): are the targets easy to see against the grass, the white walls and the sky; is the 5 u offset of the sphere noticeable; play each event once: flick up time 3 s, skeet disc speed and 2.5 s rhythm (rail and shotgun), lgtrack speed, the rolling ball's speed and the 4 s end wait, raildist at 150-200 m (is the target visible at all?), flyingtarget's height and speed; the runrail targets past the finish; and the numbers above, which were chosen on paper.
 
 ## O-33 Combined and team events — backlog (after O-29 to O-32)
 
