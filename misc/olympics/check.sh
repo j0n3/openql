@@ -35,14 +35,14 @@ mkdir -p "$log"
 echo "== game modules"
 make release BUILD_CLIENT=0 BUILD_SERVER=0 BUILD_GAME_QVM=0 -j4 > "$log/make.log" 2>&1 ||
     { tail -30 "$log/make.log"; echo "FAIL: game build, see $log/make.log"; exit 1; }
-grep -E "g_(gametype_)?olympics[a-z_]*\.c.*warning" "$log/make.log" &&
+grep -E "g_((gametype_)?olympics|oly)[a-z_]*\.[ch].*warning" "$log/make.log" &&
     { echo "FAIL: warnings in olympics code"; exit 1; }
 # O-10, O-11, O-14: a dedicated server echoes every broadcast print to its
 # console, so Olympics chat goes to each client (OLY_ChatLines) next to a log
 # line. The smoke test catches the messages bots can make; this catches the
 # rest (a new record, who is out, a heat run again).
 grep -n -E 'PrintMsg\(NULL|SendServerCommand\(-1, *(va\()?"print' code/game/g_gametype_olympics.c \
-    code/game/g_olympics_*.c && { echo "FAIL: a broadcast print in olympics code (use OLY_ChatLines)"; exit 1; }
+    code/game/g_olympics_*.c code/game/g_oly_*.c && { echo "FAIL: a broadcast print in olympics code (use OLY_ChatLines)"; exit 1; }
 
 echo "== records regression"
 b=build/release-$plat/baseq3
