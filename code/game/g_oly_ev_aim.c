@@ -52,7 +52,10 @@ Shared parts
 
 // A mark, said to everyone like a long jump's (O-14: a log line, and chat).
 static void AIM_Mark(gentity_t *ent, olyClient_t *oc, int score, const char *extra) {
-    OLY_AnnounceJump(ent, va("^3%s^7%s", OLY_FormatScore(oly.event->name, score), extra ? extra : ""), score, NULL);
+    char what[128];
+
+    Com_sprintf(what, sizeof(what), "^3%s^7%s", OLY_FormatScore(oly.event->name, score), extra ? extra : "");
+    OLY_AnnounceJump(ent, what, score, NULL);
     OLY_TargetsClear(ent - g_entities);
     OLY_Result(ent, oc, score);
 }
@@ -227,11 +230,14 @@ static void AIM_RunRail(gentity_t *ent, olyClient_t *oc, qboolean onGround, floa
         OLY_TargetsClear(clientNum);
     }
     if (score != OLY_NO_SCORE && oc->state != ATT_RUNNING) {
-        OLY_AnnounceJump(ent, va("^3%s^7%s", OLY_FormatScore(oly.event->name, score),
-                                 left ? va("  (%d target%s left, +%d s)", left, left == 1 ? "" : "s",
-                                           OLY_AimRunRailPenalty(left) / 1000)
-                                      : ""),
-                         score, NULL);
+        char what[128];
+
+        Com_sprintf(what, sizeof(what), "^3%s^7", OLY_FormatScore(oly.event->name, score));
+        if (left) {
+            Q_strcat(what, sizeof(what), va("  (%d target%s left, +%d s)", left, left == 1 ? "" : "s",
+                                            OLY_AimRunRailPenalty(left) / 1000));
+        }
+        OLY_AnnounceJump(ent, what, score, NULL);
     }
 }
 
