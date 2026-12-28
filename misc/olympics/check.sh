@@ -91,6 +91,22 @@ build/renderer-dstalpha-test > "$log/dstalpha.log" 2>&1 ||
 grep -q 'Cvar_Get("r_ignoreDstAlpha", "1"' code/renderergl2/tr_init.c ||
     { echo "FAIL: opengl2 r_ignoreDstAlpha no longer defaults to 1 (R-03)"; exit 1; }
 
+echo "== renderer ssgi regression"
+cc tests/renderer_ssgi_regression.c -lm -o build/renderer-ssgi-test > "$log/ssgi-build.log" 2>&1 ||
+    { tail -20 "$log/ssgi-build.log"; echo "FAIL: renderer ssgi regression build"; exit 1; }
+build/renderer-ssgi-test > "$log/ssgi.log" 2>&1 ||
+    { tail -20 "$log/ssgi.log"; echo "FAIL: renderer ssgi regression"; exit 1; }
+# R-04: the test above models the shaders; this ties it to them
+grep -q 'gl_FragColor.rgb = sqrt(max(gl_FragColor.rgb, vec3(0.0)));' code/renderergl2/glsl/lightall_fp.glsl ||
+    { echo "FAIL: lightall's PBR path takes the root of values below zero again (R-04)"; exit 1; }
+awk '/^#if defined\(PASS_HOT\)$/,/^#endif$/' code/renderergl2/glsl/ssgi_fp.glsl | grep -q 'isnan(frame)' ||
+    { echo "FAIL: ssgi PASS_HOT no longer drops non-finite texels of the frame (R-04)"; exit 1; }
+awk '/^#if defined\(PASS_HOT\)$/,/^#endif$/' code/renderergl2/glsl/ssgi_fp.glsl | grep -q 'NearWhite(dot(own,' ||
+    { echo "FAIL: ssgi judges near white with last frame's bounce in it again (R-04)"; exit 1; }
+if grep -q 'FBO_FastBlit(fbo, box, &ssgi.light.fbo' code/renderergl2/tr_ssgi.c; then
+    echo "FAIL: ssgi blits the raw frame into its low resolution copy again (R-04)"; exit 1
+fi
+
 if [ -z "$SKIP_MAP" ]; then
     echo "== stadium map"
     misc/olympics/stadium/build_stadium.sh "$root/build/olympics-map" > "$log/map.log" 2>&1 ||
