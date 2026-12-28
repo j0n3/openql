@@ -50,6 +50,7 @@ int OLY_RaceFinished(gentity_t *ent);
 qboolean OLY_BotCommand(int clientNum, usercmd_t *ucmd);
 qboolean OLY_ForceFallDamage(gentity_t *ent);  // falls hurt in this event, whatever g_dmflags says (O-28)
 void OLY_MissileExploded(gentity_t *missile, const vec3_t origin);  // targets hit by splash (O-28)
+qboolean OLY_MissileFuse(gentity_t *missile, const vec3_t from, const vec3_t to, vec3_t at);  // goes off on a target (O-34)
 
 // g_olympics_stations.c
 // A station: where an event takes place on this map. Two points, each a
@@ -136,7 +137,13 @@ typedef enum {
 
 // Marks saved before O-26 have keys ending in "-<fromHash>": at the next
 // OLYR_Init they get "-<toRules>" in their files ("cpm-<hash>"). NULLs: none.
+// It clears the migrations added before.
 void OLYR_SetMigration(const char *fromHash, const char *toRules);
+// O-35: one more migration, keys ending in "-<fromRules>" ("cpm-<old hash>")
+// get "-<toRules>", but not those skip says (NULL: all). label names the rules
+// change in the log ("marks from before O-35").
+void OLYR_AddMigration(const char *fromRules, const char *toRules, const char *label,
+                       qboolean (*skip)(const char *key));
 void OLYR_Init(void);
 int OLYR_Submit(olyPool_t pool, uint64_t steamId, const char *name, const char *key, int score);
 void OLYR_RoundResult(olyPool_t pool, uint64_t steamId, const char *name, const char *key, int attempts,

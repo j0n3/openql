@@ -158,7 +158,9 @@ fi
 # The game modules come from the build's iobin.pk3 (linked into the staged
 # basepath); the engine extracts them into the temporary homepath. The map comes
 # from the command line, as on a real server, so serverstartup must not run.
-timeout 420 "$bin" +set dedicated 1 +set com_build 1 +set net_enabled 0 \
+# The engine's whole life is capped: 600 s (O-33's team rounds and the five
+# pentathlon legs with the bots added about 2 minutes to the bot step).
+timeout 600 "$bin" +set dedicated 1 +set com_build 1 +set net_enabled 0 \
     "$@" +set fs_homepath "$tmp/home" +set fs_basepath "$tmp/base" \
     +set sv_idleExit 0 +set oly_enable 1 ${SMOKE_BOT:++set bot_enable 1} \
     ${SMOKE_PHYSICS:++set oly_physics $SMOKE_PHYSICS} \
@@ -256,6 +258,14 @@ old_file=$tmp/home/baseq3/olympics/players/$old_id.json
 mkdir -p "$(dirname "$old_file")"
 printf '{"steamId": "%s", "lastName": "Old", "pb": {"longjump@*#r1-%s": {"score": 7000, "date": "2026-01-01 10:00:00", "attempts": 3}}, "medals": {"gold": 1, "silver": 0, "bronze": 0}}' \
     "$old_id" "$legacy" > "$old_file"
+# O-35: marks saved from O-26 to O-35, keyed without the plasma gun and the
+# grenade: filed under the new rules, but a plasma event's only when the
+# factory's plasma and grenade are the preset's (the race factory's are CPM's)
+o26=$(sed -n -E 's/^olympics: marks from before O-35 \(rules ([a-z0-9]+-[0-9a-f]{8})\).*/\1/p' "$log" | tail -1)
+[ -n "$o26" ] || fail "no \"olympics: marks from before O-35\" line"
+mid_file=$tmp/home/baseq3/olympics/players/76561198000000098.json
+printf '{"steamId": "76561198000000098", "lastName": "Mid", "pb": {"longjump@*#r1-%s": {"score": 6000, "date": "2026-12-28 10:00:00", "attempts": 1}, "pctime@oly_stadium~0e0e0e0e#r1-%s": {"score": 40000, "date": "2026-12-28 10:01:00", "attempts": 1}}, "medals": {"gold": 0, "silver": 0, "bronze": 0}}' \
+    "$o26" "$o26" > "$mid_file"
 inits=$(count_lines "^olympics: physics ")
 send "map_restart 0"
 wait_for "^olympics: physics " $((inits + 1)) "the physics line after map_restart"
@@ -270,6 +280,15 @@ else
         fail "no line saying the old marks are left alone on vq3"
     grep -q "\"longjump@\*#r1-$legacy\"" "$old_file" || fail "a vq3 server touched the old mark: $(cat "$old_file")"
 fi
+if [ "$physics" = cpm ]; then
+    wait_for "^olympics: 2 marks from before O-35 in 1 verified player files now keyed $rules\$" 1 "the O-35 marks filed"
+    grep -q "\"pctime@oly_stadium~0e0e0e0e#r1-$rules\"" "$mid_file" || fail "the plasma mark is not filed under $rules: $(cat "$mid_file")"
+else
+    wait_for "^olympics: 1 marks from before O-35 in 1 verified player files now keyed $rules\$" 1 "the O-35 long jump filed"
+    grep -q "\"pctime@oly_stadium~0e0e0e0e#r1-$o26\"" "$mid_file" || fail "a vq3 server moved the plasma mark: $(cat "$mid_file")"
+fi
+grep -q "\"longjump@\*#r1-$rules\"" "$mid_file" || fail "the O-35 long jump is not filed under $rules: $(cat "$mid_file")"
+echo "  physics: O-35 marks ($o26) filed under $rules$([ "$physics" = vq3 ] && echo ", the plasma one left")"
 echo "  physics: $physics, keys $rules, the mark from before O-26 ($legacy) $([ "$physics" = cpm ] && echo "filed under it" || echo "left alone")"
 
 # with SMOKE_STEAM the error to catch is a planted config, not this event
@@ -615,12 +634,13 @@ elif [ -n "$SMOKE_BOT" ]; then
         echo "  bots: $e $(cat "$tmp/course")"
     done
     # O-32: the aim events with a pilot. A bot walks onto the shooting spot,
-    # stands still to start, turns to each of its targets (it never looks up
-    # or down, so it only shoots those level with its eye) and fires once
-    # aimed, with an aim error by skill. Run and rail: it runs the lane
-    # without shooting, so all 8 targets add their 3 s.
+    # stands still to start, turns and looks up or down (O-34) to each of its
+    # targets and fires once aimed, with an aim error by skill. Run and rail:
+    # it runs the lane without shooting, so all 8 targets add their 3 s.
+    # O-34: in flyingtarget it shoots rockets, led by their flight, so the
+    # proximity fuse runs in the game.
     wait_s=45
-    for aim in flickrail raildist lgtrack runrail; do
+    for aim in flickrail raildist lgtrack runrail flyingtarget; do
         mark="^Olympics: mark $aim active [0-9]+ (Sarge|Grunt)\$"
         b_mark=$(count "$mark")
         b_active=$(count "^Olympics: active $aim \\(")
@@ -630,7 +650,8 @@ elif [ -n "$SMOKE_BOT" ]; then
         wait_for "^Olympics: active $aim \\(" $((b_active + 1)) "$aim with the bots"
         wait_for "$mark" $((b_mark + 1)) "a $aim mark from a bot (O-32)"
         grep -E "$mark" "$log" | tail -1 | awk -v e="$aim" '
-            e == "flickrail" && ($5 < 15000 || $5 > 60000) { exit 1 }   # 10 targets: 1.5 s each at best
+            e == "flickrail" && ($5 < 13500 || $5 > 60000) { exit 1 }   # 10 targets: a 1.5 s reload between shots
+            e == "flyingtarget" && ($5 < 0 || $5 > 40000) { exit 1 }    # 30 s, a rocket each 0.8 s at best
             e == "raildist" && ($5 < 24000 || $5 > 200000) { exit 1 }   # 24 m to 200 m
             e == "lgtrack" && ($5 <= 0 || $5 > 100000) { exit 1 }       # some of the 10 s on target
             e == "runrail" && ($5 < 24000 + 5000 || $5 > 24000 + 15000) { exit 1 }  # 64 m and 8 x 3 s' ||
@@ -749,10 +770,10 @@ elif [ -n "$SMOKE_BOT" ]; then
     done
     send "oly_next"
     wait_s=20
-    # no records, personal bests or medals for bots (the O-26 step planted
-    # one player file of its own)
+    # no records, personal bests or medals for bots (the O-26 and O-35 steps
+    # planted player files of their own)
     found=$(find "$tmp/home" -path "*olympics/*" -name "*.json" ! -path "*olympics/maps/*" \
-        ! -name "$old_id.json" 2> /dev/null | head -3)
+        ! -name "$old_id.json" ! -name "$(basename "$mid_file")" 2> /dev/null | head -3)
     [ -z "$found" ] || fail "bot marks were saved: $found"
     echo "  bots: no records or personal bests saved"
 

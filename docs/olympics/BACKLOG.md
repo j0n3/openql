@@ -473,7 +473,7 @@ Weapons with infinite ammo unless said; only your own shots count. Code in `g_ol
 
 **smoke.sh:** all seven intros (station loaded, texts checked); with bots, a round each of flickrail, raildist, lgtrack and runrail where a bot arms and makes a mark in a sane range (log line `Olympics: mark <event> active <score> <bot>`). The station count is now read from the pk3's station file (it was fixed at 7, and every event agent adds stations). skeet, rocketmove and flyingtarget have no scripted shooter: their scoring rules are in the regression test (`OLY_AimRocketPoints`, `OLY_AimTrackShare`, `OLY_AimFlickPenalty`, `OLY_AimRunRailPenalty`, `OLY_AimRangeDist`, `OLY_AimFlickNext`).
 
-**Where the targets fall short** (O-28 asked: the shared code was not changed; these need a hook or a change in `g_oly_generic.c`, `g_missile.c` or `g_gametype_olympics.c`):
+**Where the targets fall short** (O-28 asked: the shared code was not changed; these need a hook or a change in `g_oly_generic.c`, `g_missile.c` or `g_gametype_olympics.c`; all done by O-34, see there):
 - Rockets and grenades go through targets (contents 0) and only go off on the world, so nothing explodes in the air: the flying target is rail only (the backlog said rail or rockets) and the moving target rolls on the floor. A proximity fuse (a missile goes off when it passes within a target's size) would allow both.
 - The hit sphere is centred on the entity origin, but the mega health sphere is drawn about 5 u higher (its model's bounds are z -7 to 17). The hit size is 14 to cover most of it; the hit test should use the model's centre.
 - Targets are `SVF_SINGLECLIENT`: a spectator following a player does not see that player's targets.
@@ -543,9 +543,9 @@ Code in `g_oly_ev_team.c` (the three events, the teams, the team course frame an
 - Medals per team on the podium and in `oly_pb` afterwards; no records or PBs for these two.
 - Pentathlon: the five legs in a row (about 15 minutes with the default times: maybe shorter practice for legs 2-5?), the standings after each leg, the final podium and record (`oly_top pentathlon`). The points table's R values were chosen on paper (8 m long jump, 8 s hurdles, 9 m circle jump, 10 s flick rail, 14 m rocket long jump): tune with real marks, then bump `.version`.
 
-## O-34 Targets: what O-32 found missing — backlog (shared code: g_oly_generic.c, cgame)
+## O-34 Targets: what O-32 found missing — done (needs eyes and hands on Titan, below)
 
-Found by O-32, the first real user of the targets (O-28). Each one needs shared code, so O-32 left them:
+Found by O-32, the first real user of the targets (O-28). Each one needed shared code, so O-32 left them:
 - **Rockets and grenades pass through targets** and only explode on the world. Add a proximity fuse (or make targets solid to the owner's missiles) so a rocket explodes on a target. Then `flyingtarget` can allow rockets (the backlog asked for rail or rockets) and `rocketmove`'s ball need not roll on the ground.
 - **Hit feedback:** no sound or effect on a hit, only centre prints. Add a hit sound and a small burst on the target, for the shooter.
 - **Spectators can't see targets** (only their owner does), so following a player shows him shooting at nothing. Show a client's targets to whoever follows him.
@@ -553,15 +553,75 @@ Found by O-32, the first real user of the targets (O-28). Each one needs shared 
 - **Fixed size:** stock QL models can't be scaled, so every target is a sphere of about 12 u. A scalable target (a shader on a sprite or a generated model in the stadium pk3) would let far targets (raildist at 150-200 m) be bigger and skeet discs look like discs.
 - **Bot pilot can't pitch:** bots only shoot targets at eye height. Let the pilot aim in pitch too.
 - **Start flags need a mark:** with no `markName` the core places no start flag, so O-32's stations carry a dummy `mark`. Let a station have a start flag on its own.
-Verdict: the O-32 events use the new parts (rockets in flyingtarget, rocketmove target in the air if it plays better), regression tests for the fuse and the spectator visibility rule, smoke passes.
 
-## O-35 Physics presets cover plasma and grenade; new events in the playlist — backlog
+### Done
+
+- **Proximity fuse** (`OLY_MissileFuse`, g_oly_generic.c, called from `G_RunMissile` in g_missile.c before the world impact): a player's rocket or grenade that passes within a target's size of it (the target's own motion in the frame included: `OLY_FuseHit`, pure, in g_olympics_marks.h) goes off there, on the target's surface, so the splash test that follows gives distance 0. Only the owner's targets (or anyone's, owner -1), only while an event with targets is live. Plasma is left out.
+- **Spectators:** targets (and the hit burst) go to the owner and to every spectator following the owner (`SVF_CLIENTMASK`, `OLY_TargetVis`/`OLY_TargetSeenBy`, pure). The server stops with an error on a client mask when a viewer's client number is 32 or more, so on servers with more than 32 slots the old rule stays: the owner alone.
+- **Hit feedback:** every target hit bumps the shooter's `PERS_HITS`, so the cgame plays its hit beep (and a follower hears it: the playerState is the followed one's). It sounds with `cg_hitBeep` 1 to 3 and 10; modes 4 to 9 play from the damage plum, which a target hit has not. A hitscan hit also shows a small plasma burst on the target (a temp entity with the target's visibility; at most one per 250 ms, for the lightning gun); a rocket's own blast is its burst.
+- **Centred and scalable:** a target without a `model` is tagged `OLY_FLAG_TARGET` (generic1) with its hit size in `angles2[0]`; the cgame draws it as a sprite of that radius (a sphere's outline: centred on the hit test, any size) with `textures/oly/target` (red and white rings with a dark rim, alpha tested, fullbright), shipped in the stadium pk3 (`venues/shaders.py`, `write_target_tga`). A map without the shader (`trap_R_RegisterShader` 0) or an older cgame draws the mega health sphere as before. A `model` in the station file still draws that model. A separate clay look for skeet was left out: the disc reads as a disc already.
+- **Bot pitch:** `oc->botPitch` (degrees, down positive) is zeroed before the pilot runs and sent after it (`OLY_BotCommand`); pilots that do not set it look level as before. The aim pilots look at their target (`vectoangles`); a still target is shot once yaw and pitch have settled, a moving one once seen for 350 ms. For O-35: the `rjlong` and `rjtunnel` pilots can now look down.
+- **Start flag on its own:** `.startFlag = qtrue` in the event table plants the start flag on a station with no second point. Six aim events use it and dropped their dummy `markName`/`mark`/`width` (their station ids change; `runrail` keeps its finish). icefall (no second point either) is unchanged.
+- **The aim events use them:** `flyingtarget` v2: railgun and rocket launcher (infinite), radius 20; a rocket counts when it goes off on the target (fuse: distance under 2), a splash near it does not; its bot shoots rockets led by their flight time, so the smoke test runs the fuse in the game. `rocketmove` v2: the ball is radius 24 and a rocket that reaches it goes off on it; it still rolls on the ground (the floor next to it keeps scoring: in the air, a miss gives nothing and the event turns into flyingtarget). `raildist` v2: targets grow with distance, radius 14 at 24 m and 2 more each (36 at 200 m). `skeet` gets the rail bot. flickrail, lgtrack and skeet scoring did not change (no version bump), only their station ids.
+- **Tests:** `OLY_FuseHit` (near and wide passes, short of it and past it, a moving target crossed, a box, a missile inside) and the visibility rule (owner, follower, free spectator, other player, over 32 slots) in `tests/olympics_records_regression.c`; each guard shown red once by a mutation (target motion ignored; owner alone; a mask on any server size). smoke.sh: the bot loop adds `flyingtarget` (rockets, 0 to 40 hits) and flickrail's lower bound is now 13.5 s (bots that pitch hit all ten: nine 1.5 s reloads).
+
+### Needs eyes and hands on Titan
+
+- The disc: does it read against the grass, the white walls and the sky; at 200 m (radius 36); is the alpha edge clean in both renderers and with `r_mapOverBrightBits` 2; skeet discs and the flying target.
+- Fire rockets at `flyingtarget` and `rocketmove`: does the rocket go off on the target where it looks like it touched? Grenades at any target.
+- Follow a player with `follow` in an aim event: you see their targets, hear their hit beep and see the bursts. A free-flying spectator sees none.
+- The hit beep with your `cg_hitBeep`, and the plasma burst: too much in `lgtrack`?
+- The start flag on each aim spot.
+- The bots looking up and down (flickrail high targets, skeet, flyingtarget with rockets).
+
+## O-35 Physics presets cover plasma and grenade; new events in the playlist — in progress (presets and health cap done; playlist and bot pitch open)
 
 Found by O-31.
-- The `oly_physics` presets (O-26) and the record rules hash set the rocket's knockback but not the plasma gun's or the grenade's: those come from the factory, so an admin changing them mixes marks. Add `g_knockback_pg(_self)`, `g_splashdamage_pg`, `g_splashradius_pg`, `g_velocity_pg`, `weapon_reload_pg` and the `_gl` ones to both presets (VQ3 and CPM values) and to the hash. Records of the O-31 events are new, so no migration.
+- **Done (below):** the `oly_physics` presets (O-26) and the record rules hash set the rocket's knockback but not the plasma gun's or the grenade's: those come from the factory, so an admin changing them mixes marks. Add `g_knockback_pg(_self)`, `g_splashdamage_pg`, `g_splashradius_pg`, `g_velocity_pg`, `weapon_reload_pg` and the `_gl` ones to both presets (VQ3 and CPM values) and to the hash. Records of the O-31 events are new, so no migration.
 - The new events (O-29 to O-32) are not in `oly_playlist` yet: they are played with `oly_event`. Once tried by hand, add them, maybe one playlist per family. Decide with the user.
 - Bot pilots can't set pitch (`OLY_BotCommand` resets it after the pilot): see O-34. With pitch, `rjlong` and `rjtunnel` pilots are cheap.
-- Found by O-30: `OLY_ApplyLoadout`/`OLY_FillHealth` give 100 health even to handicapped bots (max health 50), whose health then ticks down. Cap the fill at `STAT_MAX_HEALTH`. `drop` detects falls by `MOD_FALLING` meanwhile.
+- **Done (below):** found by O-30: `OLY_ApplyLoadout`/`OLY_FillHealth` give 100 health even to handicapped bots (max health 50), whose health then ticks down. Cap the fill at `STAT_MAX_HEALTH`. `drop` detects falls by `MOD_FALLING` meanwhile.
+
+### Done: plasma and grenade in the presets
+
+Both presets set 50 cvars now (11 new), and the rules hash covers 58 (the same 11 added at the end). VQ3 takes Quake 3's values (`fire_plasma`/`fire_grenade`: splash 15 within 20, grenade at 700; Quake 3's knockback is the damage, so every scale is 1). CPM takes Quake Live's `race` factory (`scripts/factories.txt` in pak00) as its rocket already did: CPMA's own weapon changes are not modelled, and the CPM marks saved so far (Titan and smoke run `race`) were made with exactly these values.
+
+| cvar | engine default | QL `race` | VQ3 | CPM |
+|---|---|---|---|---|
+| `g_knockback_pg` (others) | 1.10 | 1.25 | 1 | 1.25 |
+| `g_knockback_pg_self` | 1.30 | 1.30 | 1 | 1.30 |
+| `g_splashdamage_pg` | 15 | 15 | 15 | 15 |
+| `g_splashradius_pg` | 20 | 32 | 20 | 32 |
+| `g_velocity_pg` | 2000 | 2000 | 2000 | 2000 |
+| `weapon_reload_pg` | 100 | 100 | 100 | 100 |
+| `g_knockback_gl` (also yourself: there is no `_gl_self`) | 1.10 | 1.10 | 1 | 1.10 |
+| `g_splashdamage_gl` | 100 | 100 | 100 | 100 |
+| `g_splashradius_gl` | 150 | 150 | 150 | 150 |
+| `g_velocity_gl` | 700 | 800 | 700 | 800 |
+| `weapon_reload_gl` | 800 | 800 | 800 | 800 |
+
+Left to the factory: `g_damage_pg/gl` (direct hits; no event hits itself directly), `g_accelFactor_pg`, `weapon_gravity_pg` (no factory sets them).
+
+- **Code:** the rule list moved to `g_olympics_physics.h` (`olyRuleCvars`, `OLY_RULES_LEGACY` 46, `OLY_RULES_O26` 47, `OLY_WeaponRule`), so the test sees it. The map start log says `olympics: physics cpm, N cvars set, record keys cpm-<hash>`, then `olympics: marks from before O-35 (rules cpm-<O-26 hash>) are filed under cpm-<hash>`.
+- **Migration, decided:** the hash changes for every event, and the marks saved so far were set today on test servers, but the O-26 machinery made it cheap, so they move. At map start the game also hashes the O-26 list (the first 47 cvars: the preset's movement and rocket, the same values as now) and `OLYR_AddMigration` files keys ending in `#r<N>-<physics>-<that hash>` under the new rules (merged as in O-26, `.bak` first; log `olympics: N marks from before O-35 in M ... player files now keyed ...`). The marks of the plasma and grenade events (`pcheight`, `pctime`, `pcledges`, `gjlong`, `gjplatform`, `rpcombo`, by the event's weapon and loadout) only move when the factory's plasma and grenade cvars were the preset's: true for CPM on `race`, false for VQ3, whose plasma and grenade marks keep their old keys (other rules, never ranked against the new ones). `OLYR_SetMigration` now clears a list of up to two migrations; a pre-O-26 mark goes straight to the new rules.
+- **The O-31 events under both presets** (estimates with `G_Damage`'s numbers, not played): CPM is the factory O-31 was designed on, so nothing changes. VQ3:
+  - plasma climbs: a point-blank bolt by your feet pushes 15 × 1 × 5 × 0.95 ≈ 72 u/s up, 10 a second: 716 u/s² against gravity 800 (CPM: 19 × 5 × 0.95 ≈ 91, 906 u/s², it climbs). So a VQ3 plasma climb only slows the fall: from a jump (270 u/s) a perfect climb tops out near 270²/(2 × 84) ≈ 430 u, 13.5 m, after 3 s. `pcheight` still scores (much lower than CPM: kept apart anyway). `pctime` (24 m wall, no rest) is impossible in VQ3. `pcledges` (ledge at 8 m, overhangs at 16 and 24 m to stand on) and `rpcombo` (20 m wall, rockets for the climb's start) look possible.
+  - grenades: a grenade at your feet with a jump gives 270 + 500 = 770 u/s, about 11.6 m (CPM 820 u/s, 13 m): `gjplatform`'s 8 m and 8 m more are in reach, `gjlong` throws at 700.
+  - Not changed: one venue serves both physics, and a lower `pctime` wall would make it trivial in CPM. Options for the user after trying it on Titan: leave `pctime` out of VQ3 playlists, or a VQ3 station with a lower top. Also seen: armour over max health (200, 150) ticks down 1 a second during an attempt (`ClientTimerActions`), so a 2-minute climb loses up to 120 of it; not changed.
+
+### Done: health cap
+
+`OLY_LoadoutHealth` (g_olympics_marks.h): the loadout's health (100 when the event sets none), never over `STAT_MAX_HEALTH` (a handicap of 50 gives 50). `OLY_ApplyLoadout` and `OLY_FillHealth` use it, so a handicapped bot's health no longer ticks down from 100 between attempts.
+
+### Tests
+
+- **`tests/olympics_records_regression.c`:** every cvar a preset sets is in the rules (but `g_knockback_rl` and `g_knockback_z`, pushes on others), the 11 new rules are in both presets, the list positions of the O-26 and legacy hashes, the VQ3 and CPM values above, `OLY_MigrateKey` on `<physics>-<hash>` keys; a planted O-26-era file: a VQ3 migration with a skip moves the long jump and leaves the plasma mark and the other physics' keys; a CPM one with both migrations moves a pre-O-26 mark straight to the new rules; a third migration is not kept, the same rules or none move nothing. `OLY_LoadoutHealth` with and without a handicap. Red once: without the 11 rules (`preset vq3 sets g_knockback_pg, which is not in the record rules`), without CPM's plasma and grenade (`same cvar count`), with no health cap (`handicap caps the loadout health`).
+- **smoke.sh:** plants O-26-era long jump and `pctime` marks under the logged O-26 rules: after `map_restart` both are filed under the new rules on CPM (race factory), only the long jump on VQ3.
+
+## O-36 Bot pilots for the weapon events; smoke margins — backlog
+
+- O-34 gave bot pilots pitch. Pilots for the O-31 weapon events where cheap: `rjlong` and `rjtunnel` first (O-31 said they become cheap), then plasma climbs and grenade jumps if a simple pilot scores; others stay `.bot = NULL`. Each pilot gets a smoke step that wants a mark in a range, with CPM and VQ3.
+- The smoke's flick rail lower bound (13.5 s) is 0.4 s under what the bots score now (13.875 s): too tight, a fast run fails the check. Make the bounds of every bot mark in smoke.sh come from one table with sane margins.
 
 ## O-26 Server physics: VQ3 (vanilla) or CPM — done (needs hands on Titan, below)
 

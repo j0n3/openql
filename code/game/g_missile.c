@@ -446,6 +446,18 @@ void G_RunMissile(gentity_t* ent) {
         trap_Trace(&tr, ent->r.currentOrigin, ent->r.mins, ent->r.maxs, origin, passent, ent->clipmask);
     }
 
+    {
+        vec3_t fuse;
+
+        // Olympics (O-34): a proximity fuse on the player's targets, short of the world
+        if (!tr.startsolid && !tr.allsolid && OLY_MissileFuse(ent, ent->r.currentOrigin, tr.endpos, fuse)) {
+            ent->s.pos.trType = TR_STATIONARY;
+            VectorCopy(fuse, ent->s.pos.trBase);
+            G_ExplodeMissile(ent);
+            return;
+        }
+    }
+
     if (tr.startsolid || tr.allsolid) {
         if (g_playerCylinders.integer) {
             trap_TraceCapsule(&tr, ent->r.currentOrigin, ent->r.mins, ent->r.maxs, ent->r.currentOrigin, passent, ent->clipmask);

@@ -1169,8 +1169,10 @@ float OLY_BotErr(gentity_t *ent, olyClient_t *oc, float maxErr, qboolean oneWay)
 // functions judge them; nothing here makes a mark); a pilot runs when the
 // event has its station, or needs none. In the other events, and between
 // rounds, the bot stands still facing down the station, out of everyone's
-// way (players pass through each other in Olympics). Returns qfalse when the
-// bot AI keeps the command: spectators, or oly_botPilot 0.
+// way (players pass through each other in Olympics). The pilot turns with
+// *yaw and looks up or down with oc->botPitch (O-34; level otherwise).
+// Returns qfalse when the bot AI keeps the command: spectators, or
+// oly_botPilot 0.
 qboolean OLY_BotCommand(int clientNum, usercmd_t *ucmd) {
     gentity_t *ent = &g_entities[clientNum];
     gclient_t *cl = ent->client;
@@ -1187,6 +1189,7 @@ qboolean OLY_BotCommand(int clientNum, usercmd_t *ucmd) {
     ucmd->buttons = 0;
     ucmd->weapon = cl->ps.weapon;
     yaw = cl->ps.viewangles[YAW];
+    oc->botPitch = 0;  // level, unless the pilot looks up or down (O-34)
 
     if (ev && OLY_Live() && cl->ps.pm_type == PM_NORMAL && ev->bot &&
         (oly.hasStation || ev->station == OLY_STATION_NONE || ev->station == OLY_STATION_OPTIONAL)) {
@@ -1197,7 +1200,7 @@ qboolean OLY_BotCommand(int clientNum, usercmd_t *ucmd) {
         yaw = oly.station.start.yaw;
     }
     // after a reset ClientSpawn has set new delta angles: use the current ones
-    ucmd->angles[PITCH] = (short)(0 - cl->ps.delta_angles[PITCH]);
+    ucmd->angles[PITCH] = (short)(ANGLE2SHORT(oc->botPitch) - cl->ps.delta_angles[PITCH]);
     ucmd->angles[YAW] = (short)(ANGLE2SHORT(yaw) - cl->ps.delta_angles[YAW]);
     ucmd->angles[ROLL] = (short)(0 - cl->ps.delta_angles[ROLL]);
     return qtrue;
@@ -1454,6 +1457,8 @@ static void OLY_StartIntro(void) {
             OLY_Marker(&oly.station.start, 0);  // where to stand
         }
         OLY_LineMarkers(&oly.station.mark, oly.station.width);
+    } else if (oly.hasStation && oly.event->startFlag) {
+        OLY_Marker(&oly.station.start, 0);  // where to stand, a station with no second point (O-34)
     }
     oly.numEntries = 0;
     oly.phase = OLY_PHASE_INTRO;

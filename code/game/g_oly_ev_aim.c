@@ -452,7 +452,7 @@ static void AIM_LongTimeout(gentity_t *ent, olyClient_t *oc, gentity_t *target) 
 
 /*
 ==============================================================================
-Flying target: 30 s; every rail hit counts
+Flying target: 30 s; every rail hit, or rocket on it, counts
 ==============================================================================
 */
 
@@ -465,8 +465,12 @@ static void AIM_Fly(gentity_t *ent, olyClient_t *oc, qboolean onGround, float hs
     AIM_SpotFrame(ent, oc, AIM_FlyStart);
 }
 
+// A rail hit, or a rocket gone off on it (the fuse puts the blast on its
+// surface: a splash that only reaches it is a near miss).
+#define AIM_FLY_DIRECT 2.0f
+
 static void AIM_FlyHit(gentity_t *ent, olyClient_t *oc, gentity_t *target, const olyHit_t *hit) {
-    if (AIM_Running(oc)) {
+    if (AIM_Running(oc) && (hit->weapon == WP_RAILGUN || hit->dist <= AIM_FLY_DIRECT)) {
         oc->counter++;
         OLY_CenterPrint(ent - g_entities, va("^2Hit!^7 %d", oc->counter));
     }
@@ -480,14 +484,14 @@ static void AIM_FlyTimeout(gentity_t *ent, olyClient_t *oc, gentity_t *target) {
 
 /*
 ==============================================================================
-Bot pilots: a bot turns but never looks up or down (OLY_BotCommand keeps
-its pitch at 0), so it only shoots targets level with its eye
+Bot pilots: a bot turns to the target and looks up or down at it (O-34:
+oc->botPitch), and shoots once it has seen it long enough
 ==============================================================================
 */
 
 #define AIM_BOT_REACT   350    // ms a bot looks at a new target before it shoots
 #define AIM_BOT_ERROR   0.5f   // degrees of yaw error at skill 1 (drawn per target)
-#define AIM_BOT_AIMED   0.25f  // degrees: close enough to the yaw it wants to shoot
+#define AIM_BOT_AIMED   0.25f  // degrees: close enough to the yaw it wants to shoot (a still target)
 
 // The bot's own target that is up and needs the least turn (NULL: none).
 static gentity_t *AIM_BotTarget(gentity_t *ent, vec3_t eye) {
@@ -499,8 +503,7 @@ static gentity_t *AIM_BotTarget(gentity_t *ent, vec3_t eye) {
         gentity_t *t = &g_entities[i];
         float turn;
 
-        if (!t->inuse || !t->classname || strcmp(t->classname, "oly_target") ||
-            (t->r.svFlags & SVF_NOCLIENT) || !(t->r.svFlags & SVF_SINGLECLIENT) || t->r.singleClient != clientNum) {
+        if (!t->inuse || (t->r.svFlags & SVF_NOCLIENT) || OLY_TargetOwner(t) != clientNum) {
             continue;
         }
         turn = fabs(AngleDelta(OLY_AimYawTo(eye, t->r.currentOrigin), ent->client->ps.viewangles[YAW]));
@@ -526,14 +529,17 @@ static qboolean AIM_BotToSpot(gentity_t *ent, olyClient_t *oc, usercmd_t *ucmd, 
     return qfalse;
 }
 
-// On the spot: turn to the nearest target up and shoot it once aimed, if it
-// is level with the eye. track: hold the trigger on it (the lightning gun).
-static void AIM_BotSpot(gentity_t *ent, olyClient_t *oc, usercmd_t *ucmd, float *yaw, qboolean track) {
+// On the spot: turn to the nearest target up and shoot it once aimed.
+// track: hold the trigger on it (the lightning gun). missile: the speed of
+// the missile it shoots (0: a hitscan weapon), to lead the target by its
+// flight time.
+static void AIM_BotSpot(gentity_t *ent, olyClient_t *oc, usercmd_t *ucmd, float *yaw, qboolean track,
+                        float missile) {
     aimClient_t *ac = AIM_Client(ent);
     gentity_t *t;
-    vec3_t eye, at;
-    float want, size = 16;
-    int index;
+    vec3_t eye, at, dir, angles;
+    float want, flight = 0;
+    int k, frame = level.frametime > 0 ? level.frametime : 50;
 
     if (!AIM_BotToSpot(ent, oc, ucmd, yaw)) {
         return;
@@ -554,35 +560,46 @@ static void AIM_BotSpot(gentity_t *ent, olyClient_t *oc, usercmd_t *ucmd, float 
         ac->botSince = level.time;
         oc->botDrawn = qfalse;  // a new aim error for each target
     }
-    index = OLY_TargetIndex(t);
-    if (index >= 0) {
-        size = oly.station.targets[index].size;
+    // where the target will be when the command runs, a frame from now (and,
+    // for a missile, when it gets there)
+    for (k = 0; k < (missile > 0 ? 4 : 1); k++) {
+        BG_EvaluateTrajectory(&t->s.pos, level.time + frame + (int)(flight * 1000), at);
+        flight = missile > 0 ? Distance(eye, at) / missile : 0;
     }
-    // where the target will be when the command runs, a frame from now
-    BG_EvaluateTrajectory(&t->s.pos, level.time + (level.frametime > 0 ? level.frametime : 50), at);
-    want = OLY_AimYawTo(eye, at);
+    VectorSubtract(at, eye, dir);
+    vectoangles(dir, angles);
+    want = angles[YAW];
     if (!track) {
         want += OLY_BotErr(ent, oc, AIM_BOT_ERROR, qfalse);
     }
     *yaw = want;
-    if (fabs(at[2] - eye[2]) > size || level.time - ac->botSince < AIM_BOT_REACT) {
-        return;  // out of reach without looking up or down, or not seen long enough
+    oc->botPitch = AngleNormalize180(angles[PITCH]);
+    if (level.time - ac->botSince < AIM_BOT_REACT) {
+        return;  // not seen long enough
     }
-    if (track || fabs(AngleDelta(ent->client->ps.viewangles[YAW], want)) < AIM_BOT_AIMED) {
+    if (track || t->s.pos.trType != TR_STATIONARY ||
+        (fabs(AngleDelta(ent->client->ps.viewangles[YAW], want)) < AIM_BOT_AIMED &&
+         fabs(AngleDelta(ent->client->ps.viewangles[PITCH], oc->botPitch)) < AIM_BOT_AIMED)) {
         ucmd->buttons |= BUTTON_ATTACK;
     }
 }
 
 static void AIM_BotShoot(gentity_t *ent, olyClient_t *oc, usercmd_t *ucmd, float *yaw) {
-    AIM_BotSpot(ent, oc, ucmd, yaw, qfalse);
+    AIM_BotSpot(ent, oc, ucmd, yaw, qfalse, 0);
 }
 
 static void AIM_BotTrack(gentity_t *ent, olyClient_t *oc, usercmd_t *ucmd, float *yaw) {
-    AIM_BotSpot(ent, oc, ucmd, yaw, qtrue);
+    AIM_BotSpot(ent, oc, ucmd, yaw, qtrue, 0);
 }
 
-// Run and rail: the time trial's run, no shots (the targets are not level
-// with a runner's eye).
+// Flying target: rockets, led by their flight time (the smoke test's use of
+// the proximity fuse).
+static void AIM_BotRockets(gentity_t *ent, olyClient_t *oc, usercmd_t *ucmd, float *yaw) {
+    ucmd->weapon = WP_ROCKET_LAUNCHER;
+    AIM_BotSpot(ent, oc, ucmd, yaw, qfalse, g_velocity_rl.value > 0 ? g_velocity_rl.value : 1000);
+}
+
+// Run and rail: the time trial's run, no shots.
 static void AIM_BotRun(gentity_t *ent, olyClient_t *oc, usercmd_t *ucmd, float *yaw) {
     *yaw = oly.station.start.yaw;
     if (oc->state == ATT_RUNNING) {
@@ -615,7 +632,7 @@ const olyEvent_t olyEventsAim[] = {
               "Leaving the spot is a foul.",
      .howto = "Flick onto the target and fire at once: the railgun reloads in 1.5 s.",
      .version = 1, .higherIsBetter = qfalse, .mapScoped = qtrue, .weapon = WP_RAILGUN, .unit = "s",
-     .frame = AIM_Flick, .markName = "end", .station = OLY_STATION_REQUIRED, .decimals = 2,
+     .frame = AIM_Flick, .startFlag = qtrue, .station = OLY_STATION_REQUIRED, .decimals = 2,
      .bot = AIM_BotShoot, .targetHit = AIM_FlickHit, .targetTimeout = AIM_FlickTimeout,
      .targetMiss = AIM_FlickMiss},
     {.name = "runrail", .category = "aim", .title = "Run and rail",
@@ -633,40 +650,44 @@ const olyEvent_t olyEventsAim[] = {
               "house. Railgun or shotgun, as you like; every disc hit counts. Leaving the spot is a foul.",
      .howto = "Shoot ahead of the disc. The shotgun spreads; the rail reaches far.",
      .version = 1, .higherIsBetter = qtrue, .mapScoped = qtrue, .weapon = WP_RAILGUN, .unit = "hits",
-     .frame = AIM_Skeet, .markName = "end", .station = OLY_STATION_REQUIRED, .decimals = 0, .roundTime = 180,
-     .loadout = {.weapons = 1 << WP_SHOTGUN}, .targetHit = AIM_SkeetHit, .targetTimeout = AIM_SkeetTimeout},
+     .frame = AIM_Skeet, .startFlag = qtrue, .station = OLY_STATION_REQUIRED, .decimals = 0, .roundTime = 180,
+     .loadout = {.weapons = 1 << WP_SHOTGUN}, .bot = AIM_BotShoot, .targetHit = AIM_SkeetHit,
+     .targetTimeout = AIM_SkeetTimeout},
     {.name = "lgtrack", .category = "aim", .title = "Lightning tracking",
      .brief = "Keep the lightning on the moving target for 10 s.",
      .rules = "Stand still on the shooting spot. The target moves for 10 s; your mark is the share of that time "
               "your beam was on it, so not firing counts as off target. Leaving the spot is a foul.",
      .howto = "Hold fire the whole time and follow the target, don't chase it.",
      .version = 1, .higherIsBetter = qtrue, .mapScoped = qtrue, .weapon = WP_LIGHTNING, .unit = "%",
-     .frame = AIM_Track, .markName = "end", .station = OLY_STATION_REQUIRED, .decimals = 1,
+     .frame = AIM_Track, .startFlag = qtrue, .station = OLY_STATION_REQUIRED, .decimals = 1,
      .bot = AIM_BotTrack, .targetHit = AIM_TrackHit, .targetTimeout = AIM_TrackTimeout},
     {.name = "rocketmove", .category = "aim", .title = "Moving target",
      .brief = "10 rockets at the rolling ball; closer blasts score more.",
      .rules = "Stand still on the shooting spot; you get 10 rockets. Each scores up to 10 points by how close to "
-              "the ball it goes off: 10 on it, none 120 units away or more. The ball rolls on the ground. "
-              "Leaving the spot is a foul.",
-     .howto = "Aim at the floor where the ball will be: rockets take a second.",
-     .version = 1, .higherIsBetter = qtrue, .mapScoped = qtrue, .weapon = WP_ROCKET_LAUNCHER, .unit = "points",
-     .frame = AIM_Rockets, .markName = "end", .station = OLY_STATION_REQUIRED, .decimals = 1,
+              "the ball it goes off: 10 on it, none 120 units away or more. A rocket that reaches the ball goes "
+              "off on it. Leaving the spot is a foul.",
+     .howto = "Lead the ball: rockets take a second. The floor next to it scores too.",
+     .version = 2, .higherIsBetter = qtrue, .mapScoped = qtrue, .weapon = WP_ROCKET_LAUNCHER, .unit = "points",
+     .frame = AIM_Rockets, .startFlag = qtrue, .station = OLY_STATION_REQUIRED, .decimals = 1,
      .fired = AIM_RocketsFired, .loadout = {.ammo = AIM_ROCKETS}, .targetHit = AIM_RocketsHit,
      .targetMiss = AIM_RocketsMiss},
     {.name = "raildist", .category = "aim", .title = "Long rail",
      .brief = "Rail targets further away each time; one miss ends it.",
-     .rules = "Stand still on the shooting spot. Targets show one at a time, each 16 m further (24 m to 200 m), "
-              "4 s each. One shot each: a miss or a target let go ends the try, and your farthest hit counts. "
-              "Leaving the spot is a foul.",
-     .version = 1, .higherIsBetter = qtrue, .mapScoped = qtrue, .weapon = WP_RAILGUN, .unit = "m",
-     .frame = AIM_Long, .markName = "end", .station = OLY_STATION_REQUIRED, .decimals = 0,
+     .rules = "Stand still on the shooting spot. Targets show one at a time, each 16 m further (24 m to 200 m) "
+              "and a little bigger, 4 s each. One shot each: a miss or a target let go ends the try, and your "
+              "farthest hit counts. Leaving the spot is a foul.",
+     .version = 2, .higherIsBetter = qtrue, .mapScoped = qtrue, .weapon = WP_RAILGUN, .unit = "m",
+     .frame = AIM_Long, .startFlag = qtrue, .station = OLY_STATION_REQUIRED, .decimals = 0,
      .bot = AIM_BotShoot, .targetHit = AIM_LongHit, .targetTimeout = AIM_LongTimeout, .targetMiss = AIM_LongMiss},
     {.name = "flyingtarget", .category = "aim", .title = "Flying target",
-     .brief = "Rail the flying target as many times as you can in 30 s.",
-     .rules = "Stand still on the shooting spot. A target flies loops above the field for 30 s; every railgun "
-              "hit counts. Leaving the spot is a foul.",
-     .version = 1, .higherIsBetter = qtrue, .mapScoped = qtrue, .weapon = WP_RAILGUN, .unit = "hits",
-     .frame = AIM_Fly, .markName = "end", .station = OLY_STATION_REQUIRED, .decimals = 0,
-     .targetHit = AIM_FlyHit, .targetTimeout = AIM_FlyTimeout},
+     .brief = "Hit the flying target as many times as you can in 30 s.",
+     .rules = "Stand still on the shooting spot. A target flies loops above the field for 30 s; every hit "
+              "counts, railgun or rocket (a rocket that reaches it goes off on it; a near miss does not count). "
+              "Leaving the spot is a foul.",
+     .howto = "Rail it, or lead it with rockets: they reload faster.",
+     .version = 2, .higherIsBetter = qtrue, .mapScoped = qtrue, .weapon = WP_RAILGUN, .unit = "hits",
+     .frame = AIM_Fly, .startFlag = qtrue, .station = OLY_STATION_REQUIRED, .decimals = 0,
+     .loadout = {.weapons = 1 << WP_ROCKET_LAUNCHER}, .bot = AIM_BotRockets, .targetHit = AIM_FlyHit,
+     .targetTimeout = AIM_FlyTimeout},
     OLY_EVENTS_END
 };

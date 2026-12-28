@@ -126,6 +126,18 @@ static void CG_General(centity_t* cent) {
 
     ent.hModel = cgs.gameModels[s1->modelindex];
 
+    // O-34: an Olympics target is a disc of its hit size facing the viewer,
+    // centred on its hit test (a sphere's outline); without the shader (a
+    // map other than the stadium) the game's model stands in
+    if (CG_OlympicsTargetSprite(cgs.olympics, s1->generic1, cgs.media.olyTargetShader)) {
+        ent.reType = RT_SPRITE;
+        ent.customShader = cgs.media.olyTargetShader;
+        ent.radius = s1->angles2[0] > 1 ? s1->angles2[0] : 12;
+        ent.shaderRGBA[0] = ent.shaderRGBA[1] = ent.shaderRGBA[2] = ent.shaderRGBA[3] = 255;
+        trap_R_AddRefEntityToScene(&ent);
+        return;
+    }
+
     if (s1->number == cg.snap->ps.clientNum) {
         ent.renderfx |= RF_THIRD_PERSON;
     }

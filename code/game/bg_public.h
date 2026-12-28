@@ -167,6 +167,7 @@ typedef enum {
 #define OLY_FLAG_STATIC 0x02      // drawn at its own yaw, not as a race checkpoint
 #define OLY_FLAG_OPAQUE 0x04      // drawn with the map's opaque red flag shader, when it has one
 #define OLY_FLAG_WHITE 0x08       // drawn with the map's opaque white flag shader, when it has one
+#define OLY_FLAG_TARGET 0x10      // O-34: an Olympics target, drawn as a disc of radius angles2[0] (OLY_TARGET_SHADER)
 #define OLY_FLAG_GENERIC1 (OLY_FLAG_NOPEDESTAL | OLY_FLAG_STATIC | OLY_FLAG_WHITE)     // station markers
 #define OLY_LANDMARK_GENERIC1 (OLY_FLAG_NOPEDESTAL | OLY_FLAG_STATIC | OLY_FLAG_OPAQUE)  // landing flag
 // The opaque flag shaders, shipped in the stadium pk3 (gen_stadium.py SHADERS):
@@ -174,6 +175,7 @@ typedef enum {
 // none, and the flags keep the model's own shader.
 #define OLY_FLAG_SHADER "textures/oly/flag_red"
 #define OLY_FLAG_WHITE_SHADER "textures/oly/flag_white"
+#define OLY_TARGET_SHADER "textures/oly/target"  // O-34, in the stadium pk3
 
 #if (CS_MAX) > MAX_CONFIGSTRINGS
 #error overflow: (CS_MAX) > MAX_CONFIGSTRINGS
