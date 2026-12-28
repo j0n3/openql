@@ -224,6 +224,12 @@ static ID_INLINE qboolean CG_OlympicsStaticFlag(qboolean olympics, int generic1)
     return olympics && (generic1 & OLY_FLAG_STATIC) ? qtrue : qfalse;
 }
 
+// O-34: an Olympics target (generic1 tagged OLY_FLAG_TARGET) is drawn as a
+// sprite of its hit size when the map ships the target shader.
+static ID_INLINE qboolean CG_OlympicsTargetSprite(qboolean olympics, int generic1, qhandle_t shader) {
+    return olympics && (generic1 & OLY_FLAG_TARGET) && shader ? qtrue : qfalse;
+}
+
 // The custom shader for an Olympics flag: the map's opaque flag shaders
 // (from the map pk3), red (OLY_FLAG_SHADER) for flags tagged OLY_FLAG_OPAQUE,
 // white (OLY_FLAG_WHITE_SHADER) for flags tagged OLY_FLAG_WHITE.

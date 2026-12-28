@@ -50,6 +50,7 @@ int OLY_RaceFinished(gentity_t *ent);
 qboolean OLY_BotCommand(int clientNum, usercmd_t *ucmd);
 qboolean OLY_ForceFallDamage(gentity_t *ent);  // falls hurt in this event, whatever g_dmflags says (O-28)
 void OLY_MissileExploded(gentity_t *missile, const vec3_t origin);  // targets hit by splash (O-28)
+qboolean OLY_MissileFuse(gentity_t *missile, const vec3_t from, const vec3_t to, vec3_t at);  // goes off on a target (O-34)
 
 // g_olympics_stations.c
 // A station: where an event takes place on this map. Two points, each a

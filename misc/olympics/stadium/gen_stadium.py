@@ -37,7 +37,7 @@ from venues.kit import *
 from venues.bowl import *
 from venues.infield import *
 from venues.basement import *
-from venues.shaders import SHADERS, FLAG_BODIES
+from venues.shaders import SHADERS, FLAG_BODIES, TARGET_IMAGE, write_target_tga
 from venues import bowl, infield, basement, park
 from venues import range as v_range, tower, jumps, circuit, rink
 
@@ -101,6 +101,7 @@ def build(outdir):
     os.makedirs(os.path.join(outdir, "textures", "oly"), exist_ok=True)
     for name, rgb in FLAG_BODIES.items():
         write_tga(os.path.join(outdir, "textures", "oly", name + ".tga"), rgb)
+    write_target_tga(os.path.join(outdir, "textures", "oly", TARGET_IMAGE + ".tga"))
 
     write_plan(os.path.join(outdir, "oly_stadium_plan.svg"), plats)
 

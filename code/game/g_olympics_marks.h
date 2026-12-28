@@ -1061,4 +1061,71 @@ static ID_INLINE int OLY_AverageSpeedScore(float units, int msec) {
     return (int)((double)units * 1000000.0 / (32.0 * msec) + 0.5);
 }
 
+// O-34, targets: the proximity fuse and who sees a client's targets.
+//
+// A rocket or grenade goes off on a target it passes within the target's
+// size of. In a frame the missile goes from `from` to `to` while the target
+// goes from centreFrom to centreTo; in the target's frame the missile moves
+// from from - centreFrom to to - centreTo, a segment tested like a shot. On
+// a hit *frac is how far along the frame (0 to 1) the missile reaches it.
+static ID_INLINE qboolean OLY_FuseHit(const float *from, const float *to, const float *centreFrom,
+                                      const float *centreTo, int shape, float size, float *frac) {
+    float a[3], dir[3], zero[3] = {0, 0, 0}, len, d;
+    int i;
+
+    for (i = 0; i < 3; i++) {
+        a[i] = from[i] - centreFrom[i];
+        dir[i] = (to[i] - centreTo[i]) - a[i];
+    }
+    len = (float)sqrt(dir[0] * dir[0] + dir[1] * dir[1] + dir[2] * dir[2]);
+    if (len < 0.001f) {
+        *frac = 0;
+        return OLY_SplashDist(a, zero, shape, size) <= 0;
+    }
+    for (i = 0; i < 3; i++) {
+        dir[i] /= len;
+    }
+    if (!OLY_ShotHits(a, dir, len, zero, shape, size, &d)) {
+        return qfalse;
+    }
+    *frac = d / len;
+    return qtrue;
+}
+
+// Who sees a client's targets. The server sends an entity flagged
+// SVF_CLIENTMASK to the viewers whose view (playerState clientNum) is in its
+// mask: the owner, and every spectator following the owner. It stops with
+// an error for a view of client 32 or more, so a server with more slots
+// keeps SVF_SINGLECLIENT: only the owner sees them there (a spectator's
+// SVF_SINGLECLIENT entities are the ones addressed to the spectator).
+typedef enum {
+    OLY_TVIS_ALL,     // anyone's target (owner -1): everyone sees it
+    OLY_TVIS_MASK,    // the owner and their followers (SVF_CLIENTMASK, 1 << owner)
+    OLY_TVIS_SINGLE   // the owner alone (SVF_SINGLECLIENT)
+} olyTargetVis_t;
+
+#define OLY_TVIS_MASK_CLIENTS 32
+
+static ID_INLINE int OLY_TargetVis(int owner, int maxClients) {
+    if (owner < 0) {
+        return OLY_TVIS_ALL;
+    }
+    return maxClients <= OLY_TVIS_MASK_CLIENTS && owner < OLY_TVIS_MASK_CLIENTS ? OLY_TVIS_MASK : OLY_TVIS_SINGLE;
+}
+
+// Whether a viewer gets a target of owner's with visibility vis, as the
+// server's snapshot decides (sv_snapshot.c): viewer is the viewer's client
+// number, view the client their view is (themselves, or the player a
+// spectator follows), spectator whether the view is a spectator's.
+static ID_INLINE qboolean OLY_TargetSeenBy(int vis, int owner, int viewer, int view, qboolean spectator) {
+    switch (vis) {
+    case OLY_TVIS_ALL:
+        return qtrue;
+    case OLY_TVIS_MASK:
+        return view == owner;
+    default:
+        return spectator ? viewer == owner : view == owner;
+    }
+}
+
 #endif

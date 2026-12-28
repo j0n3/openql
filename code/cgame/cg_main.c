@@ -2118,6 +2118,7 @@ static void CG_RegisterGraphics(void) {
         // Olympics: the flags' opaque shaders; 0 on maps without them
         cgs.media.olyFlagShader = trap_R_RegisterShader(OLY_FLAG_SHADER);
         cgs.media.olyFlagWhiteShader = trap_R_RegisterShader(OLY_FLAG_WHITE_SHADER);
+        cgs.media.olyTargetShader = trap_R_RegisterShader(OLY_TARGET_SHADER);
     }
     if (cgs.gametype == GT_1FCTF || cgs.gametype == GT_HARVESTER) {
         cgs.media.harvesterModel = trap_R_RegisterModel("models/powerups/harvester/harvester.md3");
