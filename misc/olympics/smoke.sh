@@ -65,9 +65,11 @@ iobin=$root/build/release-$plat/baseq3/iobin.pk3
 # the stations the map must load: as many as its station file lists
 stations=${SMOKE_STATIONS:-$(unzip -p "$pk3" olympics/maps/oly_stadium.json 2> /dev/null |
     python3 -c 'import json, sys; print(len(json.load(sys.stdin)["stations"]))' 2> /dev/null || echo 7)}
-# O-31: the weapon movement events (no bot pilot: no scripted mark here; their
-# rules are in the records regression, TestWeaponEvents)
+# O-31: the weapon movement events (their rules are in the records
+# regression, TestWeaponEvents)
 weapon_events="rjlong rjdouble pcheight pctime pcledges gjlong gjplatform rpcombo rjtunnel"
+# O-36: the ones with a bot pilot (the bot step wants a mark from each bot)
+bot_weapon="rjlong rjtunnel"
 if [ "$stations" = 0 ]; then
     events=${SMOKE_EVENTS:-"longjump strafe rjhigh"}
     rounds=${SMOKE_ROUNDS:-"longjump:clock"}
@@ -734,30 +736,30 @@ elif [ -n "$SMOKE_BOT" ]; then
     # field, looks down, jumps and fires, and faces the field in the air.
     # rjtunnel: armed in the start box, it runs over the line and rocket
     # jumps (back turned, looking down) at every landing while its 5 rockets
-    # last. A mark from each bot, in bot_bounds.
-    for e in rjlong rjtunnel; do
-        mark="^Olympics: mark $e active [0-9]+ (Sarge|Grunt)\$"
-        b_mark=$(count "$mark")
-        b_foul=$(count "^Olympics: foul $e active ")
+    # last. Each bot's best mark in the results, in bot_bounds.
+    for e in $bot_weapon; do
         b_active=$(count "^Olympics: active $e \\(")
         send "oly_event $e"
         send "oly_next"
         send "oly_next"
         wait_for "^Olympics: active $e \\(" $((b_active + 1)) "$e with the bots"
         n=0
-        while ! { grep -E "$mark" "$log" | tail -n +$((b_mark + 1)) | grep -q Sarge &&
-            grep -E "$mark" "$log" | tail -n +$((b_mark + 1)) | grep -q Grunt; }; do
+        while :; do
+            send "oly_status"
+            sleep 0.5
             check_errors
-            alive || fail "engine died waiting for the bots' $e marks"
+            alive || fail "engine died waiting for the bots' $e"
+            tail -5 "$log" | grep -q "^olympics: active, event $e, .*, 2 marks" && break
             n=$((n + 1))
-            [ $n -lt 600 ] || fail "no $e mark from each bot after 60s (O-36): $(grep -E "^Olympics: (mark|foul) $e " "$log" | tail -4 | tr '\n' ' ')"
-            sleep 0.1
+            [ $n -lt 120 ] || fail "no $e mark from each bot after 60s (O-36)"
         done
-        grep -E "$mark" "$log" | tail -n +$((b_mark + 1)) > "$tmp/wpn"
-        in_bounds "$e" $(awk '{ print $5 }' "$tmp/wpn") ||
-            fail "a bot's $e mark is out of $(bounds "$e"): $(tr '\n' ' ' < "$tmp/wpn")"
-        echo "  bots: $e $(awk '{ printf "%s %.2f ", $6, $5 / 1000 }' "$tmp/wpn")($(($(count "^Olympics: foul $e active ") - b_foul)) fouls)"
+        b_results=$(count "^Olympics: results $e@.*, 2 players")
         send "oly_next"
+        wait_for "^Olympics: results $e@.*, 2 players" $((b_results + 1)) "$e results with the two bots"
+        awk -v e="$e" 'index($0, "Olympics: results " e "@") == 1 { n = 0; t = ""; next } /^Olympics: [12] 0 / && n < 2 { t = t $4 " " $5 " "; n++ } END { print t }' "$log" > "$tmp/wpn"
+        awk '{ exit NF < 4 }' "$tmp/wpn" && in_bounds "$e" $(awk '{ for (i = 2; i <= NF; i += 2) print $i }' "$tmp/wpn") ||
+            fail "the bots' $e marks are out of $(bounds "$e"): $(cat "$tmp/wpn")"
+        echo "  bots: $e $(cat "$tmp/wpn")"
     done
 
     # O-31: the weapon events with no pilot: bots stand at the venue, no
