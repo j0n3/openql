@@ -158,7 +158,13 @@ static void TM_Form(void) {
         biggest = team->size > biggest ? team->size : biggest;
         smallest = team->size < smallest ? team->size : smallest;
         Q_strcat(line, sizeof(line), va("%s %d: %s", t ? " |" : "", t + 1, TM_Names(team)));
-        G_LogPrintf("Olympics: team %s %d %s\n", oly.event->name, t + 1, TM_Names(team));
+        {
+            char clean[256];
+
+            Q_strncpyz(clean, TM_Names(team), sizeof(clean));
+            Q_CleanStr(clean);  // the log line without colour codes
+            G_LogPrintf("Olympics: team %s %d %s\n", oly.event->name, t + 1, clean);
+        }
     }
     tm.legs = biggest;
     tm.counted = smallest;

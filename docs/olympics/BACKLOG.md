@@ -484,7 +484,7 @@ Weapons with infinite ammo unless said; only your own shots count. Code in `g_ol
 
 **Needs eyes and hands on Titan:** walk the range (teleporter red pad in the lobby, or `oly_event <name>`): are the targets easy to see against the grass, the white walls and the sky; is the 5 u offset of the sphere noticeable; play each event once: flick up time 3 s, skeet disc speed and 2.5 s rhythm (rail and shotgun), lgtrack speed, the rolling ball's speed and the 4 s end wait, raildist at 150-200 m (is the target visible at all?), flyingtarget's height and speed; the runrail targets past the finish; and the numbers above, which were chosen on paper.
 
-## O-33 Combined and team events — doing
+## O-33 Combined and team events — done (needs several people on Titan, below)
 
 - **Pentathlon (`pentathlon`):** five events in a row (chosen from the others); each mark gives points from a table; the sum counts.
 - **Relay (`relay`):** teams of two to four; each runs a leg and hands over by touching a zone. Team time counts.
@@ -525,6 +525,23 @@ Points, decathlon style: P = floor(1000 x (d / |R - B|)^C), d how much better th
 Why these: B is a mark anyone gets by trying (a standing jump, a jog with a stumble, 10 flick targets all let go), R a very good one as far as we know (the long jump's 40 m runway, the hurdles' 100 m at strafe speed, the circle jump's 8-9 m in CPM, a flick a second). The exponents follow the decathlon's (runs about 1.8, jumps 1.4, throws 1.05), so time saved is worth more near the top. All of R needs tuning on Titan with real players.
 
 **Shared code (small, contained hooks).** In `g_olympics_local.h`: `olyEvent_t` gets `.legs` (the combined event's legs), `.minPlayers` and `.phaseStart` (called at the start of the intro, the practice and the competition); `olyClient_t` and `olyEntry_t` get `team`; `olyState_t` gets the pentathlon in progress (`combo`, `comboLeg`). In `g_gametype_olympics.c`: the rotation skips events over `.minPlayers`; a combined event is available when its legs are; the intro of a combined event starts its first leg, and a leg's podium goes on to the next leg or to the final podium; the title says the leg; a leg's results give points; entries keep the team, results show it, and team rounds give medals per team; `OLY_EventPB` gives a player's PB in another event (team balance). The cgame gets the `olyteam` command and the HUD's second line. Nothing in `g_oly_generic.c`, the target code or `g_olympics_physics.c`.
+
+### Done
+
+Code in `g_oly_ev_team.c` (the three events, the teams, the team course frame and its bot pilot, the pentathlon's points), pure rules at the end of `g_olympics_marks.h` (`OLY_TeamCount`, `OLY_TeamSize`, `OLY_FormTeams`, `OLY_AssignTeamMedals`, `olyPentathlonTable`, `OLY_Points`, `OLY_RelayRunner`, `OLY_TeamTrialAlive`), the hooks above in the core, the `olyteam` command and HUD line in the cgame (`cgs.olympicsTeam`), README section "Pruebas combinadas y por equipos (O-33)". As designed, with these details:
+- The team course frame is `OLY_CourseFrame`'s (box, start line, gates, finish) with the crossings going to the team instead of a mark; each crossing gets a server time (`level.time` less the part of the frame after the crossing, from the command clock), so teammates' times are on one clock.
+- A relay runner with another leg later in the try is sent back to the box when the leg ends; others who are done may wander (crossing the start then is no foul). A false start is a crossing by the released runner's teammates who still have a leg to run.
+- The core logs `Olympics: intro pentathlon (leg 1 of 5, longjump)`, then each leg as a normal round (`oly_status` says `event hurdles (pentathlon 2/5)`), `Olympics: points pentathlon <leg> <points> <total> <name>` after each leg, and the final as `active`, `results` and `podium` of `pentathlon`.
+- No new stations: the relay is on `timetrial`'s, the team trial on `bhopcurve`'s (`.stationName`). Not in the default `oly_playlist` (with O-35's playlist decision).
+
+**Proof.** Regression `TestTeamEvents`: team counts and sizes for 2 to 64 players (2 to 4 each, one apart), the snake draft (PBs 1-8 make 18 against 18; higher is better; players with no PB after the rest in draw order), team medals (teammates share, bots none, a team of bots no place, one team or a short round none, a fourth team none), the table (each leg's B is 0 and R 1000, worse or no mark 0, better than R more, the bots' marks above, the exponent's top-end weight), relay legs and the team trial's alive rule. Shown red once each: dealing round robin instead of snake ("snake: 2nd and 3rd in team 2"), the exponent a quarter short ("longjump 5 m"), medals per entry ("teammates share the medal"). smoke.sh: the three intros (texts and stations checked by the game); with the two bots, one team of two in `relay` (20.2 s: two 100 m legs, the handover at once) and `teamtrial` (20.6 s), the same mark for both and each in range (18-26 s, 19-27 s); the whole pentathlon, leg by leg, with each bot's mark the sum of its points (Sarge 1874, Grunt 1553: long jump 493-595, hurdles 604, circle jump 354-400, flick rail 377, rocket long jump 0).
+
+**Needs several people on Titan** (team events need humans; bots only make one team of two in the smoke):
+- With 4 and with 5 players: the teams in the chat, the centre print and the HUD's second line; whether the balance by PBs feels fair; someone joining during the intro (new teams at GO) and during the competition (waits).
+- Relay: the handover (does `GO!` come in time to react; standing in the box ready), a false start, a team of 3 against a team of 4 (its first runner sent back for leg 4), a runner leaving mid-leg.
+- Team trial: starting together, the 10 s window, a missed gate putting one out, the time at the last one in (and at the m-th with teams of different sizes).
+- Medals per team on the podium and in `oly_pb` afterwards; no records or PBs for these two.
+- Pentathlon: the five legs in a row (about 15 minutes with the default times: maybe shorter practice for legs 2-5?), the standings after each leg, the final podium and record (`oly_top pentathlon`). The points table's R values were chosen on paper (8 m long jump, 8 s hurdles, 9 m circle jump, 10 s flick rail, 14 m rocket long jump): tune with real marks, then bump `.version`.
 
 ## O-34 Targets: what O-32 found missing — backlog (shared code: g_oly_generic.c, cgame)
 
