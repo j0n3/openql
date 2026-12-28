@@ -1,6 +1,6 @@
 # Olympics backlog
 
-Verdict for every task: `misc/olympics/check.sh`. It builds the game modules, runs the records regression and builds the map; it must end with `OLYMPICS CHECK OK`. The base branch is `olympics/phase3`.
+Verdict for every task: `misc/olympics/check.sh`. It builds the game modules, runs the records regression and builds the map; it must end with `OLYMPICS CHECK OK`. The base branch is `fork-build` (the mode landed there at 957965b0).
 
 Status: `backlog` → `doing` → `done`. Update this file when a task changes state.
 
@@ -214,6 +214,29 @@ Found by V-08. In `code/renderergl2/tr_image.c:2700`, `tr.overbrightBits` become
 - Nit, both renderers: the colour-correct scale uses the raw `r_overBrightBits` cvar (`MAX(2*cvar,1)`), not `1 << tr.overbrightBits`.
 - Check `renderervk` (`tr_image.c:1890`).
 - **Proof:** in each renderer, with post-processing off and then on, on the same map, `gfxinfo` overbright bits and screenshot pixels must match. That needs a window, so it's Titan work.
+
+## O-23 Long jump: hops in the run-up are allowed, only the jump over the line counts — backlog
+
+Asked by the user. Today, with a station, the first time a player leaves the ground in the run-up becomes the measured jump, so strafe hopping to build speed ends as "landed before the line" and the only way to jump is to walk up. The athletics rule is wanted instead:
+- The run-up is free: any number of hops and strafe jumps before the line, no foul and no reset when landing before the line.
+- The measured jump is the one in the air when the player crosses the take-off line, inside the runway width. Distance from the line to the landing, as now.
+- Foul only for touching the ground on or past the line before the jump (stepped on the line), landing outside the pit, landing at another height, a second jump (auto hop) after crossing, or too long in the air.
+- Check `padjump` (same code) and the long jump bot pilot (O-22) still work. Without a station (`oly_runUp`) there is no line, so the rule stays as it is unless a clean way shows up.
+
+## O-24 Barriers: no run-up from behind the start — backlog
+
+Asked by the user. In some events a player can go backwards past the start area to build more speed, which is cheating. Go through every event with a station (long jump, padjump, strafe jump, strafe speed, sprint, time trial, hurdles, rocket high jump) and close the back of each start area or runway: walls or `playerclip` in `gen_stadium.py`, plus a game-side check where a wall is not possible (for example, an attempt only arms or starts from inside the start box). Each event gets a run-up length chosen on purpose, written down here. The user will go through the events one by one by hand afterwards.
+
+## O-25 New events — backlog (to be defined with the user, one by one)
+
+The user wants more events; details come later. Ideas so far:
+- **Flick rail:** targets that appear, hit them with the railgun as fast as possible.
+- **Run and rail:** run a course and hit targets with the railgun on the way.
+- **Running only:** a pure running race, no weapons and no strafe tricks (or with them: to decide).
+- **Ice track race:** a race on a slippery ice track.
+- **Plasma climb, several kinds:** climb walls with the plasma gun (height, time, different wall shapes).
+- **Grenade jumps:** jumps that need grenade boosts (distance, height or a course).
+- Also from before: the flying target, and moving platforms, icefall and padjump from the basement into the stadium.
 
 ## Need eyes (checked with screenshots on Titan, not by agents)
 
