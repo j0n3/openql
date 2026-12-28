@@ -479,6 +479,7 @@ Found by O-31.
 - The `oly_physics` presets (O-26) and the record rules hash set the rocket's knockback but not the plasma gun's or the grenade's: those come from the factory, so an admin changing them mixes marks. Add `g_knockback_pg(_self)`, `g_splashdamage_pg`, `g_splashradius_pg`, `g_velocity_pg`, `weapon_reload_pg` and the `_gl` ones to both presets (VQ3 and CPM values) and to the hash. Records of the O-31 events are new, so no migration.
 - The new events (O-29 to O-32) are not in `oly_playlist` yet: they are played with `oly_event`. Once tried by hand, add them, maybe one playlist per family. Decide with the user.
 - Bot pilots can't set pitch (`OLY_BotCommand` resets it after the pilot): see O-34. With pitch, `rjlong` and `rjtunnel` pilots are cheap.
+- Found by O-30: `OLY_ApplyLoadout`/`OLY_FillHealth` give 100 health even to handicapped bots (max health 50), whose health then ticks down. Cap the fill at `STAT_MAX_HEALTH`. `drop` detects falls by `MOD_FALLING` meanwhile.
 
 ## O-26 Server physics: VQ3 (vanilla) or CPM — done (needs hands on Titan, below)
 
