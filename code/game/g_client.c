@@ -1414,7 +1414,8 @@ void ClientSpawn(gentity_t* ent) {
     }
 
     if (client->ps.pm_type != PM_SPECTATOR) {
-        G_TempEntity(spawn_origin, EV_PLAYER_TELEPORT_IN);
+        // Olympics solo view (O-39): the flash is the player's
+        OLY_PlayerEvent(G_TempEntity(spawn_origin, EV_PLAYER_TELEPORT_IN), ent->s.number, qfalse);
     }
 
     client->pers.teamState.state = TEAM_ACTIVE;

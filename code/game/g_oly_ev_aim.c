@@ -631,7 +631,8 @@ const olyEvent_t olyEventsAim[] = {
               "runs from the first to the last. A shot that hits nothing adds 0.5 s, a target let go 1 s. "
               "Leaving the spot is a foul.",
      .howto = "Flick onto the target and fire at once: the railgun reloads in 1.5 s.",
-     .version = 1, .higherIsBetter = qfalse, .mapScoped = qtrue, .weapon = WP_RAILGUN, .unit = "s",
+     .version = 1, .higherIsBetter = qfalse, .mapScoped = qtrue,
+     .view = OLY_VIEW_SOLO, .weapon = WP_RAILGUN, .unit = "s",
      .frame = AIM_Flick, .startFlag = qtrue, .station = OLY_STATION_REQUIRED, .decimals = 2,
      .bot = AIM_BotShoot, .targetHit = AIM_FlickHit, .targetTimeout = AIM_FlickTimeout,
      .targetMiss = AIM_FlickMiss},
@@ -641,7 +642,8 @@ const olyEvent_t olyEventsAim[] = {
               "targets on the way: each one still up when you cross the finish adds 3 s. Going back behind the "
               "start line calls the run off.",
      .howto = "A rail shot costs 1.5 s of reload, a target left 3 s: stop if you must.",
-     .version = 1, .higherIsBetter = qfalse, .mapScoped = qtrue, .weapon = WP_RAILGUN, .unit = "s",
+     .version = 1, .higherIsBetter = qfalse, .mapScoped = qtrue,
+     .view = OLY_VIEW_SOLO, .weapon = WP_RAILGUN, .unit = "s",
      .frame = AIM_RunRail, .markName = "finish", .station = OLY_STATION_REQUIRED, .decimals = 3,
      .spawnBack = 48, .bot = AIM_BotRun, .targetHit = AIM_RunRailHit},
     {.name = "skeet", .category = "aim", .title = "Skeet",
@@ -649,7 +651,8 @@ const olyEvent_t olyEventsAim[] = {
      .rules = "Stand still on the shooting spot: 20 discs fly, one every 2.5 s, from the left and the right "
               "house. Railgun or shotgun, as you like; every disc hit counts. Leaving the spot is a foul.",
      .howto = "Shoot ahead of the disc. The shotgun spreads; the rail reaches far.",
-     .version = 1, .higherIsBetter = qtrue, .mapScoped = qtrue, .weapon = WP_RAILGUN, .unit = "hits",
+     .version = 1, .higherIsBetter = qtrue, .mapScoped = qtrue,
+     .view = OLY_VIEW_SOLO, .weapon = WP_RAILGUN, .unit = "hits",
      .frame = AIM_Skeet, .startFlag = qtrue, .station = OLY_STATION_REQUIRED, .decimals = 0, .roundTime = 180,
      .loadout = {.weapons = 1 << WP_SHOTGUN}, .bot = AIM_BotShoot, .targetHit = AIM_SkeetHit,
      .targetTimeout = AIM_SkeetTimeout},
@@ -658,7 +661,8 @@ const olyEvent_t olyEventsAim[] = {
      .rules = "Stand still on the shooting spot. The target moves for 10 s; your mark is the share of that time "
               "your beam was on it, so not firing counts as off target. Leaving the spot is a foul.",
      .howto = "Hold fire the whole time and follow the target, don't chase it.",
-     .version = 1, .higherIsBetter = qtrue, .mapScoped = qtrue, .weapon = WP_LIGHTNING, .unit = "%",
+     .version = 1, .higherIsBetter = qtrue, .mapScoped = qtrue,
+     .view = OLY_VIEW_SOLO, .weapon = WP_LIGHTNING, .unit = "%",
      .frame = AIM_Track, .startFlag = qtrue, .station = OLY_STATION_REQUIRED, .decimals = 1,
      .bot = AIM_BotTrack, .targetHit = AIM_TrackHit, .targetTimeout = AIM_TrackTimeout},
     {.name = "rocketmove", .category = "aim", .title = "Moving target",
@@ -667,7 +671,8 @@ const olyEvent_t olyEventsAim[] = {
               "the ball it goes off: 10 on it, none 120 units away or more. A rocket that reaches the ball goes "
               "off on it. Leaving the spot is a foul.",
      .howto = "Lead the ball: rockets take a second. The floor next to it scores too.",
-     .version = 2, .higherIsBetter = qtrue, .mapScoped = qtrue, .weapon = WP_ROCKET_LAUNCHER, .unit = "points",
+     .version = 2, .higherIsBetter = qtrue, .mapScoped = qtrue,
+     .view = OLY_VIEW_SOLO, .weapon = WP_ROCKET_LAUNCHER, .unit = "points",
      .frame = AIM_Rockets, .startFlag = qtrue, .station = OLY_STATION_REQUIRED, .decimals = 1,
      .fired = AIM_RocketsFired, .loadout = {.ammo = AIM_ROCKETS}, .targetHit = AIM_RocketsHit,
      .targetMiss = AIM_RocketsMiss},
@@ -676,7 +681,8 @@ const olyEvent_t olyEventsAim[] = {
      .rules = "Stand still on the shooting spot. Targets show one at a time, each 16 m further (24 m to 200 m) "
               "and a little bigger, 4 s each. One shot each: a miss or a target let go ends the try, and your "
               "farthest hit counts. Leaving the spot is a foul.",
-     .version = 2, .higherIsBetter = qtrue, .mapScoped = qtrue, .weapon = WP_RAILGUN, .unit = "m",
+     .version = 2, .higherIsBetter = qtrue, .mapScoped = qtrue,
+     .view = OLY_VIEW_SOLO, .weapon = WP_RAILGUN, .unit = "m",
      .frame = AIM_Long, .startFlag = qtrue, .station = OLY_STATION_REQUIRED, .decimals = 0,
      .bot = AIM_BotShoot, .targetHit = AIM_LongHit, .targetTimeout = AIM_LongTimeout, .targetMiss = AIM_LongMiss},
     {.name = "flyingtarget", .category = "aim", .title = "Flying target",
@@ -685,7 +691,8 @@ const olyEvent_t olyEventsAim[] = {
               "counts, railgun or rocket (a rocket that reaches it goes off on it; a near miss does not count). "
               "Leaving the spot is a foul.",
      .howto = "Rail it, or lead it with rockets: they reload faster.",
-     .version = 2, .higherIsBetter = qtrue, .mapScoped = qtrue, .weapon = WP_RAILGUN, .unit = "hits",
+     .version = 2, .higherIsBetter = qtrue, .mapScoped = qtrue,
+     .view = OLY_VIEW_SOLO, .weapon = WP_RAILGUN, .unit = "hits",
      .frame = AIM_Fly, .startFlag = qtrue, .station = OLY_STATION_REQUIRED, .decimals = 0,
      .loadout = {.weapons = 1 << WP_ROCKET_LAUNCHER}, .bot = AIM_BotRockets, .targetHit = AIM_FlyHit,
      .targetTimeout = AIM_FlyTimeout},

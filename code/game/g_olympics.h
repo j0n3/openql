@@ -52,6 +52,11 @@ qboolean OLY_ArmorTicksDown(gentity_t *ent);  // armour over max health ticks do
 qboolean OLY_ForceFallDamage(gentity_t *ent);  // falls hurt in this event, whatever g_dmflags says (O-28)
 void OLY_MissileExploded(gentity_t *missile, const vec3_t origin);  // targets hit by splash (O-28)
 qboolean OLY_MissileFuse(gentity_t *missile, const vec3_t from, const vec3_t to, vec3_t at);  // goes off on a target (O-34)
+// O-39, the solo view (g_oly_generic.c): what a player's shot makes reaches only them and whoever follows them
+void OLY_ShotBegin(int clientNum);  // FireWeapon, G_RunMissile: what is made until OLY_ShotEnd is clientNum's
+void OLY_ShotEnd(void);
+void OLY_EntitySpawned(gentity_t *e);  // G_InitGentity
+void OLY_PlayerEvent(gentity_t *e, int clientNum, qboolean event);  // a player's event for the others (event), or the spawn flash
 
 // g_olympics_stations.c
 // A station: where an event takes place on this map. Two points, each a
