@@ -623,8 +623,7 @@ void RB_SsgiPost(FBO_t* fbo, ivec4_t box) {
     ssgi.lastFrame = tr.frameCount;
     ssgi.frame++;
 
-    /* 1: the lit frame at low resolution */
-    FBO_FastBlit(fbo, box, &ssgi.light.fbo, NULL, GL_COLOR_BUFFER_BIT, GL_LINEAR);
+    /* 1: the lit frame at low resolution (PASS_HOT below draws it) */
 
     GL_State(GLS_DEPTHTEST_DISABLE);
     GL_Cull(CT_TWO_SIDED);
@@ -647,9 +646,11 @@ void RB_SsgiPost(FBO_t* fbo, ivec4_t box) {
     if (levelsTex)
         SSGI_Bind(SGTMU_LEVELS, levelsTex);
 
-    // the light of its red-hot texels in its alpha, the colours left as they
-    // are, then the mips of both.  Both the main target and the one it
-    // resolves into hold their colours in tr.renderImage
+    // the frame's colours, without NaN, Inf or anything below zero (R-04: a
+    // plain blit carried them into every mip, and the gather made each one a
+    // light at its brightest), the extra light of its emitters (lava, near
+    // white) in its alpha, then the mips of both.  Both the main target and
+    // the one it resolves into hold their colours in tr.renderImage
     p = &ssgi.programs[SGP_HOT];
     SSGI_COMMON(p);
     SSGI_SetVec4(p, SGU_PARAMS, box[0] / (float)tr.renderImage->width, box[1] / (float)tr.renderImage->height,
@@ -658,9 +659,7 @@ void RB_SsgiPost(FBO_t* fbo, ivec4_t box) {
     SSGI_SetVec4(p, SGU_TONE, tone[0], tone[1], tone[2], tone[3]);
     SSGI_Bind(SGTMU_INPUT, tr.renderImage->texnum);
     SSGI_Bind(SGTMU_LIGHT, ssgi.result.tex);
-    qglColorMask(GL_FALSE, GL_FALSE, GL_FALSE, GL_TRUE);
     SSGI_Draw(&ssgi.light);
-    qglColorMask(GL_TRUE, GL_TRUE, GL_TRUE, GL_TRUE);
     qglGenerateTextureMipmapEXT(ssgi.light.tex, GL_TEXTURE_2D);
 
     /* 2: distance and normal at low resolution */
