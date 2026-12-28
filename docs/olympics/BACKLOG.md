@@ -424,6 +424,13 @@ Found by O-32, the first real user of the targets (O-28). Each one needs shared 
 - **Start flags need a mark:** with no `markName` the core places no start flag, so O-32's stations carry a dummy `mark`. Let a station have a start flag on its own.
 Verdict: the O-32 events use the new parts (rockets in flyingtarget, rocketmove target in the air if it plays better), regression tests for the fuse and the spectator visibility rule, smoke passes.
 
+## O-35 Physics presets cover plasma and grenade; new events in the playlist — backlog
+
+Found by O-31.
+- The `oly_physics` presets (O-26) and the record rules hash set the rocket's knockback but not the plasma gun's or the grenade's: those come from the factory, so an admin changing them mixes marks. Add `g_knockback_pg(_self)`, `g_splashdamage_pg`, `g_splashradius_pg`, `g_velocity_pg`, `weapon_reload_pg` and the `_gl` ones to both presets (VQ3 and CPM values) and to the hash. Records of the O-31 events are new, so no migration.
+- The new events (O-29 to O-32) are not in `oly_playlist` yet: they are played with `oly_event`. Once tried by hand, add them, maybe one playlist per family. Decide with the user.
+- Bot pilots can't set pitch (`OLY_BotCommand` resets it after the pilot): see O-34. With pitch, `rjlong` and `rjtunnel` pilots are cheap.
+
 ## O-26 Server physics: VQ3 (vanilla) or CPM — done (needs hands on Titan, below)
 
 Asked by the user: a server runs the Olympics with one physics or the other, chosen by the server admin, so every event is played with VQ3 or CPM movement. Records and personal bests are kept apart per physics, the marks saved so far are filed under the physics they were made with, and the HUD, the intro and the join menu say which physics the server runs.
