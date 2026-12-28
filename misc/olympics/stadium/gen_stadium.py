@@ -38,7 +38,14 @@ from venues.bowl import *
 from venues.infield import *
 from venues.basement import *
 from venues.shaders import SHADERS, FLAG_BODIES
-from venues import bowl, infield, basement
+from venues import bowl, infield, basement, park
+from venues import range as v_range, tower, jumps, circuit, rink
+
+# the map's bounds with the Olympic park (O-28)
+HX0, HY0, HX1, HY1 = park.HULL
+HULL = park.HULL
+# the park's plots, one module each (venues/*.py), built after the stadium
+PLOT_VENUES = [v_range, tower, jumps, circuit, rink]
 
 # the order the stations are written in (the rest follow)
 STATION_ORDER = ["longjump", "padjump", "hurdles", "strafejump", "timetrial", "platforms", "icefall"]
@@ -70,12 +77,18 @@ def build(outdir):
     infield.build_spawns(m)
     bowl.build_intermission(m)
 
+    # the Olympic park (O-28): the walk, the plots, the teleporters, each venue
+    park.build(m)
+    plot_stations = {}
+    for v in PLOT_VENUES:
+        plot_stations.update(v.build(m))
+
     m.write(os.path.join(outdir, "oly_stadium.map"),
             {"message": "Olympics Stadium (prototype)", "_ambient": "24", "_lightmapscale": "2",
              "gridsize": "256 256 256"})
 
     found = {}
-    for st in (infield.stations(), bowl.stations(), basement.stations(series)):
+    for st in (infield.stations(), bowl.stations(), basement.stations(series), plot_stations):
         found.update(st)
     order = STATION_ORDER + sorted(k for k in found if k not in STATION_ORDER)
     stations = {"stations": {k: found[k] for k in order if k in found}}
@@ -166,6 +179,18 @@ def write_plan(path, plats):
     text(0, -2528, *G, "Vallas", "#fff", 10)
     text(0, R_TIERS - 600, *G, "Gradas con cubierta", "#fff")
 
+    # the Olympic park (O-28): plots, walk, teleporter pads
+    def prect(r, fill, label=None, stroke="none"):
+        rect(r, *G, fill, label, stroke)
+
+    def ptext(x, y, t):
+        text(x, y, *G, t)
+
+    park.plan(prect, ptext)
+    for v in PLOT_VENUES:
+        v.plan(prect, ptext)
+    ptext(-3776, -700, "Teletransportes")
+
     b = g + H + pad + 20
     B = (b, X0, Y1, SB)
     out.append('<text x="%d" y="%d" font-size="16" font-weight="bold">Sótano (z -704 a -64), bajo el '
@@ -197,7 +222,8 @@ def write_plan(path, plats):
              "%d calles rojas de %.1f m" % (LANES_N, LANE_W / 32), "",
              "Recta sur: 100 m en calles 1-4,", "vallas en calles 5-8", "",
              "Gradas: %d filas, cubierta de toldos" % TIERS_N, "sobre mástiles con tirantes", "",
-             "Muros exteriores y techo: cielo", "", "Rampa del vestíbulo baja al sótano",
+             "Muros exteriores y techo: cielo", "",
+             "Parque olímpico al norte: una parcela", "por familia, teletransportes en el", "vestíbulo (y de vuelta en cada parcela)", "", "Rampa del vestíbulo baja al sótano",
              "Hielo: centro fijo y 3 anillos que", "se hunden en la lava", "",
              "Plataformas: 10 niveles, superar uno", "desbloquea el siguiente", ""] + [
              "%2d %-6s +%d%%, plataforma %d, huecos %d-%d" % (lv["level"], lv["name"], lv["level"], lv["size"],

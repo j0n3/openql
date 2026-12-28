@@ -34,6 +34,7 @@ T = {
     "tower": "base_support/support1shiny",
     "clip": "common/clip",
     "lamp": "base_light/ceil1_38",
+    "ice_slick": "oly/ice",          # O-28: the rink's visible ice, surfaceparm slick (shaders.py)
 }
 
 # ---------------------------------------------------------------- layout

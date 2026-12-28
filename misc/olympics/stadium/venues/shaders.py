@@ -136,3 +136,42 @@ textures/oly/flag_white
 	}
 }
 """
+
+# O-28: the park. The rink's ice is a visible slick floor (the ice
+# platform's slick is a thin common/slick layer on chrome); the teleporter
+# pads are tinted one colour per family, like the seats.
+SHADERS += """
+textures/oly/ice
+{
+	qer_editorimage textures/ct_cure/white.tga
+	surfaceparm slick
+	{
+		map $lightmap
+		rgbGen identity
+	}
+	{
+		map textures/ct_cure/white.tga
+		blendFunc GL_DST_COLOR GL_ZERO
+		rgbGen const ( 0.78 0.9 0.98 )
+	}
+}
+"""
+from .park import PAD_TINTS  # noqa: E402  (after SHADERS: park does not need it)
+
+for _name, _rgb in PAD_TINTS:
+    SHADERS += """
+textures/oly/%s
+{
+	qer_editorimage textures/ct_cure/white.tga
+	{
+		map $lightmap
+		rgbGen identity
+	}
+	{
+		map textures/ct_cure/white.tga
+		blendFunc GL_DST_COLOR GL_ZERO
+		rgbGen const ( %s )
+	}
+}
+""" % (_name, _rgb)
+

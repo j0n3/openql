@@ -153,6 +153,14 @@ El estadio es un óvalo en el centro de una explanada de césped. Los muros exte
   - Una cubierta de toldos inclinados sobre mástiles con tirantes.
   - Fuera, cuatro torres de focos.
 
+**Parque olímpico** (al norte del estadio, O-28)
+
+Una explanada de césped con una parcela por familia de pruebas nuevas, de oeste a este: tiro (O-32), torre y campo de cohetes (O-31), saltos (O-30), circuito (O-29) y pista de hielo (O-29). Cada parcela mide 94 × 248 m, tiene un borde blanco y, en su extremo sur, el punto de llegada y un pad de vuelta al vestíbulo. Un paseo pavimentado une los extremos sur de las parcelas.
+
+- **Cómo se llega:** en el vestíbulo, al oeste de los puntos de aparición, hay cinco pads de colores (rojo tiro, naranja torre, amarillo saltos, verde circuito, azul claro hielo). Cada uno lleva a su parcela; el pad del mismo color en la parcela devuelve al vestíbulo. Cuando empieza una prueba con sede en el parque, los jugadores aparecen directamente en ella (en su salida o en los puntos de aparición de su estación).
+- **Pista de hielo:** 78 × 216 m de hielo resbaladizo (shader `textures/oly/ice` con `surfaceparm slick`) con vallas bajas y una entrada al sur. Las calles, curvas y puertas las pone O-29.
+- Las demás parcelas están reservadas: cada familia construye su sede en su propio módulo del generador.
+
 **Sótano**
 - **Pasillo** que lo recorre de lado a lado. Se baja por la rampa del vestíbulo.
 - **Sala de hielo**: plataforma central fija y 3 anillos que se hunden en la lava durante la eliminación. Un jump pad sube desde la orilla.
@@ -177,6 +185,7 @@ El estadio es un óvalo en el centro de una explanada de césped. Los muros exte
 |---|---|
 | `oly_top [prueba]` | Récords del servidor (de la prueba actual o de la indicada). |
 | `oly_pb [prueba]` | Tus mejores marcas personales. |
+| `oly_rules [prueba]` | Las reglas completas (y la técnica, si la prueba la explica) en tu chat. |
 | `oly_reset` | Te devuelve a la salida. No funciona durante tandas ni eliminación. |
 | `oly_stations` | Lista las estaciones de pruebas del mapa. |
 
@@ -261,7 +270,11 @@ Los pantallazos se hicieron con `r_vertexLight 0`, `r_picmip 0` y `r_fastsky 0`.
 
 | Fichero | Contenido |
 |---|---|
-| `code/game/g_gametype_olympics.c` | Fases de la ronda, formatos, lógica de cada prueba y comandos. |
+| `code/game/g_gametype_olympics.c` | Fases de la ronda, formatos, ganchos del juego y comandos. Une las tablas de pruebas de cada familia al arrancar. |
+| `code/game/g_oly_ev_jump.c`, `_course.c`, `_arena.c` | Las pruebas de cada familia: su lógica, su piloto de bots y su tabla. `_weapon.c`, `_aim.c` y `_team.c` esperan a O-31, O-32 y O-33. |
+| `code/game/g_oly_generic.c` | Partes comunes (O-28): equipamiento por prueba, recorridos con puertas, dianas y medidas. |
+| `code/game/g_olympics_local.h` | Tipos y funciones que comparten los ficheros de arriba. |
+| `code/game/g_olympics_marks.h` | Reglas puras (puertas, impactos, penalizaciones, precisión, textos de las pruebas), cubiertas por el test de récords. |
 | `code/game/g_olympics_records.c` | Récords, marcas personales y medallas por SteamID. |
 | `code/game/g_olympics_physics.c`, `g_olympics_physics.h` | `oly_physics`: presets VQ3 y CPM, huella de las reglas y migración de claves antiguas. |
 | `code/game/g_olympics_stations.c` | Estaciones por mapa (`olympics/maps/<mapa>.json`). |
@@ -278,7 +291,7 @@ python3 design_levels.py ../../../build/jumpsim      # niveles de plataformas ->
 Q3MAP2=/ruta/a/q3map2 ./build_stadium.sh             # .map -> BSP (Quake Live, v47) -> oly_stadium.pk3
 ```
 
-- `gen_stadium.py` describe el mapa entero en Python: geometría, texturas del juego y estaciones. Hay que editar el script, nunca el `.map` generado.
+- `gen_stadium.py` construye el mapa a partir de los módulos de `venues/`, uno por sede: `bowl.py` (óvalo, gradas, pruebas de pista), `infield.py` (vestíbulo, pasillos de salto, cohete), `basement.py` (hielo y plataformas), `park.py` (parque, parcelas y teletransportes) y una por parcela (`range.py`, `tower.py`, `jumps.py`, `circuit.py`, `rink.py`). `kit.py` tiene el escritor del `.map`, las texturas y las vallas de salida; `shaders.py`, nuestros shaders. Cada módulo de sede devuelve sus estaciones. Hay que editar los scripts, nunca el `.map` generado.
 - q3map2 se usa con `-game quakelive`. Con `quake3` sale un BSP v46 que OpenQL no carga.
 - En macOS q3map2 necesita `-threads 1`.
 - `QL_BASEPATH` es la instalación de Quake Live con `baseq3/pak00.pk3` (solo se lee). Por defecto, `~/Library/Application Support/ioquakelive` en macOS y `~/.steam/steam/steamapps/common/Quake Live` en Linux. `smoke.sh` le pasa al motor una copia temporal con enlaces a su `baseq3` y al `iobin.pk3` de la build, porque el motor solo carga `iobin.pk3` desde `fs_basepath` (o, solo en macOS, desde la carpeta del ejecutable).
@@ -316,3 +329,11 @@ Los mensajes de la ronda van al chat de cada jugador uno a uno, no como difusió
 - `yaw` es la dirección en la que se avanza.
 - `width` es el medio ancho de la línea.
 - `back` (opcional) es cuánto llega la zona de salida por detrás de `start`; detrás de eso el intento se anula. Sin él, 64 u. Entra en el id de la estación, así que cambiarlo empieza récords nuevos.
+- `gates` (opcional, O-28): puertas que hay que pasar en orden entre la salida y la meta, `{"x", "y", "z", "yaw", "width", "height"}`. Pasar junto a una o saltársela es falta o suma segundos, según la prueba.
+- `targets` (opcional, O-28): dianas, `{"x", "y", "z", "shape": "sphere"|"box", "size", "delay", "up", "path": [[x, y, z], ...], "speed", "launch": [vx, vy, vz], "model"}`: tamaño del impacto, cuándo aparecen y cuánto duran, un recorrido en bucle o un lanzamiento con gravedad. La prueba las crea para cada jugador (solo él las ve y solo cuentan sus disparos) o para todos.
+- `spawns` (opcional, O-28): puntos de aparición durante las rondas de la prueba; sin ellos, la salida.
+- Las puertas y las dianas entran en el id de la estación; los puntos de aparición no.
+
+### Cada prueba se explica sola (O-28)
+
+Cada prueba tiene `brief` (una línea de chat con el título), `rules` (como mucho cuatro líneas de chat) y, si hace falta, `howto` (la técnica, una línea). El juego las revisa al cargar el mapa y escribe `olympics: N events checked, 0 with bad texts, 0 without a station here`; `check.sh` falla si alguna prueba no cumple o si una prueba que necesita estación no la tiene en el fichero del estadio. La API para añadir pruebas está en `docs/olympics/BACKLOG.md` (O-28).
