@@ -1,6 +1,7 @@
 // Olympics, course events: time trial, sprint final, hurdles and the colour
-// platforms. New course events (O-29) go here too: their frame function,
-// their bot pilot if any, and a line in olyEventsCourse[] at the end.
+// platforms; and O-29's: the 200 m run, the bunny hop curve, the slalom, the
+// obstacle course and the two ice races. Each is a frame function, its bot
+// pilot if any, and a line in olyEventsCourse[] at the end.
 
 #include "g_olympics_local.h"
 
@@ -110,6 +111,93 @@ static void OLY_Platforms(gentity_t *ent, olyClient_t *oc, qboolean onGround, fl
 
 /*
 ==============================================================================
+O-29: run, bunny hop curve, slalom, obstacle course, ice races
+==============================================================================
+*/
+
+// 200 m run: the timed course with its gates (lanes 1 to 4 round the bend),
+// on foot only. A jump ends the run, and so does one in the start box.
+static void OLY_Run(gentity_t *ent, olyClient_t *oc, qboolean onGround, float hspeed) {
+    if (oc->state >= ATT_ARMED && OLY_RunJumped(onGround, ent->client->ps.velocity[2])) {
+        OLY_Foul(ent, oc, "jumped: keep your feet on the ground");
+        return;
+    }
+    OLY_CourseFrame(ent, oc);
+}
+
+// Slalom: whether the player touches a pole. A box a little wider than the
+// player, from above step height up, finds anything solid beside them (the
+// lane has nothing else to touch).
+static qboolean OLY_TouchingPole(gentity_t *ent) {
+    vec3_t mins, maxs;
+    trace_t tr;
+
+    VectorCopy(ent->r.mins, mins);
+    VectorCopy(ent->r.maxs, maxs);
+    mins[0] -= 2;
+    mins[1] -= 2;
+    maxs[0] += 2;
+    maxs[1] += 2;
+    mins[2] += 20;
+    trap_Trace(&tr, ent->client->ps.origin, mins, maxs, ent->client->ps.origin, ent->s.number,
+               MASK_PLAYERSOLID & ~CONTENTS_BODY);
+    return tr.startsolid || tr.allsolid;
+}
+
+// Slalom: the timed course; each gate is the side of a pole to pass on
+// (a miss adds .gatePenalty), and each touch of a pole adds 2 s.
+static void OLY_Slalom(gentity_t *ent, olyClient_t *oc, qboolean onGround, float hspeed) {
+    if (oc->state == ATT_RUNNING) {
+        qboolean touching = OLY_TouchingPole(ent);
+
+        if (OLY_TouchBegins(touching, oc->measure > 0)) {
+            oc->counter++;
+            oc->penalty += OLY_SLALOM_PENALTY;
+            OLY_CenterPrint(ent - g_entities, va("^1Touched a pole^7: +%d.%d s", OLY_SLALOM_PENALTY / 1000,
+                                                 OLY_SLALOM_PENALTY % 1000 / 100));
+        }
+        oc->measure = touching ? 1 : 0;
+    }
+    OLY_CourseFrame(ent, oc);
+}
+
+// Puts a player at a standing point, still, facing yaw: a teleport without
+// the telefrag (another runner may be standing there).
+static void OLY_MoveTo(gentity_t *ent, const vec3_t origin, float yaw) {
+    gclient_t *cl = ent->client;
+    vec3_t angles;
+
+    trap_UnlinkEntity(ent);
+    VectorCopy(origin, cl->ps.origin);
+    cl->ps.origin[2] += 1;
+    VectorClear(cl->ps.velocity);
+    cl->ps.eFlags ^= EF_TELEPORT_BIT;
+    VectorSet(angles, 0, yaw, 0);
+    SetClientViewAngle(ent, angles);
+    BG_PlayerStateToEntityState(&cl->ps, &ent->s, qtrue);
+    VectorCopy(cl->ps.origin, ent->r.currentOrigin);
+    HAX_Clear(ent);
+    trap_LinkEntity(ent);
+}
+
+// Obstacle course: the timed course; its gates are the checkpoints. Standing
+// below the last one passed (in the pit) is a fall: back to that checkpoint,
+// still, and the clock runs on.
+static void OLY_Obstacles(gentity_t *ent, olyClient_t *oc, qboolean onGround, float hspeed) {
+    int cp = OLY_LastCheckpoint(oc->nextGate);
+
+    if (oc->state == ATT_RUNNING && oly.hasStation && cp >= 0 && cp < oly.station.numGates &&
+        OLY_FellOff(onGround, ent->client->ps.origin[2], oly.station.gates[cp].origin[2])) {
+        oc->counter++;
+        OLY_MoveTo(ent, oly.station.gates[cp].origin, oly.station.gates[cp].yaw);
+        OLY_CenterPrint(ent - g_entities, va("^1Fell off^7: back to checkpoint %d", cp + 1));
+        return;
+    }
+    OLY_CourseFrame(ent, oc);
+}
+
+/*
+==============================================================================
 Bot pilots
 ==============================================================================
 */
@@ -182,6 +270,20 @@ static void OLY_BotRun(gentity_t *ent, olyClient_t *oc, usercmd_t *ucmd, float *
     }
 }
 
+// O-29 courses with gates: as the time trial, and on the run the bot heads
+// for the next gate's centre, then the finish. It never jumps (the 200 m
+// fouls a jump) and needs no technique: a slow but valid time.
+static void OLY_BotCourse(gentity_t *ent, olyClient_t *oc, usercmd_t *ucmd, float *yaw) {
+    const float *o = ent->client->ps.origin, *to;
+
+    OLY_BotRun(ent, oc, ucmd, yaw);
+    if (oc->state != ATT_RUNNING || !oly.hasStation) {
+        return;
+    }
+    to = oc->nextGate < oly.station.numGates ? oly.station.gates[oc->nextGate].origin : oly.station.mark.origin;
+    *yaw = RAD2DEG(atan2(to[1] - o[1], to[0] - o[0]));
+}
+
 /*
 ==============================================================================
 Rules and briefs that depend on the round
@@ -229,5 +331,59 @@ const olyEvent_t olyEventsCourse[] = {
      .version = 2,
      .higherIsBetter = qfalse, .mapScoped = qtrue, .weapon = WP_GAUNTLET, .unit = "s", .frame = OLY_TimeTrial,
      .markName = "finish", .station = OLY_STATION_REQUIRED, .decimals = 3, .spawnBack = 48, .bot = OLY_BotRun},
+    // O-29: numbers in docs/olympics/BACKLOG.md (O-29), venues in circuit.py and rink.py
+    {.name = "run", .category = "course", .title = "200 m run",
+     .brief = "Round the bend in lanes 1 to 4, then the straight; no jumps.",
+     .rules = "Stand still in the start box on the east bend, then run round the bend in lanes 1 to 4 and down "
+              "the north straight to the finish. Feet on the ground: a jump is a foul, and so is leaving lanes "
+              "1 to 4 (a missed gate). Time counts.",
+     .howto = "Hug the inside of lane 1 round the bend: it is the shortest way.",
+     .version = 1, .higherIsBetter = qfalse, .mapScoped = qtrue, .weapon = WP_GAUNTLET, .unit = "s",
+     .frame = OLY_Run, .markName = "finish", .station = OLY_STATION_REQUIRED, .decimals = 3, .spawnBack = 48,
+     .bot = OLY_BotCourse},
+    {.name = "bhopcurve", .category = "course", .title = "Bunny hop curve",
+     .brief = "Up the lane, round the bend, back down; any technique.",
+     .rules = "Stand still in the start box, then go up the west lane, round the bend through its 5 gates and "
+              "down the east lane to the finish. Any movement goes: strafe jumps, bunny hops. Missing a gate is "
+              "a foul. Time counts.",
+     .howto = "Keep jumping through the bend and turn with the mouse while you strafe.",
+     .version = 1, .higherIsBetter = qfalse, .mapScoped = qtrue, .weapon = WP_GAUNTLET, .unit = "s",
+     .frame = OLY_TimeTrial, .markName = "finish", .station = OLY_STATION_REQUIRED, .decimals = 3,
+     .spawnBack = 48, .roundTime = 180, .bot = OLY_BotCourse},
+    {.name = "slalom", .category = "course", .title = "Slalom",
+     .brief = "Pass each pole on its white line's side; a miss or touch: +2 s.",
+     .rules = "Stand still in the start box, then pass the 10 poles, each on the side of its white line (the "
+              "first on your left, then the right, and so on), and cross the finish. A pole passed on the wrong "
+              "side adds 2 s, and so does each touch of a pole. Time counts.",
+     .version = 1, .higherIsBetter = qfalse, .mapScoped = qtrue, .weapon = WP_GAUNTLET, .unit = "s",
+     .frame = OLY_Slalom, .markName = "finish", .station = OLY_STATION_REQUIRED, .decimals = 3, .spawnBack = 48,
+     .gatePenalty = OLY_SLALOM_PENALTY, .bot = OLY_BotCourse},
+    {.name = "obstacles", .category = "course", .title = "Obstacle course",
+     .brief = "Steps, gaps, beam, low tunnel; a fall sends you back.",
+     .rules = "Stand still in the start box, then jump up the steps, jump the three gaps, cross the beam, crouch "
+              "through the tunnel and reach the finish. Fall off and you go back to the last checkpoint, and "
+              "the clock runs on. Time counts.",
+     .howto = "Hold crouch in the tunnel: standing up you do not fit.",
+     .version = 1, .higherIsBetter = qfalse, .mapScoped = qtrue, .weapon = WP_GAUNTLET, .unit = "s",
+     .frame = OLY_Obstacles, .markName = "finish", .station = OLY_STATION_REQUIRED, .courseRules = qtrue,
+     .decimals = 3, .spawnBack = 48, .roundTime = 180},
+    {.name = "iceline", .category = "course", .title = "100 m on ice",
+     .brief = "100 m straight on slippery ice, from a standing start.",
+     .rules = "Stand still on the start mat, then cross the line and go 100 m down the ice to the finish. "
+              "Anything goes: run, strafe or jump. Ice has no grip: you speed up and turn slowly, and you do "
+              "not stop by yourself. Time counts.",
+     .howto = "On ice strafing works as in the air: strafe left and right to speed up.",
+     .version = 1, .higherIsBetter = qfalse, .mapScoped = qtrue, .weapon = WP_GAUNTLET, .unit = "s",
+     .frame = OLY_TimeTrial, .markName = "finish", .station = OLY_STATION_REQUIRED, .decimals = 3,
+     .spawnBack = 48, .bot = OLY_BotCourse},
+    {.name = "icecircuit", .category = "course", .title = "Ice circuit",
+     .brief = "Three lanes, two hairpins on ice; a missed gate is a foul.",
+     .rules = "Stand still on the start mat, then go up the first lane, round the hairpin, down the middle "
+              "lane, round the second hairpin and up the last lane to the finish. Missing a gate is a foul. "
+              "Time counts.",
+     .howto = "Turn early: on ice you turn slowly. A board can turn you too.",
+     .version = 1, .higherIsBetter = qfalse, .mapScoped = qtrue, .weapon = WP_GAUNTLET, .unit = "s",
+     .frame = OLY_TimeTrial, .markName = "finish", .station = OLY_STATION_REQUIRED, .decimals = 3,
+     .spawnBack = 48, .roundTime = 180},
     OLY_EVENTS_END
 };
