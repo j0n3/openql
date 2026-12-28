@@ -727,7 +727,8 @@ static ID_INLINE qboolean OLY_TouchBegins(qboolean touching, qboolean wasTouchin
 // O-32, the aim events (g_oly_ev_aim.c): their pure rules.
 #define OLY_AIM_FLICK_MISS     500    // flick rail: ms added per shot that hits nothing
 #define OLY_AIM_FLICK_LETGO    1000   // ... per target let go (it hid again unhit)
-#define OLY_AIM_RUNRAIL_LEFT   3000   // run and rail: ms added per target still up at the finish
+#define OLY_AIM_RUNRAIL_LEFT   3000   // run and rail: ms added per target still up at the finish (O-42:
+                                      // the same for the glass ones: more than a reload, so turning pays)
 #define OLY_AIM_ROCKET_RADIUS  120.0f // moving target: a rocket scores within this of the ball
 #define OLY_AIM_ROCKET_POINTS  10000  // ... and this much (thousandths: 10 points) on it
 

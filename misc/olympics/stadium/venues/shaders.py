@@ -198,6 +198,27 @@ textures/oly/target
 }
 """
 
+# O-42: the glass of run and rail's target cases. Solid (stops players and
+# rails: no nonsolid parm), translucent (surfaceparm trans: it does not
+# block vis, light passes), a pale blue film blended over what is behind.
+# The colour is halved for the default overbright bit, which doubles the
+# framebuffer (O-20): on screen about 0.7 0.9 1.0 at 35 %.
+SHADERS += """
+textures/oly/glass
+{
+	qer_editorimage textures/ct_cure/white.tga
+	qer_trans 0.35
+	surfaceparm trans
+	surfaceparm nolightmap
+	{
+		map textures/ct_cure/white.tga
+		blendFunc blend
+		rgbGen const ( 0.35 0.45 0.5 )
+		alphaGen const 0.35
+	}
+}
+"""
+
 
 def write_target_tga(path, size=64):
     """The target's disc: a 32-bit TGA, transparent outside the circle."""

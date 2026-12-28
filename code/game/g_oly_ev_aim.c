@@ -599,23 +599,103 @@ static void AIM_BotRockets(gentity_t *ent, olyClient_t *oc, usercmd_t *ucmd, flo
     AIM_BotSpot(ent, oc, ucmd, yaw, qfalse, g_velocity_rl.value > 0 ? g_velocity_rl.value : 1000);
 }
 
-// Run and rail: the time trial's run, no shots.
-static void AIM_BotRun(gentity_t *ent, olyClient_t *oc, usercmd_t *ucmd, float *yaw) {
-    *yaw = oly.station.start.yaw;
-    if (oc->state == ATT_RUNNING) {
-        ucmd->forwardmove = 127;
-    } else if (OLY_LineDist(&oly.station.start, ent->client->ps.origin) < 0) {
-        if (oc->botRun || oc->state == ATT_ARMED) {
-            oc->botRun = qtrue;
-            ucmd->forwardmove = 127;
+// Run and rail (O-42): the bot runs down the middle of the lane, turned to
+// one of its targets it can see and shoot (in reach, nothing solid in the
+// way: the glass cases hide theirs until it is past them), the one furthest
+// back first, since it is getting away. It aims from where it will
+// be when the command runs and shoots once it has looked at the target long
+// enough; the run goes on whichever way it looks (forward and side moves
+// set from the angle between its view and the lane).
+#define AIM_BOT_RUN_REACH 1536.0f  // units: farther targets wait (the aim error grows with the distance)
+#define AIM_BOT_RUN_AHEAD 512.0f   // it steers to the lane's middle this far ahead
+
+static gentity_t *AIM_BotRunTarget(gentity_t *ent, const vec3_t eye) {
+    gentity_t *best = NULL;
+    float bestDist = 0;
+    int i, clientNum = ent - g_entities;
+
+    for (i = MAX_CLIENTS; i < level.num_entities; i++) {
+        gentity_t *t = &g_entities[i];
+        trace_t tr;
+        float d;
+
+        if (!t->inuse || (t->r.svFlags & SVF_NOCLIENT) || OLY_TargetOwner(t) != clientNum ||
+            Distance(eye, t->r.currentOrigin) > AIM_BOT_RUN_REACH) {
+            continue;
         }
-        if (oc->botRun && oc->state == ATT_IDLE) {
-            oc->botRun = qfalse;
+        trap_Trace(&tr, eye, NULL, NULL, t->r.currentOrigin, ent->s.number, MASK_SOLID);
+        if (tr.fraction < 1.0f) {
+            continue;  // behind glass, from here
         }
-    } else {
-        oc->botRun = qfalse;
-        OLY_BotBackToStart(ent, oc);
+        d = AIM_RangeDist(t->r.currentOrigin);
+        if (!best || d < bestDist) {
+            best = t;
+            bestDist = d;
+        }
     }
+    return best;
+}
+
+static void AIM_BotRun(gentity_t *ent, olyClient_t *oc, usercmd_t *ucmd, float *yaw) {
+    aimClient_t *ac = AIM_Client(ent);
+    const olyPoint_t *start = &oly.station.start;
+    gentity_t *t;
+    vec3_t eye, dir, angles, ahead;
+    float lane = start->yaw, run, a, f, r, m, along, frame;
+
+    *yaw = lane;
+    if (oc->state != ATT_RUNNING) {
+        ac->botTarget = -1;
+        if (OLY_LineDist(start, ent->client->ps.origin) < 0) {
+            if (oc->botRun || oc->state == ATT_ARMED) {
+                oc->botRun = qtrue;
+                ucmd->forwardmove = 127;
+            }
+            if (oc->botRun && oc->state == ATT_IDLE) {
+                oc->botRun = qfalse;
+            }
+        } else {
+            oc->botRun = qfalse;
+            OLY_BotBackToStart(ent, oc);
+        }
+        return;
+    }
+    // the way to run: to the lane's middle a little ahead
+    along = OLY_AimRangeDist(start->origin, lane, ent->client->ps.origin);
+    ahead[0] = start->origin[0] + cos(DEG2RAD(lane)) * (along + AIM_BOT_RUN_AHEAD);
+    ahead[1] = start->origin[1] + sin(DEG2RAD(lane)) * (along + AIM_BOT_RUN_AHEAD);
+    ahead[2] = ent->client->ps.origin[2];
+    run = OLY_AimYawTo(ent->client->ps.origin, ahead);
+
+    // where its eye will be when the command runs
+    frame = (level.frametime > 0 ? level.frametime : 50) / 1000.0f;
+    VectorMA(ent->client->ps.origin, frame, ent->client->ps.velocity, eye);
+    eye[2] += ent->client->ps.viewheight;
+    t = AIM_BotRunTarget(ent, eye);
+    if (!t) {
+        ac->botTarget = -1;
+        *yaw = run;
+    } else {
+        if (ac->botTarget != t->s.number) {
+            ac->botTarget = t->s.number;
+            ac->botSince = level.time;
+            oc->botDrawn = qfalse;  // a new aim error for each target
+        }
+        VectorSubtract(t->r.currentOrigin, eye, dir);
+        vectoangles(dir, angles);
+        *yaw = angles[YAW] + OLY_BotErr(ent, oc, AIM_BOT_ERROR, qfalse);
+        oc->botPitch = AngleNormalize180(angles[PITCH]);
+        if (level.time - ac->botSince >= AIM_BOT_REACT) {
+            ucmd->buttons |= BUTTON_ATTACK;  // the view turns at once: the shot goes where it looks now
+        }
+    }
+    // full speed along run whichever way it looks: the larger move 127
+    a = DEG2RAD(AngleDelta(run, *yaw));
+    f = cos(a);
+    r = -sin(a);
+    m = fabs(f) > fabs(r) ? fabs(f) : fabs(r);
+    ucmd->forwardmove = (signed char)(127 * f / m);
+    ucmd->rightmove = (signed char)(127 * r / m);
 }
 
 /*
@@ -637,15 +717,15 @@ const olyEvent_t olyEventsAim[] = {
      .bot = AIM_BotShoot, .targetHit = AIM_FlickHit, .targetTimeout = AIM_FlickTimeout,
      .targetMiss = AIM_FlickMiss},
     {.name = "runrail", .category = "aim", .title = "Run and rail",
-     .brief = "Run to the finish and rail the 8 targets on the way.",
-     .rules = "Stand still in the start box; the clock starts at the line and stops at the finish. Rail the 8 "
-              "targets on the way: each one still up when you cross the finish adds 3 s. Going back behind the "
-              "start line calls the run off.",
-     .howto = "A rail shot costs 1.5 s of reload, a target left 3 s: stop if you must.",
-     .version = 1, .higherIsBetter = qfalse, .mapScoped = qtrue,
+     .brief = "Run 200 m, rail the 18 targets; 6 are behind glass.",
+     .rules = "Stand still in the start box; the clock runs from the line to the finish, 200 m on. Each of "
+              "the 18 targets still up at the finish adds 3 s. Six sit in glass cases open at the back: glass "
+              "stops rails, so pass them and shoot back. Back behind the start line calls the run off.",
+     .howto = "Turn round past a glass case to hit it. A target left costs 3 s.",
+     .version = 2, .higherIsBetter = qfalse, .mapScoped = qtrue,
      .view = OLY_VIEW_SOLO, .weapon = WP_RAILGUN, .unit = "s",
      .frame = AIM_RunRail, .markName = "finish", .station = OLY_STATION_REQUIRED, .decimals = 3,
-     .spawnBack = 48, .bot = AIM_BotRun, .targetHit = AIM_RunRailHit},
+     .spawnBack = 48, .roundTime = 180, .bot = AIM_BotRun, .targetHit = AIM_RunRailHit},
     {.name = "skeet", .category = "aim", .title = "Skeet",
      .brief = "Shoot the 20 discs thrown from the two houses.",
      .rules = "Stand still on the shooting spot: 20 discs fly, one every 2.5 s, from the left and the right "
