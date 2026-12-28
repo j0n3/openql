@@ -500,11 +500,124 @@ static void TestRunUpRules(void) {
 
 // Marks against a personal best, the cl_guid key of players without Steam,
 // and the elimination rule that lets one player play alone.
+
+// O-28: the generic parts of the new events, as pure functions: gates,
+// penalties, accuracy, hit tests, target paths and the event texts check.
+static void TestGenericParts(void) {
+    // a gate across +x at x = 100, 64 either side, 128 up and down
+    const olyGate_t g = {{100, 0, 24}, 0, 64, 128};
+    const olyGate_t course[3] = {{{100, 0, 24}, 0, 64, 0}, {{300, 0, 24}, 0, 64, 0}, {{500, 0, 24}, 0, 64, 0}};
+    float a[3] = {90, 10, 24}, b[3] = {110, 12, 24};
+    int next;
+
+    CHECK("gate passed", OLY_GateCross(&g, a, b) == OLY_GATE_PASSED);
+    b[1] = 80;
+    a[1] = 80;
+    CHECK("gate passed beside is wide", OLY_GateCross(&g, a, b) == OLY_GATE_WIDE);
+    a[1] = b[1] = 1000;
+    CHECK("gate plane far away is nothing", OLY_GateCross(&g, a, b) == OLY_GATE_NONE);
+    a[1] = b[1] = 0;
+    a[2] = b[2] = 24 + 200;
+    CHECK("gate passed over is wide", OLY_GateCross(&g, a, b) == OLY_GATE_WIDE);
+    a[2] = b[2] = 24;
+    CHECK("gate passed backwards is nothing", OLY_GateCross(&g, b, a) == OLY_GATE_NONE);
+    a[0] = 50, b[0] = 90;
+    CHECK("gate not reached is nothing", OLY_GateCross(&g, a, b) == OLY_GATE_NONE);
+
+    // gates in order: through the first, then past the second's plane beside it, then the third
+    next = 0;
+    a[0] = 90, b[0] = 110, a[1] = b[1] = 0;
+    CHECK("course first gate", OLY_GateStep(course, 3, &next, a, b) == 0 && next == 1);
+    a[0] = 290, b[0] = 310, a[1] = b[1] = 100;
+    CHECK("course wide of a gate misses it", OLY_GateStep(course, 3, &next, a, b) == 1 && next == 2);
+    a[0] = 490, b[0] = 510, a[1] = b[1] = 0;
+    CHECK("course last gate", OLY_GateStep(course, 3, &next, a, b) == 0 && next == 3);
+    // skipping round the first two gates: the third one counts them missed
+    next = 0;
+    CHECK("course skipped gates are missed", OLY_GateStep(course, 3, &next, a, b) == 2 && next == 3);
+    // a later gate's plane crossed wide is not the next gate's miss
+    next = 0;
+    a[1] = b[1] = 100;
+    CHECK("course wide of a later gate", OLY_GateStep(course, 3, &next, a, b) == 0 && next == 0);
+
+    // penalty seconds on a time, and accuracy
+    CHECK("penalty added", OLY_PenaltyTime(10500, 2000) == 12500);
+    CHECK("no penalty", OLY_PenaltyTime(10500, 0) == 10500);
+    CHECK("penalty capped", OLY_PenaltyTime(0x7ffffff0, 100000) == 0x7ffffffe && 0x7ffffffe < OLY_NO_SCORE);
+    CHECK("accuracy", OLY_Accuracy(7, 8) == 87500 && OLY_Accuracy(0, 8) == 0 && OLY_Accuracy(3, 0) == 0);
+    CHECK("accuracy at most 100", OLY_Accuracy(9, 8) == 100000);
+
+    // hit tests: a sphere of radius 16 and a box of half side 16, 1000 ahead
+    {
+        const float eye[3] = {0, 0, 0}, fwd[3] = {1, 0, 0}, up[3] = {0, 0, 1};
+        const float c[3] = {1000, 10, 0}, far[3] = {1000, 40, 0}, behind[3] = {-1000, 0, 0};
+        float d;
+
+        CHECK("sphere hit", OLY_ShotHits(eye, fwd, 8192, c, OLY_SHAPE_SPHERE, 16, &d) && d > 980 && d < 1000);
+        CHECK("sphere missed", !OLY_ShotHits(eye, fwd, 8192, far, OLY_SHAPE_SPHERE, 16, &d));
+        CHECK("sphere behind", !OLY_ShotHits(eye, fwd, 8192, behind, OLY_SHAPE_SPHERE, 16, &d));
+        CHECK("sphere out of range", !OLY_ShotHits(eye, fwd, 768, c, OLY_SHAPE_SPHERE, 16, &d));
+        CHECK("sphere wider (shotgun)", OLY_ShotHits(eye, fwd, 8192, far, OLY_SHAPE_SPHERE, 16 + 1000 * 0.043f, &d));
+        CHECK("box hit", OLY_ShotHits(eye, fwd, 8192, c, OLY_SHAPE_BOX, 16, &d) && d == 984);
+        CHECK("box missed", !OLY_ShotHits(eye, fwd, 8192, far, OLY_SHAPE_BOX, 16, &d));
+        CHECK("box missed shooting up", !OLY_ShotHits(eye, up, 8192, c, OLY_SHAPE_BOX, 16, &d));
+        CHECK("box out of range", !OLY_ShotHits(eye, fwd, 900, c, OLY_SHAPE_BOX, 16, &d));
+        CHECK("splash on a sphere", OLY_SplashDist(far, c, OLY_SHAPE_SPHERE, 16) == 14);
+        CHECK("splash inside", OLY_SplashDist(c, c, OLY_SHAPE_SPHERE, 16) == 0 && OLY_SplashDist(c, c, OLY_SHAPE_BOX, 16) == 0);
+        CHECK("splash on a box", OLY_SplashDist(far, c, OLY_SHAPE_BOX, 16) == 14);
+    }
+
+    // a path: 100 along x, 100 along y, then back to the start; 100 u/s
+    {
+        const float o[3] = {0, 0, 0};
+        const float path[2][3] = {{100, 0, 0}, {100, 100, 0}};
+        const float vel[3] = {100, 0, 400};
+        float p[3];
+
+        OLY_PathPos(o, path, 2, 100, 500, p);
+        CHECK("path first leg", p[0] == 50 && p[1] == 0);
+        OLY_PathPos(o, path, 2, 100, 1500, p);
+        CHECK("path second leg", p[0] == 100 && p[1] == 50);
+        OLY_PathPos(o, path, 2, 100, (int)((200 + 100 * sqrt(2.0)) * 10) + 500, p);
+        CHECK("path loops", fabs(p[0] - 50) < 0.5f && fabs(p[1]) < 0.5f);
+        OLY_PathPos(o, path, 0, 100, 500, p);
+        CHECK("no path stands still", p[0] == 0 && p[1] == 0);
+        OLY_LaunchPos(o, vel, 800, 500, p);
+        CHECK("launch", p[0] == 50 && p[2] == 100);
+    }
+
+    // every event explains itself (check.sh fails on "bad event" lines)
+    CHECK("texts fine", !OLY_TextProblem("Long jump", "Run up, jump, land.", "The rules.", NULL, 72));
+    CHECK("texts fine with howto", !OLY_TextProblem("Long jump", "Run up.", "The rules.", "Hop.", 72));
+    CHECK("no brief", OLY_TextProblem("Long jump", "", "The rules.", NULL, 72) != NULL);
+    CHECK("no rules", OLY_TextProblem("Long jump", "Run.", NULL, NULL, 72) != NULL);
+    // "Long jump: " is 11 characters: 61 left for the brief
+    CHECK("brief just fits", !OLY_TextProblem("Long jump", "Run up, hop, hop, hop, jump over the line, land in the pit, o",
+                                              "The rules.", NULL, 72));
+    CHECK("brief too long", OLY_TextProblem("Long jump", "Run up, hop, hop, hop, jump over the line, land in the pit, ok",
+                                            "The rules.", NULL, 72) != NULL);
+    {
+        char rules[512];
+        int i;
+
+        rules[0] = '\0';
+        for (i = 0; i < 4 * 72 / 6; i++) {
+            Q_strcat(rules, sizeof(rules), "words ");  // 6 a word: four full lines
+        }
+        CHECK("rules on four lines", !OLY_TextProblem("T", "b", rules, NULL, 72));
+        Q_strcat(rules, sizeof(rules), "more");
+        CHECK("rules on five lines", OLY_TextProblem("T", "b", rules, NULL, 72) != NULL);
+    }
+    CHECK("howto too long", OLY_TextProblem("T", "b", "r", "Fire the plasma at the wall under your feet while you "
+                                            "jump, again and again.", 72) != NULL);
+}
+
 static void TestMarkRules(void) {
     TestPhysics();
     TestBotRules();
     TestBotPilots();
     TestRunUpRules();
+    TestGenericParts();
     // cl_guid: exactly 32 hex digits; the id is the first 16
     CHECK("guid id", OLY_GuidId("0123456789ABCDEF0123456789abcdef") == 0x0123456789abcdefull);
     CHECK("guid id", OLY_GuidId("fedcba98765432100000000000000000") == 0xfedcba9876543210ull);
@@ -977,6 +1090,71 @@ int main(void) {
         assert(!strcmp(got->series[0].name, "yellow") && !got->series[1].name[0]);
         OLYS_Hash(got, h2, sizeof(h2));
         assert(!strcmp(h1, h2) && OLYS_Get("icefall")->start.origin[0] == -250);
+
+        // O-28: gates, targets and spawns are read, saved and read back;
+        // gates and targets are part of the id, spawns are not
+        snprintf(text, sizeof(text), "%s/olympics/maps/olytest.json", root);
+        fp = fopen(text, "wb");
+        fputs("{\"stations\": {\"slalom\": {\"start\": {\"x\": 0, \"y\": 0, \"z\": 24, \"yaw\": 0},"
+              " \"mark\": {\"x\": 2000, \"y\": 0, \"z\": 24, \"yaw\": 0}, \"width\": 128,"
+              " \"gates\": [{\"x\": 500, \"y\": 64, \"z\": 24, \"yaw\": 0, \"width\": 48},"
+              " {\"x\": 1000, \"y\": -64, \"z\": 24, \"yaw\": 0, \"width\": 48, \"height\": 96}, {\"x\": 3}],"
+              " \"spawns\": [{\"x\": -100, \"y\": 0, \"z\": 24, \"yaw\": 0}, {\"x\": -100, \"y\": 64, \"z\": 24}]},"
+              " \"flickrail\": {\"start\": {\"x\": 0, \"y\": 0, \"z\": 24, \"yaw\": 90},"
+              " \"targets\": [{\"x\": 0, \"y\": 1000, \"z\": 64, \"size\": 24, \"delay\": 500, \"up\": 2000},"
+              " {\"x\": 100, \"y\": 1000, \"z\": 64, \"shape\": \"box\", \"size\": 16, \"path\": [[300, 1000, 64],"
+              " [300, 1200, 64]], \"speed\": 200}, {\"x\": 0, \"y\": 0, \"z\": 0, \"size\": 12, \"launch\": [0, 400, 600],"
+              " \"model\": \"models/powerups/orb/r_orb.md3\"}, {\"x\": 1, \"size\": 0}]}}}", fp);
+        fclose(fp);
+        OLYS_Load();
+        got = OLYS_Get("slalom");
+        // a gate with no width gets the default one; a target with no size is dropped
+        assert(got && got->numGates == 3 && got->gates[0].width == 48 && got->gates[1].height == 96 &&
+               got->gates[0].height == OLY_GATE_HEIGHT && got->gates[2].width == 128);
+        assert(got->numSpawns == 2 && got->spawns[1].origin[1] == 64 && got->spawns[0].set);
+        got = OLYS_Get("flickrail");
+        assert(got && got->numTargets == 3 && got->targets[0].delay == 500 && got->targets[0].up == 2000 &&
+               got->targets[0].shape == OLY_SHAPE_SPHERE && got->targets[1].shape == OLY_SHAPE_BOX &&
+               got->targets[1].numPath == 2 && got->targets[1].path[1][1] == 1200 && got->targets[1].speed == 200 &&
+               got->targets[2].launched && got->targets[2].launch[2] == 600 && !got->targets[0].launched &&
+               !strcmp(got->targets[2].model, "models/powerups/orb/r_orb.md3"));
+        OLYS_Hash(OLYS_Get("slalom"), h1, sizeof(h1));
+        OLYS_Hash(OLYS_Get("flickrail"), h2, sizeof(h2));
+        assert(OLYS_Save());
+        OLYS_Load();
+        {
+            char h3[16];
+
+            OLYS_Hash(OLYS_Get("slalom"), h3, sizeof(h3));
+            assert(!strcmp(h1, h3) && OLYS_Get("slalom")->numSpawns == 2 && OLYS_Get("slalom")->numGates == 3);
+            OLYS_Hash(OLYS_Get("flickrail"), h3, sizeof(h3));
+            assert(!strcmp(h2, h3) && OLYS_Get("flickrail")->targets[1].path[1][1] == 1200 &&
+                   OLYS_Get("flickrail")->targets[2].launched);
+            st = OLYS_Edit("slalom", qfalse);
+            st->spawns[0].origin[0] = -300;  // spawns are not part of the id
+            OLYS_Hash(st, h3, sizeof(h3));
+            assert(!strcmp(h1, h3));
+            st->gates[1].origin[1] = -96;  // gates are
+            OLYS_Hash(st, h3, sizeof(h3));
+            assert(strcmp(h1, h3));
+            st->numGates = 0;  // and a station without gates hashes as before O-28
+            OLYS_Hash(st, h1, sizeof(h1));
+            st = OLYS_Edit("flickrail", qfalse);
+            st->targets[0].size = 32;  // targets are
+            OLYS_Hash(st, h3, sizeof(h3));
+            assert(strcmp(h2, h3));
+        }
+        {
+            olyStation_t plain;
+            char h3[16];
+
+            memset(&plain, 0, sizeof(plain));
+            plain.start = OLYS_Get("slalom")->start;
+            plain.mark = OLYS_Get("slalom")->mark;
+            plain.width = OLYS_Get("slalom")->width;
+            OLYS_Hash(&plain, h3, sizeof(h3));
+            assert(!strcmp(h1, h3));
+        }
 
         // a broken file is ignored, not half loaded
         snprintf(text, sizeof(text), "%s/olympics/maps/olytest.json", root);

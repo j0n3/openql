@@ -557,6 +557,9 @@ void OLY_ResetAttempt(olyClient_t *oc) {
     oc->stillSince = 0;
     oc->rocketLift = qfalse;
     oc->runDist = 0;
+    oc->nextGate = oc->gatesMissed = oc->penalty = 0;
+    oc->shots = oc->hits = oc->targetsDone = oc->counter = 0;
+    oc->measure = 0;
 }
 
 void OLY_Foul(gentity_t *ent, olyClient_t *oc, const char *reason) {
@@ -839,6 +842,14 @@ void OLY_SpawnPoint(gentity_t *ent, vec3_t origin, vec3_t angles) {
 
         start = &oly.station.series[s < oly.station.numSeries ? s : oly.station.numSeries - 1].start;
     }
+    if (oly.event->station != OLY_STATION_SERIES && oly.station.numSpawns > 0) {
+        // the station's own spawn points (O-28): one each, round the list
+        start = &oly.station.spawns[clientNum % oly.station.numSpawns];
+        VectorCopy(start->origin, origin);
+        origin[2] += 1;
+        VectorSet(angles, 0, start->yaw, 0);
+        return;
+    }
     VectorCopy(start->origin, origin);
     origin[2] += 1;
     OLY_PointDir(start, dir);
@@ -861,10 +872,13 @@ void OLY_SpawnPoint(gentity_t *ent, vec3_t origin, vec3_t angles) {
 
 // The player fired: the event decides what it means.
 void OLY_WeaponFired(gentity_t *ent) {
-    if (!OLY_Enabled() || !ent->client || !OLY_Live() || !oly.event || !oly.event->fired) {
+    if (!OLY_Enabled() || !ent->client || !OLY_Live() || !oly.event || !OLY_IsPlaying(ent)) {
         return;
     }
-    oly.event->fired(ent, &olyClients[ent - g_entities]);
+    OLY_TargetsFired(ent, &olyClients[ent - g_entities]);  // events with targets (O-28)
+    if (oly.event->fired) {
+        oly.event->fired(ent, &olyClients[ent - g_entities]);
+    }
 }
 
 // Any push during an attempt voids it, except what the event allows (the
@@ -895,8 +909,6 @@ Per-client hooks
 void OLY_ClientSpawn(gentity_t *ent) {
     gclient_t *cl = ent->client;
     olyClient_t *oc;
-    weapon_t weapon;
-    int i;
 
     if (!OLY_Enabled() || !cl) {
         return;
@@ -916,23 +928,7 @@ void OLY_ClientSpawn(gentity_t *ent) {
         return;
     }
 
-    weapon = oly.event ? oly.event->weapon : WP_GAUNTLET;
-    cl->ps.stats[STAT_WEAPONS] = 1 << WP_GAUNTLET;
-    for (i = 0; i < MAX_WEAPONS; i++) {
-        cl->ps.ammo[i] = 0;
-    }
-    cl->ps.ammo[WP_GAUNTLET] = -1;
-    if (weapon != WP_GAUNTLET) {
-        cl->ps.stats[STAT_WEAPONS] |= 1 << weapon;
-        cl->ps.ammo[weapon] = -1;
-    }
-    cl->ps.weapon = weapon;
-    cl->ps.weaponstate = WEAPON_READY;
-    for (i = 0; i < MAX_POWERUPS; i++) {
-        cl->ps.powerups[i] = 0;
-    }
-    ent->health = cl->ps.stats[STAT_HEALTH] = 100;
-    ent->s.armor = cl->ps.stats[STAT_ARMOR] = 0;
+    OLY_ApplyLoadout(ent);  // the event's weapons, ammo, health and armour (O-28)
 }
 
 void OLY_ClientBegin(gentity_t *ent) {
@@ -954,7 +950,7 @@ void OLY_ClientBegin(gentity_t *ent) {
     }
 
     OLY_Print(clientNum, "^3Olympics:^7 short events in rounds; your best attempt in each round counts. "
-                         "Commands: oly_pb, oly_top, oly_reset.");
+                         "Commands: oly_pb, oly_top, oly_rules, oly_reset.");
     if (oly.event && oly.phase != OLY_PHASE_IDLE) {
         OLY_Print(clientNum, va("Now: %s. %s", oly.event->title, OLY_Rules(oly.event)));
     }
@@ -985,6 +981,7 @@ void OLY_ClientDisconnect(gentity_t *ent) {
         }
     }
     OLY_ClearLandMark(&olyClients[clientNum]);
+    OLY_TargetsClear(clientNum);
     Com_Memset(&olyClients[clientNum], 0, sizeof(olyClients[clientNum]));
 }
 
@@ -1006,9 +1003,7 @@ void OLY_ClientPostThink(gentity_t *ent) {
     if (!OLY_IsPlaying(ent) || cl->ps.pm_type != PM_NORMAL || cl->ps.stats[STAT_HEALTH] <= 0) {
         OLY_ResetAttempt(oc);
     } else {
-        if (cl->ps.stats[STAT_HEALTH] < 100) {
-            ent->health = cl->ps.stats[STAT_HEALTH] = 100;
-        }
+        OLY_KeepLoadout(ent, oc);  // full between attempts; during one, as the event says (O-28)
 
         if (onGround && hspeed < OLY_STILL_SPEED && fabs(cl->ps.velocity[2]) < 1.0f) {
             if (!oc->stillSince) {
@@ -1122,9 +1117,16 @@ qboolean OLY_BotCommand(int clientNum, usercmd_t *ucmd) {
     return qtrue;
 }
 
-// Rocket jumps and pushes keep their knockback but cost no health.
+// Rocket jumps and pushes keep their knockback but cost no health, unless
+// the event's loadout has self damage on (O-28).
 qboolean OLY_AbsorbSelfDamage(gentity_t *targ, gentity_t *attacker) {
-    return OLY_Enabled() && targ && targ->client && attacker && (targ == attacker || attacker->client);
+    if (!OLY_Enabled() || !targ || !targ->client || !attacker) {
+        return qfalse;
+    }
+    if (targ == attacker) {
+        return !(oly.event && oly.event->loadout.selfDamage && OLY_Live());
+    }
+    return attacker->client != NULL;
 }
 
 /*
@@ -1227,6 +1229,9 @@ static void OLY_IntroMessage(int clientNum) {
 
     Com_sprintf(msg, sizeof(msg), "^3%s^7 (%s physics)\n%s", oly.event->title, OLYP_Title(),
                 OLY_Rules(oly.event));
+    if (oly.event->howto) {
+        Q_strcat(msg, sizeof(msg), va("\n^5How:^7 %s", oly.event->howto));
+    }
     count = OLYR_Board(OLY_POOL_VERIFIED, oly.key, &recs);
     if (count) {
         Q_strcat(msg, sizeof(msg), va("\nRecord: %s (%s^7)", OLY_FormatScore(oly.event->name, recs[0].score),
@@ -1330,6 +1335,7 @@ static void OLY_StartIntro(void) {
 
     OLY_FreeMarkers();
     OLY_ResetRings();
+    OLY_TargetsClear(-1);
     if (oly.hasStation && oly.event->markName) {
         if (oly.event->station == OLY_STATION_COURSE) {
             OLY_LineMarkers(&oly.station.start, oly.station.width);
@@ -1518,6 +1524,7 @@ static void OLY_ResetRings(void) {
 static void OLY_StartActive(void) {
     int roundTime = OLY_RoundTime(oly.event);
 
+    OLY_TargetsClear(-1);  // practice targets go; the event spawns its own
     OLY_RespawnPlayers();
     OLY_ResetRings();
     oly.phase = OLY_PHASE_ACTIVE;
@@ -1562,6 +1569,7 @@ static void OLY_FinishActive(void) {
             OLY_RecordMark(ent, &olyClients[i], level.time - oly.activeStart + 1, qtrue);
         }
     }
+    OLY_TargetsClear(-1);
     OLY_EndRound(qtrue);
     OLY_ChatPBs();  // with this round's new bests
     oly.phase = OLY_PHASE_PODIUM;
@@ -1859,6 +1867,7 @@ void OLY_RunFrame(void) {
         return;
     }
     OLY_RunPhases();
+    OLY_TargetsRunFrame();
     OLY_PublishCur();
 }
 
@@ -1875,6 +1884,37 @@ void OLY_RegisterCvars(void) {
         trap_Cvar_Register(olyCvars[i].vmCvar, olyCvars[i].name, olyCvars[i].def, olyCvars[i].flags);
     }
     OLYP_RegisterCvars();
+}
+
+// O-28: every event explains itself and has its station. Text problems are
+// "olympics: bad event ..." lines (the smoke test fails on them); an event
+// whose station the map's station file lacks is named too, when the map
+// has a station file at all (check.sh fails on that for the stadium).
+static void OLY_CheckEvents(void) {
+    int i, bad = 0, missing = 0;
+
+    for (i = 0; i < olyNumEvents; i++) {
+        const olyEvent_t *ev = olyEvents[i];
+        const char *problem = OLY_TextProblem(ev->title, ev->brief, ev->rules, ev->howto, OLY_CHAT_LINE);
+
+        if (!problem && (ev->version < 1 || !ev->unit || !ev->frame || !ev->category)) {
+            problem = "no version, unit, category or frame function";
+        }
+        if (!problem && OLY_FindEvent(ev->name) != ev) {
+            problem = "its name is taken by another event";
+        }
+        if (problem) {
+            G_Printf("olympics: bad event %s: %s\n", ev->name, problem);
+            bad++;
+        }
+        if (OLYS_Count() > 0 && !OLY_EventAvailable(ev) && ev->station != OLY_STATION_NONE &&
+            ev->station != OLY_STATION_OPTIONAL) {
+            G_Printf("olympics: event %s has no station on this map\n", ev->name);
+            missing++;
+        }
+    }
+    G_Printf("olympics: %d events checked, %d with bad texts, %d without a station here\n", olyNumEvents, bad,
+             missing);
 }
 
 void OLY_Init(void) {
@@ -1907,12 +1947,7 @@ void OLY_Init(void) {
     oly.landMarkModel = G_ModelIndex(OLY_LANDMARK_MODEL);
     OLYS_Load();
     OLYR_Init();
-    for (i = 0; i < olyNumEvents; i++) {
-        // the intro's first chat line is "Title: brief" (OLY_IntroChat cuts it)
-        if (Q_PrintStrlen(olyEvents[i]->title) + 2 + (int)strlen(olyEvents[i]->brief) > OLY_CHAT_LINE) {
-            G_Printf("olympics: brief of %s is too long for one chat line\n", olyEvents[i]->name);
-        }
-    }
+    OLY_CheckEvents();
     G_Printf("olympics: enabled, playlist \"%s\", physics hash %s\n", oly_playlist.string, oly.rulesHash);
 }
 
@@ -1979,6 +2014,34 @@ static void OLY_Cmd_Top(gentity_t *ent) {
             OLY_Print(clientNum, va("  %2d. %s^7  %s  %.10s", i + 1, recs[i].name,
                                     OLY_FormatScore(ev->name, recs[i].score), recs[i].date));
         }
+    }
+}
+
+// oly_rules [event]: the rules in full, to the asking player's chat.
+static void OLY_Cmd_Rules(gentity_t *ent) {
+    char arg[MAX_TOKEN_CHARS], text[1024];
+    const olyEvent_t *ev = oly.event;
+    const char *line;
+
+    trap_Argv(1, arg, sizeof(arg));
+    if (arg[0]) {
+        ev = OLY_FindEvent(arg);
+    }
+    if (!ev) {
+        OLY_Print(ent - g_entities, "No event now. oly_rules <event>; the events: oly_top lists them.");
+        return;
+    }
+    OLY_WrapText(va("^3%s:^7 %s", ev->title, ev == oly.event ? OLY_Rules(ev) : ev->rules), OLY_CHAT_LINE, text,
+                 sizeof(text));
+    if (ev->howto) {
+        Q_strcat(text, sizeof(text), va("\n^5How:^7 %s", ev->howto));
+    }
+    for (line = text; *line;) {
+        const char *end = strchr(line, '\n');
+        int n = end ? (int)(end - line) : (int)strlen(line);
+
+        PrintMsg(ent, "%.*s\n", n, line);
+        line += n + (end ? 1 : 0);
     }
 }
 
@@ -2205,6 +2268,8 @@ qboolean OLY_ClientCommand(gentity_t *ent, const char *cmd) {
         OLY_Cmd_Top(ent);
     } else if (!Q_stricmp(cmd, "oly_pb")) {
         OLY_Cmd_PB(ent);
+    } else if (!Q_stricmp(cmd, "oly_rules")) {
+        OLY_Cmd_Rules(ent);
     } else if (!Q_stricmp(cmd, "oly_reset")) {
         if (oly.phase == OLY_PHASE_ACTIVE && oly.event && oly.event->format != OLY_FMT_FREE) {
             OLY_Print(ent - g_entities, "No restarts during heats or an elimination.");
@@ -2224,7 +2289,7 @@ qboolean OLY_ClientCommand(gentity_t *ent, const char *cmd) {
             OLY_Print(ent - g_entities, "Only admins can save Olympics stations.");
         }
     } else {
-        OLY_Print(ent - g_entities, "Olympics commands: oly_top [event], oly_pb [event], oly_reset, oly_stations. "
+        OLY_Print(ent - g_entities, "Olympics commands: oly_top [event], oly_pb [event], oly_rules [event], oly_reset, oly_stations. "
                                     "Admins: oly_place, oly_remove, oly_save");
     }
     return qtrue;

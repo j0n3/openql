@@ -67,6 +67,7 @@ void G_ExplodeMissile(gentity_t* ent) {
 
     ent->freeAfterEvent = qtrue;
 
+    OLY_MissileExploded(ent, ent->r.currentOrigin);  // Olympics targets (O-28)
     if (ent->splashDamage) {
         if (G_RadiusDamage(ent->r.currentOrigin, NULL, NULL, ent, ent)) {
             g_entities[ent->r.ownerNum].client->accuracy_hits++;
@@ -397,6 +398,7 @@ void G_MissileImpact(gentity_t* ent, trace_t* trace) {
 
     G_SetOrigin(ent, trace->endpos);
 
+    OLY_MissileExploded(ent, trace->endpos);  // Olympics targets (O-28)
     if (ent->splashDamage) {
         qboolean hit;
 

@@ -10,69 +10,10 @@ Events
 ==============================================================================
 */
 
-// Time trial between a station's start and finish lines. A run is armed
-// standing still in the start box (O-24: at most the station's "back" behind
-// the start line, within its width), and the clock starts on the way out of
-// the box over the line: no flying start from further back. Leaving the box
-// any other way, or coming back behind the start line during a run, disarms.
-// Times come from the client's command clock, interpolated to the moment
-// each line was crossed. On a map's race course the race points time it
-// instead (OLY_RaceFinished).
+// Time trial and hurdles: the generic timed course between the station's
+// start and finish (g_oly_generic.c), with its gates if the station has any.
 static void OLY_TimeTrial(gentity_t *ent, olyClient_t *oc, qboolean onGround, float hspeed) {
-    const olyPoint_t *start = &oly.station.start;
-    const float *origin = ent->client->ps.origin;
-    int clientNum = ent - g_entities;
-    int cmdTime = ent->client->ps.commandTime;
-    float frac;
-    qboolean inBox;
-
-    if (!oly.hasStation) {
-        return;
-    }
-    if (oc->prevCmdTime <= 0 || oc->prevCmdTime > cmdTime) {
-        oc->prevCmdTime = cmdTime;  // first command after a spawn
-    }
-    inBox = OLY_InStartBox(OLY_LineDist(start, origin), OLY_LineSide(start, origin), OLY_StartBack(),
-                           oly.station.width);
-    switch (oc->state) {
-    case ATT_ARMED:
-        if (OLY_CrossLine(start, oly.station.width, oc->prevOrigin, origin, &frac) == CROSS_HIT) {
-            OLY_CenterPrint(clientNum, "^2Go!");
-            oc->state = ATT_RUNNING;
-            oc->startTime = oc->prevCmdTime + (int)((cmdTime - oc->prevCmdTime) * frac);
-        } else if (!inBox) {
-            oc->state = ATT_IDLE;
-            oc->hinted = qfalse;
-            OLY_CenterPrint(clientNum, "Out of the start box\nStand still in it to start again");
-        }
-        break;
-    case ATT_RUNNING:
-        if (OLY_LineDist(start, origin) < 0) {
-            // back behind the start line: the run is off, arm again in the box
-            OLY_ResetAttempt(oc);
-            OLY_CenterPrint(clientNum, "Back behind the start\nStand still in the start box to go again");
-        } else if (OLY_CrossLine(&oly.station.mark, oly.station.width, oc->prevOrigin, origin, &frac) == CROSS_HIT) {
-            int finish = oc->prevCmdTime + (int)((cmdTime - oc->prevCmdTime) * frac);
-
-            OLY_Result(ent, oc, finish - oc->startTime);  // thousandths of a second
-        } else if (cmdTime - oc->startTime > 600000) {
-            OLY_Foul(ent, oc, "time limit: 10 minutes");
-        }
-        break;
-    default:
-        oc->state = ATT_IDLE;
-        if (!oc->stillSince || level.time - oc->stillSince < OLY_STILL_TIME) {
-            break;
-        }
-        if (inBox) {
-            oc->state = ATT_ARMED;
-            OLY_CenterPrint(clientNum, "Ready: the clock starts at the line");
-        } else if (!oc->hinted && OLY_LineDist(start, origin) < 0) {
-            oc->hinted = qtrue;
-            OLY_CenterPrint(clientNum, "Stand still in the start box, just behind the line");
-        }
-        break;
-    }
+    OLY_CourseFrame(ent, oc);
 }
 
 // Sprint final: practice is a free time trial; in the heats the clock starts

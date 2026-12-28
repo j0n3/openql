@@ -293,17 +293,26 @@ float OLY_BotErr(gentity_t *ent, olyClient_t *oc, float maxErr, qboolean oneWay)
 const olyEvent_t *OLY_FindEvent(const char *name);
 
 // g_oly_generic.c (O-28): loadout, timed courses with gates, targets, measures
+//  loadout (the event's .loadout; the core applies it at spawns and between attempts)
 void OLY_ApplyLoadout(gentity_t *ent);
+void OLY_KeepLoadout(gentity_t *ent, olyClient_t *oc);
 qboolean OLY_LoadoutHurts(void);
+//  courses: OLY_CourseFrame is a whole timed course (start box, gates, finish)
+//  as the time trial plays it; an event's own frame can use the parts
 void OLY_CourseFrame(gentity_t *ent, olyClient_t *oc);
 int OLY_CourseGates(gentity_t *ent, olyClient_t *oc, const vec3_t from, const vec3_t to);
+qboolean OLY_CourseMissedAtFinish(gentity_t *ent, olyClient_t *oc);
+//  measures: a time with its penalty, the highest point (oc->peak), accuracy
+//  is OLY_Accuracy(oc->hits, oc->shots) and line distance OLY_LineDist
 int OLY_TimedMark(const olyClient_t *oc, int msec);
 void OLY_TrackPeak(olyClient_t *oc, const vec3_t origin);
+//  targets, from the station's "targets"; owner -1: anyone's
 gentity_t *OLY_TargetSpawn(int owner, int index, int delay);
 void OLY_TargetsSpawnAll(int owner, int delay);
+void OLY_TargetHide(gentity_t *target);
 void OLY_TargetsClear(int owner);
 int OLY_TargetsLeft(int owner);
-void OLY_TargetHide(gentity_t *target);
+int OLY_TargetIndex(const gentity_t *target);
 void OLY_TargetsRunFrame(void);
 void OLY_TargetsFired(gentity_t *ent, olyClient_t *oc);
 void OLY_TargetsExplosion(gentity_t *missile, const vec3_t origin);

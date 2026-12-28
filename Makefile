@@ -2114,6 +2114,7 @@ Q3GOBJ_ = \
   $(B)/$(BASEGAME)/game/g_oly_ev_weapon.o \
   $(B)/$(BASEGAME)/game/g_oly_ev_aim.o \
   $(B)/$(BASEGAME)/game/g_oly_ev_team.o \
+  $(B)/$(BASEGAME)/game/g_oly_generic.o \
   $(B)/$(BASEGAME)/game/g_olympics_records.o \
   $(B)/$(BASEGAME)/game/g_olympics_physics.o \
   $(B)/$(BASEGAME)/game/g_olympics_json.o \

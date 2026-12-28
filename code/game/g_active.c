@@ -593,7 +593,7 @@ void ClientEvents(gentity_t* ent, int oldEventSequence) {
                 if (ent->s.eType != ET_PLAYER) {
                     break;
                 }
-                if (g_dmflags.integer & DF_NO_FALLING_DAMAGE) {
+                if ((g_dmflags.integer & DF_NO_FALLING_DAMAGE) && !OLY_ForceFallDamage(ent)) {
                     break;
                 }
                 if (event == EV_FALL_FAR) {

@@ -12,7 +12,7 @@ typedef struct {
     int next;          // next sibling index, -1 if none
 } ojNode_t;
 
-#define OJ_MAX_NODES 2048
+#define OJ_MAX_NODES 16384  // the stadium's station file with the park's venues (O-28)
 
 extern ojNode_t ojNodes[OJ_MAX_NODES];
 
