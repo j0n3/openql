@@ -176,13 +176,31 @@ void CL_ServerStatusResponse(netadr_t from, msg_t* msg);
 
 void CL_AddReliableCommand(const char* cmd, qboolean isDisconnectCmd) {
     int unacknowledged = clc.reliableSequence - clc.reliableAcknowledge;
+    qboolean scoreRequest = !isDisconnectCmd && !strcmp(cmd, "score");
+    qboolean queueFull = unacknowledged >= MAX_RELIABLE_COMMANDS;
+    int pendingScoreRequests = 0;
+    int offset;
+
+    if (scoreRequest || queueFull) {
+        for (offset = 0; offset < unacknowledged && offset < MAX_RELIABLE_COMMANDS; offset++) {
+            int slot = (clc.reliableSequence - offset) & (MAX_RELIABLE_COMMANDS - 1);
+            if (!strcmp(clc.reliableCommands[slot], "score")) {
+                pendingScoreRequests++;
+            }
+        }
+        // Packets already resend each reliable command until the server acknowledges it.
+        if (scoreRequest && (pendingScoreRequests || queueFull)) {
+            return;
+        }
+    }
 
     if ((isDisconnectCmd && unacknowledged > MAX_RELIABLE_COMMANDS) ||
-        (!isDisconnectCmd && unacknowledged >= MAX_RELIABLE_COMMANDS)) {
-        if (com_errorEntered)
+        (!isDisconnectCmd && queueFull)) {
+        if (com_errorEntered) {
             return;
-        else
-            Com_Error(ERR_DROP, "Client command overflow");
+        }
+        Com_Error(ERR_DROP, "Client command overflow (%d unacknowledged, %d queued score requests)",
+                  unacknowledged, pendingScoreRequests);
     }
 
     Q_strncpyz(clc.reliableCommands[++clc.reliableSequence & (MAX_RELIABLE_COMMANDS - 1)],
