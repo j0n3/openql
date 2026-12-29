@@ -788,6 +788,8 @@ static const cvarHelp_t cvarHelp[] = {
     {"pmove_StrafeAccel", "acceleration while strafing in the air"},
     {"pmove_WalkAccel", "acceleration on the ground"},
     {"pmove_WalkFriction", "friction on the ground"},
+    {"pmove_SlickAccel", "acceleration on slick floors (0: as in the air)"},
+    {"pmove_SlickAccelSpeed", "speed up to which pmove_SlickAccel applies (0: any)"},
     {"pmove_WaterSwimScale", "speed factor while swimming"},
     {"pmove_WaterWadeScale", "speed factor while wading"},
     {"pmove_WeaponDropTime", "milliseconds to put a weapon away"},

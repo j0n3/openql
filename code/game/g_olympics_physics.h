@@ -59,6 +59,8 @@ static const olyPhysCvar_t olyPhysVQ3[] = {
     {"pmove_BunnyHop", "0"},
     {"pmove_DoubleJump", "0"},
     {"pmove_CrouchSlide", "0"},
+    {"pmove_SlickAccel", "0"},
+    {"pmove_SlickAccelSpeed", "0"},
     {"pmove_WaterSwimScale", "0.5"},
     {"pmove_WaterWadeScale", "0.7"},
     {"g_knockback", "1000"},
@@ -121,6 +123,8 @@ static const olyPhysCvar_t olyPhysCPM[] = {
     {"pmove_BunnyHop", "0"},
     {"pmove_DoubleJump", "0"},
     {"pmove_CrouchSlide", "0"},
+    {"pmove_SlickAccel", "0"},
+    {"pmove_SlickAccelSpeed", "0"},
     {"pmove_WaterSwimScale", "0.5"},
     {"pmove_WaterWadeScale", "0.7"},
     {"g_knockback", "1000"},
@@ -174,6 +178,17 @@ static const char *const olyRuleCvars[] = {
 };
 
 #define OLY_NUM_RULES ((int)(sizeof(olyRuleCvars) / sizeof(olyRuleCvars[0])))
+
+// O-44b: rule cvars a round may set (OLY_RoundSettings: the slide lap's slide
+// floor) and the presets pin to 0 for every other round. An event's key has
+// the values its round sets (OLYP_RulesHash), only when not 0, so every key
+// made without them stays as it was; a server whose values are not the
+// round's saves no marks.
+static const char *const olyRoundRuleCvars[] = {
+    "pmove_SlickAccel", "pmove_SlickAccelSpeed",
+};
+
+#define OLY_NUM_ROUND_RULES ((int)(sizeof(olyRoundRuleCvars) / sizeof(olyRoundRuleCvars[0])))
 #define OLY_RULES_LEGACY 46  // olyRuleCvars up to oly_strafeTime: before O-26
 #define OLY_RULES_O26 47     // up to g_splashdamage_rl: O-26 to O-35
 

@@ -220,6 +220,10 @@ typedef struct olyEvent_s {
     qboolean lap;             // a closed lap: the finish is at (or just behind) the start, the station's gates are
                               // the checkpoints round it, and coming back behind the start line voids the run only
                               // before the first gate (after it, the far side of the lap is "behind" the start)
+    // O-44b
+    float slickAccel;         // a slide floor for its round (intro, practice, competition): slick ground accelerates
+                              // with this (pmove_SlickAccel) instead of 1, so strafing on it gains speed fast. 0: none
+    int slickAccelSpeed;      // ... up to this horizontal speed (pmove_SlickAccelSpeed), then 1 again. 0: no limit
 } olyEvent_t;
 
 // The last line of every family table.

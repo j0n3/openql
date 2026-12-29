@@ -1,12 +1,16 @@
 """O-44: the slide lap, a closed slide track round the outside of the
 stadium, on the plaza between the facade and the map's sky walls.
 
-The floor is slick (surfaceparm slick, as on defrag's slick maps): no
-friction, and on it the ground accelerates as the air does, so players
-build speed by strafing while they slide along the floor, without jumping.
-(slidesim.c, the game's own pmove on a slick floor: from 320 u/s, sliding
-reaches 2036 u/s in 20 s under VQ3 and CPM alike, holding jump only 1673
-VQ3 and 1751 CPM.)
+The floor is slick (surfaceparm slick): no friction, so players build
+speed by strafing while they slide along the floor, without jumping. O-44b:
+a slide floor, not ice. On plain slick the ground accelerates only as the
+air does (1), which felt like ice; the slide lap's round sets
+pmove_SlickAccel 4 up to 2000 u/s (the game, olyEvent_t.slickAccel), so on
+this track strafing gains speed fast, as on slide race maps. (slidesim.c,
+the game's own pmove: from 320 u/s, strafing reaches 1583 u/s in 3 s and
+2007 in 5 s under VQ3 and CPM alike; holding forward alone stays at 320.)
+The ice events keep plain slick: the setting is the round's, not the
+surface's.
 
 The track follows the bowl's own oval (every ring is the set of points at a
 distance r from the segment (-HALF_STRAIGHT, 0)-(HALF_STRAIGHT, 0)), 20 m

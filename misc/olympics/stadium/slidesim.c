@@ -4,13 +4,17 @@
  * Olympics presets. Built from jumpsim.c's world and preset code (the part
  * of this file above main() is copied from it).
  *
- *   slidesim <physics> <slide|hop> [seconds]
+ *   slidesim <physics> <slide|hop|w|wturn> [seconds [slick accel [up to speed]]]
  *
  * physics: vq3 or cpm. The bot starts at 320 u/s and each 8 ms command
  * picks the keys and view angle that most increase its horizontal speed:
  * "slide" never jumps (strafing on the slick ground), "hop" holds jump
  * (every landing jumps again; CPM's air accel and air control apply in the
- * air). Prints the speed and the distance run each 5 s.
+ * air). "w" holds forward alone, looking along its velocity (no strafing);
+ * "wturn" holds forward alone and turns the mouse the best way each command.
+ * O-44b: slick accel and up to speed are pmove_SlickAccel and
+ * pmove_SlickAccelSpeed (default 0 and 0: Quake Live's slick, accel 1).
+ * Prints the speed and the distance run each second up to 5 s, then each 5 s.
  *
  * Build (repository root):
  *   cc -DQAGAME -O2 -Icode/game misc/olympics/stadium/slidesim.c code/game/bg_pmove.c code/game/bg_slidemove.c \
@@ -176,7 +180,10 @@ static float HSpeed(const playerState_t *ps) {
 int main(int argc, char **argv) {
     static const int keys[][2] = {{127, 0}, {127, 127}, {127, -127}, {0, 127}, {0, -127}};
     const char *physics = argc > 1 ? argv[1] : "vq3";
-    int hop = argc > 2 && !strcmp(argv[2], "hop");
+    const char *mode = argc > 2 ? argv[2] : "slide";
+    int hop = !strcmp(mode, "hop");
+    int wOnly = !strcmp(mode, "w") || !strcmp(mode, "wturn");
+    int wStraight = !strcmp(mode, "w");
     int seconds = argc > 3 ? atoi(argv[3]) : 20;
     playerState_t ps;
     float dist = 0;
@@ -199,14 +206,16 @@ int main(int argc, char **argv) {
     if (!hop) {
         PM_SetAutoHop(0);
     }
+    PM_SetSlickAccel(argc > 4 ? atof(argv[4]) : 0);
+    PM_SetSlickAccelSpeed(argc > 5 ? atof(argv[5]) : 0);
     for (t = 1; t <= 125 * seconds; t++) {
         float heading = atan2(ps.velocity[1], ps.velocity[0]) * 180 / M_PI;
         float bestYaw = heading, best = -1, d;
         int bestK = 0;
         vec3_t before;
 
-        for (k = 0; k < 5; k++) {
-            for (d = -100; d <= 100; d += 0.25f) {
+        for (k = 0; k < (wOnly ? 1 : 5); k++) {
+            for (d = wStraight ? 0 : -100; d <= (wStraight ? 0 : 100); d += 0.25f) {
                 playerState_t trial = ps;
 
                 Step(&trial, keys[k][0], keys[k][1], hop ? 127 : 0, heading + d, 8);
@@ -221,8 +230,8 @@ int main(int argc, char **argv) {
         Step(&ps, keys[bestK][0], keys[bestK][1], hop ? 127 : 0, bestYaw, 8);
         dist += sqrt((ps.origin[0] - before[0]) * (ps.origin[0] - before[0]) +
                      (ps.origin[1] - before[1]) * (ps.origin[1] - before[1]));
-        if (t % (125 * 5) == 0) {
-            printf("%s %s %2d s: %6.0f u/s, %7.0f u\n", physics, hop ? "hop" : "slide", t / 125, HSpeed(&ps), dist);
+        if (t % (125 * 5) == 0 || (t <= 125 * 5 && t % 125 == 0)) {
+            printf("%s %s %2d s: %6.0f u/s, %7.0f u\n", physics, mode, t / 125, HSpeed(&ps), dist);
         }
     }
     return 0;

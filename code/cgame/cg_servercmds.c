@@ -788,6 +788,12 @@ void CG_ParsePmoveParams(void) {
     val = Info_ValueForKey(info, "pmove_velocity_gh");
     if (*val) PM_SetVelocityGH(atof(val));
 
+    val = Info_ValueForKey(info, "pmove_SlickAccel");
+    PM_SetSlickAccel(*val ? atof(val) : 0);  // O-44b: absent from older servers' info, so back to 0
+
+    val = Info_ValueForKey(info, "pmove_SlickAccelSpeed");
+    PM_SetSlickAccelSpeed(*val ? atof(val) : 0);
+
     val = Info_ValueForKey(info, "pmove_WalkAccel");
     if (*val) PM_SetWalkAccel(atof(val));
 

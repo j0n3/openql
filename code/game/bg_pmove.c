@@ -77,6 +77,16 @@ int pm_noPlayerClip = 0;
 int pm_doubleJump = 0;
 int pm_crouchSlide = 0;
 float pm_velocityGH = 800.0f;
+// O-44b: a slide floor. Quake 3 and Quake Live accelerate on slick ground
+// (SURF_SLICK) with pm_airaccelerate, 1, so strafing there gains speed only
+// as slowly as in the air. When pm_slickAccel is above 0 (pmove_SlickAccel)
+// slick ground accelerates with it instead, while the player's horizontal
+// speed is under pm_slickAccelSpeed (pmove_SlickAccelSpeed; 0: no limit);
+// past that, back to pm_airaccelerate. Friction stays 0, so holding forward
+// alone gains nothing: speed comes from strafing (the wish at an angle to the
+// velocity). 0, the default, is Quake Live's slick.
+float pm_slickAccel = 0.0f;
+float pm_slickAccelSpeed = 0.0f;
 
 int c_pmove = 0;
 
@@ -116,6 +126,8 @@ void PM_SetWishSpeed(float value)                     { pm_wishSpeed = value; }
 void PM_SetDoubleJump(int value)                      { pm_doubleJump = value; }
 void PM_SetCrouchSlide(int value)                     { pm_crouchSlide = value; }
 void PM_SetVelocityGH(float value)                    { pm_velocityGH = value; }
+void PM_SetSlickAccel(float value)                    { pm_slickAccel = value; }
+void PM_SetSlickAccelSpeed(float value)               { pm_slickAccelSpeed = value; }
 
 void PM_SetMovementConfig(void) {
     if (pm->ps->pm_flags & PMF_PROMODE) {
@@ -983,6 +995,13 @@ static void PM_WalkMove(void) {
         accelerate = pm_airaccelerate;
         if ((pm->ps->pm_flags & PMF_DUCKED) && (pml.groundTrace.surfaceFlags & SURF_SLICK)) {
             accelerate = 1.4f;
+        } else if (pm_slickAccel > 0 && (pml.groundTrace.surfaceFlags & SURF_SLICK)) {
+            // O-44b: a slide floor (pm_slickAccel above)
+            float speed2d = sqrt(pm->ps->velocity[0] * pm->ps->velocity[0]
+                               + pm->ps->velocity[1] * pm->ps->velocity[1]);
+            if (pm_slickAccelSpeed <= 0 || speed2d < pm_slickAccelSpeed) {
+                accelerate = pm_slickAccel;
+            }
         }
     } else {
         accelerate = pm_walkAccel;
