@@ -10,7 +10,7 @@ T = {
     "plaza": "base_floor/concrete",
     "lobby": "base_floor/clang_floor",
     "track": "oly/track",
-    "line": "common/white",
+    "line": "oly/line",              # R-06: painted white (shaders.py), common/white until then
     "sand": "oly/sand",
     "apron": "base_floor/concrete",
     "stands": "base_floor/concretefloor1",
@@ -205,11 +205,4 @@ def pen(m, back, y0, y1):
 def pt(x, y, z=ZG, yaw=0):
     """A station point: a standing position (floor + 24) and the direction of travel."""
     return {"x": x, "y": y, "z": z + EYE, "yaw": yaw}
-
-
-def write_tga(path, rgb, size=8):
-    """A solid uncompressed 24-bit TGA, size x size."""
-    header = bytes([0, 0, 2, 0, 0, 0, 0, 0, 0, 0, 0, 0, size, 0, size, 0, 24, 0])
-    with open(path, "wb") as f:
-        f.write(header + bytes([rgb[2], rgb[1], rgb[0]]) * (size * size))
 
