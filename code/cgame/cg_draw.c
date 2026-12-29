@@ -163,6 +163,9 @@ static void CG_OlympicsHudItems(void) {
 }
 
 void CG_PaintHudMenus(void) {
+	// Olympics first: the item visibility must be right whether the ++ HUD
+	// cache records or replays (the cache itself is off in Olympics, and
+	// the Olympics box, CG_DrawOlympicsHud, is drawn outside it).
 	CG_OlympicsHudItems();
 	if (CG_PPReplayHud()) return;
 	cg_hudFontDepth++;

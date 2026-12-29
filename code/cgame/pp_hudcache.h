@@ -56,7 +56,9 @@ qboolean CG_PPReplayHud(void) {
     const playerState_t *ps = &cg.predictedPlayerState;
     ppHudKey_t key;
     int i;
-    if (!pp_hudCache.integer || !cg.snap || cg.showScores || cg.scoreBoardShowing || cg.seeking ||
+    // Not in Olympics: its HUD items follow the event (CG_OlympicsHudItems)
+    // and its clocks run off configstrings the key does not hold.
+    if (!pp_hudCache.integer || cgs.olympics || !cg.snap || cg.showScores || cg.scoreBoardShowing || cg.seeking ||
         CG_HudEdit_Active() || CG_SplitActive() || trap_Key_GetCatcher() || cg.demoPlayback ||
         ps->pm_type != PM_NORMAL || ps->weapon < 0 || ps->weapon >= MAX_WEAPONS) {
         CG_PPResetHud();
