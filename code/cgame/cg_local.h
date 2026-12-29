@@ -2558,6 +2558,7 @@ void CG_ExecuteNewServerCommands(int latestSequence);
 void CG_ParseServerinfo(void);
 void CG_SetConfigValues(void);
 void CG_ParsePmoveParams(void);
+void CG_PPPredictionReset(void);
 void CG_ParseConfigParams(void);
 void CG_ParseWeaponInfo(void);
 void CG_ShaderStateChanged(void);

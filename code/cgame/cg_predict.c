@@ -573,6 +573,11 @@ static struct {
     qboolean hyperspace;
 } ppPrediction;
 
+// The movement physics changed (CS_PMOVEINFO): a cached result is stale.
+void CG_PPPredictionReset(void) {
+    ppPrediction.valid = qfalse;
+}
+
 void CG_PredictPlayerState(void) {
     int cmdNum, current;
     qboolean checked;
@@ -669,7 +674,10 @@ void CG_PredictPlayerState(void) {
     }
 
     source = cg.predictedPlayerState;
-    reuse = pp_predict.integer && !cg.thisFrameTeleport && !cg.nextFrameTeleport && !cg.hyperspace;
+    // Not in Olympics: its events switch physics (oly_physics, per-event
+    // pmove settings) under the player, and a reused result would mispredict.
+    reuse = pp_predict.integer && !cgs.olympics && !cg.thisFrameTeleport && !cg.nextFrameTeleport &&
+            !cg.hyperspace;
     ppTouched = qfalse;
     CG_FreezeClipOrigins(current);
     cg_predictClip = qtrue;

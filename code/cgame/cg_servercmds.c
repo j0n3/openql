@@ -700,6 +700,7 @@ void CG_ParsePmoveParams(void) {
     if (!info[0]) {
         return;
     }
+    CG_PPPredictionReset();
 
     val = Info_ValueForKey(info, "pmove_AirAccel");
     if (*val) PM_SetAirAccel(atof(val));
