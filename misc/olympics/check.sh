@@ -125,7 +125,7 @@ if [ -z "$SKIP_MAP" ]; then
     shaders=$(unzip -p "$root/build/olympics-map/oly_stadium.pk3" scripts/oly_stadium.shader)
     for img in $(printf '%s\n' "$shaders" | sed -n 's/^[[:space:]]*map \(textures\/oly\/[^[:space:]]*\)/\1/p' | sort -u); do
         unzip -l "$root/build/olympics-map/oly_stadium.pk3" "$img" > /dev/null ||
-            { echo "FAIL: the stadium pk3 has no $img (gen_stadium.py FLAG_BODIES, build_stadium.sh)"; exit 1; }
+            { echo "FAIL: the stadium pk3 has no $img (venues/shaders.py IMAGES, build_stadium.sh)"; exit 1; }
     done
     # O-24: every station with a run-up says how far its start area reaches
     # back (a wall stands there in the map)
@@ -137,6 +137,19 @@ print("  start areas: " + " ".join("%s %d m" % (e, st[e]["back"] // 32) for e in
 sys.exit(1 if bad else 0)' || { echo "FAIL: a station with a run-up has no \"back\" (gen_stadium.py, O-24)"; exit 1; }
     printf '%s\n' "$shaders" | awk '/^textures\/oly\/flag_/{f=1} f&&/rgbGen const/{bad=1} /^}/{f=0} END{exit bad}' ||
         { echo "FAIL: a flag shader uses rgbGen const, which r_overBrightBits doubles (O-20)"; exit 1; }
+    # R-06: under the competitive preset (r_vertexLight 1, r_picmip 10) a
+    # lightmapped surface keeps only its image times the light, and an image
+    # without nopicmip shrinks to one pixel: each lit textures/oly shader takes
+    # its colour from an image of our own (no rgbGen const), with nopicmip,
+    # and the flags keep their stages (novlcollapse)
+    printf '%s\n' "$shaders" | awk '
+        /^textures\/oly\//{name=$1; lm=0; konst=0; nopic=0; novl=0}
+        /map \$lightmap/{lm=1} /rgbGen const/{konst=1} /^[[:space:]]*nopicmip/{nopic=1} /^[[:space:]]*novlcollapse/{novl=1}
+        /^}/{ if (name != "" && lm && (konst || !nopic)) { print "  " name; bad=1 }
+              if (name ~ /^textures\/oly\/flag_/ && !novl) { print "  " name " (novlcollapse)"; bad=1 }
+              name="" }
+        END{exit bad}' ||
+        { echo "FAIL: a lit stadium shader is tinted with rgbGen const or lacks nopicmip (R-06, venues/shaders.py)"; exit 1; }
 fi
 if [ -z "$SKIP_SMOKE" ]; then
     echo "== engine"

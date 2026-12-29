@@ -37,8 +37,8 @@ from venues.kit import *
 from venues.bowl import *
 from venues.infield import *
 from venues.basement import *
-from venues.shaders import SHADERS, FLAG_BODIES, TARGET_IMAGE, write_target_tga, SLIDE_CHEVRON_IMAGE, \
-    write_chevron_tga
+from venues.shaders import SHADERS, IMAGES, TARGET_IMAGE, write_target_tga
+from venues import textures
 from venues import bowl, infield, basement, park
 from venues import range as v_range, tower, jumps, circuit, rink, slide, tunnel
 
@@ -109,10 +109,9 @@ def build(outdir):
     with open(os.path.join(outdir, "scripts", "oly_stadium.shader"), "w") as f:
         f.write(SHADERS)
     os.makedirs(os.path.join(outdir, "textures", "oly"), exist_ok=True)
-    for name, rgb in FLAG_BODIES.items():
-        write_tga(os.path.join(outdir, "textures", "oly", name + ".tga"), rgb)
+    for name, draw in IMAGES.items():  # R-06: the surfaces' images (venues/textures.py)
+        textures.write(os.path.join(outdir, "textures", "oly", name + ".tga"), draw())
     write_target_tga(os.path.join(outdir, "textures", "oly", TARGET_IMAGE + ".tga"))
-    write_chevron_tga(os.path.join(outdir, "textures", "oly", SLIDE_CHEVRON_IMAGE + ".tga"))
 
     write_plan(os.path.join(outdir, "oly_stadium_plan.svg"), plats)
 
