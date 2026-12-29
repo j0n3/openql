@@ -2177,6 +2177,10 @@ static float CG_DeadBodyDarkenFrac(centity_t* cent) {
     if (cg_deadBodyFade.value <= 0.0f || cent->currentState.number >= MAX_CLIENTS) {
         return 1.0f;
     }
+    // Freeze Tag: a frozen player is not dying, it turns dark at once
+    if (cent->currentState.powerups & (1 << PW_FREEZE)) {
+        return 1.0f;
+    }
     if (anim != BOTH_DEATH1 && anim != BOTH_DEATH2 && anim != BOTH_DEATH3) {
         return 1.0f;
     }
