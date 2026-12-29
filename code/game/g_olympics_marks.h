@@ -308,6 +308,43 @@ static ID_INLINE qboolean OLY_BotHurdleJumpNow(float hurdleDist, float speed, fl
     return hurdleDist <= (best > 24 ? best : 24);
 }
 
+// O-44, slick: the ground accelerates as the air does (pm_airaccelerate 1,
+// VQ3 and CPM alike), adding up to wishSpeed along the wish direction only
+// while the velocity's part along it is below wishSpeed. The slick lap's bot
+// wishes at this angle (degrees) off its velocity, to the side it wants to
+// turn: below cap, the velocity's part along the wish stays a little under
+// wishSpeed, so every frame adds a full step (a player's strafe on ice);
+// from cap, at right angles (turning only), and past cap + 50 a little
+// against it (shedding speed).
+static ID_INLINE float OLY_SlickStrafeAngle(float speed, float wishSpeed, float cap) {
+    float along = wishSpeed * 0.94f;
+
+    if (speed > cap + 50.0f) {
+        return 100.0f;
+    }
+    if (speed >= cap) {
+        return 90.0f;
+    }
+    if (speed <= along) {
+        return 0.0f;
+    }
+    return (float)(acos(along / speed) * 180.0 / M_PI);
+}
+
+// O-44, slick: the forward move that, wished straight against the velocity,
+// takes this frame's speed off and no more (a full move would overshoot and
+// leave the player sliding back the other way, never still).
+static ID_INLINE int OLY_SlickBrakeMove(float speed, float frameSec, float wishSpeed) {
+    float step = wishSpeed * frameSec;  // what a full move takes off in a frame (accelerate 1)
+    int move;
+
+    if (step <= 0 || speed <= 0) {
+        return 0;
+    }
+    move = (int)(127.0f * speed / step);
+    return move > 127 ? 127 : (move < 1 ? 1 : move);
+}
+
 // Long jump without a station: jump now, runDist units into a run-up of at
 // most runUp. The take-off frame's move counts as run-up too, so the jump
 // comes a frame earlier than OLY_BotJumpNow's at a line.

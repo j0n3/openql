@@ -933,3 +933,41 @@ Result, two bots, three attempts each, every floor at the first try: **VQ3 11.1-
 - Try to cheat: climb round the front of the floors, the sides or the back (the clip should stop you); jump from a floor to the one above without the plasma (4 m clear: you should not reach it).
 - Try the weave without landing (CPM): through a hole, slide to the next one under the floor above, up through it.
 - Look: the holes from below (light through them) and from above, the slabs' white sides, the wall's 2 m bands behind the floors.
+
+## O-44 Slick lap: one lap round the stadium on slick ice — done (needs hands on Titan, below)
+
+A speed race: one full lap of a closed track of slick ice (defrag slick: no friction) round the outside of the stadium. Event `slicklap`, category `course` (so it is in `all`), lower time wins, gauntlet, round 240 s.
+
+### The track (`venues/slick.py`)
+
+- **Where:** round the outside of the bowl, on the plaza between the facade and the map's sky walls, following the bowl's own oval (rings at a distance r from the segment ±`HALF_STRAIGHT`). 20 m wide, from r 4800 (`R_WALL` + 160, clear of the pilasters) to 5440; the outer wall is 400 u inside the east and west sky walls and 592 u inside the south one, and clear of the park's walk to the north. It touches no arena and no other event's lane. Above the stands was the other option, but the concourse is 6 m wide with the rail, masts and stays on it: no room for banking or walls.
+- **Length:** anticlockwise (like the stadium's races), start line to finish along the centre line: **40890 u = 1278 m**; about 1218 m hugging the inside.
+- **Floor:** `textures/oly/slick` (new, `shaders.py`): `surfaceparm slick`, a deeper blue than the rink's `oly/ice` with an additive chrome environment layer, so it reads as polished ice. Its white lines are `oly/slick_line`, slick too (a line with grip would brake whoever crosses it).
+- **Banked bends:** each bend is 32 segments; the outer edge rises 256 u over the 20 m (about 22°, normal z 0.93, well walkable), eased in and out over 6 segments. Each segment is one flat quad, or two triangles where the bank changes, so every top is planar. The bank's seams are concave, so a fast player rides it round instead of grinding the outer wall.
+- **Walls:** a 2 m inner wall and a 3 m outer wall (above the floor's edge, flat topped per segment), with playerclip over both up to 24 m above the floor: no way off, no shortcut.
+- **Start and finish** on the south straight, facing east: a 3 m concrete start box (grip, so players can stand still; the time trial's rules, `back` 96) behind the start line at x -1024, and 12 m of concrete run-off before the box. The finish line is just before the run-off (x -1520): finishers stop on the concrete (friction 6 takes 6 u/s off per unit run: 15 m of it stops 2880 u/s). So a lap is the oval less those 15 m.
+- **Checkpoints:** 21 gates in the station file, each spanning the whole track width (a player on the track can never go wide of one): 2 on the south straight, one each 22.5° round each bend (on the bank, at the centre line's height, ±512 u), 3 on the north straight. A gate only counts crossed forwards, and in order (`OLY_GateStep`); a missed one is a foul.
+- **Pads:** a blue `oly/pad_slick` pad in the lobby (x -3776, y 672, beside the park's) lands in the start box; one back to the lobby in a bay off the outer wall by the run-off.
+- **Floodlights:** the bowl's four towers stood on the diagonals at `R_WALL` + 512, on this ring; `bowl.FLOOD_D` moves them to `R_WALL` + 1184, outside it.
+- **Compile:** every new brush is detail (`kit.prism` default, `box(..., detail=True)`); no `_blocksize` change. On the Mac (q3map2 single threaded): bsp 0 s, vis 1 s, light 26 s, bspc 36 s; 64 s in all.
+
+### The rules (`code/game`)
+
+- `olyEvent_t.lap` (new): a closed lap. Its finish (the station's mark) is at or behind its start, so the station is used when it has 2 gates or more instead of the usual "mark at least 64 u ahead" (`OLY_EventStation`; `oly_place` says so). In a run, coming back behind the start line voids the run only before the first gate (`OLY_CourseFrame`): after it, half the lap lies "behind" the start line's plane, and the gates keep the order instead. Going round backwards crosses every gate backwards (none counts) and crossing the finish forwards after a U-turn misses every gate: a foul.
+- Otherwise the generic timed course (`OLY_TimeTrial`): armed standing still in the box, the clock from the start line to the finish line, interpolated.
+- **Physics:** on slick ground `PM_WalkMove` accelerates with `pm_airaccelerate` (1.0, the same global under VQ3 and CPM) and skips friction; PMF_PROMODE changes nothing there. So the lap runs the same under both; CPM differs only in the air (air control, double jumps off the bank). `.physics` is unset.
+- **No solo view:** like the other races; players pass through each other, and the start box is the whole 20 m width (spawns spread across it), so nobody blocks anyone.
+- **Texts:** brief "One lap of slick ice round the stadium; strafe for speed.", rules on what counts (checkpoints, back over the start, slick has no grip, only strafing speeds you up), howto "Strafe as in the air, mouse and A/D together; ride the banked bends."
+
+### The bot (`OLY_BotSlickLap`)
+
+On slick, running straight at a gate leaves the speed at 320 and any sideways drift in place (nothing takes it off). So the bot strafes: past 280 u/s it wishes at `OLY_SlickStrafeAngle` off its velocity (the velocity's part along the wish kept at 0.94 × 320, so each frame adds a full step), on the side of where it wants to go: the next gate, or the one after within 768 u. Up to 900 u/s that gains speed; from 900 it only turns (90°), past 950 it sheds a little. At 900 u/s it can turn 0.36 rad/s and a bend needs 0.18. After a lap it walks back from the run-off into the box and goes again; stopped elsewhere on the ice it brakes with `OLY_SlickBrakeMove` (the forward move that takes just this frame's speed off, so it ends still, not sliding back) and goes back to the start. The records regression checks both helpers (TestBotPilots).
+
+Measured (smoke, two bots): **44.5–44.7 s under VQ3 and CPM**, no foul. `smoke.sh` runs it with the O-29 course pilots and wants 38–52 s.
+
+### Needs on Titan
+
+- Play it under both physics: the start off the concrete, strafing on the straights, the banks at speed (ride them high, or does the transition kick you up?), the walls (does anything catch, any gap at the bend/straight joins?), the run-off stopping you, the pads both ways.
+- Try to cheat: over the walls (the clip should stop you), back over the start and round, the finish line from the wrong side.
+- Look: the new ice from the track and from the stands' roof edge, the white lines, the moved floodlights.
+

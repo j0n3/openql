@@ -32,6 +32,7 @@ HX0, HX1 = -(HALF_STRAIGHT + R_WALL + 1216), HALF_STRAIGHT + R_WALL + 1216
 HY0, HY1 = -(R_WALL + 1408), R_WALL + 1408
 HULL = (HX0, HY0, HX1, HY1)
 WALL = 64
+FLOOD_D = R_WALL + 1184   # the floodlight towers, from the oval's segment: past the slick lap (O-44)
 
 # south straight: 100 m in lanes 1-4, 100 m hurdles in lanes 5-8
 SP_START, SP_FINISH = -1600, 1600
@@ -155,10 +156,11 @@ def build_hurdles(m):
 
 
 def build_floodlights(m):
-    """Floodlight towers outside the stadium, on the diagonals."""
+    """Floodlight towers outside the stadium, on the diagonals: outside the
+    slick lap (O-44, slick.py), which runs round the facade."""
     for sxn in (-1, 1):
         for syn in (-1, 1):
-            d = R_WALL + 512
+            d = FLOOD_D
             tx = sxn * (HALF_STRAIGHT + d * math.cos(math.radians(45)))
             ty = syn * d * math.sin(math.radians(45))
             m.prism(octagon(tx, ty, 64), ZGRASS, ZG + 1920, T["tower"])

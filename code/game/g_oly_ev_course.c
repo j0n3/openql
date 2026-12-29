@@ -286,6 +286,89 @@ static void OLY_BotCourse(gentity_t *ent, olyClient_t *oc, usercmd_t *ucmd, floa
 
 /*
 ==============================================================================
+O-44: the slick lap
+==============================================================================
+*/
+
+#define OLY_BOT_SLICK_SPEED  900.0f  // the lap bot strafes up to this speed: it can still turn round the bends
+#define OLY_BOT_SLICK_AHEAD  768.0f  // this close to its next gate, the bot already heads for the one after
+#define OLY_BOT_SLICK_MAT    512.0f  // behind the start box, this far (the run-off): walk back into the box
+
+// The slick lap's bot, on the run: slick has no friction and accelerates as
+// the air does (pm_airaccelerate, the same under VQ3 and CPM), so running
+// straight at a gate would leave the speed at 320 and every sideways drift
+// in place. Instead the bot strafes: it wishes at an angle to its velocity,
+// on the side of the way it wants to go (the next gate, or the one after
+// when close), as a player strafes on ice. Up to OLY_BOT_SLICK_SPEED the
+// angle gains speed; past it the bot only turns.
+static void OLY_BotSlickSteer(gentity_t *ent, olyClient_t *oc, usercmd_t *ucmd, float *yaw) {
+    const float *o = ent->client->ps.origin, *v = ent->client->ps.velocity;
+    const float *to;
+    float speed = sqrt(v[0] * v[0] + v[1] * v[1]), want, err;
+    int k = oc->nextGate;
+
+    if (k < oly.station.numGates) {
+        const float *g = oly.station.gates[k].origin;
+
+        if ((g[0] - o[0]) * (g[0] - o[0]) + (g[1] - o[1]) * (g[1] - o[1]) <
+            OLY_BOT_SLICK_AHEAD * OLY_BOT_SLICK_AHEAD) {
+            k++;
+        }
+    }
+    to = k < oly.station.numGates ? oly.station.gates[k].origin : oly.station.mark.origin;
+    want = RAD2DEG(atan2(to[1] - o[1], to[0] - o[0]));
+    ucmd->forwardmove = 127;
+    if (speed < 280.0f) {
+        *yaw = want;  // off the start: run at it
+        return;
+    }
+    err = AngleNormalize180(want - RAD2DEG(atan2(v[1], v[0])));
+    *yaw = RAD2DEG(atan2(v[1], v[0])) + (err >= 0 ? 1 : -1) * OLY_SlickStrafeAngle(speed, ent->client->ps.speed, OLY_BOT_SLICK_SPEED);
+}
+
+// The slick lap's bot: armed standing in the start box like the time
+// trial's, then the strafing run round the gates. After a lap it walks back
+// from the run-off into the box and goes again; stopped anywhere else (a
+// run that ended early) it brakes to a stand and goes back to the start.
+static void OLY_BotSlickLap(gentity_t *ent, olyClient_t *oc, usercmd_t *ucmd, float *yaw) {
+    const float *o = ent->client->ps.origin, *v = ent->client->ps.velocity;
+    const olyPoint_t *start = &oly.station.start;
+    float dist = OLY_LineDist(start, o), speed = sqrt(v[0] * v[0] + v[1] * v[1]);
+
+    if (oc->state == ATT_RUNNING) {
+        OLY_BotSlickSteer(ent, oc, ucmd, yaw);
+        return;
+    }
+    if (dist < 0 && dist > -(OLY_StartBack() + OLY_BOT_SLICK_MAT) &&
+        fabs(OLY_LineSide(start, o)) <= oly.station.width) {
+        // on the concrete: into the box, stand until armed, then go
+        *yaw = start->yaw;
+        if (dist < -OLY_StartBack() + 32) {
+            ucmd->forwardmove = 64;  // walking, so it stops inside the box
+            oc->botRun = qfalse;
+        } else if (oc->botRun || oc->state == ATT_ARMED) {
+            oc->botRun = qtrue;
+            ucmd->forwardmove = 127;
+        }
+        if (oc->botRun && oc->state == ATT_IDLE) {
+            oc->botRun = qfalse;  // disarmed: stand again
+        }
+        return;
+    }
+    // on the ice and not timed: brake (wish against the velocity, as much as
+    // this frame can take off), then back to the start once still
+    oc->botRun = qfalse;
+    if (speed > 1.0f) {
+        float frameSec = level.frametime > 0 ? level.frametime / 1000.0f : 0.05f;
+
+        *yaw = RAD2DEG(atan2(-v[1], -v[0]));
+        ucmd->forwardmove = OLY_SlickBrakeMove(speed, frameSec, ent->client->ps.speed);
+    }
+    OLY_BotBackToStart(ent, oc);
+}
+
+/*
+==============================================================================
 Rules and briefs that depend on the round
 ==============================================================================
 */
@@ -385,5 +468,15 @@ const olyEvent_t olyEventsCourse[] = {
      .version = 1, .higherIsBetter = qfalse, .mapScoped = qtrue, .weapon = WP_GAUNTLET, .unit = "s",
      .frame = OLY_TimeTrial, .markName = "finish", .station = OLY_STATION_REQUIRED, .decimals = 3,
      .spawnBack = 48, .roundTime = 180},
+    // O-44: venue in misc/olympics/stadium/venues/slick.py, numbers in docs/olympics/BACKLOG.md (O-44)
+    {.name = "slicklap", .category = "course", .title = "Slick lap",
+     .brief = "One lap of slick ice round the stadium; strafe for speed.",
+     .rules = "Stand still in the start box, then go once round the stadium through every checkpoint to the "
+              "finish. Slick ice has no grip: only strafing speeds you up, and you never stop by yourself. Back "
+              "over the start voids the run; a missed checkpoint is a foul. Time counts.",
+     .howto = "Strafe as in the air, mouse and A/D together; ride the banked bends.",
+     .version = 1, .higherIsBetter = qfalse, .mapScoped = qtrue, .weapon = WP_GAUNTLET, .unit = "s",
+     .frame = OLY_TimeTrial, .markName = "finish", .station = OLY_STATION_REQUIRED, .decimals = 3,
+     .spawnBack = 48, .roundTime = 240, .lap = qtrue, .bot = OLY_BotSlickLap},
     OLY_EVENTS_END
 };

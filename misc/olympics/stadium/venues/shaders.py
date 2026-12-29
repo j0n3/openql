@@ -156,6 +156,62 @@ textures/oly/ice
 	}
 }
 """
+# O-44: the slick lap round the stadium (slick.py). Its own ice, unlike the
+# rink's pale sheet: a deeper blue with a chrome reflection over it, so the
+# lap reads as polished ice from the stands. Its lines are white and slick
+# too: a line with grip would brake whoever crosses it. pad_slick tints the
+# lobby's pad to the lap and the one back.
+SHADERS += """
+textures/oly/slick
+{
+	qer_editorimage textures/ct_cure/white.tga
+	surfaceparm slick
+	{
+		map $lightmap
+		rgbGen identity
+	}
+	{
+		map textures/ct_cure/white.tga
+		blendFunc GL_DST_COLOR GL_ZERO
+		rgbGen const ( 0.42 0.7 0.92 )
+	}
+	{
+		map textures/base_wall/chrome_env.jpg
+		tcGen environment
+		blendFunc GL_ONE GL_ONE
+		rgbGen const ( 0.16 0.2 0.24 )
+	}
+}
+
+textures/oly/slick_line
+{
+	qer_editorimage textures/ct_cure/white.tga
+	surfaceparm slick
+	{
+		map $lightmap
+		rgbGen identity
+	}
+	{
+		map textures/ct_cure/white.tga
+		blendFunc GL_DST_COLOR GL_ZERO
+		rgbGen const ( 0.9 0.92 0.95 )
+	}
+}
+
+textures/oly/pad_slick
+{
+	qer_editorimage textures/ct_cure/white.tga
+	{
+		map $lightmap
+		rgbGen identity
+	}
+	{
+		map textures/ct_cure/white.tga
+		blendFunc GL_DST_COLOR GL_ZERO
+		rgbGen const ( 0.2 0.45 0.95 )
+	}
+}
+"""
 from .park import PAD_TINTS  # noqa: E402  (after SHADERS: park does not need it)
 
 for _name, _rgb in PAD_TINTS:

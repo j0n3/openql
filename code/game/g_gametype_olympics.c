@@ -298,8 +298,8 @@ static const olyStation_t *OLY_EventStation(const olyEvent_t *ev, qboolean *race
             st = NULL;
         }
     } else if (st && ev->markName) {
-        if (!st->mark.set || OLY_StationLength(st) < OLY_MIN_STATION_LENGTH) {
-            st = NULL;  // unfinished or misplaced: oly_place warns about it
+        if (!st->mark.set || (ev->lap ? st->numGates < 2 : OLY_StationLength(st) < OLY_MIN_STATION_LENGTH)) {
+            st = NULL;  // unfinished or misplaced: oly_place warns about it (a lap needs its checkpoints)
         }
     }
 
@@ -2765,7 +2765,13 @@ static void OLY_Cmd_Place(gentity_t *ent) {
         pt->set = qtrue;
     }
     OLY_PrintStation(clientNum, st);
-    if (ev->markName && st->start.set && st->mark.set) {
+    if (ev->lap && st->start.set && st->mark.set) {
+        // O-44: the finish of a lap is at or behind its start; its gates make it a lap
+        OLY_Print(clientNum, st->numGates < 2 ? "^3A lap needs at least 2 gates round it (the station file's "
+                                                "\"gates\"); the station is not used until then."
+                                              : va("A lap with %d gates. Used from the next %s round; oly_save "
+                                                   "keeps it.", st->numGates, ev->name));
+    } else if (ev->markName && st->start.set && st->mark.set) {
         float length = OLY_StationLength(st);
 
         if (length < OLY_MIN_STATION_LENGTH) {

@@ -216,6 +216,10 @@ typedef struct olyEvent_s {
                               // podium): OLY_VIEW_SOLO, each player sees only themselves, their shots and targets, and
                               // a spectator following a player what that player sees (OLY_VIEW_SOLO_PLAYERS: others'
                               // bodies and sounds; OLY_VIEW_SOLO_SHOTS: others' shots). 0: everyone sees everyone
+    // O-44
+    qboolean lap;             // a closed lap: the finish is at (or just behind) the start, the station's gates are
+                              // the checkpoints round it, and coming back behind the start line voids the run only
+                              // before the first gate (after it, the far side of the lap is "behind" the start)
 } olyEvent_t;
 
 // The last line of every family table.

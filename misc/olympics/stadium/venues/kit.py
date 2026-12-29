@@ -35,6 +35,8 @@ T = {
     "clip": "common/clip",
     "lamp": "base_light/ceil1_38",
     "ice_slick": "oly/ice",          # O-28: the rink's visible ice, surfaceparm slick (shaders.py)
+    "slick_ice": "oly/slick",        # O-44: the slick lap's floor, surfaceparm slick, a deeper glossy ice
+    "slick_line": "oly/slick_line",  # O-44: its painted lines, white and slick too
 }
 
 # ---------------------------------------------------------------- layout

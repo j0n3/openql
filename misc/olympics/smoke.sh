@@ -80,7 +80,7 @@ if [ "$stations" = 0 ]; then
 else
     events=${SMOKE_EVENTS:-"longjump strafe rjhigh strafejump timetrial sprint platforms icefall hurdles padjump
         flickrail runrail skeet lgtrack rocketmove raildist flyingtarget $weapon_events
-        run bhopcurve slalom obstacles iceline icecircuit pentathlon relay teamtrial"}
+        run bhopcurve slalom obstacles iceline icecircuit slicklap pentathlon relay teamtrial"}
     rounds=${SMOKE_ROUNDS:-"longjump:clock sprint:next icefall:next rjlong:next flickrail:clock"}
 fi
 # O-30: the movement jumps, in the park's jump venue
@@ -535,6 +535,7 @@ run                 17500  24000   20.6 s: 200 m round the east bend, lanes 1-4 
 bhopcurve           17500  24000   20.6 s: 207 m S through 10 gates
 slalom              14000  19500   16.7-16.8 s: 140 m weaving through 10 gates
 iceline             8300   12000   9.8-9.9 s: 100 m on ice from the concrete mat
+slicklap            38000  52000   44.5-44.7 s VQ3 and CPM: 1278 m round the stadium, 21 gates, strafing on slick to 900 u/s
 flickrail           12000  60000   13.9-30 s: 10 targets, a 1.5 s reload between shots
 flyingtarget        0      40000   hits in 30 s, a rocket each 0.8 s at best
 raildist            24000  200000  24 m to 200 m
@@ -747,8 +748,10 @@ elif [ -n "$SMOKE_BOT" ]; then
     # bots head for each gate's middle and on to the finish, never jumping
     # (the 200 m fouls a jump): a time from each, in a range that a missed
     # gate (a foul, or +2 s in the slalom) or a pole touched would leave
-    # (bot_bounds).
-    for e in run bhopcurve slalom iceline; do
+    # (bot_bounds). O-44: the slick lap's bot strafes round 21 checkpoints;
+    # a lap takes it about a minute, so it gets two.
+    for e in run bhopcurve slalom iceline slicklap; do
+        case $e in slicklap) course_wait=240 ;; *) course_wait=80 ;; esac
         b_active=$(count "^Olympics: active $e \\(")
         send "oly_event $e"
         send "oly_next"
@@ -762,7 +765,7 @@ elif [ -n "$SMOKE_BOT" ]; then
             alive || fail "engine died waiting for the bots' $e"
             tail -5 "$log" | grep -q "^olympics: active, event $e, .*, 2 marks" && break
             n=$((n + 1))
-            [ $n -lt 80 ] || fail "no $e time from each bot after 40s (O-29)"
+            [ $n -lt $course_wait ] || fail "no $e time from each bot after $((course_wait / 2))s (O-29, O-44)"
         done
         b_results=$(count "^Olympics: results $e@.*, 2 players")
         send "oly_next"

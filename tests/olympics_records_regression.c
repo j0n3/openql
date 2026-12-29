@@ -400,6 +400,41 @@ static void TestBotPilots(void) {
     CHECK("error signed", fabsf(OLY_BotSkillError(1, 32, -1) + 32) < 0.01f);
     CHECK("error none", OLY_BotSkillError(1, 64, 0) == 0 && OLY_BotSkillError(1, 0, 1) == 0);
 
+    // O-44, slick: the strafe angle gains speed up to the cap and holds it
+    // there (PM_Accelerate's step with accelerate 1), and the brake move
+    // stops a slide without sending it back
+    for (frame = 0.025f; frame <= 0.05f; frame += 0.025f) {
+        float vx = 320, vy = 0, top = 0, t;
+        int brake, n = 0;
+
+        for (t = 0; t < 30; t += frame) {
+            float sp = sqrtf(vx * vx + vy * vy), a = DEG2RAD(OLY_SlickStrafeAngle(sp, 320, 900)) * (n++ & 1 ? 1 : -1);
+            float va = atan2f(vy, vx), wx = cosf(va + a), wy = sinf(va + a);
+            float add = 320 - (vx * wx + vy * wy), step = 320 * frame;
+
+            if (add > 0) {
+                vx += (step < add ? step : add) * wx;
+                vy += (step < add ? step : add) * wy;
+            }
+            if (t < 6) {
+                top = sqrtf(vx * vx + vy * vy);
+            }
+            CHECK("slick: speed held under the cap", sqrtf(vx * vx + vy * vy) < 960);
+        }
+        CHECK("slick: the bot reaches the cap in 6 s", top >= 890);
+        for (brake = 0; brake < 400 && sqrtf(vx * vx + vy * vy) >= 5.0f  /* OLY_STILL_SPEED */; brake++) {
+            float sp = sqrtf(vx * vx + vy * vy), take = 320 * frame * OLY_SlickBrakeMove(sp, frame, 320) / 127.0f;
+
+            CHECK("slick: a brake move never overshoots", take <= sp + 0.01f);
+            vx -= vx / sp * take;
+            vy -= vy / sp * take;
+        }
+        CHECK("slick: the brake stops the slide", brake < 400);
+    }
+    CHECK("slick: no strafe below the wish speed", OLY_SlickStrafeAngle(250, 320, 900) == 0);
+    CHECK("slick: turn only at the cap", OLY_SlickStrafeAngle(900, 320, 900) == 90);
+    CHECK("slick: no brake when still", OLY_SlickBrakeMove(0, 0.05f, 320) == 0);
+
     // long jump with a station: an early take-off error never makes a foul,
     // and the bot takes off no further back than the error and three frames
     for (frame = 0.025f; frame <= 0.1f; frame += 0.025f) {
