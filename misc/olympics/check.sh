@@ -107,6 +107,17 @@ if grep -q 'FBO_FastBlit(fbo, box, &ssgi.light.fbo' code/renderergl2/tr_ssgi.c; 
     echo "FAIL: ssgi blits the raw frame into its low resolution copy again (R-04)"; exit 1
 fi
 
+echo "== flood and respawn regression"
+cc tests/flood_respawn_regression.c -o build/flood-respawn-test > "$log/flood-build.log" 2>&1 ||
+    { tail -20 "$log/flood-build.log"; echo "FAIL: flood/respawn regression build"; exit 1; }
+build/flood-respawn-test > "$log/flood.log" 2>&1 ||
+    { tail -20 "$log/flood.log"; echo "FAIL: flood/respawn regression"; exit 1; }
+# R-05: the test above runs the helpers; this ties them to their callers
+grep -q 'SV_FloodScore(cl->floodScore' code/server/sv_client.c ||
+    { echo "FAIL: sv_client.c no longer scores floods with SV_FloodScore (R-05)"; exit 1; }
+grep -q 'CG_NewSpawnCount(ps->persistant\[PERS_SPAWN_COUNT\]' code/cgame/cg_playerstate.c ||
+    { echo "FAIL: the cgame respawns on any spawn count change again (R-05)"; exit 1; }
+
 if [ -z "$SKIP_MAP" ]; then
     echo "== stadium map"
     misc/olympics/stadium/build_stadium.sh "$root/build/olympics-map" > "$log/map.log" 2>&1 ||

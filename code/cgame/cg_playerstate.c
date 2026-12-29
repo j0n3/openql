@@ -20,6 +20,7 @@ Foundation, Inc., 51 Franklin St, Fifth Floor, Boston, MA  02110-1301  USA
 ===========================================================================
 */
 #include "cg_local.h"
+#include "cg_respawn.h"
 
 void CG_CheckAmmo(void) {
     int weapon = cg.snap->ps.weapon;
@@ -490,6 +491,7 @@ void CG_TransitionPlayerState(playerState_t* ps, playerState_t* ops) {
     if (ps->clientNum != ops->clientNum) {
         cg.thisFrameTeleport = qtrue;
         *ops = *ps;
+        cg.spawnCountHandled = ps->persistant[PERS_SPAWN_COUNT];  // another player's count
     }
 
     /*
@@ -514,10 +516,15 @@ void CG_TransitionPlayerState(playerState_t* ps, playerState_t* ops) {
     }
 
     if (!cg.mapRestart) {
-        if (ps->persistant[PERS_SPAWN_COUNT] != ops->persistant[PERS_SPAWN_COUNT]) {
+        // R-05: once per spawn, however prediction swaps between snapshots
+        if (CG_NewSpawnCount(ps->persistant[PERS_SPAWN_COUNT], ops->persistant[PERS_SPAWN_COUNT],
+                             &cg.spawnCountHandled, cg.nextSnap != NULL,
+                             cg.snap->ps.persistant[PERS_SPAWN_COUNT],
+                             cg.nextSnap ? cg.nextSnap->ps.persistant[PERS_SPAWN_COUNT] : 0)) {
             CG_Respawn();
         }
     } else {
+        cg.spawnCountHandled = ps->persistant[PERS_SPAWN_COUNT];
         CG_Respawn();
         cg.mapRestart = qfalse;
     }

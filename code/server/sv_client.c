@@ -20,6 +20,7 @@ Foundation, Inc., 51 Franklin St, Fifth Floor, Boston, MA  02110-1301  USA
 ===========================================================================
 */
 #include "server.h"
+#include "sv_flood.h"
 #include "../qcommon/q_steam.h"
 
 static void SV_CloseDownload(client_t* cl);
@@ -1057,12 +1058,9 @@ static qboolean SV_ClientCommand(client_t* cl, msg_t* msg) {
     }
 
     if (!com_cl_running->integer && cl->state >= CS_ACTIVE && sv_floodProtect->value > 0.0f) {
-        float score = (float)cl->floodScore + 1.0f - (float)(svs.time - cl->floodTime) / 1000.0f;
+        float score = SV_FloodScore(cl->floodScore, svs.time - cl->floodTime);  // sv_flood.h
 
-        if (score <= 0.0f) {
-            score = 0.0f;
-        }
-        cl->floodScore = (int)score;
+        cl->floodScore = score;
         cl->floodTime = svs.time;
 
         if (sv_floodProtect->value <= score) {

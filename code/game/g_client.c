@@ -1116,6 +1116,11 @@ void ClientBegin(int clientNum) {
 
     switch (g_gametype.integer) {
     case GT_RACE:
+        if (OLY_JoinsToWatch(ent)) {
+            // R-05: straight to watching in the one spawn RACE_ClientBegin
+            // makes, not a race spawn and then a spectator spawn
+            client->ps.pm_type = PM_SPECTATOR;
+        }
         RACE_ClientBegin(ent);
         OLY_ClientBegin(ent);
         break;
@@ -1381,6 +1386,7 @@ void ClientSpawn(gentity_t* ent) {
     int persistant[MAX_PERSISTANT];
     gentity_t* spawnPoint;
     int flags;
+    qboolean sameFrameSpawn;
     int savedPing;
     int accuracy_hits, accuracy_shots;
     int eventSequence;
@@ -1432,7 +1438,29 @@ void ClientSpawn(gentity_t* ent) {
     }
 
     flags = ent->client->ps.eFlags & (EF_TELEPORT_BIT | EF_SPECTATOR);
-    flags ^= EF_TELEPORT_BIT;
+    /*
+        R-05: a spawn flips the teleport bit and steps the spawn count, and the
+        cgame takes those as "respawned". Two spawns in one server frame
+        (a phase change that respawns everyone and then places them again)
+        would flip the bit back and step the count twice: the client sees no
+        teleport but a new count, its prediction swaps between the snapshots'
+        counts, and each swap sent raceinit/specresp again until the server
+        dropped it for flooding. A later spawn in the same frame keeps the
+        first one's bit and count, so the client sees exactly one spawn.
+    */
+    sameFrameSpawn = client->pers.spawnFrameSet && client->pers.spawnFrameTime == level.time;
+    if (sameFrameSpawn) {
+        flags = (flags & ~EF_TELEPORT_BIT) | client->pers.spawnFrameTeleport;
+        // admin commands run together (oly_event, oly_next) may do this;
+        // the game's own paths must not (misc/olympics/smoke.sh checks)
+        G_LogPrintf("ClientSpawn: %i again in the same frame (R-05)\n", index);
+    } else {
+        flags ^= EF_TELEPORT_BIT;
+        client->pers.spawnFrameSet = qtrue;
+        client->pers.spawnFrameTime = level.time;
+        client->pers.spawnFrameTeleport = flags & EF_TELEPORT_BIT;
+        client->pers.spawnFrameCount = client->ps.persistant[PERS_SPAWN_COUNT];
+    }
 
     saved = client->pers;
     savedSess = client->sess;
@@ -1484,7 +1512,11 @@ void ClientSpawn(gentity_t* ent) {
     }
 
     if (client->sess.sessionTeam != TEAM_SPECTATOR) {
-        client->ps.persistant[PERS_SPAWN_COUNT]++;
+        if (sameFrameSpawn) {
+            client->ps.persistant[PERS_SPAWN_COUNT] = client->pers.spawnFrameCount + 1;  // R-05: one step a frame
+        } else {
+            client->ps.persistant[PERS_SPAWN_COUNT]++;
+        }
     }
     client->ps.persistant[PERS_TEAM] = client->sess.sessionTeam;
 

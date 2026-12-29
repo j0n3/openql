@@ -142,6 +142,7 @@ void CG_SetInitialSnapshot(snapshot_t* snap) {
 
     CG_ExecuteNewServerCommands(snap->serverCommandSequence);
 
+    cg.spawnCountHandled = snap->ps.persistant[PERS_SPAWN_COUNT];  // R-05
     CG_Respawn();
 
     for (i = 0; i < cg.snap->numEntities; i++) {
