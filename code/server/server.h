@@ -139,7 +139,7 @@ typedef struct client_s {
 
     int deltaMessage;
     int nextReliableTime;
-    int floodScore;
+    float floodScore;  // sv_floodProtect, a float so it decays (sv_flood.h)
     int floodTime;
     float floodCount;
     int lastPacketTime;
