@@ -76,11 +76,16 @@ typedef enum {
 /* draw passes; the outline is always drawn under everything else */
 typedef enum {
     CH_PASS_OUTLINE,
+    CH_PASS_DOT_OUTLINE,
     CH_PASS_INNER,
     CH_PASS_OUTER,
     CH_PASS_DOT,
     CH_NUM_PASSES
 } chPass_t;
+
+static ID_INLINE int CH_IsDotPass(int pass) {
+    return pass == CH_PASS_DOT || pass == CH_PASS_DOT_OUTLINE;
+}
 
 #define CH_MAX_RECTS 320
 
@@ -362,8 +367,7 @@ static ID_INLINE void CH_UnitRing(chBuild_t* b, int pass, float rIn, float rOut)
     2*pad and extends their free ends by pad, but leaves the radius of closed
     shapes alone so the outline covers the fill exactly.
 */
-static ID_INLINE void CH_EmitShape(chBuild_t* b, int pass, int shape, int sides, float t, float g, float l,
-                                   float dotSize, int drawDot, float pad) {
+static ID_INLINE void CH_EmitShape(chBuild_t* b, int pass, int shape, int sides, float t, float g, float l, float pad) {
     float th, start, end, len, h, arm;
 
     th = t + 2.0f * pad;
@@ -465,14 +469,6 @@ static ID_INLINE void CH_EmitShape(chBuild_t* b, int pass, int shape, int sides,
         default:
             break;
     }
-
-    if (drawDot) {
-        float d = dotSize + 2.0f * pad;
-
-        if (d > 0.0f) {
-            CH_UnitRect(b, pass, -d * 0.5f, -d * 0.5f, d, d);
-        }
-    }
 }
 
 /*
@@ -514,12 +510,22 @@ static ID_INLINE void CH_Build(const chStyle_t* s, float unitScale, float step, 
     o = (s->outline && s->outlineThickness > 0.0f) ? s->outlineThickness : 0.0f;
 
     if (o > 0.0f) {
-        CH_EmitShape(&b, CH_PASS_OUTLINE, s->shape, sides, s->thickness, gap, s->length, dotSize, drawDot, o);
+        CH_EmitShape(&b, CH_PASS_OUTLINE, s->shape, sides, s->thickness, gap, s->length, o);
     }
-    CH_EmitShape(&b, CH_PASS_INNER, s->shape, sides, s->thickness, gap, s->length, dotSize, drawDot, 0.0f);
+    CH_EmitShape(&b, CH_PASS_INNER, s->shape, sides, s->thickness, gap, s->length, 0.0f);
+
+    // The circular mask occupies the middle half of its quad.
+    if (drawDot && dotSize > 0.0f) {
+        if (o > 0.0f) {
+            float d = dotSize + 2.0f * o;
+
+            CH_UnitRect(&b, CH_PASS_DOT_OUTLINE, -d, -d, 2.0f * d, 2.0f * d);
+        }
+        CH_UnitRect(&b, CH_PASS_DOT, -dotSize, -dotSize, 2.0f * dotSize, 2.0f * dotSize);
+    }
 
     if (s->outer && s->shape != CH_SHAPE_DOT && s->outerThickness > 0.0f && s->outerLength > 0.0f) {
-        CH_EmitShape(&b, CH_PASS_OUTER, s->shape, sides, s->outerThickness, outerGap, s->outerLength, dotSize, 0, o);
+        CH_EmitShape(&b, CH_PASS_OUTER, s->shape, sides, s->outerThickness, outerGap, s->outerLength, o);
     }
 }
 

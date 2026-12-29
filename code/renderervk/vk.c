@@ -7716,6 +7716,10 @@ static void vk_latency_marker( VkLatencyMarkerNV marker )
 	qvkSetLatencyMarkerNV( vk.device, vk.swapchain, &info );
 }
 
+// Latched by the input thread while it owns the renderer. The backend
+// must never inspect the game thread's live frame clock.
+static qboolean vkEnginePacing;
+
 static void vk_reflex_sleep( void )
 {
 	VkLatencySleepModeInfoNV mode;
@@ -7727,7 +7731,7 @@ static void vk_reflex_sleep( void )
 		return;
 	}
 
-	maxFps = r_lowLatency->integer ? ri.Cvar_VariableIntegerValue( "com_maxfps" ) : 0;
+	maxFps = r_lowLatency->integer && !vkEnginePacing ? ri.Cvar_VariableIntegerValue( "com_maxfps" ) : 0;
 
 	if ( vk.latencyModeSet != r_lowLatency->integer || vk.latencyMaxFps != maxFps ) {
 		mode.sType = VK_STRUCTURE_TYPE_LATENCY_SLEEP_MODE_INFO_NV;
@@ -7804,7 +7808,7 @@ static void vk_pacing_update( void )
 {
 	const vk_tess_t *prev;
 
-	if ( !vk_pacing_enabled() ) {
+	if ( vkEnginePacing || !vk_pacing_enabled() ) {
 		vk.pacingDelay = 0.0f;
 		return;
 	}
@@ -7831,7 +7835,12 @@ void vk_low_latency_input( void )
 		R_WaitRenderThread();
 	}
 
-	if ( vk_pacing_enabled() ) {
+	// Do not build up an unused fence delay and spend it on the first
+	// frame after switching off engine pacing or opening a menu.
+	vkEnginePacing = ri.PacingActive();
+	if ( vkEnginePacing ) {
+		vk.pacingDelay = 0.0f;
+	} else if ( vk_pacing_enabled() ) {
 		vk_pacing_wait();
 	}
 
@@ -7965,6 +7974,7 @@ void vk_present_frame( void )
 		present_info.pNext = &present_id;
 	}
 
+	if ( !glConfig.smpActive ) ri.PresentGate();
 	vk_latency_marker( VK_LATENCY_MARKER_PRESENT_START_NV );
 	vk_anti_lag_stage( VK_ANTI_LAG_STAGE_PRESENT_AMD );
 

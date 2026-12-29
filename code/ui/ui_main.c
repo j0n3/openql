@@ -209,6 +209,7 @@ void AssetCache(void) {
     for (int n = 1; n < NUM_CROSSHAIRS; n++) {
         uiInfo.uiDC.Assets.crosshairShader[n] = trap_R_RegisterShaderNoMip(va("gfx/2d/crosshair%i", n));
     }
+    uiInfo.uiDC.Assets.crosshairDotShader = trap_R_RegisterShaderNoMip(CROSSHAIR_DOT_IMAGE);
 
     {
         fileHandle_t f;
@@ -5033,7 +5034,9 @@ void _UI_KeyEvent(int key, qboolean down) {
     if (Menu_Count() > 0) {
         menuDef_t* menu = Menu_GetFocused();
         if (menu) {
-            if (key == K_ESCAPE && down && !Menus_AnyFullScreenVisible()) {
+            // The settings overlay handles Escape in its controls before onESC returns to pause.
+            if (key == K_ESCAPE && down && !Menus_AnyFullScreenVisible() &&
+                menu != Menus_FindByName("settings_ingame")) {
                 Menus_CloseAll();
             } else {
                 Menu_HandleKey(menu, key, down);
@@ -5132,15 +5135,13 @@ void _UI_SetActiveMenu(uiMenuCommand_t menu) {
                 }
                 return;
             case UIMENU_MAIN_OPTIONS: {
-                uiClientState_t cs;
-                qboolean inMatch;
+                qboolean inMatch = UI_Home_InMatch();
 
-                trap_GetClientState(&cs);
-                inMatch = (qboolean)(cs.connState >= CA_ACTIVE);
-
-                trap_Cvar_Set("cl_paused", "1");
+                if (inMatch) {
+                    trap_Cvar_Set("cl_paused", "1");
+                    UI_BuildPlayerList();
+                }
                 trap_Key_SetCatcher(KEYCATCH_UI);
-                UI_BuildPlayerList();
                 uiInfo.effectsColor = UI_EffectsColorFromCvar((int)trap_Cvar_VariableValue("color1"));
                 uiInfo.currentCrosshair = (int)trap_Cvar_VariableValue("cg_drawCrosshair");
 
@@ -5222,31 +5223,25 @@ void UI_WalkMenus(void (*callback)(const char* mapLoadName)) {
 static connstate_t lastConnState;
 static char lastLoadingText[MAX_INFO_VALUE];
 
-static void UI_ReadableSize(char* buf, int bufsize, int value) {
-    if (value > 1024 * 1024 * 1024) {
-        Com_sprintf(buf, bufsize, "%d", value / (1024 * 1024 * 1024));
-        Com_sprintf(buf + strlen(buf), bufsize - strlen(buf), ".%02d GB",
-                    (value % (1024 * 1024 * 1024)) * 100 / (1024 * 1024 * 1024));
-    } else if (value > 1024 * 1024) {
-        Com_sprintf(buf, bufsize, "%d", value / (1024 * 1024));
-        Com_sprintf(buf + strlen(buf), bufsize - strlen(buf), ".%02d MB",
-                    (value % (1024 * 1024)) * 100 / (1024 * 1024));
-    } else if (value > 1024) {
-        Com_sprintf(buf, bufsize, "%d KB", value / 1024);
+static void UI_ReadableSize(char* buf, int bufsize, uint64_t value) {
+    if (value >= 1024 * 1024 * 1024) {
+        Com_sprintf(buf, bufsize, "%.2f GB", (double)value / (1024 * 1024 * 1024));
+    } else if (value >= 1024 * 1024) {
+        Com_sprintf(buf, bufsize, "%.2f MB", (double)value / (1024 * 1024));
+    } else if (value >= 1024) {
+        Com_sprintf(buf, bufsize, "%d KB", (int)(value / 1024));
     } else {
-        Com_sprintf(buf, bufsize, "%d bytes", value);
+        Com_sprintf(buf, bufsize, "%d bytes", (int)value);
     }
 }
 
-static void UI_PrintTime(char* buf, int bufsize, int time) {
-    time /= 1000;
-
-    if (time > 3600) {
-        Com_sprintf(buf, bufsize, "%d hr %d min", time / 3600, (time % 3600) / 60);
-    } else if (time > 60) {
-        Com_sprintf(buf, bufsize, "%d min %d sec", time / 60, time % 60);
+static void UI_PrintTime(char* buf, int bufsize, int seconds) {
+    if (seconds >= 3600) {
+        Com_sprintf(buf, bufsize, "%d hr %d min", seconds / 3600, (seconds % 3600) / 60);
+    } else if (seconds >= 60) {
+        Com_sprintf(buf, bufsize, "%d min %d sec", seconds / 60, seconds % 60);
     } else {
-        Com_sprintf(buf, bufsize, "%d sec", time);
+        Com_sprintf(buf, bufsize, "%d sec", seconds);
     }
 }
 
@@ -5302,75 +5297,77 @@ void Text_PaintCenter_AutoWrapped(float x, float y, float xmax, float ystep, flo
     }
 }
 
-static void UI_DisplayDownloadInfo(const char* downloadName, float centerPoint, float yStart, float scale) {
-    static char dlText[] = "Downloading:";
-    static char etaText[] = "Estimated time left:";
-    static char xferText[] = "Transfer rate:";
+// Workshop progress bar adapted from QuakeZero 0abba21.
+static void UI_DrawDownloadBar(float centerPoint, float y, float frac, int startTime) {
+    static float shown;
+    static int lastTime, lastStart;
+    vec4_t shadow = {0.0f, 0.0f, 0.0f, 1.0f};
+    vec4_t back = {0.0f, 0.0f, 0.0f, 0.6f};
+    const float w = 360.0f, h = 24.0f, border = 2.0f, inset = 4.0f, x = centerPoint - w * 0.5f;
+    int now = uiInfo.uiDC.realTime;
+    int dt = now - lastTime;
 
-    int downloadSize, downloadCount, downloadTime;
-    char item[64];
-    uint64_t done, total;
-    char dlSizeBuf[64], totalSizeBuf[64], xferRateBuf[64], dlTimeBuf[64];
-    int xferRate;
-    int leftWidth;
-    const char* s;
+    if (startTime != lastStart || frac < shown || frac >= 1.0f || dt < 0 || dt >= 150) {
+        shown = frac;
+    } else {
+        shown += (frac - shown) * (dt / 150.0f);
+    }
+    lastTime = now;
+    lastStart = startTime;
+    UI_FillRect(x + border, y + border, w, h, shadow);
+    UI_FillRect(x, y, w, h, back);
+    if (shown > 0.0f) {
+        UI_FillRect(x + inset, y + inset, (w - inset * 2.0f) * shown, h - inset * 2.0f, colorWhite);
+    }
+    _UI_DrawRect(x, y, w, h, border, colorWhite);
+}
+
+static void UI_DisplayDownloadInfo(const char* downloadName, float centerPoint, float yStart, float scale) {
+    char item[64], dlSizeBuf[64], totalSizeBuf[64], xferRateBuf[64], dlTimeBuf[64];
+    uint64_t done, total, rate = 0;
+    int downloadTime = (int)trap_Cvar_VariableValue("cl_downloadTime");
+    int elapsed = (uiInfo.uiDC.realTime - downloadTime) / 1000;
+    double fraction;
+    const char* text;
 
     trap_Cvar_VariableStringBuffer("cl_downloadItem", item, sizeof(item));
     trap_WorkshopDownloadInfo(item, &done, &total);
-    downloadSize = (int)total;
-    downloadCount = (int)done;
-    downloadTime = trap_Cvar_VariableValue("cl_downloadTime");
-
-    leftWidth = 320;
+    if (total && done > total) {
+        done = total;
+    }
+    fraction = total ? (double)done / total : 0.0;
 
     UI_SetColor(colorWhite);
-    Text_PaintCenter(centerPoint, yStart + 112, scale, colorWhite, dlText, 0);
-    Text_PaintCenter(centerPoint, yStart + 192, scale, colorWhite, etaText, 0);
-    Text_PaintCenter(centerPoint, yStart + 248, scale, colorWhite, xferText, 0);
+    Text_PaintCenter(centerPoint, yStart + 112, scale, colorWhite, "Downloading:", 0);
+    text = total ? va("%s (%d%%)", downloadName, (int)(done * 100.0 / total)) : downloadName;
+    Text_PaintCenter(centerPoint, yStart + 136, scale, colorWhite, text, 0);
+    UI_DrawDownloadBar(centerPoint, yStart + 146, (float)fraction, downloadTime);
 
-    if (downloadSize > 0) {
-        s = va("%s (%d%%)", downloadName,
-               (int)((float)downloadCount * 100.0f / downloadSize));
+    UI_ReadableSize(dlSizeBuf, sizeof dlSizeBuf, done);
+    if (total) {
+        UI_ReadableSize(totalSizeBuf, sizeof totalSizeBuf, total);
+        text = va("(%s of %s copied)", dlSizeBuf, totalSizeBuf);
     } else {
-        s = downloadName;
+        text = va("(%s copied)", dlSizeBuf);
     }
+    Text_PaintCenter(centerPoint, yStart + 196, scale, colorWhite, text, 0);
 
-    Text_PaintCenter(centerPoint, yStart + 136, scale, colorWhite, s, 0);
-
-    UI_ReadableSize(dlSizeBuf, sizeof dlSizeBuf, downloadCount);
-    UI_ReadableSize(totalSizeBuf, sizeof totalSizeBuf, downloadSize);
-
-    if (downloadCount < 4096 || !downloadTime) {
-        Text_PaintCenter(leftWidth, yStart + 216, scale, colorWhite, "estimating", 0);
-        Text_PaintCenter(leftWidth, yStart + 160, scale, colorWhite, va("(%s of %s copied)", dlSizeBuf, totalSizeBuf), 0);
+    if (done >= 4096 && downloadTime && elapsed > 0) {
+        rate = done / elapsed;
+    }
+    Text_PaintCenter(centerPoint, yStart + 228, scale, colorWhite, "Estimated time left:", 0);
+    if (total && rate) {
+        uint64_t seconds = (total - done) / rate;
+        UI_PrintTime(dlTimeBuf, sizeof dlTimeBuf, (int)MIN(seconds, INT_MAX));
+        text = dlTimeBuf;
     } else {
-        if ((uiInfo.uiDC.realTime - downloadTime) / 1000) {
-            xferRate = downloadCount / ((uiInfo.uiDC.realTime - downloadTime) / 1000);
-        } else {
-            xferRate = 0;
-        }
-        UI_ReadableSize(xferRateBuf, sizeof xferRateBuf, xferRate);
-
-        if (downloadSize && xferRate) {
-            int n = downloadSize / xferRate;
-
-            UI_PrintTime(dlTimeBuf, sizeof dlTimeBuf,
-                         (n - (((downloadCount / 1024) * n) / (downloadSize / 1024))) * 1000);
-
-            Text_PaintCenter(leftWidth, yStart + 216, scale, colorWhite, dlTimeBuf, 0);
-            Text_PaintCenter(leftWidth, yStart + 160, scale, colorWhite, va("(%s of %s copied)", dlSizeBuf, totalSizeBuf), 0);
-        } else {
-            Text_PaintCenter(leftWidth, yStart + 216, scale, colorWhite, "estimating", 0);
-            if (downloadSize) {
-                Text_PaintCenter(leftWidth, yStart + 160, scale, colorWhite, va("(%s of %s copied)", dlSizeBuf, totalSizeBuf), 0);
-            } else {
-                Text_PaintCenter(leftWidth, yStart + 160, scale, colorWhite, va("(%s copied)", dlSizeBuf), 0);
-            }
-        }
-
-        if (xferRate) {
-            Text_PaintCenter(leftWidth, yStart + 272, scale, colorWhite, va("%s/Sec", xferRateBuf), 0);
-        }
+        text = "estimating";
+    }
+    Text_PaintCenter(centerPoint, yStart + 252, scale, colorWhite, text, 0);
+    Text_PaintCenter(centerPoint, yStart + 284, scale, colorWhite, "Transfer rate:", 0);
+    if (rate) {
+        UI_ReadableSize(xferRateBuf, sizeof xferRateBuf, rate);
+        Text_PaintCenter(centerPoint, yStart + 308, scale, colorWhite, va("%s/Sec", xferRateBuf), 0);
     }
 }
 
@@ -5923,6 +5920,9 @@ static void UI_RegisterCrosshairCvars(void) {
         const char* name;
         const char* value;
     } crosshairCvars[] = {
+        {"pp_cross", ""},
+        {"pp_crossSize", "24"},
+        {"pp_crossOwn", "1"},
         {"cg_crosshairX", "0"},
         {"cg_crosshairY", "0"},
         {"cg_crosshairSize", "32"},

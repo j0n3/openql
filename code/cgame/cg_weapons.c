@@ -20,6 +20,7 @@ Foundation, Inc., 51 Franklin St, Fifth Floor, Boston, MA  02110-1301  USA
 ===========================================================================
 */
 #include "cg_local.h"
+#include "pp_visuals.h"
 #include "cg_fx_compat.h"
 #include "../../ui/menudef.h"
 
@@ -1015,11 +1016,12 @@ void CG_RegisterWeapon(int weaponNum) {
             for (i = 0; i < NUM_OSP_LIGHTNING_STYLES; i++) {
                 cgs.media.lightningShader[NUM_LIGHTNING_STYLES + i] =
                     trap_R_RegisterShader(cg_ospLightningShaders[i]);
-                cgs.media.lightningFadedShader[NUM_LIGHTNING_STYLES + i] = 0;
+                cgs.media.lightningFadedShader[NUM_LIGHTNING_STYLES + i] =
+                    trap_R_RegisterShader(va("%sFaded", cg_ospLightningShaders[i]));
                 if (!cgs.media.lightningShader[NUM_LIGHTNING_STYLES + i] &&
                     trap_Cvar_VariableValue("developer") > 0.0f) {
                     CG_Printf("OSP lightning shader %s not found, style %i will use the default beam\n",
-                              cg_ospLightningShaders[i], NUM_LIGHTNING_STYLES + i + 7);
+                              cg_ospLightningShaders[i], i + 7);
                 }
             }
 
@@ -1189,7 +1191,7 @@ void CG_RegisterItemVisuals(int itemNum) {
     }
 
     if (item->giType == IT_POWERUP || item->giType == IT_HEALTH ||
-        item->giType == IT_ARMOR || item->giType == IT_HOLDABLE) {
+        item->giType == IT_ARMOR || item->giType == IT_HOLDABLE || item->giType == IT_TEAM) {
         if (item->world_model[1]) {
             itemInfo->models[1] = trap_R_RegisterModel(item->world_model[1]);
         }
@@ -1276,7 +1278,7 @@ static float CG_LightningOpacity(int clientNum) {
         return 1.0f;
     }
     if (clientNum == viewer) {
-        opacity = (cg_lightningStyle.integer == 6) ? 0.0f : cg_lightningOpacity.value;
+        opacity = cg_lightningOpacity.value;
     } else if (cgs.gametype < GT_TEAM || cgs.clientinfo[clientNum].team != cgs.clientinfo[viewer].team ||
                cg.predictedPlayerState.persistant[PERS_TEAM] == TEAM_SPECTATOR) {
         opacity = cg_enemyLightningOpacity.value;
@@ -1289,6 +1291,37 @@ static float CG_LightningOpacity(int clientNum) {
     return opacity > 1.0f ? 1.0f : opacity;
 }
 
+static void CG_DrawLightningBeam(refEntity_t* beam, int clientNum) {
+    float opacity = CG_LightningOpacity(clientNum);
+    int style = cg_lightningStyle.integer;
+    int index = 0;
+
+    if (opacity <= 0.0f) return;
+    if (pp_beam.integer >= 2) {
+        CG_PPDrawBeam(beam->origin, beam->oldorigin, opacity);
+        return;
+    }
+
+    if (style >= 1 && style <= NUM_LIGHTNING_STYLES) {
+        index = style - 1;
+    } else if (style == 6) {
+        // Transparent hides only your own beam. Other players use the thin shaft.
+        if (clientNum == cg.clientNum) return;
+        index = 3;
+    } else if (style >= 7 && style < 7 + NUM_OSP_LIGHTNING_STYLES) {
+        int osp = NUM_LIGHTNING_STYLES + style - 7;
+        if (cgs.media.lightningShader[osp]) index = osp;
+    }
+
+    beam->customShader = cgs.media.lightningShader[index];
+    if (opacity < 1.0f && cgs.media.lightningFadedShader[index]) {
+        beam->customShader = cgs.media.lightningFadedShader[index];
+        beam->shaderRGBA[0] = beam->shaderRGBA[1] = beam->shaderRGBA[2] = 255;
+        beam->shaderRGBA[3] = (byte)(opacity * 255.0f);
+    }
+    trap_R_AddRefEntityToScene(beam);
+}
+
 static void CG_LightningBolt(centity_t* cent, vec3_t origin) {
     trace_t trace;
     refEntity_t beam;
@@ -1296,12 +1329,18 @@ static void CG_LightningBolt(centity_t* cent, vec3_t origin) {
     vec3_t muzzlePoint, endPoint;
     int anim, style, fxStyle;
     float opacity;
+    qboolean hide;
 
     if (cent->currentState.weapon != WP_LIGHTNING) {
         return;
     }
 
-    if (CG_FX_RunScript(EffectScripts.weapons[WP_LIGHTNING].trailScript, cent, origin, NULL, NULL)) {
+    hide = pp_beam.integer == 1 || (pp_beam.integer && !pp_beamOpacity.integer) ||
+           (pp_hideBeams.integer && cent->currentState.number != cg.predictedPlayerState.clientNum);
+    // A hidden beam still needs its endpoint if impact effects are enabled.
+    if (hide && !cg_lightningImpact.integer) return;
+    if (!hide && !pp_beam.integer &&
+        CG_FX_RunScript(EffectScripts.weapons[WP_LIGHTNING].trailScript, cent, origin, NULL, NULL)) {
         return;
     }
 
@@ -1382,32 +1421,8 @@ static void CG_LightningBolt(centity_t* cent, vec3_t origin) {
     beam.reType = RT_LIGHTNING;
     beam.radius = 256;
 
-    style = (cg_lightningStyle.integer >= 2 && cg_lightningStyle.integer <= NUM_LIGHTNING_STYLES)
-                ? cg_lightningStyle.integer - 1
-                : 0;
-    if (cg_lightningStyle.integer == 6) {
-        // Transparent only hides your own beam; use the thin shaft for everyone else.
-        style = (cent->currentState.number == cg.clientNum) ? 0 : 3;
-    } else if (cg_lightningStyle.integer > 6) {
-        int osp = NUM_LIGHTNING_STYLES + cg_lightningStyle.integer - 7;
-
-        if (osp < NUM_LIGHTNING_SHADERS && cgs.media.lightningShader[osp]) {
-            style = osp;
-        }
-    }
-    beam.customShader = cgs.media.lightningShader[style];
-
-    opacity = CG_LightningOpacity(cent->currentState.number);
-    if (opacity < 1.0f && cgs.media.lightningFadedShader[style]) {
-        beam.customShader = cgs.media.lightningFadedShader[style];
-        beam.shaderRGBA[0] = 255;
-        beam.shaderRGBA[1] = 255;
-        beam.shaderRGBA[2] = 255;
-        beam.shaderRGBA[3] = (byte)(opacity * 255.0f);
-    }
-
-    if (opacity > 0.0f) {
-        trap_R_AddRefEntityToScene(&beam);
+    if (!hide) {
+        CG_DrawLightningBeam(&beam, cent->currentState.number);
     }
 
 impact:
@@ -1524,7 +1539,8 @@ static const byte cg_brightWeaponColors[WP_NUM_WEAPONS][3] = {
 };
 
 void CG_BrightWeapon(refEntity_t* ent, int weaponNum, int owner, brightWeapon_t kind) {
-    int bit, viewerTeam, ownerTeam;
+    int bit, viewerTeam, ownerTeam, i;
+    float brightness = 1.0f;
     qboolean ownSkin;
 
     ownSkin = (kind == BRIGHTWEAPON_OWN_VIEW && cg_gunSkin.integer == 1);
@@ -1547,6 +1563,10 @@ void CG_BrightWeapon(refEntity_t* ent, int weaponNum, int owner, brightWeapon_t 
             bit = 2;
         } else {
             bit = 4;
+            // In free-for-all the viewer's third-person gun also uses this bit.
+            if (owner != cg.predictedPlayerState.clientNum) {
+                brightness = cg_enemyWeaponBrightness.value;
+            }
         }
     }
     if (!ownSkin && !(cg_drawBrightWeapons.integer & bit)) {
@@ -1554,9 +1574,9 @@ void CG_BrightWeapon(refEntity_t* ent, int weaponNum, int owner, brightWeapon_t 
     }
 
     ent->customShader = cgs.media.brightWeaponShader;
-    ent->shaderRGBA[0] = cg_brightWeaponColors[weaponNum][0];
-    ent->shaderRGBA[1] = cg_brightWeaponColors[weaponNum][1];
-    ent->shaderRGBA[2] = cg_brightWeaponColors[weaponNum][2];
+    for (i = 0; i < 3; i++) {
+        ent->shaderRGBA[i] = (byte)(cg_brightWeaponColors[weaponNum][i] * brightness + 0.5f);
+    }
     ent->shaderRGBA[3] = 255;
 }
 
@@ -1572,8 +1592,10 @@ void CG_AddPlayerWeapon(refEntity_t* parent, playerState_t* ps, centity_t* cent,
     qboolean own = (cent->currentState.clientNum == cg.snap->ps.clientNum);
     qboolean fxFlash = qfalse;
     qboolean flashOn;
+    qboolean hideGun;
 
     weaponNum = cent->currentState.weapon;
+    hideGun = !ps && weaponNum == WP_LIGHTNING && pp_hideLG.integer;
 
     CG_RegisterWeapon(weaponNum);
     weapon = &cg_weapons[weaponNum];
@@ -1582,7 +1604,10 @@ void CG_AddPlayerWeapon(refEntity_t* parent, playerState_t* ps, centity_t* cent,
         cent->pe.lightningFiring = qfalse;
         cent->pe.continuousFiring = qfalse;
         if ((cent->currentState.eFlags & EF_FIRING) && weapon->firingSound) {
-            if (VectorCompare(cg.snap->ps.grapplePoint, vec3_origin)) {
+            if (weaponNum == WP_LIGHTNING &&
+                (cent->currentState.number == cg.clientNum ? pp_muteOwn.integer : pp_muteOthers.integer)) {
+                // Keep the animation and continuous-fire bookkeeping below.
+            } else if (VectorCompare(cg.snap->ps.grapplePoint, vec3_origin)) {
                 trap_S_AddLoopingSound(cent->currentState.number, cent->lerpOrigin, vec3_origin,
                                        weapon->firingSound);
             } else {
@@ -1595,7 +1620,7 @@ void CG_AddPlayerWeapon(refEntity_t* parent, playerState_t* ps, centity_t* cent,
             if (cg.predictedPlayerState.weapon == WP_GRAPPLING_HOOK) {
                 cent->pe.lightningFiring = qtrue;
             }
-        } else if (weapon->readySound) {
+        } else if (weapon->readySound && !(weaponNum == WP_LIGHTNING && pp_muteHum.integer)) {
             trap_S_AddLoopingSound(cent->currentState.number, cent->lerpOrigin, vec3_origin, weapon->readySound);
         }
         if (cent->currentState.eFlags & EF_FIRING) {
@@ -1651,9 +1676,9 @@ void CG_AddPlayerWeapon(refEntity_t* parent, playerState_t* ps, centity_t* cent,
     gun.backlerp = parent->backlerp;
 
     CG_BrightWeapon(&gun, weaponNum, cent->currentState.clientNum, ps ? BRIGHTWEAPON_OWN_VIEW : BRIGHTWEAPON_CARRIED);
-    CG_AddWeaponWithPowerups(&gun, cent->currentState.powerups, own);
+    if (!hideGun) CG_AddWeaponWithPowerups(&gun, cent->currentState.powerups, own);
 
-    if (weapon->barrelModel) {
+    if (weapon->barrelModel && !hideGun) {
         memset(&barrel, 0, sizeof(barrel));
         VectorCopy(parent->lightingOrigin, barrel.lightingOrigin);
         barrel.shadowPlane = parent->shadowPlane;
@@ -1738,7 +1763,7 @@ void CG_AddPlayerWeapon(refEntity_t* parent, playerState_t* ps, centity_t* cent,
     CG_PositionRotatedEntityOnTag(&flash, &gun, weapon->weaponModel, "tag_flash");
     if (flashOn) {
         fxFlash = CG_FX_RunScript(EffectScripts.weapons[weaponNum].flashScript, cent, flash.origin, angles, NULL);
-        if (!fxFlash && (!ps || (cg_muzzleFlash.integer && cg_drawGun.integer))) {
+        if (!hideGun && !fxFlash && (!ps || (cg_muzzleFlash.integer && cg_drawGun.integer))) {
             trap_R_AddRefEntityToScene(&flash);
         }
     }
@@ -2287,7 +2312,8 @@ void CG_FireWeapon(centity_t* cent) {
     }
     if (c > 0) {
         c = rand() % c;
-        if (weap->flashSound[c]) {
+        if (weap->flashSound[c] && !(ent->weapon == WP_LIGHTNING &&
+            (ent->number == cg.clientNum ? pp_muteOwn.integer : pp_muteOthers.integer))) {
             trap_S_StartSound(NULL, ent->number, CHAN_WEAPON, weap->flashSound[c]);
         }
     }

@@ -183,8 +183,7 @@ fi
 
 echo -n "APPLQLIV" > "${CONTENTS}/PkgInfo"
 
-VERSION=$(grep '^VERSION=' Makefile 2>/dev/null | head -1 | sed 's/VERSION=//')
-[ -z "$VERSION" ] && VERSION=$(sed -n 's/^#define PRODUCT_VERSION "\(.*\)"/\1/p' code/qcommon/q_shared.h 2>/dev/null)
+VERSION=$(sed -n 's/^#define PRODUCT_VERSION "\(.*\)"/\1/p' code/qcommon/q_shared.h)
 [ -z "$VERSION" ] && VERSION=$(git describe --always 2>/dev/null || echo "dev")
 
 cat > "${CONTENTS}/Info.plist" << PLIST
@@ -203,7 +202,7 @@ cat > "${CONTENTS}/Info.plist" << PLIST
     <key>CFBundleInfoDictionaryVersion</key>
     <string>6.0</string>
     <key>CFBundleName</key>
-    <string>Quake Live</string>
+    <string>OpenQL</string>
     <key>CFBundlePackageType</key>
     <string>APPL</string>
     <key>CFBundleShortVersionString</key>

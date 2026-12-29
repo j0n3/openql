@@ -22,6 +22,8 @@ Foundation, Inc., 51 Franklin St, Fifth Floor, Boston, MA  02110-1301  USA
 #ifndef __TR_TYPES_H
 #define __TR_TYPES_H
 
+#define CROSSHAIR_DOT_IMAGE "ui/ioql/crosshair-dot"
+
 #define MAX_DLIGHTS 32
 
 #define REFENTITYNUM_BITS 14

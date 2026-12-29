@@ -20,6 +20,7 @@ Foundation, Inc., 51 Franklin St, Fifth Floor, Boston, MA  02110-1301  USA
 ===========================================================================
 */
 #include "cg_local.h"
+#include "../game/bg_hitbeep.h"
 #include "cg_fx_compat.h"
 
 #include "../ui/ui_shared.h"
@@ -168,6 +169,7 @@ vmCvar_t cg_railTrailTime;
 vmCvar_t cg_centertime;
 vmCvar_t cg_swingSpeed;
 vmCvar_t cg_shadows;
+vmCvar_t pp_frameStats;
 vmCvar_t cg_drawFPS;
 vmCvar_t cg_drawSnapshot;
 vmCvar_t cg_draw3dIcons;
@@ -360,6 +362,7 @@ vmCvar_t cg_drawCheckpointRemaining;
 vmCvar_t cg_drawSpecMessages;
 vmCvar_t cg_drawPregameMessages;
 vmCvar_t cg_drawTieredArmorAvailability;
+vmCvar_t cg_enemyFrozenColor;
 vmCvar_t cg_enemyHeadColor;
 vmCvar_t cg_enemyLowerColor;
 vmCvar_t cg_enemyUpperColor;
@@ -393,7 +396,9 @@ vmCvar_t cg_animateChatBalloon;
 vmCvar_t ch_animateScroll;
 vmCvar_t cg_zoomAnimationTime;
 vmCvar_t cg_drawBrightWeapons;
+vmCvar_t cg_enemyWeaponBrightness;
 vmCvar_t ch_chatLines;
+vmCvar_t ch_chatScale;
 vmCvar_t ch_drawLocalTime;
 vmCvar_t ch_drawSpectators;
 vmCvar_t ch_drawTargetStatus;
@@ -422,6 +427,7 @@ vmCvar_t cg_simpleItemsRadius;
 vmCvar_t cg_speedometer;
 vmCvar_t cg_switchOnEmpty;
 vmCvar_t cg_switchToEmpty;
+vmCvar_t cg_teamFrozenColor;
 vmCvar_t cg_teamHeadColor;
 vmCvar_t cg_teamLowerColor;
 vmCvar_t cg_teamUpperColor;
@@ -492,7 +498,6 @@ vmCvar_t cg_weaponColor_grenade;
 vmCvar_t cg_weaponPrimary;
 
 vmCvar_t cg_drawDemoHUD;
-vmCvar_t cg_drawVersion;
 vmCvar_t cg_freecam;
 vmCvar_t cg_followKiller;
 vmCvar_t cg_followPowerup;
@@ -643,7 +648,18 @@ typedef struct {
     char* maxString;
 } cvarTable_t;
 
+#define PP_RANGE(name, value, low, high) vmCvar_t pp_##name;
+#define PP_STRING(name, value) vmCvar_t pp_##name;
+#include "pp_cvars.h"
+#undef PP_RANGE
+#undef PP_STRING
+
 static cvarTable_t cvarTable[] = {
+#define PP_RANGE(name, value, low, high) {&pp_##name, "pp_" #name, #value, CVAR_ARCHIVE | CVAR_CG_RANGE, #low, #high},
+#define PP_STRING(name, value) {&pp_##name, "pp_" #name, value, CVAR_ARCHIVE},
+#include "pp_cvars.h"
+#undef PP_RANGE
+#undef PP_STRING
     {&cg_autoswitch, "cg_autoswitch", "0", CVAR_USERSAVE | CVAR_VM_CREATED | CVAR_REPLICATE | CVAR_ARCHIVE, "0", "1"},
     {&cg_drawGun, "cg_drawGun", "1", CVAR_USERSAVE | CVAR_VM_CREATED | CVAR_REPLICATE | CVAR_ARCHIVE, "0", "3"},
     {&cg_gunSkin, "cg_gunSkin", "0", CVAR_USERSAVE | CVAR_VM_CREATED | CVAR_REPLICATE | CVAR_ARCHIVE, "0", "1"},
@@ -704,7 +720,8 @@ static cvarTable_t cvarTable[] = {
     {&cg_gibFloatingOriginOffsetZ, "cg_gibFloatingOriginOffsetZ", "0", CVAR_ARCHIVE},
     {&cg_draw2D, "cg_draw2D", "1", CVAR_USERSAVE | CVAR_VM_CREATED | CVAR_REPLICATE | CVAR_ARCHIVE, "0", "1"},
     {&cg_drawStatus, "cg_drawStatus", "1", CVAR_USERSAVE | CVAR_VM_CREATED | CVAR_REPLICATE | CVAR_ARCHIVE, "0", "1"},
-    {&cg_drawFPS, "cg_drawFPS", "0", CVAR_USERSAVE | CVAR_VM_CREATED | CVAR_REPLICATE | CVAR_ARCHIVE, "0", "1"},
+    {&pp_frameStats, "pp_frameStats", "", CVAR_ROM},
+    {&cg_drawFPS, "cg_drawFPS", "0", CVAR_USERSAVE | CVAR_VM_CREATED | CVAR_REPLICATE | CVAR_ARCHIVE, "0", "4"},
     {&cg_drawSnapshot, "cg_drawSnapshot", "0", CVAR_USERSAVE | CVAR_VM_CREATED | CVAR_REPLICATE | CVAR_ARCHIVE, "0", "2"},
     {&cg_draw3dIcons, "cg_draw3dIcons", "1", CVAR_USERSAVE | CVAR_VM_CREATED | CVAR_REPLICATE | CVAR_ARCHIVE, "0", "1"},
     {&cg_drawIcons, "cg_drawIcons", "1", CVAR_USERSAVE | CVAR_VM_CREATED | CVAR_REPLICATE | CVAR_ARCHIVE, "0", "1"},
@@ -837,6 +854,7 @@ static cvarTable_t cvarTable[] = {
     {&cg_drawSpecMessages, "cg_drawSpecMessages", "1", CVAR_USERSAVE | CVAR_VM_CREATED, "0", "1"},
     {&cg_drawPregameMessages, "cg_drawPregameMessages", "1", CVAR_USERSAVE | CVAR_VM_CREATED, "0", "1"},
     {&cg_drawTieredArmorAvailability, "cg_drawTieredArmorAvailability", "1", CVAR_USERSAVE | CVAR_VM_CREATED | CVAR_REPLICATE | CVAR_ARCHIVE, "0", "1"},
+    {&cg_enemyFrozenColor, "cg_enemyFrozenColor", "0xFFFFFFFF", CVAR_USERSAVE | CVAR_ARCHIVE},
     {&cg_enemyHeadColor, "cg_enemyHeadColor", "0x2a8000FF", CVAR_USERSAVE | CVAR_REPLICATE | CVAR_ARCHIVE},
     {&cg_enemyLowerColor, "cg_enemyLowerColor", "0x2a8000FF", CVAR_USERSAVE | CVAR_REPLICATE | CVAR_ARCHIVE},
     {&cg_enemyUpperColor, "cg_enemyUpperColor", "0x2a8000FF", CVAR_USERSAVE | CVAR_REPLICATE | CVAR_ARCHIVE},
@@ -845,7 +863,7 @@ static cvarTable_t cvarTable[] = {
     {&cg_flagStyle, "cg_flagStyle", "1", CVAR_USERSAVE | CVAR_VM_CREATED | CVAR_REPLICATE | CVAR_ARCHIVE, "1", "2"},
     {&cg_forceEnemyModel, "cg_forceEnemyModel", "", CVAR_USERSAVE | CVAR_REPLICATE | CVAR_ARCHIVE},
     {&cg_forceTeamModel, "cg_forceTeamModel", "", CVAR_USERSAVE | CVAR_REPLICATE | CVAR_ARCHIVE},
-    {&cg_hitBeep, "cg_hitBeep", "1", CVAR_USERSAVE | CVAR_VM_CREATED | CVAR_REPLICATE | CVAR_ARCHIVE, "0", "10"},
+    {&cg_hitBeep, "cg_hitBeep", "1", CVAR_USERSAVE | CVAR_VM_CREATED | CVAR_REPLICATE | CVAR_ARCHIVE, "0", XSTRING(BG_PP_HIT_LAST)},
     {&cg_damageSound, "cg_damageSound", "0", CVAR_USERSAVE | CVAR_VM_CREATED | CVAR_ARCHIVE, "0", "1"},
     {&cg_stackHitSounds, "cg_stackHitSounds", "1", CVAR_USERSAVE | CVAR_VM_CREATED | CVAR_ARCHIVE, "0", "1"},
     {&cg_stackHitSoundsTimeout, "cg_stackHitSoundsTimeout", "500", CVAR_USERSAVE | CVAR_VM_CREATED | CVAR_ARCHIVE, "0",
@@ -863,7 +881,7 @@ static cvarTable_t cvarTable[] = {
     {&cg_lowAmmoWarningSound, "cg_lowAmmoWarningSound", "1", CVAR_USERSAVE | CVAR_VM_CREATED | CVAR_REPLICATE | CVAR_ARCHIVE, "0", "2"},
     {&cg_muzzleFlash, "cg_muzzleFlash", "1", CVAR_USERSAVE | CVAR_VM_CREATED | CVAR_REPLICATE | CVAR_ARCHIVE, "0", "1"},
     {&cg_obituaryRowSize, "cg_obituaryRowSize", "5", CVAR_VM_CREATED | CVAR_REPLICATE | CVAR_ARCHIVE, "0", "5"},
-    {&cg_playerLean, "cg_playerLean", "1", CVAR_USERSAVE | CVAR_VM_CREATED | CVAR_ARCHIVE, "0", "1"},
+    {&cg_playerLean, "cg_playerLean", "1", CVAR_USERSAVE | CVAR_VM_CREATED | CVAR_ARCHIVE, "0", "3"},
     {&cg_plasmaStyle, "cg_plasmaStyle", "1", CVAR_USERSAVE | CVAR_VM_CREATED | CVAR_REPLICATE | CVAR_ARCHIVE, "1", "7"},
     {&cg_railStyle, "cg_railStyle", "1", CVAR_USERSAVE | CVAR_VM_CREATED | CVAR_REPLICATE | CVAR_ARCHIVE, "1", "6"},
     {&ch_animateRewardIcons, "ch_animateRewardIcons", "1", CVAR_ARCHIVE},
@@ -871,7 +889,9 @@ static cvarTable_t cvarTable[] = {
     {&ch_animateScroll, "ch_animateScroll", "1", CVAR_ARCHIVE},
     {&cg_zoomAnimationTime, "cg_zoomAnimationTime", "150", CVAR_ARCHIVE},
     {&cg_drawBrightWeapons, "cg_drawBrightWeapons", "0", CVAR_ARCHIVE},
+    {&cg_enemyWeaponBrightness, "cg_enemyWeaponBrightness", "1", CVAR_ARCHIVE | CVAR_CG_RANGE, "0.0", "1.0"},
     {&ch_chatLines, "ch_chatLines", "3", CVAR_ARCHIVE},
+    {&ch_chatScale, "ch_chatScale", "1", CVAR_ARCHIVE | CVAR_CG_RANGE, "0.5", "2.0"},
     {&ch_drawLocalTime, "ch_drawLocalTime", "0", CVAR_ARCHIVE},
     {&ch_drawSpectators, "ch_drawSpectators", "1", CVAR_ARCHIVE | CVAR_USERINFO},
     {&cg_splitClient, "cg_splitClient", "", CVAR_USERINFO | CVAR_TEMP},
@@ -901,6 +921,7 @@ static cvarTable_t cvarTable[] = {
     {&cg_speedometer, "cg_speedometer", "0", CVAR_USERSAVE | CVAR_VM_CREATED | CVAR_REPLICATE | CVAR_ARCHIVE, "0", "4"},
     {&cg_switchOnEmpty, "cg_switchOnEmpty", "1", CVAR_USERSAVE | CVAR_VM_CREATED | CVAR_REPLICATE | CVAR_ARCHIVE, "0", "1"},
     {&cg_switchToEmpty, "cg_switchToEmpty", "1", CVAR_USERSAVE | CVAR_VM_CREATED | CVAR_REPLICATE | CVAR_ARCHIVE, "0", "1"},
+    {&cg_teamFrozenColor, "cg_teamFrozenColor", "0xFFFFFFFF", CVAR_USERSAVE | CVAR_ARCHIVE},
     {&cg_teamHeadColor, "cg_teamHeadColor", "0x808080FF", CVAR_USERSAVE | CVAR_REPLICATE | CVAR_ARCHIVE},
     {&cg_teamLowerColor, "cg_teamLowerColor", "0x808080FF", CVAR_USERSAVE | CVAR_REPLICATE | CVAR_ARCHIVE},
     {&cg_teamUpperColor, "cg_teamUpperColor", "0x808080FF", CVAR_USERSAVE | CVAR_REPLICATE | CVAR_ARCHIVE},
@@ -923,7 +944,7 @@ static cvarTable_t cvarTable[] = {
     {&cg_teamChatBeep, "cg_teamChatBeep", "0", CVAR_USERSAVE | CVAR_VM_CREATED | CVAR_REPLICATE | CVAR_ARCHIVE, "0", "1"},
     {&cg_gametype, "cg_gametype", "0", CVAR_ROM},
     {&cg_svFps, "sv_fps", "40", CVAR_ROM},
-    {&cg_comMaxfps, "com_maxfps", "250", CVAR_USERSAVE | CVAR_VM_CREATED | CVAR_REPLICATE | CVAR_ARCHIVE, "0", "1000"},
+    {&cg_comMaxfps, "com_maxfps", "250", CVAR_USERSAVE | CVAR_VM_CREATED | CVAR_REPLICATE | CVAR_ARCHIVE, "0", "8000"},
 
     {&cg_announcerLastStandingVO, "cg_announcerLastStandingVO", "1", CVAR_USERSAVE | CVAR_VM_CREATED | CVAR_REPLICATE | CVAR_ARCHIVE, "0", "1"},
     {&cg_announcerLeadsVO, "cg_announcerLeadsVO", "1", CVAR_USERSAVE | CVAR_VM_CREATED | CVAR_REPLICATE | CVAR_ARCHIVE, "0", "1"},
@@ -971,7 +992,6 @@ static cvarTable_t cvarTable[] = {
     {&cg_weaponPrimary, "cg_weaponPrimary", "", CVAR_ROM},
 
     {&cg_drawDemoHUD, "cg_drawDemoHUD", "1", CVAR_USERSAVE | CVAR_VM_CREATED | CVAR_REPLICATE | CVAR_ARCHIVE, "0", "1"},
-    {&cg_drawVersion, "cg_drawVersion", "1", CVAR_USERSAVE | CVAR_VM_CREATED | CVAR_REPLICATE | CVAR_ARCHIVE, "0", "1"},
     {&cg_freecam, "cg_freecam", "0", 0, "0", "1"},
     {&cg_followKiller, "cg_followKiller", "0", CVAR_VM_CREATED, "0", "1"},
     {&cg_followPowerup, "cg_followPowerup", "0", CVAR_VM_CREATED, "0", "2"},
@@ -1703,26 +1723,12 @@ static void CG_RegisterSounds(void) {
     cgs.media.talkSound = trap_S_RegisterSound("sound/player/talk.ogg", qfalse);
     cgs.media.landSound = trap_S_RegisterSound("sound/player/land1.ogg", qfalse);
 
-    cgs.media.hitSounds[0] = trap_S_RegisterSound("sound/feedback/hit0.ogg", qfalse);
-    cgs.media.hitSounds[1] = trap_S_RegisterSound("sound/feedback/hit1.ogg", qfalse);
-    cgs.media.hitSounds[2] = trap_S_RegisterSound("sound/feedback/hit2.ogg", qfalse);
-    cgs.media.hitSounds[3] = trap_S_RegisterSound("sound/feedback/hit3.ogg", qfalse);
     {
-        /* OSP hit beeps, picked by the damage of the hit: classic, QC and the QC damage set */
-        static const char* const ospHitSets[3][4] = {
-            {"sound/feedback/hit25.wav", "sound/feedback/hit50.wav", "sound/feedback/hit75.wav",
-             "sound/feedback/hit100.wav"},
-            {"sound/feedback/hit25QC.wav", "sound/feedback/hit50QC.wav", "sound/feedback/hit75QC.wav",
-             "sound/feedback/hit100QC.wav"},
-            {"sound/feedback/damage_qc25.wav", "sound/feedback/damage_qc50.wav",
-             "sound/feedback/damage_qc75.wav", "sound/feedback/damage_qc100.wav"},
-        };
         int s, d;
-
-        for (s = 0; s < 3; s++) {
-            for (d = 0; d < 4; d++) {
-                cgs.media.ospHitSounds[s][d] = trap_S_RegisterSound(ospHitSets[s][d], qfalse);
-            }
+        for (d = 0; d < 4; ++d) {
+            cgs.media.hitSounds[d] = trap_S_RegisterSound(BG_HitBeepFile(0, d), qfalse);
+            for (s = 0; s < 3; ++s)
+                cgs.media.ospHitSounds[s][d] = trap_S_RegisterSound(BG_HitBeepFile(s + 1, d), qfalse);
         }
         /* the damage_qc set doubles as the damage taken sound */
         for (d = 0; d < 4; d++) {
@@ -2005,12 +2011,14 @@ static void CG_RegisterGraphics(void) {
     for (i = 1; i < NUM_CROSSHAIRS; i++) {
         cgs.media.crosshairShader[i] = trap_R_RegisterShader(va("gfx/2d/crosshair%i", i));
     }
+    cgs.media.crosshairDotShader = trap_R_RegisterShaderNoMip(CROSSHAIR_DOT_IMAGE);
 
     cgs.media.backTileShader = trap_R_RegisterShader("gfx/2d/backtile");
     cgs.media.noammoShader = trap_R_RegisterShader("icons/noammo");
     cgs.media.fragIconShader = trap_R_RegisterShader("icons/icon_frag");
 
     cgs.media.quadShader = trap_R_RegisterShader("powerups/quad");
+    CG_PPRegisterVisuals();
     for (i = 0; i < ARRAY_LEN(cgs.media.enemyOutlineShader); i++) {
         cgs.media.enemyOutlineShader[i] = trap_R_RegisterShader(va("ioqlOutline%i", i));
     }
@@ -2253,18 +2261,9 @@ static void CG_RegisterGraphics(void) {
     cgs.media.medalImpressive = trap_R_RegisterShaderNoMip("medal_impressive");
 
     {
-        static const char* const medalNames[6] = {"assist", "capture", "defend", "excellent", "gauntlet", "impressive"};
         fileHandle_t f;
-        int m, n;
+        int n;
 
-        if (trap_FS_FOpenFile("menu/medals/impressive/1.tga", &f, FS_READ) > 0) {
-            trap_FS_FCloseFile(f);
-            for (m = 0; m < 6; m++) {
-                for (n = 0; n < 24; n++) {
-                    cgs.media.medalFrames[m][n] = trap_R_RegisterShaderNoMip(va("menu/medals/%s/%d", medalNames[m], n + 1));
-                }
-            }
-        }
         if (trap_FS_FOpenFile("sprites/chat01.tga", &f, FS_READ) > 0) {
             trap_FS_FCloseFile(f);
             for (n = 0; n < 16; n++) {
@@ -2287,6 +2286,38 @@ static void CG_RegisterGraphics(void) {
     cgs.media.medalQuadGod = trap_R_RegisterShaderNoMip("medal_quadgod");
     cgs.media.medalRampage = trap_R_RegisterShaderNoMip("medal_rampage");
     cgs.media.medalRevenge = trap_R_RegisterShaderNoMip("medal_revenge");
+
+    {
+        // Extended reward animations from foressssst/quakezero, commit 2f420136.
+        static const char* const medalNames[16] = {
+            "accuracy", "assist", "capture", "combokill", "defend", "excellent", "firstfrag", "gauntlet",
+            "headshot", "impressive", "midair", "perfect", "perforated", "quadgod", "rampage", "revenge"};
+        const qhandle_t medalIcons[16] = {
+            cgs.media.medalAccuracy, cgs.media.medalAssist, cgs.media.medalCapture, cgs.media.medalComboKill,
+            cgs.media.medalDefend, cgs.media.medalExcellent, cgs.media.medalFirstFrag, cgs.media.medalGauntlet,
+            cgs.media.medalHeadshot, cgs.media.medalImpressive, cgs.media.medalMidair, cgs.media.medalPerfect,
+            cgs.media.medalPerforated, cgs.media.medalQuadGod, cgs.media.medalRampage, cgs.media.medalRevenge};
+        fileHandle_t f;
+        int m, n;
+
+        for (m = 0; m < (int)ARRAY_LEN(medalNames); m++) {
+            cgs.media.medalFrameIcons[m] = 0;
+            if (trap_FS_FOpenFile(va("menu/medals/%s/1.tga", medalNames[m]), &f, FS_READ) <= 0) {
+                continue;
+            }
+            trap_FS_FCloseFile(f);
+            for (n = 0; n < (int)ARRAY_LEN(cgs.media.medalFrames[m]); n++) {
+                cgs.media.medalFrames[m][n] = trap_R_RegisterShaderNoMip(va("menu/medals/%s/%d", medalNames[m], n + 1));
+                if (!cgs.media.medalFrames[m][n]) {
+                    break;
+                }
+            }
+            // Keep the static icon if an older or incomplete pack lacks frames.
+            if (n == ARRAY_LEN(cgs.media.medalFrames[m])) {
+                cgs.media.medalFrameIcons[m] = medalIcons[m];
+            }
+        }
+    }
 
     cgs.media.pickupRA = trap_R_RegisterShaderNoMip("pickup_RA");
     cgs.media.pickupYA = trap_R_RegisterShaderNoMip("pickup_YA");
@@ -2325,6 +2356,9 @@ static void CG_RegisterGraphics(void) {
     cgs.media.iceShardShader1 = trap_R_RegisterShader("powerups/ice1");
     cgs.media.iceShardShader2 = trap_R_RegisterShader("powerups/ice2");
     cgs.media.iceShardShader3 = trap_R_RegisterShader("powerups/ice3");
+    cgs.media.tintedIceShardShader1 = trap_R_RegisterShader("qz/frozenIce1");
+    cgs.media.tintedIceShardShader2 = trap_R_RegisterShader("qz/frozenIce2");
+    cgs.media.tintedIceShardShader3 = trap_R_RegisterShader("qz/frozenIce3");
     cgs.media.iceMarkShader = trap_R_RegisterShader("iceMark");
 
     memset(cg_items, 0, sizeof(cg_items));
@@ -3606,6 +3640,9 @@ void CG_Init(int serverMessageNum, int serverCommandSequence, int clientNum) {
 
     CG_RegisterCvars();
     CG_InitColorWheel();
+    CG_PPResetHits();
+    CG_PPResetHud();
+    CG_PPResetMedia();
 
     trap_Cvar_Set("ui_mainmenu", "0");
     trap_Cvar_Set("ui_intermission", "0");
