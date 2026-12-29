@@ -115,6 +115,9 @@ Oro, plata y bronce para los tres primeros de cada ronda. Hacen falta al menos `
 | `rpcombo`: cohete y plasma | Cruzar una franja de 16 m sin tocarla (salto con cohete) y trepar una pared de 20 m con el plasma. | segundos | cohete y plasma | libre |
 | `rjtunnel`: túnel con cohetes | 128 m de túnel lo más rápido posible, con 5 cohetes. | m/s de media | lanzacohetes | libre |
 | `slidelap`: vuelta deslizante | Una vuelta completa a una pista de suelo deslizante (*slick*) que rodea el estadio por fuera (unos 1278 m), pasando por los 21 puntos de control. Se gana velocidad haciendo *strafe* mientras se desliza, sin saltar. | segundos | guante | libre |
+| `tunnelplasma`: carrera en el túnel con plasma | Una vuelta al túnel que rodea el estadio bajo tierra (1278 m, 21 puntos de control), subiendo cuatro escalones de 4 m trepando con el plasma. | segundos | plasma | libre |
+| `tunnelrocket`: carrera en el túnel con cohetes | La misma vuelta, con saltos de cohete. | segundos | lanzacohetes | libre |
+| `tunnelbfg`: carrera en el túnel con BFG | La misma vuelta, con saltos de BFG. | segundos | BFG | libre |
 
 ### Sin carrera desde atrás
 
@@ -145,7 +148,7 @@ En las pruebas individuales en las que todos salen del mismo sitio, cada jugador
 - **En el podio** todo vuelve a la normalidad y todos se ven. También se quita al cancelar la ronda, al cambiar de prueba con `oly_event`, al cambiar de mapa y cuando alguien se va; quien entra a mitad de ronda la tiene desde el primer momento.
 - **Servidores de más de 32 plazas:** el servidor no admite la máscara de clientes ahí; cada jugador sigue viéndose solo a sí mismo, pero los espectadores no ven a nadie (los que siguen a un jugador lo ven en primera persona).
 
-La tienen las siete pruebas de puntería (`flickrail`, `runrail`, `skeet`, `lgtrack`, `rocketmove`, `raildist`, `flyingtarget`) y las nueve pruebas con armas (`rjlong`, `rjdouble`, `pcheight`, `pctime`, `pcledges`, `gjlong`, `gjplatform`, `rpcombo`, `rjtunnel`). No la tienen las carreras, los saltos de movimiento, `icefall` ni las pruebas por equipos, donde ver a los rivales es parte del juego. En el pentatlón, cada prueba lleva la suya. `oly_status` dice `view solo, N hidden` mientras está puesta.
+La tienen las siete pruebas de puntería (`flickrail`, `runrail`, `skeet`, `lgtrack`, `rocketmove`, `raildist`, `flyingtarget`), las nueve pruebas con armas (`rjlong`, `rjdouble`, `pcheight`, `pctime`, `pcledges`, `gjlong`, `gjplatform`, `rpcombo`, `rjtunnel`) y las tres carreras en el túnel (`tunnelplasma`, `tunnelrocket`, `tunnelbfg`, O-45). No la tienen las demás carreras, los saltos de movimiento, `icefall` ni las pruebas por equipos, donde ver a los rivales es parte del juego. En el pentatlón, cada prueba lleva la suya. `oly_status` dice `view solo, N hidden` mientras está puesta.
 
 ### Las plataformas de colores
 
@@ -204,6 +207,19 @@ Cómo se mide: el tiempo desde que se cruza la línea de salida hasta la de meta
 - **Sin vista en solitario:** como las demás carreras, los jugadores se ven; se atraviesan (`pmove_noPlayerClip 1`) y la salida ocupa los 20 m de ancho, así que nadie tapa a nadie.
 - **Bot:** sale del cajón y hace *strafe* deslizándose, sin saltar: pide moverse en ángulo con su velocidad, hacia el lado al que quiere girar (la siguiente puerta, o la de después cuando está cerca), y así gana velocidad hasta 1100 u/s; a partir de ahí solo gira. Tarda unos 41,4 s con VQ3 y 37,4 s con CPM; `smoke.sh` lo comprueba.
 - Las torres de focos, que estaban en las diagonales justo donde pasa la pista, se han alejado del estadio (`bowl.FLOOD_D`).
+
+### Carreras en el túnel (O-45)
+
+`tunnelplasma`, `tunnelrocket` y `tunnelbfg`: una vuelta a un túnel que rodea todo el estadio bajo tierra, cada una con un arma (plasma, lanzacohetes o BFG) con munición infinita. Gana el menor tiempo. Categoría `tunnel` (entran en `all`). Rondas de 300 s la de plasma y 240 s las otras dos.
+
+- **El túnel** (`venues/tunnel.py`) va justo debajo de la vuelta deslizante y sigue su óvalo: 20 m de ancho (de 4800 a 5440 u del eje del óvalo) y 16 m de alto, con el suelo 41 m bajo el césped. Está por debajo del suelo del sótano, así que no comparte espacio con el sótano ni con nada más: tiene su propio casco (suelo, techo y muros) y solo se entra por el teletransporte. La vuelta es como la deslizante: sentido antihorario, salida y meta en la recta sur, **1278 m** sobre la línea central.
+- **Cuatro escalones:** un tramo elevado 4 m en cada recta (40 m de largo) y otro en el vértice de cada curva (30°, unos 84 m), de pared a pared, con la cara pintada a franjas de precaución. Saltando no se sube: hay que trepar la cara con el plasma o saltar encima con un cohete o un BFG. Al final de cada tramo se baja de una caída de 4 m (las caídas no hacen daño).
+- **Aspecto:** suelo de chapa estriada, muros de hormigón con un remate azul, techo de hormigón oscuro y una fila de lámparas en el centro del techo, una cada 18 m (luces puntuales bajo paneles que brillan pero no iluminan por sí mismos). Los tramos elevados son de chapa lisa. El cajón de salida y el espacio para frenar son de hormigón.
+- **Reglas:** las de la vuelta deslizante (`.lap`): quieto en el cajón de salida (3 m detrás de la línea), el reloj empieza en la línea de salida; hay que pasar las 21 puertas en orden y hacia delante (saltarse una es falta) y la meta está justo detrás del cajón. Volver detrás de la salida antes de la primera puerta anula el intento.
+- **Arma:** solo la de la prueba (y el guante), con munición infinita. Los disparos propios empujan pero no quitan vida (sin daño propio, como en `rjhigh`), así que nadie muere; empujar con otra cosa es falta. Funcionan con VQ3 y CPM: en VQ3 el plasma empuja menos, pero 4 m se trepan bien (`pcledges` sube tramos de 5 m).
+- **Vista en solitario** (O-39): no ves a los demás ni sus disparos. Con cohetes y BFG la salpicadura y los proyectiles de otros por todo el túnel molestarían.
+- **Cómo se llega:** un pad naranja en el vestíbulo (x -3776, y 896, junto al de la vuelta deslizante) lleva al cajón de salida; otro igual, en un entrante del muro exterior junto al hormigón, devuelve al vestíbulo. Al empezar la ronda todos aparecen en el cajón.
+- **Bots** (un piloto para las tres): van hacia la siguiente puerta (o la de después cuando están cerca). Con cohete y BFG hacen un salto en cada aterrizaje, de espaldas y mirando al suelo, como en `rjtunnel`, y ante la cara de un escalón saltan mirando abajo y disparan a sus pies para subir en vertical. Con plasma van de espaldas, sin saltar, disparando al suelo detrás de los pies (cada bola los empuja) y en cada escalón trepan la cara como en `pcledges`. Tiempos: plasma unos 50 s en CPM y 85–97 s en VQ3; cohete 41 s y 56 s; BFG 44 s y 50 s. `smoke.sh` los comprueba (salvo en la pasada con la configuración de Steam).
 
 ### Pruebas de puntería (O-32, O-34)
 
@@ -305,6 +321,7 @@ El estadio es un óvalo en el centro de una explanada de césped. Los muros exte
   - Una cubierta de toldos inclinados sobre mástiles con tirantes.
   - Fuera, cuatro torres de focos.
 - **Vuelta deslizante** (O-44) alrededor del estadio, por fuera: pista de suelo deslizante de 20 m con calles, chevrones, curvas peraltadas, muros y *playerclip* (ver la sección 3).
+- **Túnel de armas** (O-45) debajo de ella, bajo tierra: 20 m de ancho y 16 m de alto, cuatro escalones de 4 m (ver la sección 3).
 
 **Parque olímpico** (al norte del estadio, O-28)
 
@@ -451,7 +468,7 @@ python3 design_levels.py ../../../build/jumpsim      # niveles de plataformas ->
 Q3MAP2=/ruta/a/q3map2 ./build_stadium.sh             # .map -> BSP (Quake Live, v47) -> oly_stadium.pk3
 ```
 
-- `gen_stadium.py` construye el mapa a partir de los módulos de `venues/`, uno por sede: `bowl.py` (óvalo, gradas, pruebas de pista), `infield.py` (vestíbulo, pasillos de salto, cohete), `basement.py` (hielo y plataformas), `park.py` (parque, parcelas y teletransportes) y una por parcela (`range.py`, `tower.py`, `jumps.py`, `circuit.py`, `rink.py`), más `slide.py` (la vuelta deslizante alrededor del estadio, O-44). `kit.py` tiene el escritor del `.map`, las texturas y las vallas de salida; `shaders.py`, nuestros shaders. Cada módulo de sede devuelve sus estaciones. Hay que editar los scripts, nunca el `.map` generado.
+- `gen_stadium.py` construye el mapa a partir de los módulos de `venues/`, uno por sede: `bowl.py` (óvalo, gradas, pruebas de pista), `infield.py` (vestíbulo, pasillos de salto, cohete), `basement.py` (hielo y plataformas), `park.py` (parque, parcelas y teletransportes) y una por parcela (`range.py`, `tower.py`, `jumps.py`, `circuit.py`, `rink.py`), más `slide.py` (la vuelta deslizante alrededor del estadio, O-44) y `tunnel.py` (el túnel de armas bajo ella, O-45). `kit.py` tiene el escritor del `.map`, las texturas y las vallas de salida; `shaders.py`, nuestros shaders. Cada módulo de sede devuelve sus estaciones. Hay que editar los scripts, nunca el `.map` generado.
 - q3map2 se usa con `-game quakelive`. Con `quake3` sale un BSP v46 que OpenQL no carga.
 - En macOS q3map2 necesita `-threads 1` (con más hilos, vis y light caen con bus error). En Linux `build_stadium.sh` usa un hilo por CPU; `Q3MAP2_THREADS=N` lo cambia, y `BSPC_THREADS=N` hace lo mismo con mbspc (por defecto 1). `OLY_VIS=fast` hace un vis rápido y tosco, pero desde O-41 el vis completo tarda un segundo.
 - Casi todos los brushes son detail (`kit.py`: `prism` por defecto, `box(..., detail=True)`). Estructurales solo el casco, la losa del suelo, la roca del sótano y la rampa del vestíbulo: son los que cierran el mapa. Un brush nuevo que no cierre nada debe ser detail. El mapa trocea el mundo en columnas de 1024 (`"_blocksize" "1024 1024 0"`), sin cortes en altura.

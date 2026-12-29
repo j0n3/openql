@@ -71,8 +71,11 @@ weapon_events="rjlong rjdouble pcheight pctime pcledges gjlong gjplatform rpcomb
 # O-36: the ones with a bot pilot (the bot step wants a mark from each bot);
 # O-43 added pcledges
 bot_weapon="rjlong rjtunnel pcledges"
+# O-45: the tunnel races, one lap of the tunnel under the slide lap with a
+# weapon each; each has a bot pilot (the course step below)
+tunnel_events="tunnelplasma tunnelrocket tunnelbfg"
 # O-39: the events with the solo view (each player sees only themselves)
-solo_events="flickrail runrail skeet lgtrack rocketmove raildist flyingtarget $weapon_events"
+solo_events="flickrail runrail skeet lgtrack rocketmove raildist flyingtarget $weapon_events $tunnel_events"
 is_solo() { case " $solo_events " in *" $1 "*) return 0 ;; esac; return 1; }
 if [ "$stations" = 0 ]; then
     events=${SMOKE_EVENTS:-"longjump strafe rjhigh"}
@@ -80,7 +83,7 @@ if [ "$stations" = 0 ]; then
 else
     events=${SMOKE_EVENTS:-"longjump strafe rjhigh strafejump timetrial sprint platforms icefall hurdles padjump
         flickrail runrail skeet lgtrack rocketmove raildist flyingtarget $weapon_events
-        run bhopcurve slalom obstacles iceline icecircuit slidelap pentathlon relay teamtrial"}
+        run bhopcurve slalom obstacles iceline icecircuit slidelap $tunnel_events pentathlon relay teamtrial"}
     rounds=${SMOKE_ROUNDS:-"longjump:clock sprint:next icefall:next rjlong:next flickrail:clock"}
 fi
 # O-30: the movement jumps, in the park's jump venue
@@ -164,9 +167,10 @@ fi
 # The game modules come from the build's iobin.pk3 (linked into the staged
 # basepath); the engine extracts them into the temporary homepath. The map comes
 # from the command line, as on a real server, so serverstartup must not run.
-# The engine's whole life is capped: 600 s (O-33's team rounds and the five
-# pentathlon legs with the bots added about 2 minutes to the bot step).
-timeout 600 "$bin" +set dedicated 1 +set com_build 1 +set net_enabled 0 \
+# The engine's whole life is capped: 900 s (O-33's team rounds and the five
+# pentathlon legs with the bots added about 2 minutes to the bot step, O-45's
+# tunnel laps 2.5 to 3.5 more).
+timeout 900 "$bin" +set dedicated 1 +set com_build 1 +set net_enabled 0 \
     "$@" +set fs_homepath "$tmp/home" +set fs_basepath "$tmp/base" \
     +set sv_idleExit 0 +set oly_enable 1 ${SMOKE_BOT:++set bot_enable 1} \
     ${SMOKE_PHYSICS:++set oly_physics $SMOKE_PHYSICS} \
@@ -536,6 +540,9 @@ bhopcurve           17500  24000   20.6 s: 207 m S through 10 gates
 slalom              14000  19500   16.7-16.8 s: 140 m weaving through 10 gates
 iceline             8300   12000   9.8-9.9 s: 100 m on ice from the concrete mat
 slidelap            32000  48000   41.3-41.4 s VQ3, 37.4 s CPM: 1278 m round the stadium, 21 gates, slide-strafing to 1100 u/s
+tunnelplasma        40000  115000  85.0-96.5 s VQ3, 49.1-52.4 s CPM: 1278 m in the tunnel, plasma boost, climbing the 4 steps
+tunnelrocket        34000  68000   55.7-56.2 s VQ3, 41.0-41.1 s CPM: a rocket jump at every landing, straight up at the steps
+tunnelbfg           37000  60000   50.0 s VQ3, 44.2-44.3 s CPM: as the rocket bot, with the BFG
 flickrail           12000  60000   13.9-30 s: 10 targets, a 1.5 s reload between shots
 flyingtarget        0      40000   hits in 30 s, a rocket each 0.8 s at best
 raildist            24000  200000  24 m to 200 m
@@ -750,8 +757,17 @@ elif [ -n "$SMOKE_BOT" ]; then
     # gate (a foul, or +2 s in the slalom) or a pole touched would leave
     # (bot_bounds). O-44: the slide lap's bot strafes on the slick floor
     # round 21 checkpoints; a lap takes it under a minute, so it gets two.
-    for e in run bhopcurve slalom iceline slidelap; do
-        case $e in slidelap) course_wait=240 ;; *) course_wait=80 ;; esac
+    # O-45: the tunnel races, one lap of the tunnel under the slide lap
+    # through the same 21 checkpoints and up its four 4 m steps: rocket and
+    # BFG bots jump at every landing and straight up at a step's face; the
+    # plasma bot boosts (back turned, firing at the floor behind its feet)
+    # and plasma climbs each step. Up to 100 s a lap under VQ3, so they get
+    # 150 s. Not in the Steam run: its configs are what it tests, and the
+    # three laps would add about 3 minutes to it.
+    course_events="run bhopcurve slalom iceline slidelap"
+    [ -z "$steam" ] && course_events="$course_events $tunnel_events"
+    for e in $course_events; do
+        case $e in slidelap) course_wait=240 ;; tunnel*) course_wait=300 ;; *) course_wait=80 ;; esac
         b_active=$(count "^Olympics: active $e \\(")
         send "oly_event $e"
         send "oly_next"
@@ -765,7 +781,7 @@ elif [ -n "$SMOKE_BOT" ]; then
             alive || fail "engine died waiting for the bots' $e"
             tail -5 "$log" | grep -q "^olympics: active, event $e, .*, 2 marks" && break
             n=$((n + 1))
-            [ $n -lt $course_wait ] || fail "no $e time from each bot after $((course_wait / 2))s (O-29, O-44)"
+            [ $n -lt $course_wait ] || fail "no $e time from each bot after $((course_wait / 2))s (O-29, O-44, O-45)"
         done
         b_results=$(count "^Olympics: results $e@.*, 2 players")
         send "oly_next"

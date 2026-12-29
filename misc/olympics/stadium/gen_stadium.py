@@ -40,7 +40,7 @@ from venues.basement import *
 from venues.shaders import SHADERS, FLAG_BODIES, TARGET_IMAGE, write_target_tga, SLIDE_CHEVRON_IMAGE, \
     write_chevron_tga
 from venues import bowl, infield, basement, park
-from venues import range as v_range, tower, jumps, circuit, rink, slide
+from venues import range as v_range, tower, jumps, circuit, rink, slide, tunnel
 
 # the map's bounds with the Olympic park (O-28)
 HX0, HY0, HX1, HY1 = park.HULL
@@ -85,6 +85,8 @@ def build(outdir):
         plot_stations.update(v.build(m))
     # O-44: the slide lap round the outside of the stadium
     plot_stations.update(slide.build(m))
+    # O-45: the weapon tunnel under it
+    plot_stations.update(tunnel.build(m))
 
     # O-41: q3map2 chops the world into 1024 unit blocks on x, y and z by
     # default. Over this open map (510 x 645 m, 150 m high) that alone made
@@ -198,7 +200,7 @@ def write_plan(path, plats):
         text(x, y, *G, t)
 
     park.plan(prect, ptext)
-    for v in PLOT_VENUES + [slide]:
+    for v in PLOT_VENUES + [slide, tunnel]:
         v.plan(prect, ptext)
     ptext(-3776, -700, "Teletransportes")
 

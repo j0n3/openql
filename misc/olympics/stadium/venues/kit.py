@@ -42,6 +42,12 @@ T = {
     "slide_chev_w": "oly/slick_chevron_w",
     "slide_lane_mark": "oly/slick_lane_mark",   # the same lines lying on the banked bends: nonsolid strips
     "slide_edge_mark": "oly/slick_line_mark",
+    "tunnel_floor": "base_floor/diamond2c",        # O-45: the weapon tunnel under the slide lap (tunnel.py)
+    "tunnel_top": "base_floor/clang_floor",        # its raised sections' tops,
+    "tunnel_step": "base_trim/cautionstripes_01",  # their faces,
+    "tunnel_wall": "base_wall/concrete_darktrim_blue",
+    "tunnel_ceiling": "base_wall/concrete_dark",
+    "tunnel_lamp": "oly/tunnel_lamp",              # and the lamps' panels: fullbright, no light of their own
 }
 
 # ---------------------------------------------------------------- layout

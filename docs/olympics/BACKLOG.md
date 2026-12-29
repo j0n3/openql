@@ -984,3 +984,47 @@ Measured (smoke, two bots, no fouls): **41.3–41.4 s under VQ3, 37.4 s under CP
 - Play it under both physics: the start off the concrete, slide-strafing on the straights, the banks at speed (ride them high; do the eased transitions throw you in the air?), the walls (does anything catch, any gap at the bend and straight joins?), the run-off stopping you, the pads both ways.
 - Try to cheat: over the walls (the clip should stop you), back over the start and round, the finish line from the wrong side. Try jumping: it should be slower.
 - Look: the charcoal floor, the lanes, the chevrons (pointing the way round on both straights), the bends' raised lines (no z-fighting?), from the track and from the stands' roof edge; the moved floodlights.
+
+## O-45 Tunnel races: one lap underground with plasma, rockets or the BFG — done (needs hands on Titan, below)
+
+A wide, high tunnel under the slide lap that circles the whole stadium underground, and three races of one lap in it, a weapon each. Events `tunnelplasma` ("Plasma tunnel race"), `tunnelrocket` ("Rocket tunnel race") and `tunnelbfg` ("BFG tunnel race"), category `tunnel` (so they are in `all`), lower time wins. One table entry each in `olyEventsWeapon` (`g_oly_ev_weapon.c`), sharing one frame, one push rule and one bot pilot; the station is `tunnelrocket`'s, and the other two play on it (`.stationName`).
+
+### The tunnel (`venues/tunnel.py`)
+
+- **Where:** right under the slide track, on the same oval and radii (r 4800 to 5440 from the segment ±`HALF_STRAIGHT`): **20 m wide, 16 m high** (512 u), the floor at z -1312 (41 m under the grass). Its ceiling's top meets the underside of the map's hull floor (z -768), so it lies below the basement (z -704 to -64) and shares no space with it or anything else underground. It has its own shell, structural so it seals: floor, ceiling and both walls, 32 u thick, one prism of each per segment (each straight cut where its floor changes, 24 segments a bend). The lobby's pad is the only way in.
+- **Length:** anticlockwise like the slide lap, start line (x -1024 on the south straight, facing east) to finish (x -1520) on the centre line: **40890 u = 1278 m**, the slide lap's.
+- **Raised sections:** four, each a step up of **4 m** (128 u) across the whole width, then a 4 m drop back down: on the south straight from x 256 to 1536 (40 m), on the north straight from x 640 to -640 (40 m), and round the apex of each bend (30°, 4 segments: 84 m at the centre line). A jump (about 1.4 m) does not reach a top: you plasma climb the face, or rocket or BFG jump onto it. Detail brushes; the faces are caution stripes. 4 m keeps them easy under VQ3 too (a VQ3 plasma climb from standing reaches about 14 m, see O-43). The ceiling stays 12 m over the tops.
+- **Look:** diamond plate floor (`base_floor/diamond2c`), concrete walls with a blue trim (`base_wall/concrete_darktrim_blue`), dark concrete ceiling, smooth metal tops (`base_floor/clang_floor`), a concrete start box and run-off. A row of lamps down the middle of the ceiling, one each 576 u (18 m, 64 in all): a point light (3000) 2 m under a 2 m panel of `oly/tunnel_lamp`, a new fullbright shader with no light of its own (`nolightmap`, so no surface lights for q3map2 to trace), and small lights over the start and finish lines. The tunnel's lightmaps average about 90 to 130 (of 255) on its floor and walls, against 53 on the basement's floor and 65 on the grass.
+- **Start and finish:** as on the slide lap, a 3 m start box (`back` 96) behind the start line and 12 m of concrete run-off behind it; the finish line is just before the run-off. White nonsolid strips mark both lines.
+- **Checkpoints:** the slide lap's 21 gates at the tunnel's radii (2 on the south straight, one each 22.5° round each bend, 3 on the north straight), each across the whole width and, at ±512 u from 4 m up, its whole height.
+- **Pads:** a new orange `oly/pad_tunnel` pad in the lobby (x -3776, y 896, beyond the slide lap's) lands in the start box; one back to the lobby in a bay off the outer wall by the run-off.
+- **Compile:** the shell is about 235 structural brushes, the rest detail; no `_blocksize` change. On the Mac (single threaded): bsp 1 s, vis 0 s, light 32 s, bspc 35 s, 68 s in all, as before O-45.
+
+### The rules (`g_oly_ev_weapon.c`)
+
+- The slide lap's course rules (`.lap`, `OLY_CourseFrame`): armed standing still in the box, the clock from the start line to the finish line, every gate in order and forwards (a missed one is a foul), back over the start voids a run only before the first gate.
+- **Loadout:** the event's weapon (and the gauntlet), infinite ammo, and **no self damage**: own shots push and cost no health (`OLY_AbsorbSelfDamage`, as in `rjhigh`), so nothing kills and nothing needs refilling. Falls do not hurt. Only own shots of the event's weapon may push (`.pushOk`); any other push is a foul.
+- **Both physics:** no `.physics`. VQ3's plasma pushes less than gravity on a long climb (why `pctime` is CPM only), but a 4 m face is well within it; the BFG is the same under both (its cvars are in neither preset).
+- **Solo view** (`OLY_VIEW_SOLO`): with infinite rockets and BFG shots the whole field's projectiles and splash would fill the tunnel.
+- **Round times:** 300 s plasma (the slowest bot lap, VQ3, is about 97 s), 240 s rocket and BFG.
+- **Texts:** briefs "One lap underground; plasma climb up the steps.", "One lap underground, rocket jumping up the steps.", "One lap underground, BFG jumping up the steps."; rules: the box, the checkpoints, the four 4 m steps and the weapon, infinite ammo, no self damage, back over the start, a missed checkpoint; howtos: at a step jump and fire at its face by your feet (plasma), jump and fire at the floor behind you at every landing (rocket, BFG).
+
+### The bot (`OLY_BotTunnel`)
+
+Armed standing in the start box like the slide lap's bot; on the run it heads for the next gate, or the one after within 768 u. A trace like the hurdles' (`OLY_TunnelStepAhead`: the player's box from above step height, a face across the way only, not the walls) finds a step's face ahead.
+
+- **Rocket and BFG:** at every landing with the weapon ready, rjtunnel's rocket jump: back turned, looking 50° down, jumping and firing. With a face within 112 u, a jump straight up instead: facing the way, looking straight down, firing at its feet, holding forward onto the top.
+- **Plasma:** a boost along the way: back turned, running backwards and firing at the floor behind its feet (85° down), never jumping. Each bolt pushes it on: about 2.5 times a run's speed under CPM and 1.4 times under VQ3 (pitches from 80 to 88 alike; jumping as well was no faster). At a face it plasma climbs like the `pcledges` bot: facing it, 70° down, jumping, firing and holding forward until it lands on top.
+
+Measured (two bots, no fouls): **plasma 49.1–52.4 s CPM, 85.0–96.5 s VQ3; rocket 41.0–41.1 s CPM, 55.7–56.2 s VQ3; BFG 44.2–44.3 s CPM, 50.0 s VQ3.** A plain run would take 128 s. `smoke.sh` runs the three with the course pilots (150 s each at most) and checks the bounds; not in the Steam config run, which tests the configs and would take 3 minutes longer. The smoke engine's cap goes from 600 to 900 s.
+
+### Trade-offs
+
+- The tunnel is under the hull's floor rather than carved out of the basement's rock: the rock's `fill()` cuts rectangles, and an oval ring through it would have split it into many more brushes, and the basement's ceiling height (20 m) was more than needed.
+- Same oval as the slide lap, so the lap is the same 1278 m: long for a weapon race, but the brief asked for the whole stadium.
+- The BFG's cvars are not in the rule hash (`olyRuleCvars`): a server that changes them changes the BFG race's marks without new record keys. Adding them would rekey every record.
+
+### Needs on Titan
+
+- Play the three under both physics: the steps (does a plasma climb, a rocket and a BFG jump get up each one; any face too high or too low?), the drops, speed round the bends, the ceiling height for BFG jumps.
+- Look: the lighting (dark corners between lamps?), the lamp panels, the caution stripes, the walls and floor; the pads both ways.

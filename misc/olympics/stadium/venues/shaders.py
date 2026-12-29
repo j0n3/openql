@@ -214,6 +214,36 @@ textures/oly/pad_slide
 }
 """
 
+# O-45: the weapon tunnel (tunnel.py). Its lamps' panels are fullbright, with
+# no light of their own (the point lights under them light the tunnel, and
+# surface lights would slow the light stage); pad_tunnel tints its pads.
+SHADERS += """
+textures/oly/tunnel_lamp
+{
+	qer_editorimage textures/ct_cure/white.tga
+	surfaceparm nomarks
+	surfaceparm nolightmap
+	{
+		map textures/ct_cure/white.tga
+		rgbGen const ( 1.0 0.9 0.7 )
+	}
+}
+
+textures/oly/pad_tunnel
+{
+	qer_editorimage textures/ct_cure/white.tga
+	{
+		map $lightmap
+		rgbGen identity
+	}
+	{
+		map textures/ct_cure/white.tga
+		blendFunc GL_DST_COLOR GL_ZERO
+		rgbGen const ( 0.95 0.45 0.1 )
+	}
+}
+"""
+
 
 def write_chevron_tga(path, size=128):
     """The slide lap's chevron, a tint like the shaders' (multiplied on the
