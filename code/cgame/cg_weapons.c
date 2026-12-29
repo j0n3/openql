@@ -1409,12 +1409,17 @@ static void CG_LightningBolt(centity_t* cent, vec3_t origin) {
     VectorCopy(origin, beam.origin);
 
     // the styles past the Quake Live ones (15 and up) when the renderer
-    // has the energy beam pass; else they fall through to the classic shaft
+    // has the energy beam pass; else they fall through to the classic shaft.
+    // The ++ hide options (pp_beam 1, pp_beamOpacity 0, pp_hideBeams) hide
+    // them too; the impact below still follows cg_lightningImpact.
     fxStyle = CG_LightningFxStyle();
     if (fxStyle >= 0) {
-        opacity = CG_LightningOpacity(cent->currentState.number);
-        CG_LightningFx(fxStyle, cent->currentState.number, origin, forward, &trace, opacity,
-                       (qboolean)(cent->currentState.number == cg.predictedPlayerState.clientNum && !cg.renderingThirdPerson));
+        if (!hide) {
+            opacity = CG_LightningOpacity(cent->currentState.number);
+            CG_LightningFx(fxStyle, cent->currentState.number, origin, forward, &trace, opacity,
+                           (qboolean)(cent->currentState.number == cg.predictedPlayerState.clientNum &&
+                                      !cg.renderingThirdPerson));
+        }
         goto impact;
     }
 
