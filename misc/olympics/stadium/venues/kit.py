@@ -35,8 +35,13 @@ T = {
     "clip": "common/clip",
     "lamp": "base_light/ceil1_38",
     "ice_slick": "oly/ice",          # O-28: the rink's visible ice, surfaceparm slick (shaders.py)
-    "slick_ice": "oly/slick",        # O-44: the slick lap's floor, surfaceparm slick, a deeper glossy ice
-    "slick_line": "oly/slick_line",  # O-44: its painted lines, white and slick too
+    "slide": "oly/slick",            # O-44: the slide lap's floor, surfaceparm slick (shaders.py)
+    "slide_lane": "oly/slick_lane",  # O-44: its yellow lane lines, the white edge and start and finish lines,
+    "slide_edge": "oly/slick_line",  # and the chevron rows pointing the way round (east, west): all slick too
+    "slide_chev_e": "oly/slick_chevron_e",
+    "slide_chev_w": "oly/slick_chevron_w",
+    "slide_lane_mark": "oly/slick_lane_mark",   # the same lines lying on the banked bends: nonsolid strips
+    "slide_edge_mark": "oly/slick_line_mark",
 }
 
 # ---------------------------------------------------------------- layout

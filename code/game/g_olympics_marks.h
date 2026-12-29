@@ -310,7 +310,7 @@ static ID_INLINE qboolean OLY_BotHurdleJumpNow(float hurdleDist, float speed, fl
 
 // O-44, slick: the ground accelerates as the air does (pm_airaccelerate 1,
 // VQ3 and CPM alike), adding up to wishSpeed along the wish direction only
-// while the velocity's part along it is below wishSpeed. The slick lap's bot
+// while the velocity's part along it is below wishSpeed. The slide lap's bot
 // wishes at this angle (degrees) off its velocity, to the side it wants to
 // turn: below cap, the velocity's part along the wish stays a little under
 // wishSpeed, so every frame adds a full step (a player's strafe on ice);

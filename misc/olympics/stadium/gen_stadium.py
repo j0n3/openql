@@ -37,9 +37,10 @@ from venues.kit import *
 from venues.bowl import *
 from venues.infield import *
 from venues.basement import *
-from venues.shaders import SHADERS, FLAG_BODIES, TARGET_IMAGE, write_target_tga
+from venues.shaders import SHADERS, FLAG_BODIES, TARGET_IMAGE, write_target_tga, SLIDE_CHEVRON_IMAGE, \
+    write_chevron_tga
 from venues import bowl, infield, basement, park
-from venues import range as v_range, tower, jumps, circuit, rink, slick
+from venues import range as v_range, tower, jumps, circuit, rink, slide
 
 # the map's bounds with the Olympic park (O-28)
 HX0, HY0, HX1, HY1 = park.HULL
@@ -82,8 +83,8 @@ def build(outdir):
     plot_stations = {}
     for v in PLOT_VENUES:
         plot_stations.update(v.build(m))
-    # O-44: the slick lap round the outside of the stadium
-    plot_stations.update(slick.build(m))
+    # O-44: the slide lap round the outside of the stadium
+    plot_stations.update(slide.build(m))
 
     # O-41: q3map2 chops the world into 1024 unit blocks on x, y and z by
     # default. Over this open map (510 x 645 m, 150 m high) that alone made
@@ -109,6 +110,7 @@ def build(outdir):
     for name, rgb in FLAG_BODIES.items():
         write_tga(os.path.join(outdir, "textures", "oly", name + ".tga"), rgb)
     write_target_tga(os.path.join(outdir, "textures", "oly", TARGET_IMAGE + ".tga"))
+    write_chevron_tga(os.path.join(outdir, "textures", "oly", SLIDE_CHEVRON_IMAGE + ".tga"))
 
     write_plan(os.path.join(outdir, "oly_stadium_plan.svg"), plats)
 
@@ -148,7 +150,7 @@ def write_plan(path, plats):
     def ring(r):
         return [at(s, r) for s in SAMPLES]
 
-    slick.plan_ring(lambda pts, fill: poly(pts, *G, fill))  # O-44, under the stadium
+    slide.plan_ring(lambda pts, fill: poly(pts, *G, fill))  # O-44, under the stadium
     poly(ring(R_WALL), *G, "#e9e7e2", "#777")
     poly(ring(R_CONCOURSE), *G, "#c9c4ba")
     poly(ring(R_TIERS), *G, "#5a7fcf")
@@ -196,7 +198,7 @@ def write_plan(path, plats):
         text(x, y, *G, t)
 
     park.plan(prect, ptext)
-    for v in PLOT_VENUES + [slick]:
+    for v in PLOT_VENUES + [slide]:
         v.plan(prect, ptext)
     ptext(-3776, -700, "Teletransportes")
 

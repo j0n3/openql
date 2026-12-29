@@ -114,7 +114,7 @@ Oro, plata y bronce para los tres primeros de cada ronda. Hacen falta al menos `
 | `gjplatform`: plataformas con granada | Subir con saltos de granada a una plataforma de 8 m y luego a la de 16 m. | segundos | lanzagranadas | libre |
 | `rpcombo`: cohete y plasma | Cruzar una franja de 16 m sin tocarla (salto con cohete) y trepar una pared de 20 m con el plasma. | segundos | cohete y plasma | libre |
 | `rjtunnel`: túnel con cohetes | 128 m de túnel lo más rápido posible, con 5 cohetes. | m/s de media | lanzacohetes | libre |
-| `slicklap`: vuelta en hielo | Una vuelta completa a una pista de hielo resbaladizo que rodea el estadio por fuera (unos 1278 m), pasando por los 21 puntos de control. | segundos | guante | libre |
+| `slidelap`: vuelta deslizante | Una vuelta completa a una pista de suelo deslizante (*slick*) que rodea el estadio por fuera (unos 1278 m), pasando por los 21 puntos de control. Se gana velocidad haciendo *strafe* mientras se desliza, sin saltar. | segundos | guante | libre |
 
 ### Sin carrera desde atrás
 
@@ -188,19 +188,21 @@ Cómo se mide: el tiempo desde que se cruza la línea de salida hasta la de meta
 - **Hielo:** en el hielo no hay rozamiento: se acelera y se gira despacio, y no te paras solo. Por eso las dos salidas están en una alfombra de hormigón (en el hielo no se puede estar quieto). El strafe funciona como en el aire: moviendo el ratón y alternando izquierda y derecha se gana velocidad. Las líneas de meta son de pintura con agarre, así que están justo pasada la meta.
 - **Bots:** corren el 200 m, la curva, el slalom y los 100 m en hielo yendo al centro de cada puerta, sin saltar (tiempos de unos 20,6 s, 20,6 s, 16,7 s y 9,8 s). En obstáculos y en el circuito de hielo se quedan en la salida.
 
-### Vuelta en hielo (O-44)
+### Vuelta deslizante (O-44)
 
-`slicklap`: una vuelta a una pista cerrada que rodea el estadio por fuera, en la explanada entre la fachada y los muros de cielo. Gana el menor tiempo. Ronda de 240 s.
+`slidelap`: una vuelta a una pista cerrada de suelo deslizante que rodea el estadio por fuera, en la explanada entre la fachada y los muros de cielo. Gana el menor tiempo. Ronda de 240 s.
 
-- **La pista:** sigue el óvalo del estadio, 20 m de ancho (de 4800 a 5440 u del eje del óvalo). La vuelta va en sentido antihorario, como las carreras del estadio: hacia el este por la recta sur, curva este, hacia el oeste por la recta norte, curva oeste y de vuelta a la recta sur. Sobre la línea central, de la salida a la meta, son **40890 u (1278 m)**; por el interior, unos 1218 m.
-- **Hielo resbaladizo** (shader `textures/oly/slick`, `surfaceparm slick`, azul más intenso y con reflejo, distinto del hielo pálido de la pista de hielo del parque): no hay rozamiento, así que no se frena solo y solo se gana velocidad con *strafe*, como en el aire. En el hielo el suelo acelera igual que el aire (`pm_airaccelerate` 1) tanto en VQ3 como en CPM, así que la prueba vale con las dos físicas; las diferencias llegan solo al saltar (el control en el aire de CPM).
-- **Curvas peraltadas:** en las dos curvas el borde exterior sube 256 u (unos 22°), con 6 segmentos de transición al entrar y al salir. A mucha velocidad se puede ir alto por el peralte en vez de rozar el muro.
-- **Muros:** uno bajo por dentro (2 m) y otro por fuera (3 m sobre el borde del suelo), con *playerclip* encima de los dos hasta 24 m sobre la pista: no hay forma de salirse ni de atajar.
-- **Salida y meta**, en la recta sur: el cajón de salida (3 m de hormigón, con agarre, para poder estar quieto) detrás de la línea de salida, y delante de él 12 m más de hormigón donde se para quien termina. La meta es la línea blanca justo antes de ese hormigón, así que la vuelta es el óvalo entero menos esos 15 m. Las líneas blancas también resbalan.
+- **El suelo desliza** (`surfaceparm slick`, como en los mapas *slick* de defrag): no hay rozamiento, y el suelo acelera igual que el aire (`pm_airaccelerate` 1). Así que te deslizas sin frenar y **ganas velocidad haciendo *strafe* sobre el suelo**, ratón y A/D a la vez, como el *air strafe*, pero sin saltar. Esa es la prueba. No es hielo: es una pista de carreras lisa.
+- **VQ3 y CPM:** en el suelo deslizante las dos físicas son idénticas (CPM solo cambia la aceleración y el control en el aire). Medido con la física del juego (`misc/olympics/stadium/slidesim.c`, un bot con el mejor *strafe* en cada paso, desde 320 u/s): deslizándose llega a 1459 u/s en 10 s y a 2036 en 20 s con las dos; saltando todo el rato, solo a 1673 (VQ3) y 1751 (CPM) en 20 s. Saltar nunca es lo más rápido, así que no hace falta una regla contra el salto.
+- **La pista:** sigue el óvalo del estadio, 20 m de ancho (de 4800 a 5440 u del eje del óvalo): dos rectas de 144 m y dos curvas amplias (de 150 a 170 m de radio) donde se sigue ganando velocidad. La vuelta va en sentido antihorario, como las carreras del estadio: hacia el este por la recta sur, curva este, hacia el oeste por la recta norte, curva oeste y de vuelta a la recta sur. Sobre la línea central, de la salida a la meta, son **40890 u (1278 m)**; por el interior, unos 1218 m.
+- **El aspecto:** asfalto gris oscuro liso (`textures/oly/slick`), cuatro calles separadas por líneas amarillas, líneas blancas en los bordes y filas de chevrones amarillos en las rectas que marcan el sentido de la vuelta. Todas las marcas deslizan también: nada en la pista frena.
+- **Curvas peraltadas:** el borde exterior sube 352 u (unos 29°) con una transición suave (coseno) de 8 segmentos al entrar y al salir. A mucha velocidad se sube por el peralte en vez de chocar con el muro. No hay rampas para saltar.
+- **Muros:** uno bajo por dentro (2 m) y otro por fuera (3 m sobre el borde del suelo), con *playerclip* encima de los dos hasta unos 24 m sobre la pista: no hay forma de salirse ni de atajar.
+- **Salida y meta**, en la recta sur: el cajón de salida (3 m de hormigón, con agarre, para poder estar quieto) detrás de la línea de salida, y delante de él 12 m más de hormigón donde se para quien termina. La meta es la línea blanca justo antes de ese hormigón, así que la vuelta es el óvalo entero menos esos 15 m. La parte de carrera desliza de punta a punta.
 - **Puntos de control:** 21 puertas que ocupan todo el ancho de la pista (2 en la recta sur, una cada 22,5° en cada curva, 3 en la recta norte), en el fichero de estaciones. Hay que cruzarlas todas, en orden y hacia delante; saltarse una es falta. Volver detrás de la salida anula el intento solo antes de la primera puerta: después, media vuelta queda "detrás" de la línea de salida (`.lap` en la tabla de pruebas).
-- **Cómo se llega:** un pad azul en el vestíbulo, junto a los del parque, lleva al cajón de salida; otro igual, en un entrante del muro exterior junto al hormigón, devuelve al vestíbulo. Al empezar la ronda todos aparecen en el cajón.
+- **Cómo se llega:** un pad morado en el vestíbulo, junto a los del parque, lleva al cajón de salida; otro igual, en un entrante del muro exterior junto al hormigón, devuelve al vestíbulo. Al empezar la ronda todos aparecen en el cajón.
 - **Sin vista en solitario:** como las demás carreras, los jugadores se ven; se atraviesan (`pmove_noPlayerClip 1`) y la salida ocupa los 20 m de ancho, así que nadie tapa a nadie.
-- **Bot:** sale del cajón y hace *strafe* sobre el hielo: pide moverse en ángulo con su velocidad, hacia el lado al que quiere girar (la siguiente puerta, o la de después cuando está cerca), y así gana velocidad hasta 900 u/s; a partir de ahí solo gira. Tarda unos 44,6 s con VQ3 y con CPM (en el hielo, sin saltar, las dos físicas son iguales); `smoke.sh` lo comprueba.
+- **Bot:** sale del cajón y hace *strafe* deslizándose, sin saltar: pide moverse en ángulo con su velocidad, hacia el lado al que quiere girar (la siguiente puerta, o la de después cuando está cerca), y así gana velocidad hasta 1100 u/s; a partir de ahí solo gira. Tarda unos 41,4 s con VQ3 y 37,4 s con CPM; `smoke.sh` lo comprueba.
 - Las torres de focos, que estaban en las diagonales justo donde pasa la pista, se han alejado del estadio (`bowl.FLOOD_D`).
 
 ### Pruebas de puntería (O-32, O-34)
@@ -302,7 +304,7 @@ El estadio es un óvalo en el centro de una explanada de césped. Los muros exte
   - Un pasillo arriba y una fachada blanca con pilastras.
   - Una cubierta de toldos inclinados sobre mástiles con tirantes.
   - Fuera, cuatro torres de focos.
-- **Vuelta en hielo** (O-44) alrededor del estadio, por fuera: pista de hielo de 20 m con curvas peraltadas, muros y *playerclip* (ver la sección 3).
+- **Vuelta deslizante** (O-44) alrededor del estadio, por fuera: pista de suelo deslizante de 20 m con calles, chevrones, curvas peraltadas, muros y *playerclip* (ver la sección 3).
 
 **Parque olímpico** (al norte del estadio, O-28)
 
@@ -449,7 +451,7 @@ python3 design_levels.py ../../../build/jumpsim      # niveles de plataformas ->
 Q3MAP2=/ruta/a/q3map2 ./build_stadium.sh             # .map -> BSP (Quake Live, v47) -> oly_stadium.pk3
 ```
 
-- `gen_stadium.py` construye el mapa a partir de los módulos de `venues/`, uno por sede: `bowl.py` (óvalo, gradas, pruebas de pista), `infield.py` (vestíbulo, pasillos de salto, cohete), `basement.py` (hielo y plataformas), `park.py` (parque, parcelas y teletransportes) y una por parcela (`range.py`, `tower.py`, `jumps.py`, `circuit.py`, `rink.py`), más `slick.py` (la vuelta en hielo alrededor del estadio, O-44). `kit.py` tiene el escritor del `.map`, las texturas y las vallas de salida; `shaders.py`, nuestros shaders. Cada módulo de sede devuelve sus estaciones. Hay que editar los scripts, nunca el `.map` generado.
+- `gen_stadium.py` construye el mapa a partir de los módulos de `venues/`, uno por sede: `bowl.py` (óvalo, gradas, pruebas de pista), `infield.py` (vestíbulo, pasillos de salto, cohete), `basement.py` (hielo y plataformas), `park.py` (parque, parcelas y teletransportes) y una por parcela (`range.py`, `tower.py`, `jumps.py`, `circuit.py`, `rink.py`), más `slide.py` (la vuelta deslizante alrededor del estadio, O-44). `kit.py` tiene el escritor del `.map`, las texturas y las vallas de salida; `shaders.py`, nuestros shaders. Cada módulo de sede devuelve sus estaciones. Hay que editar los scripts, nunca el `.map` generado.
 - q3map2 se usa con `-game quakelive`. Con `quake3` sale un BSP v46 que OpenQL no carga.
 - En macOS q3map2 necesita `-threads 1` (con más hilos, vis y light caen con bus error). En Linux `build_stadium.sh` usa un hilo por CPU; `Q3MAP2_THREADS=N` lo cambia, y `BSPC_THREADS=N` hace lo mismo con mbspc (por defecto 1). `OLY_VIS=fast` hace un vis rápido y tosco, pero desde O-41 el vis completo tarda un segundo.
 - Casi todos los brushes son detail (`kit.py`: `prism` por defecto, `box(..., detail=True)`). Estructurales solo el casco, la losa del suelo, la roca del sótano y la rampa del vestíbulo: son los que cierran el mapa. Un brush nuevo que no cierre nada debe ser detail. El mapa trocea el mundo en columnas de 1024 (`"_blocksize" "1024 1024 0"`), sin cortes en altura.
