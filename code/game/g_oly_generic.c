@@ -206,8 +206,10 @@ void OLY_CourseFrame(gentity_t *ent, olyClient_t *oc) {
         }
         break;
     case ATT_RUNNING:
-        if (OLY_LineDist(start, origin) < 0) {
+        if (OLY_LineDist(start, origin) < 0 && !(oly.event->lap && oc->nextGate > 0)) {
             // back behind the start line: the run is off, arm again in the box
+            // (a lap, O-44: only before its first gate; after it the far side
+            // of the lap is behind the line, and the gates keep the order)
             OLY_ResetAttempt(oc);
             OLY_CenterPrint(clientNum, "Back behind the start\nStand still in the start box to go again");
         } else if (OLY_CourseGates(ent, oc, oc->prevOrigin, origin) < 0) {

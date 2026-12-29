@@ -156,6 +156,82 @@ textures/oly/ice
 	}
 }
 """
+# O-44: the slide lap round the stadium (slide.py). A slide track, not ice:
+# a smooth charcoal floor with surfaceparm slick (no friction, the ground
+# accelerates as the air), its marks slick too (a mark with grip would brake
+# a slide): white edge, start and finish lines, yellow lane lines, and rows
+# of yellow chevrons (SLIDE_CHEVRON_IMAGE, written by write_chevron_tga)
+# pointing the way round: east on the south straight, west on the north
+# one (the same image, its s flipped). pad_slide tints the lobby's pad to the
+# lap and the one back.
+SLIDE_FLOOR = (0.3, 0.31, 0.34)
+SLIDE_YELLOW = (0.95, 0.78, 0.15)
+SLIDE_CHEVRON_IMAGE = "slick_chevron"
+
+
+def _slide_shader(name, rgb=None, image=None, flip=False, nonsolid=False):
+    stage = ("\t\tmap textures/oly/%s.tga\n" % image + ("\t\ttcMod scale -1 1\n" if flip else "")
+             if image else "\t\tmap textures/ct_cure/white.tga\n")
+    return """
+textures/oly/%s
+{
+	qer_editorimage %s
+	surfaceparm %s
+	{
+		map $lightmap
+		rgbGen identity
+	}
+	{
+%s		blendFunc GL_DST_COLOR GL_ZERO
+%s	}
+}
+""" % (name, "textures/oly/%s.tga" % image if image else "textures/ct_cure/white.tga",
+       "nonsolid\n\tsurfaceparm nomarks" if nonsolid else "slick", stage,
+       "" if image else "\t\trgbGen const ( %.2f %.2f %.2f )\n" % rgb)
+
+
+SHADERS += _slide_shader("slick", SLIDE_FLOOR)
+SHADERS += _slide_shader("slick_lane", SLIDE_YELLOW)
+SHADERS += _slide_shader("slick_line", (0.9, 0.9, 0.9))
+# the bends' lines: strips 1 unit over the floor that nothing touches (slide.py)
+SHADERS += _slide_shader("slick_lane_mark", SLIDE_YELLOW, nonsolid=True)
+SHADERS += _slide_shader("slick_line_mark", (0.9, 0.9, 0.9), nonsolid=True)
+SHADERS += _slide_shader("slick_chevron_e", image=SLIDE_CHEVRON_IMAGE)
+SHADERS += _slide_shader("slick_chevron_w", image=SLIDE_CHEVRON_IMAGE, flip=True)
+SHADERS += """
+textures/oly/pad_slide
+{
+	qer_editorimage textures/ct_cure/white.tga
+	{
+		map $lightmap
+		rgbGen identity
+	}
+	{
+		map textures/ct_cure/white.tga
+		blendFunc GL_DST_COLOR GL_ZERO
+		rgbGen const ( 0.6 0.3 0.85 )
+	}
+}
+"""
+
+
+def write_chevron_tga(path, size=128):
+    """The slide lap's chevron, a tint like the shaders' (multiplied on the
+    lightmap): a yellow ">" on the floor's charcoal, its point at the
+    image's right (+s, world +x on a floor at the stadium's texture scale,
+    0.5: one chevron each 64 units)."""
+    floor = bytes(int(c * 255) for c in reversed(SLIDE_FLOOR))
+    yellow = bytes(int(c * 255) for c in reversed(SLIDE_YELLOW))
+    rows = []
+    for y in range(size):
+        centre = size * 0.25 + (size / 2 - abs(y + 0.5 - size / 2)) * 0.75  # the ">" at this row
+        rows.append(b"".join(yellow if centre <= x + 0.5 <= centre + size * 0.22 and size * 0.1 <= y < size * 0.9
+                             else floor for x in range(size)))
+    header = bytes([0, 0, 2, 0, 0, 0, 0, 0, 0, 0, 0, 0, size & 255, size >> 8, size & 255, size >> 8, 24, 0])
+    with open(path, "wb") as f:
+        f.write(header + b"".join(rows))
+
+
 from .park import PAD_TINTS  # noqa: E402  (after SHADERS: park does not need it)
 
 for _name, _rgb in PAD_TINTS:
