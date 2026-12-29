@@ -845,6 +845,160 @@ static void OLY_BotPlasmaLedges(gentity_t *ent, olyClient_t *oc, usercmd_t *ucmd
 
 /*
 ==============================================================================
+Tunnel races (O-45): one lap of the tunnel under the slide lap (misc/olympics/
+stadium/venues/tunnel.py) with the plasma gun, the rocket launcher or the
+BFG. The slide lap's course rules (O-44): armed standing still in the start
+box, the ordered checkpoints round the lap, the finish just behind the
+start. Four raised sections, 4 m up, need the weapon: a jump alone does not
+reach their tops. Ammo is infinite and own shots cost no health (no self
+damage in the loadout), so nothing kills; only own shots of the event's
+weapon may push.
+==============================================================================
+*/
+
+#define TUN_BOT_AHEAD      768.0f  // this close to its next gate, the bot already heads for the one after
+#define TUN_BOT_MAT        512.0f  // behind the start box this far (the run-off): walk back into the box
+#define TUN_BOT_STEP_SEE   256.0f  // looks this far ahead for a step's face
+#define TUN_BOT_STEP_UP    112.0f  // rocket, BFG: a face this close: a jump straight up instead of along
+#define TUN_BOT_RJ_PITCH   50.0f   // rocket, BFG: along the tunnel, back turned (rjtunnel's)
+#define TUN_BOT_UP_PITCH   89.0f   // rocket, BFG: up a step, the shot at its feet
+#define TUN_BOT_PC_PITCH   70.0f   // plasma: up a step's face, at the wall by its feet (pcledges')
+#define TUN_BOT_PC_FACE    24.0f   // plasma: a face this close is touched
+#define TUN_BOT_PB_PITCH   85.0f   // plasma: the boost along the tunnel, at the floor behind (80-88 alike)
+
+static void OLY_Tunnel(gentity_t *ent, olyClient_t *oc, qboolean onGround, float hspeed) {
+    OLY_CourseFrame(ent, oc);
+    (void)onGround;
+    (void)hspeed;
+}
+
+static qboolean OLY_TunnelPush(gentity_t *targ, olyClient_t *oc, gentity_t *inflictor, gentity_t *attacker) {
+    (void)oc;
+    return OLY_WpnOwnPush(targ, inflictor, attacker, 1 << oly.event->weapon);
+}
+
+// The face of a step ahead, along yaw: its distance from the bot's centre,
+// 0 when there is none within range. A box like the player's, from above
+// step height up, finds what a run cannot step onto; only a face across the
+// way counts (the tunnel's walls along it do not).
+static float OLY_TunnelStepAhead(gentity_t *ent, float yaw, float range) {
+    const float *o = ent->client->ps.origin;
+    vec3_t dir, end, mins;
+    trace_t tr;
+
+    VectorSet(dir, cos(DEG2RAD(yaw)), sin(DEG2RAD(yaw)), 0);
+    VectorCopy(ent->r.mins, mins);
+    mins[2] += 19;
+    VectorMA(o, range, dir, end);
+    trap_Trace(&tr, o, mins, ent->r.maxs, end, ent->s.number, MASK_PLAYERSOLID & ~CONTENTS_BODY);
+    if (tr.startsolid || tr.allsolid || tr.fraction == 1.0f || fabs(tr.plane.normal[2]) > 0.1f ||
+        DotProduct(tr.plane.normal, dir) > -0.7f) {
+        return 0;
+    }
+    return tr.fraction * range + ent->r.maxs[0];
+}
+
+static qboolean OLY_TunnelWeaponReady(gentity_t *ent) {
+    const playerState_t *ps = &ent->client->ps;
+
+    return ps->weapon == oly.event->weapon && ps->weaponstate == WEAPON_READY && ps->weaponTime <= 0 &&
+           ps->ammo[ps->weapon] != 0;
+}
+
+// The tunnel bots on the run. The way is the next gate, or the one after
+// when close. Rocket and BFG: a rocket jump along the way at every landing
+// (rjtunnel's: back turned, looking down), and before a step's face a jump
+// straight up with the shot at its feet, holding forward onto the top.
+// Plasma: a boost along the way, its back turned, running backwards and
+// firing at the floor behind its feet without jumping (each bolt pushes it
+// on: about twice a run's speed under CPM, a half more under VQ3); at a
+// step's face a plasma climb (pcledges'): facing the face, looking down at
+// the wall by its feet, jumping, firing and holding forward until it is up.
+// Nothing is timed: other weapon numbers change the time, not whether the
+// bot gets round.
+static void OLY_BotTunnelRun(gentity_t *ent, olyClient_t *oc, usercmd_t *ucmd, float *yaw) {
+    gclient_t *cl = ent->client;
+    const float *o = cl->ps.origin, *to;
+    qboolean onGround = cl->ps.groundEntityNum != ENTITYNUM_NONE;
+    float travel, step;
+    int k = oc->nextGate;
+
+    if (k < oly.station.numGates && OLY_Dist2D(oly.station.gates[k].origin, o) < TUN_BOT_AHEAD) {
+        k++;
+    }
+    to = k < oly.station.numGates ? oly.station.gates[k].origin : oly.station.mark.origin;
+    travel = RAD2DEG(atan2(to[1] - o[1], to[0] - o[0]));
+    *yaw = travel;
+    ucmd->forwardmove = 127;
+    step = OLY_TunnelStepAhead(ent, travel, TUN_BOT_STEP_SEE);
+    if (oly.event->weapon == WP_PLASMAGUN) {
+        // climbing: oc->counter is set from touching the face to landing on top
+        if (step > 0 && step <= ent->r.maxs[0] + TUN_BOT_PC_FACE) {
+            oc->counter = 1;
+        } else if (onGround) {
+            oc->counter = 0;
+        }
+        if (oc->counter) {
+            oc->botPitch = TUN_BOT_PC_PITCH;
+            ucmd->buttons |= BUTTON_ATTACK;
+            if (onGround) {
+                ucmd->upmove = 127;
+            }
+        } else if (step == 0 || step > TUN_BOT_STEP_UP * 2) {
+            // the boost: back turned, running backwards along the way, firing at the floor behind its feet
+            *yaw = AngleNormalize180(travel + 180);
+            oc->botPitch = TUN_BOT_PB_PITCH;
+            ucmd->forwardmove = -127;
+            ucmd->buttons |= BUTTON_ATTACK;
+        }
+        return;  // a step between the two: run on to its face
+    }
+    if (!onGround || !OLY_TunnelWeaponReady(ent)) {
+        return;  // in the air, or waiting for the weapon: on along the way
+    }
+    if (step > 0 && step <= TUN_BOT_STEP_UP) {
+        oc->botPitch = TUN_BOT_UP_PITCH;
+        ucmd->upmove = 127;
+        ucmd->buttons |= BUTTON_ATTACK;
+    } else if (step == 0 || step > TUN_BOT_STEP_UP * 2) {
+        WPN_BotRocketJump(oc, ucmd, yaw, travel, TUN_BOT_RJ_PITCH, qtrue);
+    }
+    // a step between the two: run on to it
+}
+
+// The tunnel bots: armed standing in the start box like the slide lap's
+// bot, then the lap. After a lap it walks back from the run-off into the
+// box and goes again; stopped anywhere else, it goes back to the start.
+static void OLY_BotTunnel(gentity_t *ent, olyClient_t *oc, usercmd_t *ucmd, float *yaw) {
+    const float *o = ent->client->ps.origin;
+    const olyPoint_t *start = &oly.station.start;
+    float dist = OLY_LineDist(start, o);
+
+    if (oc->state == ATT_RUNNING) {
+        OLY_BotTunnelRun(ent, oc, ucmd, yaw);
+        return;
+    }
+    oc->counter = 0;
+    *yaw = start->yaw;
+    if (dist < 0 && dist > -(OLY_StartBack() + TUN_BOT_MAT) && fabs(OLY_LineSide(start, o)) <= oly.station.width) {
+        if (dist < -OLY_StartBack() + 32) {
+            ucmd->forwardmove = 64;  // walking, so it stops inside the box
+            oc->botRun = qfalse;
+        } else if (oc->botRun || oc->state == ATT_ARMED) {
+            oc->botRun = qtrue;
+            ucmd->forwardmove = 127;
+        }
+        if (oc->botRun && oc->state == ATT_IDLE) {
+            oc->botRun = qfalse;  // disarmed: stand again
+        }
+        return;
+    }
+    oc->botRun = qfalse;
+    OLY_BotBackToStart(ent, oc);
+}
+
+/*
+==============================================================================
 The table: one line per event, OLY_EVENTS_END last
 ==============================================================================
 */
@@ -950,5 +1104,38 @@ const olyEvent_t olyEventsWeapon[] = {
      .frame = OLY_RocketTunnel, .markName = "exit", .station = OLY_STATION_REQUIRED, .decimals = 2,
      .pushOk = OLY_WpnAnyOwnPush, .bot = OLY_BotRocketTunnel, .roundTime = 180,
      .loadout = {.ammo = 5, .health = 100, .armor = 150, .selfDamage = qtrue}},
+    // O-45: venue in misc/olympics/stadium/venues/tunnel.py, numbers in docs/olympics/BACKLOG.md (O-45)
+    {.name = "tunnelplasma", .category = "tunnel", .title = "Plasma tunnel race",
+     .brief = "One lap underground; plasma climb up the steps.",
+     .rules = "Stand still in the start box, then go once round the tunnel through every checkpoint to the "
+              "finish. Plasma climb up the four 4 m steps. Infinite plasma, no self damage. Back over the "
+              "start voids the run; a missed checkpoint is a foul. Time counts.",
+     .howto = "At a step, jump and fire at its face by your feet, hold forward.",
+     .version = 1, .higherIsBetter = qfalse, .mapScoped = qtrue,
+     .view = OLY_VIEW_SOLO, .weapon = WP_PLASMAGUN, .unit = "s",
+     .frame = OLY_Tunnel, .markName = "finish", .station = OLY_STATION_REQUIRED, .decimals = 3,
+     .stationName = "tunnelrocket", .spawnBack = 48, .roundTime = 300, .lap = qtrue,
+     .pushOk = OLY_TunnelPush, .bot = OLY_BotTunnel},
+    {.name = "tunnelrocket", .category = "tunnel", .title = "Rocket tunnel race",
+     .brief = "One lap underground, rocket jumping up the steps.",
+     .rules = "Stand still in the start box, then go once round the tunnel through every checkpoint to the "
+              "finish. Rocket jump up the four 4 m steps. Infinite rockets, no self damage. Back over the "
+              "start voids the run; a missed checkpoint is a foul. Time counts.",
+     .howto = "Jump and fire at the floor behind you at every landing.",
+     .version = 1, .higherIsBetter = qfalse, .mapScoped = qtrue,
+     .view = OLY_VIEW_SOLO, .weapon = WP_ROCKET_LAUNCHER, .unit = "s",
+     .frame = OLY_Tunnel, .markName = "finish", .station = OLY_STATION_REQUIRED, .decimals = 3,
+     .spawnBack = 48, .roundTime = 240, .lap = qtrue, .pushOk = OLY_TunnelPush, .bot = OLY_BotTunnel},
+    {.name = "tunnelbfg", .category = "tunnel", .title = "BFG tunnel race",
+     .brief = "One lap underground, BFG jumping up the steps.",
+     .rules = "Stand still in the start box, then go once round the tunnel through every checkpoint to the "
+              "finish. BFG jump up the four 4 m steps. Infinite BFG shots, no self damage. Back over the "
+              "start voids the run; a missed checkpoint is a foul. Time counts.",
+     .howto = "Jump and fire at the floor behind you; the BFG fires fast.",
+     .version = 1, .higherIsBetter = qfalse, .mapScoped = qtrue,
+     .view = OLY_VIEW_SOLO, .weapon = WP_BFG, .unit = "s",
+     .frame = OLY_Tunnel, .markName = "finish", .station = OLY_STATION_REQUIRED, .decimals = 3,
+     .stationName = "tunnelrocket", .spawnBack = 48, .roundTime = 240, .lap = qtrue,
+     .pushOk = OLY_TunnelPush, .bot = OLY_BotTunnel},
     OLY_EVENTS_END
 };
