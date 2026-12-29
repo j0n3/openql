@@ -1028,3 +1028,13 @@ Measured (two bots, no fouls): **plasma 49.1–52.4 s CPM, 85.0–96.5 s VQ3; ro
 
 - Play the three under both physics: the steps (does a plasma climb, a rocket and a BFG jump get up each one; any face too high or too low?), the drops, speed round the bends, the ceiling height for BFG jumps.
 - Look: the lighting (dark corners between lamps?), the lamp panels, the caution stripes, the walls and floor; the pads both ways.
+
+## R-05 Players kicked with "Flooding the server" — done
+
+Seen on Titan: a player dropped with "Flooding the server" as the Sprint final went live, and on joining during heats. Three causes, fixed in depth:
+
+- **Game: two spawns in one server frame.** Each `ClientSpawn` flips `EF_TELEPORT_BIT` and steps `PERS_SPAWN_COUNT`. `OLY_StartActive` respawned everyone (`OLY_RespawnPlayers`) and then `OLY_StartHeat` spawned them again; a join during heats or an elimination ran `RACE_ClientBegin`'s spawn and then `OLY_ClientBegin`'s spectator spawn. The two flips cancelled and the count rose by 2. Now heats leave the spawn to `OLY_StartHeat`, and `ClientBegin` asks `OLY_JoinsToWatch` first so the one race spawn is already the spectator spawn. `ClientSpawn` itself keeps the first spawn's bit and count step for a later spawn in the same frame (admin commands batched together still do that), and logs `ClientSpawn: N again in the same frame (R-05)`.
+- **cgame: a respawn loop.** With no teleport, prediction used `nextSnap` (the new count), `CG_Respawn` set `thisFrameTeleport`, the next frame predicted from `snap` (the old count), and each swap ran `CG_Respawn` again, sending `raceinit` and `specresp`: a dozen commands per snapshot at `com_maxfps 1000`. `CG_NewSpawnCount` (`code/cgame/cg_respawn.h`) acts on a count once, and ignores prediction falling back to the older snapshot.
+- **Engine: the flood score only counted same-frame bursts.** `floodScore` was an int, so `(int)(score + 1 - msec / 1000)` stood still for commands 1–999 ms apart. It is a float now (`SV_FloodScore`, `code/server/sv_flood.h`): a burst of about `sv_floodProtect` commands, decaying at 1 a second. The cgame's own polls (`score`, `acc`) are about one a second and never together, so they stay under it.
+
+Checks: `tests/flood_respawn_regression.c` (run by `check.sh`) models the prediction swap and the flood math; `smoke.sh` (SMOKE_BOT) runs a sprint whose heats go live by the clock, adds a bot during the heats, and fails on any `again in the same frame` line, and on "Flooding the server" anywhere.

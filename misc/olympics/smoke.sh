@@ -186,7 +186,7 @@ check_errors() {
     if grep -q -E "SDL using driver|GL_RENDERER|Initializing OpenGL|Initializing Renderer" "$log"; then
         fail "the engine started a renderer: a window may have opened"
     fi
-    if grep -n -E "^\*\*\*\*\*\*|^ERROR:|Sys_Error|Segmentation|usage: oly_event|olympics: (could not parse|unknown event|bad event|event [a-z0-9_]+ has no station on this map)|has a bad size|olympics is not enabled" "$log" > "$tmp/err"; then
+    if grep -n -E "^\*\*\*\*\*\*|^ERROR:|Sys_Error|Segmentation|Flooding the server|usage: oly_event|olympics: (could not parse|unknown event|bad event|event [a-z0-9_]+ has no station on this map)|has a bad size|olympics is not enabled" "$log" > "$tmp/err"; then
         fail "error in the console: $(head -1 "$tmp/err")"
     fi
     # noise a dedicated Olympics server must not print (O-10, O-11, O-14):
@@ -1026,6 +1026,39 @@ elif [ -n "$SMOKE_BOT" ]; then
     echo "  bots: 30 seconds left, logged and not broadcast"
     send "set oly_roundTime 600"
     send "oly_next"
+
+    # R-05: a client spawned twice in one server frame (both teleport bit
+    # flips cancel, the spawn count steps by 2) made its cgame resend
+    # raceinit/specresp every frame until the server dropped it for
+    # flooding. Two game paths did it: heats going live by the clock
+    # (everyone respawned, then placed for the heat) and a join during heats
+    # (a race spawn, then a spectator spawn). ClientSpawn logs a second spawn
+    # in one frame; neither path may make one. The phases run on the clock
+    # here: admin commands run in one batch may spawn twice, and that is
+    # allowed (the game sends the client one spawn).
+    twice='^ClientSpawn: [0-9]+ again in the same frame \(R-05\)$'
+    for c in oly_introTime oly_practiceTime; do send "set $c 1"; done
+    sleep 0.5  # the game reads the cvars on its next frame, before the intro
+    b_twice=$(count "$twice")
+    b_active=$(count "^Olympics: active sprint \(")
+    send "oly_event sprint"
+    wait_for "^Olympics: active sprint \(" $((b_active + 1)) "sprint heats going live by the clock (R-05)"
+    joined='^ClientUserinfoChanged: [0-9]+ n\\Doom\\t\\0\\'
+    b_join=$(count "$joined")
+    b_begin=$(count "^ClientBegin:")
+    send "addbot doom 1"
+    wait_for "$joined" $((b_join + 1)) "Doom joining the sprint heats (R-05)"
+    wait_for "^ClientBegin:" $((b_begin + 1)) "Doom's ClientBegin during the heats (R-05)"
+    sleep 1
+    [ "$(count "$twice")" -eq "$b_twice" ] ||
+        fail "a client spawned twice in one frame (R-05): $(grep -E "$twice" "$log" | tail -n +$((b_twice + 1)) | head -1)"
+    echo "  bots: heats went live and Doom joined them, one spawn a frame (R-05)"
+    send "kick doom"
+    for c in oly_introTime oly_practiceTime; do send "set $c 600"; done
+    sleep 0.5
+    b_podium=$(count "^Olympics: podium sprint \(")
+    send "oly_next"
+    wait_for "^Olympics: podium sprint \(" $((b_podium + 1)) "podium of the R-05 sprint"
 
     # O-31: the weapon events with no pilot: bots stand at the venue, no
     # mark, no foul, no error, and the round goes on to its podium.

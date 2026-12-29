@@ -659,6 +659,7 @@ typedef struct {
     int fraglimitWarnings;
 
     qboolean mapRestart;
+    int spawnCountHandled;  // R-05: the PERS_SPAWN_COUNT CG_Respawn ran for last (cg_respawn.h)
 
     qboolean renderingThirdPerson;
 

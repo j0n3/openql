@@ -293,6 +293,12 @@ typedef struct {
     int lastMapVoteIndex;
     qboolean teamInfo;
     teamCarry_t teamCarry;
+    // R-05: ClientSpawn twice in one server frame must look like one spawn
+    // to the client (one teleport bit flip, one PERS_SPAWN_COUNT step)
+    qboolean spawnFrameSet;
+    int spawnFrameTime;      // level.time of this frame's first spawn
+    int spawnFrameTeleport;  // EF_TELEPORT_BIT after that first spawn
+    int spawnFrameCount;     // PERS_SPAWN_COUNT before that first spawn
 } clientPersistant_t;
 
 typedef struct {

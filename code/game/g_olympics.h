@@ -27,6 +27,7 @@ void OLY_RegisterCvars(void);
 void OLY_Init(void);
 void OLY_Shutdown(void);
 void OLY_RunFrame(void);
+qboolean OLY_JoinsToWatch(gentity_t *ent);
 void OLY_ClientBegin(gentity_t *ent);
 void OLY_ClientSpawn(gentity_t *ent);
 void OLY_ClientDisconnect(gentity_t *ent);

@@ -1017,6 +1017,15 @@ void OLY_ClientSpawn(gentity_t *ent) {
     OLY_ApplyLoadout(ent);  // the event's weapons, ammo, health and armour (O-28)
 }
 
+// Joining a round already under way: free attempts take anyone until the
+// time is up (O-21: a bot added back mid-round must play, as players do);
+// heats and eliminations have started for everyone, so watch until the next
+// event starts. ClientBegin asks before the client's one spawn (R-05).
+qboolean OLY_JoinsToWatch(gentity_t *ent) {
+    return OLY_Enabled() && ent->client && oly.phase == OLY_PHASE_ACTIVE && oly.event &&
+           oly.event->format != OLY_FMT_FREE && ent->client->sess.sessionTeam != TEAM_SPECTATOR;
+}
+
 void OLY_ClientBegin(gentity_t *ent) {
     olyEntry_t *e;
     int clientNum = ent - g_entities;
@@ -1041,14 +1050,10 @@ void OLY_ClientBegin(gentity_t *ent) {
         OLY_Print(clientNum, va("Now: %s. %s", oly.event->title, OLY_Rules(oly.event)));
     }
 
-    // joining a round already under way: free attempts take anyone until the
-    // time is up (O-21: a bot added back mid-round must play, as players
-    // do); heats and eliminations have started for everyone, so watch until
-    // the next event starts
-    if (oly.phase == OLY_PHASE_ACTIVE && oly.event->format != OLY_FMT_FREE &&
-        ent->client->sess.sessionTeam != TEAM_SPECTATOR) {
-        ent->client->ps.pm_type = PM_SPECTATOR;
-        ClientSpawn(ent);
+    // joining a round already under way to watch: ClientBegin has already
+    // spawned the client as a spectator (OLY_JoinsToWatch); a second spawn
+    // here, in the same frame, was R-05
+    if (OLY_JoinsToWatch(ent)) {
         OLY_CenterPrint(clientNum, va("%s is under way\nYou play from the next event", oly.event->title));
     }
 }
@@ -1591,7 +1596,9 @@ static void OLY_RepeatIntro(void) {
 }
 
 // Everyone who plays this round, back to the start with a clean slate.
-static void OLY_RespawnPlayers(void) {
+// spawn: qfalse when the caller spawns them itself in this frame (heats: R-05,
+// a second spawn in one frame made the client resend commands until kicked).
+static void OLY_RespawnPlayers(qboolean spawn) {
     int i;
 
     for (i = 0; i < level.maxclients; i++) {
@@ -1600,7 +1607,7 @@ static void OLY_RespawnPlayers(void) {
         OLY_ResetAttempt(&olyClients[i]);
         olyClients[i].series = 0;
         olyClients[i].out = qfalse;
-        if (OLY_IsPlaying(ent) && ent->client->ps.pm_type != PM_SPECTATOR) {
+        if (spawn && OLY_IsPlaying(ent) && ent->client->ps.pm_type != PM_SPECTATOR) {
             ent->client->ps.pm_type = PM_NORMAL;
             ClientSpawn(ent);
         }
@@ -1716,7 +1723,7 @@ static void OLY_StartActive(void) {
     int roundTime = OLY_RoundTime(oly.event);
 
     OLY_TargetsClear(-1);  // practice targets go; the event spawns its own
-    OLY_RespawnPlayers();
+    OLY_RespawnPlayers(oly.event->format != OLY_FMT_HEATS);  // heats: OLY_StartHeat spawns them
     OLY_ResetRings();
     oly.phase = OLY_PHASE_ACTIVE;
     oly.activeStart = level.time;
