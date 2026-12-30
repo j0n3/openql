@@ -458,6 +458,8 @@ vmCvar_t cg_announcerRewardsVO;
 vmCvar_t cg_announcerTiesVO;
 
 vmCvar_t s_announcerVolume;
+vmCvar_t cg_olyAnnouncer;
+vmCvar_t cg_olyAnnouncerLang;
 vmCvar_t s_killBeepVolume;
 vmCvar_t s_playSoundVolume;
 
@@ -951,6 +953,9 @@ static cvarTable_t cvarTable[] = {
     {&cg_announcerRewardsVO, "cg_announcerRewardsVO", "1", CVAR_USERSAVE | CVAR_VM_CREATED | CVAR_REPLICATE | CVAR_ARCHIVE, "0", "1"},
     {&cg_announcerTiesVO, "cg_announcerTiesVO", "1", CVAR_USERSAVE | CVAR_VM_CREATED | CVAR_REPLICATE | CVAR_ARCHIVE, "0", "1"},
 
+    // O-48: the Olympics announcer, and the language of its clips (sound/oly/announcer/<lang>/)
+    {&cg_olyAnnouncer, "cg_olyAnnouncer", "1", CVAR_USERSAVE | CVAR_VM_CREATED | CVAR_ARCHIVE, "0", "1"},
+    {&cg_olyAnnouncerLang, "cg_olyAnnouncerLang", "en", CVAR_USERSAVE | CVAR_VM_CREATED | CVAR_ARCHIVE},
     {&s_announcerVolume, "s_announcerVolume", "1", CVAR_USERSAVE | CVAR_VM_CREATED | CVAR_REPLICATE | CVAR_ARCHIVE, "0", "2"},
     {&s_killBeepVolume, "s_killBeepVolume", "1", CVAR_USERSAVE | CVAR_VM_CREATED | CVAR_REPLICATE | CVAR_ARCHIVE, "0", "4"},
     {&s_playSoundVolume, "s_playSoundVolume", "1", CVAR_USERSAVE | CVAR_VM_CREATED | CVAR_ARCHIVE, "0", "2"},

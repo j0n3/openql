@@ -367,6 +367,11 @@ for r in $rounds; do
             *) eval "b_$phase=\$(count '^Olympics: $phase $e \(')" ;;
         esac
     done
+    # O-48: the announcer's phrases of the round (sent to everyone, logged)
+    b_ann_intro=$(count "^Olympics: announce next_event ev_$e\$")
+    b_ann_practice=$(count '^Olympics: announce practice$')
+    b_ann_go=$(count '^Olympics: announce (go|go last_standing|get_ready)$')
+    b_ann_end=$(count '^Olympics: announce (results|no_marks)$')
     b_von=$(count "^Olympics: view [a-z0-9]+ on $e\$")
     b_voff=$(count "^Olympics: view off $e\$")
     send "oly_event $e"
@@ -412,6 +417,15 @@ for r in $rounds; do
         alive || fail "engine died after the podium of $e"
         n=$((n + 1))
     done
+    [ "$(count "^Olympics: announce next_event ev_$e\$")" -gt "$b_ann_intro" ] ||
+        fail "no announcement of $e at its intro (O-48: \"Olympics: announce next_event ev_$e\")"
+    [ "$(count '^Olympics: announce practice$')" -gt "$b_ann_practice" ] || fail "no announcement of the practice of $e (O-48)"
+    [ "$(count '^Olympics: announce (go|go last_standing|get_ready)$')" -gt "$b_ann_go" ] ||
+        fail "no announcement of the start of $e (O-48)"
+    [ "$(count '^Olympics: announce (results|no_marks)$')" -gt "$b_ann_end" ] ||
+        fail "no announcement of the results of $e (O-48)"
+    grep -E '^Olympics: announce ' "$log" | grep -v -E '^Olympics: announce [a-z0-9_]+( [a-z0-9_]+)*$' > "$tmp/err" &&
+        fail "an announcement with a bad phrase: $(head -1 "$tmp/err")"
     echo "  $e: round ok ($driver)"
 done
 

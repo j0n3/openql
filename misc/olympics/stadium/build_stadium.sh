@@ -100,5 +100,8 @@ cp olympics/maps/oly_stadium.json pk3/olympics/maps/
 cp scripts/oly_stadium.shader pk3/scripts/
 # the flags' body colours (O-20, gen_stadium.py FLAG_BODIES)
 cp textures/oly/*.tga pk3/textures/oly/
-(cd pk3 && rm -f ../oly_stadium.pk3 && zip -qr ../oly_stadium.pk3 maps olympics scripts textures)
+# the announcer's clips (O-48, misc/olympics/announcer/gen_announcer.py)
+mkdir -p pk3/sound/oly
+cp -R "$here/../announcer/sound/oly/announcer" pk3/sound/oly/
+(cd pk3 && rm -f ../oly_stadium.pk3 && zip -qr ../oly_stadium.pk3 maps olympics scripts textures sound)
 echo "built $out/oly_stadium.pk3"

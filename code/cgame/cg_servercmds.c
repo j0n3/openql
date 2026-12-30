@@ -1583,6 +1583,108 @@ void CG_InitScores(void) {
     cg.teamScores[1] = atoi(CG_Argv(22));
 }
 
+/*
+O-48: the Olympics announcer (cg_olympics.h has the queue). A clip is looked
+up once per phrase and language: sound/oly/announcer/<lang>/<phrase>.wav,
+else the English one, else none (the phrase is silent). Its length, read from
+the WAV header, says when the next phrase may start.
+*/
+#define CG_OLY_ANN_CLIPS 96
+
+typedef struct {
+    char token[CG_OLY_ANN_TOKEN];
+    sfxHandle_t sfx;  // 0: no clip in this language or in English
+    int msec;
+} cgOlyAnnClip_t;
+
+static cgOlyAnnQueue_t olyAnnQueue;
+static cgOlyAnnClip_t olyAnnClips[CG_OLY_ANN_CLIPS];
+static int olyAnnNumClips;
+static int olyAnnLangCount = -1;  // cg_olyAnnouncerLang's modificationCount the clips were found for
+
+static const cgOlyAnnClip_t *CG_OlympicsAnnouncerClip(const char *token) {
+    char lang[16], path[MAX_QPATH];
+    unsigned char head[512];
+    cgOlyAnnClip_t *c;
+    int i, pass;
+
+    if (olyAnnLangCount != cg_olyAnnouncerLang.modificationCount) {
+        olyAnnLangCount = cg_olyAnnouncerLang.modificationCount;
+        olyAnnNumClips = 0;  // another language: look them up again
+    }
+    for (i = 0; i < olyAnnNumClips; i++) {
+        if (!strcmp(olyAnnClips[i].token, token)) {
+            return &olyAnnClips[i];
+        }
+    }
+    if (olyAnnNumClips >= CG_OLY_ANN_CLIPS) {
+        return NULL;
+    }
+    c = &olyAnnClips[olyAnnNumClips++];
+    Q_strncpyz(c->token, token, sizeof(c->token));
+    c->sfx = 0;
+    c->msec = 0;
+    CG_OlyAnnLang(cg_olyAnnouncerLang.string, lang, sizeof(lang));
+    for (pass = 0; pass < 2 && !c->sfx; pass++) {
+        fileHandle_t f;
+        int len, got;
+
+        if (pass == 1 && !strcmp(lang, "en")) {
+            break;
+        }
+        Com_sprintf(path, sizeof(path), "sound/oly/announcer/%s/%s.wav", pass ? "en" : lang, token);
+        len = trap_FS_FOpenFile(path, &f, FS_READ);
+        if (!f) {
+            continue;
+        }
+        if (len <= 0) {
+            trap_FS_FCloseFile(f);
+            continue;
+        }
+        got = len < (int)sizeof(head) ? len : (int)sizeof(head);
+        trap_FS_Read(head, got, f);
+        trap_FS_FCloseFile(f);
+        c->msec = CG_OlyWavMsec(head, got, len);
+        if (c->msec <= 0) {
+            continue;
+        }
+        c->sfx = trap_S_RegisterSound(path, qfalse);
+    }
+    return c;
+}
+
+// "olyann <phrase> [<phrase>...]"
+static void CG_OlympicsAnnounce(void) {
+    int i;
+
+    if (!cgs.olympics || !cg_olyAnnouncer.integer) {
+        return;
+    }
+    for (i = 1; i < trap_Argc(); i++) {
+        CG_OlyAnnPush(&olyAnnQueue, CG_Argv(i), cg.time);
+    }
+}
+
+// Every frame: the next phrase once the one before has ended.
+void CG_OlympicsAnnouncerFrame(void) {
+    char token[CG_OLY_ANN_TOKEN];
+
+    if (!cgs.olympics || !cg_olyAnnouncer.integer) {
+        olyAnnQueue.count = 0;
+        return;
+    }
+    while (CG_OlyAnnPop(&olyAnnQueue, cg.time, token, sizeof(token))) {
+        const cgOlyAnnClip_t *c = CG_OlympicsAnnouncerClip(token);
+
+        if (c && c->sfx) {
+            trap_S_StartLocalSoundVolume(c->sfx, CHAN_ANNOUNCER, s_announcerVolume.value);
+            CG_OlyAnnPlaying(&olyAnnQueue, cg.time, c->msec);
+            return;
+        }
+        // no clip: silence, and straight on to the next phrase
+    }
+}
+
 static void CG_ServerCommand(void) {
     const char* cmd;
     char text[MAX_SAY_TEXT];
@@ -1632,6 +1734,12 @@ static void CG_ServerCommand(void) {
     // Olympics team events (O-33): the player's team, shown under the HUD's event line
     if (!strcmp(cmd, "olyteam")) {
         Q_strncpyz(cgs.olympicsTeam, CG_Argv(1), sizeof(cgs.olympicsTeam));
+        return;
+    }
+
+    // the Olympics announcer (O-48): phrases to speak, in order
+    if (!strcmp(cmd, "olyann")) {
+        CG_OlympicsAnnounce();
         return;
     }
 

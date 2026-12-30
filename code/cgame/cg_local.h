@@ -1927,6 +1927,8 @@ extern vmCvar_t cg_useItemMessage;
 extern vmCvar_t cg_useItemWarning;
 extern vmCvar_t cg_obituaryRowSize;
 extern vmCvar_t s_announcerVolume;
+extern vmCvar_t cg_olyAnnouncer;
+extern vmCvar_t cg_olyAnnouncerLang;
 extern vmCvar_t s_killBeepVolume;
 extern vmCvar_t s_playSoundVolume;
 
@@ -2084,6 +2086,7 @@ void CG_TestModelPrevSkin_f(void);
 void CG_ZoomDown_f(void);
 void CG_ZoomUp_f(void);
 void CG_AddBufferedSound(sfxHandle_t sfx);
+void CG_OlympicsAnnouncerFrame(void);
 void CG_ResetAnnouncements(void);
 void CG_PlayFightSound(void);
 void CG_PlayCountdownSound(int count);

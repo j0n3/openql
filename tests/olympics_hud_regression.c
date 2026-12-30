@@ -378,6 +378,75 @@ int main(void) {
     assert(CG_OlympicsFlagShader(qfalse, OLY_FLAG_GENERIC1, 42, 43) == 0);
     assert(CG_OlympicsFlagShader(qtrue, OLY_FLAG_WHITE, 42, 43) == 43);
 
+    /* O-48: the announcer's queue. Phrases play one at a time, in order; a
+     * repeat or a phrase already waiting is dropped; old news is dropped; the
+     * countdown clears what waits; tokens are file names */
+    {
+        cgOlyAnnQueue_t q;
+        char t[CG_OLY_ANN_TOKEN], lang[16];
+        unsigned char wav[64];
+
+        memset(&q, 0, sizeof(q));
+        assert(CG_OlyAnnValidToken("ev_longjump"));
+        assert(!CG_OlyAnnValidToken(""));
+        assert(!CG_OlyAnnValidToken("../x"));
+        assert(!CG_OlyAnnValidToken("Go"));
+        assert(!CG_OlyAnnValidToken("a_token_far_too_long_for_a_file_"));
+        assert(CG_OlyAnnPush(&q, "next_event", 1000));
+        assert(CG_OlyAnnPush(&q, "ev_longjump", 1000));
+        assert(!CG_OlyAnnPush(&q, "ev_longjump", 1000));   /* waiting already */
+        assert(!CG_OlyAnnPush(&q, "../../x", 1000));
+        assert(CG_OlyAnnPop(&q, 1000, t, sizeof(t)) && !strcmp(t, "next_event"));
+        CG_OlyAnnPlaying(&q, 1000, 800);
+        assert(!CG_OlyAnnPop(&q, 1500, t, sizeof(t)));     /* still speaking */
+        assert(CG_OlyAnnPop(&q, 1000 + 800 + CG_OLY_ANN_GAP, t, sizeof(t)) && !strcmp(t, "ev_longjump"));
+        CG_OlyAnnPlaying(&q, 2000, 900);
+        assert(!CG_OlyAnnPush(&q, "ev_longjump", 3000));   /* heard a moment ago */
+        assert(CG_OlyAnnPush(&q, "ev_longjump", 1000 + CG_OLY_ANN_REPEAT + 1));
+        assert(CG_OlyAnnPush(&q, "practice", 3600));
+        assert(CG_OlyAnnPush(&q, "three", 3700));          /* urgent: the rest goes */
+        assert(q.count == 1);
+        assert(CG_OlyAnnPop(&q, 3700, t, sizeof(t)) && !strcmp(t, "three"));
+        CG_OlyAnnPlaying(&q, 3700, 400);
+        assert(CG_OlyAnnPush(&q, "results", 5000));
+        assert(!CG_OlyAnnPop(&q, 5000 + CG_OLY_ANN_MAX_AGE + 1, t, sizeof(t)));  /* old news */
+        assert(q.count == 0);
+        for (int i = 0; i < CG_OLY_ANN_QUEUE; i++) {
+            char name[8];
+
+            snprintf(name, sizeof(name), "p%d", i);
+            assert(CG_OlyAnnPush(&q, name, 20000));
+        }
+        assert(!CG_OlyAnnPush(&q, "one_more", 20000));     /* full */
+
+        CG_OlyAnnLang("es", lang, sizeof(lang));
+        assert(!strcmp(lang, "es"));
+        CG_OlyAnnLang("ES_es", lang, sizeof(lang));
+        assert(!strcmp(lang, "es"));
+        CG_OlyAnnLang("../en", lang, sizeof(lang));
+        assert(!strcmp(lang, "en"));
+        CG_OlyAnnLang("", lang, sizeof(lang));
+        assert(!strcmp(lang, "en"));
+        CG_OlyAnnLang("abcdefghijk", lang, sizeof(lang));
+        assert(!strcmp(lang, "en"));
+
+        /* a 22 kHz mono 16 bit WAV: 44100 bytes a second, 22050 bytes of data */
+        memset(wav, 0, sizeof(wav));
+        memcpy(wav, "RIFF", 4);
+        memcpy(wav + 8, "WAVEfmt ", 8);
+        wav[16] = 16;
+        wav[20] = 1; wav[22] = 1;
+        wav[24] = 0x22; wav[25] = 0x56;              /* 22050 */
+        wav[28] = 0x44; wav[29] = 0xac;              /* 44100 */
+        wav[32] = 2; wav[34] = 16;
+        memcpy(wav + 36, "data", 4);
+        wav[40] = 0x22; wav[41] = 0x56;              /* 22050 bytes */
+        assert(CG_OlyWavMsec(wav, 44, 44 + 22050) == 500);
+        assert(CG_OlyWavMsec(wav, 44, 44 + 4410) == 100);  /* a short file: to its end */
+        assert(CG_OlyWavMsec(wav, 36, 44 + 22050) == 500); /* data past what was read */
+        assert(CG_OlyWavMsec((const unsigned char *)"RIFX", 4, 100) == -1);
+    }
+
     printf("olympics hud regression OK\n");
     return 0;
 }

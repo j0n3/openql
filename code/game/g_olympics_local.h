@@ -296,6 +296,8 @@ int OLY_UnitsToScore(float units);
 void OLY_CenterPrint(int clientNum, const char *msg);
 void OLY_Print(int clientNum, const char *msg);
 void OLY_ChatLines(const char *msg);
+// O-48: phrases for the announcer, to one client or everyone (-1)
+void OLY_Announce(int clientNum, const char *phrases);
 qboolean OLY_IsPlaying(const gentity_t *ent);
 float OLY_Dist2D(const vec3_t a, const vec3_t b);
 void OLY_PointDir(const olyPoint_t *pt, vec3_t dir);

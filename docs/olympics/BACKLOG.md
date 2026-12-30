@@ -1110,3 +1110,19 @@ Checks: `tests/flood_respawn_regression.c` (run by `check.sh`) models the predic
 ## S-01 Sync with upstream Splicho/openql 2.3.0 — done (needs a manual pass and Titan)
 
 Upstream 2.3.0 (`c84d5782`) is merged into fork-build: PlusPlus (Settings → ++, every `pp_*` off by default), Freeze Tag fixes and the watermark removal. See `docs/upstream-sync-2.3.0.md` §8. For Olympics, two ++ caches stay off while `cgs.olympics` is set: `pp_predict`, because events switch physics, and `pp_hudCache`, because its key holds no Olympics state. If a later Olympics change adds client-side physics that does not travel through `CS_PMOVEINFO` or the player state, keep it out of any cache. Still open: the §8 manual pass and a Titan build with `contrib/plusplus/test-linux.sh`.
+
+## O-48 Olympics announcer: spoken phrases for the round — done (needs ears on Titan)
+
+The server announces the round with prerecorded phrases (Steam voice is relay only, so no live voice). README §2 "Locutor" has the full table.
+
+- **Protocol:** `olyann <phrase> [<phrase>...]` (`OLY_Announce`, `g_gametype_olympics.c`), to everyone or to one client; never to bots. A phrase is a clip name, `[a-z0-9_]`: no shared enum to keep in step, and a new phrase is a new clip. What goes to everyone is logged as `Olympics: announce <phrases>`. An event's title is `ev_<name>`; a combined event's first intro says its name and its first leg's.
+- **Phrases (25 + 43 event titles):** `next_event`, `practice`, `three`, `two`, `one`, `go`, `get_ready`, `next_heat`, `final_heat`, `last_standing`, `thirty_seconds`, `ten_seconds`, `time_up`, `platform_shrinks`, `new_pb` (the player), `new_record` (everyone), `foul` (the player), `eliminated` (the player), `results`, `final_results`, `no_marks`, `gold_medal`, `silver_medal`, `bronze_medal`, `you_win` (each to its player). A heat has only 3 s to GO, so it gets one word ("get ready", "next heat", "final heat") and GO, not 3-2-1. No "last lap": the laps are one lap.
+- **cgame** (`cg_olympics.h`, pure and tested by `tests/olympics_hud_regression.c`; `cg_servercmds.c`): a queue of 8, one phrase at a time on `CHAN_ANNOUNCER` at `s_announcerVolume`; the next starts when the clip's length (read from its WAV header) plus 120 ms has passed. A phrase already waiting, or taken in within 2.5 s, is dropped; one that waited over 4 s is dropped; `three`/`two`/`one`/`go` clear the queue first. Cvars `cg_olyAnnouncer` (default 1) and `cg_olyAnnouncerLang` (default `en`; its leading letters, anything odd is `en`). Clip lookup: `sound/oly/announcer/<lang>/<phrase>.wav`, else `en`, else silence; cached per phrase until the language changes.
+- **No old sound replaced:** Olympics had no countdown beeps (only centre prints), so with the announcer off it is as before.
+- **Clips:** `misc/olympics/announcer/gen_announcer.py` (macOS `say` at 190 wpm, Daniel en-GB and Mónica es-ES, `afconvert` to 22050 Hz mono 16 bit, quiet ends trimmed, a plain 44 byte header). The clips are committed (Linux has no `say`); `build_stadium.sh` packs them into `oly_stadium.pk3`. English titles that read badly aloud have spoken forms ("One hundred metre hurdles", "B F G tunnel race"); Spanish has every title.
+- **Checks:** `check.sh` runs `gen_announcer.py --check` (every phrase the game sends and every event has an English clip, and every phrase has a text) and checks the pk3 has the clips; `smoke.sh` checks each whole round announces its intro (`next_event ev_<event>`), practice, start and results, and that no announcement has a bad phrase.
+
+### Needs on Titan
+
+- Listen to both languages in a real round: the voices, the volume against the game, whether the queue's pace feels right (the intro's two phrases, the medal after "results"), and whether "foul" is too chatty in practice.
+

@@ -486,4 +486,158 @@ static ID_INLINE void CG_OlympicsRecordLine(const cgOlympicsBoard_t *b, const cg
                 (b->flags & CG_OLY_BOARD_UNVERIFIED) ? " (unverified)" : "");
 }
 
+/*
+O-48: the Olympics announcer. The server sends "olyann <phrase> [<phrase>...]"
+(g_gametype_olympics.c OLY_Announce); each phrase is a clip,
+sound/oly/announcer/<cg_olyAnnouncerLang>/<phrase>.wav (English when the
+language has no such clip, else silence). The cgame queues the phrases and
+plays one at a time on the announcer channel, so they never overlap; a
+phrase heard a moment ago, or already waiting, is dropped, and so is one that
+waited too long (old news). The countdown ("three", "two", "one", "go") is
+urgent: it clears what is still waiting, so it is never late.
+*/
+#define CG_OLY_ANN_QUEUE   8
+#define CG_OLY_ANN_TOKEN   32
+#define CG_OLY_ANN_MAX_AGE 4000   // ms a phrase may wait before it is dropped
+#define CG_OLY_ANN_REPEAT  2500   // ms within which the same phrase again is dropped
+#define CG_OLY_ANN_GAP     120    // ms of quiet between two phrases
+
+typedef struct {
+    char token[CG_OLY_ANN_QUEUE][CG_OLY_ANN_TOKEN];
+    int queued[CG_OLY_ANN_QUEUE];  // when each phrase came
+    int head, count;
+    int busyUntil;                 // the phrase playing ends then (plus the gap)
+    char last[CG_OLY_ANN_TOKEN];   // the last phrase taken in, and when
+    int lastTime;
+} cgOlyAnnQueue_t;
+
+// A phrase the server may name: [a-z0-9_], 1 to 31 characters (it becomes a file name).
+static ID_INLINE qboolean CG_OlyAnnValidToken(const char *t) {
+    int n;
+
+    for (n = 0; t[n]; n++) {
+        char c = t[n];
+
+        if (n >= CG_OLY_ANN_TOKEN - 1 || !((c >= 'a' && c <= 'z') || (c >= '0' && c <= '9') || c == '_')) {
+            return qfalse;
+        }
+    }
+    return n > 0;
+}
+
+static ID_INLINE qboolean CG_OlyAnnUrgent(const char *t) {
+    return !strcmp(t, "three") || !strcmp(t, "two") || !strcmp(t, "one") || !strcmp(t, "go");
+}
+
+// cg_olyAnnouncerLang as a directory name: its leading letters, lower case
+// ("es", "ES", "es_ES" -> "es"); "en" when it has fewer than 2 or more than 8.
+static ID_INLINE void CG_OlyAnnLang(const char *cvar, char *out, int size) {
+    char buf[16];
+    int n = 0;
+
+    while (cvar && n < (int)sizeof(buf) - 1 && ((cvar[n] >= 'a' && cvar[n] <= 'z') || (cvar[n] >= 'A' && cvar[n] <= 'Z'))) {
+        buf[n] = (char)(cvar[n] | 0x20);
+        n++;
+    }
+    buf[n] = '\0';
+    if (n < 2 || n > 8 || (cvar[n] >= 'a' && cvar[n] <= 'z') || (cvar[n] >= 'A' && cvar[n] <= 'Z')) {
+        Q_strncpyz(out, "en", size);
+    } else {
+        Q_strncpyz(out, buf, size);
+    }
+}
+
+// Takes a phrase in at time now; qfalse when it is dropped (invalid, a
+// repeat, or the queue is full).
+static ID_INLINE qboolean CG_OlyAnnPush(cgOlyAnnQueue_t *q, const char *t, int now) {
+    int i, k;
+
+    if (!CG_OlyAnnValidToken(t)) {
+        return qfalse;
+    }
+    if (!strcmp(q->last, t) && now - q->lastTime >= 0 && now - q->lastTime < CG_OLY_ANN_REPEAT) {
+        return qfalse;
+    }
+    if (CG_OlyAnnUrgent(t)) {
+        q->count = 0;  // the countdown is never late: what still waits is old news
+    }
+    for (i = 0; i < q->count; i++) {
+        if (!strcmp(q->token[(q->head + i) % CG_OLY_ANN_QUEUE], t)) {
+            return qfalse;
+        }
+    }
+    if (q->count >= CG_OLY_ANN_QUEUE) {
+        return qfalse;
+    }
+    k = (q->head + q->count) % CG_OLY_ANN_QUEUE;
+    Q_strncpyz(q->token[k], t, CG_OLY_ANN_TOKEN);
+    q->queued[k] = now;
+    q->count++;
+    Q_strncpyz(q->last, t, sizeof(q->last));
+    q->lastTime = now;
+    return qtrue;
+}
+
+// The phrase to play now, into out; qfalse while one plays or none waits.
+// The caller plays it and calls CG_OlyAnnPlaying with its length.
+static ID_INLINE qboolean CG_OlyAnnPop(cgOlyAnnQueue_t *q, int now, char *out, int size) {
+    if (q->busyUntil - now > 30000) {
+        q->busyUntil = now;  // the clock went back (a map restart, a demo)
+    }
+    while (q->count > 0 && now >= q->busyUntil) {
+        int k = q->head;
+
+        q->head = (q->head + 1) % CG_OLY_ANN_QUEUE;
+        q->count--;
+        if (now - q->queued[k] > CG_OLY_ANN_MAX_AGE || now - q->queued[k] < -1000) {
+            continue;  // waited too long
+        }
+        Q_strncpyz(out, q->token[k], size);
+        return qtrue;
+    }
+    return qfalse;
+}
+
+static ID_INLINE void CG_OlyAnnPlaying(cgOlyAnnQueue_t *q, int now, int msec) {
+    q->busyUntil = now + msec + CG_OLY_ANN_GAP;
+}
+
+static ID_INLINE int CG_OlyLE32(const unsigned char *p) {
+    return (int)((unsigned)p[0] | ((unsigned)p[1] << 8) | ((unsigned)p[2] << 16) | ((unsigned)p[3] << 24));
+}
+
+// How long a WAV plays, in ms, from its first len bytes (buf) and its size
+// (fileLen); -1 when it is no WAV this can read. A data chunk past the bytes
+// read is taken to run to the end of the file.
+static ID_INLINE int CG_OlyWavMsec(const unsigned char *buf, int len, int fileLen) {
+    int pos = 12, byteRate = 0;
+
+    if (len < 12 || memcmp(buf, "RIFF", 4) || memcmp(buf + 8, "WAVE", 4)) {
+        return -1;
+    }
+    while (pos + 8 <= len) {
+        int size = CG_OlyLE32(buf + pos + 4);
+
+        if (size < 0) {
+            return -1;
+        }
+        if (!memcmp(buf + pos, "fmt ", 4) && pos + 8 + 16 <= len) {
+            byteRate = CG_OlyLE32(buf + pos + 8 + 8);
+        } else if (!memcmp(buf + pos, "data", 4)) {
+            if (byteRate <= 0) {
+                return -1;
+            }
+            if (size > fileLen - pos - 8) {
+                size = fileLen - pos - 8;
+            }
+            return (int)((long long)size * 1000 / byteRate);
+        }
+        pos += 8 + size + (size & 1);
+    }
+    if (byteRate <= 0 || fileLen <= pos) {
+        return -1;
+    }
+    return (int)((long long)(fileLen - pos - 8) * 1000 / byteRate);
+}
+
 #endif
