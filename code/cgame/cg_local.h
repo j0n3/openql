@@ -2544,6 +2544,7 @@ qboolean CG_DrawOldScoreboard(void);
 void CG_DrawTourneyScoreboard(void);
 
 qboolean CG_ConsoleCommand(void);
+void CG_InitOlympicsCommands(void);
 void CG_InitConsoleCommands(void);
 void CG_ScoresDown_f(void);
 void CG_ClearChat(void);

@@ -23,6 +23,7 @@ vmCvar_t oly_practiceTime;
 vmCvar_t oly_landMarkTime;
 vmCvar_t oly_botPilot;
 vmCvar_t oly_botError;
+vmCvar_t oly_adminPassword;
 
 static const struct {
     vmCvar_t *vmCvar;
@@ -47,6 +48,9 @@ static const struct {
     {&oly_botPilot, "oly_botPilot", "1", CVAR_ARCHIVE},
     // scale of the bots' take-off error, which grows as their skill drops (0: every bot is perfect)
     {&oly_botError, "oly_botError", "1", CVAR_ARCHIVE},
+    // O-47: "oly_login <password>" with it makes a player an admin for the session
+    // (as addadmin, without writing access.txt); empty: no login
+    {&oly_adminPassword, "oly_adminPassword", "", 0},
 };
 
 // The rule cvars that key records, and the physics presets: g_olympics_physics.c
@@ -2062,6 +2066,38 @@ static void OLY_PublishCur(void) {
     }
 }
 
+// O-47: the events this map can run, space separated (oly_event lists them,
+// CS_OLY_EVENTS gives them to the console's completion)
+static void OLY_EventList(char *out, int size) {
+    int i;
+
+    out[0] = '\0';
+    for (i = 0; i < olyNumEvents; i++) {
+        if (OLY_EventAvailable(olyEvents[i])) {
+            Q_strcat(out, size, va("%s%s", out[0] ? " " : "", olyEvents[i]->name));
+        }
+    }
+}
+
+// CS_OLY_EVENTS, checked once a second: oly_place and oly_remove change what
+// the map can run, and the map's race course spawns after OLY_Init
+static char olyEventsSent[MAX_STRING_CHARS];
+static int olyEventsTime;
+
+static void OLY_PublishEvents(void) {
+    char list[MAX_STRING_CHARS];
+
+    if (olyEventsTime && level.time < olyEventsTime) {
+        return;
+    }
+    olyEventsTime = level.time + 1000;
+    OLY_EventList(list, sizeof(list));
+    if (strcmp(list, olyEventsSent)) {
+        Q_strncpyz(olyEventsSent, list, sizeof(olyEventsSent));
+        trap_SetConfigstring(CS_OLY_EVENTS, list);
+    }
+}
+
 /*
 ==============================================================================
 O-40: the Olympics scoreboard (olyboard, OLY_FormatBoardHeader in
@@ -2432,6 +2468,7 @@ void OLY_RunFrame(void) {
     OLY_ViewFrame();
     OLY_TargetsRunFrame();
     OLY_PublishCur();
+    OLY_PublishEvents();
 }
 
 /*
@@ -2505,6 +2542,9 @@ void OLY_Init(void) {
     // a map_restart keeps the configstrings: start from no event
     olyCurSent[0] = '\0';
     trap_SetConfigstring(CS_OLY_CUR, "");
+    olyEventsSent[0] = '\0';
+    olyEventsTime = 0;
+    trap_SetConfigstring(CS_OLY_EVENTS, "");
     if (!oly_enable.integer) {
         return;
     }
@@ -2842,6 +2882,93 @@ static void OLY_Cmd_Save(int clientNum) {
     }
 }
 
+char *ConcatArgs(int start);  // g_cmds.c
+
+// clientNum -1 prints to the server console
+static void OLY_Reply(int clientNum, const char *msg) {
+    if (clientNum < 0) {
+        G_Printf("%s\n", msg);
+    } else {
+        OLY_Print(clientNum, msg);
+    }
+}
+
+// O-47: oly_next and oly_event, from the server console (clientNum -1) or an
+// admin's client. One path for both: the checks, the change and the log line.
+static void OLY_AdminCommand(int clientNum, const char *cmd, const char *arg) {
+    char list[MAX_STRING_CHARS];
+    const olyEvent_t *ev;
+
+    if (clientNum >= 0) {
+        G_LogPrintf("OlyAdmin: %d \"%s^7\": %s%s%s\n", clientNum, level.clients[clientNum].pers.netname, cmd,
+                    arg[0] ? " " : "", arg);
+    }
+    if (!Q_stricmp(cmd, "oly_next")) {
+        if (level.intermissionTime || level.intermissionQueued) {
+            OLY_Reply(clientNum, "olympics: intermission, no phase to end");
+        } else if (level.timePauseBegin) {
+            OLY_Reply(clientNum, "olympics: the game is paused, unpause it first");
+        } else {
+            OLY_NextPhase();  // at once, not on the next frame
+            OLY_PublishCur();
+        }
+        return;
+    }
+    // oly_event: jump straight to an event; the current round ends without medals
+    OLY_EventList(list, sizeof(list));
+    if (!arg[0]) {
+        OLY_Reply(clientNum, va("oly_event <name>, events on this map: %s", list));
+        return;
+    }
+    ev = OLY_FindEvent(arg);
+    if (!ev || !OLY_EventAvailable(ev)) {
+        OLY_Reply(clientNum, va("usage: oly_event <name>; on this map: %s", list));
+        return;
+    }
+    if (oly.phase == OLY_PHASE_ACTIVE) {
+        OLY_EndRound(qfalse);
+    }
+    olyForcedEvent = ev;
+    OLY_StartIntro();
+    OLY_PublishCur();
+}
+
+// O-47: oly_login <password>, with oly_adminPassword set, makes the player an
+// admin for the session: privileges 2, as addadmin, but not saved in access.txt
+static void OLY_Cmd_Login(gentity_t *ent) {
+    char pass[MAX_TOKEN_CHARS];
+    int clientNum = ent - g_entities;
+    olyClient_t *oc = &olyClients[clientNum];
+
+    if (OLY_IsAdmin(ent)) {
+        OLY_Print(clientNum, "You are already an Olympics admin.");
+        return;
+    }
+    if (!oly_adminPassword.string[0]) {
+        OLY_Print(clientNum, "This server has no Olympics admin password (oly_adminPassword).");
+        return;
+    }
+    if (oc->loginWait && level.time < oc->loginWait) {
+        OLY_Print(clientNum, "Wait a moment before trying again.");
+        return;
+    }
+    trap_Argv(1, pass, sizeof(pass));
+    if (strcmp(pass, oly_adminPassword.string)) {
+        oc->loginWait = level.time + 2000;
+        G_LogPrintf("OlyAdmin: %d \"%s^7\" refused: wrong oly_login password\n", clientNum, ent->client->pers.netname);
+        OLY_Print(clientNum, "^1Wrong password.");
+        return;
+    }
+    ent->client->sess.privileges = 2;
+    trap_SendServerCommand(clientNum, va("priv %i", ent->client->sess.privileges));
+    G_LogPrintf("OlyAdmin: %d \"%s^7\" logged in with oly_login\n", clientNum, ent->client->pers.netname);
+    OLY_Print(clientNum, "You are an Olympics admin until you leave: oly_event, oly_next, oly_place, oly_remove, oly_save.");
+}
+
+static const char *const olyHelp =
+    "Olympics commands: oly_top [event], oly_pb [event], oly_rules [event], oly_reset, oly_stations, oly_help. "
+    "Admins: oly_event [name], oly_next, oly_place, oly_remove, oly_save; oly_login <password> to become one.";
+
 qboolean OLY_ClientCommand(gentity_t *ent, const char *cmd) {
     if (Q_stricmpn(cmd, "oly_", 4)) {
         return qfalse;
@@ -2874,9 +3001,23 @@ qboolean OLY_ClientCommand(gentity_t *ent, const char *cmd) {
         } else {
             OLY_Print(ent - g_entities, "Only admins can save Olympics stations.");
         }
+    } else if (!Q_stricmp(cmd, "oly_event") || !Q_stricmp(cmd, "oly_next")) {
+        // O-47: an admin's client runs them as the server console does
+        char arg[64];
+
+        trap_Argv(1, arg, sizeof(arg));
+        if (OLY_IsAdmin(ent)) {
+            OLY_AdminCommand(ent - g_entities, cmd, arg);
+        } else {
+            G_LogPrintf("OlyAdmin: %d \"%s^7\" refused: %s%s%s, not an admin\n", (int)(ent - g_entities),
+                        ent->client->pers.netname, cmd, arg[0] ? " " : "", arg);
+            OLY_Print(ent - g_entities, va("Only admins can run %s. An admin is the listen server's host, an "
+                                           "admin in access.txt, or a player who ran oly_login <password>.", cmd));
+        }
+    } else if (!Q_stricmp(cmd, "oly_login")) {
+        OLY_Cmd_Login(ent);
     } else {
-        OLY_Print(ent - g_entities, "Olympics commands: oly_top [event], oly_pb [event], oly_rules [event], oly_reset, oly_stations. "
-                                    "Admins: oly_place, oly_remove, oly_save");
+        OLY_Print(ent - g_entities, olyHelp);
     }
     return qtrue;
 }
@@ -2895,47 +3036,32 @@ qboolean OLY_ConsoleCommand(const char *cmd) {
         }
         return qtrue;
     }
-    if (!Q_stricmp(cmd, "oly_next")) {
-        if (!OLY_Enabled()) {
-            G_Printf("olympics is not enabled\n");
-        } else if (level.intermissionTime || level.intermissionQueued) {
-            G_Printf("olympics: intermission, no phase to end\n");
-        } else if (level.timePauseBegin) {
-            G_Printf("olympics: the game is paused, unpause it first\n");
-        } else {
-            OLY_NextPhase();  // at once, not on the next frame
-            OLY_PublishCur();
-        }
-        return qtrue;
-    }
-    if (!Q_stricmp(cmd, "oly_event")) {
-        // jump straight to an event: the current round ends without medals
+    if (!Q_stricmp(cmd, "oly_next") || !Q_stricmp(cmd, "oly_event")) {
         char arg[64];
-        const olyEvent_t *ev;
-        int i;
 
         if (!OLY_Enabled()) {
             G_Printf("olympics is not enabled\n");
             return qtrue;
         }
         trap_Argv(1, arg, sizeof(arg));
-        ev = OLY_FindEvent(arg);
-        if (!ev || !OLY_EventAvailable(ev)) {
-            G_Printf("usage: oly_event <name>; on this map:");
-            for (i = 0; i < olyNumEvents; i++) {
-                if (OLY_EventAvailable(olyEvents[i])) {
-                    G_Printf(" %s", olyEvents[i]->name);
-                }
-            }
-            G_Printf("\n");
+        OLY_AdminCommand(-1, cmd, arg);
+        return qtrue;
+    }
+    if (!Q_stricmp(cmd, "oly_botcmd")) {
+        // O-47, for the smoke test: a bot runs a client command, through the
+        // path a player's command takes (oly_botcmd <clientNum> <command...>)
+        char num[16];
+        int clientNum;
+
+        trap_Argv(1, num, sizeof(num));
+        clientNum = atoi(num);
+        if (trap_Argc() < 3 || clientNum < 0 || clientNum >= level.maxclients ||
+            g_entities[clientNum].client == NULL || g_entities[clientNum].client->pers.connected != CON_CONNECTED ||
+            !(g_entities[clientNum].r.svFlags & SVF_BOT)) {
+            G_Printf("usage: oly_botcmd <bot's client number> <command...>\n");
             return qtrue;
         }
-        if (oly.phase == OLY_PHASE_ACTIVE) {
-            OLY_EndRound(qfalse);
-        }
-        olyForcedEvent = ev;
-        OLY_StartIntro();
-        OLY_PublishCur();
+        trap_EA_Command(clientNum, (char *)ConcatArgs(2));
         return qtrue;
     }
     if (!Q_stricmp(cmd, "oly_board")) {

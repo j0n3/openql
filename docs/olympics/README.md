@@ -34,13 +34,15 @@ Arrancar, parar, mandarle comandos y actualizar la instalación: [SERVER.md](SER
 
 ### Saltar directamente a una prueba
 
-En la consola del servidor (en una partida local vale tu propia consola):
+En la consola del servidor, o en la de cualquier jugador administrador (en una partida local vale tu propia consola):
 
 ```
 oly_event padjump
 ```
 
-Sin nombre, `oly_event` lista las pruebas disponibles en el mapa.
+Sin nombre, `oly_event` lista las pruebas disponibles en el mapa; en la consola del juego el tabulador completa su nombre.
+
+Para que un jugador sea administrador sin rcon (O-47), pon una contraseña en el servidor (`set oly_adminPassword <clave>`, p. ej. en `server.cfg`) y que el jugador escriba en su consola `oly_login <clave>`. Lo es hasta que se va del servidor. El jugador del servidor local (listen server) y los admins de `access.txt` ya lo son sin login.
 
 ![Lista de pruebas en la consola](img/19-console-events.jpg)
 
@@ -369,6 +371,8 @@ Una explanada de césped con una parcela por familia de pruebas nuevas, de oeste
 | `oly_rules [prueba]` | Las reglas completas (y la técnica, si la prueba la explica) en tu chat. |
 | `oly_reset` | Te devuelve a la salida. No funciona durante tandas ni eliminación. |
 | `oly_stations` | Lista las estaciones de pruebas del mapa. |
+| `oly_help` | Lista los comandos de las Olimpiadas. |
+| `oly_login <clave>` | Te hace administrador hasta que te vayas, si la clave es `oly_adminPassword` (O-47). Tras una clave mala hay que esperar 2 s. |
 
 **Consola del servidor** (o tu consola, si juegas en local)
 
@@ -379,11 +383,14 @@ Una explanada de césped con una parcela por familia de pruebas nuevas, de oeste
 | `oly_status` | Fase, prueba, clave de récords, tiempo restante y número de marcas; con la vista en solitario (O-39), `view solo` y cuántos jugadores están ocultos. En otra línea, lo que tienen los clientes (`olympics: oly_cur "<configstring>" at <hora del servidor>`, con el final de la fase, O-40). |
 | `oly_board` | La clasificación que recibe un cliente al pulsar TAB, tal como se manda (`olympics: board "..."`, O-40). |
 | `oly_save` | Guarda las estaciones del mapa. |
+| `oly_botcmd <n> <comando>` | El bot con número de cliente `n` ejecuta el comando como si lo escribiera un jugador (lo usa `smoke.sh` para probar O-47). |
 
-**Administradores** (jugador local o privilegios ≥ 2)
+**Administradores** (jugador local, privilegios ≥ 2 en `access.txt`, o quien hizo `oly_login`), desde su consola
 
 | Comando | Qué hace |
 |---|---|
+| `oly_event [prueba]` | Como en la consola del servidor. Sin prueba, lista las del mapa. |
+| `oly_next` | Como en la consola del servidor. |
 | `oly_place <prueba> start` | Pone la salida donde estás, mirando hacia donde miras. |
 | `oly_place <prueba> <línea\|puerta\|meta>` | Pone el segundo punto de la estación. |
 | `oly_place <prueba> width <u>` | Medio ancho de la línea (de 16 a 2048). |
@@ -409,6 +416,7 @@ En `oly_stadium` todas las estaciones vienen ya en el pk3. Solo hay que colocarl
 | `oly_requireSteamAuth` | 1 | 1: solo se guardan las marcas con SteamID verificado. 0: las demás se guardan aparte, como no verificadas. |
 | `oly_strafeTime` | 5 | Segundos de la prueba `strafe`. |
 | `oly_runUp` | 256 | Carrerilla máxima del salto de longitud en mapas sin estación. |
+| `oly_adminPassword` | (vacía) | Clave de `oly_login` para hacerse administrador de las Olimpiadas (O-47). Vacía: nadie puede usar `oly_login`. No se guarda en la configuración. |
 | `oly_botPilot` | 1 | Los bots corren las pruebas que saben hacer (salto de longitud, también sin estación, salto con jump pad, contrarreloj, vallas y sprint) con las mismas reglas que los jugadores. 0: se quedan quietos. |
 | `oly_botError` | 1 | Escala del error de batida de los bots, mayor cuanto menor es su nivel: en el salto de longitud un bot de nivel 1 bate hasta 2 m antes de la línea (nunca después, así que no hace nulos) y uno de nivel 5 hasta 0,4 m. En las vallas el error va hacia los dos lados, pero siempre deja pasar la valla. 0: todos los bots baten perfecto. |
 | `oly_physics` | `cpm` | Física de todas las pruebas: `vq3` (Quake 3 vanilla) o `cpm` (CPM hasta donde llega la física PQL de Quake Live). Se aplica al cargar el mapa: pone los `pmove_*` y el cohete, el plasma y la granada del preset y los devuelve a su valor al cambiar de mapa. Sale en el serverinfo, en el HUD, en el banner de la intro y en el menú de unirse. Detalles en `docs/olympics/BACKLOG.md` (O-26). |

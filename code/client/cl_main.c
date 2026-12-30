@@ -771,6 +771,24 @@ static void CL_CompleteAddbot(char* args, int argNum) {
 
 static void CL_CompletePlayerName(char* args, int argNum);
 
+// O-47: an Olympics event, from the ones the server says this map can run
+// (CS_OLY_EVENTS, space separated)
+static void CL_CompleteOlyEvent(char* args, int argNum) {
+    static char list[MAX_STRING_CHARS];
+    static const char* names[MAX_COMPLETION_NAMES];
+    char* p;
+    int count = 0;
+
+    if (argNum != 2) {
+        return;
+    }
+    Q_strncpyz(list, cl.gameState.stringData + cl.gameState.stringOffsets[CS_OLY_EVENTS], sizeof(list));
+    for (p = strtok(list, " "); p && count < (int)ARRAY_LEN(names); p = strtok(NULL, " ")) {
+        names[count++] = p;
+    }
+    Field_CompleteList(names, count);
+}
+
 void CL_SetCgameCommandCompletion(const char* cmdName) {
     static const char* byPlayer[] = {
         "addadmin", "addmod", "addscore", "ban", "demote", "follow", "mute", "tell", "tempban", "unmute"
@@ -784,6 +802,11 @@ void CL_SetCgameCommandCompletion(const char* cmdName) {
     }
     if (!Q_stricmp(cmdName, "addbot")) {
         Cmd_SetCommandCompletionFunc(cmdName, CL_CompleteAddbot);
+        return;
+    }
+    if (!Q_stricmp(cmdName, "oly_event") || !Q_stricmp(cmdName, "oly_top") || !Q_stricmp(cmdName, "oly_pb") ||
+        !Q_stricmp(cmdName, "oly_rules")) {
+        Cmd_SetCommandCompletionFunc(cmdName, CL_CompleteOlyEvent);
         return;
     }
     for (i = 0; i < ARRAY_LEN(byGame); i++) {
