@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="64" height="64" role="img" aria-label="OpenQL">
+<defs>
+<linearGradient id="tf" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#5cb7ff"/><stop offset=".46" stop-color="#309bff"/><stop offset="1" stop-color="#0b6dc9"/></linearGradient>
+<linearGradient id="tg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff" stop-opacity=".3"/><stop offset=".5" stop-color="#fff" stop-opacity="0"/><stop offset=".62" stop-color="#000" stop-opacity="0"/><stop offset="1" stop-color="#000" stop-opacity=".22"/></linearGradient>
+</defs>
+<rect width="64" height="64" rx="16" fill="url(#tf)"/>
+<rect width="64" height="64" rx="16" fill="url(#tg)"/>
+<rect x=".75" y=".75" width="62.5" height="62.5" rx="15.25" fill="none" stroke="#fff" stroke-opacity=".18" stroke-width="1.5"/>
+<rect x=".25" y=".25" width="63.5" height="63.5" rx="15.75" fill="none" stroke="#000" stroke-opacity=".25" stroke-width=".5"/>
+<path transform="translate(17.985 14.440) scale(0.25252)" d="M42 2 0 40v34l46 46v-20L21 72V42zM69 2l42 38v34l-46 46v-20l25-28V42zM55.5 56 64 82l-2 38-6.5 26-6.5-26-2-38z" fill="#000" fill-opacity=".35"/>
+<path transform="translate(17.985 13.440) scale(0.25252)" d="M42 2 0 40v34l46 46v-20L21 72V42zM69 2l42 38v34l-46 46v-20l25-28V42zM55.5 56 64 82l-2 38-6.5 26-6.5-26-2-38z" fill="#fff"/>
+</svg>

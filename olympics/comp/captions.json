@@ -5,7 +5,7 @@
    "id": "title",
    "kind": "title",
    "text": "Olympics",
-   "sub": "A new game mode for OpenQL"
+   "sub": "A new game mode"
   },
   {
    "id": "zone-track",
@@ -438,7 +438,8 @@
   {
    "id": "end",
    "kind": "end",
-   "text": "and more still coming..."
+   "text": "And more still coming\u2026"
   }
- ]
+ ],
+ "brand": "OpenQL v2 (openql-broadcast assets/brand, commit 28d64e6): Geist, light plates, white lockup on dark"
 }
