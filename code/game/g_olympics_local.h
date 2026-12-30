@@ -14,6 +14,7 @@
 #include "g_local.h"
 #include "g_olympics.h"
 #include "g_olympics_marks.h"
+#include "g_olympics_fair.h"
 
 #define OLY_MAX_ENTRIES   128
 #define OLY_MAX_PLAYLIST  64
@@ -329,6 +330,10 @@ void OLY_Eliminate(gentity_t *ent, olyClient_t *oc);
 void OLY_BotBackToStart(gentity_t *ent, olyClient_t *oc);
 float OLY_BotErr(gentity_t *ent, olyClient_t *oc, float maxErr, qboolean oneWay);
 const olyEvent_t *OLY_FindEvent(const char *name);
+// O-53
+int OLY_NumEvents(void);
+const olyEvent_t *OLY_EventAt(int i);
+void OLY_EventKeyNow(const olyEvent_t *ev, char *key, int size);
 // O-33
 int OLY_EventPB(int clientNum, const olyEvent_t *ev);
 const olyEvent_t *OLY_ComboLeg(const olyEvent_t *combo, int leg);
@@ -396,5 +401,18 @@ void OLY_ComboStart(void);
 void OLY_ComboLegResults(const olyEntry_t *ranked, int n);
 void OLY_ComboFinalMarks(void);
 void OLY_TeamsClear(void);
+
+// g_olympics_fair.c (O-53): flags, run logs, the replay, oly_review
+extern vmCvar_t oly_testMarks;
+extern vmCvar_t oly_testFlag;
+extern vmCvar_t oly_runLogs;
+void OLYF_RegisterCvars(void);
+void OLYF_UpdateCvars(void);
+void OLYF_Init(void);
+void OLYF_ClientGone(int clientNum);
+void OLYF_RunFrame(void);
+int OLYF_MarkFlags(int clientNum, olyPool_t pool, int score, float stationLength);
+void OLYF_SaveRun(int clientNum, olyPool_t pool, uint64_t id, const char *key, int score, int flags);
+void OLYF_ReviewCommand(int clientNum);
 
 #endif

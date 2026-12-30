@@ -63,6 +63,9 @@ static const olyPhysCvar_t olyPhysVQ3[] = {
     {"pmove_SlickAccelSpeed", "0"},
     {"pmove_WaterSwimScale", "0.5"},
     {"pmove_WaterWadeScale", "0.7"},
+    // O-53: fixed 8 ms movement steps, the same for every client's frame rate
+    {"pmove_fixed", "1"},
+    {"pmove_msec", "8"},
     {"g_knockback", "1000"},
     {"g_knockback_rl", "1"},
     {"g_knockback_rl_self", "1"},
@@ -127,6 +130,9 @@ static const olyPhysCvar_t olyPhysCPM[] = {
     {"pmove_SlickAccelSpeed", "0"},
     {"pmove_WaterSwimScale", "0.5"},
     {"pmove_WaterWadeScale", "0.7"},
+    // O-53: fixed 8 ms movement steps, the same for every client's frame rate
+    {"pmove_fixed", "1"},
+    {"pmove_msec", "8"},
     {"g_knockback", "1000"},
     {"g_knockback_rl", "1.10"},
     {"g_knockback_rl_self", "1.10"},
@@ -175,6 +181,9 @@ static const char *const olyRuleCvars[] = {
     "g_knockback_pg", "g_knockback_pg_self", "g_splashdamage_pg", "g_splashradius_pg", "g_velocity_pg",
     "weapon_reload_pg", "g_knockback_gl", "g_splashdamage_gl", "g_splashradius_gl", "g_velocity_gl",
     "weapon_reload_gl",
+    // O-53: fixed-step movement (every key changed with it: older marks are
+    // not comparable, and are not migrated)
+    "pmove_fixed", "pmove_msec",
 };
 
 #define OLY_NUM_RULES ((int)(sizeof(olyRuleCvars) / sizeof(olyRuleCvars[0])))
@@ -191,12 +200,13 @@ static const char *const olyRoundRuleCvars[] = {
 #define OLY_NUM_ROUND_RULES ((int)(sizeof(olyRoundRuleCvars) / sizeof(olyRoundRuleCvars[0])))
 #define OLY_RULES_LEGACY 46  // olyRuleCvars up to oly_strafeTime: before O-26
 #define OLY_RULES_O26 47     // up to g_splashdamage_rl: O-26 to O-35
+#define OLY_RULES_O35 58     // up to weapon_reload_gl: O-35 to O-53
 
 // Whether a rule cvar is one O-35 added (plasma gun and grenade launcher).
 static ID_INLINE qboolean OLY_WeaponRule(const char *cvar) {
     int i;
 
-    for (i = OLY_RULES_O26; cvar && i < OLY_NUM_RULES; i++) {
+    for (i = OLY_RULES_O26; cvar && i < OLY_RULES_O35; i++) {
         if (!Q_stricmp(cvar, olyRuleCvars[i])) {
             return qtrue;
         }

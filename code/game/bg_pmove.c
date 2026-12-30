@@ -87,6 +87,15 @@ float pm_velocityGH = 800.0f;
 // velocity). 0, the default, is Quake Live's slick.
 float pm_slickAccel = 0.0f;
 float pm_slickAccelSpeed = 0.0f;
+// O-53: fixed-step movement. When pm_fixedMsec is above 0 (pmove_fixed 1,
+// pmove_msec), Pmove moves the player in slices of exactly that many ms on a
+// grid of command times (multiples of pm_fixedMsec), whatever the spacing of
+// the client's commands: a command's time is rounded up to the grid, each
+// slice runs with the command as the client sent it, and a command that ends
+// on the grid point already reached moves nothing. The same input then gives
+// the same movement at 60, 125, 250 or 333 fps. 0, the default, is Quake
+// Live's: one slice per command (split above 66 ms).
+int pm_fixedMsec = 0;
 
 int c_pmove = 0;
 
@@ -128,6 +137,22 @@ void PM_SetCrouchSlide(int value)                     { pm_crouchSlide = value; 
 void PM_SetVelocityGH(float value)                    { pm_velocityGH = value; }
 void PM_SetSlickAccel(float value)                    { pm_slickAccel = value; }
 void PM_SetSlickAccelSpeed(float value)               { pm_slickAccelSpeed = value; }
+void PM_SetFixedMsec(int value)                       { pm_fixedMsec = value > 0 ? (value > 66 ? 66 : value) : 0; }
+int PM_FixedMsec(void)                                { return pm_fixedMsec; }
+
+// O-53: a command time on the fixed-step grid (rounded up), or as it is when
+// the steps are not fixed.
+int PM_FixedTime(int serverTime) {
+    int m = pm_fixedMsec;
+
+    if (m <= 0) {
+        return serverTime;
+    }
+    if (serverTime >= 0) {
+        return ((serverTime + m - 1) / m) * m;
+    }
+    return -((-serverTime) / m) * m;
+}
 
 void PM_SetMovementConfig(void) {
     if (pm->ps->pm_flags & PMF_PROMODE) {
@@ -2013,6 +2038,13 @@ postMovement:
     PM_WaterEvents();
 }
 
+// How far a time is past the last point of the fixed-step grid (0 on it).
+static int PM_FixedOffset(int time) {
+    int r = time % pm_fixedMsec;
+
+    return r < 0 ? r + pm_fixedMsec : r;
+}
+
 void Pmove(pmove_t* pmove) {
     int finalTime;
 
@@ -2027,6 +2059,24 @@ void Pmove(pmove_t* pmove) {
     }
 
     pmove->ps->pmove_framecount = (pmove->ps->pmove_framecount + 1) & ((1 << PS_PMOVEFRAMECOUNTBITS) - 1);
+
+    if (pm_fixedMsec > 0) {
+        // O-53: slices of pm_fixedMsec on the grid, each with the command as
+        // sent (PmoveSingle changes its copy: talk, jump held...), so a slow
+        // client's command moves exactly as a fast client sending it again
+        usercmd_t sent = pmove->cmd;
+
+        finalTime = PM_FixedTime(finalTime);
+        while (pmove->ps->commandTime < finalTime) {
+            int msec = pm_fixedMsec - PM_FixedOffset(pmove->ps->commandTime);
+
+            pmove->cmd = sent;
+            pmove->cmd.serverTime = pmove->ps->commandTime + msec;
+            PmoveSingle(pmove);
+        }
+        pmove->cmd.serverTime = finalTime;
+        return;
+    }
 
     while (pmove->ps->commandTime != finalTime) {
         int msec;

@@ -803,6 +803,9 @@ void PM_SetDoubleJump(int value);
 void PM_SetCrouchSlide(int value);
 void PM_SetSlickAccel(float value);
 void PM_SetSlickAccelSpeed(float value);
+void PM_SetFixedMsec(int value);  // O-53: fixed-step movement (pmove_fixed, pmove_msec); 0: off
+int PM_FixedMsec(void);
+int PM_FixedTime(int serverTime);
 void PM_SetVelocityGH(float value);
 void PM_SetMovementConfig(void);
 

@@ -310,6 +310,7 @@ static ID_INLINE int CG_OlympicsCountdown(const cgOlympicsCur_t *cur, int now, c
 #define CG_OLY_BOARD_LEGS   5
 #define CG_OLY_BOARD_TEAMS      1  // a team event: rows have their team; no PBs
 #define CG_OLY_BOARD_UNVERIFIED 2  // the record is from the unverified stores
+#define CG_OLY_BOARD_REVIEW     4  // O-53: the record is under review
 #define CG_OLY_NO_MARK 0x7fffffff
 
 typedef struct {
@@ -467,7 +468,8 @@ static ID_INLINE void CG_OlympicsMarkHeading(const cgOlympicsCur_t *cur, char *b
 }
 
 // The record line under the scoreboard's title: "Record 8.12 m  Ann",
-// "Record 8.12 m  Ann (unverified)", or "No record yet" (empty in a team
+// "Record 8.12 m  Ann (unverified)", "... (under review)" when flagged
+// (O-53), or "No record yet" (empty in a team
 // event, which keeps none).
 static ID_INLINE void CG_OlympicsRecordLine(const cgOlympicsBoard_t *b, const cgOlympicsCur_t *cur, char *buf,
                                             int size) {
@@ -482,8 +484,9 @@ static ID_INLINE void CG_OlympicsRecordLine(const cgOlympicsBoard_t *b, const cg
         return;
     }
     CG_OlympicsFormatCurMark(b->record, cur, mark, sizeof(mark));
-    Com_sprintf(buf, size, "Record %s  %s^7%s", mark, b->recordName,
-                (b->flags & CG_OLY_BOARD_UNVERIFIED) ? " (unverified)" : "");
+    Com_sprintf(buf, size, "Record %s  %s^7%s%s", mark, b->recordName,
+                (b->flags & CG_OLY_BOARD_UNVERIFIED) ? " (unverified)" : "",
+                (b->flags & CG_OLY_BOARD_REVIEW) ? " ^3(under review)" : "");
 }
 
 /*

@@ -115,7 +115,7 @@ Con `OLY_RCON` puesto también vale rcon desde el juego: `/rconpassword <clave>`
 │       ├── cgame/qagame .so
 │       ├── olympics-server.cfg, olympics-server.pipe
 │       ├── qconsole.log, olympics-games.log
-│       └── olympics/         récords: players/ y unverified/players/
+│       └── olympics/         récords: players/, unverified/players/, unverified/guid/ y runs/ (O-53)
 └── backup-AAAA-MM-DD[x]/     copia de lo sustituido en cada actualización
 ```
 
@@ -154,3 +154,22 @@ En Titan el árbol de compilación es `/home/j0n3/src/j0n3/openql-olympics`, un 
 8. **Arrancar** el servidor (§1) y comprobar en el log que escucha en el puerto, que `sv_master` es 0 y que aparecen `olympics: N stations` y `N events checked, 0 with bad texts`.
 
 Para volver atrás: parar el servidor, copiar encima el contenido de la última `backup-*` y arrancar.
+
+---
+
+## 5. Juego limpio y revisión de marcas (O-53)
+
+- **`oly_requireSteamAuth 1` en todo servidor público.** Con 0 se guardan marcas de SteamID sin comprobar (`unverified/`); con o sin él, los jugadores sin Steam van a `unverified/guid/` por su `cl_guid`, que es falsificable. Los tres almacenes nunca se mezclan, y las tablas marcan los no verificados. 0 solo tiene sentido en una LAN o en Titan sin Steam.
+- **Nada se rechaza solo.** Una marca rara se guarda con señales y sale «(under review)» en las tablas hasta que un admin la revisa. Desde la pipe o la consola:
+  ```sh
+  printf 'oly_review list\n'                   > …/olympics-server.pipe   # todo lo que está en revisión
+  printf 'oly_review list longjump\n'          > …/olympics-server.pipe   # la tabla entera, con señales
+  printf 'oly_review ok longjump 1\n'          > …/olympics-server.pipe   # la marca 1 está bien
+  printf 'oly_review reject longjump 1\n'      > …/olympics-server.pipe   # apartarla (no se borra)
+  printf 'oly_review rejected longjump\n'      > …/olympics-server.pipe   # las apartadas, numeradas
+  printf 'oly_review restore longjump 1\n'     > …/olympics-server.pipe   # devolver la apartada número 1
+  ```
+  Al final se puede añadir el almacén: `verified`, `unverified` o `guid` (por defecto, el del servidor según `oly_requireSteamAuth`). Un admin en el juego usa lo mismo desde su consola. Cada acción queda en `qconsole.log` como `OlyReview: …`; las señales y su significado están en el [README, Juego limpio](README.md#juego-limpio-o-53).
+- **Registros de carreras:** `server-home/baseq3/olympics/runs/<almacén>/<clave>/<id>.run` (64 KB como mucho cada uno, uno por jugador y clave: el de su mejor marca). Sirven para mirar cómo se hizo una marca; el servidor ya los reproduce solo. `oly_runLogs 0` los desactiva.
+- **Al instalar esta versión (O-53) se pueden borrar los récords.** La física pasa a pasos fijos de 8 ms y la huella de todas las claves cambia: las marcas de antes no se comparan con las nuevas y se quedarían en los ficheros sin salir en ninguna tabla. Con el servidor parado y después de la copia de seguridad (§4, paso 5), se puede vaciar `server-home/baseq3/olympics/` salvo `maps/` (si hay estaciones propias): `players/`, `unverified/` y `runs/`. El juego nunca borra ficheros de récords por su cuenta.
+

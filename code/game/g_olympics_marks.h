@@ -1698,7 +1698,8 @@ static ID_INLINE qboolean OLY_ArmorDecays(qboolean attempt, int armor, int loado
 // while nobody holds TAB. The board, fields split by backslashes:
 //   1\flags\record\recordName\legs\curLeg\row\row...
 // flags: OLY_BOARD_TEAMS (a team event: rows have their team, there are no
-// PBs) and OLY_BOARD_UNVERIFIED (the record is from the unverified stores).
+// PBs), OLY_BOARD_UNVERIFIED (the record is from the unverified stores) and
+// OLY_BOARD_REVIEW (O-53: the record is under review).
 // record: the server record in thousandths, or "-". legs: a combined
 // event's legs (each row then has that many points), 0 for none; curLeg the
 // one under way (0-based; legs at the combined event's own podium).
@@ -1714,6 +1715,7 @@ static ID_INLINE qboolean OLY_ArmorDecays(qboolean attempt, int armor, int loado
 #define OLY_BOARD_MAX_LEGS   5
 #define OLY_BOARD_TEAMS      1
 #define OLY_BOARD_UNVERIFIED 2
+#define OLY_BOARD_REVIEW     4  // O-53: the record is flagged, under review (oly_review)
 #define OLY_BOARD_SIZE       1000
 
 typedef struct {

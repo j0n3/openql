@@ -89,6 +89,28 @@ cc tests/olympics_hud_regression.c "$b"/qcommon/q_shared.o "$b"/qcommon/q_math.o
 build/olympics-hud-test > "$log/hud.log" 2>&1 ||
     { tail -20 "$log/hud.log"; echo "FAIL: hud regression"; exit 1; }
 
+echo "== fixed-step physics regression"
+# O-53: the same input moves the same at 60, 125, 250 and 333 fps
+cc -DQAGAME -O2 -Icode/game tests/olympics_fixedstep_regression.c code/game/bg_pmove.c code/game/bg_slidemove.c \
+    code/game/bg_misc.c code/qcommon/q_math.c code/qcommon/q_shared.c -lm -o build/olympics-fixedstep-test \
+    > "$log/fixedstep-build.log" 2>&1 ||
+    { tail -20 "$log/fixedstep-build.log"; echo "FAIL: fixed-step regression build"; exit 1; }
+build/olympics-fixedstep-test > "$log/fixedstep.log" 2>&1 ||
+    { tail -30 "$log/fixedstep.log"; echo "FAIL: fixed-step regression"; exit 1; }
+grep -E "^(vq3|cpm) +(strafe|longjump) " "$log/fixedstep.log" | sed 's/^/  /'
+
+echo "== fair play regression"
+# O-53: run logs (and malformed ones), flag thresholds, oly_review's arguments;
+# with the address and undefined sanitizers where the compiler has them
+fair_src="tests/olympics_fair_regression.c code/game/g_olympics_runlog.c code/qcommon/q_shared.c code/qcommon/q_math.c"
+# shellcheck disable=SC2086
+cc -DQAGAME -g -fsanitize=address,undefined $fair_src -lm -o build/olympics-fair-test > "$log/fair-build.log" 2>&1 ||
+    cc -DQAGAME -g $fair_src -lm -o build/olympics-fair-test > "$log/fair-build.log" 2>&1 ||
+    { tail -20 "$log/fair-build.log"; echo "FAIL: fair play regression build"; exit 1; }
+build/olympics-fair-test > "$log/fair.log" 2>&1 ||
+    { tail -20 "$log/fair.log"; echo "FAIL: fair play regression"; exit 1; }
+grep -E "^fuzz:" "$log/fair.log" | sed 's/^/  /'
+
 echo "== announcer clips"
 # O-48: every phrase the game sends, and every event's title, has an English clip
 python3 misc/olympics/announcer/gen_announcer.py --check > "$log/announcer.log" 2>&1 ||
