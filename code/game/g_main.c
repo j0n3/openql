@@ -466,6 +466,8 @@ vmCvar_t pmove_WeaponRaiseTime;
 vmCvar_t pmove_NoPlayerClip;
 vmCvar_t pmove_DoubleJump;
 vmCvar_t pmove_CrouchSlide;
+vmCvar_t pmove_SlickAccel;
+vmCvar_t pmove_SlickAccelSpeed;
 vmCvar_t pmove_VelocityGH;
 
 static qboolean pmoveInfoDirty = qtrue;
@@ -543,6 +545,8 @@ static void OnChangedPmoveWeaponRaiseTime(void)        { PM_SetWeaponRaiseTime(p
 static void OnChangedPmoveNoPlayerClip(void)           { PM_SetNoPlayerClip(pmove_NoPlayerClip.integer); pmoveInfoDirty = qtrue; }
 static void OnChangedPmoveDoubleJump(void)             { PM_SetDoubleJump(pmove_DoubleJump.integer); pmoveInfoDirty = qtrue; }
 static void OnChangedPmoveCrouchSlide(void)            { PM_SetCrouchSlide(pmove_CrouchSlide.integer); pmoveInfoDirty = qtrue; }
+static void OnChangedPmoveSlickAccel(void)             { PM_SetSlickAccel(pmove_SlickAccel.value); pmoveInfoDirty = qtrue; }
+static void OnChangedPmoveSlickAccelSpeed(void)        { PM_SetSlickAccelSpeed(pmove_SlickAccelSpeed.value); pmoveInfoDirty = qtrue; }
 static void OnChangedPmoveVelocityGH(void)             { PM_SetVelocityGH(pmove_VelocityGH.value); pmoveInfoDirty = qtrue; }
 
 static void OnChangedWeaponReloadMG(void)   { BG_SetWeaponReload(WP_MACHINEGUN, weapon_reload_mg.integer); }
@@ -805,6 +809,9 @@ static cvarTable_t gameCvarTable[] = {
     {&pmove_NoPlayerClip, "pmove_noPlayerClip", "0", CVAR_GAMERULE | CVAR_GAMERULE_REPL | CVAR_GAMERULE_PMOVE, 0, OnChangedPmoveNoPlayerClip},
     {&pmove_DoubleJump, "pmove_DoubleJump", "0", CVAR_GAMERULE, 0, OnChangedPmoveDoubleJump},
     {&pmove_CrouchSlide, "pmove_CrouchSlide", "0", CVAR_GAMERULE, 0, OnChangedPmoveCrouchSlide},
+    // O-44b: a slide floor's acceleration (bg_pmove.c pm_slickAccel); 0: Quake Live's slick
+    {&pmove_SlickAccel, "pmove_SlickAccel", "0", CVAR_GAMERULE | CVAR_GAMERULE_PMOVE, 0, OnChangedPmoveSlickAccel},
+    {&pmove_SlickAccelSpeed, "pmove_SlickAccelSpeed", "0", CVAR_GAMERULE | CVAR_GAMERULE_PMOVE, 0, OnChangedPmoveSlickAccelSpeed},
     {&pmove_VelocityGH, "pmove_velocity_gh", "800", CVAR_GAMERULE | CVAR_GAMERULE_REPL | CVAR_GAMERULE_PMOVE, 0, OnChangedPmoveVelocityGH},
 
     {&g_forceDmgThroughSurface, "g_forceDmgThroughSurface", "0", CVAR_GAMERULE, 0, NULL},
@@ -1448,6 +1455,8 @@ static const replicatedCvar_t pmoveInfoCvars[] = {
     {"pmove_noPlayerClip", &pmove_NoPlayerClip},
     {"pmove_RampJump", &pmove_RampJump},
     {"pmove_RampJumpScale", &pmove_RampJumpScale},
+    {"pmove_SlickAccel", &pmove_SlickAccel},
+    {"pmove_SlickAccelSpeed", &pmove_SlickAccelSpeed},
     {"pmove_StepHeight", &pmove_StepHeight},
     {"pmove_StepJump", &pmove_StepJump},
     {"pmove_StepJumpVelocity", &pmove_StepJumpVelocity},

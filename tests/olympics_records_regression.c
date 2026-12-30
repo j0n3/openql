@@ -259,6 +259,16 @@ static void TestPhysics(void) {
 
             for (r = 0; r < OLY_NUM_RULES && Q_stricmp(name, olyRuleCvars[r]); r++) {
             }
+            if (r == OLY_NUM_RULES) {
+                // O-44b: or a round rule, which the presets pin to 0
+                int k;
+
+                for (k = 0; k < OLY_NUM_ROUND_RULES && Q_stricmp(name, olyRoundRuleCvars[k]); k++) {
+                }
+                if (k < OLY_NUM_ROUND_RULES && !strcmp(olyPhysicsList[p].cvars[i].value, "0")) {
+                    continue;
+                }
+            }
             if (r == OLY_NUM_RULES && strcmp(name, "g_knockback_rl") && strcmp(name, "g_knockback_z")) {
                 fprintf(stderr, "FAILED preset %s sets %s, which is not in the record rules\n",
                         olyPhysicsList[p].name, name);

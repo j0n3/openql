@@ -120,7 +120,9 @@ extern vmCvar_t oly_physics;
 void OLYP_RegisterCvars(void);
 void OLYP_Apply(char *rules, int size);
 void OLYP_Restore(void);
-void OLYP_RulesHash(char *out, int size);
+void OLYP_RulesHash(char *out, int size, float slickAccel, int slickAccelSpeed);
+void OLYP_LiveRulesHash(char *out, int size);
+void OLYP_RoundSlick(float accel, int upToSpeed);
 const char *OLYP_Title(void);
 const char *OLYP_Name(void);
 

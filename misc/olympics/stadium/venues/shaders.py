@@ -154,8 +154,10 @@ IMAGES["ice"] = lambda: textures.ice((0.78, 0.9, 0.98))
 SHADERS += lit_shader("ice", "ice", ("surfaceparm slick",))
 
 # O-44: the slide lap round the stadium (slide.py). A slide track, not ice:
-# a smooth charcoal floor with surfaceparm slick (no friction, the ground
-# accelerates as the air), its marks slick too (a mark with grip would brake
+# a smooth charcoal floor with surfaceparm slick (no friction; O-44b: the
+# slide lap's round makes slick ground accelerate 4 times as hard, the game's
+# pmove_SlickAccel, so it is a fast slide floor and not ice), its marks slick
+# too (a mark with grip would brake
 # a slide): white edge, start and finish lines, yellow lane lines, and rows
 # of yellow chevrons (SLIDE_CHEVRON_IMAGE) pointing the way round: east on
 # the south straight, west on the north one (the same image, its s flipped).

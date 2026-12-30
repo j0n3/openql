@@ -795,6 +795,8 @@ void PM_SetWeaponRaiseTime(int value);
 void PM_SetWishSpeed(float value);
 void PM_SetDoubleJump(int value);
 void PM_SetCrouchSlide(int value);
+void PM_SetSlickAccel(float value);
+void PM_SetSlickAccelSpeed(float value);
 void PM_SetVelocityGH(float value);
 void PM_SetMovementConfig(void);
 

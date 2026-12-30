@@ -539,7 +539,7 @@ run                 17500  24000   20.6 s: 200 m round the east bend, lanes 1-4 
 bhopcurve           17500  24000   20.6 s: 207 m S through 10 gates
 slalom              14000  19500   16.7-16.8 s: 140 m weaving through 10 gates
 iceline             8300   12000   9.8-9.9 s: 100 m on ice from the concrete mat
-slidelap            32000  48000   41.3-41.4 s VQ3, 37.4 s CPM: 1278 m round the stadium, 21 gates, slide-strafing to 1100 u/s
+slidelap            30000  43000   35.7-36.3 s VQ3, 35.8 s CPM: 1278 m round the stadium, 21 gates, slide-strafing to 1100 u/s on the slide floor (O-44b)
 tunnelplasma        40000  115000  85.0-96.5 s VQ3, 49.1-52.4 s CPM: 1278 m in the tunnel, plasma boost, climbing the 4 steps
 tunnelrocket        34000  68000   55.7-56.2 s VQ3, 41.0-41.1 s CPM: a rocket jump at every landing, straight up at the steps
 tunnelbfg           37000  60000   50.0 s VQ3, 44.2-44.3 s CPM: as the rocket bot, with the BFG
@@ -756,6 +756,7 @@ elif [ -n "$SMOKE_BOT" ]; then
     # (the 200 m fouls a jump): a time from each, in a range that a missed
     # gate (a foul, or +2 s in the slalom) or a pole touched would leave
     # (bot_bounds). O-44: the slide lap's bot strafes on the slick floor
+    # (O-44b: a slide floor, pmove_SlickAccel 4 for its round)
     # round 21 checkpoints; a lap takes it under a minute, so it gets two.
     # O-45: the tunnel races, one lap of the tunnel under the slide lap
     # through the same 21 checkpoints and up its four 4 m steps: rocket and

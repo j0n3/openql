@@ -1005,6 +1005,54 @@ Measured (smoke, two bots, no fouls): **41.3–41.4 s under VQ3, 37.4 s under CP
 - Try to cheat: over the walls (the clip should stop you), back over the start and round, the finish line from the wrong side. Try jumping: it should be slower.
 - Look: the charcoal floor, the lanes, the chevrons (pointing the way round on both straights), the bends' raised lines (no z-fighting?), from the track and from the stands' roof edge; the moved floodlights.
 
+## O-44b Slide lap: a slide floor that accelerates, not ice — done (needs hands on Titan, below)
+
+Played on Titan, the slide lap felt like ice: you slid, but strafing hardly built speed. The user: "It's the floor that slides but accelerates. It's typical of some slide race maps, but it isn't ice." (A first try at Quake Live's crouch slide was dropped before any change: it is a floor property, not crouch slide.)
+
+### Why plain slick felt like ice
+
+- The track was already slick where it matters: the built BSP gives `textures/oly/slick`, `slick_lane`, `slick_line` and both chevrons `SURF_SLICK` (0x2), and the bends' `*_mark` strips are nonsolid (no contents, never the ground).
+- On slick ground `PM_WalkMove` skips friction and accelerates with `pm_airaccelerate`, a constant 1 that neither preset nor any `pmove_*` cvar changes (`pmove_AirAccel` is the air's, and PMF_PROMODE resets it anyway). With accel `a` and wish speed 320, the best strafe adds about `2·a·320²` to speed² each second: speed grows as the square root of time, 320 to 1459 u/s in 10 s. Slow, and it reads as ice.
+
+### The slide floor (`bg_pmove.c`, shared by game and cgame)
+
+- New pmove settings `pm_slickAccel` and `pm_slickAccelSpeed`, cvars `pmove_SlickAccel` and `pmove_SlickAccelSpeed` (default 0 and 0: Quake Live's slick, nothing changes). When `pm_slickAccel` is above 0, slick ground (not crouched, not knockback on a normal floor) accelerates with it instead of 1 while the horizontal speed is under `pm_slickAccelSpeed` (0: always), and with 1 past it. Friction stays 0, so holding forward and looking ahead gains nothing: speed only comes from strafing.
+- **Prediction:** both cvars are `CVAR_GAMERULE_PMOVE`, in `pmoveInfoCvars`, so `G_SendPmoveInfo` puts them in `CS_PMOVEINFO` when they change, and `CG_ParsePmoveParams` sets them in the cgame's copy of bg_pmove (absent, as from an older server, they go back to 0). Same code, same values on both sides.
+
+### Numbers (`misc/olympics/stadium/slidesim.c`)
+
+New modes and arguments: `slidesim <vq3|cpm> <slide|hop|w|wturn> [seconds [slick accel [up to speed]]]`; `w` holds forward looking along the velocity, `wturn` holds forward and turns the mouse the best way. The bot picks the best keys and view each 8 ms command, from 320 u/s. VQ3 and CPM give the same numbers on the floor (CPM changes only the air), so one row each:
+
+| from 320 u/s | 1 s | 3 s | 5 s | 10 s |
+|---|---|---|---|---|
+| slide, plain slick (accel 1, before) | 553 | 844 | 1057 | 1459 u/s |
+| slide, accel 3 | 841 | 1383 | 1765 | 2472 |
+| **slide, accel 4 up to 2000 (the event)** | **951** | **1583** | **2007** | **2243** |
+| slide, accel 4, no limit | 951 | 1583 | 2025 | 2840 |
+| slide, accel 10 (walk accel) | 1434 | 2438 | 3131 | 4404 |
+| forward only, looking ahead (accel 4) | 320 | 320 | 320 | 320 |
+| forward only, turning the mouse (accel 4) | 951 | 1582 | 2006 | 2243 |
+| hop (jump held), VQ3 / CPM | 488 / 502 | 713 / 741 | 883 / 920 | 1206 / 1260 |
+
+Accel 4 meets "1500+ in 3–4 s of good strafing" (the sim's strafing is perfect, so a player takes a little longer); 10 was a wall of speed in a second. The 2000 u/s limit keeps the bends (radius 150–170 m, a 29° bank holds a slide at about 1500 u/s) and the 15 m concrete run-off (stops 2880 u/s) in reach; past it the floor gains as plain slick. Forward with mouse turning gains as strafing does, as in the air: in Quake movement any wish at the right angle to the velocity accelerates.
+
+### The event (`g_oly_ev_course.c`, `g_gametype_olympics.c`, `g_olympics_physics.[ch]`)
+
+- `olyEvent_t.slickAccel` and `.slickAccelSpeed` (new): `slidelap` has `OLY_SLIDE_ACCEL` 4 and `OLY_SLIDE_ACCEL_SPEED` 2000. Only it: the ice events (`iceline`, `icecircuit`, the rink) keep plain slick (the bots' 100 m on ice stays at 9.8 s).
+- **Round settings** (`OLY_RoundSettings`, O-39): set with the round (intro, practice, competition) through `OLYP_RoundSlick`, back to 0 at its podium or whatever ends the round, and before the preset's restore at shutdown. Both presets pin the two cvars to 0, so no other round has them and the factory's value comes back at map end.
+- **Records:** `.version` 2, so the slow slick's times start again. The two cvars are round rules (`olyRoundRuleCvars`): an event's key hashes the values its own round sets (`OLY_EventRulesHash`), only when not 0, so every other key is unchanged (`cpm-aceb1838` stays as it was; slidelap is `#r2-cpm-11c9391b`), and `oly_top slidelap` during another round finds the right board. A mark is saved only while the server's live values match the key's (`OLY_ComputeRulesHash`, `OLYP_LiveRulesHash`): an admin changing them mid-round saves nothing. The records regression accepts preset cvars that are round rules pinned to 0.
+- **Texts:** brief "Round the stadium; strafe on the slide floor to gain speed."; rules: the slide floor is slippery but fast, strafe on it and you gain speed quickly, no jumping; howto "Holding forward alone does nothing: strafe, mouse and A/D together."
+
+### Track and bot
+
+- The floor stays `surfaceparm slick` (its look, R-06's textures, unchanged); the acceleration is the round's, not the surface's. The geometry is unchanged: banks and walls were built for speed, and the limit keeps the top speed near 2000.
+- The bot still strafes up to 1100 u/s (it only needs to finish; reliable round the bends), so it gets there sooner. Its brake (`OLY_SlickBrakeMove`) takes the floor's accel into account, or it would overshoot four times over. Measured (smoke, two bots, no fouls): **35.7–36.3 s VQ3, 35.8 s CPM** (was 41.3–41.4 and 37.4). `smoke.sh` wants 30–43 s.
+
+### Needs on Titan
+
+- Play it under both physics: does strafing feel like a slide map (fast build-up, still slippery)? Is 4 right, is 2000 the right limit? The bends at 2000 (ride the bank, strafe in), the run-off stopping you.
+- The ice events right after: still plain slick, no leftover acceleration.
+
 ## O-45 Tunnel races: one lap underground with plasma, rockets or the BFG — done (needs hands on Titan, below)
 
 A wide, high tunnel under the slide lap that circles the whole stadium underground, and three races of one lap in it, a weapon each. Events `tunnelplasma` ("Plasma tunnel race"), `tunnelrocket` ("Rocket tunnel race") and `tunnelbfg` ("BFG tunnel race"), category `tunnel` (so they are in `all`), lower time wins. One table entry each in `olyEventsWeapon` (`g_oly_ev_weapon.c`), sharing one frame, one push rule and one bot pilot; the station is `tunnelrocket`'s, and the other two play on it (`.stationName`).

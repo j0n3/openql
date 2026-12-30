@@ -33,33 +33,65 @@ void OLYP_RegisterCvars(void) {
                        CVAR_ARCHIVE | CVAR_LATCH | CVAR_SERVERINFO);
 }
 
+static unsigned int OLYP_HashCvar(unsigned int h, const char *name, const char *value) {
+    const char *p;
+
+    for (p = name; *p; p++) {
+        h = (h ^ (unsigned char)*p) * 16777619u;
+    }
+    h = (h ^ '=') * 16777619u;
+    for (p = value; *p; p++) {
+        h = (h ^ (unsigned char)*p) * 16777619u;
+    }
+    return (h ^ ';') * 16777619u;
+}
+
 // FNV-1a over "name=value;" of the first count rule cvars.
-static void OLYP_Hash(int count, char *out, int size) {
+static unsigned int OLYP_HashRules(int count) {
     char value[MAX_CVAR_VALUE_STRING];
     unsigned int h = 2166136261u;
-    const char *p;
     int i;
 
     for (i = 0; i < count; i++) {
         trap_Cvar_VariableStringBuffer(olyRuleCvars[i], value, sizeof(value));
-        for (p = olyRuleCvars[i]; *p; p++) {
-            h = (h ^ (unsigned char)*p) * 16777619u;
-        }
-        h = (h ^ '=') * 16777619u;
-        for (p = value; *p; p++) {
-            h = (h ^ (unsigned char)*p) * 16777619u;
-        }
-        h = (h ^ ';') * 16777619u;
+        h = OLYP_HashCvar(h, olyRuleCvars[i], value);
     }
-    Com_sprintf(out, size, "%08x", h);
+    return h;
 }
 
-// The rules part of record keys right now: "<physics>-<hash>".
-void OLYP_RulesHash(char *out, int size) {
-    char hash[16];
+static void OLYP_Hash(int count, char *out, int size) {
+    Com_sprintf(out, size, "%08x", OLYP_HashRules(count));
+}
 
-    OLYP_Hash(OLY_NUM_RULES, hash, sizeof(hash));
-    Com_sprintf(out, size, "%s-%s", olyp.phys ? olyp.phys->name : OLY_PHYSICS_DEFAULT, hash);
+// The rules part of an event's record keys: "<physics>-<hash>", the hash of
+// the rule cvars as they are now and of the round rules the event sets
+// (O-44b, olyRoundRuleCvars: its slide floor, .slickAccel and
+// .slickAccelSpeed), those only when not 0, so the keys of every other event
+// are as before.
+void OLYP_RulesHash(char *out, int size, float slickAccel, int slickAccelSpeed) {
+    unsigned int h = OLYP_HashRules(OLY_NUM_RULES);
+
+    if (slickAccel != 0) {
+        h = OLYP_HashCvar(h, "pmove_SlickAccel", va("%g", slickAccel));
+    }
+    if (slickAccelSpeed != 0) {
+        h = OLYP_HashCvar(h, "pmove_SlickAccelSpeed", va("%d", slickAccelSpeed));
+    }
+    Com_sprintf(out, size, "%s-%08x", olyp.phys ? olyp.phys->name : OLY_PHYSICS_DEFAULT, h);
+}
+
+// The same with the round rules as the server has them now: an event's
+// marks are saved only while this matches its key's rules.
+void OLYP_LiveRulesHash(char *out, int size) {
+    char value[MAX_CVAR_VALUE_STRING];
+    float accel;
+    int speed;
+
+    trap_Cvar_VariableStringBuffer(olyRoundRuleCvars[0], value, sizeof(value));
+    accel = atof(value);
+    trap_Cvar_VariableStringBuffer(olyRoundRuleCvars[1], value, sizeof(value));
+    speed = atoi(value);
+    OLYP_RulesHash(out, size, accel, speed);
 }
 
 const char *OLYP_Title(void) {
@@ -128,7 +160,7 @@ void OLYP_Apply(char *rules, int size) {
         trap_Cvar_Set(phys->cvars[i].name, phys->cvars[i].value);
     }
     olyp.phys = phys;
-    OLYP_RulesHash(rules, size);
+    OLYP_RulesHash(rules, size, 0, 0);  // the map's: no round rules
     // marks saved from O-26 to O-35: the preset's movement and rocket (the
     // same cvars as now) and the factory's plasma gun and grenade launcher
     OLYP_Hash(OLY_RULES_O26, value, sizeof(value));
@@ -152,6 +184,14 @@ void OLYP_Apply(char *rules, int size) {
              weaponsChanged ? ", but not plasma and grenade events: the factory's plasma gun or grenade launcher "
                               "is not the preset's"
                             : "");
+}
+
+// O-44b: a round's slide floor (olyEvent_t.slickAccel, set by the round
+// settings), or with accel 0 the preset's again. The pmove cvars' handlers
+// pass them to bg_pmove and to the clients (CS_PMOVEINFO) on the next frame.
+void OLYP_RoundSlick(float accel, int upToSpeed) {
+    trap_Cvar_Set("pmove_SlickAccel", accel > 0 ? va("%g", accel) : "0");
+    trap_Cvar_Set("pmove_SlickAccelSpeed", accel > 0 && upToSpeed > 0 ? va("%d", upToSpeed) : "0");
 }
 
 // Map end: the cvars the preset changed get their values back.

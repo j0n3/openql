@@ -290,14 +290,16 @@ O-44: the slide lap
 ==============================================================================
 */
 
+#define OLY_SLIDE_ACCEL       4.0f   // O-44b: the slide floor's accel (pmove_SlickAccel; slick is 1)
+#define OLY_SLIDE_ACCEL_SPEED 2000   // ... up to this speed (pmove_SlickAccelSpeed); keys have both
 #define OLY_BOT_SLIDE_SPEED 1100.0f  // the lap bot strafes up to this speed: it can still turn round the bends
 #define OLY_BOT_SLIDE_AHEAD  768.0f  // this close to its next gate, the bot already heads for the one after
 #define OLY_BOT_SLIDE_MAT    512.0f  // behind the start box, this far (the run-off): walk back into the box
 
 // The slide lap's bot, on the run: the floor is slick, with no friction,
-// and accelerates as the air does (pm_airaccelerate, the same under VQ3 and
-// CPM), so running straight at a gate would leave the speed at 320 and
-// every sideways drift in place. Instead the bot strafes as it slides: it
+// and (O-44b) accelerates OLY_SLIDE_ACCEL times as hard as the air, the same
+// under VQ3 and CPM, so running straight at a gate would leave the speed at
+// 320 and every sideways drift in place. Instead the bot strafes as it slides: it
 // wishes at an angle to its velocity, on the side of the way it wants to go
 // (the next gate, or the one after when close), as a player strafes on a
 // slick floor. Up to OLY_BOT_SLIDE_SPEED the angle gains speed; past it the
@@ -363,8 +365,11 @@ static void OLY_BotSlideLap(gentity_t *ent, olyClient_t *oc, usercmd_t *ucmd, fl
     if (speed > 1.0f) {
         float frameSec = level.frametime > 0 ? level.frametime / 1000.0f : 0.05f;
 
+        // O-44b: the slide floor takes OLY_SLIDE_ACCEL times a slick step off (bg_pmove.c pm_slickAccel)
+        float accel = speed < OLY_SLIDE_ACCEL_SPEED ? OLY_SLIDE_ACCEL : 1.0f;
+
         *yaw = RAD2DEG(atan2(-v[1], -v[0]));
-        ucmd->forwardmove = OLY_SlickBrakeMove(speed, frameSec, ent->client->ps.speed);
+        ucmd->forwardmove = OLY_SlickBrakeMove(speed, frameSec, ent->client->ps.speed * accel);
     }
     OLY_BotBackToStart(ent, oc);
 }
@@ -470,15 +475,18 @@ const olyEvent_t olyEventsCourse[] = {
      .version = 1, .higherIsBetter = qfalse, .mapScoped = qtrue, .weapon = WP_GAUNTLET, .unit = "s",
      .frame = OLY_TimeTrial, .markName = "finish", .station = OLY_STATION_REQUIRED, .decimals = 3,
      .spawnBack = 48, .roundTime = 180},
-    // O-44: venue in misc/olympics/stadium/venues/slide.py, numbers in docs/olympics/BACKLOG.md (O-44)
+    // O-44: venue in misc/olympics/stadium/venues/slide.py, numbers in docs/olympics/BACKLOG.md (O-44, O-44b)
+    // O-44b: a slide floor, not ice: on the slick track strafing accelerates 4 times as hard (pmove_SlickAccel)
+    // up to 2000 u/s, then as on any slick floor; version 2, so the slow slick's records start again
     {.name = "slidelap", .category = "course", .title = "Slide lap",
-     .brief = "Slide round the stadium; strafe on the floor to speed up.",
+     .brief = "Round the stadium; strafe on the slide floor to gain speed.",
      .rules = "Stand still in the start box, then slide once round the stadium through every checkpoint to the "
-              "finish. The floor has no grip: strafe as you slide along it to speed up, no jumping needed. Back "
-              "over the start voids the run; a missed checkpoint is a foul. Time counts.",
-     .howto = "Never jump: strafe on the floor, mouse and A/D together, to gain speed.",
-     .version = 1, .higherIsBetter = qfalse, .mapScoped = qtrue, .weapon = WP_GAUNTLET, .unit = "s",
+              "finish. The slide floor is slippery but fast: strafe on it and you gain speed quickly, no jumping "
+              "needed. Back over the start voids the run; a missed checkpoint is a foul. Time counts.",
+     .howto = "Holding forward alone does nothing: strafe, mouse and A/D together.",
+     .version = 2, .higherIsBetter = qfalse, .mapScoped = qtrue, .weapon = WP_GAUNTLET, .unit = "s",
      .frame = OLY_TimeTrial, .markName = "finish", .station = OLY_STATION_REQUIRED, .decimals = 3,
-     .spawnBack = 48, .roundTime = 240, .lap = qtrue, .bot = OLY_BotSlideLap},
+     .spawnBack = 48, .roundTime = 240, .lap = qtrue, .bot = OLY_BotSlideLap,
+     .slickAccel = OLY_SLIDE_ACCEL, .slickAccelSpeed = OLY_SLIDE_ACCEL_SPEED},
     OLY_EVENTS_END
 };

@@ -255,8 +255,16 @@ float OLY_Dist2D(const vec3_t a, const vec3_t b) {
     return sqrt(dx * dx + dy * dy);
 }
 
+// The rules as the server has them now (O-26: "<physics>-<hash>"), with
+// O-44b's round rules (the slide floor) as they are set now.
 static void OLY_ComputeRulesHash(char *out, int size) {
-    OLYP_RulesHash(out, size);  // "<physics>-<hash>" (O-26)
+    OLYP_LiveRulesHash(out, size);
+}
+
+// The rules part of an event's key: the rules now, with the round rules its
+// own round sets (O-44b), whatever round is live.
+static void OLY_EventRulesHash(const olyEvent_t *ev, char *out, int size) {
+    OLYP_RulesHash(out, size, ev ? ev->slickAccel : 0, ev ? ev->slickAccelSpeed : 0);
 }
 
 // The key of an event's records: event, where (any map, the map, or a station
@@ -265,6 +273,7 @@ static void OLY_ComputeRulesHash(char *out, int size) {
 static void OLY_BuildKey(const olyEvent_t *ev, const olyStation_t *st, qboolean raceCourse, char *out, int size) {
     char mapname[MAX_QPATH];
     char scope[MAX_QPATH + 16];
+    char rules[32];
 
     trap_Cvar_VariableStringBuffer("mapname", mapname, sizeof(mapname));
     Q_strlwr(mapname);
@@ -278,7 +287,8 @@ static void OLY_BuildKey(const olyEvent_t *ev, const olyStation_t *st, qboolean 
     } else {
         Q_strncpyz(scope, ev->mapScoped ? mapname : "*", sizeof(scope));
     }
-    Com_sprintf(out, size, "%s@%s#r%d-%s", ev->name, scope, ev->version, oly.rulesHash);
+    OLY_EventRulesHash(ev, rules, sizeof(rules));
+    Com_sprintf(out, size, "%s@%s#r%d-%s", ev->name, scope, ev->version, rules);
 }
 
 // How far the station's second point is ahead of its start.
@@ -1450,6 +1460,11 @@ undoes its settings in the same frame. Per-round tweaks for later events go
 here too: apply them from ev, undo them when ev changes.
 - view: the solo view (.view, OLY_VIEW_*; g_oly_generic.c). A player who
   joins mid-round gets it on the next frame (OLY_ViewFrame).
+- slide floor (O-44b): .slickAccel and .slickAccelSpeed set pmove_SlickAccel
+  and pmove_SlickAccelSpeed (OLYP_RoundSlick), back to the preset's 0 after.
+  They are rule cvars (olyRoundRuleCvars): the event's key has its own values
+  (OLY_EventRulesHash), and a mark is saved only while the server's match
+  them (OLY_ComputeRulesHash).
 */
 static const olyEvent_t *olyRoundSettings;  // the event whose settings are applied, or NULL
 
@@ -1461,7 +1476,16 @@ static void OLY_RoundSettings(const olyEvent_t *ev) {
         OLY_ViewSet(0);
         G_LogPrintf("Olympics: view off %s\n", olyRoundSettings->name);
     }
+    if (olyRoundSettings && olyRoundSettings->slickAccel > 0) {
+        OLYP_RoundSlick(0, 0);
+        G_LogPrintf("Olympics: slide floor off %s\n", olyRoundSettings->name);
+    }
     olyRoundSettings = ev;
+    if (ev && ev->slickAccel > 0) {
+        OLYP_RoundSlick(ev->slickAccel, ev->slickAccelSpeed);
+        G_LogPrintf("Olympics: slide floor on %s (accel %g up to %d u/s)\n", ev->name, ev->slickAccel,
+                    ev->slickAccelSpeed);
+    }
     if (ev && ev->view) {
         OLY_ViewSet(ev->view);
         G_LogPrintf("Olympics: view %s on %s\n", ev->view == OLY_VIEW_SOLO ? "solo" : va("%d", ev->view), ev->name);
@@ -1521,7 +1545,7 @@ static void OLY_StartIntro(void) {
     } else {
         Com_Memset(&oly.station, 0, sizeof(oly.station));
     }
-    OLY_ComputeRulesHash(oly.rulesHash, sizeof(oly.rulesHash));
+    OLY_EventRulesHash(oly.event, oly.rulesHash, sizeof(oly.rulesHash));  // O-44b: the round's rules
     OLY_BuildKey(oly.event, st, oly.useRaceCourse, oly.key, sizeof(oly.key));
 
     OLY_FreeMarkers();
@@ -1942,7 +1966,7 @@ static void OLY_ComboPodium(void) {
     oly.hasStation = qfalse;
     oly.useRaceCourse = qfalse;
     Com_Memset(&oly.station, 0, sizeof(oly.station));
-    OLY_ComputeRulesHash(oly.rulesHash, sizeof(oly.rulesHash));
+    OLY_EventRulesHash(oly.event, oly.rulesHash, sizeof(oly.rulesHash));
     OLY_BuildKey(oly.event, NULL, qfalse, oly.key, sizeof(oly.key));
     OLY_FreeMarkers();
     oly.numEntries = 0;
