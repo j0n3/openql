@@ -24,7 +24,7 @@ edit = importlib.util.module_from_spec(spec)
 spec.loader.exec_module(edit)
 FPS = edit.FPS
 edl = edit.load(edl_path)
-inv = {t["id"]: t for t in json.load(open("/home/j0n3/showcase/olympics/inventory.json"))["takes"]}
+inv = {t["id"]: t for t in json.load(open("/home/j0n3/showcase/olympics/inventory.json"))["takes"] if not t.get("superseded_by")}
 FONT = "/home/j0n3/showcase/olympics/kit/comp/assets"
 ttf = next((os.path.join(FONT, f) for f in sorted(os.listdir(FONT)) if f.lower().endswith(".ttf")), None)
 

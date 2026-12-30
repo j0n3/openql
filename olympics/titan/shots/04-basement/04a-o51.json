@@ -1,0 +1,27 @@
+{
+ "id": "04a",
+ "chapter": "04-basement",
+ "event": "platforms",
+ "demo": "oly-platforms-o51x",
+ "start": 12.55,
+ "end": 22.6,
+ "look": "oly-ultra-clean",
+ "camera": [
+  "dc follow 11.5 19.68 pov -340,-40,170 68",
+  "dc follow 19.68 23 pov -320,150,260 68"
+ ],
+ "commands": [],
+ "timed": [],
+ "base_cvars": {
+  "cg_draw2D": "0",
+  "cg_drawGun": "0",
+  "cg_railTrailTime": "1500"
+ },
+ "variants": {
+  "clean": {}
+ },
+ "quality": "master",
+ "preroll": 1.0,
+ "notes": "platforms: Sarge clears the white lane (10 platforms, 12.5-19.6), respawns on the yellow lane at 19.68 (camera cut there) and starts it; 53 platforms in the round",
+ "build_commit": "a2d513978915bbf675d5eba5ba388b616e1e5238"
+}

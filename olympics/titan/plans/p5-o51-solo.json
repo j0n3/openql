@@ -1,0 +1,208 @@
+{
+ "bots": [
+  [
+   "sarge",
+   5
+  ]
+ ],
+ "cvars": {
+  "oly_botPilot": "1",
+  "bot_nochat": "1",
+  "oly_ghost": "0"
+ },
+ "segments": [
+  {
+   "demo": "oly-strafe-o51x",
+   "event": "strafe",
+   "follow": "Sarge",
+   "intro": 6,
+   "practice": 6,
+   "round": 200,
+   "podium": 6,
+   "until": {
+    "marks": 1,
+    "who": "Sarge",
+    "tail": 3.0
+   },
+   "max_active": 40
+  },
+  {
+   "demo": "oly-strafejump-o51x",
+   "event": "strafejump",
+   "follow": "Sarge",
+   "intro": 6,
+   "practice": 6,
+   "round": 200,
+   "podium": 6,
+   "until": {
+    "marks": 1,
+    "who": "Sarge",
+    "tail": 3.0
+   },
+   "max_active": 60
+  },
+  {
+   "demo": "oly-rjhigh-o51x",
+   "event": "rjhigh",
+   "follow": "Sarge",
+   "intro": 6,
+   "practice": 6,
+   "round": 200,
+   "podium": 6,
+   "until": {
+    "marks": 2,
+    "who": "Sarge",
+    "tail": 3.0
+   },
+   "max_active": 45
+  },
+  {
+   "demo": "oly-platforms-o51x",
+   "event": "platforms",
+   "follow": "Sarge",
+   "intro": 6,
+   "practice": 6,
+   "round": 40,
+   "podium": 6,
+   "until": {
+    "seconds": 44
+   },
+   "max_active": 45
+  },
+  {
+   "demo": "oly-obstacles-o51x",
+   "event": "obstacles",
+   "follow": "Sarge",
+   "intro": 6,
+   "practice": 6,
+   "round": 200,
+   "podium": 6,
+   "until": {
+    "marks": 1,
+    "who": "Sarge",
+    "tail": 3.0
+   },
+   "max_active": 70
+  },
+  {
+   "demo": "oly-icecircuit-o51x",
+   "event": "icecircuit",
+   "follow": "Sarge",
+   "intro": 6,
+   "practice": 6,
+   "round": 200,
+   "podium": 6,
+   "until": {
+    "marks": 1,
+    "who": "Sarge",
+    "tail": 3.0
+   },
+   "max_active": 80
+  },
+  {
+   "demo": "oly-rocketmove-o51x",
+   "event": "rocketmove",
+   "follow": "Sarge",
+   "intro": 6,
+   "practice": 6,
+   "round": 200,
+   "podium": 6,
+   "until": {
+    "marks": 1,
+    "who": "Sarge",
+    "tail": 3.0
+   },
+   "max_active": 70
+  },
+  {
+   "demo": "oly-rjdouble-o51x",
+   "event": "rjdouble",
+   "follow": "Sarge",
+   "intro": 6,
+   "practice": 6,
+   "round": 200,
+   "podium": 6,
+   "until": {
+    "marks": 2,
+    "who": "Sarge",
+    "tail": 3.0
+   },
+   "max_active": 60
+  },
+  {
+   "demo": "oly-pcheight-o51x",
+   "event": "pcheight",
+   "follow": "Sarge",
+   "intro": 6,
+   "practice": 6,
+   "round": 200,
+   "podium": 6,
+   "until": {
+    "marks": 1,
+    "who": "Sarge",
+    "tail": 3.0
+   },
+   "max_active": 45
+  },
+  {
+   "demo": "oly-pctime-o51x",
+   "event": "pctime",
+   "follow": "Sarge",
+   "intro": 6,
+   "practice": 6,
+   "round": 200,
+   "podium": 6,
+   "until": {
+    "marks": 1,
+    "who": "Sarge",
+    "tail": 3.0
+   },
+   "max_active": 45
+  },
+  {
+   "demo": "oly-gjlong-o51x",
+   "event": "gjlong",
+   "follow": "Sarge",
+   "intro": 6,
+   "practice": 6,
+   "round": 200,
+   "podium": 6,
+   "until": {
+    "marks": 2,
+    "who": "Sarge",
+    "tail": 3.0
+   },
+   "max_active": 60
+  },
+  {
+   "demo": "oly-gjplatform-o51x",
+   "event": "gjplatform",
+   "follow": "Sarge",
+   "intro": 6,
+   "practice": 6,
+   "round": 200,
+   "podium": 6,
+   "until": {
+    "marks": 1,
+    "who": "Sarge",
+    "tail": 3.0
+   },
+   "max_active": 60
+  },
+  {
+   "demo": "oly-rpcombo-o51x",
+   "event": "rpcombo",
+   "follow": "Sarge",
+   "intro": 6,
+   "practice": 6,
+   "round": 200,
+   "podium": 6,
+   "until": {
+    "marks": 1,
+    "who": "Sarge",
+    "tail": 3.0
+   },
+   "max_active": 60
+  }
+ ]
+}

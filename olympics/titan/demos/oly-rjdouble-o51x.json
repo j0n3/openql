@@ -1,0 +1,235 @@
+{
+ "demo": "oly-rjdouble-o51x.dm_91",
+ "event": "rjdouble",
+ "follow": "Sarge",
+ "segment": {
+  "demo": "oly-rjdouble-o51x",
+  "event": "rjdouble",
+  "follow": "Sarge",
+  "intro": 6,
+  "practice": 6,
+  "round": 200,
+  "podium": 6,
+  "until": {
+   "marks": 2,
+   "who": "Sarge",
+   "tail": 3.0
+  },
+  "max_active": 60
+ },
+ "cvars_set": {
+  "oly_introTime": 6,
+  "oly_practiceTime": 6,
+  "oly_roundTime": 200,
+  "oly_podiumTime": 6
+ },
+ "global_cvars": {
+  "oly_botPilot": "1",
+  "bot_nochat": "1",
+  "oly_ghost": "0"
+ },
+ "build": {
+  "commit": "a2d513978915bbf675d5eba5ba388b616e1e5238",
+  "dirty": []
+ },
+ "record_wall_t": 508.41,
+ "demo_time_of": {
+  "intro": 0.345,
+  "practice": 6.316,
+  "active": 12.29,
+  "podium": 23.529
+ },
+ "competition_ended_by": "marks",
+ "marks": [
+  {
+   "t": 10.52,
+   "line": "Sarge  13.54 m  (practice)"
+  },
+  {
+   "t": 10.53,
+   "line": "GLOG   8:38 Olympics: mark rjdouble practice 13549 Sarge"
+  },
+  {
+   "t": 16.404,
+   "line": "GLOG   8:44 Olympics: mark rjdouble active 12822 Sarge"
+  },
+  {
+   "t": 16.416,
+   "line": "Sarge  12.82 m"
+  },
+  {
+   "t": 20.468,
+   "line": "GLOG   8:48 Olympics: mark rjdouble active 13864 Sarge"
+  },
+  {
+   "t": 20.472,
+   "line": "Sarge  13.86 m"
+  },
+  {
+   "t": 23.52,
+   "line": "Olympics: results for Double rocket jump (no medals: too few players)"
+  },
+  {
+   "t": 23.52,
+   "line": "   1. Sarge  13.86 m  (2 attempts)  (bot)"
+  }
+ ],
+ "lines": [
+  {
+   "t": 0.0,
+   "line": "recording to demos/oly-rjdouble-o51x.dm_91."
+  },
+  {
+   "t": 0.344,
+   "line": "Double rocket jump: Two rockets, the 2nd in the air; the top counts."
+  },
+  {
+   "t": 0.344,
+   "line": "Format: 200 seconds, as many attempts as you like; your best counts."
+  },
+  {
+   "t": 0.344,
+   "line": "PBs: Sarge none"
+  },
+  {
+   "t": 0.345,
+   "line": "GLOG   8:28 Olympics: view off tunnelplasma"
+  },
+  {
+   "t": 0.345,
+   "line": "GLOG   8:28 Olympics: view solo on rjdouble"
+  },
+  {
+   "t": 0.345,
+   "line": "GLOG   8:28 Olympics: intro rjdouble (rjdouble@oly_stadium~6a65c257#r1-cpm-2d645b09)"
+  },
+  {
+   "t": 0.345,
+   "line": "GLOG   8:28 Olympics: announce next_event ev_rjdouble"
+  },
+  {
+   "t": 6.316,
+   "line": "GLOG   8:34 Olympics: practice rjdouble (rjdouble@oly_stadium~6a65c257#r1-cpm-2d645b09)"
+  },
+  {
+   "t": 6.316,
+   "line": "GLOG   8:34 Olympics: announce practice"
+  },
+  {
+   "t": 9.326,
+   "line": "GLOG   8:37 Olympics: announce three"
+  },
+  {
+   "t": 10.329,
+   "line": "GLOG   8:38 Olympics: announce two"
+  },
+  {
+   "t": 10.52,
+   "line": "Sarge  13.54 m  (practice)"
+  },
+  {
+   "t": 10.53,
+   "line": "GLOG   8:38 Olympics: ghost saved demo rjdouble@oly_stadium~6a65c257#r1-cpm-2d645b09 13549 61 samples 586 bytes Sarge"
+  },
+  {
+   "t": 10.53,
+   "line": "GLOG   8:38 Olympics: mark rjdouble practice 13549 Sarge"
+  },
+  {
+   "t": 11.333,
+   "line": "GLOG   8:39 Olympics: announce one"
+  },
+  {
+   "t": 12.29,
+   "line": "GLOG   8:40 Olympics: active rjdouble (rjdouble@oly_stadium~6a65c257#r1-cpm-2d645b09)"
+  },
+  {
+   "t": 12.29,
+   "line": "GLOG   8:40 Olympics: announce go"
+  },
+  {
+   "t": 16.404,
+   "line": "GLOG   8:44 Olympics: mark rjdouble active 12822 Sarge"
+  },
+  {
+   "t": 16.416,
+   "line": "Sarge  12.82 m"
+  },
+  {
+   "t": 20.468,
+   "line": "GLOG   8:48 Olympics: ghost saved demo rjdouble@oly_stadium~6a65c257#r1-cpm-2d645b09 13864 62 samples 581 bytes Sarge"
+  },
+  {
+   "t": 20.468,
+   "line": "GLOG   8:48 Olympics: mark rjdouble active 13864 Sarge"
+  },
+  {
+   "t": 20.472,
+   "line": "Sarge  13.86 m"
+  },
+  {
+   "t": 23.52,
+   "line": "Olympics: results for Double rocket jump (no medals: too few players)"
+  },
+  {
+   "t": 23.52,
+   "line": "   1. Sarge  13.86 m  (2 attempts)  (bot)"
+  },
+  {
+   "t": 23.52,
+   "line": "PBs: Sarge none"
+  },
+  {
+   "t": 23.529,
+   "line": "GLOG   8:51 Olympics: results rjdouble@oly_stadium~6a65c257#r1-cpm-2d645b09, 1 players"
+  },
+  {
+   "t": 23.529,
+   "line": "GLOG   8:51 Olympics: announce results"
+  },
+  {
+   "t": 23.529,
+   "line": "GLOG   8:51 Olympics: 1 0 Sarge 13864"
+  },
+  {
+   "t": 23.529,
+   "line": "GLOG   8:51 Olympics: view off rjdouble"
+  },
+  {
+   "t": 23.529,
+   "line": "GLOG   8:51 Olympics: podium rjdouble (rjdouble@oly_stadium~6a65c257#r1-cpm-2d645b09)"
+  },
+  {
+   "t": 29.496,
+   "line": "Flick rail: Rail 10 targets that pop up one by one around you, fast."
+  },
+  {
+   "t": 29.496,
+   "line": "Format: 200 seconds, as many attempts as you like; your best counts."
+  },
+  {
+   "t": 29.496,
+   "line": "PBs: Sarge none"
+  },
+  {
+   "t": 29.5,
+   "line": "GLOG   8:57 Olympics: targets flickrail practice seed acf8866e"
+  },
+  {
+   "t": 29.5,
+   "line": "GLOG   8:57 Olympics: view solo on flickrail"
+  },
+  {
+   "t": 29.5,
+   "line": "GLOG   8:57 Olympics: intro flickrail (flickrail@oly_stadium~2122b2c1#r1-cpm-2d645b09)"
+  },
+  {
+   "t": 29.5,
+   "line": "GLOG   8:57 Olympics: announce next_event ev_flickrail"
+  },
+  {
+   "t": 30.113,
+   "line": "Recording finished: demos/oly-rjdouble-o51x.dm_91"
+  }
+ ]
+}

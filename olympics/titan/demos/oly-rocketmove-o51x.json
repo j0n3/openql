@@ -1,0 +1,203 @@
+{
+ "demo": "oly-rocketmove-o51x.dm_91",
+ "event": "rocketmove",
+ "follow": "Sarge",
+ "segment": {
+  "demo": "oly-rocketmove-o51x",
+  "event": "rocketmove",
+  "follow": "Sarge",
+  "intro": 6,
+  "practice": 6,
+  "round": 200,
+  "podium": 6,
+  "until": {
+   "marks": 1,
+   "who": "Sarge",
+   "tail": 3.0
+  },
+  "max_active": 70
+ },
+ "cvars_set": {
+  "oly_introTime": 6,
+  "oly_practiceTime": 6,
+  "oly_roundTime": 200,
+  "oly_podiumTime": 6
+ },
+ "global_cvars": {
+  "oly_botPilot": "1",
+  "bot_nochat": "1",
+  "oly_ghost": "0"
+ },
+ "build": {
+  "commit": "a2d513978915bbf675d5eba5ba388b616e1e5238",
+  "dirty": []
+ },
+ "record_wall_t": 473.706,
+ "demo_time_of": {
+  "intro": 0.321,
+  "practice": 6.303,
+  "active": 12.323,
+  "podium": 26.821
+ },
+ "competition_ended_by": "marks",
+ "marks": [
+  {
+   "t": 23.744,
+   "line": "Sarge  59.9 points  (10 rockets)"
+  },
+  {
+   "t": 23.76,
+   "line": "GLOG   8:16 Olympics: mark rocketmove active 59997 Sarge"
+  },
+  {
+   "t": 26.848,
+   "line": "Olympics: results for Moving target (no medals: too few players)"
+  },
+  {
+   "t": 26.848,
+   "line": "   1. Sarge  59.9 points  (1 attempts)  (bot)"
+  }
+ ],
+ "lines": [
+  {
+   "t": 0.0,
+   "line": "recording to demos/oly-rocketmove-o51x.dm_91."
+  },
+  {
+   "t": 0.321,
+   "line": "GLOG   7:53 Olympics: targets rocketmove practice seed b0db8b0a"
+  },
+  {
+   "t": 0.321,
+   "line": "GLOG   7:53 Olympics: view off gjlong"
+  },
+  {
+   "t": 0.321,
+   "line": "GLOG   7:53 Olympics: view solo on rocketmove"
+  },
+  {
+   "t": 0.321,
+   "line": "GLOG   7:53 Olympics: intro rocketmove (rocketmove@oly_stadium~4ac80fd5#r2-cpm-2d645b09)"
+  },
+  {
+   "t": 0.321,
+   "line": "GLOG   7:53 Olympics: announce next_event ev_rocketmove"
+  },
+  {
+   "t": 0.352,
+   "line": "Moving target: 10 rockets at the rolling ball; closer blasts score more."
+  },
+  {
+   "t": 0.352,
+   "line": "Format: 200 seconds, as many attempts as you like; your best counts."
+  },
+  {
+   "t": 0.352,
+   "line": "PBs: Sarge none"
+  },
+  {
+   "t": 6.303,
+   "line": "GLOG   7:59 Olympics: practice rocketmove (rocketmove@oly_stadium~4ac80fd5#r2-cpm-2d645b09)"
+  },
+  {
+   "t": 6.353,
+   "line": "GLOG   7:59 Olympics: announce practice"
+  },
+  {
+   "t": 9.313,
+   "line": "GLOG   8:02 Olympics: announce three"
+  },
+  {
+   "t": 10.316,
+   "line": "GLOG   8:03 Olympics: announce two"
+  },
+  {
+   "t": 11.32,
+   "line": "GLOG   8:04 Olympics: announce one"
+  },
+  {
+   "t": 12.323,
+   "line": "GLOG   8:05 Olympics: targets rocketmove competition seed 0139a071"
+  },
+  {
+   "t": 12.323,
+   "line": "GLOG   8:05 Olympics: active rocketmove (rocketmove@oly_stadium~4ac80fd5#r2-cpm-2d645b09)"
+  },
+  {
+   "t": 12.323,
+   "line": "GLOG   8:05 Olympics: announce go"
+  },
+  {
+   "t": 23.744,
+   "line": "Sarge  59.9 points  (10 rockets)"
+  },
+  {
+   "t": 23.76,
+   "line": "GLOG   8:16 Olympics: mark rocketmove active 59997 Sarge"
+  },
+  {
+   "t": 23.76,
+   "line": "GLOG   8:16 Olympics: ghost saved demo rocketmove@oly_stadium~4ac80fd5#r2-cpm-2d645b09 59997 204 samples 2316 bytes Sarge"
+  },
+  {
+   "t": 26.821,
+   "line": "GLOG   8:19 Olympics: results rocketmove@oly_stadium~4ac80fd5#r2-cpm-2d645b09, 1 players"
+  },
+  {
+   "t": 26.821,
+   "line": "GLOG   8:19 Olympics: announce results"
+  },
+  {
+   "t": 26.821,
+   "line": "GLOG   8:19 Olympics: 1 0 Sarge 59997"
+  },
+  {
+   "t": 26.821,
+   "line": "GLOG   8:19 Olympics: view off rocketmove"
+  },
+  {
+   "t": 26.821,
+   "line": "GLOG   8:19 Olympics: podium rocketmove (rocketmove@oly_stadium~4ac80fd5#r2-cpm-2d645b09)"
+  },
+  {
+   "t": 26.848,
+   "line": "Olympics: results for Moving target (no medals: too few players)"
+  },
+  {
+   "t": 26.848,
+   "line": "   1. Sarge  59.9 points  (1 attempts)  (bot)"
+  },
+  {
+   "t": 26.848,
+   "line": "PBs: Sarge none"
+  },
+  {
+   "t": 32.824,
+   "line": "Plasma tunnel race: One lap underground; plasma climb up the steps."
+  },
+  {
+   "t": 32.824,
+   "line": "Format: 300 seconds, as many attempts as you like; your best counts."
+  },
+  {
+   "t": 32.824,
+   "line": "PBs: Sarge none"
+  },
+  {
+   "t": 32.842,
+   "line": "GLOG   8:25 Olympics: view solo on tunnelplasma"
+  },
+  {
+   "t": 32.842,
+   "line": "GLOG   8:25 Olympics: intro tunnelplasma (tunnelplasma@oly_stadium~739e8bf8#r1-cpm-2d645b09)"
+  },
+  {
+   "t": 32.842,
+   "line": "GLOG   8:25 Olympics: announce next_event ev_tunnelplasma"
+  },
+  {
+   "t": 33.417,
+   "line": "Recording finished: demos/oly-rocketmove-o51x.dm_91"
+  }
+ ]
+}

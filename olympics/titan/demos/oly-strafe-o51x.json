@@ -1,0 +1,171 @@
+{
+ "demo": "oly-strafe-o51x.dm_91",
+ "event": "strafe",
+ "follow": "Sarge",
+ "segment": {
+  "demo": "oly-strafe-o51x",
+  "event": "strafe",
+  "follow": "Sarge",
+  "intro": 6,
+  "practice": 6,
+  "round": 200,
+  "podium": 6,
+  "until": {
+   "marks": 1,
+   "who": "Sarge",
+   "tail": 3.0
+  },
+  "max_active": 40
+ },
+ "cvars_set": {
+  "oly_introTime": 6,
+  "oly_practiceTime": 6,
+  "oly_roundTime": 200,
+  "oly_podiumTime": 6
+ },
+ "global_cvars": {
+  "oly_botPilot": "1",
+  "bot_nochat": "1",
+  "oly_ghost": "0"
+ },
+ "build": {
+  "commit": "a2d513978915bbf675d5eba5ba388b616e1e5238",
+  "dirty": []
+ },
+ "record_wall_t": 17.09,
+ "demo_time_of": {
+  "intro": 0.32,
+  "practice": 6.291,
+  "active": 12.311,
+  "podium": 52.405
+ },
+ "competition_ended_by": "max_active",
+ "marks": [
+  {
+   "t": 52.416,
+   "line": "Olympics: results for Strafe speed (no medals: too few players)"
+  },
+  {
+   "t": 52.416,
+   "line": "   1. Sarge  27.52 m/s  (6 attempts)  (bot)"
+  }
+ ],
+ "lines": [
+  {
+   "t": 0.0,
+   "line": "recording to demos/oly-strafe-o51x.dm_91."
+  },
+  {
+   "t": 0.32,
+   "line": "GLOG   0:16 Olympics: intro strafe (strafe@oly_stadium#r1-cpm-2d645b09)"
+  },
+  {
+   "t": 0.32,
+   "line": "GLOG   0:16 Olympics: announce next_event ev_strafe"
+  },
+  {
+   "t": 0.344,
+   "line": "Strafe speed: From standing, strafe to top speed in 5 seconds."
+  },
+  {
+   "t": 0.344,
+   "line": "Format: 200 seconds, as many attempts as you like; your best counts."
+  },
+  {
+   "t": 0.344,
+   "line": "PBs: Sarge none"
+  },
+  {
+   "t": 6.291,
+   "line": "GLOG   0:22 Olympics: practice strafe (strafe@oly_stadium#r1-cpm-2d645b09)"
+  },
+  {
+   "t": 6.291,
+   "line": "GLOG   0:22 Olympics: announce practice"
+  },
+  {
+   "t": 9.301,
+   "line": "GLOG   0:25 Olympics: announce three"
+  },
+  {
+   "t": 10.304,
+   "line": "GLOG   0:26 Olympics: announce two"
+  },
+  {
+   "t": 11.308,
+   "line": "GLOG   0:27 Olympics: announce one"
+  },
+  {
+   "t": 12.311,
+   "line": "GLOG   0:28 Olympics: active strafe (strafe@oly_stadium#r1-cpm-2d645b09)"
+  },
+  {
+   "t": 12.311,
+   "line": "GLOG   0:28 Olympics: announce go"
+  },
+  {
+   "t": 18.03,
+   "line": "GLOG   0:34 Olympics: ghost saved demo strafe@oly_stadium#r1-cpm-2d645b09 23989 103 samples 1221 bytes Sarge"
+  },
+  {
+   "t": 31.181,
+   "line": "GLOG   0:47 Olympics: ghost saved demo strafe@oly_stadium#r1-cpm-2d645b09 26076 103 samples 1201 bytes Sarge"
+  },
+  {
+   "t": 49.796,
+   "line": "GLOG   1:06 Olympics: ghost saved demo strafe@oly_stadium#r1-cpm-2d645b09 27522 103 samples 1204 bytes Sarge"
+  },
+  {
+   "t": 52.405,
+   "line": "GLOG   1:08 Olympics: results strafe@oly_stadium#r1-cpm-2d645b09, 1 players"
+  },
+  {
+   "t": 52.405,
+   "line": "GLOG   1:08 Olympics: announce results"
+  },
+  {
+   "t": 52.405,
+   "line": "GLOG   1:08 Olympics: 1 0 Sarge 27522"
+  },
+  {
+   "t": 52.405,
+   "line": "GLOG   1:08 Olympics: podium strafe (strafe@oly_stadium#r1-cpm-2d645b09)"
+  },
+  {
+   "t": 52.416,
+   "line": "Olympics: results for Strafe speed (no medals: too few players)"
+  },
+  {
+   "t": 52.416,
+   "line": "   1. Sarge  27.52 m/s  (6 attempts)  (bot)"
+  },
+  {
+   "t": 52.416,
+   "line": "PBs: Sarge none"
+  },
+  {
+   "t": 58.376,
+   "line": "GLOG   1:14 Olympics: intro strafe (strafe@oly_stadium#r1-cpm-2d645b09)"
+  },
+  {
+   "t": 58.376,
+   "line": "GLOG   1:14 Olympics: announce next_event ev_strafe"
+  },
+  {
+   "t": 58.392,
+   "line": "Strafe speed: From standing, strafe to top speed in 5 seconds."
+  },
+  {
+   "t": 58.392,
+   "line": "Format: 200 seconds, as many attempts as you like; your best counts."
+  },
+  {
+   "t": 58.392,
+   "line": "PBs: Sarge none"
+  },
+  {
+   "t": 59.007,
+   "line": "Recording finished: demos/oly-strafe-o51x.dm_91"
+  }
+ ]
+}

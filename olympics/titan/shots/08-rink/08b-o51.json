@@ -1,0 +1,27 @@
+{
+ "id": "08b",
+ "chapter": "08-rink",
+ "event": "icecircuit",
+ "demo": "oly-icecircuit-o51x",
+ "start": 18.6,
+ "end": 27.0,
+ "look": "oly-ultra-clean",
+ "camera": [
+  "dc fixed 18 27.5 6480 10200 640 62",
+  "dc look 18 27.5 pov"
+ ],
+ "commands": [],
+ "timed": [],
+ "base_cvars": {
+  "cg_draw2D": "0",
+  "cg_drawGun": "0",
+  "cg_railTrailTime": "1500"
+ },
+ "variants": {
+  "clean": {}
+ },
+ "quality": "master",
+ "preroll": 1.0,
+ "notes": "icecircuit: Sarge up the first lane and round the north hairpin (gates 6144,9600 / 6480,9824 / 6816,9600) 19.5-25.5, down the middle lane; lap 26.238 s (ghost saved 39.28); high fixed camera north of the hairpin panning with him",
+ "build_commit": "a2d513978915bbf675d5eba5ba388b616e1e5238"
+}

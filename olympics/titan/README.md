@@ -28,3 +28,26 @@ Gotchas found on the way: a take whose seek lands at demo second ~0 never advanc
 `timed` console commands (`wait` frames) run faster than video frames in this build (01c holds TAB for the whole take
 instead); several `--cam`s in one `shoot.py still` only apply the first; shooting posts put the start flag inside the
 shooter (POV uses `r_znear 48`); course results (timetrial, run, slide, tunnel…) log no `Olympics: mark` line.
+
+## O-51 reshoot (2026-12-30, v3)
+Every event got a bot pilot in fork-build **a2d51397** (O-51; O-53 8 ms physics steps, O-52 ghosts, O-49 moving targets,
+O-50 chat). The 14 venue-only shots were reshot with a bot doing the event; 13 delivered, `09g` (gjlong) stays the v2
+venue shot: its pilot never jumps in a2d51397 (three tries, `plans/p5`, `p7`, `p8`; demos `oly-gjlong-o51x/y/z`).
+- **Build** `/home/j0n3/showcase/build-oly2` (worktree, branch `showcase-oly2`, same recipe plus
+  `SDL_CFLAGS="-I$PWD/code/SDL3/include -Wno-error=incompatible-pointer-types" SDL_LIBS=/lib64/libSDL3.so.0` and the
+  six submodule dirs symlinked to the main checkout). `build-oly` is untouched.
+- **Map** the same `oly_stadium.pk3` (sha256 0473d7d8…): `gen_stadium.py` at a2d51397 writes a byte-identical map, station
+  json, shader and textures (the only stadium change since d99743d9 is a docstring in `venues/range.py`; the packed
+  announcer sounds did not change).
+- **Home** `olympics/home-o51` (own `fs_homepath`: the engine extracts each build's gamecode .so into the home).
+- **Demos** `home-o51/baseq3/demos/oly-<event>-o51x` from `plans/p5-o51-solo.json` (Sarge skill 5) and
+  `p6-o51-icefall.json` (6 bots), olyctl session with `com_build 1`, `name OpenQL`, `g_log games.log`, `oly_ghost 0`,
+  `oly_physics cpm`. Sidecars in `demos/`. In a2d51397 strafe, strafejump, rjhigh and the courses log no
+  `Olympics: mark` line: the bots' marks come from `Olympics: ghost saved demo <key> <mark>` (an improving attempt)
+  and the results lines.
+- **Shots** `tools/o51.py` (+ `o51_shots.py`, the cameras; `o51scout.py`, the followed bot's path from demoparse),
+  specs `shots/<chapter>/<id>-o51*.json`; takes `/home/j0n3/showcase/olympics/takes/<chapter>/<id>/clean-o51*.mkv`
+  (4 TB disk). Retakes have new suffixes (03e, 10i: o51b; 04a, 04b: o51c), earlier takes stay on disk.
+- **Inventory** `tools/o51_inventory.py` (+ `o51_notes.py`): a new entry per id right after the old one, which gets
+  `superseded_by: <id>-o51`; readers that index by id skip superseded entries (make_edl.py, oly_checks.py, oly_stills.py).
+  Proxies/sheets `review/olympics/proxies|sheets/<id>-o51.*`.

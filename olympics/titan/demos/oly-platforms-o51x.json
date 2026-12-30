@@ -1,0 +1,181 @@
+{
+ "demo": "oly-platforms-o51x.dm_91",
+ "event": "platforms",
+ "follow": "Sarge",
+ "segment": {
+  "demo": "oly-platforms-o51x",
+  "event": "platforms",
+  "follow": "Sarge",
+  "intro": 6,
+  "practice": 6,
+  "round": 40,
+  "podium": 6,
+  "until": {
+   "seconds": 44
+  },
+  "max_active": 45
+ },
+ "cvars_set": {
+  "oly_introTime": 6,
+  "oly_practiceTime": 6,
+  "oly_roundTime": 40,
+  "oly_podiumTime": 6
+ },
+ "global_cvars": {
+  "oly_botPilot": "1",
+  "bot_nochat": "1",
+  "oly_ghost": "0"
+ },
+ "build": {
+  "commit": "a2d513978915bbf675d5eba5ba388b616e1e5238",
+  "dirty": []
+ },
+ "record_wall_t": 223.002,
+ "demo_time_of": {
+  "intro": 0.317,
+  "practice": 6.338,
+  "active": 12.308,
+  "podium": 52.345
+ },
+ "competition_ended_by": "round over",
+ "marks": [
+  {
+   "t": 52.328,
+   "line": "Olympics: results for Colour platforms (no medals: too few players)"
+  },
+  {
+   "t": 52.328,
+   "line": "   1. Sarge  53 platforms  (6 attempts)  (bot)"
+  }
+ ],
+ "lines": [
+  {
+   "t": 0.0,
+   "line": "recording to demos/oly-platforms-o51x.dm_91."
+  },
+  {
+   "t": 0.317,
+   "line": "GLOG   3:42 Olympics: intro platforms (platforms@oly_stadium~ba2432f6#r1-cpm-2d645b09)"
+  },
+  {
+   "t": 0.317,
+   "line": "GLOG   3:42 Olympics: announce next_event ev_platforms"
+  },
+  {
+   "t": 0.36,
+   "line": "Colour platforms: Clear each colour's platforms; lava sends you back."
+  },
+  {
+   "t": 0.36,
+   "line": "Format: 40 seconds, as many attempts as you like; your best counts."
+  },
+  {
+   "t": 0.36,
+   "line": "PBs: Sarge none"
+  },
+  {
+   "t": 6.338,
+   "line": "GLOG   3:48 Olympics: practice platforms (platforms@oly_stadium~ba2432f6#r1-cpm-2d645b09)"
+  },
+  {
+   "t": 6.338,
+   "line": "GLOG   3:48 Olympics: announce practice"
+  },
+  {
+   "t": 9.298,
+   "line": "GLOG   3:51 Olympics: announce three"
+  },
+  {
+   "t": 10.301,
+   "line": "GLOG   3:52 Olympics: announce two"
+  },
+  {
+   "t": 11.305,
+   "line": "GLOG   3:53 Olympics: announce one"
+  },
+  {
+   "t": 12.308,
+   "line": "GLOG   3:54 Olympics: active platforms (platforms@oly_stadium~ba2432f6#r1-cpm-2d645b09)"
+  },
+  {
+   "t": 12.308,
+   "line": "GLOG   3:54 Olympics: announce go"
+  },
+  {
+   "t": 22.328,
+   "line": "Olympics: 30 seconds left in Colour platforms"
+  },
+  {
+   "t": 22.342,
+   "line": "GLOG   4:04 Olympics: left platforms 30"
+  },
+  {
+   "t": 22.342,
+   "line": "GLOG   4:04 Olympics: announce thirty_seconds"
+  },
+  {
+   "t": 42.31,
+   "line": "GLOG   4:24 Olympics: left platforms 10"
+  },
+  {
+   "t": 42.31,
+   "line": "GLOG   4:24 Olympics: announce ten_seconds"
+  },
+  {
+   "t": 42.328,
+   "line": "Olympics: 10 seconds left in Colour platforms"
+  },
+  {
+   "t": 52.328,
+   "line": "Olympics: results for Colour platforms (no medals: too few players)"
+  },
+  {
+   "t": 52.328,
+   "line": "   1. Sarge  53 platforms  (6 attempts)  (bot)"
+  },
+  {
+   "t": 52.328,
+   "line": "PBs: Sarge none"
+  },
+  {
+   "t": 52.345,
+   "line": "GLOG   4:34 Olympics: announce time_up"
+  },
+  {
+   "t": 52.345,
+   "line": "GLOG   4:34 Olympics: results platforms@oly_stadium~ba2432f6#r1-cpm-2d645b09, 1 players"
+  },
+  {
+   "t": 52.345,
+   "line": "GLOG   4:34 Olympics: announce results"
+  },
+  {
+   "t": 52.345,
+   "line": "GLOG   4:34 Olympics: 1 0 Sarge 53000"
+  },
+  {
+   "t": 52.345,
+   "line": "GLOG   4:34 Olympics: podium platforms (platforms@oly_stadium~ba2432f6#r1-cpm-2d645b09)"
+  },
+  {
+   "t": 58.315,
+   "line": "GLOG   4:40 Olympics: intro icefall (icefall@oly_stadium~f3483aac#r1-cpm-2d645b09)"
+  },
+  {
+   "t": 58.315,
+   "line": "GLOG   4:40 Olympics: announce next_event ev_icefall"
+  },
+  {
+   "t": 58.328,
+   "line": "Ice platform: Last one standing: push the others into the lava."
+  },
+  {
+   "t": 58.328,
+   "line": "Format: elimination, 90 seconds; the longer you last, the better."
+  },
+  {
+   "t": 58.886,
+   "line": "Recording finished: demos/oly-platforms-o51x.dm_91"
+  }
+ ]
+}

@@ -1,0 +1,373 @@
+{
+ "demo": "oly-icefall-o51x.dm_91",
+ "event": "icefall",
+ "follow": "Sarge",
+ "segment": {
+  "demo": "oly-icefall-o51x",
+  "event": "icefall",
+  "follow": "Sarge",
+  "intro": 6,
+  "practice": 4,
+  "round": 200,
+  "podium": 6,
+  "until": {
+   "seconds": 60
+  },
+  "max_active": 90
+ },
+ "cvars_set": {
+  "oly_introTime": 6,
+  "oly_practiceTime": 4,
+  "oly_roundTime": 200,
+  "oly_podiumTime": 6
+ },
+ "global_cvars": {
+  "oly_botPilot": "1",
+  "bot_nochat": "1",
+  "oly_ghost": "0"
+ },
+ "build": {
+  "commit": "a2d513978915bbf675d5eba5ba388b616e1e5238",
+  "dirty": []
+ },
+ "record_wall_t": 880.514,
+ "demo_time_of": {
+  "intro": 0.324,
+  "practice": 6.343,
+  "active": 10.306,
+  "podium": 15.474
+ },
+ "competition_ended_by": "round over",
+ "marks": [
+  {
+   "t": 0.324,
+   "line": "GLOG  14:40 Olympics: intro icefall (icefall@oly_stadium~f3483aac#r1-cpm-2d645b09)"
+  },
+  {
+   "t": 0.324,
+   "line": "GLOG  14:40 Olympics: announce next_event ev_icefall"
+  },
+  {
+   "t": 6.343,
+   "line": "GLOG  14:46 Olympics: practice icefall (icefall@oly_stadium~f3483aac#r1-cpm-2d645b09)"
+  },
+  {
+   "t": 6.343,
+   "line": "GLOG  14:46 Olympics: announce practice"
+  },
+  {
+   "t": 7.347,
+   "line": "GLOG  14:47 Olympics: announce three"
+  },
+  {
+   "t": 8.35,
+   "line": "GLOG  14:48 Olympics: announce two"
+  },
+  {
+   "t": 9.353,
+   "line": "GLOG  14:49 Olympics: announce one"
+  },
+  {
+   "t": 10.306,
+   "line": "GLOG  14:50 Olympics: active icefall (icefall@oly_stadium~f3483aac#r1-cpm-2d645b09)"
+  },
+  {
+   "t": 10.306,
+   "line": "GLOG  14:50 Olympics: announce go last_standing"
+  },
+  {
+   "t": 13.317,
+   "line": "GLOG  14:53 Olympics: out icefall 5 left Doom"
+  },
+  {
+   "t": 13.317,
+   "line": "GLOG  14:53 ClientSpawn: 3 again in the same frame (R-05)"
+  },
+  {
+   "t": 13.618,
+   "line": "GLOG  14:53 Olympics: out icefall 4 left Anarki"
+  },
+  {
+   "t": 14.32,
+   "line": "GLOG  14:54 Olympics: out icefall 3 left Grunt"
+  },
+  {
+   "t": 14.872,
+   "line": "GLOG  14:54 Olympics: out icefall 2 left Keel"
+  },
+  {
+   "t": 14.872,
+   "line": "GLOG  14:54 ClientSpawn: 5 again in the same frame (R-05)"
+  },
+  {
+   "t": 15.464,
+   "line": "Olympics: results for Ice platform (no medals: too few players)"
+  },
+  {
+   "t": 15.464,
+   "line": "   1. Slash  5.1 s  (1 attempts)  (bot)"
+  },
+  {
+   "t": 15.464,
+   "line": "   2. Sarge  5.1 s  (1 attempts)  (bot)"
+  },
+  {
+   "t": 15.464,
+   "line": "   3. Keel  4.5 s  (1 attempts)  (bot)"
+  },
+  {
+   "t": 15.464,
+   "line": "   4. Grunt  3.9 s  (1 attempts)  (bot)"
+  },
+  {
+   "t": 15.464,
+   "line": "   5. Anarki  3.3 s  (1 attempts)  (bot)"
+  },
+  {
+   "t": 15.464,
+   "line": "   6. Doom  2.9 s  (1 attempts)  (bot)"
+  },
+  {
+   "t": 15.474,
+   "line": "GLOG  14:55 Olympics: out icefall 1 left Sarge"
+  },
+  {
+   "t": 15.474,
+   "line": "GLOG  14:55 Olympics: results icefall@oly_stadium~f3483aac#r1-cpm-2d645b09, 6 players"
+  },
+  {
+   "t": 15.474,
+   "line": "GLOG  14:55 Olympics: announce results"
+  },
+  {
+   "t": 15.474,
+   "line": "GLOG  14:55 Olympics: 1 0 Slash 5126"
+  },
+  {
+   "t": 15.474,
+   "line": "GLOG  14:55 Olympics: 2 0 Sarge 5125"
+  },
+  {
+   "t": 15.474,
+   "line": "GLOG  14:55 Olympics: 3 0 Keel 4525"
+  },
+  {
+   "t": 15.474,
+   "line": "GLOG  14:55 Olympics: 4 0 Grunt 3975"
+  },
+  {
+   "t": 15.474,
+   "line": "GLOG  14:55 Olympics: 5 0 Anarki 3300"
+  },
+  {
+   "t": 15.474,
+   "line": "GLOG  14:55 Olympics: 6 0 Doom 2975"
+  },
+  {
+   "t": 15.474,
+   "line": "GLOG  14:55 Olympics: podium icefall (icefall@oly_stadium~f3483aac#r1-cpm-2d645b09)"
+  },
+  {
+   "t": 21.445,
+   "line": "GLOG  15:01 Olympics: view solo on pctime"
+  },
+  {
+   "t": 21.445,
+   "line": "GLOG  15:01 Olympics: intro pctime (pctime@oly_stadium~b9d90f99#r1-cpm-2d645b09)"
+  },
+  {
+   "t": 21.445,
+   "line": "GLOG  15:01 Olympics: announce next_event ev_pctime"
+  }
+ ],
+ "lines": [
+  {
+   "t": 0.0,
+   "line": "recording to demos/oly-icefall-o51x.dm_91."
+  },
+  {
+   "t": 0.324,
+   "line": "GLOG  14:40 Olympics: intro icefall (icefall@oly_stadium~f3483aac#r1-cpm-2d645b09)"
+  },
+  {
+   "t": 0.324,
+   "line": "GLOG  14:40 Olympics: announce next_event ev_icefall"
+  },
+  {
+   "t": 0.368,
+   "line": "Ice platform: Last one standing: push the others into the lava."
+  },
+  {
+   "t": 0.368,
+   "line": "Format: elimination, 90 seconds; the longer you last, the better."
+  },
+  {
+   "t": 6.343,
+   "line": "GLOG  14:46 Olympics: practice icefall (icefall@oly_stadium~f3483aac#r1-cpm-2d645b09)"
+  },
+  {
+   "t": 6.343,
+   "line": "GLOG  14:46 Olympics: announce practice"
+  },
+  {
+   "t": 7.347,
+   "line": "GLOG  14:47 Olympics: announce three"
+  },
+  {
+   "t": 8.35,
+   "line": "GLOG  14:48 Olympics: announce two"
+  },
+  {
+   "t": 9.353,
+   "line": "GLOG  14:49 Olympics: announce one"
+  },
+  {
+   "t": 10.306,
+   "line": "GLOG  14:50 Olympics: active icefall (icefall@oly_stadium~f3483aac#r1-cpm-2d645b09)"
+  },
+  {
+   "t": 10.306,
+   "line": "GLOG  14:50 Olympics: announce go last_standing"
+  },
+  {
+   "t": 13.312,
+   "line": "Olympics: Doom is out, 5 left"
+  },
+  {
+   "t": 13.317,
+   "line": "GLOG  14:53 Olympics: out icefall 5 left Doom"
+  },
+  {
+   "t": 13.317,
+   "line": "GLOG  14:53 ClientSpawn: 3 again in the same frame (R-05)"
+  },
+  {
+   "t": 13.618,
+   "line": "GLOG  14:53 Olympics: out icefall 4 left Anarki"
+  },
+  {
+   "t": 13.64,
+   "line": "Olympics: Anarki is out, 4 left"
+  },
+  {
+   "t": 14.312,
+   "line": "Olympics: Grunt is out, 3 left"
+  },
+  {
+   "t": 14.32,
+   "line": "GLOG  14:54 Olympics: out icefall 3 left Grunt"
+  },
+  {
+   "t": 14.864,
+   "line": "Olympics: Keel is out, 2 left"
+  },
+  {
+   "t": 14.872,
+   "line": "GLOG  14:54 Olympics: out icefall 2 left Keel"
+  },
+  {
+   "t": 14.872,
+   "line": "GLOG  14:54 ClientSpawn: 5 again in the same frame (R-05)"
+  },
+  {
+   "t": 15.464,
+   "line": "Olympics: Sarge is out, 1 left"
+  },
+  {
+   "t": 15.464,
+   "line": "Olympics: results for Ice platform (no medals: too few players)"
+  },
+  {
+   "t": 15.464,
+   "line": "   1. Slash  5.1 s  (1 attempts)  (bot)"
+  },
+  {
+   "t": 15.464,
+   "line": "   2. Sarge  5.1 s  (1 attempts)  (bot)"
+  },
+  {
+   "t": 15.464,
+   "line": "   3. Keel  4.5 s  (1 attempts)  (bot)"
+  },
+  {
+   "t": 15.464,
+   "line": "   4. Grunt  3.9 s  (1 attempts)  (bot)"
+  },
+  {
+   "t": 15.464,
+   "line": "   5. Anarki  3.3 s  (1 attempts)  (bot)"
+  },
+  {
+   "t": 15.464,
+   "line": "   6. Doom  2.9 s  (1 attempts)  (bot)"
+  },
+  {
+   "t": 15.474,
+   "line": "GLOG  14:55 Olympics: out icefall 1 left Sarge"
+  },
+  {
+   "t": 15.474,
+   "line": "GLOG  14:55 Olympics: results icefall@oly_stadium~f3483aac#r1-cpm-2d645b09, 6 players"
+  },
+  {
+   "t": 15.474,
+   "line": "GLOG  14:55 Olympics: announce results"
+  },
+  {
+   "t": 15.474,
+   "line": "GLOG  14:55 Olympics: 1 0 Slash 5126"
+  },
+  {
+   "t": 15.474,
+   "line": "GLOG  14:55 Olympics: 2 0 Sarge 5125"
+  },
+  {
+   "t": 15.474,
+   "line": "GLOG  14:55 Olympics: 3 0 Keel 4525"
+  },
+  {
+   "t": 15.474,
+   "line": "GLOG  14:55 Olympics: 4 0 Grunt 3975"
+  },
+  {
+   "t": 15.474,
+   "line": "GLOG  14:55 Olympics: 5 0 Anarki 3300"
+  },
+  {
+   "t": 15.474,
+   "line": "GLOG  14:55 Olympics: 6 0 Doom 2975"
+  },
+  {
+   "t": 15.474,
+   "line": "GLOG  14:55 Olympics: podium icefall (icefall@oly_stadium~f3483aac#r1-cpm-2d645b09)"
+  },
+  {
+   "t": 21.445,
+   "line": "GLOG  15:01 Olympics: view solo on pctime"
+  },
+  {
+   "t": 21.445,
+   "line": "GLOG  15:01 Olympics: intro pctime (pctime@oly_stadium~b9d90f99#r1-cpm-2d645b09)"
+  },
+  {
+   "t": 21.445,
+   "line": "GLOG  15:01 Olympics: announce next_event ev_pctime"
+  },
+  {
+   "t": 21.464,
+   "line": "Plasma climb, time: Plasma climb to the top of the 24 m wall."
+  },
+  {
+   "t": 21.464,
+   "line": "Format: 180 seconds, as many attempts as you like; your best counts."
+  },
+  {
+   "t": 21.464,
+   "line": "PBs: Sarge none, Grunt none, Doom none, Anarki none, Keel none +1 more"
+  },
+  {
+   "t": 22.072,
+   "line": "Recording finished: demos/oly-icefall-o51x.dm_91"
+  }
+ ]
+}

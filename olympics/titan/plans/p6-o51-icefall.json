@@ -1,0 +1,48 @@
+{
+ "bots": [
+  [
+   "sarge",
+   5
+  ],
+  [
+   "grunt",
+   5
+  ],
+  [
+   "doom",
+   5
+  ],
+  [
+   "anarki",
+   5
+  ],
+  [
+   "keel",
+   5
+  ],
+  [
+   "slash",
+   5
+  ]
+ ],
+ "cvars": {
+  "oly_botPilot": "1",
+  "bot_nochat": "1",
+  "oly_ghost": "0"
+ },
+ "segments": [
+  {
+   "demo": "oly-icefall-o51x",
+   "event": "icefall",
+   "follow": "Sarge",
+   "intro": 6,
+   "practice": 4,
+   "round": 200,
+   "podium": 6,
+   "until": {
+    "seconds": 60
+   },
+   "max_active": 90
+  }
+ ]
+}

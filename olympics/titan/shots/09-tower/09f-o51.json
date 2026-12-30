@@ -1,0 +1,27 @@
+{
+ "id": "09f",
+ "chapter": "09-tower",
+ "event": "pctime",
+ "demo": "oly-pctime-o51x",
+ "start": 12.8,
+ "end": 19.0,
+ "look": "oly-ultra-clean",
+ "camera": [
+  "dc fixed 12.5 19.5 -3850 10250 160 60",
+  "dc look 12.5 19.5 pov"
+ ],
+ "commands": [],
+ "timed": [],
+ "base_cvars": {
+  "cg_draw2D": "0",
+  "cg_drawGun": "0",
+  "cg_railTrailTime": "1500"
+ },
+ "variants": {
+  "clean": {}
+ },
+ "quality": "master",
+ "preroll": 1.0,
+ "notes": "pctime: plasma climb 14.2-16.3 up the 24 m wall, stands on top at 17.5 (3.728 s); fixed camera south-east, tilting up with him",
+ "build_commit": "a2d513978915bbf675d5eba5ba388b616e1e5238"
+}

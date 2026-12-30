@@ -1,0 +1,163 @@
+{
+ "demo": "oly-strafejump-o51x.dm_91",
+ "event": "strafejump",
+ "follow": "Sarge",
+ "segment": {
+  "demo": "oly-strafejump-o51x",
+  "event": "strafejump",
+  "follow": "Sarge",
+  "intro": 6,
+  "practice": 6,
+  "round": 200,
+  "podium": 6,
+  "until": {
+   "marks": 1,
+   "who": "Sarge",
+   "tail": 3.0
+  },
+  "max_active": 60
+ },
+ "cvars_set": {
+  "oly_introTime": 6,
+  "oly_practiceTime": 6,
+  "oly_roundTime": 200,
+  "oly_podiumTime": 6
+ },
+ "global_cvars": {
+  "oly_botPilot": "1",
+  "bot_nochat": "1",
+  "oly_ghost": "0"
+ },
+ "build": {
+  "commit": "a2d513978915bbf675d5eba5ba388b616e1e5238",
+  "dirty": []
+ },
+ "record_wall_t": 77.386,
+ "demo_time_of": {
+  "intro": 0.337,
+  "practice": 6.308,
+  "active": 12.33,
+  "podium": 72.432
+ },
+ "competition_ended_by": "max_active",
+ "marks": [
+  {
+   "t": 72.472,
+   "line": "Olympics: results for Strafe jump (no medals: too few players)"
+  },
+  {
+   "t": 72.472,
+   "line": "   1. Sarge  24.73 m/s  (6 attempts)  (bot)"
+  }
+ ],
+ "lines": [
+  {
+   "t": 0.0,
+   "line": "recording to demos/oly-strafejump-o51x.dm_91."
+  },
+  {
+   "t": 0.337,
+   "line": "GLOG   1:17 Olympics: intro strafejump (strafejump@oly_stadium~3a4bb580#r2-cpm-2d645b09)"
+  },
+  {
+   "t": 0.337,
+   "line": "GLOG   1:17 Olympics: announce next_event ev_strafejump"
+  },
+  {
+   "t": 0.344,
+   "line": "Strafe jump: From the flag, build speed; your gate speed counts."
+  },
+  {
+   "t": 0.344,
+   "line": "Format: 200 seconds, as many attempts as you like; your best counts."
+  },
+  {
+   "t": 0.344,
+   "line": "PBs: Sarge none"
+  },
+  {
+   "t": 6.308,
+   "line": "GLOG   1:23 Olympics: practice strafejump (strafejump@oly_stadium~3a4bb580#r2-cpm-2d645b09)"
+  },
+  {
+   "t": 6.308,
+   "line": "GLOG   1:23 Olympics: announce practice"
+  },
+  {
+   "t": 9.319,
+   "line": "GLOG   1:26 Olympics: announce three"
+  },
+  {
+   "t": 10.323,
+   "line": "GLOG   1:27 Olympics: announce two"
+  },
+  {
+   "t": 11.326,
+   "line": "GLOG   1:28 Olympics: announce one"
+  },
+  {
+   "t": 12.33,
+   "line": "GLOG   1:29 Olympics: active strafejump (strafejump@oly_stadium~3a4bb580#r2-cpm-2d645b09)"
+  },
+  {
+   "t": 12.33,
+   "line": "GLOG   1:29 Olympics: announce go"
+  },
+  {
+   "t": 19.505,
+   "line": "GLOG   1:36 Olympics: ghost saved demo strafejump@oly_stadium~3a4bb580#r2-cpm-2d645b09 24739 134 samples 1584 bytes Sarge"
+  },
+  {
+   "t": 72.432,
+   "line": "GLOG   2:29 Olympics: results strafejump@oly_stadium~3a4bb580#r2-cpm-2d645b09, 1 players"
+  },
+  {
+   "t": 72.432,
+   "line": "GLOG   2:29 Olympics: announce results"
+  },
+  {
+   "t": 72.432,
+   "line": "GLOG   2:29 Olympics: 1 0 Sarge 24739"
+  },
+  {
+   "t": 72.432,
+   "line": "GLOG   2:29 Olympics: podium strafejump (strafejump@oly_stadium~3a4bb580#r2-cpm-2d645b09)"
+  },
+  {
+   "t": 72.472,
+   "line": "Olympics: results for Strafe jump (no medals: too few players)"
+  },
+  {
+   "t": 72.472,
+   "line": "   1. Sarge  24.73 m/s  (6 attempts)  (bot)"
+  },
+  {
+   "t": 72.472,
+   "line": "PBs: Sarge none"
+  },
+  {
+   "t": 78.448,
+   "line": "Rocket high jump: One rocket from the ground; the highest point counts."
+  },
+  {
+   "t": 78.448,
+   "line": "Format: 200 seconds, as many attempts as you like; your best counts."
+  },
+  {
+   "t": 78.448,
+   "line": "PBs: Sarge none"
+  },
+  {
+   "t": 78.453,
+   "line": "GLOG   2:35 Olympics: intro rjhigh (rjhigh@oly_stadium#r1-cpm-2d645b09)"
+  },
+  {
+   "t": 78.453,
+   "line": "GLOG   2:35 Olympics: announce next_event ev_rjhigh"
+  },
+  {
+   "t": 78.968,
+   "line": "Recording finished: demos/oly-strafejump-o51x.dm_91"
+  }
+ ]
+}

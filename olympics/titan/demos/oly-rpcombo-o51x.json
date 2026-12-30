@@ -1,0 +1,251 @@
+{
+ "demo": "oly-rpcombo-o51x.dm_91",
+ "event": "rpcombo",
+ "follow": "Sarge",
+ "segment": {
+  "demo": "oly-rpcombo-o51x",
+  "event": "rpcombo",
+  "follow": "Sarge",
+  "intro": 6,
+  "practice": 6,
+  "round": 200,
+  "podium": 6,
+  "until": {
+   "marks": 1,
+   "who": "Sarge",
+   "tail": 3.0
+  },
+  "max_active": 60
+ },
+ "cvars_set": {
+  "oly_introTime": 6,
+  "oly_practiceTime": 6,
+  "oly_roundTime": 200,
+  "oly_podiumTime": 6
+ },
+ "global_cvars": {
+  "oly_botPilot": "1",
+  "bot_nochat": "1",
+  "oly_ghost": "0"
+ },
+ "build": {
+  "commit": "a2d513978915bbf675d5eba5ba388b616e1e5238",
+  "dirty": []
+ },
+ "record_wall_t": 795.602,
+ "demo_time_of": {
+  "intro": 0.35,
+  "practice": 6.32,
+  "active": 12.341,
+  "podium": 72.441
+ },
+ "competition_ended_by": "max_active",
+ "marks": [
+  {
+   "t": 0.35,
+   "line": "GLOG  13:15 Olympics: view off rjlong"
+  },
+  {
+   "t": 0.35,
+   "line": "GLOG  13:15 Olympics: view solo on rpcombo"
+  },
+  {
+   "t": 0.35,
+   "line": "GLOG  13:15 Olympics: intro rpcombo (rpcombo@oly_stadium~361bf1b7#r1-cpm-2d645b09)"
+  },
+  {
+   "t": 0.35,
+   "line": "GLOG  13:15 Olympics: announce next_event ev_rpcombo"
+  },
+  {
+   "t": 6.32,
+   "line": "GLOG  13:21 Olympics: practice rpcombo (rpcombo@oly_stadium~361bf1b7#r1-cpm-2d645b09)"
+  },
+  {
+   "t": 6.32,
+   "line": "GLOG  13:21 Olympics: announce practice"
+  },
+  {
+   "t": 9.331,
+   "line": "GLOG  13:24 Olympics: announce three"
+  },
+  {
+   "t": 10.334,
+   "line": "GLOG  13:25 Olympics: announce two"
+  },
+  {
+   "t": 11.338,
+   "line": "GLOG  13:26 Olympics: announce one"
+  },
+  {
+   "t": 12.341,
+   "line": "GLOG  13:27 Olympics: active rpcombo (rpcombo@oly_stadium~361bf1b7#r1-cpm-2d645b09)"
+  },
+  {
+   "t": 12.341,
+   "line": "GLOG  13:27 Olympics: announce go"
+  },
+  {
+   "t": 20.52,
+   "line": "GLOG  13:35 Olympics: ghost saved demo rpcombo@oly_stadium~361bf1b7#r1-cpm-2d645b09 7482 155 samples 1639 bytes Sarge"
+  },
+  {
+   "t": 72.441,
+   "line": "GLOG  14:27 Olympics: results rpcombo@oly_stadium~361bf1b7#r1-cpm-2d645b09, 1 players"
+  },
+  {
+   "t": 72.441,
+   "line": "GLOG  14:27 Olympics: announce results"
+  },
+  {
+   "t": 72.441,
+   "line": "GLOG  14:27 Olympics: 1 0 Sarge 7482"
+  },
+  {
+   "t": 72.441,
+   "line": "GLOG  14:27 Olympics: view off rpcombo"
+  },
+  {
+   "t": 72.441,
+   "line": "GLOG  14:27 Olympics: podium rpcombo (rpcombo@oly_stadium~361bf1b7#r1-cpm-2d645b09)"
+  },
+  {
+   "t": 72.48,
+   "line": "Olympics: results for Rocket and plasma (no medals: too few players)"
+  },
+  {
+   "t": 72.48,
+   "line": "   1. Sarge  7.482 s  (6 attempts)  (bot)"
+  },
+  {
+   "t": 78.462,
+   "line": "GLOG  14:33 Olympics: intro sprint (sprint@oly_stadium~bda2deea#r2-cpm-2d645b09)"
+  },
+  {
+   "t": 78.462,
+   "line": "GLOG  14:33 Olympics: announce next_event ev_sprint"
+  }
+ ],
+ "lines": [
+  {
+   "t": 0.0,
+   "line": "recording to demos/oly-rpcombo-o51x.dm_91."
+  },
+  {
+   "t": 0.35,
+   "line": "GLOG  13:15 Olympics: view off rjlong"
+  },
+  {
+   "t": 0.35,
+   "line": "GLOG  13:15 Olympics: view solo on rpcombo"
+  },
+  {
+   "t": 0.35,
+   "line": "GLOG  13:15 Olympics: intro rpcombo (rpcombo@oly_stadium~361bf1b7#r1-cpm-2d645b09)"
+  },
+  {
+   "t": 0.35,
+   "line": "GLOG  13:15 Olympics: announce next_event ev_rpcombo"
+  },
+  {
+   "t": 0.352,
+   "line": "Rocket and plasma: Rocket over the strip, plasma up the wall."
+  },
+  {
+   "t": 0.352,
+   "line": "Format: 240 seconds, as many attempts as you like; your best counts."
+  },
+  {
+   "t": 0.352,
+   "line": "PBs: Sarge none"
+  },
+  {
+   "t": 6.32,
+   "line": "GLOG  13:21 Olympics: practice rpcombo (rpcombo@oly_stadium~361bf1b7#r1-cpm-2d645b09)"
+  },
+  {
+   "t": 6.32,
+   "line": "GLOG  13:21 Olympics: announce practice"
+  },
+  {
+   "t": 9.331,
+   "line": "GLOG  13:24 Olympics: announce three"
+  },
+  {
+   "t": 10.334,
+   "line": "GLOG  13:25 Olympics: announce two"
+  },
+  {
+   "t": 11.338,
+   "line": "GLOG  13:26 Olympics: announce one"
+  },
+  {
+   "t": 12.341,
+   "line": "GLOG  13:27 Olympics: active rpcombo (rpcombo@oly_stadium~361bf1b7#r1-cpm-2d645b09)"
+  },
+  {
+   "t": 12.341,
+   "line": "GLOG  13:27 Olympics: announce go"
+  },
+  {
+   "t": 20.52,
+   "line": "GLOG  13:35 Olympics: ghost saved demo rpcombo@oly_stadium~361bf1b7#r1-cpm-2d645b09 7482 155 samples 1639 bytes Sarge"
+  },
+  {
+   "t": 72.441,
+   "line": "GLOG  14:27 Olympics: results rpcombo@oly_stadium~361bf1b7#r1-cpm-2d645b09, 1 players"
+  },
+  {
+   "t": 72.441,
+   "line": "GLOG  14:27 Olympics: announce results"
+  },
+  {
+   "t": 72.441,
+   "line": "GLOG  14:27 Olympics: 1 0 Sarge 7482"
+  },
+  {
+   "t": 72.441,
+   "line": "GLOG  14:27 Olympics: view off rpcombo"
+  },
+  {
+   "t": 72.441,
+   "line": "GLOG  14:27 Olympics: podium rpcombo (rpcombo@oly_stadium~361bf1b7#r1-cpm-2d645b09)"
+  },
+  {
+   "t": 72.48,
+   "line": "Olympics: results for Rocket and plasma (no medals: too few players)"
+  },
+  {
+   "t": 72.48,
+   "line": "   1. Sarge  7.482 s  (6 attempts)  (bot)"
+  },
+  {
+   "t": 72.48,
+   "line": "PBs: Sarge none"
+  },
+  {
+   "t": 78.448,
+   "line": "Sprint final: All start on GO; your best time to the finish counts."
+  },
+  {
+   "t": 78.448,
+   "line": "Format: 3 heats of 20 seconds, everyone starts on GO; your best counts."
+  },
+  {
+   "t": 78.448,
+   "line": "PBs: Sarge none"
+  },
+  {
+   "t": 78.462,
+   "line": "GLOG  14:33 Olympics: intro sprint (sprint@oly_stadium~bda2deea#r2-cpm-2d645b09)"
+  },
+  {
+   "t": 78.462,
+   "line": "GLOG  14:33 Olympics: announce next_event ev_sprint"
+  },
+  {
+   "t": 78.957,
+   "line": "Recording finished: demos/oly-rpcombo-o51x.dm_91"
+  }
+ ]
+}

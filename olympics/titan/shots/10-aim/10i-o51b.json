@@ -1,0 +1,27 @@
+{
+ "id": "10i",
+ "chapter": "10-aim",
+ "event": "rocketmove",
+ "demo": "oly-rocketmove-o51x",
+ "start": 14.2,
+ "end": 24.4,
+ "look": "oly-ultra-clean",
+ "camera": [
+  "dc move 14 24.5 -5630,9560,150 -5660,9720,130 50 smooth",
+  "dc look 14 24.5 -5730,10800,24"
+ ],
+ "commands": [],
+ "timed": [],
+ "base_cvars": {
+  "cg_draw2D": "0",
+  "cg_drawGun": "0",
+  "cg_railTrailTime": "1500"
+ },
+ "variants": {
+  "clean": {}
+ },
+ "quality": "master",
+ "preroll": 1.0,
+ "notes": "rocketmove: 10 rockets 14.9-22.1 at the rolling ball (32 m), mark 59.997 points at 23.76; behind and beside the shooter, looking down the field",
+ "build_commit": "a2d513978915bbf675d5eba5ba388b616e1e5238"
+}

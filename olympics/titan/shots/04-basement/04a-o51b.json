@@ -1,0 +1,29 @@
+{
+ "id": "04a",
+ "chapter": "04-basement",
+ "event": "platforms",
+ "demo": "oly-platforms-o51x",
+ "start": 12.55,
+ "end": 22.6,
+ "look": "oly-ultra-clean",
+ "camera": [
+  "dc move 12 19.68 -3150,-2384,-470 900,-2384,-470 68 linear",
+  "dc look 12 19.68 pov",
+  "dc move 19.68 23 -3150,-2128,-440 -1500,-2128,-470 68 linear",
+  "dc look 19.68 23 pov"
+ ],
+ "commands": [],
+ "timed": [],
+ "base_cvars": {
+  "cg_draw2D": "0",
+  "cg_drawGun": "0",
+  "cg_railTrailTime": "1500"
+ },
+ "variants": {
+  "clean": {}
+ },
+ "quality": "master",
+ "preroll": 1.0,
+ "notes": "platforms: Sarge clears the white lane (10 platforms, 12.5-19.6), respawns on the yellow lane at 19.68 (camera cut there) and starts it; 53 platforms in the round. Dolly down each lane behind him",
+ "build_commit": "a2d513978915bbf675d5eba5ba388b616e1e5238"
+}

@@ -1,0 +1,27 @@
+{
+ "id": "09h",
+ "chapter": "09-tower",
+ "event": "gjplatform",
+ "demo": "oly-gjplatform-o51x",
+ "start": 13.0,
+ "end": 23.3,
+ "look": "oly-ultra-clean",
+ "camera": [
+  "dc fixed 12.5 23.5 -2620 12250 200 60",
+  "dc look 12.5 23.5 pov"
+ ],
+ "commands": [],
+ "timed": [],
+ "base_cvars": {
+  "cg_draw2D": "0",
+  "cg_drawGun": "0",
+  "cg_railTrailTime": "1500"
+ },
+ "variants": {
+  "clean": {}
+ },
+ "quality": "master",
+ "preroll": 1.0,
+ "notes": "gjplatform: grenade at the foot of the 8 m platform, jump 16.7, on it 18.0; second grenade jump 21.0 onto the 16 m platform 22.5 (8.696 s, ghost saved 22.33); fixed camera south-east, tilting",
+ "build_commit": "a2d513978915bbf675d5eba5ba388b616e1e5238"
+}

@@ -1,0 +1,167 @@
+{
+ "demo": "oly-obstacles-o51x.dm_91",
+ "event": "obstacles",
+ "follow": "Sarge",
+ "segment": {
+  "demo": "oly-obstacles-o51x",
+  "event": "obstacles",
+  "follow": "Sarge",
+  "intro": 6,
+  "practice": 6,
+  "round": 200,
+  "podium": 6,
+  "until": {
+   "marks": 1,
+   "who": "Sarge",
+   "tail": 3.0
+  },
+  "max_active": 70
+ },
+ "cvars_set": {
+  "oly_introTime": 6,
+  "oly_practiceTime": 6,
+  "oly_roundTime": 200,
+  "oly_podiumTime": 6
+ },
+ "global_cvars": {
+  "oly_botPilot": "1",
+  "bot_nochat": "1",
+  "oly_ghost": "0"
+ },
+ "build": {
+  "commit": "a2d513978915bbf675d5eba5ba388b616e1e5238",
+  "dirty": []
+ },
+ "record_wall_t": 283.194,
+ "demo_time_of": {
+  "intro": 0.331,
+  "practice": 6.351,
+  "active": 12.321,
+  "podium": 82.413
+ },
+ "competition_ended_by": "max_active",
+ "marks": [
+  {
+   "t": 82.416,
+   "line": "Olympics: results for Obstacle course (no medals: too few players)"
+  },
+  {
+   "t": 82.416,
+   "line": "   1. Sarge  16.927 s  (3 attempts)  (bot)"
+  }
+ ],
+ "lines": [
+  {
+   "t": 0.0,
+   "line": "recording to demos/oly-obstacles-o51x.dm_91."
+  },
+  {
+   "t": 0.331,
+   "line": "GLOG   4:42 Olympics: intro obstacles (obstacles@oly_stadium~405fe09b#r1-cpm-2d645b09)"
+  },
+  {
+   "t": 0.331,
+   "line": "GLOG   4:42 Olympics: announce next_event ev_obstacles"
+  },
+  {
+   "t": 0.36,
+   "line": "Obstacle course: Steps, gaps, beam, low tunnel; a fall sends you back."
+  },
+  {
+   "t": 0.36,
+   "line": "Format: 180 seconds, as many attempts as you like; your best counts."
+  },
+  {
+   "t": 0.36,
+   "line": "PBs: Sarge none"
+  },
+  {
+   "t": 6.351,
+   "line": "GLOG   4:48 Olympics: practice obstacles (obstacles@oly_stadium~405fe09b#r1-cpm-2d645b09)"
+  },
+  {
+   "t": 6.351,
+   "line": "GLOG   4:48 Olympics: announce practice"
+  },
+  {
+   "t": 9.311,
+   "line": "GLOG   4:51 Olympics: announce three"
+  },
+  {
+   "t": 10.314,
+   "line": "GLOG   4:52 Olympics: announce two"
+  },
+  {
+   "t": 11.317,
+   "line": "GLOG   4:53 Olympics: announce one"
+  },
+  {
+   "t": 12.321,
+   "line": "GLOG   4:54 Olympics: active obstacles (obstacles@oly_stadium~405fe09b#r1-cpm-2d645b09)"
+  },
+  {
+   "t": 12.321,
+   "line": "GLOG   4:54 Olympics: announce go"
+  },
+  {
+   "t": 30.031,
+   "line": "GLOG   5:12 Olympics: ghost saved demo obstacles@oly_stadium~405fe09b#r1-cpm-2d645b09 16927 344 samples 2812 bytes Sarge"
+  },
+  {
+   "t": 82.413,
+   "line": "GLOG   6:04 Olympics: results obstacles@oly_stadium~405fe09b#r1-cpm-2d645b09, 1 players"
+  },
+  {
+   "t": 82.413,
+   "line": "GLOG   6:04 Olympics: announce results"
+  },
+  {
+   "t": 82.413,
+   "line": "GLOG   6:04 Olympics: 1 0 Sarge 16927"
+  },
+  {
+   "t": 82.413,
+   "line": "GLOG   6:04 Olympics: podium obstacles (obstacles@oly_stadium~405fe09b#r1-cpm-2d645b09)"
+  },
+  {
+   "t": 82.416,
+   "line": "Olympics: results for Obstacle course (no medals: too few players)"
+  },
+  {
+   "t": 82.416,
+   "line": "   1. Sarge  16.927 s  (3 attempts)  (bot)"
+  },
+  {
+   "t": 82.416,
+   "line": "PBs: Sarge none"
+  },
+  {
+   "t": 88.384,
+   "line": "Plasma climb, height: Plasma climb the wall; 5 seconds, the top counts."
+  },
+  {
+   "t": 88.384,
+   "line": "Format: 150 seconds, as many attempts as you like; your best counts."
+  },
+  {
+   "t": 88.384,
+   "line": "PBs: Sarge none"
+  },
+  {
+   "t": 88.385,
+   "line": "GLOG   6:10 Olympics: view solo on pcheight"
+  },
+  {
+   "t": 88.385,
+   "line": "GLOG   6:10 Olympics: intro pcheight (pcheight@oly_stadium~0d0cfa3b#r1-cpm-2d645b09)"
+  },
+  {
+   "t": 88.385,
+   "line": "GLOG   6:10 Olympics: announce next_event ev_pcheight"
+  },
+  {
+   "t": 89.006,
+   "line": "Recording finished: demos/oly-obstacles-o51x.dm_91"
+  }
+ ]
+}

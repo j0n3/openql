@@ -1,5 +1,5 @@
 {
- "generated": "2026-12-30T15:57:55+0100",
+ "generated": "2026-12-30T18:06:02+0100",
  "unit": "Titan camera unit",
  "build": "fork-build d99743d9793e6abe9de339580cd20ac13e553297 (/home/j0n3/showcase/build-oly, branch showcase-oly)",
  "map": "oly_stadium.pk3 sha256 0473d7d8273bc513cfd9688547f40d40dd7ab67e62af312afdf484ed4b869f48 (copied from ~/Games/openql-olympics/home/baseq3, built from d99743d9 per its BUILD.txt)",
@@ -11,8 +11,10 @@
  "time_note": "moments[].t are seconds from the first frame of the take; server/announcer times come from the recording session's log (wall clock, about 0.1 s from the demo clock); the on-screen event follows the log line by up to a few frames",
  "not_delivered": {
   "01e": "not filmed: the oly_event listing is printed by the local server's console, and video capture only runs during demo playback (no server, so the command does not exist there); faking it with echo was ruled out",
-  "08b with a bot": "the icecircuit bot pilot never completes a lap in d99743d9 (results: 0 players); 08b is a venue shot",
-  "icefall elimination": "no bot fell in the 90 s round (rings sank three times); 04b shows the platform and the sinking"
+  "08b with a bot": "resolved by the O-51 reshoot (08b-o51); in v2: the icecircuit bot pilot never completes a lap in d99743d9 (results: 0 players); 08b is a venue shot",
+  "icefall elimination": "resolved by the O-51 reshoot (04b-o51); in v2: no bot fell in the 90 s round (rings sank three times); 04b shows the platform and the sinking",
+  "gjlong with a bot": "the gjlong bot pilot never makes a jump in a2d51397: it walks to its grenade spot 160 u before the line and backs off down the runway, but no grenade leaves (skill 5: 0 grenades in 60 s; six skill-5 bots for 45 s: 0 marks; skill 1: one grenade in 45 s, no jump; every round ends 'results ... 0 players' + 'no_marks'). 09g stays the v2 venue shot (demos home-o51/baseq3/demos/oly-gjlong-o51x/y/z)",
+  "rjhigh at the scale tower": "rjhigh has no station (O-51: 'standing under 1024 u of open sky'), so the bot jumps where it spawns, the lobby spawns in the west infield (-3650,-640), ~7000 u from the scale tower in the east infield; 03e shows the real jump there"
  },
  "takes": [
   {
@@ -962,7 +964,76 @@
    "build_dirty": [],
    "render_wall_s": 4.35,
    "bytes": 235959185,
-   "take_json": "/mnt/500ssd/showcase/olympics/takes/03-infield/03c/clean.json"
+   "take_json": "/mnt/500ssd/showcase/olympics/takes/03-infield/03c/clean.json",
+   "superseded_by": "03c-o51"
+  },
+  {
+   "id": "03c",
+   "path": "/mnt/4TB/showcase/olympics/takes/03-infield/03c/clean-o51.mkv",
+   "duration_s": 6.8,
+   "size": [
+    2560,
+    1440
+   ],
+   "fps": "60/1",
+   "look": "clean",
+   "has_sound": true,
+   "codec": "HEVC NVENC constqp 14 (master), yuv420p BT.709, FLAC 48 kHz game sound",
+   "event": "strafe",
+   "demo": "oly-strafe-o51x.dm_91",
+   "demo_range_s": [
+    12.6,
+    19.4
+   ],
+   "demo_path": "/home/j0n3/showcase/olympics/home-o51/baseq3/demos/oly-strafe-o51x.dm_91",
+   "camera": [
+    "dc follow 12.5 20 pov 240,-220,80 240,-40,50 58 smooth"
+   ],
+   "extra_cvars": {
+    "cg_draw2D": "0",
+    "cg_drawGun": "0",
+    "cg_railTrailTime": "1500"
+   },
+   "timed": [],
+   "what": "strafe: Sarge's first competition attempt from standing at the lobby spawn (-3648,-1024), strafe hops north along the west infield, 0 -> ~735 u/s in 5 s (mark 23.99 m/s at 18.03); side tracking from the east",
+   "moments": [
+    {
+     "t": 0.3,
+     "what": "first hop from standing at the lobby spawn"
+    },
+    {
+     "t": 3.5,
+     "what": "onto the track, ~730 u/s"
+    },
+    {
+     "t": 5.43,
+     "what": "attempt over (5 s): 23.99 m/s"
+    }
+   ],
+   "flaws": [
+    "the first ~0.4 s show the yellow spawn-protection shell of the event start (respawn at GO): trim it",
+    "an umbrella pole crosses the foreground ~0.6-1.3 s",
+    "preset ultra's ambient particles show as floating specks / soft out-of-focus discs near the camera"
+   ],
+   "poster_s": 2.9,
+   "edit_range_s": [
+    0.3,
+    6.1
+   ],
+   "mark": "competition attempt 1: 23.99 m/s (server 'ghost saved demo strafe ... 23989', demo 18.03); round result 27.52 m/s (6 attempts, demo 49.80)",
+   "proxy": "/home/j0n3/showcase/review/olympics/proxies/03c-o51.mp4",
+   "sheet": "/home/j0n3/showcase/review/olympics/sheets/03c-o51.jpg",
+   "proxy_url": "http://titan.local:8765/olympics/proxies/03c-o51.mp4",
+   "take_name": "clean-o51.mkv",
+   "review_take_id": "03c-o51",
+   "sheet_url": "http://titan.local:8765/olympics/sheets/03c-o51.jpg",
+   "build_commit": "a2d513978915bbf675d5eba5ba388b616e1e5238",
+   "build_dirty": [],
+   "render_wall_s": 5.6,
+   "bytes": 311978437,
+   "take_json": "/mnt/4TB/showcase/olympics/takes/03-infield/03c/clean-o51.json",
+   "supersedes": "03c",
+   "o51": true
   },
   {
    "id": "03d",
@@ -1029,7 +1100,70 @@
    "build_dirty": [],
    "render_wall_s": 5.1,
    "bytes": 263307613,
-   "take_json": "/mnt/500ssd/showcase/olympics/takes/03-infield/03d/clean.json"
+   "take_json": "/mnt/500ssd/showcase/olympics/takes/03-infield/03d/clean.json",
+   "superseded_by": "03d-o51"
+  },
+  {
+   "id": "03d",
+   "path": "/mnt/4TB/showcase/olympics/takes/03-infield/03d/clean-o51.mkv",
+   "duration_s": 8.2,
+   "size": [
+    2560,
+    1440
+   ],
+   "fps": "60/1",
+   "look": "clean",
+   "has_sound": true,
+   "codec": "HEVC NVENC constqp 14 (master), yuv420p BT.709, FLAC 48 kHz game sound",
+   "event": "strafejump",
+   "demo": "oly-strafejump-o51x.dm_91",
+   "demo_range_s": [
+    12.6,
+    20.8
+   ],
+   "demo_path": "/home/j0n3/showcase/olympics/home-o51/baseq3/demos/oly-strafejump-o51x.dm_91",
+   "camera": [
+    "dc follow 12.5 21 pov -200,-300,90 120,-300,60 60 smooth"
+   ],
+   "extra_cvars": {
+    "cg_draw2D": "0",
+    "cg_drawGun": "0",
+    "cg_railTrailTime": "1500"
+   },
+   "timed": [],
+   "what": "strafejump: competition attempt 1 from the flag (12.9) down the 124 m lane, through the gate at ~19.45 (24.739 m/s, ghost saved 19.50); side tracking from the south",
+   "moments": [
+    {
+     "t": 0.3,
+     "what": "first hop from the flag"
+    },
+    {
+     "t": 6.85,
+     "what": "through the gate at 124 m"
+    }
+   ],
+   "flaws": [
+    "the first ~0.4 s show the yellow spawn-protection shell of the event start (respawn at GO): trim it (and the start flag right by the camera)"
+   ],
+   "poster_s": 3.5,
+   "edit_range_s": [
+    0.6,
+    7.3
+   ],
+   "mark": "24.739 m/s through the gate (server 'ghost saved demo strafejump ... 24739', demo 19.50; round result 24.73 m/s)",
+   "proxy": "/home/j0n3/showcase/review/olympics/proxies/03d-o51.mp4",
+   "sheet": "/home/j0n3/showcase/review/olympics/sheets/03d-o51.jpg",
+   "proxy_url": "http://titan.local:8765/olympics/proxies/03d-o51.mp4",
+   "take_name": "clean-o51.mkv",
+   "review_take_id": "03d-o51",
+   "sheet_url": "http://titan.local:8765/olympics/sheets/03d-o51.jpg",
+   "build_commit": "a2d513978915bbf675d5eba5ba388b616e1e5238",
+   "build_dirty": [],
+   "render_wall_s": 6.86,
+   "bytes": 313021807,
+   "take_json": "/mnt/4TB/showcase/olympics/takes/03-infield/03d/clean-o51.json",
+   "supersedes": "03d",
+   "o51": true
   },
   {
    "id": "03e",
@@ -1076,7 +1210,81 @@
    "build_dirty": [],
    "render_wall_s": 4.6,
    "bytes": 202012278,
-   "take_json": "/mnt/500ssd/showcase/olympics/takes/03-infield/03e/clean.json"
+   "take_json": "/mnt/500ssd/showcase/olympics/takes/03-infield/03e/clean.json",
+   "superseded_by": "03e-o51"
+  },
+  {
+   "id": "03e",
+   "path": "/mnt/4TB/showcase/olympics/takes/03-infield/03e/clean-o51b.mkv",
+   "duration_s": 5.8,
+   "size": [
+    2560,
+    1440
+   ],
+   "fps": "60/1",
+   "look": "clean",
+   "has_sound": true,
+   "codec": "HEVC NVENC constqp 14 (master), yuv420p BT.709, FLAC 48 kHz game sound",
+   "event": "rjhigh",
+   "demo": "oly-rjhigh-o51x.dm_91",
+   "demo_range_s": [
+    15.8,
+    21.6
+   ],
+   "demo_path": "/home/j0n3/showcase/olympics/home-o51/baseq3/demos/oly-rjhigh-o51x.dm_91",
+   "camera": [
+    "dc fixed 15 22 -3150 -700 40 55",
+    "dc look 15 22 pov"
+   ],
+   "extra_cvars": {
+    "cg_draw2D": "0",
+    "cg_drawGun": "0",
+    "cg_railTrailTime": "1500"
+   },
+   "timed": [],
+   "what": "rjhigh: Sarge at the lobby spawn (-3650,-640) rocket-jumps straight up from standing, ~310 u (9.7 m) each jump (launches 16.25, 18.6; best 9.76 m); fixed low camera east of him tilting up with him",
+   "moments": [
+    {
+     "t": 0.45,
+     "what": "rocket at his feet, launch"
+    },
+    {
+     "t": 1.4,
+     "what": "apex ~9.7 m"
+    },
+    {
+     "t": 2.8,
+     "what": "second launch"
+    },
+    {
+     "t": 4.7,
+     "what": "third launch, blast in frame"
+    }
+   ],
+   "flaws": [
+    "not at the scale tower: rjhigh has no station, so the bot jumps where it spawns (lobby spawns, west infield); the scale tower is ~7000 u east",
+    "an umbrella in the background",
+    "preset ultra's ambient particles show as floating specks / soft out-of-focus discs near the camera"
+   ],
+   "poster_s": 3.3,
+   "edit_range_s": [
+    0.2,
+    5.7
+   ],
+   "mark": "round result 9.76 m (24 attempts; rjhigh logs no per-jump mark line)",
+   "proxy": "/home/j0n3/showcase/review/olympics/proxies/03e-o51.mp4",
+   "sheet": "/home/j0n3/showcase/review/olympics/sheets/03e-o51.jpg",
+   "proxy_url": "http://titan.local:8765/olympics/proxies/03e-o51.mp4",
+   "take_name": "clean-o51b.mkv",
+   "review_take_id": "03e-o51",
+   "sheet_url": "http://titan.local:8765/olympics/sheets/03e-o51.jpg",
+   "build_commit": "a2d513978915bbf675d5eba5ba388b616e1e5238",
+   "build_dirty": [],
+   "render_wall_s": 4.59,
+   "bytes": 181595962,
+   "take_json": "/mnt/4TB/showcase/olympics/takes/03-infield/03e/clean-o51b.json",
+   "supersedes": "03e",
+   "o51": true
   },
   {
    "id": "04a",
@@ -1152,7 +1360,78 @@
    "build_dirty": [],
    "render_wall_s": 9.1,
    "bytes": 434343012,
-   "take_json": "/mnt/500ssd/showcase/olympics/takes/04-basement/04a/clean.json"
+   "take_json": "/mnt/500ssd/showcase/olympics/takes/04-basement/04a/clean.json",
+   "superseded_by": "04a-o51"
+  },
+  {
+   "id": "04a",
+   "path": "/mnt/4TB/showcase/olympics/takes/04-basement/04a/clean-o51c.mkv",
+   "duration_s": 10.05,
+   "size": [
+    2560,
+    1440
+   ],
+   "fps": "60/1",
+   "look": "clean",
+   "has_sound": true,
+   "codec": "HEVC NVENC constqp 14 (master), yuv420p BT.709, FLAC 48 kHz game sound",
+   "event": "platforms",
+   "demo": "oly-platforms-o51x.dm_91",
+   "demo_range_s": [
+    12.55,
+    22.6
+   ],
+   "demo_path": "/home/j0n3/showcase/olympics/home-o51/baseq3/demos/oly-platforms-o51x.dm_91",
+   "camera": [
+    "dc move 12 19.68 -3400,-2384,-470 700,-2384,-470 68 linear",
+    "dc look 12 19.68 pov",
+    "dc move 19.68 23 -3150,-2128,-440 -1500,-2128,-470 68 linear",
+    "dc look 19.68 23 pov"
+   ],
+   "extra_cvars": {
+    "cg_draw2D": "0",
+    "cg_drawGun": "0",
+    "cg_railTrailTime": "1500"
+   },
+   "timed": [],
+   "what": "platforms: Sarge clears the white lane (10 platforms, 12.5-19.6), respawns on the yellow lane at 19.68 (camera cut there) and starts it; 53 platforms in the round. Dolly down each lane behind him",
+   "moments": [
+    {
+     "t": 0.3,
+     "what": "first jump off the white lane's ledge"
+    },
+    {
+     "t": 7.05,
+     "what": "last white platform; respawn on the yellow lane, camera cut at 7.13"
+    },
+    {
+     "t": 9.79,
+     "what": "announcer 'Thirty seconds left.'"
+    }
+   ],
+   "flaws": [
+    "the first ~0.4 s show the yellow spawn-protection shell of the event start (respawn at GO): trim it",
+    "camera cut inside the take at 7.13 (lane change), the spawn shell again there"
+   ],
+   "poster_s": 2.9,
+   "edit_range_s": [
+    0.2,
+    10.0
+   ],
+   "mark": "round result 53 platforms (white lane 10/10 in this take, demo 12.5-19.6)",
+   "proxy": "/home/j0n3/showcase/review/olympics/proxies/04a-o51.mp4",
+   "sheet": "/home/j0n3/showcase/review/olympics/sheets/04a-o51.jpg",
+   "proxy_url": "http://titan.local:8765/olympics/proxies/04a-o51.mp4",
+   "take_name": "clean-o51c.mkv",
+   "review_take_id": "04a-o51",
+   "sheet_url": "http://titan.local:8765/olympics/sheets/04a-o51.jpg",
+   "build_commit": "a2d513978915bbf675d5eba5ba388b616e1e5238",
+   "build_dirty": [],
+   "render_wall_s": 7.6,
+   "bytes": 410119382,
+   "take_json": "/mnt/4TB/showcase/olympics/takes/04-basement/04a/clean-o51c.json",
+   "supersedes": "04a",
+   "o51": true
   },
   {
    "id": "04a2",
@@ -1255,7 +1534,122 @@
    "build_dirty": [],
    "render_wall_s": 8.35,
    "bytes": 421912248,
-   "take_json": "/mnt/500ssd/showcase/olympics/takes/04-basement/04b/clean-v2.json"
+   "take_json": "/mnt/500ssd/showcase/olympics/takes/04-basement/04b/clean-v2.json",
+   "superseded_by": "04b-o51"
+  },
+  {
+   "id": "04b",
+   "path": "/mnt/4TB/showcase/olympics/takes/04-basement/04b/clean-o51c.mkv",
+   "duration_s": 10.0,
+   "size": [
+    2560,
+    1440
+   ],
+   "fps": "60/1",
+   "look": "clean",
+   "has_sound": true,
+   "codec": "HEVC NVENC constqp 14 (master), yuv420p BT.709, FLAC 48 kHz game sound",
+   "event": "icefall",
+   "demo": "oly-icefall-o51x.dm_91",
+   "demo_range_s": [
+    7.0,
+    17.0
+   ],
+   "demo_path": "/home/j0n3/showcase/olympics/home-o51/baseq3/demos/oly-icefall-o51x.dm_91",
+   "camera": [
+    "dc follow 6.5 15.0 pov -260,-380,140 62",
+    "dc fixed 15.0 17.5 -147 -610 -305 62",
+    "dc look 15.0 17.5 pov"
+   ],
+   "extra_cvars": {
+    "cg_draw2D": "0",
+    "cg_drawGun": "0",
+    "cg_railTrailTime": "1500"
+   },
+   "timed": [],
+   "what": "icefall: GO 'last one standing' at 10.31; the six push with gauntlets (the five not followed draw as race ghosts); out: Doom 13.32, Anarki 13.62, Grunt 14.32, Keel 14.87, Sarge (followed, opaque) slides off the east rim at 15.0 into the lava; Slash wins (5.1 s). Follow Sarge, then hold and tilt down on his fall",
+   "moments": [
+    {
+     "t": 0.35,
+     "what": "announcer 'Three.'"
+    },
+    {
+     "t": 1.35,
+     "what": "announcer 'Two.'"
+    },
+    {
+     "t": 2.35,
+     "what": "announcer 'One.'"
+    },
+    {
+     "t": 3.31,
+     "what": "phase: active (icefall) = GO"
+    },
+    {
+     "t": 3.31,
+     "what": "announcer 'Go! Last one standing!'"
+    },
+    {
+     "t": 4.3,
+     "what": "gauntlet pushes round Sarge"
+    },
+    {
+     "t": 6.32,
+     "what": "Doom is out, 5 left"
+    },
+    {
+     "t": 6.62,
+     "what": "Anarki is out, 4 left"
+    },
+    {
+     "t": 7.32,
+     "what": "Grunt is out, 3 left"
+    },
+    {
+     "t": 7.87,
+     "what": "Keel is out, 2 left"
+    },
+    {
+     "t": 7.9,
+     "what": "Sarge slides off the east rim into the lava"
+    },
+    {
+     "t": 8.47,
+     "what": "Sarge is out, 1 left"
+    },
+    {
+     "t": 8.47,
+     "what": "announcer 'Here are the results.'"
+    },
+    {
+     "t": 8.47,
+     "what": "phase: podium (icefall)"
+    }
+   ],
+   "flaws": [
+    "the five bots not followed draw as translucent race ghosts (mode look) and read small before ~4 s",
+    "the round lasts 5 s (no sinking rings on screen)",
+    "after ~8.5 s only lava: use 0-9.0 s"
+   ],
+   "poster_s": 5.7,
+   "edit_range_s": [
+    0.0,
+    9.0
+   ],
+   "mark": "outs (server): Doom 13.32, Anarki 13.62, Grunt 14.32, Keel 14.87, Sarge 15.47 (demo); Slash wins, 5.126 s",
+   "proxy": "/home/j0n3/showcase/review/olympics/proxies/04b-o51.mp4",
+   "sheet": "/home/j0n3/showcase/review/olympics/sheets/04b-o51.jpg",
+   "proxy_url": "http://titan.local:8765/olympics/proxies/04b-o51.mp4",
+   "take_name": "clean-o51c.mkv",
+   "review_take_id": "04b-o51",
+   "sheet_url": "http://titan.local:8765/olympics/sheets/04b-o51.jpg",
+   "build_commit": "a2d513978915bbf675d5eba5ba388b616e1e5238",
+   "build_dirty": [],
+   "render_wall_s": 7.1,
+   "bytes": 469662918,
+   "take_json": "/mnt/4TB/showcase/olympics/takes/04-basement/04b/clean-o51c.json",
+   "supersedes": "04b-v2",
+   "o51": true
   },
   {
    "id": "05a",
@@ -1672,7 +2066,78 @@
    "build_dirty": [],
    "render_wall_s": 5.34,
    "bytes": 221169412,
-   "take_json": "/mnt/500ssd/showcase/olympics/takes/07-circuit/07c/clean.json"
+   "take_json": "/mnt/500ssd/showcase/olympics/takes/07-circuit/07c/clean.json",
+   "superseded_by": "07c-o51"
+  },
+  {
+   "id": "07c",
+   "path": "/mnt/4TB/showcase/olympics/takes/07-circuit/07c/clean-o51.mkv",
+   "duration_s": 11.2,
+   "size": [
+    2560,
+    1440
+   ],
+   "fps": "60/1",
+   "look": "clean",
+   "has_sound": true,
+   "codec": "HEVC NVENC constqp 14 (master), yuv420p BT.709, FLAC 48 kHz game sound",
+   "event": "obstacles",
+   "demo": "oly-obstacles-o51x.dm_91",
+   "demo_range_s": [
+    12.8,
+    24.0
+   ],
+   "demo_path": "/home/j0n3/showcase/olympics/home-o51/baseq3/demos/oly-obstacles-o51x.dm_91",
+   "camera": [
+    "dc follow 12.5 24.5 pov 360,-140,150 360,-40,110 60 smooth"
+   ],
+   "extra_cvars": {
+    "cg_draw2D": "0",
+    "cg_drawGun": "0",
+    "cg_railTrailTime": "1500"
+   },
+   "timed": [],
+   "what": "obstacles: GO 12.3, start 13.0, steps 13.3-15.0, gaps 15.8-18.2, beam 18.5-22.2, into the tunnel 22.3 (crouched); finish 30.0 (16.927 s); side tracking from the east",
+   "moments": [
+    {
+     "t": 0.5,
+     "what": "up the three steps"
+    },
+    {
+     "t": 3.0,
+     "what": "the 3/4/5 m gaps"
+    },
+    {
+     "t": 5.7,
+     "what": "on the 50 cm beam"
+    },
+    {
+     "t": 9.5,
+     "what": "crouches into the tunnel"
+    }
+   ],
+   "flaws": [
+    "after ~9.6 s the camera is pulled into the tunnel with him: use 0-9.5 s"
+   ],
+   "poster_s": 6.4,
+   "edit_range_s": [
+    0.7,
+    9.2
+   ],
+   "mark": "16.927 s (server 'ghost saved demo obstacles ... 16927', demo 30.03; finish after the take)",
+   "proxy": "/home/j0n3/showcase/review/olympics/proxies/07c-o51.mp4",
+   "sheet": "/home/j0n3/showcase/review/olympics/sheets/07c-o51.jpg",
+   "proxy_url": "http://titan.local:8765/olympics/proxies/07c-o51.mp4",
+   "take_name": "clean-o51.mkv",
+   "review_take_id": "07c-o51",
+   "sheet_url": "http://titan.local:8765/olympics/sheets/07c-o51.jpg",
+   "build_commit": "a2d513978915bbf675d5eba5ba388b616e1e5238",
+   "build_dirty": [],
+   "render_wall_s": 8.35,
+   "bytes": 378280638,
+   "take_json": "/mnt/4TB/showcase/olympics/takes/07-circuit/07c/clean-o51.json",
+   "supersedes": "07c",
+   "o51": true
   },
   {
    "id": "07d",
@@ -1812,7 +2277,72 @@
    "build_dirty": [],
    "render_wall_s": 5.85,
    "bytes": 277413832,
-   "take_json": "/home/j0n3/showcase/olympics/takes/08-rink/08b/clean-v3.json"
+   "take_json": "/home/j0n3/showcase/olympics/takes/08-rink/08b/clean-v3.json",
+   "superseded_by": "08b-o51"
+  },
+  {
+   "id": "08b",
+   "path": "/mnt/4TB/showcase/olympics/takes/08-rink/08b/clean-o51.mkv",
+   "duration_s": 8.4,
+   "size": [
+    2560,
+    1440
+   ],
+   "fps": "60/1",
+   "look": "clean",
+   "has_sound": true,
+   "codec": "HEVC NVENC constqp 14 (master), yuv420p BT.709, FLAC 48 kHz game sound",
+   "event": "icecircuit",
+   "demo": "oly-icecircuit-o51x.dm_91",
+   "demo_range_s": [
+    18.6,
+    27.0
+   ],
+   "demo_path": "/home/j0n3/showcase/olympics/home-o51/baseq3/demos/oly-icecircuit-o51x.dm_91",
+   "camera": [
+    "dc fixed 18 27.5 6480 10200 640 62",
+    "dc look 18 27.5 pov"
+   ],
+   "extra_cvars": {
+    "cg_draw2D": "0",
+    "cg_drawGun": "0",
+    "cg_railTrailTime": "1500"
+   },
+   "timed": [],
+   "what": "icecircuit: Sarge up the first lane and round the north hairpin (gates 6144,9600 / 6480,9824 / 6816,9600) 19.5-25.5, down the middle lane; lap 26.238 s (ghost saved 39.28); high fixed camera north of the hairpin panning with him",
+   "moments": [
+    {
+     "t": 0.9,
+     "what": "into the north hairpin"
+    },
+    {
+     "t": 6.9,
+     "what": "out of it, down the middle lane"
+    }
+   ],
+   "flaws": [
+    "the bot is small from this height",
+    "preset ultra's ambient particles show as floating specks / soft out-of-focus discs near the camera"
+   ],
+   "poster_s": 3.6,
+   "edit_range_s": [
+    0.5,
+    7.3
+   ],
+   "mark": "lap 26.238 s (server 'ghost saved demo icecircuit ... 26238', demo 39.28; finish after the take)",
+   "proxy": "/home/j0n3/showcase/review/olympics/proxies/08b-o51.mp4",
+   "sheet": "/home/j0n3/showcase/review/olympics/sheets/08b-o51.jpg",
+   "proxy_url": "http://titan.local:8765/olympics/proxies/08b-o51.mp4",
+   "take_name": "clean-o51.mkv",
+   "review_take_id": "08b-o51",
+   "sheet_url": "http://titan.local:8765/olympics/sheets/08b-o51.jpg",
+   "build_commit": "a2d513978915bbf675d5eba5ba388b616e1e5238",
+   "build_dirty": [],
+   "render_wall_s": 6.85,
+   "bytes": 273238255,
+   "take_json": "/mnt/4TB/showcase/olympics/takes/08-rink/08b/clean-o51.json",
+   "supersedes": "08b-v3",
+   "o51": true
   },
   {
    "id": "08c",
@@ -2076,7 +2606,87 @@
    "build_dirty": [],
    "render_wall_s": 4.6,
    "bytes": 149689021,
-   "take_json": "/mnt/500ssd/showcase/olympics/takes/09-tower/09d/clean.json"
+   "take_json": "/mnt/500ssd/showcase/olympics/takes/09-tower/09d/clean.json",
+   "superseded_by": "09d-o51"
+  },
+  {
+   "id": "09d",
+   "path": "/mnt/4TB/showcase/olympics/takes/09-tower/09d/clean-o51.mkv",
+   "duration_s": 7.6,
+   "size": [
+    2560,
+    1440
+   ],
+   "fps": "60/1",
+   "look": "clean",
+   "has_sound": true,
+   "codec": "HEVC NVENC constqp 14 (master), yuv420p BT.709, FLAC 48 kHz game sound",
+   "event": "rjdouble",
+   "demo": "oly-rjdouble-o51x.dm_91",
+   "demo_range_s": [
+    13.4,
+    21.0
+   ],
+   "demo_path": "/home/j0n3/showcase/olympics/home-o51/baseq3/demos/oly-rjdouble-o51x.dm_91",
+   "camera": [
+    "dc fixed 13 21.5 -3620 9900 100 58",
+    "dc look 13 21.5 pov"
+   ],
+   "extra_cvars": {
+    "cg_draw2D": "0",
+    "cg_drawGun": "0",
+    "cg_railTrailTime": "1500"
+   },
+   "timed": [],
+   "what": "rjdouble: two attempts at the 48 m wall: rocket down at 14.0, second rocket at the wall 14.8, apex ~13 m (mark 12.82 m at 16.40); again 18.0/18.8 (13.86 m at 20.47); fixed camera south-west, tilting",
+   "moments": [
+    {
+     "t": 0.6,
+     "what": "first rocket down"
+    },
+    {
+     "t": 1.4,
+     "what": "second rocket at the wall"
+    },
+    {
+     "t": 3.0,
+     "what": "server: mark rjdouble 12822 by Sarge (log time, the result shows on screen a moment later)"
+    },
+    {
+     "t": 4.6,
+     "what": "second attempt: rocket down"
+    },
+    {
+     "t": 5.4,
+     "what": "rocket at the wall"
+    },
+    {
+     "t": 7.07,
+     "what": "server: mark rjdouble 13864 by Sarge (log time, the result shows on screen a moment later)"
+    }
+   ],
+   "flaws": [
+    "preset ultra's ambient particles show as floating specks / soft out-of-focus discs near the camera"
+   ],
+   "poster_s": 5.4,
+   "edit_range_s": [
+    3.9,
+    7.6
+   ],
+   "mark": "12.82 m (server 'mark rjdouble active 12822', demo 16.40); 13.86 m (20.47)",
+   "proxy": "/home/j0n3/showcase/review/olympics/proxies/09d-o51.mp4",
+   "sheet": "/home/j0n3/showcase/review/olympics/sheets/09d-o51.jpg",
+   "proxy_url": "http://titan.local:8765/olympics/proxies/09d-o51.mp4",
+   "take_name": "clean-o51.mkv",
+   "review_take_id": "09d-o51",
+   "sheet_url": "http://titan.local:8765/olympics/sheets/09d-o51.jpg",
+   "build_commit": "a2d513978915bbf675d5eba5ba388b616e1e5238",
+   "build_dirty": [],
+   "render_wall_s": 6.36,
+   "bytes": 242593119,
+   "take_json": "/mnt/4TB/showcase/olympics/takes/09-tower/09d/clean-o51.json",
+   "supersedes": "09d",
+   "o51": true
   },
   {
    "id": "09e",
@@ -2132,7 +2742,78 @@
    "build_dirty": [],
    "render_wall_s": 4.6,
    "bytes": 167670077,
-   "take_json": "/mnt/500ssd/showcase/olympics/takes/09-tower/09e/clean.json"
+   "take_json": "/mnt/500ssd/showcase/olympics/takes/09-tower/09e/clean.json",
+   "superseded_by": "09e-o51"
+  },
+  {
+   "id": "09e",
+   "path": "/mnt/4TB/showcase/olympics/takes/09-tower/09e/clean-o51.mkv",
+   "duration_s": 6.8,
+   "size": [
+    2560,
+    1440
+   ],
+   "fps": "60/1",
+   "look": "clean",
+   "has_sound": true,
+   "codec": "HEVC NVENC constqp 14 (master), yuv420p BT.709, FLAC 48 kHz game sound",
+   "event": "pcheight",
+   "demo": "oly-pcheight-o51x.dm_91",
+   "demo_range_s": [
+    13.2,
+    20.0
+   ],
+   "demo_path": "/home/j0n3/showcase/olympics/home-o51/baseq3/demos/oly-pcheight-o51x.dm_91",
+   "camera": [
+    "dc follow 13 20.5 pov 0,-800,60 0,-1150,-500 62 smooth"
+   ],
+   "extra_cvars": {
+    "cg_draw2D": "0",
+    "cg_drawGun": "0",
+    "cg_railTrailTime": "1500"
+   },
+   "timed": [],
+   "what": "pcheight: plasma climb from 14.0 up the 64 m wall, over the top at 18.3, apex 73 m at 19.0 (mark 73.107 m at 19.08); crane up with him from the south",
+   "moments": [
+    {
+     "t": 0.8,
+     "what": "plasma climb starts"
+    },
+    {
+     "t": 5.1,
+     "what": "over the top of the 64 m wall"
+    },
+    {
+     "t": 5.8,
+     "what": "apex 73 m"
+    },
+    {
+     "t": 5.88,
+     "what": "server: mark pcheight 73107 by Sarge (log time, the result shows on screen a moment later)"
+    }
+   ],
+   "flaws": [
+    "after ~6.4 s he falls past the camera: use 0-6.3 s"
+   ],
+   "poster_s": 3.9,
+   "edit_range_s": [
+    0.6,
+    6.3
+   ],
+   "mark": "73.107 m (server 'mark pcheight active 73107', demo 19.08) - over the 64 m top (CPM: no cap)",
+   "proxy": "/home/j0n3/showcase/review/olympics/proxies/09e-o51.mp4",
+   "sheet": "/home/j0n3/showcase/review/olympics/sheets/09e-o51.jpg",
+   "proxy_url": "http://titan.local:8765/olympics/proxies/09e-o51.mp4",
+   "take_name": "clean-o51.mkv",
+   "review_take_id": "09e-o51",
+   "sheet_url": "http://titan.local:8765/olympics/sheets/09e-o51.jpg",
+   "build_commit": "a2d513978915bbf675d5eba5ba388b616e1e5238",
+   "build_dirty": [],
+   "render_wall_s": 5.1,
+   "bytes": 194650277,
+   "take_json": "/mnt/4TB/showcase/olympics/takes/09-tower/09e/clean-o51.json",
+   "supersedes": "09e",
+   "o51": true
   },
   {
    "id": "09f",
@@ -2188,7 +2869,72 @@
    "build_dirty": [],
    "render_wall_s": 4.59,
    "bytes": 147347780,
-   "take_json": "/mnt/500ssd/showcase/olympics/takes/09-tower/09f/clean.json"
+   "take_json": "/mnt/500ssd/showcase/olympics/takes/09-tower/09f/clean.json",
+   "superseded_by": "09f-o51"
+  },
+  {
+   "id": "09f",
+   "path": "/mnt/4TB/showcase/olympics/takes/09-tower/09f/clean-o51.mkv",
+   "duration_s": 6.2,
+   "size": [
+    2560,
+    1440
+   ],
+   "fps": "60/1",
+   "look": "clean",
+   "has_sound": true,
+   "codec": "HEVC NVENC constqp 14 (master), yuv420p BT.709, FLAC 48 kHz game sound",
+   "event": "pctime",
+   "demo": "oly-pctime-o51x.dm_91",
+   "demo_range_s": [
+    12.8,
+    19.0
+   ],
+   "demo_path": "/home/j0n3/showcase/olympics/home-o51/baseq3/demos/oly-pctime-o51x.dm_91",
+   "camera": [
+    "dc fixed 12.5 19.5 -3850 10250 160 60",
+    "dc look 12.5 19.5 pov"
+   ],
+   "extra_cvars": {
+    "cg_draw2D": "0",
+    "cg_drawGun": "0",
+    "cg_railTrailTime": "1500"
+   },
+   "timed": [],
+   "what": "pctime: plasma climb 14.2-16.3 up the 24 m wall, stands on top at 17.5 (3.728 s); fixed camera south-east, tilting up with him",
+   "moments": [
+    {
+     "t": 1.4,
+     "what": "plasma climb starts"
+    },
+    {
+     "t": 3.7,
+     "what": "over the top edge"
+    }
+   ],
+   "flaws": [
+    "on top he is hidden behind the wall's edge (~4.4-5.5 s)",
+    "preset ultra's ambient particles show as floating specks / soft out-of-focus discs near the camera"
+   ],
+   "poster_s": 2.6,
+   "edit_range_s": [
+    0.7,
+    4.4
+   ],
+   "mark": "3.728 s (round result; on top at demo ~17.5)",
+   "proxy": "/home/j0n3/showcase/review/olympics/proxies/09f-o51.mp4",
+   "sheet": "/home/j0n3/showcase/review/olympics/sheets/09f-o51.jpg",
+   "proxy_url": "http://titan.local:8765/olympics/proxies/09f-o51.mp4",
+   "take_name": "clean-o51.mkv",
+   "review_take_id": "09f-o51",
+   "sheet_url": "http://titan.local:8765/olympics/sheets/09f-o51.jpg",
+   "build_commit": "a2d513978915bbf675d5eba5ba388b616e1e5238",
+   "build_dirty": [],
+   "render_wall_s": 4.59,
+   "bytes": 167316939,
+   "take_json": "/mnt/4TB/showcase/olympics/takes/09-tower/09f/clean-o51.json",
+   "supersedes": "09f",
+   "o51": true
   },
   {
    "id": "09g",
@@ -2300,7 +3046,75 @@
    "build_dirty": [],
    "render_wall_s": 4.59,
    "bytes": 146799808,
-   "take_json": "/mnt/500ssd/showcase/olympics/takes/09-tower/09h/clean.json"
+   "take_json": "/mnt/500ssd/showcase/olympics/takes/09-tower/09h/clean.json",
+   "superseded_by": "09h-o51"
+  },
+  {
+   "id": "09h",
+   "path": "/mnt/4TB/showcase/olympics/takes/09-tower/09h/clean-o51.mkv",
+   "duration_s": 10.3,
+   "size": [
+    2560,
+    1440
+   ],
+   "fps": "60/1",
+   "look": "clean",
+   "has_sound": true,
+   "codec": "HEVC NVENC constqp 14 (master), yuv420p BT.709, FLAC 48 kHz game sound",
+   "event": "gjplatform",
+   "demo": "oly-gjplatform-o51x.dm_91",
+   "demo_range_s": [
+    13.0,
+    23.3
+   ],
+   "demo_path": "/home/j0n3/showcase/olympics/home-o51/baseq3/demos/oly-gjplatform-o51x.dm_91",
+   "camera": [
+    "dc fixed 12.5 23.5 -2620 12250 200 60",
+    "dc look 12.5 23.5 pov"
+   ],
+   "extra_cvars": {
+    "cg_draw2D": "0",
+    "cg_drawGun": "0",
+    "cg_railTrailTime": "1500"
+   },
+   "timed": [],
+   "what": "gjplatform: grenade at the foot of the 8 m platform, jump 16.7, on it 18.0; second grenade jump 21.0 onto the 16 m platform 22.5 (8.696 s, ghost saved 22.33); fixed camera south-east, tilting",
+   "moments": [
+    {
+     "t": 3.7,
+     "what": "grenade jump onto the 8 m platform"
+    },
+    {
+     "t": 8.0,
+     "what": "grenade jump to the 16 m platform"
+    },
+    {
+     "t": 9.5,
+     "what": "on it"
+    }
+   ],
+   "flaws": [
+    "preset ultra's ambient particles show as floating specks / soft out-of-focus discs near the camera"
+   ],
+   "poster_s": 4.4,
+   "edit_range_s": [
+    3.3,
+    9.8
+   ],
+   "mark": "8.696 s (server 'ghost saved demo gjplatform ... 8696', demo 22.33)",
+   "proxy": "/home/j0n3/showcase/review/olympics/proxies/09h-o51.mp4",
+   "sheet": "/home/j0n3/showcase/review/olympics/sheets/09h-o51.jpg",
+   "proxy_url": "http://titan.local:8765/olympics/proxies/09h-o51.mp4",
+   "take_name": "clean-o51.mkv",
+   "review_take_id": "09h-o51",
+   "sheet_url": "http://titan.local:8765/olympics/sheets/09h-o51.jpg",
+   "build_commit": "a2d513978915bbf675d5eba5ba388b616e1e5238",
+   "build_dirty": [],
+   "render_wall_s": 7.09,
+   "bytes": 318090212,
+   "take_json": "/mnt/4TB/showcase/olympics/takes/09-tower/09h/clean-o51.json",
+   "supersedes": "09h",
+   "o51": true
   },
   {
    "id": "09i",
@@ -2355,7 +3169,78 @@
    "build_dirty": [],
    "render_wall_s": 4.85,
    "bytes": 214898979,
-   "take_json": "/mnt/500ssd/showcase/olympics/takes/09-tower/09i/clean.json"
+   "take_json": "/mnt/500ssd/showcase/olympics/takes/09-tower/09i/clean.json",
+   "superseded_by": "09i-o51"
+  },
+  {
+   "id": "09i",
+   "path": "/mnt/4TB/showcase/olympics/takes/09-tower/09i/clean-o51.mkv",
+   "duration_s": 8.8,
+   "size": [
+    2560,
+    1440
+   ],
+   "fps": "60/1",
+   "look": "clean",
+   "has_sound": true,
+   "codec": "HEVC NVENC constqp 14 (master), yuv420p BT.709, FLAC 48 kHz game sound",
+   "event": "rpcombo",
+   "demo": "oly-rpcombo-o51x.dm_91",
+   "demo_range_s": [
+    12.6,
+    21.4
+   ],
+   "demo_path": "/home/j0n3/showcase/olympics/home-o51/baseq3/demos/oly-rpcombo-o51x.dm_91",
+   "camera": [
+    "dc follow 12.5 21.5 pov 0,-560,240 0,-640,120 66 smooth"
+   ],
+   "extra_cvars": {
+    "cg_draw2D": "0",
+    "cg_drawGun": "0",
+    "cg_railTrailTime": "1500"
+   },
+   "timed": [],
+   "what": "rpcombo: run from 12.9, rocket jump 15.1 over the striped strip (lands 16.5), rocket at the wall's foot 17.4, plasma climb to the top of the 20 m wall 20.0, on top 20.75 (7.482 s, ghost saved 20.52); follow from behind and above",
+   "moments": [
+    {
+     "t": 2.5,
+     "what": "rocket jump over the striped strip"
+    },
+    {
+     "t": 4.8,
+     "what": "rocket at the wall's foot"
+    },
+    {
+     "t": 6.2,
+     "what": "plasma climb"
+    },
+    {
+     "t": 8.1,
+     "what": "on top of the 20 m wall"
+    }
+   ],
+   "flaws": [
+    "the first ~0.4 s show the yellow spawn-protection shell of the event start (respawn at GO): trim it (camera inside the spawn shell)"
+   ],
+   "poster_s": 2.5,
+   "edit_range_s": [
+    0.9,
+    7.6
+   ],
+   "mark": "7.482 s (server 'ghost saved demo rpcombo ... 7482', demo 20.52)",
+   "proxy": "/home/j0n3/showcase/review/olympics/proxies/09i-o51.mp4",
+   "sheet": "/home/j0n3/showcase/review/olympics/sheets/09i-o51.jpg",
+   "proxy_url": "http://titan.local:8765/olympics/proxies/09i-o51.mp4",
+   "take_name": "clean-o51.mkv",
+   "review_take_id": "09i-o51",
+   "sheet_url": "http://titan.local:8765/olympics/sheets/09i-o51.jpg",
+   "build_commit": "a2d513978915bbf675d5eba5ba388b616e1e5238",
+   "build_dirty": [],
+   "render_wall_s": 6.09,
+   "bytes": 282216809,
+   "take_json": "/mnt/4TB/showcase/olympics/takes/09-tower/09i/clean-o51.json",
+   "supersedes": "09i",
+   "o51": true
   },
   {
    "id": "09j",
@@ -2895,7 +3780,84 @@
    "build_dirty": [],
    "render_wall_s": 4.85,
    "bytes": 214592156,
-   "take_json": "/mnt/500ssd/showcase/olympics/takes/10-aim/10i/clean-v2.json"
+   "take_json": "/mnt/500ssd/showcase/olympics/takes/10-aim/10i/clean-v2.json",
+   "superseded_by": "10i-o51"
+  },
+  {
+   "id": "10i",
+   "path": "/mnt/4TB/showcase/olympics/takes/10-aim/10i/clean-o51b.mkv",
+   "duration_s": 10.2,
+   "size": [
+    2560,
+    1440
+   ],
+   "fps": "60/1",
+   "look": "clean",
+   "has_sound": true,
+   "codec": "HEVC NVENC constqp 14 (master), yuv420p BT.709, FLAC 48 kHz game sound",
+   "event": "rocketmove",
+   "demo": "oly-rocketmove-o51x.dm_91",
+   "demo_range_s": [
+    14.2,
+    24.4
+   ],
+   "demo_path": "/home/j0n3/showcase/olympics/home-o51/baseq3/demos/oly-rocketmove-o51x.dm_91",
+   "camera": [
+    "dc move 14 24.5 -5630,9560,150 -5660,9720,130 50 smooth",
+    "dc look 14 24.5 -5730,10800,24"
+   ],
+   "extra_cvars": {
+    "cg_draw2D": "0",
+    "cg_drawGun": "0",
+    "cg_railTrailTime": "1500"
+   },
+   "timed": [],
+   "what": "rocketmove: 10 rockets 14.9-22.1 at the rolling ball (32 m), mark 59.997 points at 23.76; behind and beside the shooter, looking down the field",
+   "moments": [
+    {
+     "t": 0.7,
+     "what": "first of 10 rockets leaves (behind the camera)"
+    },
+    {
+     "t": 4.4,
+     "what": "a rocket bursts on the ball"
+    },
+    {
+     "t": 5.8,
+     "what": "burst by the ball"
+    },
+    {
+     "t": 8.7,
+     "what": "burst on the ball"
+    },
+    {
+     "t": 9.56,
+     "what": "server: mark rocketmove 59997 by Sarge (log time, the result shows on screen a moment later)"
+    }
+   ],
+   "flaws": [
+    "the shooter is behind the camera (not in frame)",
+    "preset ultra's ambient particles show as floating specks / soft out-of-focus discs near the camera"
+   ],
+   "poster_s": 4.4,
+   "edit_range_s": [
+    1.6,
+    9.6
+   ],
+   "mark": "59.997 points (server 'mark rocketmove active 59997', demo 23.76)",
+   "proxy": "/home/j0n3/showcase/review/olympics/proxies/10i-o51.mp4",
+   "sheet": "/home/j0n3/showcase/review/olympics/sheets/10i-o51.jpg",
+   "proxy_url": "http://titan.local:8765/olympics/proxies/10i-o51.mp4",
+   "take_name": "clean-o51b.mkv",
+   "review_take_id": "10i-o51",
+   "sheet_url": "http://titan.local:8765/olympics/sheets/10i-o51.jpg",
+   "build_commit": "a2d513978915bbf675d5eba5ba388b616e1e5238",
+   "build_dirty": [],
+   "render_wall_s": 7.1,
+   "bytes": 396736766,
+   "take_json": "/mnt/4TB/showcase/olympics/takes/10-aim/10i/clean-o51b.json",
+   "supersedes": "10i-v2",
+   "o51": true
   },
   {
    "id": "10j",
@@ -3327,5 +4289,16 @@
    "bytes": 499322568,
    "take_json": "/mnt/500ssd/showcase/olympics/takes/14-end/14a/clean-v2.json"
   }
- ]
+ ],
+ "o51": {
+  "note": "O-51 reshoot (2026-12-30): every event has a bot pilot in fork-build a2d51397; the venue-only takes are superseded by '<id>-o51' entries (same id, placed right after the old one, which keeps its file and gets superseded_by). Readers that index by id must skip entries with superseded_by.",
+  "build": "fork-build a2d513978915bbf675d5eba5ba388b616e1e5238 (/home/j0n3/showcase/build-oly2, branch showcase-oly2)",
+  "map": "oly_stadium.pk3 sha256 0473d7d8273bc513cfd9688547f40d40dd7ab67e62af312afdf484ed4b869f48: the same file as v1/v2; gen_stadium.py at a2d51397 writes a byte-identical .map, station json, shader and textures to d99743d9's (the only stadium change is a docstring in venues/range.py) and the packed announcer sounds did not change",
+  "home": "/home/j0n3/showcase/olympics/home-o51 (own fs_homepath: the engine extracts each build's gamecode .so into the home)",
+  "demos": "home-o51/baseq3/demos/oly-<event>-o51x (plans/p5-o51-solo.json, p6-o51-icefall.json; olyctl session o51x with com_build 1, name OpenQL, oly_ghost 0, oly_physics cpm)",
+  "not_delivered": {
+   "gjlong with a bot": "the gjlong bot pilot never makes a jump in a2d51397: it walks to its grenade spot 160 u before the line and backs off down the runway, but no grenade leaves (skill 5: 0 grenades in 60 s; six skill-5 bots for 45 s: 0 marks; skill 1: one grenade in 45 s, no jump; every round ends 'results ... 0 players' + 'no_marks'). 09g stays the v2 venue shot (demos home-o51/baseq3/demos/oly-gjlong-o51x/y/z)",
+   "rjhigh at the scale tower": "rjhigh has no station (O-51: 'standing under 1024 u of open sky'), so the bot jumps where it spawns, the lobby spawns in the west infield (-3650,-640), ~7000 u from the scale tower in the east infield; 03e shows the real jump there"
+  }
+ }
 }

@@ -1,0 +1,171 @@
+{
+ "demo": "oly-rjhigh-o51x.dm_91",
+ "event": "rjhigh",
+ "follow": "Sarge",
+ "segment": {
+  "demo": "oly-rjhigh-o51x",
+  "event": "rjhigh",
+  "follow": "Sarge",
+  "intro": 6,
+  "practice": 6,
+  "round": 200,
+  "podium": 6,
+  "until": {
+   "marks": 2,
+   "who": "Sarge",
+   "tail": 3.0
+  },
+  "max_active": 45
+ },
+ "cvars_set": {
+  "oly_introTime": 6,
+  "oly_practiceTime": 6,
+  "oly_roundTime": 200,
+  "oly_podiumTime": 6
+ },
+ "global_cvars": {
+  "oly_botPilot": "1",
+  "bot_nochat": "1",
+  "oly_ghost": "0"
+ },
+ "build": {
+  "commit": "a2d513978915bbf675d5eba5ba388b616e1e5238",
+  "dirty": []
+ },
+ "record_wall_t": 157.666,
+ "demo_time_of": {
+  "intro": 0.33,
+  "practice": 6.3,
+  "active": 12.32,
+  "podium": 57.424
+ },
+ "competition_ended_by": "max_active",
+ "marks": [
+  {
+   "t": 57.44,
+   "line": "Olympics: results for Rocket high jump (no medals: too few players)"
+  },
+  {
+   "t": 57.44,
+   "line": "   1. Sarge  9.76 m  (24 attempts)  (bot)"
+  }
+ ],
+ "lines": [
+  {
+   "t": 0.0,
+   "line": "recording to demos/oly-rjhigh-o51x.dm_91."
+  },
+  {
+   "t": 0.33,
+   "line": "GLOG   2:37 Olympics: intro rjhigh (rjhigh@oly_stadium#r1-cpm-2d645b09)"
+  },
+  {
+   "t": 0.33,
+   "line": "GLOG   2:37 Olympics: announce next_event ev_rjhigh"
+  },
+  {
+   "t": 0.344,
+   "line": "Rocket high jump: One rocket from the ground; the highest point counts."
+  },
+  {
+   "t": 0.344,
+   "line": "Format: 200 seconds, as many attempts as you like; your best counts."
+  },
+  {
+   "t": 0.344,
+   "line": "PBs: Sarge none"
+  },
+  {
+   "t": 6.3,
+   "line": "GLOG   2:43 Olympics: practice rjhigh (rjhigh@oly_stadium#r1-cpm-2d645b09)"
+  },
+  {
+   "t": 6.3,
+   "line": "GLOG   2:43 Olympics: announce practice"
+  },
+  {
+   "t": 8.106,
+   "line": "GLOG   2:45 Olympics: ghost saved demo rjhigh@oly_stadium#r1-cpm-2d645b09 9382 37 samples 365 bytes Sarge"
+  },
+  {
+   "t": 9.31,
+   "line": "GLOG   2:46 Olympics: announce three"
+  },
+  {
+   "t": 10.313,
+   "line": "GLOG   2:47 Olympics: announce two"
+  },
+  {
+   "t": 11.316,
+   "line": "GLOG   2:48 Olympics: announce one"
+  },
+  {
+   "t": 11.567,
+   "line": "GLOG   2:48 Olympics: ghost saved demo rjhigh@oly_stadium#r1-cpm-2d645b09 9764 33 samples 337 bytes Sarge"
+  },
+  {
+   "t": 12.32,
+   "line": "GLOG   2:49 Olympics: active rjhigh (rjhigh@oly_stadium#r1-cpm-2d645b09)"
+  },
+  {
+   "t": 12.32,
+   "line": "GLOG   2:49 Olympics: announce go"
+  },
+  {
+   "t": 14.276,
+   "line": "GLOG   2:51 Olympics: ghost saved demo rjhigh@oly_stadium#r1-cpm-2d645b09 9765 37 samples 365 bytes Sarge"
+  },
+  {
+   "t": 57.424,
+   "line": "GLOG   3:34 Olympics: results rjhigh@oly_stadium#r1-cpm-2d645b09, 1 players"
+  },
+  {
+   "t": 57.424,
+   "line": "GLOG   3:34 Olympics: announce results"
+  },
+  {
+   "t": 57.424,
+   "line": "GLOG   3:34 Olympics: 1 0 Sarge 9765"
+  },
+  {
+   "t": 57.424,
+   "line": "GLOG   3:34 Olympics: podium rjhigh (rjhigh@oly_stadium#r1-cpm-2d645b09)"
+  },
+  {
+   "t": 57.44,
+   "line": "Olympics: results for Rocket high jump (no medals: too few players)"
+  },
+  {
+   "t": 57.44,
+   "line": "   1. Sarge  9.76 m  (24 attempts)  (bot)"
+  },
+  {
+   "t": 57.44,
+   "line": "PBs: Sarge none"
+  },
+  {
+   "t": 63.395,
+   "line": "GLOG   3:40 Olympics: intro timetrial (timetrial@oly_stadium~bda2deea#r2-cpm-2d645b09)"
+  },
+  {
+   "t": 63.395,
+   "line": "GLOG   3:40 Olympics: announce next_event ev_timetrial"
+  },
+  {
+   "t": 63.416,
+   "line": "Time trial: From the start box to the finish line, as fast as you can."
+  },
+  {
+   "t": 63.416,
+   "line": "Format: 200 seconds, as many attempts as you like; your best counts."
+  },
+  {
+   "t": 63.416,
+   "line": "PBs: Sarge none"
+  },
+  {
+   "t": 64.022,
+   "line": "Recording finished: demos/oly-rjhigh-o51x.dm_91"
+  }
+ ]
+}

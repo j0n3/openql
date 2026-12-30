@@ -1,0 +1,27 @@
+{
+ "id": "09d",
+ "chapter": "09-tower",
+ "event": "rjdouble",
+ "demo": "oly-rjdouble-o51x",
+ "start": 13.4,
+ "end": 21.0,
+ "look": "oly-ultra-clean",
+ "camera": [
+  "dc fixed 13 21.5 -3620 9900 100 58",
+  "dc look 13 21.5 pov"
+ ],
+ "commands": [],
+ "timed": [],
+ "base_cvars": {
+  "cg_draw2D": "0",
+  "cg_drawGun": "0",
+  "cg_railTrailTime": "1500"
+ },
+ "variants": {
+  "clean": {}
+ },
+ "quality": "master",
+ "preroll": 1.0,
+ "notes": "rjdouble: two attempts at the 48 m wall: rocket down at 14.0, second rocket at the wall 14.8, apex ~13 m (mark 12.82 m at 16.40); again 18.0/18.8 (13.86 m at 20.47); fixed camera south-west, tilting",
+ "build_commit": "a2d513978915bbf675d5eba5ba388b616e1e5238"
+}

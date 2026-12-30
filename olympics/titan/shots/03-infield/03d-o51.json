@@ -1,0 +1,26 @@
+{
+ "id": "03d",
+ "chapter": "03-infield",
+ "event": "strafejump",
+ "demo": "oly-strafejump-o51x",
+ "start": 12.6,
+ "end": 20.8,
+ "look": "oly-ultra-clean",
+ "camera": [
+  "dc follow 12.5 21 pov -200,-300,90 120,-300,60 60 smooth"
+ ],
+ "commands": [],
+ "timed": [],
+ "base_cvars": {
+  "cg_draw2D": "0",
+  "cg_drawGun": "0",
+  "cg_railTrailTime": "1500"
+ },
+ "variants": {
+  "clean": {}
+ },
+ "quality": "master",
+ "preroll": 1.0,
+ "notes": "strafejump: competition attempt 1 from the flag (12.9) down the 124 m lane, through the gate at ~19.45 (24.739 m/s, ghost saved 19.50); side tracking from the south",
+ "build_commit": "a2d513978915bbf675d5eba5ba388b616e1e5238"
+}

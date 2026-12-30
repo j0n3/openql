@@ -1,0 +1,26 @@
+{
+ "id": "09e",
+ "chapter": "09-tower",
+ "event": "pcheight",
+ "demo": "oly-pcheight-o51x",
+ "start": 13.2,
+ "end": 20.0,
+ "look": "oly-ultra-clean",
+ "camera": [
+  "dc follow 13 20.5 pov 0,-800,60 0,-1150,-500 62 smooth"
+ ],
+ "commands": [],
+ "timed": [],
+ "base_cvars": {
+  "cg_draw2D": "0",
+  "cg_drawGun": "0",
+  "cg_railTrailTime": "1500"
+ },
+ "variants": {
+  "clean": {}
+ },
+ "quality": "master",
+ "preroll": 1.0,
+ "notes": "pcheight: plasma climb from 14.0 up the 64 m wall, over the top at 18.3, apex 73 m at 19.0 (mark 73.107 m at 19.08); crane up with him from the south",
+ "build_commit": "a2d513978915bbf675d5eba5ba388b616e1e5238"
+}

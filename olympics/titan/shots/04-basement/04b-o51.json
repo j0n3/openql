@@ -1,0 +1,27 @@
+{
+ "id": "04b",
+ "chapter": "04-basement",
+ "event": "icefall",
+ "demo": "oly-icefall-o51x",
+ "start": 9.4,
+ "end": 17.4,
+ "look": "oly-ultra-clean",
+ "camera": [
+  "dc move 9 18 -820,-700,-200 -760,-560,-260 62 smooth",
+  "dc look 9 18 -180,-60,-470"
+ ],
+ "commands": [],
+ "timed": [],
+ "base_cvars": {
+  "cg_draw2D": "0",
+  "cg_drawGun": "0",
+  "cg_railTrailTime": "1500"
+ },
+ "variants": {
+  "clean": {}
+ },
+ "quality": "master",
+ "preroll": 1.0,
+ "notes": "icefall: GO 'last one standing' at 10.31; the six push with gauntlets; out: Doom 13.32, Anarki 13.62, Grunt 14.32, Keel 14.87, Sarge (followed) slides off the east rim at 15.0 into the lava; Slash wins (5.1 s)",
+ "build_commit": "a2d513978915bbf675d5eba5ba388b616e1e5238"
+}

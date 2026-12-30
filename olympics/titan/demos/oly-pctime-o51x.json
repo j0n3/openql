@@ -1,0 +1,203 @@
+{
+ "demo": "oly-pctime-o51x.dm_91",
+ "event": "pctime",
+ "follow": "Sarge",
+ "segment": {
+  "demo": "oly-pctime-o51x",
+  "event": "pctime",
+  "follow": "Sarge",
+  "intro": 6,
+  "practice": 6,
+  "round": 200,
+  "podium": 6,
+  "until": {
+   "marks": 1,
+   "who": "Sarge",
+   "tail": 3.0
+  },
+  "max_active": 45
+ },
+ "cvars_set": {
+  "oly_introTime": 6,
+  "oly_practiceTime": 6,
+  "oly_roundTime": 200,
+  "oly_podiumTime": 6
+ },
+ "global_cvars": {
+  "oly_botPilot": "1",
+  "bot_nochat": "1",
+  "oly_ghost": "0"
+ },
+ "build": {
+  "commit": "a2d513978915bbf675d5eba5ba388b616e1e5238",
+  "dirty": []
+ },
+ "record_wall_t": 569.69,
+ "demo_time_of": {
+  "intro": 0.331,
+  "practice": 6.3,
+  "active": 12.322,
+  "podium": 57.427
+ },
+ "competition_ended_by": "max_active",
+ "marks": [
+  {
+   "t": 57.427,
+   "line": "GLOG  10:26 Olympics: results pctime@oly_stadium~b9d90f99#r1-cpm-2d645b09, 1 players"
+  },
+  {
+   "t": 57.427,
+   "line": "GLOG  10:26 Olympics: announce results"
+  },
+  {
+   "t": 57.427,
+   "line": "GLOG  10:26 Olympics: 1 0 Sarge 3728"
+  },
+  {
+   "t": 57.427,
+   "line": "GLOG  10:26 Olympics: view off pctime"
+  },
+  {
+   "t": 57.427,
+   "line": "GLOG  10:26 Olympics: podium pctime (pctime@oly_stadium~b9d90f99#r1-cpm-2d645b09)"
+  },
+  {
+   "t": 57.44,
+   "line": "Olympics: results for Plasma climb, time (no medals: too few players)"
+  },
+  {
+   "t": 57.44,
+   "line": "   1. Sarge  3.728 s  (1 attempts)  (bot)"
+  },
+  {
+   "t": 63.397,
+   "line": "GLOG  10:32 Olympics: intro padjump (padjump@oly_stadium~d7d48753#r2-cpm-2d645b09)"
+  },
+  {
+   "t": 63.397,
+   "line": "GLOG  10:32 Olympics: announce next_event ev_padjump"
+  }
+ ],
+ "lines": [
+  {
+   "t": 0.0,
+   "line": "recording to demos/oly-pctime-o51x.dm_91."
+  },
+  {
+   "t": 0.331,
+   "line": "GLOG   9:29 Olympics: view solo on pctime"
+  },
+  {
+   "t": 0.331,
+   "line": "GLOG   9:29 Olympics: intro pctime (pctime@oly_stadium~b9d90f99#r1-cpm-2d645b09)"
+  },
+  {
+   "t": 0.331,
+   "line": "GLOG   9:29 Olympics: announce next_event ev_pctime"
+  },
+  {
+   "t": 0.336,
+   "line": "Plasma climb, time: Plasma climb to the top of the 24 m wall."
+  },
+  {
+   "t": 0.336,
+   "line": "Format: 180 seconds, as many attempts as you like; your best counts."
+  },
+  {
+   "t": 0.336,
+   "line": "PBs: Sarge none"
+  },
+  {
+   "t": 6.3,
+   "line": "GLOG   9:35 Olympics: practice pctime (pctime@oly_stadium~b9d90f99#r1-cpm-2d645b09)"
+  },
+  {
+   "t": 6.3,
+   "line": "GLOG   9:35 Olympics: announce practice"
+  },
+  {
+   "t": 9.311,
+   "line": "GLOG   9:38 Olympics: announce three"
+  },
+  {
+   "t": 10.315,
+   "line": "GLOG   9:39 Olympics: announce two"
+  },
+  {
+   "t": 11.318,
+   "line": "GLOG   9:40 Olympics: announce one"
+  },
+  {
+   "t": 11.418,
+   "line": "GLOG   9:40 Olympics: ghost saved demo pctime@oly_stadium~b9d90f99#r1-cpm-2d645b09 3776 79 samples 790 bytes Sarge"
+  },
+  {
+   "t": 12.322,
+   "line": "GLOG   9:41 Olympics: active pctime (pctime@oly_stadium~b9d90f99#r1-cpm-2d645b09)"
+  },
+  {
+   "t": 12.322,
+   "line": "GLOG   9:41 Olympics: announce go"
+  },
+  {
+   "t": 17.339,
+   "line": "GLOG   9:46 Olympics: ghost saved demo pctime@oly_stadium~b9d90f99#r1-cpm-2d645b09 3728 78 samples 774 bytes Sarge"
+  },
+  {
+   "t": 57.427,
+   "line": "GLOG  10:26 Olympics: results pctime@oly_stadium~b9d90f99#r1-cpm-2d645b09, 1 players"
+  },
+  {
+   "t": 57.427,
+   "line": "GLOG  10:26 Olympics: announce results"
+  },
+  {
+   "t": 57.427,
+   "line": "GLOG  10:26 Olympics: 1 0 Sarge 3728"
+  },
+  {
+   "t": 57.427,
+   "line": "GLOG  10:26 Olympics: view off pctime"
+  },
+  {
+   "t": 57.427,
+   "line": "GLOG  10:26 Olympics: podium pctime (pctime@oly_stadium~b9d90f99#r1-cpm-2d645b09)"
+  },
+  {
+   "t": 57.44,
+   "line": "Olympics: results for Plasma climb, time (no medals: too few players)"
+  },
+  {
+   "t": 57.44,
+   "line": "   1. Sarge  3.728 s  (1 attempts)  (bot)"
+  },
+  {
+   "t": 57.44,
+   "line": "PBs: Sarge none"
+  },
+  {
+   "t": 63.397,
+   "line": "GLOG  10:32 Olympics: intro padjump (padjump@oly_stadium~d7d48753#r2-cpm-2d645b09)"
+  },
+  {
+   "t": 63.397,
+   "line": "GLOG  10:32 Olympics: announce next_event ev_padjump"
+  },
+  {
+   "t": 63.416,
+   "line": "Jump pad long jump: Hit the jump pad, air strafe, land in the pit."
+  },
+  {
+   "t": 63.416,
+   "line": "Format: 200 seconds, as many attempts as you like; your best counts."
+  },
+  {
+   "t": 63.416,
+   "line": "PBs: Sarge none"
+  },
+  {
+   "t": 64.008,
+   "line": "Recording finished: demos/oly-pctime-o51x.dm_91"
+  }
+ ]
+}

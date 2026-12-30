@@ -1,0 +1,26 @@
+{
+ "id": "07c",
+ "chapter": "07-circuit",
+ "event": "obstacles",
+ "demo": "oly-obstacles-o51x",
+ "start": 12.8,
+ "end": 24.0,
+ "look": "oly-ultra-clean",
+ "camera": [
+  "dc follow 12.5 24.5 pov 360,-140,150 360,-40,110 60 smooth"
+ ],
+ "commands": [],
+ "timed": [],
+ "base_cvars": {
+  "cg_draw2D": "0",
+  "cg_drawGun": "0",
+  "cg_railTrailTime": "1500"
+ },
+ "variants": {
+  "clean": {}
+ },
+ "quality": "master",
+ "preroll": 1.0,
+ "notes": "obstacles: GO 12.3, start 13.0, steps 13.3-15.0, gaps 15.8-18.2, beam 18.5-22.2, into the tunnel 22.3 (crouched); finish 30.0 (16.927 s); side tracking from the east",
+ "build_commit": "a2d513978915bbf675d5eba5ba388b616e1e5238"
+}

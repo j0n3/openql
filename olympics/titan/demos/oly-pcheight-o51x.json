@@ -1,0 +1,195 @@
+{
+ "demo": "oly-pcheight-o51x.dm_91",
+ "event": "pcheight",
+ "follow": "Sarge",
+ "segment": {
+  "demo": "oly-pcheight-o51x",
+  "event": "pcheight",
+  "follow": "Sarge",
+  "intro": 6,
+  "practice": 6,
+  "round": 200,
+  "podium": 6,
+  "until": {
+   "marks": 1,
+   "who": "Sarge",
+   "tail": 3.0
+  },
+  "max_active": 45
+ },
+ "cvars_set": {
+  "oly_introTime": 6,
+  "oly_practiceTime": 6,
+  "oly_roundTime": 200,
+  "oly_podiumTime": 6
+ },
+ "global_cvars": {
+  "oly_botPilot": "1",
+  "bot_nochat": "1",
+  "oly_ghost": "0"
+ },
+ "build": {
+  "commit": "a2d513978915bbf675d5eba5ba388b616e1e5238",
+  "dirty": []
+ },
+ "record_wall_t": 539.802,
+ "demo_time_of": {
+  "intro": 0.315,
+  "practice": 6.336,
+  "active": 12.307,
+  "podium": 22.09
+ },
+ "competition_ended_by": "marks",
+ "marks": [
+  {
+   "t": 19.08,
+   "line": "Sarge  73.10 m"
+  },
+  {
+   "t": 19.08,
+   "line": "GLOG   9:18 Olympics: mark pcheight active 73107 Sarge"
+  },
+  {
+   "t": 22.128,
+   "line": "Olympics: results for Plasma climb, height (no medals: too few players)"
+  },
+  {
+   "t": 22.128,
+   "line": "   1. Sarge  73.10 m  (1 attempts)  (bot)"
+  }
+ ],
+ "lines": [
+  {
+   "t": 0.0,
+   "line": "recording to demos/oly-pcheight-o51x.dm_91."
+  },
+  {
+   "t": 0.315,
+   "line": "GLOG   8:59 Olympics: view off flickrail"
+  },
+  {
+   "t": 0.315,
+   "line": "GLOG   8:59 Olympics: view solo on pcheight"
+  },
+  {
+   "t": 0.315,
+   "line": "GLOG   8:59 Olympics: intro pcheight (pcheight@oly_stadium~0d0cfa3b#r1-cpm-2d645b09)"
+  },
+  {
+   "t": 0.315,
+   "line": "GLOG   8:59 Olympics: announce next_event ev_pcheight"
+  },
+  {
+   "t": 0.352,
+   "line": "Plasma climb, height: Plasma climb the wall; 5 seconds, the top counts."
+  },
+  {
+   "t": 0.352,
+   "line": "Format: 150 seconds, as many attempts as you like; your best counts."
+  },
+  {
+   "t": 0.352,
+   "line": "PBs: Sarge none"
+  },
+  {
+   "t": 6.336,
+   "line": "GLOG   9:05 Olympics: practice pcheight (pcheight@oly_stadium~0d0cfa3b#r1-cpm-2d645b09)"
+  },
+  {
+   "t": 6.336,
+   "line": "GLOG   9:05 Olympics: announce practice"
+  },
+  {
+   "t": 9.296,
+   "line": "GLOG   9:08 Olympics: announce three"
+  },
+  {
+   "t": 10.3,
+   "line": "GLOG   9:09 Olympics: announce two"
+  },
+  {
+   "t": 11.303,
+   "line": "GLOG   9:10 Olympics: announce one"
+  },
+  {
+   "t": 12.307,
+   "line": "GLOG   9:11 Olympics: active pcheight (pcheight@oly_stadium~0d0cfa3b#r1-cpm-2d645b09)"
+  },
+  {
+   "t": 12.307,
+   "line": "GLOG   9:11 Olympics: announce go"
+  },
+  {
+   "t": 19.08,
+   "line": "Sarge  73.10 m"
+  },
+  {
+   "t": 19.08,
+   "line": "GLOG   9:18 Olympics: ghost saved demo pcheight@oly_stadium~0d0cfa3b#r1-cpm-2d645b09 73107 113 samples 1116 bytes Sarge"
+  },
+  {
+   "t": 19.08,
+   "line": "GLOG   9:18 Olympics: mark pcheight active 73107 Sarge"
+  },
+  {
+   "t": 22.09,
+   "line": "GLOG   9:21 Olympics: results pcheight@oly_stadium~0d0cfa3b#r1-cpm-2d645b09, 1 players"
+  },
+  {
+   "t": 22.09,
+   "line": "GLOG   9:21 Olympics: announce results"
+  },
+  {
+   "t": 22.09,
+   "line": "GLOG   9:21 Olympics: 1 0 Sarge 73107"
+  },
+  {
+   "t": 22.09,
+   "line": "GLOG   9:21 Olympics: view off pcheight"
+  },
+  {
+   "t": 22.09,
+   "line": "GLOG   9:21 Olympics: podium pcheight (pcheight@oly_stadium~0d0cfa3b#r1-cpm-2d645b09)"
+  },
+  {
+   "t": 22.128,
+   "line": "Olympics: results for Plasma climb, height (no medals: too few players)"
+  },
+  {
+   "t": 22.128,
+   "line": "   1. Sarge  73.10 m  (1 attempts)  (bot)"
+  },
+  {
+   "t": 22.128,
+   "line": "PBs: Sarge none"
+  },
+  {
+   "t": 28.104,
+   "line": "Pentathlon 1/5: Long jump: Run up (hops are fine), jump over the..."
+  },
+  {
+   "t": 28.104,
+   "line": "Format: 200 seconds, as many attempts as you like; your best counts."
+  },
+  {
+   "t": 28.104,
+   "line": "PBs: Sarge none"
+  },
+  {
+   "t": 28.111,
+   "line": "GLOG   9:27 Olympics: intro pentathlon (leg 1 of 5, longjump)"
+  },
+  {
+   "t": 28.111,
+   "line": "GLOG   9:27 Olympics: intro longjump (longjump@oly_stadium~90671ded#r2-cpm-2d645b09)"
+  },
+  {
+   "t": 28.111,
+   "line": "GLOG   9:27 Olympics: announce next_event ev_pentathlon ev_longjump"
+  },
+  {
+   "t": 28.6,
+   "line": "Recording finished: demos/oly-pcheight-o51x.dm_91"
+  }
+ ]
+}

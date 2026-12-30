@@ -1,0 +1,251 @@
+{
+ "demo": "oly-gjplatform-o51x.dm_91",
+ "event": "gjplatform",
+ "follow": "Sarge",
+ "segment": {
+  "demo": "oly-gjplatform-o51x",
+  "event": "gjplatform",
+  "follow": "Sarge",
+  "intro": 6,
+  "practice": 6,
+  "round": 200,
+  "podium": 6,
+  "until": {
+   "marks": 1,
+   "who": "Sarge",
+   "tail": 3.0
+  },
+  "max_active": 60
+ },
+ "cvars_set": {
+  "oly_introTime": 6,
+  "oly_practiceTime": 6,
+  "oly_roundTime": 200,
+  "oly_podiumTime": 6
+ },
+ "global_cvars": {
+  "oly_botPilot": "1",
+  "bot_nochat": "1",
+  "oly_ghost": "0"
+ },
+ "build": {
+  "commit": "a2d513978915bbf675d5eba5ba388b616e1e5238",
+  "dirty": []
+ },
+ "record_wall_t": 715.226,
+ "demo_time_of": {
+  "intro": 0.351,
+  "practice": 6.321,
+  "active": 12.343,
+  "podium": 72.497
+ },
+ "competition_ended_by": "max_active",
+ "marks": [
+  {
+   "t": 0.351,
+   "line": "GLOG  11:54 Olympics: view solo on gjplatform"
+  },
+  {
+   "t": 0.351,
+   "line": "GLOG  11:54 Olympics: intro gjplatform (gjplatform@oly_stadium~336264ef#r1-cpm-2d645b09)"
+  },
+  {
+   "t": 0.351,
+   "line": "GLOG  11:54 Olympics: announce next_event ev_gjplatform"
+  },
+  {
+   "t": 6.321,
+   "line": "GLOG  12:00 Olympics: practice gjplatform (gjplatform@oly_stadium~336264ef#r1-cpm-2d645b09)"
+  },
+  {
+   "t": 6.321,
+   "line": "GLOG  12:00 Olympics: announce practice"
+  },
+  {
+   "t": 9.332,
+   "line": "GLOG  12:03 Olympics: announce three"
+  },
+  {
+   "t": 10.336,
+   "line": "GLOG  12:04 Olympics: announce two"
+  },
+  {
+   "t": 11.339,
+   "line": "GLOG  12:05 Olympics: announce one"
+  },
+  {
+   "t": 12.343,
+   "line": "GLOG  12:06 Olympics: active gjplatform (gjplatform@oly_stadium~336264ef#r1-cpm-2d645b09)"
+  },
+  {
+   "t": 12.343,
+   "line": "GLOG  12:06 Olympics: announce go"
+  },
+  {
+   "t": 22.327,
+   "line": "GLOG  12:16 Olympics: ghost saved demo gjplatform@oly_stadium~336264ef#r1-cpm-2d645b09 8696 177 samples 1577 bytes Sarge"
+  },
+  {
+   "t": 72.48,
+   "line": "Olympics: results for Grenade platforms (no medals: too few players)"
+  },
+  {
+   "t": 72.48,
+   "line": "   1. Sarge  8.696 s  (5 attempts)  (bot)"
+  },
+  {
+   "t": 72.496,
+   "line": "GLOG  13:07 Olympics: results gjplatform@oly_stadium~336264ef#r1-cpm-2d645b09, 1 players"
+  },
+  {
+   "t": 72.497,
+   "line": "GLOG  13:07 Olympics: announce results"
+  },
+  {
+   "t": 72.497,
+   "line": "GLOG  13:07 Olympics: 1 0 Sarge 8696"
+  },
+  {
+   "t": 72.497,
+   "line": "GLOG  13:07 Olympics: view off gjplatform"
+  },
+  {
+   "t": 72.497,
+   "line": "GLOG  13:07 Olympics: podium gjplatform (gjplatform@oly_stadium~336264ef#r1-cpm-2d645b09)"
+  },
+  {
+   "t": 78.468,
+   "line": "GLOG  13:13 Olympics: view solo on rjlong"
+  },
+  {
+   "t": 78.468,
+   "line": "GLOG  13:13 Olympics: intro rjlong (rjlong@oly_stadium~9ea773d7#r1-cpm-2d645b09)"
+  },
+  {
+   "t": 78.468,
+   "line": "GLOG  13:13 Olympics: announce next_event ev_rjlong"
+  }
+ ],
+ "lines": [
+  {
+   "t": 0.0,
+   "line": "recording to demos/oly-gjplatform-o51x.dm_91."
+  },
+  {
+   "t": 0.351,
+   "line": "GLOG  11:54 Olympics: view solo on gjplatform"
+  },
+  {
+   "t": 0.351,
+   "line": "GLOG  11:54 Olympics: intro gjplatform (gjplatform@oly_stadium~336264ef#r1-cpm-2d645b09)"
+  },
+  {
+   "t": 0.351,
+   "line": "GLOG  11:54 Olympics: announce next_event ev_gjplatform"
+  },
+  {
+   "t": 0.352,
+   "line": "Grenade platforms: Grenade jump up to the top platform; time counts."
+  },
+  {
+   "t": 0.352,
+   "line": "Format: 180 seconds, as many attempts as you like; your best counts."
+  },
+  {
+   "t": 0.352,
+   "line": "PBs: Sarge none"
+  },
+  {
+   "t": 6.321,
+   "line": "GLOG  12:00 Olympics: practice gjplatform (gjplatform@oly_stadium~336264ef#r1-cpm-2d645b09)"
+  },
+  {
+   "t": 6.321,
+   "line": "GLOG  12:00 Olympics: announce practice"
+  },
+  {
+   "t": 9.332,
+   "line": "GLOG  12:03 Olympics: announce three"
+  },
+  {
+   "t": 10.336,
+   "line": "GLOG  12:04 Olympics: announce two"
+  },
+  {
+   "t": 11.339,
+   "line": "GLOG  12:05 Olympics: announce one"
+  },
+  {
+   "t": 12.343,
+   "line": "GLOG  12:06 Olympics: active gjplatform (gjplatform@oly_stadium~336264ef#r1-cpm-2d645b09)"
+  },
+  {
+   "t": 12.343,
+   "line": "GLOG  12:06 Olympics: announce go"
+  },
+  {
+   "t": 22.327,
+   "line": "GLOG  12:16 Olympics: ghost saved demo gjplatform@oly_stadium~336264ef#r1-cpm-2d645b09 8696 177 samples 1577 bytes Sarge"
+  },
+  {
+   "t": 72.48,
+   "line": "Olympics: results for Grenade platforms (no medals: too few players)"
+  },
+  {
+   "t": 72.48,
+   "line": "   1. Sarge  8.696 s  (5 attempts)  (bot)"
+  },
+  {
+   "t": 72.48,
+   "line": "PBs: Sarge none"
+  },
+  {
+   "t": 72.496,
+   "line": "GLOG  13:07 Olympics: results gjplatform@oly_stadium~336264ef#r1-cpm-2d645b09, 1 players"
+  },
+  {
+   "t": 72.497,
+   "line": "GLOG  13:07 Olympics: announce results"
+  },
+  {
+   "t": 72.497,
+   "line": "GLOG  13:07 Olympics: 1 0 Sarge 8696"
+  },
+  {
+   "t": 72.497,
+   "line": "GLOG  13:07 Olympics: view off gjplatform"
+  },
+  {
+   "t": 72.497,
+   "line": "GLOG  13:07 Olympics: podium gjplatform (gjplatform@oly_stadium~336264ef#r1-cpm-2d645b09)"
+  },
+  {
+   "t": 78.456,
+   "line": "Rocket long jump: One rocket from the flag; land far past the line."
+  },
+  {
+   "t": 78.456,
+   "line": "Format: 200 seconds, as many attempts as you like; your best counts."
+  },
+  {
+   "t": 78.456,
+   "line": "PBs: Sarge none"
+  },
+  {
+   "t": 78.468,
+   "line": "GLOG  13:13 Olympics: view solo on rjlong"
+  },
+  {
+   "t": 78.468,
+   "line": "GLOG  13:13 Olympics: intro rjlong (rjlong@oly_stadium~9ea773d7#r1-cpm-2d645b09)"
+  },
+  {
+   "t": 78.468,
+   "line": "GLOG  13:13 Olympics: announce next_event ev_rjlong"
+  },
+  {
+   "t": 79.066,
+   "line": "Recording finished: demos/oly-gjplatform-o51x.dm_91"
+  }
+ ]
+}

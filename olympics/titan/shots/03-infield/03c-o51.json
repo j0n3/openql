@@ -1,0 +1,26 @@
+{
+ "id": "03c",
+ "chapter": "03-infield",
+ "event": "strafe",
+ "demo": "oly-strafe-o51x",
+ "start": 12.6,
+ "end": 19.4,
+ "look": "oly-ultra-clean",
+ "camera": [
+  "dc follow 12.5 20 pov 240,-220,80 240,-40,50 58 smooth"
+ ],
+ "commands": [],
+ "timed": [],
+ "base_cvars": {
+  "cg_draw2D": "0",
+  "cg_drawGun": "0",
+  "cg_railTrailTime": "1500"
+ },
+ "variants": {
+  "clean": {}
+ },
+ "quality": "master",
+ "preroll": 1.0,
+ "notes": "strafe: Sarge's first competition attempt from standing at the lobby spawn (-3648,-1024), strafe hops north along the west infield, 0 -> ~735 u/s in 5 s (mark 23.99 m/s at 18.03); side tracking from the east",
+ "build_commit": "a2d513978915bbf675d5eba5ba388b616e1e5238"
+}

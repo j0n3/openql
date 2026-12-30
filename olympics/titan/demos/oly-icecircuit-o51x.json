@@ -1,0 +1,171 @@
+{
+ "demo": "oly-icecircuit-o51x.dm_91",
+ "event": "icecircuit",
+ "follow": "Sarge",
+ "segment": {
+  "demo": "oly-icecircuit-o51x",
+  "event": "icecircuit",
+  "follow": "Sarge",
+  "intro": 6,
+  "practice": 6,
+  "round": 200,
+  "podium": 6,
+  "until": {
+   "marks": 1,
+   "who": "Sarge",
+   "tail": 3.0
+  },
+  "max_active": 80
+ },
+ "cvars_set": {
+  "oly_introTime": 6,
+  "oly_practiceTime": 6,
+  "oly_roundTime": 200,
+  "oly_podiumTime": 6
+ },
+ "global_cvars": {
+  "oly_botPilot": "1",
+  "bot_nochat": "1",
+  "oly_ghost": "0"
+ },
+ "build": {
+  "commit": "a2d513978915bbf675d5eba5ba388b616e1e5238",
+  "dirty": []
+ },
+ "record_wall_t": 373.49,
+ "demo_time_of": {
+  "intro": 0.346,
+  "practice": 6.317,
+  "active": 12.288,
+  "podium": 92.408
+ },
+ "competition_ended_by": "max_active",
+ "marks": [
+  {
+   "t": 92.44,
+   "line": "Olympics: results for Ice circuit (no medals: too few players)"
+  },
+  {
+   "t": 92.44,
+   "line": "   1. Sarge  26.238 s  (1 attempts)  (bot)"
+  }
+ ],
+ "lines": [
+  {
+   "t": 0.0,
+   "line": "recording to demos/oly-icecircuit-o51x.dm_91."
+  },
+  {
+   "t": 0.344,
+   "line": "Ice circuit: Three lanes, two hairpins on ice; a missed gate is a foul."
+  },
+  {
+   "t": 0.344,
+   "line": "Format: 180 seconds, as many attempts as you like; your best counts."
+  },
+  {
+   "t": 0.344,
+   "line": "PBs: Sarge none"
+  },
+  {
+   "t": 0.346,
+   "line": "GLOG   6:13 Olympics: view off pcheight"
+  },
+  {
+   "t": 0.346,
+   "line": "GLOG   6:13 Olympics: intro icecircuit (icecircuit@oly_stadium~f82f2422#r1-cpm-2d645b09)"
+  },
+  {
+   "t": 0.346,
+   "line": "GLOG   6:13 Olympics: announce next_event ev_icecircuit"
+  },
+  {
+   "t": 6.317,
+   "line": "GLOG   6:19 Olympics: practice icecircuit (icecircuit@oly_stadium~f82f2422#r1-cpm-2d645b09)"
+  },
+  {
+   "t": 6.317,
+   "line": "GLOG   6:19 Olympics: announce practice"
+  },
+  {
+   "t": 9.328,
+   "line": "GLOG   6:22 Olympics: announce three"
+  },
+  {
+   "t": 10.281,
+   "line": "GLOG   6:23 Olympics: announce two"
+  },
+  {
+   "t": 11.284,
+   "line": "GLOG   6:24 Olympics: announce one"
+  },
+  {
+   "t": 12.288,
+   "line": "GLOG   6:25 Olympics: active icecircuit (icecircuit@oly_stadium~f82f2422#r1-cpm-2d645b09)"
+  },
+  {
+   "t": 12.288,
+   "line": "GLOG   6:25 Olympics: announce go"
+  },
+  {
+   "t": 39.28,
+   "line": "GLOG   6:52 Olympics: ghost saved demo icecircuit@oly_stadium~f82f2422#r1-cpm-2d645b09 26238 530 samples 5469 bytes Sarge"
+  },
+  {
+   "t": 92.408,
+   "line": "GLOG   7:45 Olympics: results icecircuit@oly_stadium~f82f2422#r1-cpm-2d645b09, 1 players"
+  },
+  {
+   "t": 92.408,
+   "line": "GLOG   7:45 Olympics: announce results"
+  },
+  {
+   "t": 92.408,
+   "line": "GLOG   7:45 Olympics: 1 0 Sarge 26238"
+  },
+  {
+   "t": 92.408,
+   "line": "GLOG   7:45 Olympics: podium icecircuit (icecircuit@oly_stadium~f82f2422#r1-cpm-2d645b09)"
+  },
+  {
+   "t": 92.44,
+   "line": "Olympics: results for Ice circuit (no medals: too few players)"
+  },
+  {
+   "t": 92.44,
+   "line": "   1. Sarge  26.238 s  (1 attempts)  (bot)"
+  },
+  {
+   "t": 92.44,
+   "line": "PBs: Sarge none"
+  },
+  {
+   "t": 98.416,
+   "line": "Grenade long jump: Run up, grenade jump over the line, land far."
+  },
+  {
+   "t": 98.416,
+   "line": "Format: 150 seconds, as many attempts as you like; your best counts."
+  },
+  {
+   "t": 98.416,
+   "line": "PBs: Sarge none"
+  },
+  {
+   "t": 98.43,
+   "line": "GLOG   7:51 Olympics: view solo on gjlong"
+  },
+  {
+   "t": 98.43,
+   "line": "GLOG   7:51 Olympics: intro gjlong (gjlong@oly_stadium~dc0017d9#r1-cpm-2d645b09)"
+  },
+  {
+   "t": 98.43,
+   "line": "GLOG   7:51 Olympics: announce next_event ev_gjlong"
+  },
+  {
+   "t": 98.922,
+   "line": "Recording finished: demos/oly-icecircuit-o51x.dm_91"
+  }
+ ]
+}

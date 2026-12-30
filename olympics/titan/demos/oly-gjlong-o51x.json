@@ -1,0 +1,215 @@
+{
+ "demo": "oly-gjlong-o51x.dm_91",
+ "event": "gjlong",
+ "follow": "Sarge",
+ "segment": {
+  "demo": "oly-gjlong-o51x",
+  "event": "gjlong",
+  "follow": "Sarge",
+  "intro": 6,
+  "practice": 6,
+  "round": 200,
+  "podium": 6,
+  "until": {
+   "marks": 2,
+   "who": "Sarge",
+   "tail": 3.0
+  },
+  "max_active": 60
+ },
+ "cvars_set": {
+  "oly_introTime": 6,
+  "oly_practiceTime": 6,
+  "oly_roundTime": 200,
+  "oly_podiumTime": 6
+ },
+ "global_cvars": {
+  "oly_botPilot": "1",
+  "bot_nochat": "1",
+  "oly_ghost": "0"
+ },
+ "build": {
+  "commit": "a2d513978915bbf675d5eba5ba388b616e1e5238",
+  "dirty": []
+ },
+ "record_wall_t": 634.986,
+ "demo_time_of": {
+  "intro": 0.359,
+  "practice": 6.329,
+  "active": 12.301,
+  "podium": 72.355
+ },
+ "competition_ended_by": "max_active",
+ "marks": [
+  {
+   "t": 0.359,
+   "line": "GLOG  10:34 Olympics: view solo on gjlong"
+  },
+  {
+   "t": 0.359,
+   "line": "GLOG  10:34 Olympics: intro gjlong (gjlong@oly_stadium~dc0017d9#r1-cpm-2d645b09)"
+  },
+  {
+   "t": 0.359,
+   "line": "GLOG  10:34 Olympics: announce next_event ev_gjlong"
+  },
+  {
+   "t": 6.329,
+   "line": "GLOG  10:40 Olympics: practice gjlong (gjlong@oly_stadium~dc0017d9#r1-cpm-2d645b09)"
+  },
+  {
+   "t": 6.329,
+   "line": "GLOG  10:40 Olympics: announce practice"
+  },
+  {
+   "t": 9.29,
+   "line": "GLOG  10:43 Olympics: announce three"
+  },
+  {
+   "t": 10.294,
+   "line": "GLOG  10:44 Olympics: announce two"
+  },
+  {
+   "t": 11.297,
+   "line": "GLOG  10:45 Olympics: announce one"
+  },
+  {
+   "t": 12.301,
+   "line": "GLOG  10:46 Olympics: active gjlong (gjlong@oly_stadium~dc0017d9#r1-cpm-2d645b09)"
+  },
+  {
+   "t": 12.301,
+   "line": "GLOG  10:46 Olympics: announce go"
+  },
+  {
+   "t": 72.355,
+   "line": "GLOG  11:46 Olympics: results gjlong@oly_stadium~dc0017d9#r1-cpm-2d645b09, 0 players"
+  },
+  {
+   "t": 72.355,
+   "line": "GLOG  11:46 Olympics: announce no_marks"
+  },
+  {
+   "t": 72.355,
+   "line": "GLOG  11:46 Olympics: view off gjlong"
+  },
+  {
+   "t": 72.355,
+   "line": "GLOG  11:46 Olympics: podium gjlong (gjlong@oly_stadium~dc0017d9#r1-cpm-2d645b09)"
+  },
+  {
+   "t": 78.377,
+   "line": "GLOG  11:52 Olympics: intro strafejump (strafejump@oly_stadium~3a4bb580#r2-cpm-2d645b09)"
+  },
+  {
+   "t": 78.383,
+   "line": "GLOG  11:52 Olympics: announce next_event ev_strafejump"
+  }
+ ],
+ "lines": [
+  {
+   "t": 0.0,
+   "line": "recording to demos/oly-gjlong-o51x.dm_91."
+  },
+  {
+   "t": 0.344,
+   "line": "Grenade long jump: Run up, grenade jump over the line, land far."
+  },
+  {
+   "t": 0.344,
+   "line": "Format: 150 seconds, as many attempts as you like; your best counts."
+  },
+  {
+   "t": 0.344,
+   "line": "PBs: Sarge none"
+  },
+  {
+   "t": 0.359,
+   "line": "GLOG  10:34 Olympics: view solo on gjlong"
+  },
+  {
+   "t": 0.359,
+   "line": "GLOG  10:34 Olympics: intro gjlong (gjlong@oly_stadium~dc0017d9#r1-cpm-2d645b09)"
+  },
+  {
+   "t": 0.359,
+   "line": "GLOG  10:34 Olympics: announce next_event ev_gjlong"
+  },
+  {
+   "t": 6.329,
+   "line": "GLOG  10:40 Olympics: practice gjlong (gjlong@oly_stadium~dc0017d9#r1-cpm-2d645b09)"
+  },
+  {
+   "t": 6.329,
+   "line": "GLOG  10:40 Olympics: announce practice"
+  },
+  {
+   "t": 9.29,
+   "line": "GLOG  10:43 Olympics: announce three"
+  },
+  {
+   "t": 10.294,
+   "line": "GLOG  10:44 Olympics: announce two"
+  },
+  {
+   "t": 11.297,
+   "line": "GLOG  10:45 Olympics: announce one"
+  },
+  {
+   "t": 12.301,
+   "line": "GLOG  10:46 Olympics: active gjlong (gjlong@oly_stadium~dc0017d9#r1-cpm-2d645b09)"
+  },
+  {
+   "t": 12.301,
+   "line": "GLOG  10:46 Olympics: announce go"
+  },
+  {
+   "t": 72.355,
+   "line": "GLOG  11:46 Olympics: results gjlong@oly_stadium~dc0017d9#r1-cpm-2d645b09, 0 players"
+  },
+  {
+   "t": 72.355,
+   "line": "GLOG  11:46 Olympics: announce no_marks"
+  },
+  {
+   "t": 72.355,
+   "line": "GLOG  11:46 Olympics: view off gjlong"
+  },
+  {
+   "t": 72.355,
+   "line": "GLOG  11:46 Olympics: podium gjlong (gjlong@oly_stadium~dc0017d9#r1-cpm-2d645b09)"
+  },
+  {
+   "t": 72.392,
+   "line": "Olympics: Grenade long jump ended with no valid marks."
+  },
+  {
+   "t": 72.392,
+   "line": "PBs: Sarge none"
+  },
+  {
+   "t": 78.368,
+   "line": "Strafe jump: From the flag, build speed; your gate speed counts."
+  },
+  {
+   "t": 78.368,
+   "line": "Format: 200 seconds, as many attempts as you like; your best counts."
+  },
+  {
+   "t": 78.368,
+   "line": "PBs: Sarge none"
+  },
+  {
+   "t": 78.377,
+   "line": "GLOG  11:52 Olympics: intro strafejump (strafejump@oly_stadium~3a4bb580#r2-cpm-2d645b09)"
+  },
+  {
+   "t": 78.383,
+   "line": "GLOG  11:52 Olympics: announce next_event ev_strafejump"
+  },
+  {
+   "t": 78.961,
+   "line": "Recording finished: demos/oly-gjlong-o51x.dm_91"
+  }
+ ]
+}

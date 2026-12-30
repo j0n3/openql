@@ -1,0 +1,26 @@
+{
+ "id": "09i",
+ "chapter": "09-tower",
+ "event": "rpcombo",
+ "demo": "oly-rpcombo-o51x",
+ "start": 12.6,
+ "end": 21.4,
+ "look": "oly-ultra-clean",
+ "camera": [
+  "dc follow 12.5 21.5 pov 0,-560,240 0,-640,120 66 smooth"
+ ],
+ "commands": [],
+ "timed": [],
+ "base_cvars": {
+  "cg_draw2D": "0",
+  "cg_drawGun": "0",
+  "cg_railTrailTime": "1500"
+ },
+ "variants": {
+  "clean": {}
+ },
+ "quality": "master",
+ "preroll": 1.0,
+ "notes": "rpcombo: run from 12.9, rocket jump 15.1 over the striped strip (lands 16.5), rocket at the wall's foot 17.4, plasma climb to the top of the 20 m wall 20.0, on top 20.75 (7.482 s, ghost saved 20.52); follow from behind and above",
+ "build_commit": "a2d513978915bbf675d5eba5ba388b616e1e5238"
+}

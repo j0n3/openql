@@ -1,0 +1,23 @@
+{
+ "bots": [],
+ "cvars": {
+  "oly_botPilot": "1",
+  "bot_nochat": "1",
+  "oly_ghost": "0"
+ },
+ "segments": [
+  {
+   "demo": "oly-gjlong-o51y",
+   "event": "gjlong",
+   "follow": "Sarge",
+   "intro": 6,
+   "practice": 10,
+   "round": 200,
+   "podium": 6,
+   "until": {
+    "seconds": 45
+   },
+   "max_active": 45
+  }
+ ]
+}
