@@ -3675,6 +3675,9 @@ void CG_Init(int serverMessageNum, int serverCommandSequence, int clientNum) {
     CG_ParseConfigParams();
     CG_ParseWeaponInfo();
     cgs.customSettings = atoi(CG_ConfigString(CS_CUSTOM_SETTINGS));
+    if (cgs.olympics) {
+        CG_InitOlympicsCommands();  // O-47: after the serverinfo, which says whether it is Olympics
+    }
 
     CG_LoadingString("collision map");
 

@@ -580,6 +580,37 @@ board_check() {
     printf '  board: %s: %s\n' "$1" "$board"  # not echo: it would read the board's "\0" as a NUL
 }
 
+if [ -n "$SMOKE_BOT" ]; then
+    # O-47: a player's oly_event, refused to a non-admin, run for one who
+    # logged in with oly_login (oly_adminPassword). A bot stands in for the
+    # player: oly_botcmd hands it the command, which takes a player's path.
+    b_begin=$(count "^ClientBegin:")
+    send "addbot sarge 1"
+    wait_for "^ClientBegin:" $((b_begin + 1)) "a bot to try the admin commands"
+    adm=$(sed -n 's/^ClientBegin: \([0-9]*\)$/\1/p' "$log" | tail -1)
+    b_intro=$(count "^Olympics: intro longjump \\(")
+    b_ref=$(count "^OlyAdmin: $adm \".*\" refused: oly_event longjump, not an admin\$")
+    send "oly_botcmd $adm oly_event longjump"
+    wait_for "^OlyAdmin: $adm \".*\" refused: oly_event longjump, not an admin\$" $((b_ref + 1)) "a non-admin's oly_event refused"
+    sleep 0.5
+    [ "$(count "^Olympics: intro longjump \\(")" -eq "$b_intro" ] || fail "a non-admin's oly_event changed the event"
+    send "set oly_adminPassword smoke-pass"
+    b_wrong=$(count "^OlyAdmin: $adm \".*\" refused: wrong oly_login password\$")
+    send "oly_botcmd $adm oly_login not-it"
+    wait_for "^OlyAdmin: $adm \".*\" refused: wrong oly_login password\$" $((b_wrong + 1)) "a wrong oly_login refused"
+    sleep 2.2  # a wrong password holds the next try for 2 s
+    b_in=$(count "^OlyAdmin: $adm \".*\" logged in with oly_login\$")
+    send "oly_botcmd $adm oly_login smoke-pass"
+    wait_for "^OlyAdmin: $adm \".*\" logged in with oly_login\$" $((b_in + 1)) "oly_login with the password"
+    b_ran=$(count "^OlyAdmin: $adm \".*\": oly_event longjump\$")
+    send "oly_botcmd $adm oly_event longjump"
+    wait_for "^OlyAdmin: $adm \".*\": oly_event longjump\$" $((b_ran + 1)) "the admin's oly_event in the log"
+    wait_for "^Olympics: intro longjump \\(" $((b_intro + 1)) "intro of longjump from an admin's oly_event"
+    send "set oly_adminPassword \"\""
+    send "kick allbots"
+    echo "  admin: a non-admin's oly_event refused, oly_login, the admin's oly_event ran (O-47)"
+fi
+
 if [ -n "$SMOKE_BOT" ] && [ "$stations" = 0 ]; then
     # O-22: the long jump on a map with no station. From standing anywhere,
     # at most oly_runUp of run-up, one jump, measured from the take-off to

@@ -157,7 +157,10 @@ typedef enum {
 // (OLY_FormatCur in g_olympics_marks.h, CG_OlympicsParseCur in cg_olympics.h).
 // Past the last Quake Live index, so stock clients ignore it.
 #define CS_OLY_CUR 716
-#define CS_MAX 717
+// OpenQL (O-47): the Olympics events this map can run, space separated, for
+// the console's completion of oly_event (CL_CompleteOlyEvent in cl_main.c).
+#define CS_OLY_EVENTS 717
+#define CS_MAX 718
 
 // OpenQL: entityState generic1 of the Olympics flags (ET_GENERAL, set in
 // g_gametype_olympics.c, read in cg_ents.c). The station markers use the race

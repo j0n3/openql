@@ -1135,3 +1135,19 @@ void CG_InitConsoleCommands(void) {
     trap_AddCommand("unpause");
     trap_AddCommand("vote");
 }
+
+// O-47: the Olympics server commands (OLY_ClientCommand), only on an Olympics
+// server: for the console's completion, which completes oly_event's and
+// oly_top's event from CS_OLY_EVENTS (CL_SetCgameCommandCompletion). They
+// reach the server like any command the client does not know.
+void CG_InitOlympicsCommands(void) {
+    static const char *const olyCommands[] = {
+        "oly_event", "oly_help", "oly_login", "oly_next", "oly_pb", "oly_place", "oly_remove",
+        "oly_reset", "oly_rules", "oly_save", "oly_stations", "oly_top"
+    };
+    int i;
+
+    for (i = 0; i < ARRAY_LEN(olyCommands); i++) {
+        trap_AddCommand(olyCommands[i]);
+    }
+}

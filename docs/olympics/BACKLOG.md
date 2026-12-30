@@ -1110,3 +1110,16 @@ Checks: `tests/flood_respawn_regression.c` (run by `check.sh`) models the predic
 ## S-01 Sync with upstream Splicho/openql 2.3.0 — done (needs a manual pass and Titan)
 
 Upstream 2.3.0 (`c84d5782`) is merged into fork-build: PlusPlus (Settings → ++, every `pp_*` off by default), Freeze Tag fixes and the watermark removal. See `docs/upstream-sync-2.3.0.md` §8. For Olympics, two ++ caches stay off while `cgs.olympics` is set: `pp_predict`, because events switch physics, and `pp_hudCache`, because its key holds no Olympics state. If a later Olympics change adds client-side physics that does not travel through `CS_PMOVEINFO` or the player state, keep it out of any cache. Still open: the §8 manual pass and a Titan build with `contrib/plusplus/test-linux.sh`.
+
+## O-47 Admin players run `oly_event` and `oly_next` from their console — done
+
+On the LAN server nobody has rcon, and `oly_event` / `oly_next` were server console commands only, so a player typing `oly_event slidelap` got the help line. Now an admin player runs them from the in-game console.
+
+- **Who is an admin:** the same test as `oly_place` (`OLY_IsAdmin`): the listen server's own player (`localClient`), or privileges ≥ 2 (an admin in `access.txt`, or `addadmin`). New: `oly_login <password>`, with the server cvar `oly_adminPassword` set (empty by default: no login), gives the player privileges 2 for the session (as `addadmin`, but nothing is written to `access.txt`; gone when they leave). A wrong password holds the next try for 2 s. Chosen over a list of `cl_guid` values: a guid is per install and players would have to find and send theirs; a password in `server.cfg` is one line.
+- **One path:** `OLY_AdminCommand` runs both commands for the server console (client -1) and an admin's client: the same checks (intermission, pause), the same change, the reply to whoever asked. `oly_event` without a name lists the map's events (`OLY_EventList`).
+- **Log:** `OlyAdmin: <client> "<name>": oly_event <name>` for what an admin ran, `... refused: oly_event <name>, not an admin` and `... refused: wrong oly_login password`, `... logged in with oly_login`.
+- **Client:** on an Olympics server the cgame registers the `oly_*` commands (`CG_InitOlympicsCommands`), so they tab-complete; the engine completes the event of `oly_event`, `oly_top`, `oly_pb` and `oly_rules` from `CS_OLY_EVENTS` (717, the map's events, space separated, checked by the game once a second), in `CL_CompleteOlyEvent`. A stock client ignores the configstring and still sends the commands.
+- **Help:** `oly_help` (any unknown `oly_*` too) lists the commands, the admin ones and `oly_login`.
+- **Test:** `smoke.sh` (SMOKE_BOT) adds a bot and drives it with the new console command `oly_botcmd <client> <command...>` (`trap_EA_Command`, the path a player's command takes): its `oly_event longjump` is refused and changes nothing, a wrong `oly_login` is refused, the right one logs it in, and its `oly_event longjump` starts the long jump's intro.
+- **Needs on Titan:** a real client on the LAN: `oly_login`, then `oly_event <TAB>`.
+

@@ -122,6 +122,8 @@ typedef struct {
     float measure;        // free for the event: a distance, a height, points...
     // O-33
     int team;             // team events: the player's team this round (1..), 0 none; cleared at every intro
+    // O-47
+    int loginWait;        // level.time before which oly_login is refused (after a wrong password)
 } olyClient_t;
 
 struct olyEvent_s;
