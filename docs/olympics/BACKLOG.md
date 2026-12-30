@@ -1058,3 +1058,7 @@ Seen on Titan: a player dropped with "Flooding the server" as the Sprint final w
 - **Engine: the flood score only counted same-frame bursts.** `floodScore` was an int, so `(int)(score + 1 - msec / 1000)` stood still for commands 1–999 ms apart. It is a float now (`SV_FloodScore`, `code/server/sv_flood.h`): a burst of about `sv_floodProtect` commands, decaying at 1 a second. The cgame's own polls (`score`, `acc`) are about one a second and never together, so they stay under it.
 
 Checks: `tests/flood_respawn_regression.c` (run by `check.sh`) models the prediction swap and the flood math; `smoke.sh` (SMOKE_BOT) runs a sprint whose heats go live by the clock, adds a bot during the heats, and fails on any `again in the same frame` line, and on "Flooding the server" anywhere.
+
+## S-01 Sync with upstream Splicho/openql 2.3.0 — done (needs a manual pass and Titan)
+
+Upstream 2.3.0 (`c84d5782`) is merged into fork-build: PlusPlus (Settings → ++, every `pp_*` off by default), Freeze Tag fixes and the watermark removal. See `docs/upstream-sync-2.3.0.md` §8. For Olympics, two ++ caches stay off while `cgs.olympics` is set: `pp_predict`, because events switch physics, and `pp_hudCache`, because its key holds no Olympics state. If a later Olympics change adds client-side physics that does not travel through `CS_PMOVEINFO` or the player state, keep it out of any cache. Still open: the §8 manual pass and a Titan build with `contrib/plusplus/test-linux.sh`.
