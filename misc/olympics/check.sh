@@ -74,6 +74,14 @@ grep -q 'Say ^3!h^7 in chat for help' code/game/g_gametype_olympics.c ||
     { echo "FAIL: the Olympics welcome no longer says !h shows the help (O-50)"; exit 1; }
 grep -q 'OLY_ChatCommand(ent, p)' code/game/g_cmds.c ||
     { echo "FAIL: Cmd_Say_f no longer hands chat to OLY_ChatCommand (O-50)"; exit 1; }
+echo "== ghost regression"
+# O-52: the ghost file encoded and decoded, and broken files refused (fuzzed)
+cc -DQAGAME tests/olympics_ghost_regression.c "$b"/game/g_olympics_ghostfile.o "$b"/qcommon/q_math.o \
+    "$b"/qcommon/q_shared.o -lm -o build/olympics-ghost-test > "$log/ghost-build.log" 2>&1 ||
+    { tail -20 "$log/ghost-build.log"; echo "FAIL: ghost regression build"; exit 1; }
+build/olympics-ghost-test > "$log/ghost.log" 2>&1 ||
+    { tail -20 "$log/ghost.log"; echo "FAIL: ghost regression"; exit 1; }
+grep "^ghost: the longest run" "$log/ghost.log" | sed 's/^ghost: /  /'
 
 echo "== hud regression"
 cc tests/olympics_hud_regression.c "$b"/qcommon/q_shared.o "$b"/qcommon/q_math.o -Icode/qcommon -lm \

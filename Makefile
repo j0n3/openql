@@ -2121,6 +2121,8 @@ Q3GOBJ_ = \
   $(B)/$(BASEGAME)/game/g_olympics_stations.o \
   $(B)/$(BASEGAME)/game/g_olympics_chat.o \
   $(B)/$(BASEGAME)/game/g_olympics_chatparse.o \
+  $(B)/$(BASEGAME)/game/g_olympics_ghost.o \
+  $(B)/$(BASEGAME)/game/g_olympics_ghostfile.o \
   $(B)/$(BASEGAME)/game/g_gametype_rr.o \
   $(B)/$(BASEGAME)/game/g_gametype_tdm.o \
   $(B)/$(BASEGAME)/game/g_unlagged.o \

@@ -2413,6 +2413,43 @@ static int CG_OverheadTextWidth(const char* text, int fontIndex, float scale, in
 	return (int)((extents[2] - extents[0]) / xscale);
 }
 
+// O-52: the Olympics ghost's label ("Record: Name 7.42 m", "Demo: ..."), over
+// the see-through runner the server plays, from CS_OLY_GHOST ("<number> <label>").
+static void CG_DrawOlympicsGhostLabel(void) {
+	static vec4_t color = {0.6f, 0.9f, 1.0f, 0.9f};
+	const char *cs, *label;
+	centity_t *cent;
+	vec3_t point;
+	float sx, sy, dist;
+	int num, w;
+
+	if (!cgs.olympics) {
+		return;
+	}
+	cs = CG_ConfigString(CS_OLY_GHOST);
+	if (!cs || !cs[0]) {
+		return;
+	}
+	num = atoi(cs);
+	label = strchr(cs, ' ');
+	if (num < MAX_CLIENTS || num >= ENTITYNUM_MAX_NORMAL || !label || !label[1]) {
+		return;
+	}
+	label++;
+	cent = &cg_entities[num];
+	if (!cent->currentValid || cent->currentState.eType != ET_PLAYER) {
+		return;
+	}
+	VectorCopy(cent->lerpOrigin, point);
+	point[2] += 48;
+	dist = Distance(point, cg.refdef.vieworg);
+	if (dist > 3000 || !CG_ProjectFloatingEffect(point, &sx, &sy)) {
+		return;
+	}
+	w = CG_DrawTextWidth(label, 0.16f, 0, 1);
+	CG_DrawText(sx - w * 0.5f, sy, 1, 0.16f, color, label, 0, 0, ITEM_TEXTSTYLE_SHADOWED);
+}
+
 static void CG_DrawTeammateNames(void) {
 	static const vec4_t boxColor = {0.0f, 0.0f, 0.0f, 0.5f};
 	static const vec4_t armorColor = {0.0f, 0.625f, 1.0f, 1.0f};
@@ -4292,6 +4329,7 @@ static void CG_Draw2D(stereoFrame_t stereoFrame) {
 			CG_DrawFloatingEffects();
 		}
 		CG_DrawTeammateNames();
+		CG_DrawOlympicsGhostLabel();  // O-52
 	}
 
 	if (g_training.integer) {
