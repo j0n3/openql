@@ -158,7 +158,9 @@ def _spawns(x, y):
 
 def _skeet_discs():
     """20 discs, left and right house in turn, each thrown a little
-    differently (fixed: they are part of the station's id)."""
+    differently (fixed: they are part of the station's id). The game deals
+    these throws anew each round (O-49, OLY_TargetsVary), and reshapes the
+    paths below inside the box their corners span."""
     discs = []
     for i in range(SK_DISCS):
         side = -1 if i % 2 == 0 else 1

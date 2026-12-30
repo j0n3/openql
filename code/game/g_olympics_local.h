@@ -46,6 +46,7 @@ extern vmCvar_t oly_practiceTime;
 extern vmCvar_t oly_landMarkTime;
 extern vmCvar_t oly_botPilot;
 extern vmCvar_t oly_botError;
+extern vmCvar_t oly_targetSeed;
 
 // A round: intro (the event's banner; arrivals still play) -> practice (marks
 // do not count; arrivals still play) -> competition (arrivals wait for the
@@ -265,7 +266,9 @@ typedef struct {
     int runUp;            // event parameters, fixed for the whole round
     int strafeTime;
     qboolean hasStation;  // the event's station, fixed for the whole round
-    olyStation_t station;
+    olyStation_t station;  // O-49: its targets reshaped for the round (OLY_RoundTargets)
+    olyTargetDef_t baseTargets[OLYS_MAX_TARGETS];  // ... the station's own
+    unsigned targetSeed;   // O-49: the seed of the round's targets (practice, then competition)
     qboolean useRaceCourse;
     gentity_t *markers[OLY_MAX_MARKERS];
     int numMarkers;

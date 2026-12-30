@@ -617,6 +617,229 @@ static ID_INLINE void OLY_LaunchPos(const float *origin, const float *vel, float
     out[2] = origin[2] + vel[2] * s - 0.5f * gravity * s * s;
 }
 
+// O-49: the moving targets take a new shape each round. The station file
+// gives one path (or one set of throws); a round's seed (oly.targetSeed)
+// reshapes it in the round's copy of the station, so every player of that
+// round shoots at the same thing and the next round at something else, of
+// the same difficulty. Seed 0 leaves the station's own shape.
+//
+// A small seeded generator (splitmix32): the same seed, the same draws, on
+// every platform.
+static ID_INLINE unsigned OLY_RandNext(unsigned *state) {
+    unsigned z;
+
+    *state += 0x9e3779b9u;
+    z = *state;
+    z = (z ^ (z >> 16)) * 0x85ebca6bu;
+    z = (z ^ (z >> 13)) * 0xc2b2ae35u;
+    return z ^ (z >> 16);
+}
+
+// A draw in [0, 1).
+static ID_INLINE float OLY_RandFloat(unsigned *state) {
+    return (float)(OLY_RandNext(state) >> 8) / 16777216.0f;
+}
+
+// A seed of its own for one use of the round's seed (a target, a draw).
+static ID_INLINE unsigned OLY_SeedFor(unsigned seed, unsigned what) {
+    unsigned s = seed ^ (what * 0x632be5abu);
+
+    return OLY_RandNext(&s);
+}
+
+// A looping path's difficulty: its length (origin, path..., back to origin),
+// the turning at its corners, in degrees all round, and its shortest leg.
+// At the same speed the same length is the same lap time, and the turning is
+// how often a tracker has to change direction.
+#define OLY_PATH_VARY_LEN    0.03f  // a new path: its length within 3 % of the station's
+#define OLY_PATH_VARY_TURN   0.20f  // ... its turning within 20 %
+#define OLY_PATH_VARY_LEG    0.40f  // ... no leg shorter than 40 % of the station's mean leg
+#define OLY_PATH_VARY_JITTER 0.25f  // ... each corner moved up to this share of the path's box, each way
+#define OLY_PATH_VARY_TRIES  2000
+
+static ID_INLINE void OLY_PathMetrics(const float *origin, const float (*path)[3], int numPath, float *len,
+                                      float *turn, float *minLeg) {
+    int k, n = numPath + 1;
+
+    *len = *turn = 0;
+    *minLeg = 0;
+    for (k = 0; k < n && numPath > 0; k++) {
+        const float *a = k ? path[k - 1] : origin, *b = k < numPath ? path[k] : origin;
+        const float *c = k + 1 < numPath ? path[k + 1] : (k + 1 == numPath ? origin : path[0]);
+        float u[3], v[3], nu, nv;
+        int i;
+
+        for (i = 0; i < 3; i++) {
+            u[i] = b[i] - a[i];
+            v[i] = c[i] - b[i];
+        }
+        nu = (float)sqrt(u[0] * u[0] + u[1] * u[1] + u[2] * u[2]);
+        nv = (float)sqrt(v[0] * v[0] + v[1] * v[1] + v[2] * v[2]);
+        *len += nu;
+        if (k == 0 || nu < *minLeg) {
+            *minLeg = nu;
+        }
+        if (nu > 0 && nv > 0) {
+            double d = (u[0] * v[0] + u[1] * v[1] + u[2] * v[2]) / (nu * nv);
+
+            *turn += (float)(acos(d < -1 ? -1 : d > 1 ? 1 : d) * 180.0 / M_PI);
+        }
+    }
+}
+
+// Whether a reshaped path keeps the station's difficulty (len0, turn0: the station's).
+static ID_INLINE qboolean OLY_PathFair(float len0, float turn0, int corners, float len, float turn, float minLeg) {
+    return fabs(len - len0) <= OLY_PATH_VARY_LEN * len0 && fabs(turn - turn0) <= OLY_PATH_VARY_TURN * turn0 &&
+           minLeg >= OLY_PATH_VARY_LEG * len0 / corners;
+}
+
+// The horizontal axis a station's mirror flips: the one across its yaw
+// (yaw 90 looks down +y, so x flips).
+static ID_INLINE int OLY_MirrorAxis(float yaw) {
+    double a = yaw * M_PI / 180.0;
+
+    return fabs(cos(a)) > fabs(sin(a)) ? 1 : 0;
+}
+
+// A path target reshaped by seed: its corners (origin and path) in a new
+// order, maybe mirrored across the station's yaw, each moved a little, all
+// inside the box the station's corners span (so inside the venue, as the
+// station's path is), until one keeps the difficulty (OLY_PathFair). The
+// speed stays. When no draw passes (it should not happen), the station's
+// path turned round or mirrored, which keeps it exactly. Other targets are
+// copied.
+static ID_INLINE void OLY_PathVary(const olyTargetDef_t *base, olyTargetDef_t *out, float yaw, unsigned seed) {
+    float corners[OLY_TARGET_MAX_PATH + 1][3], lo[3], hi[3], len0, turn0, leg0, len, turn, leg;
+    int n = base->numPath + 1, i, k, tries, axis = OLY_MirrorAxis(yaw);
+    unsigned rnd = seed;
+
+    *out = *base;
+    if (!seed || base->launched || base->numPath < 2 || base->speed <= 0) {
+        return;
+    }
+    for (i = 0; i < n; i++) {
+        const float *p = i ? base->path[i - 1] : base->origin;
+
+        for (k = 0; k < 3; k++) {
+            corners[i][k] = p[k];
+            lo[k] = i ? (p[k] < lo[k] ? p[k] : lo[k]) : p[k];
+            hi[k] = i ? (p[k] > hi[k] ? p[k] : hi[k]) : p[k];
+        }
+    }
+    OLY_PathMetrics(base->origin, (const float (*)[3])base->path, base->numPath, &len0, &turn0, &leg0);
+    for (tries = 0; tries < OLY_PATH_VARY_TRIES; tries++) {
+        int order[OLY_TARGET_MAX_PATH + 1];
+        qboolean mirror = OLY_RandFloat(&rnd) < 0.5f;
+
+        for (i = 0; i < n; i++) {
+            order[i] = i;
+        }
+        for (i = n - 1; i > 0; i--) {
+            int j = (int)(OLY_RandFloat(&rnd) * (i + 1)), t = order[i];
+
+            order[i] = order[j];
+            order[j] = t;
+        }
+        for (i = 0; i < n; i++) {
+            float *q = i ? out->path[i - 1] : out->origin;
+
+            for (k = 0; k < 3; k++) {
+                float v = corners[order[i]][k];
+
+                if (mirror && k == axis) {
+                    v = lo[k] + hi[k] - v;
+                }
+                v += (OLY_RandFloat(&rnd) * 2 - 1) * OLY_PATH_VARY_JITTER * (hi[k] - lo[k]);
+                q[k] = v < lo[k] ? lo[k] : v > hi[k] ? hi[k] : v;
+            }
+        }
+        OLY_PathMetrics(out->origin, (const float (*)[3])out->path, out->numPath, &len, &turn, &leg);
+        if (OLY_PathFair(len0, turn0, n, len, turn, leg)) {
+            return;
+        }
+    }
+    // the station's own corners, turned round and/or mirrored
+    {
+        qboolean mirror = seed & 1, back = (seed >> 1) & 1;
+
+        for (i = 0; i < n; i++) {
+            int from = back ? (n - i) % n : i;
+            float *q = i ? out->path[i - 1] : out->origin;
+
+            for (k = 0; k < 3; k++) {
+                q[k] = mirror && k == axis ? lo[k] + hi[k] - corners[from][k] : corners[from][k];
+            }
+        }
+    }
+}
+
+#define OLY_VARY_MAX_LAUNCH 32  // throws dealt anew at most (a station has 24 targets at most)
+
+// The station's throws (launched targets) dealt anew by seed: each keeps its
+// own time (delay), but which throw comes then is shuffled, and when the
+// station has a mirror image of a throw's launcher (the other house, across
+// the start's yaw) the throws are dealt to the sides afresh, as many to each
+// side as before. The same throws in another order: the same difficulty.
+static ID_INLINE void OLY_LaunchesVary(const olyTargetDef_t *base, olyTargetDef_t *out, int num, const float *start,
+                                       float yaw, unsigned seed) {
+    int slots[OLY_VARY_MAX_LAUNCH], n = 0, i, k, axis = OLY_MirrorAxis(yaw);
+    int order[OLY_VARY_MAX_LAUNCH], side[OLY_VARY_MAX_LAUNCH];
+    unsigned rnd = seed;
+
+    if (!seed) {
+        return;
+    }
+    for (i = 0; i < num && n < OLY_VARY_MAX_LAUNCH; i++) {
+        if (base[i].launched) {
+            slots[n++] = i;
+        }
+    }
+    for (i = 0; i < n; i++) {
+        order[i] = slots[i];
+        side[i] = base[slots[i]].origin[axis] > start[axis];
+    }
+    for (i = n - 1; i > 0; i--) {
+        int j = (int)(OLY_RandFloat(&rnd) * (i + 1)), t = order[i];
+
+        order[i] = order[j], order[j] = t;
+        j = (int)(OLY_RandFloat(&rnd) * (i + 1)), t = side[i];
+        side[i] = side[j], side[j] = t;
+    }
+    for (i = 0; i < n; i++) {
+        const olyTargetDef_t *from = &base[order[i]];
+        olyTargetDef_t *to = &out[slots[i]];
+        int delay = base[slots[i]].delay;
+
+        *to = *from;
+        to->delay = delay;
+        if ((from->origin[axis] > start[axis]) != side[i]) {
+            // mirrored, if the station has a launcher there
+            float m = 2 * start[axis] - from->origin[axis];
+
+            for (k = 0; k < num; k++) {
+                if (base[k].launched && fabs(base[k].origin[axis] - m) < 1 &&
+                    fabs(base[k].origin[!axis] - from->origin[!axis]) < 1 &&
+                    fabs(base[k].origin[2] - from->origin[2]) < 1) {
+                    to->origin[axis] = m;
+                    to->launch[axis] = -from->launch[axis];
+                    break;
+                }
+            }
+        }
+    }
+}
+
+// Every target of a station reshaped for a round (seed 0: as the station has them).
+static ID_INLINE void OLY_TargetsVary(const olyTargetDef_t *base, olyTargetDef_t *out, int num, const float *start,
+                                      float yaw, unsigned seed) {
+    int i;
+
+    for (i = 0; i < num; i++) {
+        OLY_PathVary(&base[i], &out[i], yaw, seed ? OLY_SeedFor(seed, (unsigned)i + 1) : 0);
+    }
+    OLY_LaunchesVary(base, out, num, start, yaw, seed ? OLY_SeedFor(seed, 0x5eedu) : 0);
+}
+
 // A shot from start along dir (unit length) up to range against a target at
 // centre: whether it hits, and *dist, how far along the shot. widen makes the
 // target that much bigger (a shotgun's spread at that distance is added by

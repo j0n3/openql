@@ -1896,6 +1896,146 @@ int main(void) {
         assert(OLY_AimFlickNext(yaws, 16, 0, -1, 40, 0.999f) == 15 && OLY_AimFlickNext(yaws, 16, 0, -1, 40, 0) == 0);
     }
 
+    // O-49: the moving targets take a new shape each round (OLY_TargetsVary):
+    // the same seed (one round: every player, every heat) the same shape, two
+    // seeds (two rounds) two shapes, every one inside the station's box and of
+    // its difficulty. The paths and throws are the stadium's (range.py), its
+    // spot at the origin, looking down +y.
+    {
+        static const float lg[6][3] = {{-320, 448, 50}, {320, 448, 50}, {96, 512, 110},
+                                       {-256, 448, 80}, {224, 384, 40}, {-96, 448, 130}};
+        static const float rm[4][3] = {{-576, 1024, 24}, {576, 1024, 24}, {192, 1152, 24}, {-320, 896, 24}};
+        static const float ft[5][3] = {{-640, 512, 320}, {0, 768, 576}, {640, 512, 384},
+                                       {320, 384, 640}, {-320, 384, 448}};
+        static const struct {
+            const char *name;
+            const float (*p)[3];
+            int n;
+            float speed;
+        } paths[] = {{"lgtrack", lg, 6, 300}, {"rocketmove", rm, 4, 256}, {"flyingtarget", ft, 5, 420}};
+        float start[3] = {0, 0, 0}, spot[3] = {0, 0, 24};
+        olyTargetDef_t base[24], out[24], again[24];
+        int e, s, i, k;
+
+        for (e = 0; e < (int)ARRAY_LEN(paths); e++) {
+            float len0, turn0, leg0, lo[3], hi[3];
+            int distinct = 0, kept = 0;
+            float firsts[100][3];
+
+            Com_Memset(base, 0, sizeof(base));
+            VectorCopy(paths[e].p[0], base[0].origin);
+            base[0].size = 14, base[0].up = 10000, base[0].speed = paths[e].speed;
+            base[0].numPath = paths[e].n - 1;
+            for (i = 1; i < paths[e].n; i++) {
+                VectorCopy(paths[e].p[i], base[0].path[i - 1]);
+            }
+            for (k = 0; k < 3; k++) {
+                lo[k] = hi[k] = paths[e].p[0][k];
+                for (i = 1; i < paths[e].n; i++) {
+                    lo[k] = paths[e].p[i][k] < lo[k] ? paths[e].p[i][k] : lo[k];
+                    hi[k] = paths[e].p[i][k] > hi[k] ? paths[e].p[i][k] : hi[k];
+                }
+            }
+            OLY_PathMetrics(base[0].origin, (const float (*)[3])base[0].path, base[0].numPath, &len0, &turn0, &leg0);
+            // seed 0: the station's own path
+            OLY_TargetsVary(base, out, 1, start, 90, 0);
+            assert(!memcmp(&base[0], &out[0], sizeof(out[0])));
+            for (s = 1; s <= 100; s++) {
+                unsigned seed = OLY_SeedFor(0x49u, (unsigned)s);
+                float len, turn, leg, a[3], b[3];
+                int t;
+
+                OLY_TargetsVary(base, out, 1, start, 90, seed);
+                // the same round: another player (or a heat) gets the very same path
+                OLY_TargetsVary(base, again, 1, start, 90, seed);
+                assert(!memcmp(&out[0], &again[0], sizeof(out[0])));
+                for (t = 0; t <= 30000; t += 137) {
+                    OLY_PathPos(out[0].origin, (const float (*)[3])out[0].path, out[0].numPath, out[0].speed, t, a);
+                    OLY_PathPos(again[0].origin, (const float (*)[3])again[0].path, again[0].numPath, again[0].speed,
+                                t, b);
+                    assert(VectorCompare(a, b));
+                }
+                // the same difficulty: corners, speed, lap length and turning in their band
+                assert(out[0].numPath == base[0].numPath && out[0].speed == base[0].speed);
+                assert(out[0].up == base[0].up && out[0].size == base[0].size && !out[0].launched);
+                OLY_PathMetrics(out[0].origin, (const float (*)[3])out[0].path, out[0].numPath, &len, &turn, &leg);
+                assert(fabsf(len - len0) <= 0.03f * len0 + 0.01f);
+                assert(fabsf(turn - turn0) <= 0.20f * turn0 + 0.01f);
+                assert(leg >= 0.4f * len0 / paths[e].n - 0.01f);
+                // ... inside the box the station's path spans (in the venue)
+                for (i = 0; i <= out[0].numPath; i++) {
+                    const float *q = i ? out[0].path[i - 1] : out[0].origin;
+
+                    for (k = 0; k < 3; k++) {
+                        assert(q[k] >= lo[k] - 0.01f && q[k] <= hi[k] + 0.01f);
+                    }
+                }
+                kept += !memcmp(&out[0], &base[0], sizeof(out[0]));
+                VectorCopy(out[0].origin, firsts[s - 1]);
+                for (i = 0; i < s - 1 && !VectorCompare(firsts[i], firsts[s - 1]); i++) {
+                }
+                distinct += i == s - 1;
+            }
+            // another round, another path: 100 seeds, 100 paths, none the station's
+            printf("O-49 %s: %d distinct paths of 100, lap %.0f\n", paths[e].name, distinct, len0);
+            assert(distinct == 100 && kept == 0);
+        }
+
+        // skeet: the 20 throws dealt anew, each at its own time, as many from each house
+        Com_Memset(base, 0, sizeof(base));
+        for (i = 0; i < 20; i++) {
+            int side = i % 2 == 0 ? -1 : 1;
+
+            base[i].origin[0] = side * 608, base[i].origin[1] = 256, base[i].origin[2] = 112;
+            base[i].launch[0] = -side * (380 + 40 * (i % 3));
+            base[i].launch[1] = 120 + 60 * (i % 5);
+            base[i].launch[2] = 520 + 40 * (i % 4);
+            base[i].launched = qtrue;
+            base[i].delay = i * 2500, base[i].size = 14, base[i].up = 1500 + i;  // up: tells the throws apart
+        }
+        OLY_TargetsVary(base, out, 20, spot, 90, 0);
+        assert(!memcmp(base, out, sizeof(out[0]) * 20));
+        for (s = 1; s <= 100; s++) {
+            unsigned seed = OLY_SeedFor(0x5ce7u, (unsigned)s);
+            int used[20] = {0}, left = 0, moved = 0;
+
+            OLY_TargetsVary(base, out, 20, spot, 90, seed);
+            OLY_TargetsVary(base, again, 20, spot, 90, seed);
+            assert(!memcmp(out, again, sizeof(out[0]) * 20));
+            for (i = 0; i < 20; i++) {
+                int from = out[i].up - 1500;
+
+                assert(from >= 0 && from < 20 && !used[from]);
+                used[from] = 1;
+                moved += from != i;
+                assert(out[i].delay == base[i].delay && out[i].launched);
+                // the throw itself, from one house or its mirror image, always outwards
+                assert(fabsf(out[i].origin[0]) == 608 && out[i].origin[1] == 256 && out[i].origin[2] == 112);
+                assert(fabsf(out[i].launch[0]) == fabsf(base[from].launch[0]));
+                assert((out[i].origin[0] > 0) == (out[i].launch[0] < 0));
+                assert(out[i].launch[1] == base[from].launch[1] && out[i].launch[2] == base[from].launch[2]);
+                left += out[i].origin[0] < 0;
+            }
+            assert(left == 10 && moved > 0);
+        }
+        // a target that stands still (flick rail's) stays where it is
+        Com_Memset(base, 0, sizeof(base));
+        base[0].origin[1] = 512, base[0].size = 14, base[0].up = 3000;
+        OLY_TargetsVary(base, out, 1, spot, 90, 12345);
+        assert(!memcmp(base, out, sizeof(out[0])));
+        // the generator: the same seed, the same draws; floats in [0, 1)
+        {
+            unsigned a = 7, b = 7;
+
+            for (i = 0; i < 1000; i++) {
+                float f = OLY_RandFloat(&a);
+
+                assert(f >= 0 && f < 1 && f == OLY_RandFloat(&b));
+            }
+            assert(OLY_SeedFor(1, 2) != OLY_SeedFor(1, 3) && OLY_SeedFor(1, 2) != OLY_SeedFor(2, 2));
+        }
+    }
+
     // O-34, targets: the proximity fuse and who sees a client's targets
     {
         float c0[3] = {0, 0, 0}, c1[3] = {0, 0, 0}, from[3], to[3], frac;
