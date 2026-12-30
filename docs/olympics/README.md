@@ -427,6 +427,30 @@ Una explanada de césped con una parcela por familia de pruebas nuevas, de oeste
 
 En `oly_stadium` todas las estaciones vienen ya en el pk3. Solo hay que colocarlas a mano en otros mapas.
 
+### Comandos de chat (O-50)
+
+Cualquier jugador puede escribirlos en el chat (`say` o `say_team`). Al entrar en el servidor, el mensaje de bienvenida recuerda que `!h` muestra la ayuda. La respuesta solo la ve quien pregunta; el comando no sale en el chat de los demás. Una palabra con `!` que no es un comando (`!gg`) se queda en el chat normal.
+
+| Comando | Qué hace |
+|---|---|
+| `!h` o `!help` `[página]` | La ayuda: los comandos (página 1) y cómo van las votaciones (página 2). |
+| `!events [página]` | Las pruebas que se pueden jugar en este mapa. Las que `oly_voteEvents` no deja votar llevan `(no vote)`. |
+| `!rules [prueba]` | Las reglas completas de la prueba actual o de la indicada. |
+| `!vote <prueba>` | Pide jugar esa prueba. Si se vota durante la intro o la práctica (todavía no cuenta ninguna marca), la prueba empieza en cuanto se aprueba; si no, será la de la próxima ronda. |
+| `!vote next` | Pide saltarse la prueba actual. Solo durante su intro o su práctica, y nunca a mitad de una prueba combinada. |
+| `!vote` | Cómo va la votación en curso, o qué prueba quedó votada para la próxima ronda. |
+| `!yes`, `!no` | Votar sí o no. Se puede cambiar el voto mientras siga abierta. |
+| `!veto` | Solo administradores: cancela la votación en curso y la prueba que haya quedado votada. |
+| `!top [prueba]` | Los 10 mejores del servidor en la prueba actual o en la indicada (con las reglas y la estación de este mapa). |
+| `!records [página]` | El récord del servidor de cada prueba de este mapa. |
+| `!pb [prueba\|página]` | Tus mejores marcas en las pruebas de este mapa, o en la indicada. |
+| `!medals` | El medallero del servidor: los 10 jugadores con más medallas (oro, luego plata, luego bronce; SteamID verificado). |
+| `!stats` | Tus medallas, cuántas marcas personales tienes guardadas, los intentos que suman y cuántos récords del servidor tienes en este mapa. |
+
+**Votaciones.** Cuentan todas las personas conectadas, jueguen o miren (los espectadores juegan la próxima ronda); los bots ni votan ni cuentan. Quien la propone vota sí. Se aprueba en cuanto votan sí más de la mitad, se rechaza en cuanto ya no puede llegar a la mitad, y si en 20 s no se ha decidido, se rechaza. Solo hay una votación a la vez, 30 s de espera tras cada una y 60 s entre dos votaciones de la misma persona. No se vota durante el intermedio. Una votación solo elige la prueba de una ronda: no toca marcas, récords, medallas, cvars ni el mapa, ni puede echar a nadie, y nunca corta una competición en marcha (si se aprueba durante la competición o el podio, la prueba queda para la ronda siguiente). `oly_event` de un administrador va por delante de la prueba votada, que se juega después. `oly_allowVote 0` desactiva las votaciones y `oly_voteEvents` limita qué pruebas se pueden votar.
+
+**Seguridad.** El chat se trata como entrada hostil. Un comando es `!` más una palabra de la tabla fija de arriba (sin distinguir mayúsculas); su argumento solo puede ser el nombre exacto de una prueba de la tabla de pruebas, `next` o un número de página del 1 al 20. Si la línea lleva cualquier otra cosa (códigos de color, comillas, `;`, `%`, saltos de línea, caracteres no ASCII, más de 48 caracteres, un segundo argumento, el nombre de un jugador…), se rechaza entera y no hace nada. Las respuestas y el log solo usan los nombres de la tabla, nunca el texto escrito, y nada del chat llega a la consola del servidor. Cada jugador puede lanzar 3 comandos seguidos y luego uno cada 2 s; cada respuesta es un único mensaje de tamaño acotado (las listas largas van por páginas), así que no llenan el búfer de comandos fiables del cliente. En el log: `OlyChat: <cliente> <comando> [argumento]`, `OlyChat: … refused, bad arguments` / `too fast`, y `OlyVote: …` para cada votación (quién la llama, votos, resultado).
+
 ---
 
 ## 6. Cvars
@@ -449,6 +473,8 @@ En `oly_stadium` todas las estaciones vienen ya en el pk3. Solo hay que colocarl
 | `oly_targetSeed` | 0 | Semilla de la forma de los blancos móviles (O-49). 0: una nueva en cada ronda (y otra para la práctica). Otro valor: la misma en todas las rondas, para repetir una ronda o probar. |
 | `oly_botError` | 1 | Escala del error de batida de los bots, mayor cuanto menor es su nivel: en el salto de longitud un bot de nivel 1 bate hasta 2 m antes de la línea (nunca después, así que no hace nulos) y uno de nivel 5 hasta 0,4 m. En las vallas el error va hacia los dos lados, pero siempre deja pasar la valla. 0: todos los bots baten perfecto. |
 | `oly_physics` | `cpm` | Física de todas las pruebas: `vq3` (Quake 3 vanilla) o `cpm` (CPM hasta donde llega la física PQL de Quake Live). Se aplica al cargar el mapa: pone los `pmove_*` y el cohete, el plasma y la granada del preset y los devuelve a su valor al cambiar de mapa. Sale en el serverinfo, en el HUD, en el banner de la intro y en el menú de unirse. Detalles en `docs/olympics/BACKLOG.md` (O-26). |
+| `oly_allowVote` | 1 | Votaciones de prueba en el chat (`!vote`, O-50). 0: desactivadas; los demás comandos de chat siguen funcionando. |
+| `oly_voteEvents` | `all` | Las pruebas que se pueden votar: `all` o nombres de prueba separados por espacios (`longjump sprint slidelap`). |
 | `oly_landMarkTime` | 8 | Segundos que la bandera roja marca dónde cayó un salto de longitud (0: sin bandera). El siguiente intento del mismo jugador la quita antes. |
 
 Con `sv_cheats 1` no se guarda ninguna marca.
@@ -504,6 +530,8 @@ Los pantallazos se hicieron con `r_vertexLight 0`, `r_picmip 0` y `r_fastsky 0`.
 | `code/cgame/cg_olympics.h`, `cg_servercmds.c` | Lado cliente: HUD, clasificación y, desde O-48, la cola del locutor (`olyann`). |
 | `misc/olympics/announcer/` | Los clips del locutor y el script que los genera (O-48). |
 | `tests/olympics_records_regression.c` | Tests de récords y estaciones. |
+| `code/game/g_olympics_chat.c`, `g_olympics_chatparse.c`, `g_olympics_chatparse.h` | Comandos de chat (`!h`, `!vote`…, O-50): el parser estricto y lo que hace cada comando. |
+| `tests/olympics_chat_regression.c` | Test y fuzz del parser de comandos de chat contra entradas hostiles. |
 
 ### Regenerar el estadio
 

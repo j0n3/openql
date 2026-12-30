@@ -25,6 +25,9 @@ vmCvar_t oly_botPilot;
 vmCvar_t oly_botError;
 vmCvar_t oly_adminPassword;
 vmCvar_t oly_targetSeed;
+vmCvar_t oly_allowVote;
+vmCvar_t oly_voteEvents;
+vmCvar_t oly_voteBots;
 
 static const struct {
     vmCvar_t *vmCvar;
@@ -55,6 +58,12 @@ static const struct {
     // O-49: the moving targets' shape (OLY_TargetsVary); 0: a new one each round
     // (practice and competition apart), else that one every round (a replay, a test)
     {&oly_targetSeed, "oly_targetSeed", "0", 0},
+    // O-50: players vote the next event in chat (!vote <event>); 0: no votes
+    {&oly_allowVote, "oly_allowVote", "1", CVAR_ARCHIVE},
+    // O-50: the events open to votes, names separated by spaces; "all": every event the map can run
+    {&oly_voteEvents, "oly_voteEvents", "all", CVAR_ARCHIVE},
+    // O-50, for tests: bots vote and count as voters (0: only people do)
+    {&oly_voteBots, "oly_voteBots", "0", CVAR_TEMP},
 };
 
 // The rule cvars that key records, and the physics presets: g_olympics_physics.c
@@ -126,6 +135,15 @@ const olyEvent_t *OLY_FindEvent(const char *name) {
     return NULL;
 }
 
+// O-50: the event table, for the chat commands
+int OLY_NumEvents(void) {
+    return olyNumEvents;
+}
+
+const olyEvent_t *OLY_EventAt(int i) {
+    return i >= 0 && i < olyNumEvents ? olyEvents[i] : NULL;
+}
+
 qboolean OLY_EventHigherIsBetter(const char *eventName) {
     const olyEvent_t *ev = OLY_FindEvent(eventName);
 
@@ -158,7 +176,7 @@ const char *OLY_FormatScore(const char *eventName, int score) {
 }
 
 // The full rules as this round plays them, for the banner and oly_rules.
-static const char *OLY_Rules(const olyEvent_t *ev) {
+const char *OLY_Rules(const olyEvent_t *ev) {
     static char buf[256];
     const char *text = ev->rulesText ? ev->rulesText(ev) : NULL;
 
@@ -343,7 +361,7 @@ static const olyStation_t *OLY_EventStation(const olyEvent_t *ev, qboolean *race
     return st;
 }
 
-static qboolean OLY_EventAvailable(const olyEvent_t *ev) {
+qboolean OLY_EventAvailable(const olyEvent_t *ev) {
     qboolean raceCourse;
     const olyStation_t *st;
 
@@ -674,7 +692,7 @@ void OLY_Foul(gentity_t *ent, olyClient_t *oc, const char *reason) {
 
 // Where a client's marks are saved: the pool, and the id in it (*id), or -1
 // when they are not saved. A client with no Steam id is keyed by its cl_guid.
-static int OLY_ClientStore(int clientNum, uint64_t steamId, uint64_t *id) {
+int OLY_ClientStore(int clientNum, uint64_t steamId, uint64_t *id) {
     *id = steamId;
     if (g_cheats.integer || (g_entities[clientNum].r.svFlags & SVF_BOT)) {
         return -1;  // bots: no records, no personal bests, no medals
@@ -693,7 +711,7 @@ static int OLY_ClientStore(int clientNum, uint64_t steamId, uint64_t *id) {
 }
 
 // Why OLY_ClientStore saves nothing for this client.
-static const char *OLY_StoreProblem(uint64_t steamId) {
+const char *OLY_StoreProblem(uint64_t steamId) {
     if (g_cheats.integer) {
         return "cheats are on, so marks are not saved.";
     }
@@ -733,6 +751,20 @@ int OLY_EventPB(int clientNum, const olyEvent_t *ev) {
     OLY_BuildKey(ev, st, raceCourse, key, sizeof(key));
     OLYR_PersonalBest((olyPool_t)pool, id, key, &pb);
     return pb;
+}
+
+// O-50: the key of an event's records as this map plays it now: this round's
+// key for the event under way, else the one its next round would have.
+void OLY_EventKey(const olyEvent_t *ev, char *key, int size) {
+    qboolean raceCourse;
+    const olyStation_t *st;
+
+    if (ev == oly.event && oly.phase != OLY_PHASE_IDLE && oly.key[0]) {
+        Q_strncpyz(key, oly.key, size);
+        return;
+    }
+    st = OLY_EventStation(ev, &raceCourse);
+    OLY_BuildKey(ev, st, raceCourse, key, size);
 }
 
 // "^37.42 m^7  PB 7.10 m  ^2+0.32^7": a mark next to the personal best it is up against.
@@ -1085,7 +1117,7 @@ void OLY_ClientBegin(gentity_t *ent) {
     }
 
     OLY_Print(clientNum, "^3Olympics:^7 short events in rounds; your best attempt in each round counts. "
-                         "Commands: oly_pb, oly_top, oly_rules, oly_reset.");
+                         "Commands: oly_pb, oly_top, oly_rules, oly_reset. Say ^3!h^7 in chat for help.");
     if (oly.event && oly.phase != OLY_PHASE_IDLE) {
         OLY_Print(clientNum, va("Now: %s. %s", oly.event->title, OLY_Rules(oly.event)));
     }
@@ -1114,6 +1146,7 @@ void OLY_ClientDisconnect(gentity_t *ent) {
     OLY_ClearLandMark(&olyClients[clientNum]);
     OLY_TargetsClear(clientNum);
     OLY_ViewClientGone(ent);  // O-39: the slot is shown again before someone else takes it
+    OLY_ChatClientGone(clientNum);  // O-50
     Com_Memset(&olyClients[clientNum], 0, sizeof(olyClients[clientNum]));
 }
 
@@ -1475,6 +1508,9 @@ static void OLY_ChatIntro(void) {
 
 // oly_event: the event the next intro starts, instead of the playlist's
 static const olyEvent_t *olyForcedEvent;
+// O-50: the event a vote chose for the next round (after a combined event's
+// legs, and after an admin's oly_event), or NULL
+static const olyEvent_t *olyVotedEvent;
 // O-33: the next intro is the next leg of the combined event under way
 static qboolean olyComboContinue;
 
@@ -1579,7 +1615,16 @@ static void OLY_StartIntro(void) {
     if (olyComboContinue && oly.combo) {
         oly.event = OLY_ComboLeg(oly.combo, oly.comboLeg);
     } else {
-        oly.event = olyForcedEvent ? olyForcedEvent : OLY_NextEvent();
+        if (olyForcedEvent) {
+            oly.event = olyForcedEvent;
+        } else if (olyVotedEvent && OLY_EventAvailable(olyVotedEvent)) {
+            oly.event = olyVotedEvent;  // O-50
+            olyVotedEvent = NULL;
+            G_LogPrintf("OlyVote: playing %s\n", oly.event->name);
+        } else {
+            olyVotedEvent = NULL;
+            oly.event = OLY_NextEvent();
+        }
         oly.combo = NULL;
         if (oly.event->legs) {
             // a combined event (O-33): its legs are the rounds, one after another
@@ -2557,6 +2602,7 @@ void OLY_RunFrame(void) {
     OLY_RoundSettings(OLY_RoundLive());  // O-39: whatever ended a round undoes its settings
     OLY_ViewFrame();
     OLY_TargetsRunFrame();
+    OLY_ChatFrame();  // O-50: a vote's time
     OLY_PublishCur();
     OLY_PublishEvents();
 }
@@ -2627,6 +2673,9 @@ void OLY_Init(void) {
     Com_Memset(&oly, 0, sizeof(oly));
     Com_Memset(olyClients, 0, sizeof(olyClients));
     olyRoundSettings = NULL;  // O-39: a new map starts with nothing applied
+    olyForcedEvent = NULL;
+    olyVotedEvent = NULL;  // O-50
+    OLY_ChatInit();
     OLY_ViewReset();
     OLY_JoinEvents();
     // a map_restart keeps the configstrings: start from no event
@@ -2776,7 +2825,7 @@ Stations: placed in game by an admin, kept per map
 ==============================================================================
 */
 
-static qboolean OLY_IsAdmin(const gentity_t *ent) {
+qboolean OLY_IsAdmin(const gentity_t *ent) {
     return ent->client->pers.localClient || ent->client->sess.privileges >= 2;
 }
 
@@ -3021,6 +3070,45 @@ static void OLY_AdminCommand(int clientNum, const char *cmd, const char *arg) {
     olyForcedEvent = ev;
     OLY_StartIntro();
     OLY_PublishCur();
+}
+
+// O-50: a vote can start its event at once while the round under way has no
+// mark that counts yet (its intro or practice, not a combined event's leg),
+// and the game runs (no pause, no intermission). Else it waits for the next round.
+qboolean OLY_VoteNow(void) {
+    return (oly.phase == OLY_PHASE_INTRO || oly.phase == OLY_PHASE_PRACTICE) && !oly.combo && !olyComboContinue &&
+           !level.intermissionTime && !level.intermissionQueued && !level.timePauseBegin;
+}
+
+const olyEvent_t *OLY_VoteQueued(void) {
+    return olyVotedEvent;
+}
+
+void OLY_VoteClearQueued(void) {
+    olyVotedEvent = NULL;
+}
+
+// O-50: what a passed vote does, and nothing else: ev (NULL: the playlist's
+// next event, "!vote next") starts now if OLY_VoteNow, else ev waits for the
+// next round. No round with marks that count is ever cut short.
+int OLY_VoteApply(const olyEvent_t *ev) {
+    if (ev && !OLY_EventAvailable(ev)) {
+        return OLY_VOTE_VOID;
+    }
+    if (OLY_VoteNow()) {
+        olyForcedEvent = ev;  // NULL: OLY_StartIntro takes the next one
+        if (!ev) {
+            olyVotedEvent = NULL;
+        }
+        OLY_StartIntro();
+        OLY_PublishCur();
+        return OLY_VOTE_STARTED;
+    }
+    if (!ev) {
+        return OLY_VOTE_VOID;
+    }
+    olyVotedEvent = ev;
+    return OLY_VOTE_QUEUED;
 }
 
 // O-47: oly_login <password>, with oly_adminPassword set, makes the player an

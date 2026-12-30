@@ -36,6 +36,7 @@ void OLY_WeaponFired(gentity_t *ent);
 void OLY_ClientPushed(gentity_t *targ, gentity_t *inflictor, gentity_t *attacker);
 qboolean OLY_ClientCommand(gentity_t *ent, const char *cmd);
 qboolean OLY_ConsoleCommand(const char *cmd);
+qboolean OLY_ChatCommand(gentity_t *ent, const char *text);  // O-50: "!h", "!vote ..." in say; qtrue: swallowed
 void OLY_SendBoard(gentity_t *ent);  // O-40: the Olympics scoreboard, with the answer to "score"
 qboolean OLY_AbsorbSelfDamage(gentity_t *targ, gentity_t *attacker);
 qboolean OLY_AllowPlayerHit(gentity_t *targ, gentity_t *attacker);
@@ -163,5 +164,24 @@ qboolean OLYR_PersonalBest(olyPool_t pool, uint64_t steamId, const char *key, in
 int OLYR_Board(olyPool_t pool, const char *key, const olyRecord_t **records);
 void OLYR_PrintPersonalBests(gentity_t *ent, olyPool_t pool, uint64_t steamId, const char *eventFilter);
 void OLYR_Medals(olyPool_t pool, uint64_t steamId, int *gold, int *silver, int *bronze);
+
+// O-50: the server's medal table (the players with the most medals, from the
+// player files) and a player's totals, for the chat commands
+#define OLYR_MEDAL_TOP 10
+
+typedef struct {
+    uint64_t steamId;
+    char name[MAX_NETNAME];
+    int gold, silver, bronze;
+} olyMedalRow_t;
+
+typedef struct {
+    int gold, silver, bronze;
+    int marks;     // personal bests saved, every key (any map, any rules)
+    int attempts;  // attempts counted in them
+} olyStats_t;
+
+int OLYR_MedalTable(olyPool_t pool, const olyMedalRow_t **rows);
+qboolean OLYR_Stats(olyPool_t pool, uint64_t steamId, olyStats_t *stats);
 
 #endif

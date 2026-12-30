@@ -46,6 +46,13 @@ static qboolean olyBoardsFullWarned;
 
 static olyPlayerFile_t olyFile;
 
+// O-50: the server's medal table, per pool, the players with the most medals
+// (gold, then silver, then bronze). Rebuilt from the files at map start, and
+// kept up to date by OLYR_RoundResult: medals only ever go up, so a player
+// out of the table gets in when their new count beats the last row.
+static olyMedalRow_t olyMedalTable[OLY_NUM_POOLS][OLYR_MEDAL_TOP];
+static int olyNumMedalRows[OLY_NUM_POOLS];
+
 // Keys ending in "-<from>" become "-<to>": marks from before O-26 (from is the
 // hash alone) and, since O-35, from before the plasma and grenade cvars joined
 // the rules (from is "<physics>-<hash>"). skip: keys that stay as they are.
@@ -267,6 +274,62 @@ static olyPB_t *OLYR_FindPB(olyPlayerFile_t *pf, const char *key, qboolean creat
 
 /*
 ==============================================================================
+Medal table (O-50)
+==============================================================================
+*/
+
+// a's medals rank ahead of b's
+static qboolean OLYR_MedalsAhead(int ag, int as, int ab, const olyMedalRow_t *b) {
+    if (ag != b->gold) {
+        return ag > b->gold;
+    }
+    if (as != b->silver) {
+        return as > b->silver;
+    }
+    return ab > b->bronze;
+}
+
+static void OLYR_MedalInsert(olyPool_t pool, const olyPlayerFile_t *pf) {
+    olyMedalRow_t *rows = olyMedalTable[pool];
+    int *count = &olyNumMedalRows[pool];
+    int i, pos;
+
+    if (pf->gold < 0 || pf->silver < 0 || pf->bronze < 0) {
+        return;  // a hand-edited file: not ranked
+    }
+    for (i = 0; i < *count; i++) {
+        if (rows[i].steamId == pf->steamId) {
+            memmove(&rows[i], &rows[i + 1], (*count - i - 1) * sizeof(olyMedalRow_t));
+            (*count)--;
+            break;
+        }
+    }
+    if (!pf->steamId || pf->gold + pf->silver + pf->bronze <= 0) {
+        return;
+    }
+    // ties keep the row already there ahead
+    for (pos = 0; pos < *count; pos++) {
+        if (OLYR_MedalsAhead(pf->gold, pf->silver, pf->bronze, &rows[pos])) {
+            break;
+        }
+    }
+    if (pos >= OLYR_MEDAL_TOP) {
+        return;
+    }
+    if (*count == OLYR_MEDAL_TOP) {
+        (*count)--;
+    }
+    memmove(&rows[pos + 1], &rows[pos], (*count - pos) * sizeof(olyMedalRow_t));
+    rows[pos].steamId = pf->steamId;
+    Q_strncpyz(rows[pos].name, pf->lastName, sizeof(rows[pos].name));
+    rows[pos].gold = pf->gold;
+    rows[pos].silver = pf->silver;
+    rows[pos].bronze = pf->bronze;
+    (*count)++;
+}
+
+/*
+==============================================================================
 Server boards (top 10 per key)
 ==============================================================================
 */
@@ -415,6 +478,7 @@ static void OLYR_RebuildPool(olyPool_t pool) {
     int numFiles, i, j, m, players = 0;
 
     olyNumBoards[pool] = 0;
+    olyNumMedalRows[pool] = 0;
     for (m = 0; m < olyNumMigrations; m++) {
         olyMigrations[m].moved = olyMigrations[m].files = 0;
     }
@@ -430,6 +494,7 @@ static void OLYR_RebuildPool(olyPool_t pool) {
                 OLYR_Save(pool, &olyFile);
             }
             players++;
+            OLYR_MedalInsert(pool, &olyFile);
             for (j = 0; j < olyFile.numPB; j++) {
                 OLYR_BoardInsert(pool, olyFile.pb[j].key, olyFile.steamId, olyFile.lastName,
                                  olyFile.pb[j].score, olyFile.pb[j].date);
@@ -527,6 +592,9 @@ void OLYR_RoundResult(olyPool_t pool, uint64_t steamId, const char *name, const 
     default: break;
     }
     OLYR_Save(pool, &olyFile);
+    if (medal != OLY_MEDAL_NONE) {
+        OLYR_MedalInsert(pool, &olyFile);
+    }
 }
 
 qboolean OLYR_PersonalBest(olyPool_t pool, uint64_t steamId, const char *key, int *score) {
@@ -558,6 +626,36 @@ void OLYR_Medals(olyPool_t pool, uint64_t steamId, int *gold, int *silver, int *
         *silver = olyFile.silver;
         *bronze = olyFile.bronze;
     }
+}
+
+int OLYR_MedalTable(olyPool_t pool, const olyMedalRow_t **rows) {
+    if ((int)pool < 0 || pool >= OLY_NUM_POOLS) {
+        *rows = NULL;
+        return 0;
+    }
+    *rows = olyMedalTable[pool];
+    return olyNumMedalRows[pool];
+}
+
+qboolean OLYR_Stats(olyPool_t pool, uint64_t steamId, olyStats_t *stats) {
+    int i;
+
+    Com_Memset(stats, 0, sizeof(*stats));
+    if (!steamId || OLYR_Load(pool, steamId, &olyFile) != OLYR_FILE_OK) {
+        return qfalse;
+    }
+    stats->gold = olyFile.gold;
+    stats->silver = olyFile.silver;
+    stats->bronze = olyFile.bronze;
+    for (i = 0; i < olyFile.numPB; i++) {
+        if (olyFile.pb[i].score != OLY_NO_SCORE) {
+            stats->marks++;
+        }
+        if (olyFile.pb[i].attempts > 0 && stats->attempts < 0x3fffffff - olyFile.pb[i].attempts) {
+            stats->attempts += olyFile.pb[i].attempts;
+        }
+    }
+    return qtrue;
 }
 
 void OLYR_PrintPersonalBests(gentity_t *ent, olyPool_t pool, uint64_t steamId, const char *eventFilter) {

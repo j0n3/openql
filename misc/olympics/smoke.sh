@@ -634,6 +634,56 @@ if [ -n "$SMOKE_BOT" ]; then
     echo "  admin: a non-admin's oly_event refused, oly_login, the admin's oly_event ran (O-47)"
 fi
 
+if [ -n "$SMOKE_BOT" ]; then
+    # O-50: the chat commands ("!vote strafe" in say). A bot says them
+    # (oly_botcmd <n> say ...); with oly_voteBots 1 it votes and counts, so
+    # alone its vote is the majority. Lines that name a command but carry
+    # anything not allowed are refused and change nothing; a command is
+    # swallowed (no "say:" line), an unknown "!word" is ordinary chat.
+    for c in oly_introTime oly_practiceTime oly_roundTime oly_podiumTime; do send "set $c 600"; done
+    b_intro=$(count "^Olympics: intro longjump \\(")
+    send "oly_event longjump"
+    wait_for "^Olympics: intro longjump \\(" $((b_intro + 1)) "intro of longjump (chat commands)"
+    b_begin=$(count "^ClientBegin:")
+    send "addbot sarge 1"
+    wait_for "^ClientBegin:" $((b_begin + 1)) "a bot for the chat commands"
+    v=$(sed -n 's/^ClientBegin: \([0-9]*\)$/\1/p' "$log" | tail -1)
+    b_strafe=$(count "^Olympics: intro strafe \\(")
+    b_other=$(count "^Olympics: intro (strafe|rjhigh) \\(")
+    b_vote=$(count "^OlyVote: ")
+    # oly_voteBots 0: the command is read, but a bot calls no vote
+    send "set oly_voteBots 0"
+    b_read=$(count "^OlyChat: $v !vote strafe\$")
+    send "oly_botcmd $v say !vote strafe"
+    wait_for "^OlyChat: $v !vote strafe\$" $((b_read + 1)) "a bot's !vote read"
+    send "set oly_voteBots 1"
+    sleep 4.2  # the client's command rate is full again (3 at once, one per 2 s)
+    b_bad=$(count "^OlyChat: $v !vote refused, bad arguments\$")
+    send "oly_botcmd $v say \"!vote strafe;oly_event rjhigh\""
+    send "oly_botcmd $v say \"!vote %s%n%n\""
+    send "oly_botcmd $v say \"!VOTE ^1strafe\""
+    wait_for "^OlyChat: $v !vote refused, bad arguments\$" $((b_bad + 3)) "three malformed !vote refused"
+    b_fast=$(count "^OlyChat: $v !h refused, too fast\$")
+    send "oly_botcmd $v say !h"
+    wait_for "^OlyChat: $v !h refused, too fast\$" $((b_fast + 1)) "a fourth command at once refused, too fast"
+    b_say=$(count "^say: .*: !foo bar\$")
+    send "oly_botcmd $v say !foo bar"
+    wait_for "^say: .*: !foo bar\$" $((b_say + 1)) "an unknown !foo passed on as chat"
+    sleep 0.5
+    [ "$(count "^OlyVote: ")" -eq "$b_vote" ] || fail "a refused !vote called a vote: $(grep '^OlyVote: ' "$log" | tail -1)"
+    [ "$(count "^Olympics: intro (strafe|rjhigh) \\(")" -eq "$b_other" ] || fail "a refused !vote changed the event"
+    [ "$(count "^say: .*!(vote|VOTE|h)( |\$)")" -eq 0 ] || fail "a chat command went on to the chat"
+    sleep 2.1  # one more command allowed
+    send "oly_botcmd $v say !VOTE Strafe"
+    wait_for "^OlyVote: $v called strafe \\(now\\)\$" 1 "the bot's !vote strafe called"
+    wait_for "^OlyVote: passed strafe now " 1 "the vote for strafe passed"
+    wait_for "^Olympics: intro strafe \\(" $((b_strafe + 1)) "intro of strafe from a vote"
+    [ "$(count "^Olympics: intro rjhigh \\(")" -eq "$((b_other - b_strafe))" ] || fail "a refused !vote ran oly_event"
+    send "set oly_voteBots 0"
+    send "kick allbots"
+    echo "  chat: !vote with bad arguments refused (3), too fast refused, !foo is chat, !vote strafe passed (O-50)"
+fi
+
 if [ -n "$SMOKE_BOT" ] && [ "$stations" = 0 ]; then
     # O-22: the long jump on a map with no station. From standing anywhere,
     # at most oly_runUp of run-up, one jump, measured from the take-off to

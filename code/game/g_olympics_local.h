@@ -47,6 +47,9 @@ extern vmCvar_t oly_landMarkTime;
 extern vmCvar_t oly_botPilot;
 extern vmCvar_t oly_botError;
 extern vmCvar_t oly_targetSeed;
+extern vmCvar_t oly_allowVote;
+extern vmCvar_t oly_voteEvents;
+extern vmCvar_t oly_voteBots;
 
 // A round: intro (the event's banner; arrivals still play) -> practice (marks
 // do not count; arrivals still play) -> competition (arrivals wait for the
@@ -333,6 +336,27 @@ int OLY_ComboNumLegs(const olyEvent_t *combo);
 const char *OLY_RoundTitle(void);
 // O-40 (g_oly_ev_team.c): athlete i of the combined event under way; NULL past the last
 const char *OLY_ComboAthlete(int i, uint64_t *steamId, int *clientNum, int *points);
+
+// O-50, for the chat commands (g_olympics_chat.c)
+int OLY_NumEvents(void);
+const olyEvent_t *OLY_EventAt(int i);
+qboolean OLY_EventAvailable(const olyEvent_t *ev);
+void OLY_EventKey(const olyEvent_t *ev, char *key, int size);
+const char *OLY_Rules(const olyEvent_t *ev);
+int OLY_ClientStore(int clientNum, uint64_t steamId, uint64_t *id);
+const char *OLY_StoreProblem(uint64_t steamId);
+qboolean OLY_IsAdmin(const gentity_t *ent);
+#define OLY_VOTE_VOID    0  // nothing done (the event cannot be played here, or nothing to skip)
+#define OLY_VOTE_STARTED 1  // its round started now
+#define OLY_VOTE_QUEUED  2  // it is the next round's event
+qboolean OLY_VoteNow(void);
+int OLY_VoteApply(const olyEvent_t *ev);
+const olyEvent_t *OLY_VoteQueued(void);
+void OLY_VoteClearQueued(void);
+// g_olympics_chat.c
+void OLY_ChatInit(void);
+void OLY_ChatFrame(void);
+void OLY_ChatClientGone(int clientNum);
 
 // g_oly_generic.c (O-28): loadout, timed courses with gates, targets, measures
 //  loadout (the event's .loadout; the core applies it at spawns and between attempts)

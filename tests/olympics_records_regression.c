@@ -1444,6 +1444,23 @@ int main(void) {
     OLYR_RoundResult(OLY_POOL_VERIFIED, 42, "Medal", LJ, 5, OLY_MEDAL_GOLD);
     OLYR_Medals(OLY_POOL_VERIFIED, 42, &gold, &silver, &bronze);
     assert(gold == 1 && silver == 0 && bronze == 0);
+    // O-50: the medal table follows the round results: A (1 gold, 1 silver) ahead of 42 (1 gold)
+    {
+        const olyMedalRow_t *rows;
+        olyStats_t st;
+
+        assert(OLYR_MedalTable(OLY_POOL_VERIFIED, &rows) == 2);
+        assert(rows[0].steamId == A && rows[0].gold == 1 && rows[0].silver == 1 && !strcmp(rows[0].name, "Alpha"));
+        assert(rows[1].steamId == 42 && rows[1].gold == 1 && rows[1].silver == 0);
+        assert(OLYR_MedalTable(OLY_POOL_GUID, &rows) == 0);
+        assert(OLYR_MedalTable((olyPool_t)-1, &rows) == 0 && !rows);
+        assert(OLYR_MedalTable(OLY_NUM_POOLS, &rows) == 0 && !rows);
+        // a player's totals: medals, marks saved and the attempts in them
+        assert(OLYR_Stats(OLY_POOL_VERIFIED, A, &st));
+        assert(st.gold == 1 && st.silver == 1 && st.bronze == 0 && st.marks == 2 && st.attempts == 11);
+        assert(!OLYR_Stats(OLY_POOL_VERIFIED, 43, &st) && st.gold == 0 && st.marks == 0);
+        assert(!OLYR_Stats(OLY_POOL_VERIFIED, 0, &st));
+    }
 
     // awkward names survive the round trip
     assert(OLYR_Submit(OLY_POOL_VERIFIED, C, "Ch\"ar\\lie^1x", LAP, 28000) ==
@@ -1460,6 +1477,34 @@ int main(void) {
         const olyRecord_t *recs;
         assert(OLYR_Board(OLY_POOL_VERIFIED, LAP, &recs) == 3);
         assert(recs[0].steamId == C && !strcmp(recs[0].name, "Ch\"ar\\lie^1x"));
+    }
+    // O-50: the medal table rebuilt from the files alone; then twelve more
+    // medallists: it keeps the best OLYR_MEDAL_TOP, and a player outside it
+    // gets in when their medals beat the last row
+    {
+        const olyMedalRow_t *rows;
+        uint64_t id;
+        int n;
+
+        assert(OLYR_MedalTable(OLY_POOL_VERIFIED, &rows) == 2 && rows[0].steamId == A && rows[1].steamId == 42);
+        for (id = 1000; id < 1012; id++) {
+            OLYR_RoundResult(OLY_POOL_VERIFIED, id, "Bronzer", LJ, 1, OLY_MEDAL_BRONZE);
+        }
+        n = OLYR_MedalTable(OLY_POOL_VERIFIED, &rows);
+        assert(n == OLYR_MEDAL_TOP && rows[0].steamId == A && rows[1].steamId == 42);
+        assert(rows[2].steamId == 1000 && rows[n - 1].steamId == 1007);  // ties: the earlier stays ahead
+        OLYR_RoundResult(OLY_POOL_VERIFIED, 1011, "Bronzer", LJ, 1, OLY_MEDAL_SILVER);  // was out of the table
+        n = OLYR_MedalTable(OLY_POOL_VERIFIED, &rows);
+        assert(n == OLYR_MEDAL_TOP && rows[2].steamId == 1011 && rows[2].silver == 1 && rows[2].bronze == 1);
+        OLYR_RoundResult(OLY_POOL_VERIFIED, 42, "Medal", LJ, 1, OLY_MEDAL_GOLD);  // 42 goes first, one row
+        n = OLYR_MedalTable(OLY_POOL_VERIFIED, &rows);
+        assert(n == OLYR_MEDAL_TOP && rows[0].steamId == 42 && rows[0].gold == 2 && rows[1].steamId == A);
+        for (i = 1; i < n; i++) {
+            assert(rows[i].steamId != 42);
+        }
+        OLYR_Init();
+        n = OLYR_MedalTable(OLY_POOL_VERIFIED, &rows);
+        assert(n == OLYR_MEDAL_TOP && rows[0].steamId == 42 && rows[1].steamId == A && rows[2].steamId == 1011);
     }
     {
         uint64_t ids[] = {C};
