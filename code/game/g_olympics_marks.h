@@ -1809,4 +1809,129 @@ static ID_INLINE void OLY_BoardPlaces(const int *mark, const int *team, int n, i
     }
 }
 
+// O-51, bot pilots for every event: air strafing. A move adds at most
+// accel * wishSpeed * frameSec along the wish, and only while the
+// velocity's part along it is under wishSpeed (PM_Accelerate). The most
+// speed comes from wishing at this angle (degrees) off the velocity, so
+// that part stays one step under wishSpeed: a player's strafe jump. Slower
+// than that, straight along it (0). Both presets strafe this way in the air
+// with forward and a side key (accelerate 1, the run's wish speed).
+static ID_INLINE float OLY_BotStrafeAngle(float speed, float wishSpeed, float accel, float frameSec) {
+    float keep = wishSpeed - accel * wishSpeed * frameSec;
+
+    if (keep <= 0) {
+        return 90.0f;
+    }
+    if (speed <= keep) {
+        return 0.0f;
+    }
+    return (float)(acos(keep / speed) * 180.0 / M_PI);
+}
+
+// O-51: the view yaw that sends a move of forward and a side key (rightmove
+// side * 127, side 1 or -1) along wishYaw: the two keys wish 45 degrees off
+// the view, to the side key's side.
+static ID_INLINE float OLY_BotStrafeView(float wishYaw, int side) {
+    return wishYaw + 45.0f * (side > 0 ? 1 : -1);
+}
+
+// O-51: one command of a strafe-jump run toward wantYaw (degrees), from the
+// horizontal velocity v and whether the player stands on the ground. On the
+// ground: jump, facing the way. In the air: forward and a side key, the wish
+// at the strafe angle off the velocity (no gain past cap: then at right
+// angles, turning only), on the side of wantYaw when the velocity is more
+// than a degree and a half off it, else on alternate sides frame by frame
+// (frame: any count that steps each command) so the run stays straight.
+// Jump is let go in the air, so a landing jumps again in Quake 3's movement.
+typedef struct {
+    int forward, right, up;
+    float yaw;
+} olyBotKeys_t;
+
+static ID_INLINE void OLY_BotStrafeHop(const float *v, qboolean onGround, float wantYaw, float cap, float wishSpeed,
+                                       float frameSec, int frame, olyBotKeys_t *k) {
+    float speed = (float)sqrt(v[0] * v[0] + v[1] * v[1]), velYaw, err, a;
+    int side;
+
+    k->forward = 127;
+    k->right = 0;
+    k->up = 0;
+    k->yaw = wantYaw;
+    if (onGround) {
+        k->up = 127;
+        return;
+    }
+    if (speed < 1.0f) {
+        return;
+    }
+    velYaw = (float)(atan2(v[1], v[0]) * 180.0 / M_PI);
+    err = AngleNormalize180(wantYaw - velYaw);
+    a = speed > cap ? 90.0f : OLY_BotStrafeAngle(speed, wishSpeed, 1.0f, frameSec);
+    if (a <= 0) {
+        return;  // under the wish speed: straight at it
+    }
+    side = err > 1.5f ? 1 : (err < -1.5f ? -1 : ((frame & 1) ? 1 : -1));
+    k->right = -127 * side;
+    k->yaw = OLY_BotStrafeView(velYaw + side * a, -side);
+}
+
+// O-51, grenade jumps: a grenade's height t seconds on, from height z going
+// up at vz, under gravity, bouncing on a floor at floorZ (G_BounceMissile:
+// each bounce keeps 0.65 of the speed).
+#define OLY_GRENADE_BOUNCE 0.65f
+
+static ID_INLINE float OLY_BotBounceZ(float z, float vz, float floorZ, float gravity, float t) {
+    int n;
+
+    if (gravity <= 0) {
+        return z + vz * t;
+    }
+    for (n = 0; n < 32 && t > 0; n++) {
+        float d = vz * vz + 2 * gravity * (z - floorZ), s;
+
+        s = (vz + (float)sqrt(d > 0 ? d : 0)) / gravity;  // until it is back on the floor
+        if (s >= t) {
+            return z + vz * t - gravity / 2 * t * t;
+        }
+        t -= s;
+        vz = -(vz - gravity * s) * OLY_GRENADE_BOUNCE;
+        z = floorZ;
+    }
+    return floorZ;
+}
+
+// O-51: how long (seconds) before a grenade goes off the jump must start so
+// the player is rise units up when it does: the first time a jump of
+// jumpVel gets that high, 0 for none (rise 0 or less), -1 when out of reach.
+static ID_INLINE float OLY_BotJumpLead(float rise, float jumpVel, float gravity) {
+    float d;
+
+    if (rise <= 0) {
+        return 0;
+    }
+    d = jumpVel * jumpVel - 2 * gravity * rise;
+    if (gravity <= 0 || d < 0) {
+        return -1;
+    }
+    return (jumpVel - (float)sqrt(d)) / gravity;
+}
+
+// O-51, slick floors (ice): the wish yaw (*yaw) and forward move (returned,
+// 0 to 127) that bring the horizontal velocity v to want as fast as a move
+// of frameSec can (accelerate 1 at wishSpeed, as on slick ground): wish
+// along their difference, and only as much of the move as it needs.
+static ID_INLINE int OLY_BotSlickSteer(const float *v, const float *want, float wishSpeed, float frameSec,
+                                       float *yaw) {
+    float dx = want[0] - v[0], dy = want[1] - v[1], d = (float)sqrt(dx * dx + dy * dy);
+    float step = wishSpeed * frameSec;
+    int move;
+
+    if (d < 1.0f || step <= 0) {
+        return 0;
+    }
+    *yaw = (float)(atan2(dy, dx) * 180.0 / M_PI);
+    move = (int)(127.0f * d / step);
+    return move > 127 ? 127 : (move < 1 ? 1 : move);
+}
+
 #endif

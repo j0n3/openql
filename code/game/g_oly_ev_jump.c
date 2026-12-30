@@ -432,6 +432,131 @@ static void OLY_BotLongJump(gentity_t *ent, olyClient_t *oc, usercmd_t *ucmd, fl
 
 /*
 ==============================================================================
+O-51: strafe speed, strafe jump and rocket high jump. The strafe pilots run
+OLY_BotStrafeHop (g_olympics_marks.h): a jump at every landing and the
+strafe angle in the air, so the speed grows hop by hop as a player's does.
+==============================================================================
+*/
+
+#define OLY_BOT_STRAFE_ROOM   4096.0f  // strafe: the way with the most flat room, looked for this far
+#define OLY_BOT_STRAFE_TURN   60.0f    // ... and this far off it once a wall comes near
+#define OLY_BOT_SJ_AHEAD      512.0f   // strafe jump: steer to the lane's middle this far ahead
+#define OLY_BOT_RJH_PITCH     89.0f    // rocket high jump: the rocket straight down at the feet
+#define OLY_BOT_RJH_ROOM      1024.0f  // ... with this much sky above
+
+// How far the way along yaw is free of walls, from step height up (range at most).
+static float OLY_BotWallAhead(gentity_t *ent, float yaw, float range) {
+    vec3_t dir, end, mins;
+    trace_t tr;
+
+    VectorSet(dir, cos(DEG2RAD(yaw)), sin(DEG2RAD(yaw)), 0);
+    VectorCopy(ent->r.mins, mins);
+    mins[2] += 19;
+    VectorMA(ent->client->ps.origin, range, dir, end);
+    trap_Trace(&tr, ent->client->ps.origin, mins, ent->r.maxs, end, ent->s.number, MASK_PLAYERSOLID & ~CONTENTS_BODY);
+    return tr.startsolid ? 0 : tr.fraction * range;
+}
+
+// A strafe-jump command toward wantYaw, up to cap units a second.
+static void OLY_BotStrafeKeys(gentity_t *ent, usercmd_t *ucmd, float *yaw, float wantYaw, float cap) {
+    gclient_t *cl = ent->client;
+    olyBotKeys_t k;
+
+    OLY_BotStrafeHop(cl->ps.velocity, cl->ps.groundEntityNum != ENTITYNUM_NONE, wantYaw, cap, cl->ps.speed,
+                     level.frametime > 0 ? level.frametime / 1000.0f : 0.05f,
+                     level.time / (level.frametime > 0 ? level.frametime : 50), &k);
+    ucmd->forwardmove = k.forward;
+    ucmd->rightmove = k.right;
+    ucmd->upmove = k.up;
+    *yaw = k.yaw;
+}
+
+// Strafe speed: stand still where it is (that arms it), pick the way with the
+// most flat room, then strafe jump along it for the whole time; a wall
+// coming near turns the run aside. Only the top speed counts.
+static void OLY_BotStrafe(gentity_t *ent, olyClient_t *oc, usercmd_t *ucmd, float *yaw) {
+    const float *v = ent->client->ps.velocity;
+    float speed = sqrt(v[0] * v[0] + v[1] * v[1]), want, k;
+
+    if (oc->state != ATT_ARMED && oc->state != ATT_RUNNING) {
+        oc->botAimed = qfalse;  // stand: the next attempt arms and looks again
+        return;
+    }
+    if (!oc->botAimed) {
+        oc->botAimed = qtrue;
+        oc->botYaw = ent->client->ps.viewangles[YAW];
+        for (k = 0, oc->botRunUp = 0; k < 360; k += 22.5f) {
+            float room = OLY_BotClearAhead(ent, k, OLY_BOT_STRAFE_ROOM);
+
+            if (room > oc->botRunUp) {
+                oc->botRunUp = room;
+                oc->botYaw = k;
+            }
+        }
+    }
+    want = oc->botYaw;
+    if (speed > 100 && OLY_BotWallAhead(ent, RAD2DEG(atan2(v[1], v[0])), speed + 128) < speed + 128) {
+        // a wall within a second: turn aside, and keep the new way
+        want = oc->botYaw = AngleNormalize360(RAD2DEG(atan2(v[1], v[0])) + OLY_BOT_STRAFE_TURN);
+    }
+    OLY_BotStrafeKeys(ent, ucmd, yaw, want, 100000);
+}
+
+// Strafe jump: to the flag, stand still there, then strafe jump down the
+// lane's middle and through the gate.
+static void OLY_BotStrafeJump(gentity_t *ent, olyClient_t *oc, usercmd_t *ucmd, float *yaw) {
+    const olyPoint_t *start = &oly.station.start;
+    const float *o = ent->client->ps.origin;
+    float along, a = DEG2RAD(start->yaw), d;
+    vec3_t ahead;
+
+    if (oc->state == ATT_ARMED || oc->state == ATT_RUNNING) {
+        along = (o[0] - start->origin[0]) * cos(a) + (o[1] - start->origin[1]) * sin(a) + OLY_BOT_SJ_AHEAD;
+        ahead[0] = start->origin[0] + cos(a) * along;
+        ahead[1] = start->origin[1] + sin(a) * along;
+        OLY_BotStrafeKeys(ent, ucmd, yaw, OLY_AimYawTo(o, ahead), 100000);
+        return;
+    }
+    // idle: to the flag and stand still there; past it after a try, back to the start
+    d = OLY_Dist2D(o, start->origin);
+    if (d > 512) {
+        OLY_BotBackToStart(ent, oc);
+    } else if (d > OLY_START_RADIUS / 2) {
+        *yaw = OLY_AimYawTo(o, start->origin);
+        ucmd->forwardmove = d > 96 ? 127 : 48;
+    } else {
+        *yaw = start->yaw;
+    }
+}
+
+// Rocket high jump: standing still with sky above, jump and fire straight
+// down at the feet; in the air nothing more. Under a roof it walks on first.
+static void OLY_BotRocketHigh(gentity_t *ent, olyClient_t *oc, usercmd_t *ucmd, float *yaw) {
+    gclient_t *cl = ent->client;
+    vec3_t up;
+    trace_t tr;
+
+    if (oc->state == ATT_RUNNING || cl->ps.groundEntityNum == ENTITYNUM_NONE) {
+        return;
+    }
+    VectorCopy(cl->ps.origin, up);
+    up[2] += OLY_BOT_RJH_ROOM;
+    trap_Trace(&tr, cl->ps.origin, ent->r.mins, ent->r.maxs, up, ent->s.number, MASK_PLAYERSOLID & ~CONTENTS_BODY);
+    if (tr.fraction < 1.0f) {
+        ucmd->forwardmove = 127;  // a roof: on along the view
+        return;
+    }
+    if (cl->ps.weapon == WP_ROCKET_LAUNCHER && cl->ps.weaponstate == WEAPON_READY && cl->ps.weaponTime <= 0 &&
+        VectorLength(cl->ps.velocity) < OLY_STILL_SPEED) {
+        oc->botPitch = OLY_BOT_RJH_PITCH;
+        ucmd->upmove = 127;
+        ucmd->buttons |= BUTTON_ATTACK;
+    }
+    (void)yaw;
+}
+
+/*
+==============================================================================
 O-30, movement jumps: circle jump, ramp jump, trampolines, controlled fall
 ==============================================================================
 */
@@ -947,18 +1072,20 @@ const olyEvent_t olyEventsJump[] = {
      .brief = "From standing, strafe to top speed in %d seconds.",
      .rules = "From standing, reach the top speed you can in %d seconds.", .version = 1, .higherIsBetter = qtrue,
      .mapScoped = qtrue, .weapon = WP_GAUNTLET, .unit = "m/s", .frame = OLY_Strafe, .decimals = 2,
-     .rulesText = OLY_StrafeRules, .briefText = OLY_StrafeBrief},
+     .rulesText = OLY_StrafeRules, .briefText = OLY_StrafeBrief, .bot = OLY_BotStrafe},
     {.name = "rjhigh", .category = "rocket", .title = "Rocket high jump",
      .brief = "One rocket from the ground; the highest point counts.",
      .rules = "One rocket from the ground. Highest point above take-off counts.", .version = 1,
      .higherIsBetter = qtrue, .mapScoped = qtrue, .weapon = WP_ROCKET_LAUNCHER, .unit = "m",
-     .frame = OLY_RocketHigh, .decimals = 2, .fired = OLY_RocketHighFired, .pushOk = OLY_RocketHighPush},
+     .frame = OLY_RocketHigh, .decimals = 2, .fired = OLY_RocketHighFired, .pushOk = OLY_RocketHighPush,
+     .bot = OLY_BotRocketHigh},
     {.name = "strafejump", .category = "movement", .title = "Strafe jump",
      .brief = "From the flag, build speed; your gate speed counts.",
      .rules = "Stand at the start flag, then build speed and go through the gate. Your speed through the gate counts. "
               "Going back behind the start ends the attempt.",
      .version = 2, .higherIsBetter = qtrue, .mapScoped = qtrue, .weapon = WP_GAUNTLET, .unit = "m/s",
-     .frame = OLY_StrafeJump, .markName = "gate", .station = OLY_STATION_REQUIRED, .decimals = 2},
+     .frame = OLY_StrafeJump, .markName = "gate", .station = OLY_STATION_REQUIRED, .decimals = 2,
+     .bot = OLY_BotStrafeJump},
     {.name = "padjump", .category = "jump", .title = "Jump pad long jump",
      .brief = "Hit the jump pad, air strafe, land in the pit.",
      .rules = "Stand at the start flag, run onto the jump pad and air strafe as far as you can. The distance from "

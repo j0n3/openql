@@ -29,7 +29,7 @@
 #                  if it fails with a reason that has this text in it
 #   SMOKE_BOT      1: at the end, two bots join a long jump round, jump, and
 #                  run a sprint, the hurdles and the jump pad long jump (O-13,
-#                  O-22); with SMOKE_STATIONS 0 they only long jump, with no
+#                  O-22), then every other event (O-51: each has a pilot); with SMOKE_STATIONS 0 they only long jump, with no
 #                  station (O-22), and the step ends there; else reload the map in FFA with two
 #                  bots and check they walk (needs maps/oly_stadium.aas in the pk3); 0 or
 #                  empty: off
@@ -69,8 +69,10 @@ stations=${SMOKE_STATIONS:-$(unzip -p "$pk3" olympics/maps/oly_stadium.json 2> /
 # regression, TestWeaponEvents)
 weapon_events="rjlong rjdouble pcheight pctime pcledges gjlong gjplatform rpcombo rjtunnel"
 # O-36: the ones with a bot pilot (the bot step wants a mark from each bot);
-# O-43 added pcledges
-bot_weapon="rjlong rjtunnel pcledges"
+# O-43 added pcledges, O-51 the rest. Under VQ3 pctime is not played (CPM
+# only) and rpcombo's wall is out of a bot's reach (BACKLOG O-51).
+bot_weapon=$weapon_events
+[ "${SMOKE_PHYSICS:-cpm}" = vq3 ] && bot_weapon="rjlong rjdouble pcheight pcledges gjlong gjplatform rjtunnel"
 # O-45: the tunnel races, one lap of the tunnel under the slide lap with a
 # weapon each; each has a bot pilot (the course step below)
 tunnel_events="tunnelplasma tunnelrocket tunnelbfg"
@@ -167,10 +169,10 @@ fi
 # The game modules come from the build's iobin.pk3 (linked into the staged
 # basepath); the engine extracts them into the temporary homepath. The map comes
 # from the command line, as on a real server, so serverstartup must not run.
-# The engine's whole life is capped: 900 s (O-33's team rounds and the five
+# The engine's whole life is capped: 1500 s (O-33's team rounds and the five
 # pentathlon legs with the bots added about 2 minutes to the bot step, O-45's
-# tunnel laps 2.5 to 3.5 more).
-timeout 900 "$bin" +set dedicated 1 +set com_build 1 +set net_enabled 0 \
+# tunnel laps 2.5 to 3.5 more, O-51's pilots in every event about 5 more).
+timeout 1500 "$bin" +set dedicated 1 +set com_build 1 +set net_enabled 0 \
     "$@" +set fs_homepath "$tmp/home" +set fs_basepath "$tmp/base" \
     +set sv_idleExit 0 +set oly_enable 1 ${SMOKE_BOT:++set bot_enable 1} \
     ${SMOKE_PHYSICS:++set oly_physics $SMOKE_PHYSICS} \
@@ -578,6 +580,20 @@ drop                1000   8000    1 to 8 levels
 rjlong              9000   14500   11.1 m VQ3, 12.1 m CPM: one rocket from standing, back to the field
 rjtunnel            15000  31000   18.2 m/s VQ3, 26.1 m/s CPM: a rocket jump at each landing, 5 rockets
 pcledges            8500   14000   11.1-11.3 s VQ3, 10.1-10.3 s CPM: 6 floors, each hole at the first try
+strafe              22000  37000   29.5 m/s VQ3, 28.2-29.8 m/s CPM: strafe hops along the longest flat way (O-51)
+rjhigh              6500   12000   8.6 m VQ3, 9.6 m CPM: jump and a rocket straight down
+strafejump          25000  40000   32.5 m/s: strafe hops down the lane from the flag
+platforms           1000   100000  1 to 100 platforms: the first landing ends the step (100 in a whole round)
+obstacles           14000  21500   17.2-17.3 s VQ3, 16.9-17.0 s CPM: 116 m, steps, gaps, beam, crouched tunnel
+icecircuit          22000  32000   26.1-26.2 s: slides gate to gate at up to 300 u/s
+icefall             1      90001   ms lasted: up to the 90 s round
+rocketmove          30000  100000  first marks 50-60 points, best 60-80: rockets led at the moving target
+rjdouble            9000   17000   11.1-11.5 m VQ3, 13.2-13.7 m CPM: a rocket down, the second at the wall near the top
+pcheight            9000   90000   11.2 m VQ3 (the plasma only slows the fall), 74.4 m CPM (past the wall top)
+pctime              3000   6000    3.8 s CPM (not played under VQ3): a plasma climb straight up the wall
+gjlong              15000  31000   19.4 m VQ3, 25.0 m CPM: a grenade on the line, a run to be over it as it goes off
+gjplatform          7000   11500   8.7 s CPM, 8.9 s VQ3: a grenade at the foot of each face, a jump over it
+rpcombo             6000   10500   7.9 s CPM (out of reach under VQ3): a rocket jump over the strip, rocket and plasma up the wall
 '
 # in_bounds name value...: every value is in name's range (a name not in the
 # table fails)
@@ -920,8 +936,10 @@ elif [ -n "$SMOKE_BOT" ]; then
     # and plasma climbs each step. Up to 100 s a lap under VQ3, so they get
     # 150 s. Not in the Steam run: its configs are what it tests, and the
     # three laps would add about 3 minutes to it.
+    # O-51: the obstacle course (jumps at step faces and gap edges, crouches
+    # in the tunnel) and the ice circuit (velocity steering on the ice).
     course_events="run bhopcurve slalom iceline slidelap"
-    [ -z "$steam" ] && course_events="$course_events $tunnel_events"
+    [ -z "$steam" ] && course_events="$course_events obstacles icecircuit $tunnel_events"
     for e in $course_events; do
         case $e in slidelap) course_wait=240 ;; tunnel*) course_wait=300 ;; *) course_wait=80 ;; esac
         b_active=$(count "^Olympics: active $e \\(")
@@ -954,9 +972,12 @@ elif [ -n "$SMOKE_BOT" ]; then
     # goes, turning round for the glass-cased ones once past them; the
     # reload leaves 4 or 5 of the 18 up at the finish.
     # O-34: in flyingtarget it shoots rockets, led by their flight, so the
-    # proximity fuse runs in the game.
+    # proximity fuse runs in the game; O-51: and in rocketmove, at the
+    # moving target.
     wait_s=45
-    for aim in flickrail raildist lgtrack runrail flyingtarget; do
+    aim_events="flickrail raildist lgtrack runrail flyingtarget"
+    [ -z "$steam" ] && aim_events="$aim_events rocketmove"
+    for aim in $aim_events; do
         mark="^Olympics: mark $aim active [0-9]+ (Sarge|Grunt)\$"
         b_mark=$(count "$mark")
         b_active=$(count "^Olympics: active $aim \\(")
@@ -1059,7 +1080,7 @@ elif [ -n "$SMOKE_BOT" ]; then
         send "oly_next"
     done
     # O-33: the pentathlon. Five legs in a row, each a round of its own; the
-    # bots mark in the four legs with a pilot (none in rjlong). After the
+    # bots mark in the legs (rjlong's leg is not waited for). After the
     # fifth podium, the pentathlon's podium: each bot's mark is its points
     # summed (log lines "Olympics: points pentathlon <leg> <points> <total> <name>").
     penta="longjump hurdles circlejump flickrail rjlong"
@@ -1115,8 +1136,15 @@ elif [ -n "$SMOKE_BOT" ]; then
     # jumps (back turned, looking down) at every landing while its 5 rockets
     # last. pcledges (O-43): from the flag to the wall under each next hole,
     # stopped, a plasma climb through it, then forward onto the floor; up the
-    # six floors to the top. Each bot's best mark in the results, in bot_bounds.
-    for e in $bot_weapon; do
+    # six floors to the top. O-51: every other event has a pilot too (the
+    # game says "bad event" for one without); here the jump ones (strafe
+    # hops, the rocket high jump, the colour platforms) and the other weapon
+    # ones. Each bot's best mark in the results, in bot_bounds. The Steam run
+    # keeps the O-36 three: its configs are what it tests.
+    bot_events="$bot_weapon"
+    [ -z "$steam" ] && bot_events="strafe rjhigh strafejump platforms $bot_weapon"
+    [ -n "$steam" ] && bot_events="rjlong rjtunnel pcledges"
+    for e in $bot_events; do
         b_active=$(count "^Olympics: active $e \\(")
         send "oly_event $e"
         send "oly_next"
@@ -1130,7 +1158,7 @@ elif [ -n "$SMOKE_BOT" ]; then
             alive || fail "engine died waiting for the bots' $e"
             tail -5 "$log" | grep -q "^olympics: active, event $e, .*, 2 marks" && break
             n=$((n + 1))
-            [ $n -lt 120 ] || fail "no $e mark from each bot after 60s (O-36)"
+            [ $n -lt 180 ] || fail "no $e mark from each bot after 90s (O-36, O-51)"
         done
         b_results=$(count "^Olympics: results $e@.*, 2 players")
         send "oly_next"
@@ -1140,6 +1168,32 @@ elif [ -n "$SMOKE_BOT" ]; then
             fail "the bots' $e marks are out of $(bounds "$e"): $(cat "$tmp/wpn")"
         echo "  bots: $e $(cat "$tmp/wpn")"
     done
+    # O-51: the ice platform. Each bot keeps to the middle and goes for the
+    # other with the gauntlet; the round ends when one falls in, or the step
+    # ends it after 20 s (the survivors' mark is the time lasted). Both get
+    # a mark, in bot_bounds.
+    if [ -z "$steam" ]; then
+        b_active=$(count "^Olympics: active icefall \\(")
+        b_results=$(count "^Olympics: results icefall@.*, 2 players")
+        send "oly_event icefall"
+        send "oly_next"
+        send "oly_next"
+        wait_for "^Olympics: active icefall \\(" $((b_active + 1)) "icefall with the bots"
+        n=0
+        while [ "$(count "^Olympics: results icefall@.*, 2 players")" -eq "$b_results" ] && [ $n -lt 40 ]; do
+            sleep 0.5
+            check_errors
+            alive || fail "engine died waiting for the bots' icefall"
+            n=$((n + 1))
+        done
+        [ "$(count "^Olympics: results icefall@.*, 2 players")" -gt "$b_results" ] || send "oly_next"
+        wait_for "^Olympics: results icefall@.*, 2 players" $((b_results + 1)) "icefall results with the two bots"
+        awk 'index($0, "Olympics: results icefall@") == 1 { n = 0; t = ""; next } /^Olympics: [12] [0-9] / && n < 2 { t = t $4 " " $5 " ms "; n++ } END { print t }' "$log" > "$tmp/ice"
+        awk '{ exit NF < 6 }' "$tmp/ice" && in_bounds icefall $(awk '{ for (i = 2; i <= NF; i += 3) print $i }' "$tmp/ice") ||
+            fail "the bots' icefall marks are out of $(bounds icefall) ms: $(cat "$tmp/ice")"
+        echo "  bots: icefall $(cat "$tmp/ice")"
+        send "oly_next"
+    fi
     wait_s=20
     # no records, personal bests or medals for bots (the O-26 and O-35 steps
     # planted player files of their own)
@@ -1221,22 +1275,6 @@ elif [ -n "$SMOKE_BOT" ]; then
     send "oly_next"
     wait_for "^Olympics: podium sprint \(" $((b_podium + 1)) "podium of the R-05 sprint"
 
-    # O-31: the weapon events with no pilot: bots stand at the venue, no
-    # mark, no foul, no error, and the round goes on to its podium.
-    for e in pctime; do
-        b_active=$(count "^Olympics: active $e \\(")
-        b_podium=$(count "^Olympics: podium $e \\(")
-        send "oly_event $e"
-        send "oly_next"
-        send "oly_next"
-        wait_for "^Olympics: active $e \\(" $((b_active + 1)) "$e with the bots"
-        sleep 2
-        grep -E "^Olympics: (mark|foul) $e .*(Sarge|Grunt)" "$log" > "$tmp/err" &&
-            fail "a bot without a pilot made a mark or a foul in $e: $(head -1 "$tmp/err")"
-        send "oly_next"
-        wait_for "^Olympics: podium $e \\(" $((b_podium + 1)) "podium of $e with the bots"
-    done
-    echo "  bots: pctime (no pilot) went on with the bots standing"
     send "kick allbots"
 
     # Bots stand still in race (no items, no enemies), so this reloads the map

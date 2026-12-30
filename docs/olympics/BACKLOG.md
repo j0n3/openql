@@ -1189,3 +1189,46 @@ The user: during an event's practice, show a demonstration run looping, a bot's 
 ### Needs on Titan
 
 - Watch a ghost in a practice: the see-through look, the label, the animation (legs while running and in the air), the loop's restart. Try `oly_ghost 2` in a race against the record's ghost.
+
+## O-51 Bots for every event — done
+
+Bots must be able to play every event as it is meant to be played and reach a decent mark (not world class). Bots still never set records, PBs or medals (`OLY_ClientStore` returns -1 for them).
+
+- **Lacked a pilot (14):** `strafe`, `rjhigh`, `strafejump` (jump.c); `platforms`, `obstacles`, `icecircuit` (course.c); `icefall` (arena.c); `rocketmove` (aim.c); `rjdouble`, `pcheight`, `pctime`, `gjlong`, `gjplatform`, `rpcombo` (weapon.c). The pentathlon has none of its own (its legs do).
+- **Shared parts (pure, `g_olympics_marks.h`, tested in `TestBotPilotsO51`):** `OLY_BotStrafeAngle` (PM_Accelerate's best angle: cos θ = (W − aWdt)/v), `OLY_BotStrafeView`, `OLY_BotStrafeHop` (one command of a strafe-jump run toward a yaw: jump on the ground; in the air forward and a side key at the strafe angle off the velocity, on the side of the way it wants, alternating when on it; past a cap it only turns), `OLY_BotBounceZ` (a grenade's height, bouncing at 0.65), `OLY_BotJumpLead` (how long before a grenade goes off a jump must start to be some height up), `OLY_BotSlickSteer` (on ice: wish along the difference between the velocity it has and the one it wants, only as much as needed).
+- **The pilots:**
+  - `strafe`: stands still to arm, picks the way with the most flat room (16 directions), strafe hops along it; a wall within its speed + 128 turns it 60°.
+  - `strafejump`: from the flag, strafe hops toward a point 512 ahead on the lane's middle line.
+  - `rjhigh`: under 1024 u of open sky, standing, jumps and fires straight down (pitch 89).
+  - `platforms`: on the ledge (or slow) runs at the next platform and jumps at the edge (a floor probe); landing fast on a platform, jumps again at once. In the air it predicts where it comes down (`OLY_LandingPoint`): short of the platform it strafes for speed, long it brakes (back key along its velocity), close enough it lets go; side keys keep it on the middle.
+  - `obstacles`: as the time trial, then along the lane's middle (the beam is there). Jumps at a step face (a box over the feet from step height to 44 u hits it within 96 u) and where the middle line's floor ends; crouches when a box 44–56 u over the feet hits a roof within 48 u, or when it could not stand up where it is (the tunnel). A fall puts it on a checkpoint and it runs on.
+  - `icecircuit`: from the mat like the time trial, then `OLY_BotSlickSteer` toward the next gate (then the finish) at up to 300 u/s (200 close to it); off the mat and not timed it brakes to a stand, then back to the start.
+  - `icefall`: `OLY_BotSlickSteer` to keep to the middle (the rings sink from the outside), and toward the nearest opponent within 224 u that is no nearer the middle than itself (32 u slack), facing it, gauntlet on within 64 u. Forward and side keys carry the wish while it faces the opponent.
+  - `rocketmove`: the flying target's rocket pilot (`AIM_BotRockets`), which leads the target.
+  - `rjdouble`: steps to 40 u from the wall, jumps and fires straight down; near the top of that jump (going up under 150 u/s), the second rocket at the wall 48 u under its feet.
+  - `pcheight`, `pctime`: stopped at the wall's foot, then a plasma climb (pitch 70, forward, jump); over the top, forward onto it.
+  - `gjlong`: a grenade straight down 160 u behind the line, then 224 u back, and a run timed so it is 16 u past the grenade as it goes off (it predicts where: `BG_EvaluateTrajectory` and the bounces); jumps with the lead that puts it 32 u over it.
+  - `gjplatform`: a grenade at the next face's foot, standing where it will go off, a jump with the lead, forward in the air.
+  - `rpcombo`: the tunnel bot's start; one rocket jump over the striped strip, then at the wall a jump and a rocket down, the plasma gun, and a climb.
+- **Check:** the game's table check (`OLY_CheckEvents`) says `bad event <name>: no bot pilot` for an event without one (combined events excepted), and `smoke.sh` fails on it. The bot step (`SMOKE_BOT`) now plays every event: the jump ones and the weapon ones in the results loop (each bot's best in `bot_bounds`), `obstacles` and `icecircuit` with the courses, `rocketmove` with the aim events, `icefall` in a step of its own (ended after 20 s if nobody fell in), with CPM and with VQ3. The pctime "no pilot" step is gone. The Steam run keeps the old set (its configs are what it tests). A bot smoke now takes about 12–13 minutes (CPM 732 s, VQ3 803 s, both at once on the Mac; the whole `check.sh` passed inside `timeout 2400`), so the engine's cap is 1500 s and `check.sh` runs the CPM and VQ3 smokes alongside each other.
+- **VQ3:** `pctime` is CPM only (not played on VQ3). `rpcombo`'s 20 m wall is out of the bot's reach: the rocket at the wall's foot gives about 540 u/s up, but the launcher's refire (and the 200 ms drop and raise) keeps the plasma gun back until about the top of that jump, and from there a VQ3 plasma climb (716 u/s² against gravity 800) only slows the fall. A plasma climb first and a rocket later falls short too. The earlier estimate (O-35, "look possible") holds only for a human who switches sooner, if at all; the smoke does not test `rpcombo` under VQ3.
+- **CPM `pcheight`:** the bot climbs past the 64 m wall top within the 5 s window (74 m): the event's height has no cap in CPM.
+
+### Bot marks (two bots, skill 1)
+
+| Event | VQ3 | CPM |
+|---|---|---|
+| `strafe` | 29.5 m/s | 28.2–29.8 m/s |
+| `strafejump` | 32.5 m/s | 32.5 m/s |
+| `rjhigh` | 8.6 m | 9.6 m |
+| `platforms` | 100 platforms in a whole round (all 10 levels; the smoke stops at the first landings) | 100 platforms |
+| `obstacles` | 17.2–17.3 s | 16.9–17.0 s |
+| `icecircuit` | 26.1–26.2 s | 26.1 s |
+| `icefall` | one pushed in after 3.2–14.3 s (once both lasted the 90 s) | one pushed in after 2.3–12.8 s |
+| `rocketmove` | 60–70 points (first mark 60) | 80 points (first mark 50) |
+| `rjdouble` | 11.1–11.5 m | 13.2–13.7 m |
+| `pcheight` | 11.2 m | 74.4 m |
+| `pctime` | not played (CPM only) | 3.8 s |
+| `gjlong` | 19.4 m | 25.0 m |
+| `gjplatform` | 8.9 s | 8.7 s |
+| `rpcombo` | out of reach | 7.9 s |

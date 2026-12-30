@@ -596,8 +596,8 @@ static void AIM_BotTrack(gentity_t *ent, olyClient_t *oc, usercmd_t *ucmd, float
     AIM_BotSpot(ent, oc, ucmd, yaw, qtrue, 0);
 }
 
-// Flying target: rockets, led by their flight time (the smoke test's use of
-// the proximity fuse).
+// Flying target and (O-51) the moving target: rockets, led by their flight
+// time (the smoke test's use of the proximity fuse).
 static void AIM_BotRockets(gentity_t *ent, olyClient_t *oc, usercmd_t *ucmd, float *yaw) {
     ucmd->weapon = WP_ROCKET_LAUNCHER;
     AIM_BotSpot(ent, oc, ucmd, yaw, qfalse, g_velocity_rl.value > 0 ? g_velocity_rl.value : 1000);
@@ -758,8 +758,8 @@ const olyEvent_t olyEventsAim[] = {
      .version = 2, .higherIsBetter = qtrue, .mapScoped = qtrue,
      .view = OLY_VIEW_SOLO, .weapon = WP_ROCKET_LAUNCHER, .unit = "points",
      .frame = AIM_Rockets, .startFlag = qtrue, .station = OLY_STATION_REQUIRED, .decimals = 1,
-     .fired = AIM_RocketsFired, .loadout = {.ammo = AIM_ROCKETS}, .targetHit = AIM_RocketsHit,
-     .targetMiss = AIM_RocketsMiss},
+     .fired = AIM_RocketsFired, .loadout = {.ammo = AIM_ROCKETS}, .bot = AIM_BotRockets,
+     .targetHit = AIM_RocketsHit, .targetMiss = AIM_RocketsMiss},
     {.name = "raildist", .category = "aim", .title = "Long rail",
      .brief = "Rail targets further away each time; one miss ends it.",
      .rules = "Stand still on the shooting spot. Targets show one at a time, each 16 m further (24 m to 200 m) "

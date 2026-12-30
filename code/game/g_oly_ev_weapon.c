@@ -7,8 +7,9 @@
 // attempt. The pure rules are in g_olympics_marks.h (O-31 block).
 //
 // Bots (O-36): rjlong and rjtunnel have a pilot (O-34 lets a pilot look
-// down), and pcledges one since O-43; in the others bots stand at the start
-// and the round ends on time.
+// down), pcledges one since O-43, and every other event one since O-51.
+// Under VQ3 the bot cannot climb rpcombo's wall (the launcher's refire holds
+// the plasma gun back until the rocket jump is spent; see BACKLOG O-51).
 
 #include "g_olympics_local.h"
 
@@ -845,6 +846,390 @@ static void OLY_BotPlasmaLedges(gentity_t *ent, olyClient_t *oc, usercmd_t *ucmd
 
 /*
 ==============================================================================
+O-51: pilots for the other weapon events. The same moves as above: a rocket
+jump (back turned or straight down), a plasma climb at a wall (pcledges':
+facing it, looking down at it by the feet, jumping, firing and holding
+forward) and, new, a grenade jump: the bot leaves a grenade at its feet and
+jumps in the frame before it goes off, so the push adds to the jump. Only
+the bot's own grenade's fuse is read; nothing else is timed.
+==============================================================================
+*/
+
+#define WPN_BOT_UP_PITCH    89.0f   // a rocket (or grenade) straight down at the feet
+#define WPN_BOT_RJD_FACE    40.0f   // rjdouble: the first jump this far from the wall (its origin)
+#define WPN_BOT_RJD_BELOW   48.0f   // ... the second rocket at the wall this far below the origin
+#define WPN_BOT_RJD_APEX    150.0f  // ... fired once going up slower than this
+#define WPN_BOT_FACE        16.0f   // plasma climbs: a standing origin this far from a wall touches it
+#define WPN_BOT_GJ_FACE     24.0f   // gjplatform: the grenade jump this far from a platform's face
+#define WPN_BOT_GJ_NEAR     16.0f   // grenade jumps: standing within this of where the grenade goes off
+#define WPN_BOT_GJ_RUN_NEAR 24.0f   // ... running
+#define WPN_BOT_GJ_ABOVE    32.0f   // ... the origin this far above it as it goes off: the push goes up
+#define OLY_BOT_GJ_JUMP_VEL 270.0f  // pmove_JumpVelocity in both presets
+#define WPN_BOT_GJL_SPOT    160.0f  // gjlong: the grenade this far before the line
+#define WPN_BOT_GJL_BACK    224.0f  // ... the run to it from this far back
+#define WPN_BOT_GJL_PAST    16.0f   // ... to be this far past it as it goes off
+#define WPN_BOT_RP_TAKEOFF  96.0f   // rpcombo: the rocket jump this far before the strip
+#define OLY_GJP_DEPTH       256.0f  // tower.py GJP_LOW, GJP_HIGH: each platform 8 m deep, the high one behind
+#define OLY_GJP_RISE        256.0f  // ... and 8 m above the one before
+
+// What a weapon pilot keeps besides olyClient_t.
+typedef struct {
+    int phase;      // gjlong: 0 to the spot, 1 back for the run, 2 waiting, 3 running
+    float spot[2];  // gjlong: where the grenade was left
+} wpnBot_t;
+
+static wpnBot_t wpnBots[MAX_CLIENTS];
+
+static qboolean WPN_BotWeaponReady(gentity_t *ent, int weapon) {
+    const playerState_t *ps = &ent->client->ps;
+
+    return ps->weapon == weapon && ps->weaponstate == WEAPON_READY && ps->weaponTime <= 0 && ps->ammo[weapon] != 0;
+}
+
+// The bot's own grenade still to go off (the one going off first), or NULL.
+static gentity_t *WPN_BotGrenade(gentity_t *ent) {
+    gentity_t *best = NULL;
+    int i;
+
+    for (i = MAX_CLIENTS; i < level.num_entities; i++) {
+        gentity_t *t = &g_entities[i];
+
+        if (t->inuse && t->s.eType == ET_MISSILE && t->s.weapon == WP_GRENADE_LAUNCHER &&
+            t->r.ownerNum == ent->s.number && t->nextthink > level.time && (!best || t->nextthink < best->nextthink)) {
+            best = t;
+        }
+    }
+    return best;
+}
+
+// Where the bot's own grenade g will be as it goes off (out: its fuse ends
+// there, bounces on the bot's floor and all), and in how many ms.
+static int WPN_BotGrenadeBoom(gentity_t *ent, gentity_t *g, vec3_t out) {
+    vec3_t v;
+    float t = (g->nextthink - level.time) / 1000.0f;
+
+    BG_EvaluateTrajectory(&g->s.pos, level.time, out);
+    if (g->s.pos.trType == TR_GRAVITY) {
+        BG_EvaluateTrajectoryDelta(&g->s.pos, level.time, v);
+        out[2] = OLY_BotBounceZ(out[2], v[2], ent->client->ps.origin[2] + ent->r.mins[2] - g->r.mins[2],
+                                DEFAULT_GRAVITY, t);
+    }
+    return g->nextthink - level.time;
+}
+
+// A grenade jump on the bot's own grenade: once it is within near (2D) of
+// where it goes off, jump so the bot is WPN_BOT_GJ_ABOVE over it then (the
+// jump first, so the push adds to it). qtrue when it jumps.
+static qboolean WPN_BotGrenadeJump(gentity_t *ent, usercmd_t *ucmd, float near) {
+    gclient_t *cl = ent->client;
+    gentity_t *g = WPN_BotGrenade(ent);
+    int frame = level.frametime > 0 ? level.frametime : 50, left;
+    float lead;
+    vec3_t boom;
+
+    if (!g || cl->ps.groundEntityNum == ENTITYNUM_NONE) {
+        return qfalse;
+    }
+    left = WPN_BotGrenadeBoom(ent, g, boom);
+    if (OLY_Dist2D(boom, cl->ps.origin) > near) {
+        return qfalse;
+    }
+    lead = OLY_BotJumpLead(boom[2] + WPN_BOT_GJ_ABOVE - cl->ps.origin[2], OLY_BOT_GJ_JUMP_VEL, cl->ps.gravity);
+    if (lead < 0 || left > lead * 1000 + frame) {
+        return qfalse;  // out of reach (it goes off high in a bounce), or not yet
+    }
+    ucmd->upmove = 127;
+    return qtrue;
+}
+
+// Walks to a point and stops on it; qtrue once there and still.
+static qboolean WPN_BotWalkTo(gentity_t *ent, usercmd_t *ucmd, float *yaw, float x, float y, float near) {
+    const float *o = ent->client->ps.origin;
+    float dx = x - o[0], dy = y - o[1], d = sqrt(dx * dx + dy * dy);
+
+    if (d > near) {
+        *yaw = RAD2DEG(atan2(dy, dx));
+        ucmd->forwardmove = Com_Clamp(24, 127, d * 2);
+        return qfalse;
+    }
+    return VectorLength(ent->client->ps.velocity) < 40;
+}
+
+// A plasma climb, this command: facing yaw (the wall), looking down at it by
+// the feet, firing and holding forward; jumping from the ground.
+static void WPN_BotClimb(gentity_t *ent, olyClient_t *oc, usercmd_t *ucmd, float *yaw, float wallYaw) {
+    *yaw = wallYaw;
+    oc->botPitch = WPN_BOT_PCL_PITCH;
+    ucmd->forwardmove = 127;
+    ucmd->buttons |= BUTTON_ATTACK;
+    if (ent->client->ps.groundEntityNum != ENTITYNUM_NONE) {
+        ucmd->upmove = 127;
+    }
+}
+
+// Double rocket jump: at the flag, stand still to arm, step up to the wall,
+// jump and fire straight down; near the top of that jump, the second rocket
+// at the wall just under the feet.
+static void OLY_BotRocketDouble(gentity_t *ent, olyClient_t *oc, usercmd_t *ucmd, float *yaw) {
+    gclient_t *cl = ent->client;
+    const olyPoint_t *start = &oly.station.start;
+    const float *o = cl->ps.origin;
+    float face = oly.station.mark.origin[1] - 32, d;
+
+    *yaw = start->yaw;
+    switch (oc->state) {
+    case ATT_RUNNING:
+        ucmd->weapon = WP_ROCKET_LAUNCHER;
+        if (oc->counter == 1 && cl->ps.groundEntityNum == ENTITYNUM_NONE && cl->ps.velocity[2] < WPN_BOT_RJD_APEX &&
+            WPN_BotLauncherReady(ent)) {
+            d = face - o[1];
+            oc->botPitch = RAD2DEG(atan2(cl->ps.viewheight + WPN_BOT_RJD_BELOW, d > 1 ? d : 1));
+            ucmd->buttons |= BUTTON_ATTACK;
+        }
+        break;
+    case ATT_ARMED:
+        // up to the wall, inside the start circle (leaving it on foot disarms)
+        if (WPN_BotWalkTo(ent, ucmd, yaw, start->origin[0], face - WPN_BOT_RJD_FACE, 8)) {
+            *yaw = start->yaw;
+            if (cl->ps.groundEntityNum != ENTITYNUM_NONE && WPN_BotLauncherReady(ent)) {
+                oc->botPitch = WPN_BOT_UP_PITCH;
+                ucmd->upmove = 127;
+                ucmd->buttons |= BUTTON_ATTACK;
+            }
+        }
+        break;
+    default:
+        if (WPN_BotToFlag(ent, ucmd, yaw)) {
+            *yaw = start->yaw;
+        }
+        break;
+    }
+}
+
+// Plasma climbs from a flag at a wall's foot (pcheight, pctime): stand still
+// at the flag, walk up to the wall and climb it. On the top (pctime) it
+// stops firing and walks on; a climb that falls back starts again.
+static void OLY_BotPlasmaWall(gentity_t *ent, olyClient_t *oc, usercmd_t *ucmd, float *yaw) {
+    gclient_t *cl = ent->client;
+    const olyPoint_t *start = &oly.station.start;
+    const float *o = cl->ps.origin;
+    float face = oly.station.mark.origin[1] - 32;
+
+    *yaw = start->yaw;
+    if (oc->state == ATT_IDLE) {
+        if (o[2] > start->origin[2] + 32) {
+            OLY_BotBackToStart(ent, oc);  // on the top after a climb: stand, then a spawn point
+        } else if (WPN_BotToFlag(ent, ucmd, yaw)) {
+            *yaw = start->yaw;
+        }
+        return;
+    }
+    if (o[2] >= oly.station.mark.origin[2] + 8) {
+        ucmd->forwardmove = 127;  // feet over the top: onto it
+        return;
+    }
+    if (oc->state == ATT_ARMED || cl->ps.groundEntityNum != ENTITYNUM_NONE) {
+        // to the wall's foot, then stop: VQ3 has no air control to stop a drift
+        if (face - WPN_BOT_FACE - o[1] > 8 || fabs(start->origin[0] - o[0]) > 8) {
+            WPN_BotWalkTo(ent, ucmd, yaw, start->origin[0], face - WPN_BOT_FACE, 8);
+            return;
+        }
+        if (VectorLength(cl->ps.velocity) > WPN_BOT_PCL_STILL) {
+            return;
+        }
+    }
+    WPN_BotClimb(ent, oc, ucmd, yaw, start->yaw);
+}
+
+// Grenade platforms: to the flag, stand still, then for each platform: to
+// its face, a grenade at the feet, a grenade jump just before it goes off,
+// and forward onto the top.
+static void OLY_BotGrenadePlatform(gentity_t *ent, olyClient_t *oc, usercmd_t *ucmd, float *yaw) {
+    gclient_t *cl = ent->client;
+    const olyPoint_t *start = &oly.station.start, *top = &oly.station.mark;
+    const float *o = cl->ps.origin;
+    gentity_t *g;
+    vec3_t boom;
+    float face;
+
+    *yaw = start->yaw;
+    if (oc->state == ATT_IDLE) {
+        if (o[2] > start->origin[2] + 32) {
+            OLY_BotBackToStart(ent, oc);
+        } else if (WPN_BotToFlag(ent, ucmd, yaw)) {
+            *yaw = start->yaw;
+        }
+        return;
+    }
+    if (cl->ps.groundEntityNum == ENTITYNUM_NONE) {
+        ucmd->forwardmove = 127;  // on over the face, onto the top
+        return;
+    }
+    // the face ahead: the low platform's from the floor, the high one's from the low one
+    face = top->origin[1] - OLY_GJP_DEPTH / 2 - (o[2] < top->origin[2] - OLY_GJP_RISE * 1.5f ? OLY_GJP_DEPTH : 0);
+    g = WPN_BotGrenade(ent);
+    if (g) {
+        // over the grenade (it drifts to the face), and the jump as it goes off
+        WPN_BotGrenadeBoom(ent, g, boom);
+        WPN_BotWalkTo(ent, ucmd, yaw, boom[0], boom[1], 4);
+        if (WPN_BotGrenadeJump(ent, ucmd, WPN_BOT_GJ_NEAR)) {
+            *yaw = start->yaw;
+            ucmd->forwardmove = 127;
+        }
+        return;
+    }
+    if (WPN_BotWalkTo(ent, ucmd, yaw, start->origin[0], face - WPN_BOT_GJ_FACE, 8) &&
+        WPN_BotWeaponReady(ent, WP_GRENADE_LAUNCHER)) {
+        *yaw = start->yaw;  // a grenade at the feet; it rolls on to the face
+        oc->botPitch = WPN_BOT_UP_PITCH;
+        ucmd->buttons |= BUTTON_ATTACK;
+    }
+}
+
+// Grenade long jump: armed at the flag, the bot leaves a grenade on the
+// runway WPN_BOT_GJL_SPOT before the line, backs off WPN_BOT_GJL_BACK, and
+// runs at it, its speed set so it gets there as the fuse ends: the jump
+// over it as it goes off (WPN_BotGrenadeJump), over the line, holding
+// forward. There too soon, it stops short of the line and tries again.
+static void OLY_BotGrenadeLong(gentity_t *ent, olyClient_t *oc, usercmd_t *ucmd, float *yaw) {
+    gclient_t *cl = ent->client;
+    wpnBot_t *wb = &wpnBots[ent - g_entities];
+    const olyPoint_t *line = &oly.station.mark;
+    const float *o = cl->ps.origin;
+    gentity_t *g;
+    vec3_t boom;
+    float a = DEG2RAD(line->yaw), ahead, need;
+    int left;
+
+    *yaw = line->yaw;
+    if (oc->state == ATT_AIRBORNE || (oc->state == ATT_ARMED && cl->ps.groundEntityNum == ENTITYNUM_NONE)) {
+        ucmd->forwardmove = 127;
+        return;
+    }
+    if (oc->state != ATT_ARMED) {
+        wb->phase = 0;
+        if (OLY_Dist2D(o, oly.station.start.origin) > 512 || OLY_LineDist(line, o) > 0) {
+            OLY_BotBackToStart(ent, oc);  // in the field after a try: stand, then a spawn point
+        } else if (WPN_BotToFlag(ent, ucmd, yaw)) {
+            *yaw = line->yaw;
+        }
+        return;
+    }
+    g = WPN_BotGrenade(ent);
+    switch (wb->phase) {
+    case 0:  // to the spot and stop there, then the grenade at the feet
+        wb->spot[0] = line->origin[0] - cos(a) * WPN_BOT_GJL_SPOT;
+        wb->spot[1] = line->origin[1] - sin(a) * WPN_BOT_GJL_SPOT;
+        if (WPN_BotWalkTo(ent, ucmd, yaw, wb->spot[0], wb->spot[1], 8) && !g &&
+            WPN_BotWeaponReady(ent, WP_GRENADE_LAUNCHER)) {
+            *yaw = line->yaw;
+            oc->botPitch = WPN_BOT_UP_PITCH;
+            ucmd->buttons |= BUTTON_ATTACK;
+            wb->phase = 1;
+        }
+        break;
+    case 1:  // back off down the runway, facing the line
+        ucmd->forwardmove = -127;
+        if (OLY_Dist2D(o, wb->spot) >= WPN_BOT_GJL_BACK) {
+            wb->phase = 2;
+        }
+        break;
+    default:  // stop; run when a run gets there as the fuse ends, at the speed that does
+        if (!g) {
+            wb->phase = 0;  // gone off without the bot: again
+            break;
+        }
+        left = WPN_BotGrenadeBoom(ent, g, boom);
+        // to just past it, down the runway: it goes off a little behind the feet, so the push goes on
+        ahead = OLY_LineDist(line, boom) + WPN_BOT_GJL_PAST - OLY_LineDist(line, o);
+        need = ahead / (left > 50 ? left / 1000.0f : 0.05f);
+        if (wb->phase == 2 && need < cl->ps.speed * 0.85f) {
+            break;
+        }
+        wb->phase = 3;
+        if (ahead < -WPN_BOT_GJ_RUN_NEAR) {
+            break;  // past it: stop short of the line, and again
+        }
+        if (ahead > WPN_BOT_GJ_RUN_NEAR) {
+            vec3_t to;
+
+            VectorSet(to, boom[0] + cos(a) * WPN_BOT_GJL_PAST, boom[1] + sin(a) * WPN_BOT_GJL_PAST, boom[2]);
+            *yaw = OLY_AimYawTo(o, to);
+        }
+        ucmd->forwardmove = (int)Com_Clamp(0, 127, 127 * need / cl->ps.speed);
+        if (WPN_BotGrenadeJump(ent, ucmd, WPN_BOT_GJ_RUN_NEAR)) {
+            *yaw = line->yaw;
+            ucmd->forwardmove = 127;
+        }
+        break;
+    }
+}
+
+// Rocket and plasma circuit: armed in the start box, run over the line; a
+// rocket jump (rjtunnel's) just before the strip, over it; on to the wall,
+// a rocket straight down at its foot and a plasma climb up it, and over the
+// top to the finish line.
+static void OLY_BotRocketPlasma(gentity_t *ent, olyClient_t *oc, usercmd_t *ucmd, float *yaw) {
+    gclient_t *cl = ent->client;
+    const olyPoint_t *start = &oly.station.start, *finish = &oly.station.mark;
+    const float *o = cl->ps.origin;
+    float dist = OLY_LineDist(start, o), face = finish->origin[1] - 64;
+    qboolean onGround = cl->ps.groundEntityNum != ENTITYNUM_NONE;
+
+    *yaw = start->yaw;
+    if (oc->state != ATT_RUNNING) {
+        ucmd->weapon = WP_ROCKET_LAUNCHER;
+        if (dist < 0 && dist > -(OLY_StartBack() + 256)) {
+            if (oc->botRun || oc->state == ATT_ARMED) {
+                oc->botRun = qtrue;
+                ucmd->forwardmove = 127;
+            }
+            if (oc->botRun && oc->state == ATT_IDLE) {
+                oc->botRun = qfalse;
+            }
+        } else {
+            oc->botRun = qfalse;
+            OLY_BotBackToStart(ent, oc);
+        }
+        return;
+    }
+    if (dist < OLY_RP_STRIP_TO + 64) {
+        // the run-up, the rocket jump and the flight over the strip
+        ucmd->weapon = WP_ROCKET_LAUNCHER;
+        *yaw = WPN_BotLaneYaw(ent, start);
+        ucmd->forwardmove = 127;
+        if (onGround && dist >= OLY_RP_STRIP_FROM - WPN_BOT_RP_TAKEOFF && WPN_BotLauncherReady(ent)) {
+            WPN_BotRocketJump(oc, ucmd, yaw, *yaw, WPN_BOT_RJL_PITCH, qtrue);
+        }
+        return;
+    }
+    if (o[2] >= finish->origin[2] + 8) {
+        ucmd->forwardmove = 127;  // feet over the top: on to the finish
+        return;
+    }
+    if (onGround) {
+        // on the floor: to the wall, then a rocket straight down there
+        ucmd->weapon = WP_ROCKET_LAUNCHER;
+        if (face - WPN_BOT_FACE - o[1] > 8 || fabs(start->origin[0] - o[0]) > 8) {
+            WPN_BotWalkTo(ent, ucmd, yaw, start->origin[0], face - WPN_BOT_FACE, 8);
+        } else if (VectorLength(cl->ps.velocity) < WPN_BOT_PCL_STILL && WPN_BotLauncherReady(ent)) {
+            oc->botPitch = WPN_BOT_UP_PITCH;
+            ucmd->upmove = 127;
+            ucmd->buttons |= BUTTON_ATTACK;
+        }
+        return;
+    }
+    // in the air at the wall: the plasma climb
+    ucmd->weapon = WP_PLASMAGUN;
+    if (face - o[1] > 64) {
+        ucmd->forwardmove = 127;  // still on the way to it
+        return;
+    }
+    WPN_BotClimb(ent, oc, ucmd, yaw, start->yaw);
+}
+
+/*
+==============================================================================
 Tunnel races (O-45): one lap of the tunnel under the slide lap (misc/olympics/
 stadium/venues/tunnel.py) with the plasma gun, the rocket launcher or the
 BFG. The slide lap's course rules (O-44): armed standing still in the start
@@ -1024,7 +1409,7 @@ const olyEvent_t olyEventsWeapon[] = {
      .version = 1, .higherIsBetter = qtrue, .mapScoped = qtrue,
      .view = OLY_VIEW_SOLO, .weapon = WP_ROCKET_LAUNCHER, .unit = "m",
      .frame = OLY_RocketDouble, .markName = "top", .station = OLY_STATION_REQUIRED, .decimals = 2,
-     .fired = OLY_RocketDoubleFired, .pushOk = OLY_RocketDoublePush,
+     .fired = OLY_RocketDoubleFired, .pushOk = OLY_RocketDoublePush, .bot = OLY_BotRocketDouble,
      .loadout = {.health = 100, .armor = 100, .selfDamage = qtrue}},
     {.name = "pcheight", .category = "plasma", .title = "Plasma climb, height",
      .brief = "Plasma climb the wall; 5 seconds, the top counts.",
@@ -1035,7 +1420,7 @@ const olyEvent_t olyEventsWeapon[] = {
      .version = 1, .higherIsBetter = qtrue, .mapScoped = qtrue,
      .view = OLY_VIEW_SOLO, .weapon = WP_PLASMAGUN, .unit = "m",
      .frame = OLY_PlasmaHeight, .markName = "top", .station = OLY_STATION_REQUIRED, .decimals = 2,
-     .fired = OLY_PlasmaHeightFired, .pushOk = OLY_WpnAnyOwnPush, .roundTime = 150,
+     .fired = OLY_PlasmaHeightFired, .pushOk = OLY_WpnAnyOwnPush, .bot = OLY_BotPlasmaWall, .roundTime = 150,
      .loadout = {.health = 100, .armor = 200, .selfDamage = qtrue}},
     {.name = "pctime", .category = "plasma", .title = "Plasma climb, time",
      .brief = "Plasma climb to the top of the 24 m wall.",
@@ -1045,7 +1430,7 @@ const olyEvent_t olyEventsWeapon[] = {
      .version = 1, .higherIsBetter = qfalse, .mapScoped = qtrue,
      .view = OLY_VIEW_SOLO, .weapon = WP_PLASMAGUN, .unit = "s",
      .frame = OLY_ClimbTimed, .markName = "top", .station = OLY_STATION_REQUIRED, .decimals = 3,
-     .fired = OLY_ClimbFired, .pushOk = OLY_WpnAnyOwnPush, .roundTime = 180,
+     .fired = OLY_ClimbFired, .pushOk = OLY_WpnAnyOwnPush, .bot = OLY_BotPlasmaWall, .roundTime = 180,
      .loadout = {.health = 100, .armor = 200, .selfDamage = qtrue},
      // VQ3 plasma pushes less than gravity: the climb levels off near 13.5 m, under the 24 m top
      .physics = "cpm"},
@@ -1070,7 +1455,7 @@ const olyEvent_t olyEventsWeapon[] = {
      .version = 1, .higherIsBetter = qtrue, .mapScoped = qtrue,
      .view = OLY_VIEW_SOLO, .weapon = WP_GRENADE_LAUNCHER, .unit = "m",
      .frame = OLY_GrenadeLong, .markName = "line", .station = OLY_STATION_REQUIRED, .decimals = 2,
-     .pushOk = OLY_GrenadeLongPush, .roundTime = 150,
+     .pushOk = OLY_GrenadeLongPush, .bot = OLY_BotGrenadeLong, .roundTime = 150,
      .loadout = {.health = 100, .armor = 100, .selfDamage = qtrue}},
     {.name = "gjplatform", .category = "grenade", .title = "Grenade platforms",
      .brief = "Grenade jump up to the top platform; time counts.",
@@ -1080,7 +1465,7 @@ const olyEvent_t olyEventsWeapon[] = {
      .version = 1, .higherIsBetter = qfalse, .mapScoped = qtrue,
      .view = OLY_VIEW_SOLO, .weapon = WP_GRENADE_LAUNCHER, .unit = "s",
      .frame = OLY_ClimbTimed, .markName = "top", .station = OLY_STATION_REQUIRED, .decimals = 3,
-     .fired = OLY_ClimbFired, .pushOk = OLY_WpnAnyOwnPush, .roundTime = 180,
+     .fired = OLY_ClimbFired, .pushOk = OLY_WpnAnyOwnPush, .bot = OLY_BotGrenadePlatform, .roundTime = 180,
      .loadout = {.health = 100, .armor = 150, .selfDamage = qtrue}},
     {.name = "rpcombo", .category = "rocket", .title = "Rocket and plasma",
      .brief = "Rocket over the strip, plasma up the wall.",
@@ -1091,7 +1476,7 @@ const olyEvent_t olyEventsWeapon[] = {
      .version = 1, .higherIsBetter = qfalse, .mapScoped = qtrue,
      .view = OLY_VIEW_SOLO, .weapon = WP_ROCKET_LAUNCHER, .unit = "s",
      .frame = OLY_RocketPlasma, .markName = "finish", .station = OLY_STATION_REQUIRED, .decimals = 3,
-     .pushOk = OLY_WpnAnyOwnPush, .roundTime = 240,
+     .pushOk = OLY_WpnAnyOwnPush, .bot = OLY_BotRocketPlasma, .roundTime = 240,
      .loadout = {.weapons = 1 << WP_PLASMAGUN, .health = 100, .armor = 200, .selfDamage = qtrue}},
     {.name = "rjtunnel", .category = "rocket", .title = "Rocket tunnel",
      .brief = "Through the 128 m tunnel; average speed counts.",
