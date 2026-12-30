@@ -1,0 +1,552 @@
+{
+ "bhopcurve": {
+  "take": "07a",
+  "take_path": "/mnt/500ssd/showcase/olympics/takes/07-circuit/07a/clean.mkv",
+  "t": 7.5,
+  "event": "bhopcurve",
+  "hud": false,
+  "what": "bunny hop curve from above, bot rounding the hairpin",
+  "jpeg_quality": 85,
+  "bytes": 182135
+ },
+ "circlejump": {
+  "take": "06a",
+  "take_path": "/mnt/500ssd/showcase/olympics/takes/06-jumps/06a/clean.mkv",
+  "t": 1.9,
+  "event": "circlejump",
+  "hud": false,
+  "what": "circle jump: side view, bot mid-jump",
+  "jpeg_quality": 85,
+  "bytes": 96581
+ },
+ "drop": {
+  "take": "06d",
+  "take_path": "/mnt/500ssd/showcase/olympics/takes/06-jumps/06d/clean.mkv",
+  "t": 5.3,
+  "event": "drop",
+  "hud": false,
+  "what": "drop tower: crane down with the bot",
+  "jpeg_quality": 85,
+  "bytes": 104341
+ },
+ "flickrail": {
+  "take": "10a",
+  "take_path": "/mnt/500ssd/showcase/olympics/takes/10-aim/10a/hud-zn.mkv",
+  "t": 7.1,
+  "event": "flickrail",
+  "hud": true,
+  "what": "flick rail POV with HUD: targets round the bay",
+  "jpeg_quality": 85,
+  "bytes": 98000
+ },
+ "flyingtarget": {
+  "take": "10h",
+  "take_path": "/mnt/500ssd/showcase/olympics/takes/10-aim/10h/clean.mkv",
+  "t": 7.1,
+  "event": "flyingtarget",
+  "hud": false,
+  "what": "flying target: a rocket bursts on the target",
+  "jpeg_quality": 85,
+  "bytes": 97798
+ },
+ "gjlong": {
+  "take": "09g",
+  "take_path": "/mnt/500ssd/showcase/olympics/takes/09-tower/09g/clean.mkv",
+  "t": 3.0,
+  "event": "gjlong",
+  "hud": false,
+  "what": "grenade long jump field, venue only (no bot)",
+  "jpeg_quality": 85,
+  "bytes": 169420
+ },
+ "gjplatform": {
+  "take": "09h",
+  "take_path": "/mnt/500ssd/showcase/olympics/takes/09-tower/09h/clean.mkv",
+  "t": 3.0,
+  "event": "gjplatform",
+  "hud": false,
+  "what": "grenade platforms 8 m and 16 m, venue only (no bot)",
+  "jpeg_quality": 85,
+  "bytes": 83006
+ },
+ "hurdles": {
+  "take": "02b",
+  "take_path": "/mnt/500ssd/showcase/olympics/takes/02-track/02b/clean.mkv",
+  "t": 1.3,
+  "event": "hurdles",
+  "hud": false,
+  "what": "hurdles: low side tracking as the bot clears the first hurdle",
+  "jpeg_quality": 85,
+  "bytes": 141520
+ },
+ "icecircuit": {
+  "take": "08b",
+  "take_path": "/home/j0n3/showcase/olympics/takes/08-rink/08b/clean-v3.mkv",
+  "t": 4.0,
+  "event": "icecircuit",
+  "hud": false,
+  "what": "ice circuit: the north hairpin round island 1",
+  "jpeg_quality": 85,
+  "bytes": 108032
+ },
+ "icefall": {
+  "take": "04b",
+  "take_path": "/mnt/500ssd/showcase/olympics/takes/04-basement/04b/clean-v2.mkv",
+  "t": 5.0,
+  "event": "icefall",
+  "hud": false,
+  "what": "icefall: six bots on the ice platform",
+  "jpeg_quality": 82,
+  "bytes": 248694
+ },
+ "iceline": {
+  "take": "08a",
+  "take_path": "/mnt/500ssd/showcase/olympics/takes/08-rink/08a/clean.mkv",
+  "t": 4.3,
+  "event": "iceline",
+  "hud": false,
+  "what": "100 m on ice: side tracking",
+  "jpeg_quality": 85,
+  "bytes": 98352
+ },
+ "lgtrack": {
+  "take": "10b",
+  "take_path": "/mnt/500ssd/showcase/olympics/takes/10-aim/10b/hud.mkv",
+  "t": 5.7,
+  "event": "lgtrack",
+  "hud": true,
+  "what": "LG tracking POV with HUD: beam on the moving target",
+  "jpeg_quality": 85,
+  "bytes": 101527
+ },
+ "longjump": {
+  "take": "03a",
+  "take_path": "/mnt/500ssd/showcase/olympics/takes/03-infield/03a/clean.mkv",
+  "t": 2.2,
+  "event": "longjump",
+  "hud": false,
+  "what": "long jump: side view, bot in flight over the pit",
+  "jpeg_quality": 85,
+  "bytes": 120085
+ },
+ "obstacles": {
+  "take": "07c",
+  "take_path": "/mnt/500ssd/showcase/olympics/takes/07-circuit/07c/clean.mkv",
+  "t": 3.0,
+  "event": "obstacles",
+  "hud": false,
+  "what": "obstacles deck over the sand pit, venue only (no bot)",
+  "jpeg_quality": 85,
+  "bytes": 121055
+ },
+ "padjump": {
+  "take": "03b",
+  "take_path": "/mnt/500ssd/showcase/olympics/takes/03-infield/03b/clean-v2.mkv",
+  "t": 2.0,
+  "event": "padjump",
+  "hud": false,
+  "what": "pad jump: the long flight off the jump pad",
+  "jpeg_quality": 85,
+  "bytes": 154536
+ },
+ "pcheight": {
+  "take": "09e",
+  "take_path": "/mnt/500ssd/showcase/olympics/takes/09-tower/09e/clean.mkv",
+  "t": 3.0,
+  "event": "pcheight",
+  "hud": false,
+  "what": "plasma climb height 64 m wall, venue only (no bot)",
+  "jpeg_quality": 85,
+  "bytes": 106689
+ },
+ "pcledges": {
+  "take": "09b",
+  "take_path": "/mnt/500ssd/showcase/olympics/takes/09-tower/09b/clean.mkv",
+  "t": 5.5,
+  "event": "pcledges",
+  "hud": false,
+  "what": "plasma climb up the ledges, crane up with the bot",
+  "jpeg_quality": 85,
+  "bytes": 97169
+ },
+ "pctime": {
+  "take": "09f",
+  "take_path": "/mnt/500ssd/showcase/olympics/takes/09-tower/09f/clean.mkv",
+  "t": 3.0,
+  "event": "pctime",
+  "hud": false,
+  "what": "plasma climb time 24 m wall, venue only (no bot)",
+  "jpeg_quality": 85,
+  "bytes": 143745
+ },
+ "pentathlon": {
+  "take": "13a",
+  "take_path": "/mnt/500ssd/showcase/olympics/takes/13-pentathlon/13a/hud-zn.mkv",
+  "t": 2.75,
+  "event": "pentathlon",
+  "hud": true,
+  "what": "pentathlon intro banner, leg 1/5 (HUD)",
+  "jpeg_quality": 85,
+  "bytes": 161951
+ },
+ "platforms": {
+  "take": "04a",
+  "take_path": "/mnt/500ssd/showcase/olympics/takes/04-basement/04a/clean.mkv",
+  "t": 6.0,
+  "event": "platforms",
+  "hud": false,
+  "what": "platforms: the white lane over lava, venue only (no bot)",
+  "jpeg_quality": 85,
+  "bytes": 171148
+ },
+ "raildist": {
+  "take": "10c",
+  "take_path": "/mnt/500ssd/showcase/olympics/takes/10-aim/10c/hud.mkv",
+  "t": 9.2,
+  "event": "raildist",
+  "hud": true,
+  "what": "long range rail POV with HUD",
+  "jpeg_quality": 85,
+  "bytes": 113610
+ },
+ "rampjump": {
+  "take": "06b",
+  "take_path": "/mnt/500ssd/showcase/olympics/takes/06-jumps/06b/clean.mkv",
+  "t": 3.8,
+  "event": "rampjump",
+  "hud": false,
+  "what": "ramp jump: bot off the ramp edge",
+  "jpeg_quality": 85,
+  "bytes": 90974
+ },
+ "relay": {
+  "take": "02e",
+  "take_path": "/mnt/500ssd/showcase/olympics/takes/02-track/02e/clean.mkv",
+  "t": 3.6,
+  "event": "relay",
+  "hud": false,
+  "what": "relay: the next runner leaves the start box",
+  "jpeg_quality": 85,
+  "bytes": 168837
+ },
+ "rjdouble": {
+  "take": "09d",
+  "take_path": "/mnt/500ssd/showcase/olympics/takes/09-tower/09d/clean.mkv",
+  "t": 3.0,
+  "event": "rjdouble",
+  "hud": false,
+  "what": "rocket double jump 48 m wall, venue only (no bot)",
+  "jpeg_quality": 85,
+  "bytes": 95090
+ },
+ "rjhigh": {
+  "take": "03e",
+  "take_path": "/mnt/500ssd/showcase/olympics/takes/03-infield/03e/clean.mkv",
+  "t": 3.0,
+  "event": "rjhigh",
+  "hud": false,
+  "what": "rocket high jump scale tower, venue only (no bot)",
+  "jpeg_quality": 85,
+  "bytes": 148444
+ },
+ "rjlong": {
+  "take": "09a",
+  "take_path": "/mnt/500ssd/showcase/olympics/takes/09-tower/09a/clean-v2.mkv",
+  "t": 1.5,
+  "event": "rjlong",
+  "hud": false,
+  "what": "rocket long jump: side view, bot in flight",
+  "jpeg_quality": 85,
+  "bytes": 132660
+ },
+ "rjtunnel": {
+  "take": "09c",
+  "take_path": "/mnt/500ssd/showcase/olympics/takes/09-tower/09c/clean.mkv",
+  "t": 4.0,
+  "event": "rjtunnel",
+  "hud": false,
+  "what": "rocket tunnel: bot racing to the finish",
+  "jpeg_quality": 85,
+  "bytes": 60371
+ },
+ "rocketmove": {
+  "take": "10i",
+  "take_path": "/mnt/500ssd/showcase/olympics/takes/10-aim/10i/clean-v2.mkv",
+  "t": 3.0,
+  "event": "rocketmove",
+  "hud": false,
+  "what": "rocketmove venue, venue only (no bot)",
+  "jpeg_quality": 85,
+  "bytes": 125277
+ },
+ "rpcombo": {
+  "take": "09i",
+  "take_path": "/mnt/500ssd/showcase/olympics/takes/09-tower/09i/clean.mkv",
+  "t": 3.0,
+  "event": "rpcombo",
+  "hud": false,
+  "what": "rocket+plasma corridor and 20 m wall, venue only (no bot)",
+  "jpeg_quality": 85,
+  "bytes": 152214
+ },
+ "run": {
+  "take": "02d",
+  "take_path": "/mnt/500ssd/showcase/olympics/takes/02-track/02d/clean-v2.mkv",
+  "t": 4.0,
+  "event": "run",
+  "hud": false,
+  "what": "200 m: high angle on the east bend",
+  "jpeg_quality": 85,
+  "bytes": 138370
+ },
+ "runrail": {
+  "take": "10e",
+  "take_path": "/mnt/500ssd/showcase/olympics/takes/10-aim/10e/clean.mkv",
+  "t": 5.0,
+  "event": "runrail",
+  "hud": false,
+  "what": "run and rail: third person chase down the lane",
+  "jpeg_quality": 85,
+  "bytes": 82095
+ },
+ "skeet": {
+  "take": "10g",
+  "take_path": "/mnt/500ssd/showcase/olympics/takes/10-aim/10g/clean.mkv",
+  "t": 3.5,
+  "event": "skeet",
+  "hud": false,
+  "what": "skeet: wide behind the shooter, two houses",
+  "jpeg_quality": 85,
+  "bytes": 143675
+ },
+ "slalom": {
+  "take": "07b",
+  "take_path": "/mnt/500ssd/showcase/olympics/takes/07-circuit/07b/clean.mkv",
+  "t": 4.0,
+  "event": "slalom",
+  "hud": false,
+  "what": "slalom: side tracking",
+  "jpeg_quality": 85,
+  "bytes": 83725
+ },
+ "slidelap": {
+  "take": "11a",
+  "take_path": "/mnt/500ssd/showcase/olympics/takes/11-slide/11a/clean.mkv",
+  "t": 5.0,
+  "event": "slidelap",
+  "hud": false,
+  "what": "slide lap: chase into the banked east bend",
+  "jpeg_quality": 85,
+  "bytes": 90185
+ },
+ "sprint": {
+  "take": "00c",
+  "take_path": "/mnt/500ssd/showcase/olympics/takes/00-opening/00c/clean-v2.mkv",
+  "t": 4.2,
+  "event": "sprint",
+  "hud": false,
+  "what": "sprint heat: low dolly along the track with six bots racing",
+  "jpeg_quality": 85,
+  "bytes": 159120
+ },
+ "strafe": {
+  "take": "03c",
+  "take_path": "/mnt/500ssd/showcase/olympics/takes/03-infield/03c/clean.mkv",
+  "t": 2.5,
+  "event": "strafe",
+  "hud": false,
+  "what": "strafe: the lobby spawns (strafe has no station of its own)",
+  "jpeg_quality": 85,
+  "bytes": 198281
+ },
+ "strafejump": {
+  "take": "03d",
+  "take_path": "/mnt/500ssd/showcase/olympics/takes/03-infield/03d/clean.mkv",
+  "t": 3.0,
+  "event": "strafejump",
+  "hud": false,
+  "what": "strafe jump lane, venue only (no bot)",
+  "jpeg_quality": 85,
+  "bytes": 163376
+ },
+ "teamtrial": {
+  "take": "07d",
+  "take_path": "/mnt/500ssd/showcase/olympics/takes/07-circuit/07d/clean.mkv",
+  "t": 4.0,
+  "event": "teamtrial",
+  "hud": false,
+  "what": "team trial: two teams of three in the S",
+  "jpeg_quality": 85,
+  "bytes": 135860
+ },
+ "timetrial": {
+  "take": "02a",
+  "take_path": "/mnt/500ssd/showcase/olympics/takes/02-track/02a/clean.mkv",
+  "t": 4.0,
+  "event": "timetrial",
+  "hud": false,
+  "what": "time trial: tracking alongside the runner on the straight",
+  "jpeg_quality": 85,
+  "bytes": 129050
+ },
+ "trampoline": {
+  "take": "06c",
+  "take_path": "/mnt/500ssd/showcase/olympics/takes/06-jumps/06c/clean.mkv",
+  "t": 5.2,
+  "event": "trampoline",
+  "hud": false,
+  "what": "trampoline: pad to pad",
+  "jpeg_quality": 85,
+  "bytes": 156155
+ },
+ "tunnelbfg": {
+  "take": "12c",
+  "take_path": "/mnt/500ssd/showcase/olympics/takes/12-tunnel/12c/clean.mkv",
+  "t": 4.0,
+  "event": "tunnelbfg",
+  "hud": false,
+  "what": "BFG tunnel race: chase",
+  "jpeg_quality": 85,
+  "bytes": 223528
+ },
+ "tunnelplasma": {
+  "take": "12a",
+  "take_path": "/mnt/500ssd/showcase/olympics/takes/12-tunnel/12a/clean-v2.mkv",
+  "t": 2.4,
+  "event": "tunnelplasma",
+  "hud": false,
+  "what": "plasma tunnel: bot climbing the striped step",
+  "jpeg_quality": 82,
+  "bytes": 245526
+ },
+ "tunnelrocket": {
+  "take": "12b",
+  "take_path": "/mnt/500ssd/showcase/olympics/takes/12-tunnel/12b/clean.mkv",
+  "t": 4.0,
+  "event": "tunnelrocket",
+  "hud": false,
+  "what": "rocket tunnel race: ride cam",
+  "jpeg_quality": 85,
+  "bytes": 235492
+ },
+ "zone-basement": {
+  "take": "04a",
+  "take_path": "/mnt/500ssd/showcase/olympics/takes/04-basement/04a/clean.mkv",
+  "t": 3.0,
+  "event": "platforms",
+  "hud": false,
+  "what": "the basement: platforms over lava",
+  "jpeg_quality": 85,
+  "bytes": 175818
+ },
+ "zone-circuit": {
+  "take": "07a",
+  "take_path": "/mnt/500ssd/showcase/olympics/takes/07-circuit/07a/clean.mkv",
+  "t": 2.0,
+  "event": "bhopcurve",
+  "hud": false,
+  "what": "circuit: bunny hop curve from high above",
+  "jpeg_quality": 85,
+  "bytes": 179957
+ },
+ "zone-combined": {
+  "take": "13a2",
+  "take_path": "/mnt/500ssd/showcase/olympics/takes/13-pentathlon/13a2/hud.mkv",
+  "t": 2.5,
+  "event": "pentathlon",
+  "hud": true,
+  "what": "pentathlon TAB board 'Pentathlon 1/5: Long jump' (HUD)",
+  "jpeg_quality": 85,
+  "bytes": 145755
+ },
+ "zone-infield": {
+  "take": "03a",
+  "take_path": "/mnt/500ssd/showcase/olympics/takes/03-infield/03a/clean.mkv",
+  "t": 4.0,
+  "event": "longjump",
+  "hud": false,
+  "what": "the infield: long jump runway and pit",
+  "jpeg_quality": 85,
+  "bytes": 177006
+ },
+ "zone-jumps": {
+  "take": "06a",
+  "take_path": "/mnt/500ssd/showcase/olympics/takes/06-jumps/06a/clean.mkv",
+  "t": 3.1,
+  "event": "circlejump",
+  "hud": false,
+  "what": "jumps: circle jump venue",
+  "jpeg_quality": 85,
+  "bytes": 143241
+ },
+ "zone-park": {
+  "take": "05a",
+  "take_path": "/mnt/500ssd/showcase/olympics/takes/05-park/05a/clean.mkv",
+  "t": 7.0,
+  "event": null,
+  "hud": false,
+  "what": "high aerial over the park plots",
+  "jpeg_quality": 85,
+  "bytes": 115535
+ },
+ "zone-range": {
+  "take": "10j",
+  "take_path": "/mnt/500ssd/showcase/olympics/takes/10-aim/10j/clean.mkv",
+  "t": 3.5,
+  "event": null,
+  "hud": false,
+  "what": "range aerial",
+  "jpeg_quality": 85,
+  "bytes": 102352
+ },
+ "zone-rink": {
+  "take": "08c",
+  "take_path": "/mnt/500ssd/showcase/olympics/takes/08-rink/08c/clean.mkv",
+  "t": 2.5,
+  "event": null,
+  "hud": false,
+  "what": "rink aerial",
+  "jpeg_quality": 85,
+  "bytes": 117217
+ },
+ "zone-slide": {
+  "take": "11b",
+  "take_path": "/mnt/500ssd/showcase/olympics/takes/11-slide/11b/clean-v3.mkv",
+  "t": 5.0,
+  "event": "slidelap",
+  "hud": false,
+  "what": "high drone over the slide lap",
+  "jpeg_quality": 85,
+  "bytes": 110843
+ },
+ "zone-tower": {
+  "take": "09j",
+  "take_path": "/mnt/500ssd/showcase/olympics/takes/09-tower/09j/clean.mkv",
+  "t": 3.0,
+  "event": null,
+  "hud": false,
+  "what": "wide of the tower and rocket field plot",
+  "jpeg_quality": 85,
+  "bytes": 122552
+ },
+ "zone-track": {
+  "take": "02f",
+  "take_path": "/mnt/500ssd/showcase/olympics/takes/02-track/02f/clean.mkv",
+  "t": 2.5,
+  "event": null,
+  "hud": false,
+  "what": "wide of the track lanes on the south straight",
+  "jpeg_quality": 85,
+  "bytes": 147058
+ },
+ "zone-tunnel": {
+  "take": "12b",
+  "take_path": "/mnt/500ssd/showcase/olympics/takes/12-tunnel/12b/clean.mkv",
+  "t": 5.5,
+  "event": "tunnelrocket",
+  "hud": false,
+  "what": "the tunnel: rocket race ride cam, bot firing down the tube",
+  "jpeg_quality": 82,
+  "bytes": 241390
+ }
+}
