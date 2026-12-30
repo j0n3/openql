@@ -28,6 +28,10 @@ openql +set oly_enable 1 +map oly_stadium race
 - `oly_enable` solo se aplica al cargar el mapa. Hay que ponerlo **antes** del `map`.
 - Los clientes no necesitan nada especial: un Quake Live normal puede jugar. Solo el servidor lleva el código de las Olimpiadas.
 
+### Servidor dedicado
+
+Arrancar, parar, mandarle comandos y actualizar la instalación: [SERVER.md](SERVER.md). Los scripts están en `misc/olympics/server/`.
+
 ### Saltar directamente a una prueba
 
 En la consola del servidor (en una partida local vale tu propia consola):
