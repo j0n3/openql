@@ -28,12 +28,12 @@ PICKS = {
     # --- the infield
     "longjump": ("03a", 2.2, "long jump: side view, bot in flight over the pit"),
     "padjump": ("03b", 2.0, "pad jump: the long flight off the jump pad"),
-    "strafe": ("03c", 2.5, "strafe: the lobby spawns (strafe has no station of its own)"),
-    "strafejump": ("03d", 3.0, "strafe jump lane, venue only (no bot)"),
-    "rjhigh": ("03e", 3.0, "rocket high jump scale tower, venue only (no bot)"),
+    "strafe": ("03c", 2.9, "strafe: Sarge strafe-hopping from standing across the lobby, building speed"),
+    "strafejump": ("03d", 3.5, "strafe jump: Sarge in mid-air down the 124 m lane, side tracking"),
+    "rjhigh": ("03e", 4.9, "rocket high jump: the rocket goes off at Sarge's feet and he rises straight up"),
     # --- the basement
-    "platforms": ("04a", 6.0, "platforms: the white lane over lava, venue only (no bot)"),
-    "icefall": ("04b", 5.0, "icefall: six bots on the ice platform"),
+    "platforms": ("04a", 2.9, "platforms: Sarge on a white platform over the lava, the next ones ahead"),
+    "icefall": ("04b", 5.7, "icefall: Sarge with the gauntlet among the other bots on the ice platform"),
     # --- jumps
     "circlejump": ("06a", 1.9, "circle jump: side view, bot mid-jump"),
     "rampjump": ("06b", 3.8, "ramp jump: bot off the ramp edge"),
@@ -42,20 +42,20 @@ PICKS = {
     # --- circuit
     "bhopcurve": ("07a", 7.5, "bunny hop curve from above, bot rounding the hairpin"),
     "slalom": ("07b", 4.0, "slalom: side tracking"),
-    "obstacles": ("07c", 3.0, "obstacles deck over the sand pit, venue only (no bot)"),
+    "obstacles": ("07c", 3.2, "obstacles: Sarge jumping one of the gaps, side tracking"),
     "teamtrial": ("07d", 4.0, "team trial: two teams of three in the S"),
     # --- rink
     "iceline": ("08a", 4.3, "100 m on ice: side tracking"),
-    "icecircuit": ("08b", 4.0, "ice circuit: the north hairpin round island 1"),
+    "icecircuit": ("08b", 3.6, "ice circuit: Sarge sliding round the north hairpin, from above"),
     # --- tower
     "rjlong": ("09a", 1.5, "rocket long jump: side view, bot in flight"),
-    "rjdouble": ("09d", 3.0, "rocket double jump 48 m wall, venue only (no bot)"),
-    "pcheight": ("09e", 3.0, "plasma climb height 64 m wall, venue only (no bot)"),
-    "pctime": ("09f", 3.0, "plasma climb time 24 m wall, venue only (no bot)"),
+    "rjdouble": ("09d", 5.4, "rocket double jump: the second rocket bursts on the 48 m wall under Sarge"),
+    "pcheight": ("09e", 3.9, "plasma climb height: Sarge climbing the 64 m wall on a column of plasma"),
+    "pctime": ("09f", 2.6, "plasma climb time: Sarge climbing the 24 m wall"),
     "pcledges": ("09b", 5.5, "plasma climb up the ledges, crane up with the bot"),
     "gjlong": ("09g", 3.0, "grenade long jump field, venue only (no bot)"),
-    "gjplatform": ("09h", 3.0, "grenade platforms 8 m and 16 m, venue only (no bot)"),
-    "rpcombo": ("09i", 3.0, "rocket+plasma corridor and 20 m wall, venue only (no bot)"),
+    "gjplatform": ("09h", 4.4, "grenade platforms: Sarge in the air over the 8 m platform after a grenade jump"),
+    "rpcombo": ("09i", 2.5, "rocket and plasma: Sarge rocket-jumping over the striped strip"),
     "rjtunnel": ("09c", 4.0, "rocket tunnel: bot racing to the finish"),
     # --- range (first person: HUD kept, it shows the task)
     "flickrail": ("10a", 7.1, "flick rail POV with HUD: targets round the bay"),
@@ -64,7 +64,7 @@ PICKS = {
     "runrail": ("10e", 5.0, "run and rail: third person chase down the lane"),
     "skeet": ("10g", 3.5, "skeet: wide behind the shooter, two houses"),
     "flyingtarget": ("10h", 7.1, "flying target: a rocket bursts on the target"),
-    "rocketmove": ("10i", 3.0, "rocketmove venue, venue only (no bot)"),
+    "rocketmove": ("10i", 4.4, "moving target: a rocket bursts on the rolling ball"),
     # --- slide / tunnel / combined
     "slidelap": ("11a", 5.0, "slide lap: chase into the banked east bend"),
     "tunnelplasma": ("12a", 2.4, "plasma tunnel: bot climbing the striped step"),
@@ -74,7 +74,7 @@ PICKS = {
     # --- zones
     "zone-track": ("02f", 2.5, "wide of the track lanes on the south straight"),
     "zone-infield": ("03a", 4.0, "the infield: long jump runway and pit"),
-    "zone-basement": ("04a", 3.0, "the basement: platforms over lava"),
+    "zone-basement": ("04a:v2", 3.0, "the basement: platforms over lava"),   # v2 venue take (the O-51 04a frame repeats the platforms still)
     "zone-park": ("05a", 7.0, "high aerial over the park plots"),
     "zone-jumps": ("06a", 3.1, "jumps: circle jump venue"),
     "zone-circuit": ("07a", 2.0, "circuit: bunny hop curve from high above"),
@@ -112,7 +112,9 @@ def main():
     ap.add_argument("--inventory", default="/home/j0n3/showcase/olympics/inventory.json")
     ap.add_argument("--only")
     a = ap.parse_args()
-    inv = {t["id"]: t for t in json.load(open(a.inventory))["takes"]}
+    takes = json.load(open(a.inventory))["takes"]
+    inv = {t["id"]: t for t in takes if not t.get("superseded_by")}  # v3: the O-51 reshoots
+    old = [t for t in takes if t.get("superseded_by")]
     os.makedirs(a.out, exist_ok=True)
     only = set(a.only.split(",")) if a.only else None
     meta_path = os.path.join(a.out, "stills.json")
@@ -120,7 +122,11 @@ def main():
     for name, (tid, t, what) in PICKS.items():
         if only and name not in only:
             continue
-        tk = inv[tid]
+        if tid.endswith(":v2"):   # the take an O-51 reshoot superseded
+            tk = next(x for x in old if x["id"] == tid[:-3])
+            tid = tid[:-3]
+        else:
+            tk = inv[tid]
         q, n = save(grab(tk["path"], t), os.path.join(a.out, name + ".jpg"))
         meta[name] = {"take": tid, "take_path": tk["path"], "t": t, "event": tk.get("event"),
                       "hud": tk["look"] == "hud", "what": what, "jpeg_quality": q, "bytes": n}

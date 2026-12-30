@@ -61,13 +61,13 @@
  },
  "gjplatform": {
   "take": "09h",
-  "take_path": "/mnt/500ssd/showcase/olympics/takes/09-tower/09h/clean.mkv",
-  "t": 3.0,
+  "take_path": "/mnt/4TB/showcase/olympics/takes/09-tower/09h/clean-o51.mkv",
+  "t": 4.4,
   "event": "gjplatform",
   "hud": false,
-  "what": "grenade platforms 8 m and 16 m, venue only (no bot)",
+  "what": "grenade platforms: Sarge in the air over the 8 m platform after a grenade jump",
   "jpeg_quality": 85,
-  "bytes": 83006
+  "bytes": 85895
  },
  "hurdles": {
   "take": "02b",
@@ -81,23 +81,23 @@
  },
  "icecircuit": {
   "take": "08b",
-  "take_path": "/home/j0n3/showcase/olympics/takes/08-rink/08b/clean-v3.mkv",
-  "t": 4.0,
+  "take_path": "/mnt/4TB/showcase/olympics/takes/08-rink/08b/clean-o51.mkv",
+  "t": 3.6,
   "event": "icecircuit",
   "hud": false,
-  "what": "ice circuit: the north hairpin round island 1",
+  "what": "ice circuit: Sarge sliding round the north hairpin, from above",
   "jpeg_quality": 85,
-  "bytes": 108032
+  "bytes": 89318
  },
  "icefall": {
   "take": "04b",
-  "take_path": "/mnt/500ssd/showcase/olympics/takes/04-basement/04b/clean-v2.mkv",
-  "t": 5.0,
+  "take_path": "/mnt/4TB/showcase/olympics/takes/04-basement/04b/clean-o51c.mkv",
+  "t": 5.7,
   "event": "icefall",
   "hud": false,
-  "what": "icefall: six bots on the ice platform",
-  "jpeg_quality": 82,
-  "bytes": 248694
+  "what": "icefall: Sarge with the gauntlet among the other bots on the ice platform",
+  "jpeg_quality": 85,
+  "bytes": 221196
  },
  "iceline": {
   "take": "08a",
@@ -131,13 +131,13 @@
  },
  "obstacles": {
   "take": "07c",
-  "take_path": "/mnt/500ssd/showcase/olympics/takes/07-circuit/07c/clean.mkv",
-  "t": 3.0,
+  "take_path": "/mnt/4TB/showcase/olympics/takes/07-circuit/07c/clean-o51.mkv",
+  "t": 3.2,
   "event": "obstacles",
   "hud": false,
-  "what": "obstacles deck over the sand pit, venue only (no bot)",
+  "what": "obstacles: Sarge jumping one of the gaps, side tracking",
   "jpeg_quality": 85,
-  "bytes": 121055
+  "bytes": 125668
  },
  "padjump": {
   "take": "03b",
@@ -151,13 +151,13 @@
  },
  "pcheight": {
   "take": "09e",
-  "take_path": "/mnt/500ssd/showcase/olympics/takes/09-tower/09e/clean.mkv",
-  "t": 3.0,
+  "take_path": "/mnt/4TB/showcase/olympics/takes/09-tower/09e/clean-o51.mkv",
+  "t": 3.9,
   "event": "pcheight",
   "hud": false,
-  "what": "plasma climb height 64 m wall, venue only (no bot)",
+  "what": "plasma climb height: Sarge climbing the 64 m wall on a column of plasma",
   "jpeg_quality": 85,
-  "bytes": 106689
+  "bytes": 92881
  },
  "pcledges": {
   "take": "09b",
@@ -171,13 +171,13 @@
  },
  "pctime": {
   "take": "09f",
-  "take_path": "/mnt/500ssd/showcase/olympics/takes/09-tower/09f/clean.mkv",
-  "t": 3.0,
+  "take_path": "/mnt/4TB/showcase/olympics/takes/09-tower/09f/clean-o51.mkv",
+  "t": 2.6,
   "event": "pctime",
   "hud": false,
-  "what": "plasma climb time 24 m wall, venue only (no bot)",
+  "what": "plasma climb time: Sarge climbing the 24 m wall",
   "jpeg_quality": 85,
-  "bytes": 143745
+  "bytes": 103450
  },
  "pentathlon": {
   "take": "13a",
@@ -191,13 +191,13 @@
  },
  "platforms": {
   "take": "04a",
-  "take_path": "/mnt/500ssd/showcase/olympics/takes/04-basement/04a/clean.mkv",
-  "t": 6.0,
+  "take_path": "/mnt/4TB/showcase/olympics/takes/04-basement/04a/clean-o51c.mkv",
+  "t": 2.9,
   "event": "platforms",
   "hud": false,
-  "what": "platforms: the white lane over lava, venue only (no bot)",
+  "what": "platforms: Sarge on a white platform over the lava, the next ones ahead",
   "jpeg_quality": 85,
-  "bytes": 171148
+  "bytes": 204875
  },
  "raildist": {
   "take": "10c",
@@ -231,23 +231,23 @@
  },
  "rjdouble": {
   "take": "09d",
-  "take_path": "/mnt/500ssd/showcase/olympics/takes/09-tower/09d/clean.mkv",
-  "t": 3.0,
+  "take_path": "/mnt/4TB/showcase/olympics/takes/09-tower/09d/clean-o51.mkv",
+  "t": 5.4,
   "event": "rjdouble",
   "hud": false,
-  "what": "rocket double jump 48 m wall, venue only (no bot)",
+  "what": "rocket double jump: the second rocket bursts on the 48 m wall under Sarge",
   "jpeg_quality": 85,
-  "bytes": 95090
+  "bytes": 143248
  },
  "rjhigh": {
   "take": "03e",
-  "take_path": "/mnt/500ssd/showcase/olympics/takes/03-infield/03e/clean.mkv",
-  "t": 3.0,
+  "take_path": "/mnt/4TB/showcase/olympics/takes/03-infield/03e/clean-o51b.mkv",
+  "t": 4.9,
   "event": "rjhigh",
   "hud": false,
-  "what": "rocket high jump scale tower, venue only (no bot)",
+  "what": "rocket high jump: the rocket goes off at Sarge's feet and he rises straight up",
   "jpeg_quality": 85,
-  "bytes": 148444
+  "bytes": 105185
  },
  "rjlong": {
   "take": "09a",
@@ -271,23 +271,23 @@
  },
  "rocketmove": {
   "take": "10i",
-  "take_path": "/mnt/500ssd/showcase/olympics/takes/10-aim/10i/clean-v2.mkv",
-  "t": 3.0,
+  "take_path": "/mnt/4TB/showcase/olympics/takes/10-aim/10i/clean-o51b.mkv",
+  "t": 4.4,
   "event": "rocketmove",
   "hud": false,
-  "what": "rocketmove venue, venue only (no bot)",
+  "what": "moving target: a rocket bursts on the rolling ball",
   "jpeg_quality": 85,
-  "bytes": 125277
+  "bytes": 138270
  },
  "rpcombo": {
   "take": "09i",
-  "take_path": "/mnt/500ssd/showcase/olympics/takes/09-tower/09i/clean.mkv",
-  "t": 3.0,
+  "take_path": "/mnt/4TB/showcase/olympics/takes/09-tower/09i/clean-o51.mkv",
+  "t": 2.5,
   "event": "rpcombo",
   "hud": false,
-  "what": "rocket+plasma corridor and 20 m wall, venue only (no bot)",
+  "what": "rocket and plasma: Sarge rocket-jumping over the striped strip",
   "jpeg_quality": 85,
-  "bytes": 152214
+  "bytes": 120971
  },
  "run": {
   "take": "02d",
@@ -351,23 +351,23 @@
  },
  "strafe": {
   "take": "03c",
-  "take_path": "/mnt/500ssd/showcase/olympics/takes/03-infield/03c/clean.mkv",
-  "t": 2.5,
+  "take_path": "/mnt/4TB/showcase/olympics/takes/03-infield/03c/clean-o51.mkv",
+  "t": 2.9,
   "event": "strafe",
   "hud": false,
-  "what": "strafe: the lobby spawns (strafe has no station of its own)",
+  "what": "strafe: Sarge strafe-hopping from standing across the lobby, building speed",
   "jpeg_quality": 85,
-  "bytes": 198281
+  "bytes": 243888
  },
  "strafejump": {
   "take": "03d",
-  "take_path": "/mnt/500ssd/showcase/olympics/takes/03-infield/03d/clean.mkv",
-  "t": 3.0,
+  "take_path": "/mnt/4TB/showcase/olympics/takes/03-infield/03d/clean-o51.mkv",
+  "t": 3.5,
   "event": "strafejump",
   "hud": false,
-  "what": "strafe jump lane, venue only (no bot)",
+  "what": "strafe jump: Sarge in mid-air down the 124 m lane, side tracking",
   "jpeg_quality": 85,
-  "bytes": 163376
+  "bytes": 125302
  },
  "teamtrial": {
   "take": "07d",
