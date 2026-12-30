@@ -10,6 +10,9 @@ import sys
 INV = sys.argv[1] if len(sys.argv) > 1 else "/home/j0n3/showcase/olympics/inventory.json"
 takes = {t["id"]: t for t in json.load(open(INV))["takes"]}
 GFX = "/home/j0n3/showcase/olympics/gfx"
+# first-person HUD clips: the caption's rule line ran into the health/armour HUD (bottom centre, y>=1216),
+# so those captions sit 260 px higher
+HUD_UP = {"dy": -260}
 
 # (clip name, take id, in, out, game sound?, trans, [overlays], [voice (id, at)], [music cues])
 # overlay: (png id, at, dur, extra)
@@ -73,12 +76,12 @@ P = [
     ("tower-rjtunnel", "09c", 0.0, 5.6, True, "cut", [("cap-rjtunnel", 0.2, 5.0, {})], [], []),
     # --- 09 range (first person)
     ("range-aerial", "10j", 0.0, 7.0, True, "dip", [("zone-range", 0.3, 3.6, {})], [("10-01", 0.8)], [("swell", 0.0, "zone 09 the range: tension, first person")]),
-    ("range-flick", "10a", 0.0, 14.2, True, "cut", [("cap-flickrail", 0.5, 5.5, {})], [("10-02", 1.0)], [("hit", 13.85, "flick rail result on screen")]),
-    ("range-lg", "10b", 0.0, 11.4, True, "cut", [("cap-lgtrack", 0.5, 5.5, {})], [("10-03", 1.2)], []),
-    ("range-raildist", "10c", 8.0, 18.4, True, "cut", [("cap-raildist", 0.4, 6.0, {})], [("10-04", 0.6)], []),
-    ("range-runrail", "10d", 0.0, 14.0, True, "cut", [("cap-runrail", 0.4, 6.0, {})], [("10-05", 0.8)], []),
+    ("range-flick", "10a", 0.0, 14.2, True, "cut", [("cap-flickrail", 0.5, 5.5, HUD_UP)], [("10-02", 1.0)], [("hit", 13.85, "flick rail result on screen")]),
+    ("range-lg", "10b", 0.0, 11.4, True, "cut", [("cap-lgtrack", 0.5, 5.5, HUD_UP)], [("10-03", 1.2)], []),
+    ("range-raildist", "10c", 8.0, 18.4, True, "cut", [("cap-raildist", 0.4, 6.0, HUD_UP)], [("10-04", 0.6)], []),
+    ("range-runrail", "10d", 0.0, 14.0, True, "cut", [("cap-runrail", 0.4, 6.0, HUD_UP)], [("10-05", 0.8)], []),
     ("range-runrail3", "10e", 0.0, 5.7, True, "cut", [], [], []),
-    ("range-skeet", "10f", 0.0, 7.0, True, "cut", [("cap-skeet", 0.4, 5.0, {})], [("10-06", 0.4)], []),
+    ("range-skeet", "10f", 0.0, 7.0, True, "cut", [("cap-skeet", 0.4, 5.0, HUD_UP)], [("10-06", 0.4)], []),
     ("range-skeetwide", "10g", 0.0, 3.5, True, "cut", [], [], []),
     ("range-flying", "10h", 2.0, 10.0, True, "cut", [("cap-flyingtarget", 0.3, 5.0, {})], [], []),
     ("range-rocketmove", "10i", 0.0, 5.0, True, "cut", [("cap-rocketmove", 0.2, 4.6, {})], [], []),
@@ -125,8 +128,8 @@ edl = {
     "vars": {"K": "/home/j0n3/showcase/olympics/kit"},
     "voice_dir": "${K}/olympics/vo/film",
     # master on the 4 TB disk (/home/j0n3/showcase -> /mnt/4TB/showcase): a ~7.5 GB master does not fit the 500 GB SSD
-    "output": {"master": "/home/j0n3/showcase/olympics/edit/olympics-showcase-v1.mkv",
-               "proxy": "/home/j0n3/showcase/review/olympics/edit/olympics-showcase-v1-proxy.mp4"},
+    "output": {"master": "/home/j0n3/showcase/olympics/edit/olympics-showcase-v2.mkv",
+               "proxy": "/home/j0n3/showcase/review/olympics/edit/olympics-showcase-v2-proxy.mp4"},
     "audio": {"game_db": -4, "duck_db": -10, "voice_db": 0, "duck_attack": 0.25, "duck_release": 0.6},
     "clips": clips, "voice": voice, "overlays": overlays, "music_cues": cues,
     "end": {"type": "fade", "dur": 1.2},

@@ -5,9 +5,11 @@
 
 Same EDL format as titan/edit/README.md. Extra overlay type:
   {"type": "png", "src": "<dir>/cap-longjump.png", "clip": "02a", "at": 0.6, "dur": 4.5,
-   "slide": "left"|"up"|"none" (default left), "fade_in": 0.25, "fade_out": 0.3, "dim": 0.0}
+   "slide": "left"|"up"|"none" (default left), "fade_in": 0.25, "fade_out": 0.3, "dim": 0.0, "dy": 0}
 The PNG is a full 2560x1440 RGBA frame (olympics/comp/olygfx.py). It eases in (alpha + a 48 px slide)
 and fades out at t1. "dim" darkens the picture under it (0..1, follows the same alpha) - for title/end cards.
+"dy" moves the graphic vertically in pixels (negative = up): lifts a caption clear of the game HUD on
+first-person clips.
 EDIT_PY overrides the path of edit.py (default /home/j0n3/showcase/tools/edit.py).
 """
 import importlib.util
@@ -57,7 +59,7 @@ class PngOverlay:
         off = (1 - ease_out(u_in)) * 48
         slide = o.get("slide", "left")
         x = self.x0 - off if slide == "left" else self.x0
-        y = self.y0 + off if slide == "up" else self.y0
+        y = self.y0 + o.get("dy", 0) + (off if slide == "up" else 0)
         sc.blit(frame, self.tile, x, y, alpha=a)
 
 
