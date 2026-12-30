@@ -8,6 +8,7 @@
 // Enable with g_gametype 2 (race) and oly_enable 1.
 
 #include "g_olympics_local.h"
+#include "g_olympics_ghost.h"  // O-52
 
 vmCvar_t oly_enable;
 vmCvar_t oly_playlist;
@@ -796,6 +797,7 @@ int OLY_RecordMark(gentity_t *ent, olyClient_t *oc, int score, qboolean newAttem
     }
     pb = OLY_ClientPB(clientNum);  // before this mark is saved: the PB it is up against
     if (oly.phase == OLY_PHASE_PRACTICE) {
+        OLYG_Mark(ent, score, -1);  // O-52: a bot's run can be the event's demo
         OLY_CenterPrint(clientNum, va("%s\n%s\n(practice: marks count from GO)", oly.event->title,
                                       OLY_MarkAgainstPB(score, pb)));
         return 0;
@@ -803,6 +805,7 @@ int OLY_RecordMark(gentity_t *ent, olyClient_t *oc, int score, qboolean newAttem
 
     e = OLY_FindEntry(clientNum, steamId, qtrue);
     if (!e) {
+        OLYG_Mark(ent, score, -1);
         return 0;
     }
     Q_strncpyz(e->name, cl->pers.netname, sizeof(e->name));
@@ -818,6 +821,7 @@ int OLY_RecordMark(gentity_t *ent, olyClient_t *oc, int score, qboolean newAttem
     if (!OLY_Better(score, e->score)) {
         Q_strcat(msg, sizeof(msg), va("\nRound best: %s", OLY_FormatScore(name, e->score)));
         OLY_CenterPrint(clientNum, msg);
+        OLYG_Mark(ent, score, -1);
         return 0;
     }
 
@@ -866,6 +870,8 @@ int OLY_RecordMark(gentity_t *ent, olyClient_t *oc, int score, qboolean newAttem
         Q_strcat(msg, sizeof(msg), "\nRound best!");
     }
     OLY_CenterPrint(clientNum, msg);
+    // O-52: the run of a new record (or a bot's run) is kept as the event's ghost
+    OLYG_Mark(ent, score, (flags & OLYR_NEW_RECORD) ? pool : -1);
     return flags;
 }
 
@@ -1114,6 +1120,7 @@ void OLY_ClientDisconnect(gentity_t *ent) {
     OLY_ClearLandMark(&olyClients[clientNum]);
     OLY_TargetsClear(clientNum);
     OLY_ViewClientGone(ent);  // O-39: the slot is shown again before someone else takes it
+    OLYG_ClientGone(clientNum);  // O-52
     Com_Memset(&olyClients[clientNum], 0, sizeof(olyClients[clientNum]));
 }
 
@@ -2557,6 +2564,7 @@ void OLY_RunFrame(void) {
     OLY_RoundSettings(OLY_RoundLive());  // O-39: whatever ended a round undoes its settings
     OLY_ViewFrame();
     OLY_TargetsRunFrame();
+    OLYG_Frame();  // O-52: ghost runs recorded and played
     OLY_PublishCur();
     OLY_PublishEvents();
 }
@@ -2574,6 +2582,7 @@ void OLY_RegisterCvars(void) {
         trap_Cvar_Register(olyCvars[i].vmCvar, olyCvars[i].name, olyCvars[i].def, olyCvars[i].flags);
     }
     OLYP_RegisterCvars();
+    OLYG_RegisterCvars();  // O-52
 }
 
 // O-28: every event explains itself and has its station. Text problems are
@@ -2635,6 +2644,7 @@ void OLY_Init(void) {
     olyEventsSent[0] = '\0';
     olyEventsTime = 0;
     trap_SetConfigstring(CS_OLY_EVENTS, "");
+    OLYG_Init();  // O-52
     if (!oly_enable.integer) {
         return;
     }
@@ -2666,6 +2676,7 @@ void OLY_Shutdown(void) {
         OLY_EndRound(qfalse);
     }
     oly.phase = OLY_PHASE_IDLE;
+    OLYG_Shutdown();  // O-52
     OLY_RoundSettings(NULL);  // O-39
     if (oly.forcedNoPlayerClip) {
         // the next map may not run Olympics; it sets this again if it does
@@ -3057,7 +3068,7 @@ static void OLY_Cmd_Login(gentity_t *ent) {
 
 static const char *const olyHelp =
     "Olympics commands: oly_top [event], oly_pb [event], oly_rules [event], oly_reset, oly_stations, oly_help. "
-    "Admins: oly_event [name], oly_next, oly_place, oly_remove, oly_save; oly_login <password> to become one.";
+    "Admins: oly_event [name], oly_next, oly_place, oly_remove, oly_save, oly_ghost_clear <event>; oly_login <password> to become one.";
 
 qboolean OLY_ClientCommand(gentity_t *ent, const char *cmd) {
     if (Q_stricmpn(cmd, "oly_", 4)) {
@@ -3104,6 +3115,17 @@ qboolean OLY_ClientCommand(gentity_t *ent, const char *cmd) {
             OLY_Print(ent - g_entities, va("Only admins can run %s. An admin is the listen server's host, an "
                                            "admin in access.txt, or a player who ran oly_login <password>.", cmd));
         }
+    } else if (!Q_stricmp(cmd, "oly_ghost_clear")) {
+        // O-52: an admin empties an event's ghost files
+        char arg[64];
+
+        trap_Argv(1, arg, sizeof(arg));
+        if (OLY_IsAdmin(ent)) {
+            G_LogPrintf("OlyAdmin: %d \"%s^7\": %s %s\n", (int)(ent - g_entities), ent->client->pers.netname, cmd, arg);
+            OLYG_AdminClear(ent - g_entities, arg);
+        } else {
+            OLY_Print(ent - g_entities, "Only admins can clear ghosts.");
+        }
     } else if (!Q_stricmp(cmd, "oly_login")) {
         OLY_Cmd_Login(ent);
     } else {
@@ -3116,6 +3138,9 @@ qboolean OLY_ConsoleCommand(const char *cmd) {
     // "set oly_introTime 5; oly_event longjump" in one go: the intro must see
     // the new value, not the one from the last frame
     OLY_UpdateCvars();
+    if (!Q_stricmpn(cmd, "oly_ghost_", 10)) {
+        return OLYG_ConsoleCommand(cmd);  // O-52
+    }
     if (!Q_stricmp(cmd, "oly_save") || !Q_stricmp(cmd, "oly_stations")) {
         if (!OLY_Enabled()) {
             G_Printf("olympics is not enabled\n");

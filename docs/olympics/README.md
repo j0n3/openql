@@ -123,6 +123,17 @@ Las vueltas son de una sola vuelta, así que no hay "última vuelta". Los bots n
 - **Ficheros:** `sound/oly/announcer/<idioma>/<frase>.wav` (22 kHz, mono, 16 bit) dentro de `oly_stadium.pk3`; el nombre de cada prueba es `ev_<prueba>.wav`. Si falta un clip en el idioma elegido se usa el inglés, y si tampoco está, silencio. Un servidor de antes de O-48 no manda nada, y un cliente viejo ignora el comando.
 - **Voces:** se generan en un Mac con `say` (inglés: Daniel, en-GB; castellano: Mónica, es-ES) y `afconvert`: `misc/olympics/announcer/gen_announcer.py` (o `gen_announcer.py es` para un idioma). Los clips están en el repositorio (en Linux no hay `say`). Una prueba nueva necesita su clip en inglés: `check.sh` falla si falta alguno, o si el juego manda una frase sin texto en el script. Otro idioma: añadir su tabla de frases y nombres en el script.
 
+### Fantasma (O-52)
+
+Durante la intro y la práctica de una prueba, en la salida corre un **fantasma**: un jugador transparente (el brillo de la invisibilidad) que repite en bucle una carrera guardada, para ver cómo se hace. Es la del **récord del servidor** si la hay ("Record: Nombre 7,42 m"); si no, la **demostración de un bot** ("Demo: 5,80 m (Sarge)"). Al aparecer sale una línea en el chat con lo que es, y un cliente OpenQL pinta la etiqueta encima del fantasma.
+
+- **No toca nada:** no es un jugador sino una entidad aparte. No choca, no se le puede disparar, no pasa puertas ni dianas ni meta, no tiene marca ni sale en la clasificación, y no hace falta nada nuevo en el cliente (un cliente viejo lo ve igual, sin etiqueta). Repite los saltos, los disparos (el fogonazo y el rayo del LG, no los proyectiles) y los jump pads. Lleva el modelo de un jugador conectado: el suyo si está, si no un bot, un espectador o cualquiera.
+- **Cuándo:** `oly_ghost` 1 (por defecto) en la intro y la práctica, y desaparece al empezar la competición; 2, también en la competición, como liebre; 0, nunca. No sale en el podio, en las pruebas sin récords (eliminación, equipos) ni en las combinadas como tales (cada prueba del pentatlón tiene la suya). En las pruebas con vista en solitario (O-39) todos lo ven: es una demostración, no un rival.
+- **Qué se guarda:** el servidor graba cada intento (20 muestras por segundo: posición, hacia dónde mira, animación, arma, saltos y disparos), desde que el jugador está listo en la salida (de la espera quieto, solo el último medio segundo) hasta su marca, y como mucho 2 minutos. Se queda con la carrera si es un **nuevo récord** del servidor (la de un SteamID verificado no la sustituye una sin verificar) o, para los **bots**, si mejora su demostración (práctica o competición). Las de los bots nunca son récords. Los jugadores sin SteamID (solo `cl_guid`) no tienen récord y no dejan fantasma.
+- **Ficheros:** junto a los récords, en `olympics/ghosts/<prueba>-<huella de la clave>.ghost` (récord) y `...-bot.ghost` (demostración), con la misma clave que los récords (prueba, mapa o estación, física y reglas), así que solo se ve el fantasma hecho en las mismas condiciones. Binario, con versión y suma de control, de 64 KB como mucho (una carrera de 30 s ocupa unos 7 KB). Al leerlos se comprueba todo; uno roto o de otra clave se ignora con una línea `olympics: ghost <fichero> refused: <motivo>`. El nombre lo hace el servidor a partir de la clave: ningún jugador elige qué fichero se lee o se escribe, y los récords nunca leen un fantasma.
+- **Borrar:** `oly_ghost_clear <prueba>` (consola del servidor o un administrador, O-47) vacía los fantasmas de esa prueba, de todos los mapas y reglas; el siguiente intento de un bot o el siguiente récord dejan uno nuevo.
+- **Consola:** `oly_ghost_status` dice dónde está el fantasma y qué muestra; en el log, `Olympics: ghost saved demo|record|record-unverified <clave> <marca> <n> samples <bytes> bytes <nombre>`, `Olympics: ghost on <prueba> demo|record <entidad>`, `Olympics: ghost off <prueba>` y `Olympics: ghost clear <prueba> <n> files`.
+
 ---
 
 ## 3. Las pruebas
@@ -449,6 +460,7 @@ En `oly_stadium` todas las estaciones vienen ya en el pk3. Solo hay que colocarl
 | `oly_targetSeed` | 0 | Semilla de la forma de los blancos móviles (O-49). 0: una nueva en cada ronda (y otra para la práctica). Otro valor: la misma en todas las rondas, para repetir una ronda o probar. |
 | `oly_botError` | 1 | Escala del error de batida de los bots, mayor cuanto menor es su nivel: en el salto de longitud un bot de nivel 1 bate hasta 2 m antes de la línea (nunca después, así que no hace nulos) y uno de nivel 5 hasta 0,4 m. En las vallas el error va hacia los dos lados, pero siempre deja pasar la valla. 0: todos los bots baten perfecto. |
 | `oly_physics` | `cpm` | Física de todas las pruebas: `vq3` (Quake 3 vanilla) o `cpm` (CPM hasta donde llega la física PQL de Quake Live). Se aplica al cargar el mapa: pone los `pmove_*` y el cohete, el plasma y la granada del preset y los devuelve a su valor al cambiar de mapa. Sale en el serverinfo, en el HUD, en el banner de la intro y en el menú de unirse. Detalles en `docs/olympics/BACKLOG.md` (O-26). |
+| `oly_ghost` | 1 | El fantasma de la prueba (O-52): 0, nunca; 1, en la intro y la práctica; 2, también en la competición, como liebre. Ver [Fantasma](#fantasma-o-52). |
 | `oly_landMarkTime` | 8 | Segundos que la bandera roja marca dónde cayó un salto de longitud (0: sin bandera). El siguiente intento del mismo jugador la quita antes. |
 
 Con `sv_cheats 1` no se guarda ninguna marca.
@@ -462,7 +474,7 @@ Del cliente (O-48): `cg_olyAnnouncer` (1: el locutor habla; 0: calla) y `cg_olyA
 - **Dónde se guardan:** cada jugador tiene un fichero `olympics/players/<steamid>.json` con sus mejores marcas, intentos y medallas. Las marcas no verificadas van a `olympics/unverified/players/`.
 - **Qué marcas se comparan:** cada marca se guarda bajo una clave con la prueba, el mapa (o la estación), la física (`vq3` o `cpm`) y una huella de las reglas, por ejemplo `longjump@*#r3-cpm-1a2b3c4d`. Así solo se comparan marcas hechas en las mismas condiciones: una marca CPM nunca bate un récord VQ3. Si cambia la física del servidor (gravedad, velocidad…), la huella cambia y las marcas empiezan de cero.
 - **Marcas de antes de O-26:** no llevaban la física en la clave. Se hicieron con la factory `race` de Quake Live, que es PQL, así que al arrancar un servidor `cpm` pasan a la clave `cpm` (se reescribe el fichero; el `.bak` guarda la copia). Un servidor `vq3` las deja como están.
-- **Bots:** aparecen en la clasificación de la ronda, pero nunca se guardan sus marcas (ni récords ni marcas personales) y no ganan medallas: las medallas son para los tres primeros jugadores humanos, y para el mínimo de `oly_minMedalPlayers` solo cuentan humanos.
+- **Bots:** aparecen en la clasificación de la ronda, pero nunca se guardan sus marcas (ni récords ni marcas personales) y no ganan medallas: las medallas son para los tres primeros jugadores humanos, y para el mínimo de `oly_minMedalPlayers` solo cuentan humanos. Su mejor carrera de cada prueba sí se guarda, aparte, como demostración del [fantasma](#fantasma-o-52).
 - **Pruebas sin récords:** las de eliminación, como `icefall`, no guardan récords porque la marca depende de los rivales. Las medallas sí se guardan.
 
 ---
@@ -499,11 +511,13 @@ Los pantallazos se hicieron con `r_vertexLight 0`, `r_picmip 0` y `r_fastsky 0`.
 | `code/game/g_olympics_marks.h` | Reglas puras (puertas, impactos, penalizaciones, precisión, textos de las pruebas), cubiertas por el test de récords. |
 | `code/game/g_olympics_records.c` | Récords, marcas personales y medallas por SteamID. |
 | `code/game/g_olympics_physics.c`, `g_olympics_physics.h` | `oly_physics`: presets VQ3 y CPM, huella de las reglas y migración de claves antiguas. |
+| `code/game/g_olympics_ghost.c`, `g_olympics_ghostfile.c`, `g_olympics_ghost.h` | El fantasma (O-52): grabación, reproducción y comandos; el formato del fichero (sin llamadas al motor, con su test). |
 | `code/game/g_olympics_stations.c` | Estaciones por mapa (`olympics/maps/<mapa>.json`). |
 | `code/game/g_olympics_json.c` | Lector JSON. |
 | `code/cgame/cg_olympics.h`, `cg_servercmds.c` | Lado cliente: HUD, clasificación y, desde O-48, la cola del locutor (`olyann`). |
 | `misc/olympics/announcer/` | Los clips del locutor y el script que los genera (O-48). |
 | `tests/olympics_records_regression.c` | Tests de récords y estaciones. |
+| `tests/olympics_ghost_regression.c` | El fichero del fantasma: ida y vuelta, y ficheros rotos (truncados, bytes cambiados, fuzzing). |
 
 ### Regenerar el estadio
 
@@ -535,6 +549,7 @@ Los mensajes de la ronda van al chat de cada jugador uno a uno, no como difusió
 | `Olympics: left <prueba> <segundos>` | Quedan 30 o 10 segundos de competición. |
 | `Olympics: out <prueba> <quedan> left <nombre>` | Alguien queda eliminado. |
 | `Olympics: record <clave> verified\|unverified <marca> <nombre>` | Nuevo récord del servidor. |
+| `Olympics: ghost saved\|on\|off\|clear ...` | El fantasma de la prueba (O-52), ver [Fantasma](#fantasma-o-52). |
 | `Olympics: heat again <prueba> <tanda>` | Una pausa paró la tanda y se repite. |
 | `Olympics: results <clave>, <n> players` y `Olympics: <puesto> <steamid> <nombre> <marca>` | Clasificación al llegar al podio. |
 

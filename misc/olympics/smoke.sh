@@ -734,6 +734,57 @@ elif [ -n "$SMOKE_BOT" ]; then
     b_results=$(count "^Olympics: results longjump@.*, 2 players")
     send "oly_next"
     wait_for "^Olympics: results longjump@.*, 2 players" $((b_results + 1)) "long jump results with the two bots"
+    # O-52: ghost replays. The bots' long jumps were recorded, and the best
+    # is the event's demo run, in a ghost file of its own. In the next
+    # practice of the long jump a ghost plays it at the venue and moves; in
+    # the competition, with oly_ghost 1, there is none (2: a pacer, there too).
+    grep -q -E "^Olympics: ghost saved demo longjump@[^ ]+ [0-9]+ [0-9]+ samples [0-9]+ bytes (Sarge|Grunt)$" "$log" ||
+        fail "no demo ghost saved from the bots' long jumps (O-52)"
+    ghostfile=$(find "$tmp/home" -path "*olympics/ghosts/longjump-*-bot.ghost" -size +0 2> /dev/null | head -1)
+    [ -n "$ghostfile" ] || fail "no long jump ghost file in the homepath (O-52)"
+    ghostbytes=$(wc -c < "$ghostfile" | tr -d ' ')
+    [ "$ghostbytes" -le 65536 ] || fail "the long jump ghost file has $ghostbytes bytes, over 64 KB (O-52)"
+    b_on=$(count "^Olympics: ghost on longjump demo [0-9]+$")
+    b_practice=$(count "^Olympics: practice longjump \\(")
+    send "oly_event longjump"
+    send "oly_next"
+    wait_for "^Olympics: practice longjump \\(" $((b_practice + 1)) "the long jump practice for the ghost"
+    wait_for "^Olympics: ghost on longjump demo [0-9]+$" $((b_on + 1)) "a ghost in the long jump practice (O-52)"
+    ghost_at() {
+        b_st=$(count "^olympics: ghost longjump demo entity ")
+        send "oly_ghost_status"
+        wait_for "^olympics: ghost longjump demo entity " $((b_st + 1)) "oly_ghost_status"
+        at=$(grep -E "^olympics: ghost longjump demo entity " "$log" | tail -1 | sed 's/.* at \([-0-9]* [-0-9]* [-0-9]*\),.*/\1/')
+    }
+    ghost_at; p1=$at
+    sleep 1.2
+    ghost_at; p2=$at
+    sleep 1.2
+    ghost_at; p3=$at
+    [ "$p1" != "$p2" ] || [ "$p2" != "$p3" ] || fail "the ghost does not move: at $p1, $p2, $p3 (O-52)"
+    grep -E "^olympics: ghost longjump demo entity ([0-9]+) " "$log" | tail -1 |
+        awk '{ exit !($6 >= 64) }' || fail "the ghost is not a normal entity: $(grep "^olympics: ghost longjump" "$log" | tail -1)"
+    echo "  ghost: demo run saved ($ghostbytes bytes), played in practice, at $p1 then $p2 then $p3"
+    b_off=$(count "^Olympics: ghost off longjump$")
+    b_active=$(count "^Olympics: active longjump \\(")
+    send "oly_next"
+    wait_for "^Olympics: active longjump \\(" $((b_active + 1)) "the long jump competition after the ghost"
+    wait_for "^Olympics: ghost off longjump$" $((b_off + 1)) "the ghost gone in the competition with oly_ghost 1 (O-52)"
+    b_none=$(count "^olympics: ghost none \\(oly_ghost 1, active\\)$")
+    send "oly_ghost_status"
+    wait_for "^olympics: ghost none \\(oly_ghost 1, active\\)$" $((b_none + 1)) "no ghost in the competition (O-52)"
+    b_on=$(count "^Olympics: ghost on longjump demo [0-9]+$")
+    send "set oly_ghost 2"
+    wait_for "^Olympics: ghost on longjump demo [0-9]+$" $((b_on + 1)) "the ghost as a pacer with oly_ghost 2 (O-52)"
+    b_off=$(count "^Olympics: ghost off longjump$")
+    send "set oly_ghost 1"
+    wait_for "^Olympics: ghost off longjump$" $((b_off + 1)) "the pacer gone with oly_ghost 1 again (O-52)"
+    # an admin's clear empties the event's ghost files (the bots may save a new demo after it)
+    b_clear=$(count "^Olympics: ghost clear longjump [1-9][0-9]* files$")
+    send "oly_ghost_clear longjump"
+    wait_for "^Olympics: ghost clear longjump [1-9][0-9]* files$" $((b_clear + 1)) "oly_ghost_clear longjump (O-52)"
+    echo "  ghost: none in the competition (oly_ghost 1), a pacer with oly_ghost 2, cleared with oly_ghost_clear"
+    send "oly_next"
     # the sprint: held behind the line, GO, a run through the finish
     b_active=$(count "^Olympics: active sprint \\(")
     send "oly_event sprint"

@@ -160,7 +160,10 @@ typedef enum {
 // OpenQL (O-47): the Olympics events this map can run, space separated, for
 // the console's completion of oly_event (CL_CompleteOlyEvent in cl_main.c).
 #define CS_OLY_EVENTS 717
-#define CS_MAX 718
+// OpenQL (O-52): the Olympics ghost, "<entity number> <label>" (g_olympics_ghost.c),
+// empty when none plays; the cgame draws the label over it.
+#define CS_OLY_GHOST 718
+#define CS_MAX 719
 
 // OpenQL: entityState generic1 of the Olympics flags (ET_GENERAL, set in
 // g_gametype_olympics.c, read in cg_ents.c). The station markers use the race

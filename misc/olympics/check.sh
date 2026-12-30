@@ -56,6 +56,15 @@ for flags in "" "-DNDEBUG"; do
         { tail -20 "$log/records$flags.log"; echo "FAIL: records regression $flags"; exit 1; }
 done
 
+echo "== ghost regression"
+# O-52: the ghost file encoded and decoded, and broken files refused (fuzzed)
+cc -DQAGAME tests/olympics_ghost_regression.c "$b"/game/g_olympics_ghostfile.o "$b"/qcommon/q_math.o \
+    "$b"/qcommon/q_shared.o -lm -o build/olympics-ghost-test > "$log/ghost-build.log" 2>&1 ||
+    { tail -20 "$log/ghost-build.log"; echo "FAIL: ghost regression build"; exit 1; }
+build/olympics-ghost-test > "$log/ghost.log" 2>&1 ||
+    { tail -20 "$log/ghost.log"; echo "FAIL: ghost regression"; exit 1; }
+grep "^ghost: the longest run" "$log/ghost.log" | sed 's/^ghost: /  /'
+
 echo "== hud regression"
 cc tests/olympics_hud_regression.c "$b"/qcommon/q_shared.o "$b"/qcommon/q_math.o -Icode/qcommon -lm \
     -o build/olympics-hud-test
