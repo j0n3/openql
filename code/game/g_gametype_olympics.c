@@ -125,15 +125,6 @@ static int OLY_RoundTime(const olyEvent_t *ev) {
     return ev->roundTime > 0 ? ev->roundTime : oly_roundTime.integer;
 }
 
-// O-53: the events in table order (oly_review walks them)
-int OLY_NumEvents(void) {
-    return olyNumEvents;
-}
-
-const olyEvent_t *OLY_EventAt(int i) {
-    return i >= 0 && i < olyNumEvents ? olyEvents[i] : NULL;
-}
-
 const olyEvent_t *OLY_FindEvent(const char *name) {
     int i;
 
@@ -145,7 +136,7 @@ const olyEvent_t *OLY_FindEvent(const char *name) {
     return NULL;
 }
 
-// O-50: the event table, for the chat commands
+// O-50: the event table, for the chat commands (and oly_review, O-53)
 int OLY_NumEvents(void) {
     return olyNumEvents;
 }

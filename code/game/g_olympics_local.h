@@ -331,8 +331,6 @@ void OLY_BotBackToStart(gentity_t *ent, olyClient_t *oc);
 float OLY_BotErr(gentity_t *ent, olyClient_t *oc, float maxErr, qboolean oneWay);
 const olyEvent_t *OLY_FindEvent(const char *name);
 // O-53
-int OLY_NumEvents(void);
-const olyEvent_t *OLY_EventAt(int i);
 void OLY_EventKeyNow(const olyEvent_t *ev, char *key, int size);
 // O-33
 int OLY_EventPB(int clientNum, const olyEvent_t *ev);
@@ -342,7 +340,7 @@ const char *OLY_RoundTitle(void);
 // O-40 (g_oly_ev_team.c): athlete i of the combined event under way; NULL past the last
 const char *OLY_ComboAthlete(int i, uint64_t *steamId, int *clientNum, int *points);
 
-// O-50, for the chat commands (g_olympics_chat.c)
+// O-50, for the chat commands (g_olympics_chat.c) and oly_review (O-53)
 int OLY_NumEvents(void);
 const olyEvent_t *OLY_EventAt(int i);
 qboolean OLY_EventAvailable(const olyEvent_t *ev);
