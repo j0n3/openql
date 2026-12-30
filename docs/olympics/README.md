@@ -412,6 +412,7 @@ Una explanada de césped con una parcela por familia de pruebas nuevas, de oeste
 | `oly_board` | La clasificación que recibe un cliente al pulsar TAB, tal como se manda (`olympics: board "..."`, O-40). |
 | `oly_save` | Guarda las estaciones del mapa. |
 | `oly_botcmd <n> <comando>` | El bot con número de cliente `n` ejecuta el comando como si lo escribiera un jugador (lo usa `smoke.sh` para probar O-47). |
+| `oly_review …` | Revisar marcas señaladas (O-53): ver [Juego limpio](#juego-limpio-o-53). También para administradores desde su consola. |
 
 **Administradores** (jugador local, privilegios ≥ 2 en `access.txt`, o quien hizo `oly_login`), desde su consola
 
@@ -449,6 +450,9 @@ En `oly_stadium` todas las estaciones vienen ya en el pk3. Solo hay que colocarl
 | `oly_targetSeed` | 0 | Semilla de la forma de los blancos móviles (O-49). 0: una nueva en cada ronda (y otra para la práctica). Otro valor: la misma en todas las rondas, para repetir una ronda o probar. |
 | `oly_botError` | 1 | Escala del error de batida de los bots, mayor cuanto menor es su nivel: en el salto de longitud un bot de nivel 1 bate hasta 2 m antes de la línea (nunca después, así que no hace nulos) y uno de nivel 5 hasta 0,4 m. En las vallas el error va hacia los dos lados, pero siempre deja pasar la valla. 0: todos los bots baten perfecto. |
 | `oly_physics` | `cpm` | Física de todas las pruebas: `vq3` (Quake 3 vanilla) o `cpm` (CPM hasta donde llega la física PQL de Quake Live). Se aplica al cargar el mapa: pone los `pmove_*` y el cohete, el plasma y la granada del preset y los devuelve a su valor al cambiar de mapa. Sale en el serverinfo, en el HUD, en el banner de la intro y en el menú de unirse. Detalles en `docs/olympics/BACKLOG.md` (O-26). |
+| `oly_runLogs` | 1 | Guarda el registro de entradas de cada marca que entra en el top 10 o queda señalada, y el servidor lo reproduce para comprobarla (O-53). 0: ni registros ni reproducción. |
+| `oly_testMarks` | 0 | Solo para pruebas (`smoke.sh`): las marcas de los bots se guardan (en el almacén `guid`), con trucos o sin ellos. Nunca en un servidor de verdad. |
+| `oly_testFlag` | (vacía) | Solo para pruebas: toda marca que se guarde lleva esta señal (`test`, o cualquier nombre de la lista de señales). |
 | `oly_landMarkTime` | 8 | Segundos que la bandera roja marca dónde cayó un salto de longitud (0: sin bandera). El siguiente intento del mismo jugador la quita antes. |
 
 Con `sv_cheats 1` no se guarda ninguna marca.
@@ -462,8 +466,50 @@ Del cliente (O-48): `cg_olyAnnouncer` (1: el locutor habla; 0: calla) y `cg_olyA
 - **Dónde se guardan:** cada jugador tiene un fichero `olympics/players/<steamid>.json` con sus mejores marcas, intentos y medallas. Las marcas no verificadas van a `olympics/unverified/players/`.
 - **Qué marcas se comparan:** cada marca se guarda bajo una clave con la prueba, el mapa (o la estación), la física (`vq3` o `cpm`) y una huella de las reglas, por ejemplo `longjump@*#r3-cpm-1a2b3c4d`. Así solo se comparan marcas hechas en las mismas condiciones: una marca CPM nunca bate un récord VQ3. Si cambia la física del servidor (gravedad, velocidad…), la huella cambia y las marcas empiezan de cero.
 - **Marcas de antes de O-26:** no llevaban la física en la clave. Se hicieron con la factory `race` de Quake Live, que es PQL, así que al arrancar un servidor `cpm` pasan a la clave `cpm` (se reescribe el fichero; el `.bak` guarda la copia). Un servidor `vq3` las deja como están.
-- **Bots:** aparecen en la clasificación de la ronda, pero nunca se guardan sus marcas (ni récords ni marcas personales) y no ganan medallas: las medallas son para los tres primeros jugadores humanos, y para el mínimo de `oly_minMedalPlayers` solo cuentan humanos.
+- **Bots:** aparecen en la clasificación de la ronda, pero nunca se guardan sus marcas (ni récords ni marcas personales; salvo con `oly_testMarks 1`, solo para pruebas) y no ganan medallas: las medallas son para los tres primeros jugadores humanos, y para el mínimo de `oly_minMedalPlayers` solo cuentan humanos.
 - **Pruebas sin récords:** las de eliminación, como `icefall`, no guardan récords porque la marca depende de los rivales. Las medallas sí se guardan.
+
+### Juego limpio (O-53)
+
+**La física es la misma para todos.** Antes, el servidor movía a cada jugador en trozos del tamaño de lo que tardaba su cliente entre comando y comando: a 60, 125, 250 o 333 fps el mismo salto salía un poco distinto. Ahora, en las Olimpiadas, el movimiento va en pasos fijos de 8 ms (`pmove_fixed 1`, `pmove_msec 8`, puestos por los dos presets de física) en el servidor y en la predicción del cliente, que los recibe con el resto de la física. Con la misma entrada, la trayectoria es idéntica a cualquier fps; lo único que cambia es la resolución con la que un cliente lento puede mover el ratón (a 60 fps manda una orden cada 16–17 ms). `tests/olympics_fixedstep_regression.c` lo mide (ver BACKLOG, O-53). La vista se dibuja donde corresponde al instante actual, así que va suave a cualquier fps.
+
+Como esto cambia las marcas, la huella de reglas de todas las claves cambia (lleva `pmove_fixed` y `pmove_msec`): las marcas anteriores no se mezclan con las nuevas.
+
+**Tres almacenes, siempre separados:**
+
+- `verified`: SteamID comprobado por Steam. Son las únicas que el servidor anuncia como «récord del servidor» cuando hay alguna; una marca no verificada que no supera el récord verificado se anuncia solo como mejor marca no verificada.
+- `unverified`: SteamID sin comprobar (`oly_requireSteamAuth 0`). En las tablas sale como «(unverified)».
+- `guid`: jugadores sin SteamID, por su `cl_guid`, que cualquiera puede falsear. En las tablas sale como «no Steam id»; nunca da récords, solo marcas personales.
+
+**Marcas señaladas, nunca rechazadas.** El juego no tira ni prohíbe ninguna marca: los jugadores son creativos y un truco de física válido cuenta. Cuando una marca parece rara se guarda y se clasifica igual, pero con **señales** que piden que un administrador la mire, y las tablas la muestran como **«(under review)»** (`oly_top`, la clasificación con TAB, el banner de la intro); el anuncio dice «New server record (pending review)!». Las señales:
+
+| Señal | Cuándo |
+|---|---|
+| `speed_over_band` | La velocidad horizontal pasó del máximo verosímil de la prueba (distinto en VQ3 y CPM). |
+| `height_over_band` | Subió más sobre el punto de salida de lo que la prueba permite (saltos en llano). |
+| `score_over_band` | Una marca (más es mejor) por encima del máximo verosímil. |
+| `time_below_floor` | Un tiempo por debajo del mínimo: el de la tabla, o lo que tarda en recorrer en línea recta la estación a la velocidad máxima de la prueba. |
+| `teleport_jump` | Se movió en un paso más de lo que su velocidad permite, o el servidor lo movió lejos sin teletransporte. |
+| `lag_burst` | Durante el intento: un hueco de más de 250 ms entre órdenes, más de 250 ms de órdenes en un solo frame del servidor (lag, pérdida de paquetes), o una hora de orden fuera de lo que el servidor acepta. |
+| `cheats_cvar` | `noclip`, `god` o `notarget` durante el intento, o `timescale` distinto de 1. |
+| `resim_mismatch` | El servidor reprodujo el registro de entradas y no salió la misma carrera. |
+| `test` | Puesta por `oly_testFlag` (solo pruebas). |
+
+Las marcas de `unverified` y `guid` llevan además `unverified` o `guid`, que dicen quién la hizo pero no la ponen en revisión. Los umbrales son datos, una tabla por prueba en `code/game/g_olympics_fair.h` (`olyFairRules`), muy por encima de lo que logran los bots y la simulación: se ajustan ahí.
+
+**Revisión.** Los administradores (o la consola del servidor) usan `oly_review`:
+
+| Comando | Qué hace |
+|---|---|
+| `oly_review list [prueba] [almacén]` | Las marcas en revisión de las tablas de este mapa (con prueba: toda su tabla). |
+| `oly_review ok <prueba> <puesto> [almacén]` | Quita las señales de revisión a la marca de ese puesto (1–10). |
+| `oly_review reject <prueba> <puesto> [almacén]` | Aparta la marca: sale de la tabla y pasa a la lista `rejected` del fichero del jugador. No se borra. |
+| `oly_review rejected [prueba] [almacén]` | Las marcas apartadas, numeradas. |
+| `oly_review restore <prueba> <n> [almacén]` | Devuelve la marca apartada número `n` (si el jugador no tiene ya una mejor). |
+
+`almacén` es `verified`, `unverified` o `guid`; sin él, `ok`/`reject`/`restore` usan el de este servidor (`verified` con `oly_requireSteamAuth 1`, si no `unverified`) y `list`/`rejected` miran los tres. Solo se aceptan nombres de prueba de la tabla, números pequeños y esas tres palabras; cualquier otra cosa se rechaza. Todo queda en el log como `OlyReview: …`.
+
+**Registros de cada carrera.** Cuando una marca nueva entra en el top 10 (o queda señalada), el servidor guarda lo que hizo el jugador en esa carrera: el estado de salida y cada orden (hora, ángulos, botones, movimiento, arma), lo que el servidor cambió entre medias (empujones, teletransportes) y puntos de control de la posición. Va en `olympics/runs/<almacén>/<clave>/<id>.run`, binario, con versión y suma de comprobación, de 64 KB como mucho (unos 60 s de carrera; si es más larga se guarda el principio). En las pruebas de movimiento puro (`olyFairRules` con `resim`) el servidor **reproduce** el registro en este mapa con la misma física, en segundo plano, y comprueba que sale la misma carrera; si no, añade `resim_mismatch` (nunca la quita). En el log: `OlyReview: resim ok …` o `OlyReview: resim mismatch …`.
 
 ---
 

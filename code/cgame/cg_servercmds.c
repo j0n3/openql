@@ -795,6 +795,10 @@ void CG_ParsePmoveParams(void) {
     val = Info_ValueForKey(info, "pmove_SlickAccelSpeed");
     PM_SetSlickAccelSpeed(*val ? atof(val) : 0);
 
+    // O-53: fixed-step movement, as the server steps it (absent: off)
+    val = Info_ValueForKey(info, "pmove_fixed");
+    PM_SetFixedMsec(atoi(val) ? atoi(Info_ValueForKey(info, "pmove_msec")) : 0);
+
     val = Info_ValueForKey(info, "pmove_WalkAccel");
     if (*val) PM_SetWalkAccel(atof(val));
 

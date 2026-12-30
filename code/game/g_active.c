@@ -774,6 +774,7 @@ void ClientThink_real(gentity_t* ent) {
     pmove_t pm;
     int oldEventSequence;
     int msec;
+    int rawServerTime;
     usercmd_t* ucmd;
 
     client = ent->client;
@@ -783,6 +784,7 @@ void ClientThink_real(gentity_t* ent) {
     }
 
     ucmd = &ent->client->pers.cmd;
+    rawServerTime = ucmd->serverTime;
 
     if (ucmd->serverTime > level.time + 200) {
         ucmd->serverTime = level.time + 200;
@@ -790,6 +792,9 @@ void ClientThink_real(gentity_t* ent) {
     if (ucmd->serverTime < level.time - 1000) {
         ucmd->serverTime = level.time - 1000;
     }
+    // O-53: fixed-step movement moves to the grid point at or after the
+    // command (Pmove does the same, and so does the client's prediction)
+    ucmd->serverTime = PM_FixedTime(ucmd->serverTime);
 
     msec = ucmd->serverTime - client->ps.commandTime;
     if (msec < 1 && client->sess.spectatorState != SPECTATOR_FOLLOW) {
@@ -946,7 +951,9 @@ void ClientThink_real(gentity_t* ent) {
     pm.legacyBobCycle = client->pers.ioqlClient && g_ioqlVersion[ent->s.number] < IOQL_STEPS_VERSION;
     pm.hookEnemy = (client->hook && client->hook->enemy && client->hook->enemy->client != NULL);
 
+    OLY_PreMove(ent, &pm, rawServerTime);  // O-53: the run's input log and timing
     Pmove(&pm);
+    OLY_PostMove(ent);
 
     if (ent->client->ps.eventSequence != oldEventSequence) {
         ent->eventTime = level.time;

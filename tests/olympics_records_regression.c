@@ -11,6 +11,7 @@
 #include "../code/game/g_local.h"
 #include "../code/game/g_olympics_marks.h"
 #include "../code/game/g_olympics_physics.h"
+#include "../code/game/g_olympics_fair.h"
 #include "../code/cgame/cg_olympics.h"
 #undef NDEBUG  /* the checks below do real work */
 #include <assert.h>
@@ -277,7 +278,7 @@ static void TestPhysics(void) {
         }
     }
     // and the plasma gun's and the grenade's are in both presets
-    for (i = OLY_RULES_O26; i < OLY_NUM_RULES; i++) {
+    for (i = OLY_RULES_O26; i < OLY_NUM_RULES; i++) {  // and O-53's fixed steps
         if (!OLY_PhysicsValue(OLY_FindPhysics("vq3"), olyRuleCvars[i]) ||
             !OLY_PhysicsValue(OLY_FindPhysics("cpm"), olyRuleCvars[i])) {
             fprintf(stderr, "FAILED %s is not in both presets\n", olyRuleCvars[i]);
@@ -286,7 +287,13 @@ static void TestPhysics(void) {
     }
     CHECK("rules before O-35", OLY_RULES_LEGACY == 46 && !strcmp(olyRuleCvars[OLY_RULES_LEGACY - 1], "oly_strafeTime") &&
                                    OLY_RULES_O26 == 47 && !strcmp(olyRuleCvars[OLY_RULES_O26 - 1], "g_splashdamage_rl"));
-    CHECK("weapon rules", OLY_NUM_RULES == 58 && OLY_WeaponRule("g_knockback_pg_self") && OLY_WeaponRule("weapon_reload_gl") &&
+    // O-53: fixed 8 ms steps in both presets, and in the rules after the weapons
+    CHECK("fixed steps", OLY_NUM_RULES == 60 && OLY_RULES_O35 == 58 && !strcmp(olyRuleCvars[58], "pmove_fixed") &&
+                             !strcmp(olyRuleCvars[59], "pmove_msec") &&
+                             !strcmp(OLY_PhysicsValue(OLY_FindPhysics("vq3"), "pmove_fixed"), "1") &&
+                             !strcmp(OLY_PhysicsValue(OLY_FindPhysics("cpm"), "pmove_msec"), "8") &&
+                             !OLY_WeaponRule("pmove_fixed"));
+    CHECK("weapon rules", OLY_RULES_O35 == 58 && OLY_WeaponRule("g_knockback_pg_self") && OLY_WeaponRule("weapon_reload_gl") &&
                               !OLY_WeaponRule("g_splashdamage_rl") && !OLY_WeaponRule("pmove_AirControl") &&
                               !OLY_WeaponRule(NULL));
     // VQ3: Quake 3's plasma gun and grenade launcher; CPM: Quake Live's race factory
@@ -1367,6 +1374,84 @@ static qboolean SkipPlasmaKey(const char *key) {
     return !strncmp(key, "pctime@", 7);
 }
 
+
+// O-53: flagged marks are saved and ranked; an admin clears them (ok) or
+// sets them aside (reject), which moves them to the player's file's
+// rejected list, off the board, and back (restore). Nothing is deleted.
+static int rejectedSeen;
+
+static void CountRejected(int n, const char *key, const olyRecord_t *rec, void *ctx) {
+    (void)key;
+    (void)ctx;
+    rejectedSeen = n;
+    CHECK("rejected row", rec->score > 0 && rec->name[0]);
+}
+
+static void TestReview(void) {
+    static const char *K = "strafe@oly_stadium~0a0b0c0d#r1-cpm-0badc0de";
+    const uint64_t D = 76561198000000011ull, E = 76561198000000012ull, F = 76561198000000013ull;
+    const olyRecord_t *recs;
+    olyRecord_t rec;
+    char text[8192];
+    int pos, score;
+
+    // a flagged mark: saved, ranked first, flags on the board and in the file
+    CHECK("review flagged saved", OLYR_SubmitFlagged(OLY_POOL_VERIFIED, D, "Delta", K, 40000,
+                                                     OLYF_SPEED_OVER_BAND | OLYF_LAG_BURST, &pos) ==
+                                      (OLYR_NEW_PB | OLYR_NEW_RECORD) && pos == 0);
+    CHECK("review clean saved", OLYR_SubmitFlagged(OLY_POOL_VERIFIED, E, "Echo", K, 30000, 0, &pos) == OLYR_NEW_PB &&
+                                    pos == 1);
+    CHECK("review third", OLYR_SubmitFlagged(OLY_POOL_VERIFIED, F, "Foxtrot", K, 20000, OLYF_TEST, &pos) == OLYR_NEW_PB &&
+                              pos == 2);
+    CHECK("review board flags", OLYR_Board(OLY_POOL_VERIFIED, K, &recs) == 3 &&
+                                    recs[0].flags == (OLYF_SPEED_OVER_BAND | OLYF_LAG_BURST) && recs[1].flags == 0);
+    CHECK("review file flags", ReadFile("olympics/players/76561198000000011.json", text, sizeof(text)) > 0 &&
+                                   strstr(text, "\"speed_over_band\"") && strstr(text, "\"lag_burst\""));
+    // flags survive a map start (the boards come from the files)
+    OLYR_Init();
+    CHECK("review flags reloaded", OLYR_Board(OLY_POOL_VERIFIED, K, &recs) == 3 &&
+                                       recs[0].flags == (OLYF_SPEED_OVER_BAND | OLYF_LAG_BURST) && recs[2].flags == OLYF_TEST);
+    // the replay's verdict comes later: only on the same mark
+    CHECK("review add flags", OLYR_AddFlags(OLY_POOL_VERIFIED, E, K, 30000, OLYF_RESIM_MISMATCH) &&
+                                  OLYR_Board(OLY_POOL_VERIFIED, K, &recs) == 3 && recs[1].flags == OLYF_RESIM_MISMATCH);
+    CHECK("review add flags, other mark", !OLYR_AddFlags(OLY_POOL_VERIFIED, E, K, 31000, OLYF_TEST));
+    // ok: the review flags go, who made it stays
+    OLYR_AddFlags(OLY_POOL_VERIFIED, D, K, 40000, OLYF_UNVERIFIED);
+    CHECK("review ok", OLYR_ReviewOk(OLY_POOL_VERIFIED, K, 1, &rec) && rec.steamId == D &&
+                           OLYR_Board(OLY_POOL_VERIFIED, K, &recs) == 3 && recs[0].flags == OLYF_UNVERIFIED);
+    CHECK("review ok, no such rank", !OLYR_ReviewOk(OLY_POOL_VERIFIED, K, 4, &rec) &&
+                                         !OLYR_ReviewOk(OLY_POOL_VERIFIED, K, 0, &rec));
+    OLYR_Init();
+    CHECK("review ok kept", OLYR_Board(OLY_POOL_VERIFIED, K, &recs) == 3 && !(recs[0].flags & OLYF_REVIEW));
+    // reject: off the board, the next ones move up, the mark is in the file's rejected list
+    CHECK("review reject", OLYR_Reject(OLY_POOL_VERIFIED, K, 1, &rec) && rec.steamId == D && rec.score == 40000);
+    CHECK("review rejected off the board", OLYR_Board(OLY_POOL_VERIFIED, K, &recs) == 2 && recs[0].steamId == E &&
+                                               recs[1].steamId == F);
+    CHECK("review rejected, no PB", !OLYR_PersonalBest(OLY_POOL_VERIFIED, D, K, &score));
+    CHECK("review rejected in the file", ReadFile("olympics/players/76561198000000011.json", text, sizeof(text)) > 0 &&
+                                             strstr(text, "\"rejected\"") && strstr(text, "40000"));
+    rejectedSeen = 0;
+    CHECK("review list rejected", OLYR_ListRejected(OLY_POOL_VERIFIED, K, CountRejected, NULL) == 1 && rejectedSeen == 1);
+    CHECK("review list rejected, other key", OLYR_ListRejected(OLY_POOL_VERIFIED, LJ, NULL, NULL) == 0);
+    OLYR_Init();
+    CHECK("review rejected stays off", OLYR_Board(OLY_POOL_VERIFIED, K, &recs) == 2 && recs[0].steamId == E);
+    // a new mark from the same player while the old one is set aside
+    CHECK("review new PB", OLYR_SubmitFlagged(OLY_POOL_VERIFIED, D, "Delta", K, 25000, 0, &pos) == OLYR_NEW_PB &&
+                               pos == 1);
+    // restore: the set-aside mark beats it, so it comes back (and to the top)
+    CHECK("review restore", OLYR_Restore(OLY_POOL_VERIFIED, K, 1, &rec) == 1 && rec.score == 40000);
+    CHECK("review restored", OLYR_Board(OLY_POOL_VERIFIED, K, &recs) == 3 && recs[0].steamId == D &&
+                                 recs[0].score == 40000 && OLYR_PersonalBest(OLY_POOL_VERIFIED, D, K, &score) &&
+                                 score == 40000);
+    CHECK("review nothing left to restore", OLYR_Restore(OLY_POOL_VERIFIED, K, 1, &rec) == 0 &&
+                                                OLYR_ListRejected(OLY_POOL_VERIFIED, K, NULL, NULL) == 0);
+    // a mark set aside that the player has since beaten stays set aside
+    CHECK("review reject F", OLYR_Reject(OLY_POOL_VERIFIED, K, 3, &rec) && rec.steamId == F);
+    CHECK("review F better", OLYR_SubmitFlagged(OLY_POOL_VERIFIED, F, "Foxtrot", K, 35000, 0, &pos) == OLYR_NEW_PB);
+    CHECK("review restore beaten", OLYR_Restore(OLY_POOL_VERIFIED, K, 1, &rec) == -1 &&
+                                       OLYR_ListRejected(OLY_POOL_VERIFIED, K, NULL, NULL) == 1);
+}
+
 int main(void) {
     const uint64_t A = 76561198000000001ull, B = 76561198000000002ull, C = 76561198000000003ull;
     char text[8192];
@@ -2117,6 +2202,7 @@ int main(void) {
 
     TestMoveJumpRules();  // O-30
     TestTeamEvents();     // O-33
+    TestReview();         // O-53
 
     printf("olympics records: all checks passed (%s)\n", root);
     return 0;

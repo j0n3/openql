@@ -344,6 +344,13 @@ int main(void) {
         assert(CG_OlympicsParseBoard("1\\2\\8456\\Ann\\0\\0", &board));
         CG_OlympicsRecordLine(&board, &cur, buf, sizeof(buf));
         assert(!strcmp(buf, "Record 8.45 m  Ann^7 (unverified)"));
+        /* O-53: a flagged record is shown under review */
+        assert(CG_OlympicsParseBoard("1\\6\\8456\\Ann\\0\\0", &board));
+        CG_OlympicsRecordLine(&board, &cur, buf, sizeof(buf));
+        assert(!strcmp(buf, "Record 8.45 m  Ann^7 (unverified) ^3(under review)"));
+        assert(CG_OlympicsParseBoard("1\\4\\8456\\Ann\\0\\0", &board));
+        CG_OlympicsRecordLine(&board, &cur, buf, sizeof(buf));
+        assert(!strcmp(buf, "Record 8.45 m  Ann^7 ^3(under review)"));
         assert(CG_OlympicsParseBoard("1\\0\\-\\\\0\\0", &board));
         CG_OlympicsRecordLine(&board, &cur, buf, sizeof(buf));
         assert(!strcmp(buf, "No record yet"));

@@ -32,6 +32,8 @@ void OLY_ClientBegin(gentity_t *ent);
 void OLY_ClientSpawn(gentity_t *ent);
 void OLY_ClientDisconnect(gentity_t *ent);
 void OLY_ClientPostThink(gentity_t *ent);
+void OLY_PreMove(gentity_t *ent, pmove_t *pm, int rawServerTime);  // O-53: around the player's move (run logs)
+void OLY_PostMove(gentity_t *ent);
 void OLY_WeaponFired(gentity_t *ent);
 void OLY_ClientPushed(gentity_t *targ, gentity_t *inflictor, gentity_t *attacker);
 qboolean OLY_ClientCommand(gentity_t *ent, const char *cmd);
@@ -132,6 +134,7 @@ typedef struct {
     char name[MAX_NETNAME];
     int score;
     char date[24];  // "YYYY-MM-DD HH:MM:SS", local server time
+    int flags;      // O-53: OLYF_* (g_olympics_fair.h): who made it, and why it is under review
 } olyRecord_t;
 
 #define OLYR_TOP 10
@@ -157,6 +160,15 @@ void OLYR_AddMigration(const char *fromRules, const char *toRules, const char *l
                        qboolean (*skip)(const char *key));
 void OLYR_Init(void);
 int OLYR_Submit(olyPool_t pool, uint64_t steamId, const char *name, const char *key, int score);
+// O-53: marks with flags, and their review (oly_review)
+int OLYR_SubmitFlagged(olyPool_t pool, uint64_t steamId, const char *name, const char *key, int score, int markFlags,
+                       int *boardPos);
+qboolean OLYR_AddFlags(olyPool_t pool, uint64_t id, const char *key, int score, int flags);
+qboolean OLYR_ReviewOk(olyPool_t pool, const char *key, int rank, olyRecord_t *out);
+qboolean OLYR_Reject(olyPool_t pool, const char *key, int rank, olyRecord_t *out);
+int OLYR_ListRejected(olyPool_t pool, const char *key,
+                      void (*each)(int n, const char *key, const olyRecord_t *rec, void *ctx), void *ctx);
+int OLYR_Restore(olyPool_t pool, const char *key, int n, olyRecord_t *out);
 void OLYR_RoundResult(olyPool_t pool, uint64_t steamId, const char *name, const char *key, int attempts,
                       olyMedal_t medal);
 qboolean OLYR_PersonalBest(olyPool_t pool, uint64_t steamId, const char *key, int *score);

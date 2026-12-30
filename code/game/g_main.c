@@ -468,6 +468,8 @@ vmCvar_t pmove_DoubleJump;
 vmCvar_t pmove_CrouchSlide;
 vmCvar_t pmove_SlickAccel;
 vmCvar_t pmove_SlickAccelSpeed;
+vmCvar_t pmove_fixed;  // O-53: fixed-step movement (Olympics presets set it)
+vmCvar_t pmove_msec;
 vmCvar_t pmove_VelocityGH;
 
 static qboolean pmoveInfoDirty = qtrue;
@@ -547,6 +549,7 @@ static void OnChangedPmoveDoubleJump(void)             { PM_SetDoubleJump(pmove_
 static void OnChangedPmoveCrouchSlide(void)            { PM_SetCrouchSlide(pmove_CrouchSlide.integer); pmoveInfoDirty = qtrue; }
 static void OnChangedPmoveSlickAccel(void)             { PM_SetSlickAccel(pmove_SlickAccel.value); pmoveInfoDirty = qtrue; }
 static void OnChangedPmoveSlickAccelSpeed(void)        { PM_SetSlickAccelSpeed(pmove_SlickAccelSpeed.value); pmoveInfoDirty = qtrue; }
+static void OnChangedPmoveFixed(void)                  { PM_SetFixedMsec(pmove_fixed.integer ? pmove_msec.integer : 0); pmoveInfoDirty = qtrue; }
 static void OnChangedPmoveVelocityGH(void)             { PM_SetVelocityGH(pmove_VelocityGH.value); pmoveInfoDirty = qtrue; }
 
 static void OnChangedWeaponReloadMG(void)   { BG_SetWeaponReload(WP_MACHINEGUN, weapon_reload_mg.integer); }
@@ -812,6 +815,8 @@ static cvarTable_t gameCvarTable[] = {
     // O-44b: a slide floor's acceleration (bg_pmove.c pm_slickAccel); 0: Quake Live's slick
     {&pmove_SlickAccel, "pmove_SlickAccel", "0", CVAR_GAMERULE | CVAR_GAMERULE_PMOVE, 0, OnChangedPmoveSlickAccel},
     {&pmove_SlickAccelSpeed, "pmove_SlickAccelSpeed", "0", CVAR_GAMERULE | CVAR_GAMERULE_PMOVE, 0, OnChangedPmoveSlickAccelSpeed},
+    {&pmove_fixed, "pmove_fixed", "0", CVAR_GAMERULE | CVAR_GAMERULE_PMOVE, 0, OnChangedPmoveFixed},
+    {&pmove_msec, "pmove_msec", "8", CVAR_GAMERULE | CVAR_GAMERULE_PMOVE, 0, OnChangedPmoveFixed},
     {&pmove_VelocityGH, "pmove_velocity_gh", "800", CVAR_GAMERULE | CVAR_GAMERULE_REPL | CVAR_GAMERULE_PMOVE, 0, OnChangedPmoveVelocityGH},
 
     {&g_forceDmgThroughSurface, "g_forceDmgThroughSurface", "0", CVAR_GAMERULE, 0, NULL},
@@ -1457,6 +1462,8 @@ static const replicatedCvar_t pmoveInfoCvars[] = {
     {"pmove_RampJumpScale", &pmove_RampJumpScale},
     {"pmove_SlickAccel", &pmove_SlickAccel},
     {"pmove_SlickAccelSpeed", &pmove_SlickAccelSpeed},
+    {"pmove_fixed", &pmove_fixed},
+    {"pmove_msec", &pmove_msec},
     {"pmove_StepHeight", &pmove_StepHeight},
     {"pmove_StepJump", &pmove_StepJump},
     {"pmove_StepJumpVelocity", &pmove_StepJumpVelocity},

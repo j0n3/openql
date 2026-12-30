@@ -13,6 +13,7 @@
 #include "g_olympics.h"
 #include "g_olympics_json.h"
 #include "g_olympics_physics.h"
+#include "g_olympics_fair.h"
 
 #define OLYR_MAX_PB       128
 #define OLYR_MAX_BOARDS   128
@@ -24,6 +25,7 @@ typedef struct {
     int score;
     char date[24];
     int attempts;
+    int flags;  // O-53: OLYF_* (g_olympics_fair.h); saved as their names
 } olyPB_t;
 
 typedef struct {
@@ -32,6 +34,8 @@ typedef struct {
     int numPB;
     olyPB_t pb[OLYR_MAX_PB];
     int gold, silver, bronze;
+    int numRejected;  // O-53: marks an admin set aside (oly_review reject), oldest first
+    olyPB_t rejected[OLYRV_MAX_REJECTED];
 } olyPlayerFile_t;
 
 typedef struct {
@@ -131,6 +135,33 @@ static void OLYR_ClearFile(olyPlayerFile_t *pf, uint64_t steamId) {
     pf->steamId = steamId;
 }
 
+// O-53: a mark's flags from their names (unknown names are left out).
+static int OLYR_ReadFlags(int node) {
+    int c, flags = 0;
+
+    if (node < 0 || ojNodes[node].type != OJ_ARRAY) {
+        return 0;
+    }
+    for (c = ojNodes[node].child; c >= 0; c = ojNodes[c].next) {
+        if (ojNodes[c].type == OJ_STRING && ojNodes[c].str) {
+            flags |= OLYF_FlagByName(ojNodes[c].str);
+        }
+    }
+    return flags;
+}
+
+static jnode_t *OLYR_FlagsNode(int flags) {
+    jnode_t *arr = J_Array();
+    int i;
+
+    for (i = 0; i < OLYF_NUM; i++) {
+        if (flags & (1 << i)) {
+            J_PushString(arr, olyFlagNames[i]);
+        }
+    }
+    return arr;
+}
+
 // Reads a player file by path; pf is left empty unless it returns OLYR_FILE_OK.
 static olyFileStatus_t OLYR_LoadPath(const char *path, uint64_t steamId, olyPlayerFile_t *pf) {
     fileHandle_t f;
@@ -175,6 +206,25 @@ static olyFileStatus_t OLYR_LoadPath(const char *path, uint64_t steamId, olyPlay
             pb->score = OJ_Int(c, "score", OLY_NO_SCORE);
             Q_strncpyz(pb->date, OJ_Str(c, "date", ""), sizeof(pb->date));
             pb->attempts = OJ_Int(c, "attempts", 0);
+            pb->flags = OLYR_ReadFlags(OJ_Get(c, "flags"));
+        }
+    }
+    // O-53: the marks set aside, each with its key
+    pbs = OJ_Get(root, "rejected");
+    if (pbs >= 0 && ojNodes[pbs].type == OJ_ARRAY) {
+        for (c = ojNodes[pbs].child; c >= 0 && pf->numRejected < OLYRV_MAX_REJECTED; c = ojNodes[c].next) {
+            olyPB_t *pb;
+            const char *key = OJ_Str(c, "key", "");
+
+            if (ojNodes[c].type != OJ_OBJECT || !key[0] || OJ_Get(c, "score") < 0) {
+                continue;
+            }
+            pb = &pf->rejected[pf->numRejected++];
+            Q_strncpyz(pb->key, key, sizeof(pb->key));
+            pb->score = OJ_Int(c, "score", OLY_NO_SCORE);
+            Q_strncpyz(pb->date, OJ_Str(c, "date", ""), sizeof(pb->date));
+            pb->attempts = OJ_Int(c, "attempts", 0);
+            pb->flags = OLYR_ReadFlags(OJ_Get(c, "flags"));
         }
     }
 
@@ -231,9 +281,27 @@ static void OLYR_Save(olyPool_t pool, const olyPlayerFile_t *pf) {
         J_SetInt(pb, "score", pf->pb[i].score);
         J_SetString(pb, "date", pf->pb[i].date);
         J_SetInt(pb, "attempts", pf->pb[i].attempts);
+        if (pf->pb[i].flags) {
+            J_SetNode(pb, "flags", OLYR_FlagsNode(pf->pb[i].flags));
+        }
         J_SetNode(pbs, pf->pb[i].key, pb);
     }
     J_SetNode(root, "pb", pbs);
+    if (pf->numRejected) {
+        jnode_t *rej = J_Array();
+
+        for (i = 0; i < pf->numRejected; i++) {
+            jnode_t *m = J_Object();
+
+            J_SetString(m, "key", pf->rejected[i].key);
+            J_SetInt(m, "score", pf->rejected[i].score);
+            J_SetString(m, "date", pf->rejected[i].date);
+            J_SetInt(m, "attempts", pf->rejected[i].attempts);
+            J_SetNode(m, "flags", OLYR_FlagsNode(pf->rejected[i].flags));
+            J_Push(rej, m);
+        }
+        J_SetNode(root, "rejected", rej);
+    }
     medals = J_Object();
     J_SetInt(medals, "gold", pf->gold);
     J_SetInt(medals, "silver", pf->silver);
@@ -297,7 +365,7 @@ static olyBoard_t *OLYR_FindBoard(olyPool_t pool, const char *key, qboolean crea
 
 // Returns the 0-based position the mark took on the board, or -1.
 static int OLYR_BoardInsert(olyPool_t pool, const char *key, uint64_t steamId, const char *name, int score,
-                            const char *date) {
+                            const char *date, int flags) {
     olyBoard_t *b = OLYR_FindBoard(pool, key, qtrue);
     int i, pos;
 
@@ -335,6 +403,7 @@ static int OLYR_BoardInsert(olyPool_t pool, const char *key, uint64_t steamId, c
     Q_strncpyz(b->rec[pos].name, name, sizeof(b->rec[pos].name));
     b->rec[pos].score = score;
     Q_strncpyz(b->rec[pos].date, date, sizeof(b->rec[pos].date));
+    b->rec[pos].flags = flags;
     b->count++;
     return pos;
 }
@@ -432,7 +501,7 @@ static void OLYR_RebuildPool(olyPool_t pool) {
             players++;
             for (j = 0; j < olyFile.numPB; j++) {
                 OLYR_BoardInsert(pool, olyFile.pb[j].key, olyFile.steamId, olyFile.lastName,
-                                 olyFile.pb[j].score, olyFile.pb[j].date);
+                                 olyFile.pb[j].score, olyFile.pb[j].date, olyFile.pb[j].flags);
             }
         }
         name += nameLen + 1;
@@ -468,11 +537,21 @@ Public API
 */
 
 int OLYR_Submit(olyPool_t pool, uint64_t steamId, const char *name, const char *key, int score) {
+    return OLYR_SubmitFlagged(pool, steamId, name, key, score, 0, NULL);
+}
+
+// O-53: the same with the mark's flags (OLYF_*), and where it went on the
+// board (*boardPos, 0-based, or -1).
+int OLYR_SubmitFlagged(olyPool_t pool, uint64_t steamId, const char *name, const char *key, int score, int markFlags,
+                       int *boardPos) {
     olyPB_t *pb;
     int flags = 0;
     int pos;
     char now[24];
 
+    if (boardPos) {
+        *boardPos = -1;
+    }
     if (!steamId || score == OLY_NO_SCORE) {
         return 0;
     }
@@ -491,13 +570,17 @@ int OLYR_Submit(olyPool_t pool, uint64_t steamId, const char *name, const char *
 
     OLYR_Now(now, sizeof(now));
     pb->score = score;
+    pb->flags = markFlags;
     Q_strncpyz(pb->date, now, sizeof(pb->date));
     OLYR_Save(pool, &olyFile);
     flags |= OLYR_NEW_PB;
 
-    pos = OLYR_BoardInsert(pool, key, steamId, name, score, now);
+    pos = OLYR_BoardInsert(pool, key, steamId, name, score, now, markFlags);
     if (pos == 0) {
         flags |= OLYR_NEW_RECORD;
+    }
+    if (boardPos) {
+        *boardPos = pos;
     }
     return flags;
 }
@@ -589,4 +672,192 @@ void OLYR_PrintPersonalBests(gentity_t *ent, olyPool_t pool, uint64_t steamId, c
     if (!shown) {
         trap_SendServerCommand(clientNum, "print \"  (none)\n\"");
     }
+}
+
+/*
+==============================================================================
+O-53: review. Flags of a saved mark, and marks set aside by an admin
+(oly_review). Nothing here deletes a mark: a rejected mark moves to the
+player file's "rejected" list and can come back (OLYR_Restore).
+==============================================================================
+*/
+
+// The board row at rank (1-based), or NULL.
+static olyRecord_t *OLYR_BoardRow(olyPool_t pool, const char *key, int rank) {
+    olyBoard_t *b = OLYR_FindBoard(pool, key, qfalse);
+
+    if (!b || rank < 1 || rank > b->count) {
+        return NULL;
+    }
+    return &b->rec[rank - 1];
+}
+
+static void OLYR_SetBoardFlags(olyPool_t pool, const char *key, uint64_t id, int flags) {
+    olyBoard_t *b = OLYR_FindBoard(pool, key, qfalse);
+    int i;
+
+    for (i = 0; b && i < b->count; i++) {
+        if (b->rec[i].steamId == id) {
+            b->rec[i].flags = flags;
+        }
+    }
+}
+
+// More flags on a saved mark (the replay's verdict comes after the save):
+// only while the player's personal best is still that mark.
+qboolean OLYR_AddFlags(olyPool_t pool, uint64_t id, const char *key, int score, int flags) {
+    olyPB_t *pb;
+
+    if (!id || OLYR_Load(pool, id, &olyFile) != OLYR_FILE_OK) {
+        return qfalse;
+    }
+    pb = OLYR_FindPB(&olyFile, key, qfalse);
+    if (!pb || pb->score != score) {
+        return qfalse;
+    }
+    pb->flags |= flags;
+    OLYR_Save(pool, &olyFile);
+    OLYR_SetBoardFlags(pool, key, id, pb->flags);
+    return qtrue;
+}
+
+// oly_review ok: the mark at rank loses its review flags (who made it stays).
+qboolean OLYR_ReviewOk(olyPool_t pool, const char *key, int rank, olyRecord_t *out) {
+    olyRecord_t *row = OLYR_BoardRow(pool, key, rank);
+    olyPB_t *pb;
+
+    if (!row || OLYR_Load(pool, row->steamId, &olyFile) != OLYR_FILE_OK) {
+        return qfalse;
+    }
+    pb = OLYR_FindPB(&olyFile, key, qfalse);
+    if (!pb || pb->score != row->score) {
+        return qfalse;
+    }
+    *out = *row;
+    pb->flags &= ~OLYF_REVIEW;
+    OLYR_Save(pool, &olyFile);
+    row->flags = pb->flags;
+    return qtrue;
+}
+
+// oly_review reject: the mark at rank moves to the player's rejected list;
+// the board is built again from the files (the next mark moves up).
+qboolean OLYR_Reject(olyPool_t pool, const char *key, int rank, olyRecord_t *out) {
+    olyRecord_t *row = OLYR_BoardRow(pool, key, rank);
+    olyPB_t *pb;
+    int i;
+
+    if (!row || OLYR_Load(pool, row->steamId, &olyFile) != OLYR_FILE_OK) {
+        return qfalse;
+    }
+    pb = OLYR_FindPB(&olyFile, key, qfalse);
+    if (!pb || pb->score != row->score) {
+        return qfalse;
+    }
+    *out = *row;
+    if (olyFile.numRejected == OLYRV_MAX_REJECTED) {
+        // the oldest one goes: the list keeps the last OLYRV_MAX_REJECTED
+        memmove(&olyFile.rejected[0], &olyFile.rejected[1], (OLYRV_MAX_REJECTED - 1) * sizeof(olyPB_t));
+        olyFile.numRejected--;
+    }
+    olyFile.rejected[olyFile.numRejected++] = *pb;
+    i = (int)(pb - olyFile.pb);
+    memmove(&olyFile.pb[i], &olyFile.pb[i + 1], (olyFile.numPB - i - 1) * sizeof(olyPB_t));
+    olyFile.numPB--;
+    OLYR_Save(pool, &olyFile);
+    OLYR_RebuildPool(pool);
+    return qtrue;
+}
+
+// The rejected marks of a pool (of key, or all with key NULL), in file
+// order: n counts from 1 per key, as OLYR_Restore takes it. Returns how many.
+int OLYR_ListRejected(olyPool_t pool, const char *key, void (*each)(int n, const char *key, const olyRecord_t *rec,
+                                                                     void *ctx),
+                      void *ctx) {
+    static char list[OLYR_LIST_MAX];
+    char *name;
+    int numFiles, i, j, n = 0;
+
+    numFiles = trap_FS_GetFileList(OLYR_Dir(pool), ".json", list, sizeof(list));
+    name = list;
+    for (i = 0; i < numFiles; i++) {
+        int nameLen = (int)strlen(name);
+        uint64_t id = OLYR_IdFromFileName(pool, name);
+
+        if (id && OLYR_Load(pool, id, &olyFile) == OLYR_FILE_OK) {
+            for (j = 0; j < olyFile.numRejected; j++) {
+                olyRecord_t rec;
+
+                if (key && strcmp(key, olyFile.rejected[j].key)) {
+                    continue;
+                }
+                n++;
+                Com_Memset(&rec, 0, sizeof(rec));
+                rec.steamId = id;
+                Q_strncpyz(rec.name, olyFile.lastName, sizeof(rec.name));
+                rec.score = olyFile.rejected[j].score;
+                Q_strncpyz(rec.date, olyFile.rejected[j].date, sizeof(rec.date));
+                rec.flags = olyFile.rejected[j].flags;
+                if (each) {
+                    each(n, olyFile.rejected[j].key, &rec, ctx);
+                }
+            }
+        }
+        name += nameLen + 1;
+    }
+    return n;
+}
+
+// oly_review restore: the n-th rejected mark of key (OLYR_ListRejected's n)
+// becomes the player's personal best again, unless a better one is there
+// now. 1: restored; 0: no such mark; -1: the player's PB beats it (left in
+// the list).
+int OLYR_Restore(olyPool_t pool, const char *key, int n, olyRecord_t *out) {
+    static char list[OLYR_LIST_MAX];
+    char *name;
+    int numFiles, i, j, seen = 0;
+
+    numFiles = trap_FS_GetFileList(OLYR_Dir(pool), ".json", list, sizeof(list));
+    name = list;
+    for (i = 0; i < numFiles; i++) {
+        int nameLen = (int)strlen(name);
+        uint64_t id = OLYR_IdFromFileName(pool, name);
+
+        if (id && OLYR_Load(pool, id, &olyFile) == OLYR_FILE_OK) {
+            for (j = 0; j < olyFile.numRejected; j++) {
+                olyPB_t mark, *pb;
+
+                if (strcmp(key, olyFile.rejected[j].key) || ++seen != n) {
+                    continue;
+                }
+                mark = olyFile.rejected[j];
+                Com_Memset(out, 0, sizeof(*out));
+                out->steamId = id;
+                Q_strncpyz(out->name, olyFile.lastName, sizeof(out->name));
+                out->score = mark.score;
+                Q_strncpyz(out->date, mark.date, sizeof(out->date));
+                out->flags = mark.flags;
+                pb = OLYR_FindPB(&olyFile, key, qfalse);
+                if (pb && !OLYR_Better(key, mark.score, pb->score)) {
+                    return -1;
+                }
+                if (!pb) {
+                    pb = OLYR_FindPB(&olyFile, key, qtrue);
+                    if (!pb) {
+                        return 0;
+                    }
+                }
+                mark.attempts += pb->attempts;
+                *pb = mark;
+                memmove(&olyFile.rejected[j], &olyFile.rejected[j + 1],
+                        (olyFile.numRejected - j - 1) * sizeof(olyPB_t));
+                olyFile.numRejected--;
+                OLYR_Save(pool, &olyFile);
+                OLYR_RebuildPool(pool);
+                return 1;
+            }
+        }
+        name += nameLen + 1;
+    }
+    return 0;
 }

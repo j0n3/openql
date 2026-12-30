@@ -115,6 +115,15 @@ static int OLY_RoundTime(const olyEvent_t *ev) {
     return ev->roundTime > 0 ? ev->roundTime : oly_roundTime.integer;
 }
 
+// O-53: the events in table order (oly_review walks them)
+int OLY_NumEvents(void) {
+    return olyNumEvents;
+}
+
+const olyEvent_t *OLY_EventAt(int i) {
+    return i >= 0 && i < olyNumEvents ? olyEvents[i] : NULL;
+}
+
 const olyEvent_t *OLY_FindEvent(const char *name) {
     int i;
 
@@ -676,6 +685,17 @@ void OLY_Foul(gentity_t *ent, olyClient_t *oc, const char *reason) {
 // when they are not saved. A client with no Steam id is keyed by its cl_guid.
 static int OLY_ClientStore(int clientNum, uint64_t steamId, uint64_t *id) {
     *id = steamId;
+    if (oly_testMarks.integer && (g_entities[clientNum].r.svFlags & SVF_BOT)) {
+        // O-53, tests only: a bot's marks go to the guid pool, keyed by its name
+        const char *n = g_entities[clientNum].client->pers.netname;
+        uint64_t h = 1469598103934665603ULL;
+
+        for (; *n; n++) {
+            h = (h ^ (unsigned char)*n) * 1099511628211ULL;
+        }
+        *id = h | 1;
+        return OLY_POOL_GUID;
+    }
     if (g_cheats.integer || (g_entities[clientNum].r.svFlags & SVF_BOT)) {
         return -1;  // bots: no records, no personal bests, no medals
     }
@@ -777,6 +797,13 @@ void OLY_AnnounceJump(gentity_t *ent, const char *what, int score, const char *f
     OLY_ChatLines(line);
 }
 
+// O-53: whether the verified board's record is at least as good as score.
+static qboolean OLY_VerifiedBeats(int score) {
+    const olyRecord_t *recs;
+
+    return OLYR_Board(OLY_POOL_VERIFIED, oly.key, &recs) > 0 && !OLY_Better(score, recs[0].score);
+}
+
 // A measured mark. In practice it is only shown; in competition it becomes
 // the player's round best if it beats it, and is saved as a personal best
 // and server record where it qualifies. newAttempt: count it as an attempt.
@@ -789,7 +816,7 @@ int OLY_RecordMark(gentity_t *ent, olyClient_t *oc, int score, qboolean newAttem
     olyEntry_t *e;
     const char *name = oly.event->name;
     char msg[512];
-    int pool, pb, flags = 0;
+    int pool, pb, flags = 0, markFlags = 0;
 
     if (!OLY_Live() || score == OLY_NO_SCORE) {
         return 0;
@@ -842,7 +869,23 @@ int OLY_RecordMark(gentity_t *ent, olyClient_t *oc, int score, qboolean newAttem
         e->pool = (olyPool_t)pool;
         e->recordId = id;
         if (!oly.event->noRecords) {
-            flags = OLYR_Submit((olyPool_t)pool, id, cl->pers.netname, oly.key, score);
+            int pos;
+
+            // O-53: flagged marks are saved and ranked like any other; the
+            // flags only ask an admin to look (oly_review)
+            markFlags = OLYF_MarkFlags(clientNum, (olyPool_t)pool, score,
+                                       oly.hasStation && oly.station.mark.set ? OLY_StationLength(&oly.station) : 0);
+            flags = OLYR_SubmitFlagged((olyPool_t)pool, id, cl->pers.netname, oly.key, score, markFlags, &pos);
+            if (flags & OLYR_NEW_PB) {
+                char list[256];
+
+                OLYF_FlagList(markFlags, qfalse, list, sizeof(list));
+                G_LogPrintf("OlyReview: saved %s %s %d %s^7 rank %d flags %s\n", oly.key, olyPoolWords[pool], score,
+                            cl->pers.netname, pos + 1, (markFlags & OLYF_REVIEW) ? list : "-");
+                if (pos >= 0 || (markFlags & OLYF_REVIEW)) {
+                    OLYF_SaveRun(clientNum, (olyPool_t)pool, id, oly.key, score, markFlags);
+                }
+            }
         }
         if (pool == OLY_POOL_GUID) {
             flags &= ~OLYR_NEW_RECORD;  // no Steam id: personal bests only
@@ -852,12 +895,20 @@ int OLY_RecordMark(gentity_t *ent, olyClient_t *oc, int score, qboolean newAttem
         OLY_Print(clientNum, va("^3Olympics:^7 %s", OLY_StoreProblem(steamId)));
     }
 
-    if (flags & OLYR_NEW_RECORD) {
-        Q_strcat(msg, sizeof(msg), "\n^2NEW SERVER RECORD!");
-        G_LogPrintf("Olympics: record %s %s %d %s\n", oly.key,
-                    pool == OLY_POOL_UNVERIFIED ? "unverified" : "verified", score, cl->pers.netname);
-        OLY_ChatLines(va("^2New server record%s!^7 %s^7: %s in %s", pool == OLY_POOL_UNVERIFIED ? " (unverified)" : "",
-                         cl->pers.netname, OLY_FormatScore(name, score), oly.event->title));
+    if ((flags & OLYR_NEW_RECORD) && pool == OLY_POOL_UNVERIFIED && OLY_VerifiedBeats(score)) {
+        // O-53: the server record is the verified one: an unverified mark
+        // behind it is the best of its own board, not a server record
+        Q_strcat(msg, sizeof(msg), "\n^2NEW PB!^7 (best unverified)");
+        G_LogPrintf("Olympics: unverified best %s %d %s\n", oly.key, score, cl->pers.netname);
+        OLY_Announce(clientNum, "new_pb");
+    } else if (flags & OLYR_NEW_RECORD) {
+        const char *review = (markFlags & OLYF_REVIEW) ? " (pending review)" : "";
+
+        Q_strcat(msg, sizeof(msg), va("\n^2NEW SERVER RECORD!%s", review));
+        G_LogPrintf("Olympics: record %s %s %d %s%s\n", oly.key,
+                    pool == OLY_POOL_UNVERIFIED ? "unverified" : "verified", score, cl->pers.netname, review);
+        OLY_ChatLines(va("^2New server record%s%s!^7 %s^7: %s in %s", pool == OLY_POOL_UNVERIFIED ? " (unverified)" : "",
+                         review, cl->pers.netname, OLY_FormatScore(name, score), oly.event->title));
         OLY_Announce(-1, "new_record");
     } else if (flags & OLYR_NEW_PB) {
         Q_strcat(msg, sizeof(msg), "\n^2NEW PB!");
@@ -1114,6 +1165,7 @@ void OLY_ClientDisconnect(gentity_t *ent) {
     OLY_ClearLandMark(&olyClients[clientNum]);
     OLY_TargetsClear(clientNum);
     OLY_ViewClientGone(ent);  // O-39: the slot is shown again before someone else takes it
+    OLYF_ClientGone(clientNum);  // O-53: the run log
     Com_Memset(&olyClients[clientNum], 0, sizeof(olyClients[clientNum]));
 }
 
@@ -1396,8 +1448,8 @@ static void OLY_IntroMessage(int clientNum) {
     }
     count = OLYR_Board(OLY_POOL_VERIFIED, oly.key, &recs);
     if (count) {
-        Q_strcat(msg, sizeof(msg), va("\nRecord: %s (%s^7)", OLY_FormatScore(oly.event->name, recs[0].score),
-                                      recs[0].name));
+        Q_strcat(msg, sizeof(msg), va("\nRecord: %s (%s^7)%s", OLY_FormatScore(oly.event->name, recs[0].score),
+                                      recs[0].name, (recs[0].flags & OLYF_REVIEW) ? " ^3under review" : ""));
     } else {
         Q_strcat(msg, sizeof(msg), "\nNo record yet");
     }
@@ -1976,7 +2028,10 @@ static void OLY_EndRound(qboolean complete) {
                 e->pool = (olyPool_t)pool;
                 e->recordId = id;
                 if (!oly.event->noRecords) {
-                    OLYR_Submit(e->pool, e->recordId, e->name, oly.key, e->score);
+                    // O-53: the run is long gone: only who made it is flagged
+                    OLYR_SubmitFlagged(e->pool, e->recordId, e->name, oly.key, e->score,
+                                       e->pool == OLY_POOL_UNVERIFIED ? OLYF_UNVERIFIED :
+                                       e->pool == OLY_POOL_GUID ? OLYF_GUID : 0, NULL);
                 }
             }
         }
@@ -2260,17 +2315,19 @@ static int OLY_BoardPB(int clientNum, int mark) {
 
 // The server record of this round's event: the verified one, or else the
 // best unverified one (a LAN server without Steam has only those).
-static int OLY_BoardRecord(const char **name, qboolean *unverified) {
+static int OLY_BoardRecord(const char **name, qboolean *unverified, qboolean *review) {
     const olyRecord_t *recs;
     int pool, best = OLY_NO_SCORE;
 
     *name = "";
     *unverified = qfalse;
+    *review = qfalse;
     if (!oly.event || oly.event->noRecords || !oly.key[0]) {
         return OLY_NO_SCORE;
     }
     if (OLYR_Board(OLY_POOL_VERIFIED, oly.key, &recs) > 0) {
         *name = recs[0].name;
+        *review = (recs[0].flags & OLYF_REVIEW) != 0;  // O-53
         return recs[0].score;
     }
     for (pool = 0; pool < OLY_NUM_POOLS; pool++) {
@@ -2279,6 +2336,7 @@ static int OLY_BoardRecord(const char **name, qboolean *unverified) {
             best = recs[0].score;
             *name = recs[0].name;
             *unverified = qtrue;
+            *review = (recs[0].flags & OLYF_REVIEW) != 0;
         }
     }
     return best;
@@ -2294,7 +2352,7 @@ static qboolean OLY_BuildBoard(char *board, int size) {
     int order[OLY_BOARD_MAX_ROWS * 4], medalOf[OLY_BOARD_MAX_ROWS * 4];
     const olyPointsRow_t *legRow = NULL;
     const char *recName;
-    qboolean unverified, anyTeam = qfalse;
+    qboolean unverified, review, anyTeam = qfalse;
     int i, j, k, n = 0, legs = 0, curLeg = 0, ranked = 0, record, max = (int)ARRAY_LEN(cands);
 
     board[0] = '\0';
@@ -2429,8 +2487,9 @@ static qboolean OLY_BuildBoard(char *board, int size) {
             medals[order[i]] = medalOf[i];
         }
     }
-    record = OLY_BoardRecord(&recName, &unverified);
-    OLY_FormatBoardHeader(board, size, (anyTeam ? OLY_BOARD_TEAMS : 0) | (unverified ? OLY_BOARD_UNVERIFIED : 0),
+    record = OLY_BoardRecord(&recName, &unverified, &review);
+    OLY_FormatBoardHeader(board, size, (anyTeam ? OLY_BOARD_TEAMS : 0) | (unverified ? OLY_BOARD_UNVERIFIED : 0) |
+                                           (review ? OLY_BOARD_REVIEW : 0),
                           record, recName, legs, curLeg);
     for (i = 0; i < n && i < OLY_BOARD_MAX_ROWS; i++) {
         const olyBoardCand_t *c = &cands[i];
@@ -2546,6 +2605,7 @@ static void OLY_UpdateCvars(void) {
     for (i = 0; i < (int)ARRAY_LEN(olyCvars); i++) {
         trap_Cvar_Update(olyCvars[i].vmCvar);
     }
+    OLYF_UpdateCvars();
 }
 
 void OLY_RunFrame(void) {
@@ -2559,6 +2619,7 @@ void OLY_RunFrame(void) {
     OLY_TargetsRunFrame();
     OLY_PublishCur();
     OLY_PublishEvents();
+    OLYF_RunFrame();  // O-53: run logs being replayed
 }
 
 /*
@@ -2574,6 +2635,7 @@ void OLY_RegisterCvars(void) {
         trap_Cvar_Register(olyCvars[i].vmCvar, olyCvars[i].name, olyCvars[i].def, olyCvars[i].flags);
     }
     OLYP_RegisterCvars();
+    OLYF_RegisterCvars();
 }
 
 // O-28: every event explains itself and has its station. Text problems are
@@ -2628,6 +2690,7 @@ void OLY_Init(void) {
     Com_Memset(olyClients, 0, sizeof(olyClients));
     olyRoundSettings = NULL;  // O-39: a new map starts with nothing applied
     OLY_ViewReset();
+    OLYF_Init();  // O-53
     OLY_JoinEvents();
     // a map_restart keeps the configstrings: start from no event
     olyCurSent[0] = '\0';
@@ -2701,14 +2764,7 @@ static void OLY_Cmd_Top(gentity_t *ent) {
     if (!ev) {
         ev = olyEvents[0];
     }
-    if (ev == oly.event && oly.phase != OLY_PHASE_IDLE) {
-        Q_strncpyz(key, oly.key, sizeof(key));
-    } else {
-        qboolean raceCourse;
-        const olyStation_t *st = OLY_EventStation(ev, &raceCourse);
-
-        OLY_BuildKey(ev, st, raceCourse, key, sizeof(key));
-    }
+    OLY_EventKeyNow(ev, key, sizeof(key));
     for (pool = 0; pool < OLY_NUM_POOLS; pool++) {
         count = OLYR_Board((olyPool_t)pool, key, &recs);
         if (pool != OLY_POOL_VERIFIED && !count) {
@@ -2721,9 +2777,23 @@ static void OLY_Cmd_Top(gentity_t *ent) {
             OLY_Print(clientNum, "  (no marks yet)");
         }
         for (i = 0; i < count; i++) {
-            OLY_Print(clientNum, va("  %2d. %s^7  %s  %.10s", i + 1, recs[i].name,
-                                    OLY_FormatScore(ev->name, recs[i].score), recs[i].date));
+            OLY_Print(clientNum, va("  %2d. %s^7  %s  %.10s%s", i + 1, recs[i].name,
+                                    OLY_FormatScore(ev->name, recs[i].score), recs[i].date,
+                                    (recs[i].flags & OLYF_REVIEW) ? "  ^3(under review)" : ""));
         }
+    }
+}
+
+// The key of an event's marks on this map: the round's, or as the event
+// would be played here now (O-53: oly_review uses it too).
+void OLY_EventKeyNow(const olyEvent_t *ev, char *key, int size) {
+    if (ev == oly.event && oly.phase != OLY_PHASE_IDLE) {
+        Q_strncpyz(key, oly.key, size);
+    } else {
+        qboolean raceCourse;
+        const olyStation_t *st = OLY_EventStation(ev, &raceCourse);
+
+        OLY_BuildKey(ev, st, raceCourse, key, size);
     }
 }
 
@@ -3057,7 +3127,8 @@ static void OLY_Cmd_Login(gentity_t *ent) {
 
 static const char *const olyHelp =
     "Olympics commands: oly_top [event], oly_pb [event], oly_rules [event], oly_reset, oly_stations, oly_help. "
-    "Admins: oly_event [name], oly_next, oly_place, oly_remove, oly_save; oly_login <password> to become one.";
+    "Admins: oly_event [name], oly_next, oly_place, oly_remove, oly_save, oly_review; oly_login <password> to become "
+    "one.";
 
 qboolean OLY_ClientCommand(gentity_t *ent, const char *cmd) {
     if (Q_stricmpn(cmd, "oly_", 4)) {
@@ -3106,6 +3177,15 @@ qboolean OLY_ClientCommand(gentity_t *ent, const char *cmd) {
         }
     } else if (!Q_stricmp(cmd, "oly_login")) {
         OLY_Cmd_Login(ent);
+    } else if (!Q_stricmp(cmd, "oly_review")) {
+        // O-53: flagged marks, for admins
+        if (OLY_IsAdmin(ent)) {
+            OLYF_ReviewCommand(ent - g_entities);
+        } else {
+            G_LogPrintf("OlyReview: %d \"%s^7\" refused: oly_review, not an admin\n", (int)(ent - g_entities),
+                        ent->client->pers.netname);
+            OLY_Print(ent - g_entities, "Only admins can review marks.");
+        }
     } else {
         OLY_Print(ent - g_entities, olyHelp);
     }
@@ -3152,6 +3232,15 @@ qboolean OLY_ConsoleCommand(const char *cmd) {
             return qtrue;
         }
         trap_EA_Command(clientNum, (char *)ConcatArgs(2));
+        return qtrue;
+    }
+    if (!Q_stricmp(cmd, "oly_review")) {
+        // O-53: flagged marks: list, clear, set aside, restore
+        if (!OLY_Enabled()) {
+            G_Printf("olympics is not enabled\n");
+        } else {
+            OLYF_ReviewCommand(-1);
+        }
         return qtrue;
     }
     if (!Q_stricmp(cmd, "oly_board")) {

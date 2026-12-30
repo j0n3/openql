@@ -563,9 +563,9 @@ bhopcurve           17500  24000   20.6 s: 207 m S through 10 gates
 slalom              14000  19500   16.7-16.8 s: 140 m weaving through 10 gates
 iceline             8300   12000   9.8-9.9 s: 100 m on ice from the concrete mat
 slidelap            30000  43000   35.7-36.3 s VQ3, 35.8 s CPM: 1278 m round the stadium, 21 gates, slide-strafing to 1100 u/s on the slide floor (O-44b)
-tunnelplasma        40000  115000  85.0-96.5 s VQ3, 49.1-52.4 s CPM: 1278 m in the tunnel, plasma boost, climbing the 4 steps
-tunnelrocket        34000  68000   55.7-56.2 s VQ3, 41.0-41.1 s CPM: a rocket jump at every landing, straight up at the steps
-tunnelbfg           37000  60000   50.0 s VQ3, 44.2-44.3 s CPM: as the rocket bot, with the BFG
+tunnelplasma        40000  135000  112.5-115.7 s VQ3, 51.6-55.2 s CPM (8 ms steps since O-53): 1278 m in the tunnel, plasma boost, climbing the 4 steps
+tunnelrocket        34000  70000   58.7-59.0 s VQ3, 46.6-48.3 s CPM (O-53): a rocket jump at every landing, straight up at the steps
+tunnelbfg           37000  72000   53.7-61.6 s VQ3, 44.3-49.6 s CPM (O-53): as the rocket bot, with the BFG
 flickrail           12000  60000   13.9-30 s: 10 targets, a 1.5 s reload between shots
 flyingtarget        0      40000   hits in 30 s, a rocket each 0.8 s at best
 raildist            24000  200000  24 m to 200 m
@@ -1136,6 +1136,74 @@ elif [ -n "$SMOKE_BOT" ]; then
         wait_for "^Olympics: podium $e \\(" $((b_podium + 1)) "podium of $e with the bots"
     done
     echo "  bots: pctime (no pilot) went on with the bots standing"
+
+    # O-53: fair play. oly_testMarks saves the bots' marks (guid pool, cheats
+    # or not). A long jump mark is saved with no review flags, its run log is
+    # written and the server replays it (resim ok); with oly_testFlag a sprint
+    # mark is saved flagged and kept on the board, under review; oly_review
+    # from the server console lists it, clears it, sets it aside, restores it,
+    # and refuses arguments that are not on its lists.
+    send "set oly_testMarks 1"
+    saved_lj='^OlyReview: saved longjump@[^ ]+ guid [0-9]+ (Sarge|Grunt)(\^7)? rank [0-9]+ flags -$'
+    b_saved=$(count "$saved_lj")
+    b_log=$(count '^OlyReview: run log olympics/runs/guid/longjump@')
+    b_resim=$(count '^OlyReview: resim ok longjump@')
+    b_active=$(count "^Olympics: active longjump \\(")
+    send "oly_event longjump"
+    send "oly_next"
+    send "oly_next"
+    wait_for "^Olympics: active longjump \\(" $((b_active + 1)) "long jump for the fair play step (O-53)"
+    wait_s=40
+    wait_for "$saved_lj" $((b_saved + 1)) "a bot's long jump saved with no flags (O-53)"
+    wait_for '^OlyReview: run log olympics/runs/guid/longjump@' $((b_log + 1)) "a bot's long jump run log (O-53)"
+    wait_for '^OlyReview: resim ok longjump@' $((b_resim + 1)) "the replay of a bot's long jump (O-53)"
+    wait_s=20
+    runlog=$(find "$tmp/home" -path "*olympics/runs/guid/longjump@*" -name "*.run" | head -1)
+    [ -n "$runlog" ] && [ "$(head -c 6 "$runlog")" = OQLRUN ] || fail "no run log file for the bot's long jump (O-53)"
+    echo "  fair play: $(grep -E "$saved_lj" "$log" | tail -1 | sed 's/^OlyReview: //'), $(wc -c < "$runlog" | tr -d ' ') byte run log"
+    echo "  fair play: $(grep '^OlyReview: resim ok longjump@' "$log" | tail -1 | sed 's/^OlyReview: //; s/longjump@[^ ]* //')"
+    send "oly_next"
+    # a forced anomaly: flagged, saved and ranked all the same
+    send "set oly_testFlag test"
+    saved_sp='^OlyReview: saved sprint@[^ ]+ guid [0-9]+ (Sarge|Grunt)(\^7)? rank [0-9]+ flags test$'
+    b_saved=$(count "$saved_sp")
+    b_active=$(count "^Olympics: active sprint \\(")
+    send "oly_event sprint"
+    send "oly_next"
+    send "oly_next"
+    wait_for "^Olympics: active sprint \\(" $((b_active + 1)) "sprint for the fair play step (O-53)"
+    wait_s=40
+    wait_for "$saved_sp" $((b_saved + 1)) "a bot's sprint saved with the test flag (O-53)"
+    wait_s=20
+    send "set oly_testFlag \"\""
+    board_check "a flagged record, under review (O-53)" '{ if (int($2 / 4) % 2 != 1 || $3 !~ /^[0-9]+$/) exit 1 }'
+    b_list=$(count '^Sprint final, guid: [0-9]+ marks, [1-9][0-9]* under review ')
+    send "oly_review list sprint guid"
+    wait_for '^Sprint final, guid: [0-9]+ marks, [1-9][0-9]* under review ' $((b_list + 1)) "oly_review list (O-53)"
+    wait_for '^ +1\. (Sarge|Grunt)(\^7)? .*under review: test$' 1 "oly_review list showing the mark under review: test (O-53)"
+    b_ok=$(count '^OlyReview: console: ok sprint@[^ ]+ guid rank 1: .* \(flags cleared: test\)$')
+    send "oly_review ok sprint 1 guid"
+    wait_for '^OlyReview: console: ok sprint@[^ ]+ guid rank 1: .* \(flags cleared: test\)$' $((b_ok + 1)) "oly_review ok (O-53)"
+    b_rej=$(count '^OlyReview: console: reject sprint@[^ ]+ guid rank 1: ')
+    send "oly_review reject sprint 1 guid"
+    wait_for '^OlyReview: console: reject sprint@[^ ]+ guid rank 1: ' $((b_rej + 1)) "oly_review reject (O-53)"
+    b_lst=$(count '^  #1 (Sarge|Grunt)(\^7)? ')
+    send "oly_review rejected sprint guid"
+    wait_for '^  #1 (Sarge|Grunt)(\^7)? ' $((b_lst + 1)) "oly_review rejected lists the mark set aside (O-53)"
+    b_res=$(count '^OlyReview: console: restore sprint@[^ ]+ guid #1: ')
+    send "oly_review restore sprint 1 guid"
+    wait_for '^OlyReview: console: restore sprint@[^ ]+ guid #1: ' $((b_res + 1)) "oly_review restore (O-53)"
+    b_bad=$(count '^OlyReview: console refused: bad oly_review arguments$')
+    send "oly_review ok ../../olympics 1"
+    send "oly_review reject sprint 11"
+    send "oly_review list sprint nobody"
+    wait_for '^OlyReview: console refused: bad oly_review arguments$' $((b_bad + 3)) "oly_review refusing bad arguments (O-53)"
+    grep -E '^OlyReview: resim mismatch ' "$log" > "$tmp/err" && fail "a bot's run did not replay: $(head -1 "$tmp/err")"
+    echo "  fair play: flagged sprint mark kept under review; oly_review list, ok, reject, rejected, restore; bad arguments refused"
+    send "set oly_testMarks 0"
+    b_podium=$(count "^Olympics: podium sprint \\(")
+    send "oly_next"
+    wait_for "^Olympics: podium sprint \\(" $((b_podium + 1)) "podium of the fair play sprint"
     send "kick allbots"
 
     # Bots stand still in race (no items, no enemies), so this reloads the map

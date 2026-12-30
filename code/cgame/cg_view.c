@@ -902,6 +902,13 @@ static int CG_CalcViewValues(void) {
     VectorCopy(ps->origin, cg.refdef.vieworg);
     if (cg.viewExtrapolate && ps->commandTime == cg.time && cg.timeFraction > 0.0f) {
         VectorMA(cg.refdef.vieworg, cg.timeFraction * 0.001f, ps->velocity, cg.refdef.vieworg);
+    } else if (cg.viewExtrapolate && PM_FixedMsec() > 0 && ps->commandTime > cg.time &&
+               ps->commandTime - cg.time <= PM_FixedMsec()) {
+        // O-53: fixed steps predict up to the next grid point, a few ms ahead
+        // of now: draw the view where the move puts it now, so it glides at
+        // any frame rate instead of jumping a step at a time
+        VectorMA(cg.refdef.vieworg, -((float)(ps->commandTime - cg.time) - cg.timeFraction) * 0.001f, ps->velocity,
+                 cg.refdef.vieworg);
     }
     VectorCopy(ps->viewangles, cg.refdefViewAngles);
 
