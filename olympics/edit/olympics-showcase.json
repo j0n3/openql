@@ -1,13 +1,13 @@
 {
  "id": "olympics-showcase",
- "note": "OpenQL Olympics showcase, picture lock candidate. No music: music_cues mark where it goes. Build fork-build d99743d9.",
+ "note": "OpenQL Olympics showcase v3, picture lock candidate. No music: music_cues mark where it goes. Build fork-build d99743d9; the 13 O-51 reshoots (03c 03d 03e 04a 04b 07c 08b 09d 09e 09f 09h 09i 10i) from a2d51397.",
  "vars": {
   "K": "/home/j0n3/showcase/olympics/kit"
  },
  "voice_dir": "${K}/olympics/vo/film",
  "output": {
-  "master": "/home/j0n3/showcase/olympics/edit/olympics-showcase-v2.mkv",
-  "proxy": "/home/j0n3/showcase/review/olympics/edit/olympics-showcase-v2-proxy.mp4"
+  "master": "/home/j0n3/showcase/olympics/edit/olympics-showcase-v3.mkv",
+  "proxy": "/home/j0n3/showcase/review/olympics/edit/olympics-showcase-v3-proxy.mp4"
  },
  "audio": {
   "game_db": -4,
@@ -158,33 +158,35 @@
   },
   {
    "name": "infield-strafe",
-   "src": "/mnt/500ssd/showcase/olympics/takes/03-infield/03c/clean.mkv",
-   "in": 0.0,
-   "out": 4.2,
+   "src": "/mnt/4TB/showcase/olympics/takes/03-infield/03c/clean-o51.mkv",
+   "in": 0.3,
+   "out": 6.1,
    "take": "03c",
    "game": true
   },
   {
    "name": "infield-strafejump",
-   "src": "/mnt/500ssd/showcase/olympics/takes/03-infield/03d/clean.mkv",
-   "in": 0.0,
-   "out": 4.5,
-   "take": "03d"
+   "src": "/mnt/4TB/showcase/olympics/takes/03-infield/03d/clean-o51.mkv",
+   "in": 0.6,
+   "out": 7.3,
+   "take": "03d",
+   "game": true
   },
   {
    "name": "infield-rjhigh",
-   "src": "/mnt/500ssd/showcase/olympics/takes/03-infield/03e/clean.mkv",
-   "in": 0.5,
-   "out": 6.0,
+   "src": "/mnt/4TB/showcase/olympics/takes/03-infield/03e/clean-o51b.mkv",
+   "in": 0.2,
+   "out": 5.7,
    "take": "03e",
    "game": true
   },
   {
    "name": "base-platforms",
-   "src": "/mnt/500ssd/showcase/olympics/takes/04-basement/04a/clean.mkv",
-   "in": 0.0,
-   "out": 9.5,
+   "src": "/mnt/4TB/showcase/olympics/takes/04-basement/04a/clean-o51c.mkv",
+   "in": 0.2,
+   "out": 10.0,
    "take": "04a",
+   "game": true,
    "trans": {
     "type": "dip",
     "dur": 0.6
@@ -192,10 +194,11 @@
   },
   {
    "name": "base-icefall",
-   "src": "/mnt/500ssd/showcase/olympics/takes/04-basement/04b/clean-v2.mkv",
+   "src": "/mnt/4TB/showcase/olympics/takes/04-basement/04b/clean-o51c.mkv",
    "in": 0.0,
-   "out": 10.0,
-   "take": "04b"
+   "out": 9.0,
+   "take": "04b",
+   "game": true
   },
   {
    "name": "park-aerial",
@@ -267,9 +270,9 @@
   },
   {
    "name": "circuit-obstacles",
-   "src": "/mnt/500ssd/showcase/olympics/takes/07-circuit/07c/clean.mkv",
-   "in": 0.0,
-   "out": 5.5,
+   "src": "/mnt/4TB/showcase/olympics/takes/07-circuit/07c/clean-o51.mkv",
+   "in": 0.7,
+   "out": 9.2,
    "take": "07c",
    "game": true
   },
@@ -303,9 +306,9 @@
   },
   {
    "name": "rink-circuit",
-   "src": "/home/j0n3/showcase/olympics/takes/08-rink/08b/clean-v3.mkv",
-   "in": 0.0,
-   "out": 6.5,
+   "src": "/mnt/4TB/showcase/olympics/takes/08-rink/08b/clean-o51.mkv",
+   "in": 0.5,
+   "out": 7.3,
    "take": "08b",
    "game": true
   },
@@ -331,25 +334,25 @@
   },
   {
    "name": "tower-rjdouble",
-   "src": "/mnt/500ssd/showcase/olympics/takes/09-tower/09d/clean.mkv",
-   "in": 0.0,
-   "out": 3.7,
+   "src": "/mnt/4TB/showcase/olympics/takes/09-tower/09d/clean-o51.mkv",
+   "in": 3.9,
+   "out": 7.6,
    "take": "09d",
    "game": true
   },
   {
    "name": "tower-pcheight",
-   "src": "/mnt/500ssd/showcase/olympics/takes/09-tower/09e/clean.mkv",
-   "in": 0.0,
-   "out": 3.7,
+   "src": "/mnt/4TB/showcase/olympics/takes/09-tower/09e/clean-o51.mkv",
+   "in": 0.6,
+   "out": 6.3,
    "take": "09e",
    "game": true
   },
   {
    "name": "tower-pctime",
-   "src": "/mnt/500ssd/showcase/olympics/takes/09-tower/09f/clean.mkv",
-   "in": 0.0,
-   "out": 3.7,
+   "src": "/mnt/4TB/showcase/olympics/takes/09-tower/09f/clean-o51.mkv",
+   "in": 0.7,
+   "out": 4.4,
    "take": "09f",
    "game": true
   },
@@ -371,17 +374,17 @@
   },
   {
    "name": "tower-gjplatform",
-   "src": "/mnt/500ssd/showcase/olympics/takes/09-tower/09h/clean.mkv",
-   "in": 0.0,
-   "out": 3.7,
+   "src": "/mnt/4TB/showcase/olympics/takes/09-tower/09h/clean-o51.mkv",
+   "in": 3.3,
+   "out": 9.8,
    "take": "09h",
    "game": true
   },
   {
    "name": "tower-rpcombo",
-   "src": "/mnt/500ssd/showcase/olympics/takes/09-tower/09i/clean.mkv",
-   "in": 0.0,
-   "out": 3.7,
+   "src": "/mnt/4TB/showcase/olympics/takes/09-tower/09i/clean-o51.mkv",
+   "in": 0.9,
+   "out": 7.6,
    "take": "09i",
    "game": true
   },
@@ -471,9 +474,9 @@
   },
   {
    "name": "range-rocketmove",
-   "src": "/mnt/500ssd/showcase/olympics/takes/10-aim/10i/clean-v2.mkv",
-   "in": 0.0,
-   "out": 5.0,
+   "src": "/mnt/4TB/showcase/olympics/takes/10-aim/10i/clean-o51b.mkv",
+   "in": 1.6,
+   "out": 9.6,
    "take": "10i",
    "game": true
   },
@@ -761,298 +764,298 @@
  "overlays": [
   {
    "type": "png",
-   "src": "/home/j0n3/showcase/olympics/gfx/title.png",
+   "src": "/home/j0n3/showcase/olympics/gfx-v2/title.png",
    "clip": "open-orbit",
    "at": 0.8,
    "dur": 6.6,
-   "dim": 0.25,
+   "dim": 0,
    "slide": "up",
    "fade_in": 0.6,
    "fade_out": 0.6
   },
   {
    "type": "png",
-   "src": "/home/j0n3/showcase/olympics/gfx/zone-track.png",
+   "src": "/home/j0n3/showcase/olympics/gfx-v2/zone-track.png",
    "clip": "track-wide",
    "at": 0.3,
    "dur": 3.8
   },
   {
    "type": "png",
-   "src": "/home/j0n3/showcase/olympics/gfx/cap-timetrial.png",
+   "src": "/home/j0n3/showcase/olympics/gfx-v2/cap-timetrial.png",
    "clip": "track-timetrial",
    "at": 0.5,
    "dur": 5.4
   },
   {
    "type": "png",
-   "src": "/home/j0n3/showcase/olympics/gfx/cap-hurdles.png",
+   "src": "/home/j0n3/showcase/olympics/gfx-v2/cap-hurdles.png",
    "clip": "track-hurdles",
    "at": 0.4,
    "dur": 4.8
   },
   {
    "type": "png",
-   "src": "/home/j0n3/showcase/olympics/gfx/cap-sprint.png",
+   "src": "/home/j0n3/showcase/olympics/gfx-v2/cap-sprint.png",
    "clip": "track-sprint",
    "at": 1.2,
    "dur": 5.0
   },
   {
    "type": "png",
-   "src": "/home/j0n3/showcase/olympics/gfx/cap-run.png",
+   "src": "/home/j0n3/showcase/olympics/gfx-v2/cap-run.png",
    "clip": "track-200",
    "at": 0.4,
    "dur": 5.6
   },
   {
    "type": "png",
-   "src": "/home/j0n3/showcase/olympics/gfx/cap-relay.png",
+   "src": "/home/j0n3/showcase/olympics/gfx-v2/cap-relay.png",
    "clip": "track-relay",
    "at": 0.6,
    "dur": 6.0
   },
   {
    "type": "png",
-   "src": "/home/j0n3/showcase/olympics/gfx/zone-infield.png",
+   "src": "/home/j0n3/showcase/olympics/gfx-v2/zone-infield.png",
    "clip": "infield-longjump",
    "at": 0.1,
    "dur": 2.3
   },
   {
    "type": "png",
-   "src": "/home/j0n3/showcase/olympics/gfx/cap-longjump.png",
+   "src": "/home/j0n3/showcase/olympics/gfx-v2/cap-longjump.png",
    "clip": "infield-longjump",
    "at": 2.6,
    "dur": 4.2
   },
   {
    "type": "png",
-   "src": "/home/j0n3/showcase/olympics/gfx/cap-padjump.png",
+   "src": "/home/j0n3/showcase/olympics/gfx-v2/cap-padjump.png",
    "clip": "infield-padjump",
    "at": 0.5,
    "dur": 6.0
   },
   {
    "type": "png",
-   "src": "/home/j0n3/showcase/olympics/gfx/cap-strafe.png",
+   "src": "/home/j0n3/showcase/olympics/gfx-v2/cap-strafe.png",
    "clip": "infield-strafe",
-   "at": 0.2,
-   "dur": 3.8
+   "at": 0.3,
+   "dur": 5.0
   },
   {
    "type": "png",
-   "src": "/home/j0n3/showcase/olympics/gfx/cap-strafejump.png",
+   "src": "/home/j0n3/showcase/olympics/gfx-v2/cap-strafejump.png",
    "clip": "infield-strafejump",
-   "at": 0.2,
-   "dur": 4.0
+   "at": 0.3,
+   "dur": 5.4
   },
   {
    "type": "png",
-   "src": "/home/j0n3/showcase/olympics/gfx/cap-rjhigh.png",
+   "src": "/home/j0n3/showcase/olympics/gfx-v2/cap-rjhigh.png",
    "clip": "infield-rjhigh",
    "at": 0.3,
    "dur": 4.9
   },
   {
    "type": "png",
-   "src": "/home/j0n3/showcase/olympics/gfx/zone-basement.png",
+   "src": "/home/j0n3/showcase/olympics/gfx-v2/zone-basement.png",
    "clip": "base-platforms",
    "at": 0.3,
    "dur": 2.9
   },
   {
    "type": "png",
-   "src": "/home/j0n3/showcase/olympics/gfx/cap-platforms.png",
+   "src": "/home/j0n3/showcase/olympics/gfx-v2/cap-platforms.png",
    "clip": "base-platforms",
    "at": 3.4,
    "dur": 5.8
   },
   {
    "type": "png",
-   "src": "/home/j0n3/showcase/olympics/gfx/cap-icefall.png",
+   "src": "/home/j0n3/showcase/olympics/gfx-v2/cap-icefall.png",
    "clip": "base-icefall",
    "at": 0.4,
    "dur": 6.0
   },
   {
    "type": "png",
-   "src": "/home/j0n3/showcase/olympics/gfx/zone-park.png",
+   "src": "/home/j0n3/showcase/olympics/gfx-v2/zone-park.png",
    "clip": "park-aerial",
    "at": 0.5,
    "dur": 4.0
   },
   {
    "type": "png",
-   "src": "/home/j0n3/showcase/olympics/gfx/zone-jumps.png",
+   "src": "/home/j0n3/showcase/olympics/gfx-v2/zone-jumps.png",
    "clip": "jumps-circle",
    "at": 0.1,
    "dur": 2.3
   },
   {
    "type": "png",
-   "src": "/home/j0n3/showcase/olympics/gfx/cap-circlejump.png",
+   "src": "/home/j0n3/showcase/olympics/gfx-v2/cap-circlejump.png",
    "clip": "jumps-circle",
    "at": 2.6,
    "dur": 3.4
   },
   {
    "type": "png",
-   "src": "/home/j0n3/showcase/olympics/gfx/cap-rampjump.png",
+   "src": "/home/j0n3/showcase/olympics/gfx-v2/cap-rampjump.png",
    "clip": "jumps-ramp",
    "at": 0.2,
    "dur": 4.2
   },
   {
    "type": "png",
-   "src": "/home/j0n3/showcase/olympics/gfx/cap-trampoline.png",
+   "src": "/home/j0n3/showcase/olympics/gfx-v2/cap-trampoline.png",
    "clip": "jumps-trampoline",
    "at": 0.4,
    "dur": 5.0
   },
   {
    "type": "png",
-   "src": "/home/j0n3/showcase/olympics/gfx/cap-drop.png",
+   "src": "/home/j0n3/showcase/olympics/gfx-v2/cap-drop.png",
    "clip": "jumps-drop",
    "at": 0.4,
    "dur": 5.4
   },
   {
    "type": "png",
-   "src": "/home/j0n3/showcase/olympics/gfx/zone-circuit.png",
+   "src": "/home/j0n3/showcase/olympics/gfx-v2/zone-circuit.png",
    "clip": "circuit-bhop",
    "at": 0.2,
    "dur": 2.4
   },
   {
    "type": "png",
-   "src": "/home/j0n3/showcase/olympics/gfx/cap-bhopcurve.png",
+   "src": "/home/j0n3/showcase/olympics/gfx-v2/cap-bhopcurve.png",
    "clip": "circuit-bhop",
    "at": 2.8,
    "dur": 4.8
   },
   {
    "type": "png",
-   "src": "/home/j0n3/showcase/olympics/gfx/cap-slalom.png",
+   "src": "/home/j0n3/showcase/olympics/gfx-v2/cap-slalom.png",
    "clip": "circuit-slalom",
    "at": 0.3,
    "dur": 5.6
   },
   {
    "type": "png",
-   "src": "/home/j0n3/showcase/olympics/gfx/cap-obstacles.png",
+   "src": "/home/j0n3/showcase/olympics/gfx-v2/cap-obstacles.png",
    "clip": "circuit-obstacles",
    "at": 0.3,
-   "dur": 4.8
+   "dur": 6.0
   },
   {
    "type": "png",
-   "src": "/home/j0n3/showcase/olympics/gfx/cap-teamtrial.png",
+   "src": "/home/j0n3/showcase/olympics/gfx-v2/cap-teamtrial.png",
    "clip": "circuit-teamtrial",
    "at": 0.2,
    "dur": 5.2
   },
   {
    "type": "png",
-   "src": "/home/j0n3/showcase/olympics/gfx/zone-rink.png",
+   "src": "/home/j0n3/showcase/olympics/gfx-v2/zone-rink.png",
    "clip": "rink-aerial",
    "at": 0.3,
    "dur": 3.9
   },
   {
    "type": "png",
-   "src": "/home/j0n3/showcase/olympics/gfx/cap-iceline.png",
+   "src": "/home/j0n3/showcase/olympics/gfx-v2/cap-iceline.png",
    "clip": "rink-iceline",
    "at": 0.4,
    "dur": 5.6
   },
   {
    "type": "png",
-   "src": "/home/j0n3/showcase/olympics/gfx/cap-icecircuit.png",
+   "src": "/home/j0n3/showcase/olympics/gfx-v2/cap-icecircuit.png",
    "clip": "rink-circuit",
    "at": 0.3,
-   "dur": 5.8
+   "dur": 6.0
   },
   {
    "type": "png",
-   "src": "/home/j0n3/showcase/olympics/gfx/zone-tower.png",
+   "src": "/home/j0n3/showcase/olympics/gfx-v2/zone-tower.png",
    "clip": "tower-wide",
    "at": 0.2,
    "dur": 3.3
   },
   {
    "type": "png",
-   "src": "/home/j0n3/showcase/olympics/gfx/cap-rjlong.png",
+   "src": "/home/j0n3/showcase/olympics/gfx-v2/cap-rjlong.png",
    "clip": "tower-rjlong",
    "at": 0.3,
    "dur": 6.0
   },
   {
    "type": "png",
-   "src": "/home/j0n3/showcase/olympics/gfx/cap-rjdouble.png",
+   "src": "/home/j0n3/showcase/olympics/gfx-v2/cap-rjdouble.png",
    "clip": "tower-rjdouble",
    "at": 0.2,
    "dur": 3.3
   },
   {
    "type": "png",
-   "src": "/home/j0n3/showcase/olympics/gfx/cap-pcheight.png",
+   "src": "/home/j0n3/showcase/olympics/gfx-v2/cap-pcheight.png",
    "clip": "tower-pcheight",
-   "at": 0.2,
-   "dur": 3.3
+   "at": 0.3,
+   "dur": 4.6
   },
   {
    "type": "png",
-   "src": "/home/j0n3/showcase/olympics/gfx/cap-pctime.png",
+   "src": "/home/j0n3/showcase/olympics/gfx-v2/cap-pctime.png",
    "clip": "tower-pctime",
    "at": 0.2,
    "dur": 3.3
   },
   {
    "type": "png",
-   "src": "/home/j0n3/showcase/olympics/gfx/cap-pcledges.png",
+   "src": "/home/j0n3/showcase/olympics/gfx-v2/cap-pcledges.png",
    "clip": "tower-pcledges",
    "at": 0.4,
    "dur": 5.6
   },
   {
    "type": "png",
-   "src": "/home/j0n3/showcase/olympics/gfx/cap-gjlong.png",
+   "src": "/home/j0n3/showcase/olympics/gfx-v2/cap-gjlong.png",
    "clip": "tower-gjlong",
    "at": 0.2,
    "dur": 3.3
   },
   {
    "type": "png",
-   "src": "/home/j0n3/showcase/olympics/gfx/cap-gjplatform.png",
+   "src": "/home/j0n3/showcase/olympics/gfx-v2/cap-gjplatform.png",
    "clip": "tower-gjplatform",
-   "at": 0.2,
-   "dur": 3.3
+   "at": 0.3,
+   "dur": 5.2
   },
   {
    "type": "png",
-   "src": "/home/j0n3/showcase/olympics/gfx/cap-rpcombo.png",
+   "src": "/home/j0n3/showcase/olympics/gfx-v2/cap-rpcombo.png",
    "clip": "tower-rpcombo",
-   "at": 0.2,
-   "dur": 3.3
+   "at": 0.3,
+   "dur": 5.4
   },
   {
    "type": "png",
-   "src": "/home/j0n3/showcase/olympics/gfx/cap-rjtunnel.png",
+   "src": "/home/j0n3/showcase/olympics/gfx-v2/cap-rjtunnel.png",
    "clip": "tower-rjtunnel",
    "at": 0.2,
    "dur": 5.0
   },
   {
    "type": "png",
-   "src": "/home/j0n3/showcase/olympics/gfx/zone-range.png",
+   "src": "/home/j0n3/showcase/olympics/gfx-v2/zone-range.png",
    "clip": "range-aerial",
    "at": 0.3,
    "dur": 3.6
   },
   {
    "type": "png",
-   "src": "/home/j0n3/showcase/olympics/gfx/cap-flickrail.png",
+   "src": "/home/j0n3/showcase/olympics/gfx-v2/cap-flickrail.png",
    "clip": "range-flick",
    "at": 0.5,
    "dur": 5.5,
@@ -1060,7 +1063,7 @@
   },
   {
    "type": "png",
-   "src": "/home/j0n3/showcase/olympics/gfx/cap-lgtrack.png",
+   "src": "/home/j0n3/showcase/olympics/gfx-v2/cap-lgtrack.png",
    "clip": "range-lg",
    "at": 0.5,
    "dur": 5.5,
@@ -1068,7 +1071,7 @@
   },
   {
    "type": "png",
-   "src": "/home/j0n3/showcase/olympics/gfx/cap-raildist.png",
+   "src": "/home/j0n3/showcase/olympics/gfx-v2/cap-raildist.png",
    "clip": "range-raildist",
    "at": 0.4,
    "dur": 6.0,
@@ -1076,7 +1079,7 @@
   },
   {
    "type": "png",
-   "src": "/home/j0n3/showcase/olympics/gfx/cap-runrail.png",
+   "src": "/home/j0n3/showcase/olympics/gfx-v2/cap-runrail.png",
    "clip": "range-runrail",
    "at": 0.4,
    "dur": 6.0,
@@ -1084,7 +1087,7 @@
   },
   {
    "type": "png",
-   "src": "/home/j0n3/showcase/olympics/gfx/cap-skeet.png",
+   "src": "/home/j0n3/showcase/olympics/gfx-v2/cap-skeet.png",
    "clip": "range-skeet",
    "at": 0.4,
    "dur": 5.0,
@@ -1092,81 +1095,81 @@
   },
   {
    "type": "png",
-   "src": "/home/j0n3/showcase/olympics/gfx/cap-flyingtarget.png",
+   "src": "/home/j0n3/showcase/olympics/gfx-v2/cap-flyingtarget.png",
    "clip": "range-flying",
    "at": 0.3,
    "dur": 5.0
   },
   {
    "type": "png",
-   "src": "/home/j0n3/showcase/olympics/gfx/cap-rocketmove.png",
+   "src": "/home/j0n3/showcase/olympics/gfx-v2/cap-rocketmove.png",
    "clip": "range-rocketmove",
-   "at": 0.2,
-   "dur": 4.6
+   "at": 0.3,
+   "dur": 5.4
   },
   {
    "type": "png",
-   "src": "/home/j0n3/showcase/olympics/gfx/zone-slide.png",
+   "src": "/home/j0n3/showcase/olympics/gfx-v2/zone-slide.png",
    "clip": "slide-drone",
    "at": 0.3,
    "dur": 3.3
   },
   {
    "type": "png",
-   "src": "/home/j0n3/showcase/olympics/gfx/cap-slidelap.png",
+   "src": "/home/j0n3/showcase/olympics/gfx-v2/cap-slidelap.png",
    "clip": "slide-ride",
    "at": 0.4,
    "dur": 5.6
   },
   {
    "type": "png",
-   "src": "/home/j0n3/showcase/olympics/gfx/zone-tunnel.png",
+   "src": "/home/j0n3/showcase/olympics/gfx-v2/zone-tunnel.png",
    "clip": "tunnel-plasma",
    "at": 0.2,
    "dur": 2.4
   },
   {
    "type": "png",
-   "src": "/home/j0n3/showcase/olympics/gfx/cap-tunnelplasma.png",
+   "src": "/home/j0n3/showcase/olympics/gfx-v2/cap-tunnelplasma.png",
    "clip": "tunnel-plasma",
    "at": 2.8,
    "dur": 4.8
   },
   {
    "type": "png",
-   "src": "/home/j0n3/showcase/olympics/gfx/cap-tunnelrocket.png",
+   "src": "/home/j0n3/showcase/olympics/gfx-v2/cap-tunnelrocket.png",
    "clip": "tunnel-rocket",
    "at": 0.3,
    "dur": 5.6
   },
   {
    "type": "png",
-   "src": "/home/j0n3/showcase/olympics/gfx/cap-tunnelbfg.png",
+   "src": "/home/j0n3/showcase/olympics/gfx-v2/cap-tunnelbfg.png",
    "clip": "tunnel-bfg",
    "at": 0.3,
    "dur": 5.6
   },
   {
    "type": "png",
-   "src": "/home/j0n3/showcase/olympics/gfx/zone-combined.png",
+   "src": "/home/j0n3/showcase/olympics/gfx-v2/zone-combined.png",
    "clip": "comb-pent",
    "at": 0.2,
    "dur": 3.2
   },
   {
    "type": "png",
-   "src": "/home/j0n3/showcase/olympics/gfx/cap-pentathlon.png",
+   "src": "/home/j0n3/showcase/olympics/gfx-v2/cap-pentathlon.png",
    "clip": "comb-board",
    "at": 0.2,
    "dur": 4.6
   },
   {
    "type": "png",
-   "src": "/home/j0n3/showcase/olympics/gfx/end.png",
+   "src": "/home/j0n3/showcase/olympics/gfx-v2/end.png",
    "clip": "end-pullback",
    "at": 8.4,
    "dur": 5.6,
-   "dim": 0.3,
+   "dim": 0,
    "slide": "up",
    "fade_in": 0.8,
    "fade_out": 0.01
