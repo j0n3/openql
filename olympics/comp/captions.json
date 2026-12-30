@@ -1,0 +1,444 @@
+{
+ "source": "code/game/g_oly_ev_*.c at fork-build d99743d9 (.title, .brief; strafe's %d = oly_strafeTime 5)",
+ "items": [
+  {
+   "id": "title",
+   "kind": "title",
+   "text": "Olympics",
+   "sub": "A new game mode for OpenQL"
+  },
+  {
+   "id": "zone-track",
+   "kind": "zone",
+   "num": "01",
+   "name": "The track",
+   "sub": "Eight lanes round the oval"
+  },
+  {
+   "id": "cap-timetrial",
+   "kind": "caption",
+   "zone": "The track",
+   "name": "timetrial",
+   "title": "Time trial",
+   "rule": "From the start box to the finish line, as fast as you can."
+  },
+  {
+   "id": "cap-hurdles",
+   "kind": "caption",
+   "zone": "The track",
+   "name": "hurdles",
+   "title": "100 m hurdles",
+   "rule": "Clear the hurdles and reach the finish, fast."
+  },
+  {
+   "id": "cap-sprint",
+   "kind": "caption",
+   "zone": "The track",
+   "name": "sprint",
+   "title": "Sprint final",
+   "rule": "All start on GO; your best time to the finish counts."
+  },
+  {
+   "id": "cap-run",
+   "kind": "caption",
+   "zone": "The track",
+   "name": "run",
+   "title": "200 m run",
+   "rule": "Round the bend in lanes 1 to 4, then the straight; no jumps."
+  },
+  {
+   "id": "cap-relay",
+   "kind": "caption",
+   "zone": "The track",
+   "name": "relay",
+   "title": "Relay",
+   "rule": "Teams of 2 to 4 run the 100 m in turn; team time counts."
+  },
+  {
+   "id": "zone-infield",
+   "kind": "zone",
+   "num": "02",
+   "name": "The infield",
+   "sub": "Jumping lanes inside the oval"
+  },
+  {
+   "id": "cap-longjump",
+   "kind": "caption",
+   "zone": "The infield",
+   "name": "longjump",
+   "title": "Long jump",
+   "rule": "Run up (hops are fine), jump over the line, land in the pit."
+  },
+  {
+   "id": "cap-padjump",
+   "kind": "caption",
+   "zone": "The infield",
+   "name": "padjump",
+   "title": "Jump pad long jump",
+   "rule": "Hit the jump pad, air strafe, land in the pit."
+  },
+  {
+   "id": "cap-strafe",
+   "kind": "caption",
+   "zone": "The infield",
+   "name": "strafe",
+   "title": "Strafe speed",
+   "rule": "From standing, strafe to top speed in 5 seconds."
+  },
+  {
+   "id": "cap-strafejump",
+   "kind": "caption",
+   "zone": "The infield",
+   "name": "strafejump",
+   "title": "Strafe jump",
+   "rule": "From the flag, build speed; your gate speed counts."
+  },
+  {
+   "id": "cap-rjhigh",
+   "kind": "caption",
+   "zone": "The infield",
+   "name": "rjhigh",
+   "title": "Rocket high jump",
+   "rule": "One rocket from the ground; the highest point counts."
+  },
+  {
+   "id": "zone-basement",
+   "kind": "zone",
+   "num": "03",
+   "name": "The basement",
+   "sub": "Under the stadium, over the lava"
+  },
+  {
+   "id": "cap-platforms",
+   "kind": "caption",
+   "zone": "The basement",
+   "name": "platforms",
+   "title": "Colour platforms",
+   "rule": "Clear each colour's platforms; lava sends you back."
+  },
+  {
+   "id": "cap-icefall",
+   "kind": "caption",
+   "zone": "The basement",
+   "name": "icefall",
+   "title": "Ice platform",
+   "rule": "Last one standing: push the others into the lava."
+  },
+  {
+   "id": "zone-park",
+   "kind": "zone",
+   "num": "04",
+   "name": "The Olympic park",
+   "sub": "One plot for each family of events"
+  },
+  {
+   "id": "zone-jumps",
+   "kind": "zone",
+   "num": "05",
+   "name": "Jumps",
+   "sub": "Movement jumps, no weapons"
+  },
+  {
+   "id": "cap-circlejump",
+   "kind": "caption",
+   "zone": "Jumps",
+   "name": "circlejump",
+   "title": "Circle jump",
+   "rule": "From standing, one circle jump over the line."
+  },
+  {
+   "id": "cap-rampjump",
+   "kind": "caption",
+   "zone": "Jumps",
+   "name": "rampjump",
+   "title": "Ramp jump",
+   "rule": "Run up the ramp, jump off its top edge, land in the pit."
+  },
+  {
+   "id": "cap-trampoline",
+   "kind": "caption",
+   "zone": "Jumps",
+   "name": "trampoline",
+   "title": "Trampolines",
+   "rule": "Bounce from pad to pad, then land on the target's centre."
+  },
+  {
+   "id": "cap-drop",
+   "kind": "caption",
+   "zone": "Jumps",
+   "name": "drop",
+   "title": "Controlled fall",
+   "rule": "Step down the tower, platform to platform, unhurt."
+  },
+  {
+   "id": "zone-circuit",
+   "kind": "zone",
+   "num": "06",
+   "name": "The circuit",
+   "sub": "Gates, poles and obstacles"
+  },
+  {
+   "id": "cap-bhopcurve",
+   "kind": "caption",
+   "zone": "The circuit",
+   "name": "bhopcurve",
+   "title": "Bunny hop curve",
+   "rule": "An S of three lanes and two bends; any technique goes."
+  },
+  {
+   "id": "cap-slalom",
+   "kind": "caption",
+   "zone": "The circuit",
+   "name": "slalom",
+   "title": "Slalom",
+   "rule": "Pass each pole on its white line's side; a miss or touch: +2 s."
+  },
+  {
+   "id": "cap-obstacles",
+   "kind": "caption",
+   "zone": "The circuit",
+   "name": "obstacles",
+   "title": "Obstacle course",
+   "rule": "Steps, gaps, beam, low tunnel; a fall sends you back."
+  },
+  {
+   "id": "cap-teamtrial",
+   "kind": "caption",
+   "zone": "The circuit",
+   "name": "teamtrial",
+   "title": "Team time trial",
+   "rule": "Race the S as a team; your last one in sets the time."
+  },
+  {
+   "id": "zone-rink",
+   "kind": "zone",
+   "num": "07",
+   "name": "The ice rink",
+   "sub": "No grip, no stopping"
+  },
+  {
+   "id": "cap-iceline",
+   "kind": "caption",
+   "zone": "The ice rink",
+   "name": "iceline",
+   "title": "100 m on ice",
+   "rule": "100 m straight on slippery ice, from a standing start."
+  },
+  {
+   "id": "cap-icecircuit",
+   "kind": "caption",
+   "zone": "The ice rink",
+   "name": "icecircuit",
+   "title": "Ice circuit",
+   "rule": "Three lanes, two hairpins on ice; a missed gate is a foul."
+  },
+  {
+   "id": "zone-tower",
+   "kind": "zone",
+   "num": "08",
+   "name": "The tower",
+   "sub": "Rockets, plasma and grenades"
+  },
+  {
+   "id": "cap-rjlong",
+   "kind": "caption",
+   "zone": "The tower",
+   "name": "rjlong",
+   "title": "Rocket long jump",
+   "rule": "One rocket from the flag; land far past the line."
+  },
+  {
+   "id": "cap-rjdouble",
+   "kind": "caption",
+   "zone": "The tower",
+   "name": "rjdouble",
+   "title": "Double rocket jump",
+   "rule": "Two rockets, the 2nd in the air; the top counts."
+  },
+  {
+   "id": "cap-pcheight",
+   "kind": "caption",
+   "zone": "The tower",
+   "name": "pcheight",
+   "title": "Plasma climb, height",
+   "rule": "Plasma climb the wall; 5 seconds, the top counts."
+  },
+  {
+   "id": "cap-pctime",
+   "kind": "caption",
+   "zone": "The tower",
+   "name": "pctime",
+   "title": "Plasma climb, time",
+   "rule": "Plasma climb to the top of the 24 m wall."
+  },
+  {
+   "id": "cap-pcledges",
+   "kind": "caption",
+   "zone": "The tower",
+   "name": "pcledges",
+   "title": "Plasma climb, ledges",
+   "rule": "Climb up through the holes, weaving to the top."
+  },
+  {
+   "id": "cap-gjlong",
+   "kind": "caption",
+   "zone": "The tower",
+   "name": "gjlong",
+   "title": "Grenade long jump",
+   "rule": "Run up, grenade jump over the line, land far."
+  },
+  {
+   "id": "cap-gjplatform",
+   "kind": "caption",
+   "zone": "The tower",
+   "name": "gjplatform",
+   "title": "Grenade platforms",
+   "rule": "Grenade jump up to the top platform; time counts."
+  },
+  {
+   "id": "cap-rpcombo",
+   "kind": "caption",
+   "zone": "The tower",
+   "name": "rpcombo",
+   "title": "Rocket and plasma",
+   "rule": "Rocket over the strip, plasma up the wall."
+  },
+  {
+   "id": "cap-rjtunnel",
+   "kind": "caption",
+   "zone": "The tower",
+   "name": "rjtunnel",
+   "title": "Rocket tunnel",
+   "rule": "Through the 128 m tunnel; average speed counts."
+  },
+  {
+   "id": "zone-range",
+   "kind": "zone",
+   "num": "09",
+   "name": "The range",
+   "sub": "Aim events: your targets, nobody else's"
+  },
+  {
+   "id": "cap-flickrail",
+   "kind": "caption",
+   "zone": "The range",
+   "name": "flickrail",
+   "title": "Flick rail",
+   "rule": "Rail 10 targets that pop up one by one around you, fast."
+  },
+  {
+   "id": "cap-lgtrack",
+   "kind": "caption",
+   "zone": "The range",
+   "name": "lgtrack",
+   "title": "Lightning tracking",
+   "rule": "Keep the lightning on the moving target for 10 s."
+  },
+  {
+   "id": "cap-raildist",
+   "kind": "caption",
+   "zone": "The range",
+   "name": "raildist",
+   "title": "Long rail",
+   "rule": "Rail targets further away each time; one miss ends it."
+  },
+  {
+   "id": "cap-runrail",
+   "kind": "caption",
+   "zone": "The range",
+   "name": "runrail",
+   "title": "Run and rail",
+   "rule": "Run 200 m, rail the 18 targets; 6 are behind glass."
+  },
+  {
+   "id": "cap-skeet",
+   "kind": "caption",
+   "zone": "The range",
+   "name": "skeet",
+   "title": "Skeet",
+   "rule": "Shoot the 20 discs thrown from the two houses."
+  },
+  {
+   "id": "cap-flyingtarget",
+   "kind": "caption",
+   "zone": "The range",
+   "name": "flyingtarget",
+   "title": "Flying target",
+   "rule": "Hit the flying target as many times as you can in 30 s."
+  },
+  {
+   "id": "cap-rocketmove",
+   "kind": "caption",
+   "zone": "The range",
+   "name": "rocketmove",
+   "title": "Moving target",
+   "rule": "10 rockets at the rolling ball; closer blasts score more."
+  },
+  {
+   "id": "zone-slide",
+   "kind": "zone",
+   "num": "10",
+   "name": "The slide lap",
+   "sub": "Round the outside of the stadium"
+  },
+  {
+   "id": "cap-slidelap",
+   "kind": "caption",
+   "zone": "The slide lap",
+   "name": "slidelap",
+   "title": "Slide lap",
+   "rule": "Round the stadium; strafe on the slide floor to gain speed."
+  },
+  {
+   "id": "zone-tunnel",
+   "kind": "zone",
+   "num": "11",
+   "name": "The tunnel",
+   "sub": "Under the slide lap"
+  },
+  {
+   "id": "cap-tunnelplasma",
+   "kind": "caption",
+   "zone": "The tunnel",
+   "name": "tunnelplasma",
+   "title": "Plasma tunnel race",
+   "rule": "One lap underground; plasma climb up the steps."
+  },
+  {
+   "id": "cap-tunnelrocket",
+   "kind": "caption",
+   "zone": "The tunnel",
+   "name": "tunnelrocket",
+   "title": "Rocket tunnel race",
+   "rule": "One lap underground, rocket jumping up the steps."
+  },
+  {
+   "id": "cap-tunnelbfg",
+   "kind": "caption",
+   "zone": "The tunnel",
+   "name": "tunnelbfg",
+   "title": "BFG tunnel race",
+   "rule": "One lap underground, BFG jumping up the steps."
+  },
+  {
+   "id": "zone-combined",
+   "kind": "zone",
+   "num": "12",
+   "name": "Combined",
+   "sub": "Five events, one score"
+  },
+  {
+   "id": "cap-pentathlon",
+   "kind": "caption",
+   "zone": "Combined",
+   "name": "pentathlon",
+   "title": "Pentathlon",
+   "rule": "Five events in a row; marks give points and the sum counts."
+  },
+  {
+   "id": "end",
+   "kind": "end",
+   "text": "and more still coming..."
+  }
+ ]
+}

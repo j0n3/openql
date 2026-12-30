@@ -1,0 +1,382 @@
+{
+ "00-01-Aiden-t1.wav": {
+  "id": "00-01",
+  "asr": "1 Stadium, 43 events, all of it in a single map.",
+  "wer": 0.25
+ },
+ "00-01-Aiden-t2.wav": {
+  "id": "00-01",
+  "asr": "1 Stadium, 43 events. All of it in a single map.",
+  "wer": 0.25
+ },
+ "00-02-Aiden-t1.wav": {
+  "id": "00-02",
+  "asr": "Welcome to the Olympics, a new game mode for OpenQL.",
+  "wer": 0.0
+ },
+ "00-02-Aiden-t2.wav": {
+  "id": "00-02",
+  "asr": "Welcome to the Olympics, a new game mode for OpenQL.",
+  "wer": 0.0
+ },
+ "01-01-Aiden-t1.wav": {
+  "id": "01-01",
+  "asr": "Every event is a short round of its own. First, the rules, right there on screen.",
+  "wer": 0.0
+ },
+ "01-01-Aiden-t2.wav": {
+  "id": "01-01",
+  "asr": "Every vent is a short round of its own. First, the rules right there on screen.",
+  "wer": 0.062
+ },
+ "01-02-Aiden-t1.wav": {
+  "id": "01-02",
+  "asr": "Then 30 seconds of practice where nothing counts.",
+  "wer": 0.125
+ },
+ "01-02-Aiden-t2.wav": {
+  "id": "01-02",
+  "asr": "Then 30 seconds of practice where nothing counts.",
+  "wer": 0.125
+ },
+ "01-03-Aiden-t1.wav": {
+  "id": "01-03",
+  "asr": "Then the real thing. Marks go up on the board, and the top three take the podium.",
+  "wer": 0.0
+ },
+ "01-03-Aiden-t2.wav": {
+  "id": "01-03",
+  "asr": "Then the real thing. Marks go up on the board, and the top three take the podium.",
+  "wer": 0.0
+ },
+ "01-04-Aiden-t1.wav": {
+  "id": "01-04",
+  "asr": "Players drop in and out whenever they like, the server keeps the records, and every player's personal best.",
+  "wer": 0.056
+ },
+ "01-04-Aiden-t2.wav": {
+  "id": "01-04",
+  "asr": "Players drop in and out whenever they like. The server keeps the records, and every player's personal bests.",
+  "wer": 0.0
+ },
+ "02-01-Aiden-t1.wav": {
+  "id": "02-01",
+  "asr": "We start on the track, 8 lanes, 100 meters flat, and 100 over hurdles.",
+  "wer": 0.375
+ },
+ "02-01-Aiden-t2.wav": {
+  "id": "02-01",
+  "asr": "We start on the track, 8 lanes, 100 meters flat and 100 over hurdles.",
+  "wer": 0.375
+ },
+ "02-02-Aiden-t1.wav": {
+  "id": "02-02",
+  "asr": "The sprint final runs in heats. Everyone leaves on the same go.",
+  "wer": 0.0
+ },
+ "02-02-Aiden-t2.wav": {
+  "id": "02-02",
+  "asr": "The Sprint final runs in heats. Everyone leaves on the same go.",
+  "wer": 0.0
+ },
+ "02-03-Aiden-t1.wav": {
+  "id": "02-03",
+  "asr": "200 meters around the bend, and a relay that hands the race from one teammate to the next.",
+  "wer": 0.211
+ },
+ "02-03-Aiden-t2.wav": {
+  "id": "02-03",
+  "asr": "200 meters round the bend, and a relay that hands the race from one teammate to the next.",
+  "wer": 0.158
+ },
+ "03-01-Aiden-t1.wav": {
+  "id": "03-01",
+  "asr": "Inside the oval, the jumping lanes. Long jump, run up, hop if you like, and take off before the line.",
+  "wer": 0.0
+ },
+ "03-01-Aiden-t2.wav": {
+  "id": "03-01",
+  "asr": "Inside the oval, the jumping lanes. Long jump. Run up. Hop if you like. And take off before the line.",
+  "wer": 0.0
+ },
+ "03-02-Aiden-t1.wav": {
+  "id": "03-02",
+  "asr": "On the jump pad, the pad does the launching. Air strafing does the rest.",
+  "wer": 0.0
+ },
+ "03-02-Aiden-t2.wav": {
+  "id": "03-02",
+  "asr": "On the jump pad, the pad does the launching. Air strafing does the rest.",
+  "wer": 0.0
+ },
+ "03-03-Aiden-t1.wav": {
+  "id": "03-03",
+  "asr": "Then strafe speed, the strafe jump, and one rocket straight up the scale tower.",
+  "wer": 0.0
+ },
+ "03-03-Aiden-t2.wav": {
+  "id": "03-03",
+  "asr": "Then strafe speed, the strafe jump, and one rocket straight up the scale tower.",
+  "wer": 0.0
+ },
+ "04-01-Aiden-t1.wav": {
+  "id": "04-01",
+  "asr": "Down in the basement, 10 lanes of color platforms over lava, from white belt to black.",
+  "wer": 0.125
+ },
+ "04-01-Aiden-t2.wav": {
+  "id": "04-01",
+  "asr": "Down in the basement, 10 lanes of color platforms over lava from white belt to black.",
+  "wer": 0.125
+ },
+ "04-02-Aiden-t1.wav": {
+  "id": "04-02",
+  "asr": "And the ice platform, push everyone else off while the rings sink into the lava.",
+  "wer": 0.0
+ },
+ "04-02-Aiden-t2.wav": {
+  "id": "04-02",
+  "asr": "and the ice platform. Push everyone else off, while the rings sink into the lava.",
+  "wer": 0.0
+ },
+ "05-01-Aiden-t1.wav": {
+  "id": "05-01",
+  "asr": "North of the stadium lies the Olympic Park, with a plot for each family of events.",
+  "wer": 0.0
+ },
+ "05-01-Aiden-t2.wav": {
+  "id": "05-01",
+  "asr": "North of the stadium lies the Olympic Park, with a plot for each family of events.",
+  "wer": 0.0
+ },
+ "06-01-Aiden-t1.wav": {
+  "id": "06-01",
+  "asr": "The jumps plot, a circle jump, a ramp, and five trampolines to bounce across.",
+  "wer": 0.0
+ },
+ "06-01-Aiden-t2.wav": {
+  "id": "06-01",
+  "asr": "The jumps plot, a circle jump, a ramp, and five trampolines to bounce across.",
+  "wer": 0.0
+ },
+ "06-02-Aiden-t1.wav": {
+  "id": "06-02",
+  "asr": "and the 70 meter tower to step down platform by platform without getting hurt.",
+  "wer": 0.214
+ },
+ "06-02-Aiden-t2.wav": {
+  "id": "06-02",
+  "asr": "and a 70 meter tower to step down platform by platform without getting hurt.",
+  "wer": 0.143
+ },
+ "07-01-Aiden-t1.wav": {
+  "id": "07-01",
+  "asr": "The circuit, a bunny hop curve, a slalom, and an obstacle course.",
+  "wer": 0.0
+ },
+ "07-01-Aiden-t2.wav": {
+  "id": "07-01",
+  "asr": "The circuit, a bunny hop curve, a slalom, and an obstacle course.",
+  "wer": 0.0
+ },
+ "07-02-Aiden-t1.wav": {
+  "id": "07-02",
+  "asr": "In the team time trial, the whole team races the same ass and the last one home sets the time.",
+  "wer": 0.05
+ },
+ "07-02-Aiden-t2.wav": {
+  "id": "07-02",
+  "asr": "In the TeamTime trial, the whole team races the same S, and the last one, home sets the time.",
+  "wer": 0.1
+ },
+ "08-01-Aiden-t1.wav": {
+  "id": "08-01",
+  "asr": "Then the ice rink, no grip, no stopping, and two hairpins to get round.",
+  "wer": 0.0
+ },
+ "08-01-Aiden-t2.wav": {
+  "id": "08-01",
+  "asr": "Then the ice rink, no grip, no stopping, and two hairpins to get round.",
+  "wer": 0.0
+ },
+ "09-01-Aiden-t1.wav": {
+  "id": "09-01",
+  "asr": "The tower plot is for weapons, rocket jumps for distance and for height.",
+  "wer": 0.0
+ },
+ "09-01-Aiden-t2.wav": {
+  "id": "09-01",
+  "asr": "The tower plot is for weapons, rocket jumps, for distance and for height.",
+  "wer": 0.0
+ },
+ "09-02-Aiden-t1.wav": {
+  "id": "09-02",
+  "asr": "Plasma climbs, a 64-meter wall, a 24-meter race to the top, and six floors of holes to weave through.",
+  "wer": 0.261
+ },
+ "09-02-Aiden-t2.wav": {
+  "id": "09-02",
+  "asr": "Plasma climbs, a 64 meter wall, a 24 meter race to the top, and six floors of holes to weave through.",
+  "wer": 0.261
+ },
+ "09-03-Aiden-t1.wav": {
+  "id": "09-03",
+  "asr": "Grenade jumps, a rocket N plasma combo, and 128 meters of rocket tunnel.",
+  "wer": 0.412
+ },
+ "09-03-Aiden-t2.wav": {
+  "id": "09-03",
+  "asr": "grenade jumps, a rocket in plasma combo, and 128 meters of rocket tunnel.",
+  "wer": 0.412
+ },
+ "10-01-Aiden-t1.wav": {
+  "id": "10-01",
+  "asr": "The shooting range, every shooter sees only their own targets.",
+  "wer": 0.0
+ },
+ "10-01-Aiden-t2.wav": {
+  "id": "10-01",
+  "asr": "The shooting range, every shooter sees only their own targets.",
+  "wer": 0.0
+ },
+ "10-02-Aiden-t1.wav": {
+  "id": "10-02",
+  "asr": "Flip rail, 10 targets, one at a time, as fast as you can.",
+  "wer": 0.154
+ },
+ "10-02-Aiden-t2.wav": {
+  "id": "10-02",
+  "asr": "Flick rail. 10 targets one at a time as fast as you can.",
+  "wer": 0.077
+ },
+ "10-03-Aiden-t1.wav": {
+  "id": "10-03",
+  "asr": "Lightning tracking. Keep the beam on the target for 10 seconds.",
+  "wer": 0.091
+ },
+ "10-03-Aiden-t2.wav": {
+  "id": "10-03",
+  "asr": "Lightning tracking. Keep the beam on the target for 10 seconds.",
+  "wer": 0.091
+ },
+ "10-04-Aiden-t1.wav": {
+  "id": "10-04",
+  "asr": "Long rail, every target further away than the last. One miss, and it's over.",
+  "wer": 0.0
+ },
+ "10-04-Aiden-t2.wav": {
+  "id": "10-04",
+  "asr": "Long rail. Every target further away than the last. One miss, and it's over. //",
+  "wer": 0.0
+ },
+ "10-05-Aiden-t1.wav": {
+  "id": "10-05",
+  "asr": "Run N-rail, 200 meters, 18 targets, and six of them behind glass. Run past, turn round. Shoot back.",
+  "wer": 0.25
+ },
+ "10-05-Aiden-t2.wav": {
+  "id": "10-05",
+  "asr": "Run in rail, 200 meters, 18 targets, and six of them behind glass. Run past, turn round, shoot back!",
+  "wer": 0.25
+ },
+ "10-06-Aiden-t1.wav": {
+  "id": "10-06",
+  "asr": "Then skeet a flying target and a rolling ball for the rocket launcher.",
+  "wer": 0.0
+ },
+ "10-06-Aiden-t2.wav": {
+  "id": "10-06",
+  "asr": "Then skeet, a flying target, and a rolling ball for the rocket launcher.",
+  "wer": 0.0
+ },
+ "11-01-Aiden-t1.wav": {
+  "id": "11-01",
+  "asr": "Around the outside of the stadium runs the slide lap. The floor slides and strafing on it builds speed. Fast.",
+  "wer": 0.0
+ },
+ "11-01-Aiden-t2.wav": {
+  "id": "11-01",
+  "asr": "Around the outside of the stadium runs the slide lap. The floor slides and strafing on it builds speed. Fast.",
+  "wer": 0.0
+ },
+ "11-02-Aiden-t1.wav": {
+  "id": "11-02",
+  "asr": "Banked curves, 21 checkpoints, and well over a kilometer to the line.",
+  "wer": 0.231
+ },
+ "11-02-Aiden-t2.wav": {
+  "id": "11-02",
+  "asr": "Banked curves, 21 checkpoints, and well over a kilometer to the line.",
+  "wer": 0.231
+ },
+ "12-01-Aiden-t1.wav": {
+  "id": "12-01",
+  "asr": "Underneath it, the same lap again in a tunnel.",
+  "wer": 0.0
+ },
+ "12-01-Aiden-t2.wav": {
+  "id": "12-01",
+  "asr": "Underneath it, the same lap again, and a tunnel.",
+  "wer": 0.111
+ },
+ "12-02-Aiden-t1.wav": {
+  "id": "12-02",
+  "asr": "Four steps stand in the way. Climb them with the plasma gun, or fly over them with rockets, or with the BFG.",
+  "wer": 0.0
+ },
+ "12-02-Aiden-t2.wav": {
+  "id": "12-02",
+  "asr": "Four steps stand in the way. Climb them with the plasma gun, or fly over them with rockets, or with the BFG.",
+  "wer": 0.0
+ },
+ "13-01-Aiden-t1.wav": {
+  "id": "13-01",
+  "asr": "The pentathlon strings five events together. Every mark scores points and the total decides.",
+  "wer": 0.0
+ },
+ "13-01-Aiden-t2.wav": {
+  "id": "13-01",
+  "asr": "The pentathlon strings five events together. Every mark scores points and the total decides.",
+  "wer": 0.0
+ },
+ "13-02-Aiden-t1.wav": {
+  "id": "13-02",
+  "asr": "medals, server records, personal bests, and an announcer to call it all.",
+  "wer": 0.0
+ },
+ "13-02-Aiden-t2.wav": {
+  "id": "13-02",
+  "asr": "medals, server records, personal bests, and an announcer to call it all.",
+  "wer": 0.0
+ },
+ "13-03-Aiden-t1.wav": {
+  "id": "13-03",
+  "asr": "Play it with Quake 3 or CPM physics. Each keeps its own records.",
+  "wer": 0.0
+ },
+ "13-03-Aiden-t2.wav": {
+  "id": "13-03",
+  "asr": "Play it with Quake 3 or CPM physics. Each keeps its own records.",
+  "wer": 0.0
+ },
+ "14-01-Aiden-t1.wav": {
+  "id": "14-01",
+  "asr": "43 events. So far.",
+  "wer": 0.4
+ },
+ "14-01-Aiden-t2.wav": {
+  "id": "14-01",
+  "asr": "43 events so far.",
+  "wer": 0.4
+ },
+ "14-02-Aiden-t1.wav": {
+  "id": "14-02",
+  "asr": "and more still coming.",
+  "wer": 0.0
+ },
+ "14-02-Aiden-t2.wav": {
+  "id": "14-02",
+  "asr": "and more still coming.",
+  "wer": 0.0
+ }
+}

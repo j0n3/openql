@@ -1,0 +1,303 @@
+[
+ {
+  "name": "flickrail",
+  "cat": "aim",
+  "title": "Flick rail",
+  "brief": "Rail 10 targets that pop up one by one around you, fast.",
+  "bot": "AIM_BotShoot"
+ },
+ {
+  "name": "runrail",
+  "cat": "aim",
+  "title": "Run and rail",
+  "brief": "Run 200 m, rail the 18 targets; 6 are behind glass.",
+  "bot": "AIM_BotRun"
+ },
+ {
+  "name": "skeet",
+  "cat": "aim",
+  "title": "Skeet",
+  "brief": "Shoot the 20 discs thrown from the two houses.",
+  "bot": "AIM_BotShoot"
+ },
+ {
+  "name": "lgtrack",
+  "cat": "aim",
+  "title": "Lightning tracking",
+  "brief": "Keep the lightning on the moving target for 10 s.",
+  "bot": "AIM_BotTrack"
+ },
+ {
+  "name": "rocketmove",
+  "cat": "aim",
+  "title": "Moving target",
+  "brief": "10 rockets at the rolling ball; closer blasts score more.",
+  "bot": null
+ },
+ {
+  "name": "raildist",
+  "cat": "aim",
+  "title": "Long rail",
+  "brief": "Rail targets further away each time; one miss ends it.",
+  "bot": "AIM_BotShoot"
+ },
+ {
+  "name": "flyingtarget",
+  "cat": "aim",
+  "title": "Flying target",
+  "brief": "Hit the flying target as many times as you can in 30 s.",
+  "bot": "AIM_BotRockets"
+ },
+ {
+  "name": "icefall",
+  "cat": "arena",
+  "title": "Ice platform",
+  "brief": "Last one standing: push the others into the lava.",
+  "bot": null
+ },
+ {
+  "name": "timetrial",
+  "cat": "course",
+  "title": "Time trial",
+  "brief": "From the start box to the finish line, as fast as you can.",
+  "bot": "OLY_BotRun"
+ },
+ {
+  "name": "sprint",
+  "cat": "course",
+  "title": "Sprint final",
+  "brief": "All start on GO; your best time to the finish counts.",
+  "bot": "OLY_BotRun"
+ },
+ {
+  "name": "platforms",
+  "cat": "jump",
+  "title": "Colour platforms",
+  "brief": "Clear each colour's platforms; lava sends you back.",
+  "bot": null
+ },
+ {
+  "name": "hurdles",
+  "cat": "course",
+  "title": "100 m hurdles",
+  "brief": "Clear the hurdles and reach the finish, fast.",
+  "bot": "OLY_BotRun"
+ },
+ {
+  "name": "run",
+  "cat": "course",
+  "title": "200 m run",
+  "brief": "Round the bend in lanes 1 to 4, then the straight; no jumps.",
+  "bot": "OLY_BotCourse"
+ },
+ {
+  "name": "bhopcurve",
+  "cat": "course",
+  "title": "Bunny hop curve",
+  "brief": "An S of three lanes and two bends; any technique goes.",
+  "bot": "OLY_BotCourse"
+ },
+ {
+  "name": "slalom",
+  "cat": "course",
+  "title": "Slalom",
+  "brief": "Pass each pole on its white line's side; a miss or touch: +2 s.",
+  "bot": "OLY_BotCourse"
+ },
+ {
+  "name": "obstacles",
+  "cat": "course",
+  "title": "Obstacle course",
+  "brief": "Steps, gaps, beam, low tunnel; a fall sends you back.",
+  "bot": null
+ },
+ {
+  "name": "iceline",
+  "cat": "course",
+  "title": "100 m on ice",
+  "brief": "100 m straight on slippery ice, from a standing start.",
+  "bot": "OLY_BotCourse"
+ },
+ {
+  "name": "icecircuit",
+  "cat": "course",
+  "title": "Ice circuit",
+  "brief": "Three lanes, two hairpins on ice; a missed gate is a foul.",
+  "bot": null
+ },
+ {
+  "name": "slidelap",
+  "cat": "course",
+  "title": "Slide lap",
+  "brief": "Round the stadium; strafe on the slide floor to gain speed.",
+  "bot": "OLY_BotSlideLap"
+ },
+ {
+  "name": "longjump",
+  "cat": "jump",
+  "title": "Long jump",
+  "brief": "Run up (hops are fine), jump over the line, land in the pit.",
+  "bot": "OLY_BotLongJump"
+ },
+ {
+  "name": "strafe",
+  "cat": "movement",
+  "title": "Strafe speed",
+  "brief": "From standing, strafe to top speed in %d seconds.",
+  "bot": null
+ },
+ {
+  "name": "rjhigh",
+  "cat": "rocket",
+  "title": "Rocket high jump",
+  "brief": "One rocket from the ground; the highest point counts.",
+  "bot": null
+ },
+ {
+  "name": "strafejump",
+  "cat": "movement",
+  "title": "Strafe jump",
+  "brief": "From the flag, build speed; your gate speed counts.",
+  "bot": null
+ },
+ {
+  "name": "padjump",
+  "cat": "jump",
+  "title": "Jump pad long jump",
+  "brief": "Hit the jump pad, air strafe, land in the pit.",
+  "bot": "OLY_BotLongJump"
+ },
+ {
+  "name": "circlejump",
+  "cat": "jump",
+  "title": "Circle jump",
+  "brief": "From standing, one circle jump over the line.",
+  "bot": "MJ_BotJump"
+ },
+ {
+  "name": "rampjump",
+  "cat": "jump",
+  "title": "Ramp jump",
+  "brief": "Run up the ramp, jump off its top edge, land in the pit.",
+  "bot": "MJ_BotJump"
+ },
+ {
+  "name": "trampoline",
+  "cat": "jump",
+  "title": "Trampolines",
+  "brief": "Bounce from pad to pad, then land on the target's centre.",
+  "bot": "MJ_BotTrampoline"
+ },
+ {
+  "name": "drop",
+  "cat": "movement",
+  "title": "Controlled fall",
+  "brief": "Step down the tower, platform to platform, unhurt.",
+  "bot": "MJ_BotDrop"
+ },
+ {
+  "name": "pentathlon",
+  "cat": "combined",
+  "title": "Pentathlon",
+  "brief": "Five events in a row; marks give points and the sum counts.",
+  "bot": null
+ },
+ {
+  "name": "relay",
+  "cat": "team",
+  "title": "Relay",
+  "brief": "Teams of 2 to 4 run the 100 m in turn; team time counts.",
+  "bot": "TM_Bot"
+ },
+ {
+  "name": "teamtrial",
+  "cat": "team",
+  "title": "Team time trial",
+  "brief": "Race the S as a team; your last one in sets the time.",
+  "bot": "TM_Bot"
+ },
+ {
+  "name": "rjlong",
+  "cat": "rocket",
+  "title": "Rocket long jump",
+  "brief": "One rocket from the flag; land far past the line.",
+  "bot": "OLY_BotRocketLong"
+ },
+ {
+  "name": "rjdouble",
+  "cat": "rocket",
+  "title": "Double rocket jump",
+  "brief": "Two rockets, the 2nd in the air; the top counts.",
+  "bot": null
+ },
+ {
+  "name": "pcheight",
+  "cat": "plasma",
+  "title": "Plasma climb, height",
+  "brief": "Plasma climb the wall; 5 seconds, the top counts.",
+  "bot": null
+ },
+ {
+  "name": "pctime",
+  "cat": "plasma",
+  "title": "Plasma climb, time",
+  "brief": "Plasma climb to the top of the 24 m wall.",
+  "bot": null
+ },
+ {
+  "name": "pcledges",
+  "cat": "plasma",
+  "title": "Plasma climb, ledges",
+  "brief": "Climb up through the holes, weaving to the top.",
+  "bot": "OLY_BotPlasmaLedges"
+ },
+ {
+  "name": "gjlong",
+  "cat": "grenade",
+  "title": "Grenade long jump",
+  "brief": "Run up, grenade jump over the line, land far.",
+  "bot": null
+ },
+ {
+  "name": "gjplatform",
+  "cat": "grenade",
+  "title": "Grenade platforms",
+  "brief": "Grenade jump up to the top platform; time counts.",
+  "bot": null
+ },
+ {
+  "name": "rpcombo",
+  "cat": "rocket",
+  "title": "Rocket and plasma",
+  "brief": "Rocket over the strip, plasma up the wall.",
+  "bot": null
+ },
+ {
+  "name": "rjtunnel",
+  "cat": "rocket",
+  "title": "Rocket tunnel",
+  "brief": "Through the 128 m tunnel; average speed counts.",
+  "bot": "OLY_BotRocketTunnel"
+ },
+ {
+  "name": "tunnelplasma",
+  "cat": "tunnel",
+  "title": "Plasma tunnel race",
+  "brief": "One lap underground; plasma climb up the steps.",
+  "bot": "OLY_BotTunnel"
+ },
+ {
+  "name": "tunnelrocket",
+  "cat": "tunnel",
+  "title": "Rocket tunnel race",
+  "brief": "One lap underground, rocket jumping up the steps.",
+  "bot": "OLY_BotTunnel"
+ },
+ {
+  "name": "tunnelbfg",
+  "cat": "tunnel",
+  "title": "BFG tunnel race",
+  "brief": "One lap underground, BFG jumping up the steps.",
+  "bot": "OLY_BotTunnel"
+ }
+]
