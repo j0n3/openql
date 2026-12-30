@@ -33,7 +33,7 @@ def ease_out(x):
 class PngOverlay:
     def __init__(self, o):
         self.o = o
-        src = edit.expand(o["src"], {}) if not os.path.isabs(o["src"]) else o["src"]
+        src = o["src"]   # absolute path (overlays are not expanded by edit.py)
         im = Image.open(src).convert("RGBA")
         if im.size != (edit.W, edit.H):
             raise SystemExit(f"png overlay {src}: {im.size}, want {edit.W}x{edit.H}")
