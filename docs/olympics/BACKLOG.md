@@ -1218,8 +1218,8 @@ Bots must be able to play every event as it is meant to be played and reach a de
 
 | Event | VQ3 | CPM |
 |---|---|---|
-| `strafe` | 29.5 m/s | 28.2–29.8 m/s |
-| `strafejump` | 32.5 m/s | 32.5 m/s |
+| `strafe` | 29.5 m/s (23.4–24.1 m/s with O-53's 8 ms steps) | 28.2–29.8 m/s (25.0–25.8 m/s with O-53) |
+| `strafejump` | 32.5 m/s (24.6 m/s with O-53) | 32.5 m/s (24.7 m/s with O-53) |
 | `rjhigh` | 8.6 m | 9.6 m |
 | `platforms` | 100 platforms in a whole round (all 10 levels; the smoke stops at the first landings) | 100 platforms |
 | `obstacles` | 17.2–17.3 s | 16.9–17.0 s |
@@ -1248,6 +1248,7 @@ The user: marks must be fair (the same for every frame rate) and reviewable. **R
 - **Re-simulation:** for the pure movement events (`resim` in `olyFairRules`), the server replays the saved log through `Pmove` on the same map (`trap_Trace`, other players out of the way), applying the syncs, a few hundred commands a frame in `OLY_RunFrame`, and compares each checkpoint (0.5 u / 0.5 u/s); a mismatch adds `resim_mismatch` (never removes the mark). Skipped, never flagged, when the rules or the fixed step changed before it ran.
 - **Test-only cvars:** `oly_testMarks 1` saves bots' marks (guid pool, cheats or not); `oly_testFlag <name>` puts a flag on every mark saved. `oly_runLogs 0` turns logs and replays off.
 - **Checks:** `tests/olympics_fixedstep_regression.c` (before/after table above; asserts the frame rate changed marks before and the paths and marks are identical after), `tests/olympics_fair_regression.c` (run log round trip, the 64 KB cap, 20000 fuzzed and 5000 garbage files under ASan/UBSan, thresholds, key directories, the review whitelist), `tests/olympics_records_regression.c` `TestReview` (flags in files and boards, ok/reject/rejected/restore), all in `check.sh`. `smoke.sh` (bot step): with `oly_testMarks` a bot's long jump is saved with no flags, its run log is written and the replay says `resim ok`; with `oly_testFlag test` a sprint mark is saved flagged and the board shows the record under review; `oly_review` list, ok, reject, rejected, restore from the console, and bad arguments refused; no `resim mismatch` at all. In the smoke the bots' long jumps (21-23 commands, about 810 bytes) and sprints (409 commands, 2684 bytes, 26 checkpoints) replayed with `resim ok`, off by 0.000 at most.
+- **O-51 bot bands after the 8 ms steps (O-53b):** the merged tree failed `check.sh`: `SMOKE FAIL: the bots' strafejump marks are out of 25000-40000: Sarge 24656 Grunt 24656`. Every bot mark was measured in one CPM and one VQ3 smoke run (with each mark logged instead of failing on the first one). Only the two air-strafe events moved: `strafejump` 32.5 → 24.7 m/s CPM, 32.5 → 24.6 m/s VQ3; `strafe` 28.2-29.8 → 25.0-25.8 m/s CPM, 29.5 → 23.4-24.1 m/s VQ3 (still in its band, but 6 % above the floor). Everything else stayed in band and close to the O-51 table (`rjtunnel` VQ3 18.2 → 17.5 m/s, CPM 26.1 → 24.9). The pilot is not the cause: a flat-floor run of `OLY_BotStrafeHop` on the game's `bg_pmove` (one 25 ms command per server frame, 124 m from standing) reaches 1042 u/s VQ3, 1047 CPM in 25 ms slices and 792 / 804 u/s in 8 ms slices, as the smoke measures. Every variant tried did worse or gained at most 2 % in one preset and lost in the other: the angle for one 8 ms slice (542 / 550: the command keeps its view for 3-4 slices while the velocity turns), the angle scaled 0.9-1.6, other side alternations, jump held into the landing. So the pilots stay as they are, with a comment in `OLY_BotStrafeKeys` on why. `smoke.sh` bands: `strafejump` 25000-40000 → 20000-30000, `strafe` 22000-37000 → 19000-30000. A pilot that stops air-strafing (about 11 m/s) still fails both.
 
 ### Needs on Titan
 

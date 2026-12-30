@@ -580,9 +580,9 @@ drop                1000   8000    1 to 8 levels
 rjlong              9000   14500   11.1 m VQ3, 12.1 m CPM: one rocket from standing, back to the field
 rjtunnel            15000  31000   18.2 m/s VQ3, 26.1 m/s CPM: a rocket jump at each landing, 5 rockets
 pcledges            8500   14000   11.1-11.3 s VQ3, 10.1-10.3 s CPM: 6 floors, each hole at the first try
-strafe              22000  37000   29.5 m/s VQ3, 28.2-29.8 m/s CPM: strafe hops along the longest flat way (O-51)
+strafe              19000  30000   23.4-24.1 m/s VQ3, 25.0-25.8 m/s CPM (8 ms steps since O-53; 29.5 and 28.2-29.8 before): strafe hops along the longest flat way (O-51)
 rjhigh              6500   12000   8.6 m VQ3, 9.6 m CPM: jump and a rocket straight down
-strafejump          25000  40000   32.5 m/s: strafe hops down the lane from the flag
+strafejump          20000  30000   24.6 m/s VQ3, 24.7 m/s CPM (8 ms steps since O-53; 32.5 before): strafe hops down the lane from the flag
 platforms           1000   100000  1 to 100 platforms: the first landing ends the step (100 in a whole round)
 obstacles           14000  21500   17.2-17.3 s VQ3, 16.9-17.0 s CPM: 116 m, steps, gaps, beam, crouched tunnel
 icecircuit          22000  32000   26.1-26.2 s: slides gate to gate at up to 300 u/s
