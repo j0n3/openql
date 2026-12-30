@@ -1268,6 +1268,7 @@ void CG_DrawActiveFrame(int serverTime, stereoFrame_t stereoView, qboolean demoP
     CG_AutoAction();
 
     CG_PlayBufferedSounds();
+    CG_OlympicsAnnouncerFrame();  // O-48
     CG_PlayBufferedVoiceChats();
 
     if (cg.testModelEntity.hModel) {

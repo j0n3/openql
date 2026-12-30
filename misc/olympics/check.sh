@@ -62,6 +62,12 @@ cc tests/olympics_hud_regression.c "$b"/qcommon/q_shared.o "$b"/qcommon/q_math.o
 build/olympics-hud-test > "$log/hud.log" 2>&1 ||
     { tail -20 "$log/hud.log"; echo "FAIL: hud regression"; exit 1; }
 
+echo "== announcer clips"
+# O-48: every phrase the game sends, and every event's title, has an English clip
+python3 misc/olympics/announcer/gen_announcer.py --check > "$log/announcer.log" 2>&1 ||
+    { cat "$log/announcer.log"; echo "FAIL: announcer clips (misc/olympics/announcer/gen_announcer.py)"; exit 1; }
+tail -1 "$log/announcer.log" | sed 's/^announcer: /  /'
+
 echo "== client guid regression"
 cc tests/client_guid_regression.c code/qcommon/md5.c code/qcommon/q_shared.c code/qcommon/q_math.c -lm \
     -o build/client-guid-test > "$log/guid-build.log" 2>&1 ||
@@ -146,6 +152,10 @@ st = json.load(sys.stdin)["stations"]
 bad = [e for e in ("longjump", "padjump", "strafejump", "timetrial", "hurdles") if not st.get(e, {}).get("back")]
 print("  start areas: " + " ".join("%s %d m" % (e, st[e]["back"] // 32) for e in st if st[e].get("back")))
 sys.exit(1 if bad else 0)' || { echo "FAIL: a station with a run-up has no \"back\" (gen_stadium.py, O-24)"; exit 1; }
+    # O-48: the announcer's clips ship in the pk3
+    unzip -Z1 "$root/build/olympics-map/oly_stadium.pk3" | grep -q -x "sound/oly/announcer/en/go.wav" ||
+        { echo "FAIL: the stadium pk3 has no announcer clips (build_stadium.sh, misc/olympics/announcer)"; exit 1; }
+    echo "  announcer clips: $(unzip -Z1 "$root/build/olympics-map/oly_stadium.pk3" | grep -c '^sound/oly/announcer/.*\.wav$')"
     printf '%s\n' "$shaders" | awk '/^textures\/oly\/flag_/{f=1} f&&/rgbGen const/{bad=1} /^}/{f=0} END{exit bad}' ||
         { echo "FAIL: a flag shader uses rgbGen const, which r_overBrightBits doubles (O-20)"; exit 1; }
     # R-06: under the competitive preset (r_vertexLight 1, r_picmip 10) a

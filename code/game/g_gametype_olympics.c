@@ -247,6 +247,24 @@ void OLY_ChatLines(const char *msg) {
     }
 }
 
+/*
+O-48: the announcer. "olyann <phrase> [<phrase>...]" asks the cgame to speak
+these phrases in order: each names a clip, sound/oly/announcer/<lang>/<phrase>.wav
+(misc/olympics/announcer/ has the list and makes them; an event's title is
+"ev_<name>"). The cgame queues them, drops repeats and plays them one at a
+time; a client without the clips, or with cg_olyAnnouncer 0, stays silent.
+What goes to everyone is logged ("Olympics: announce <phrases>", for smoke.sh).
+*/
+void OLY_Announce(int clientNum, const char *phrases) {
+    if (clientNum >= 0 && (g_entities[clientNum].r.svFlags & SVF_BOT)) {
+        return;
+    }
+    trap_SendServerCommand(clientNum, va("olyann %s", phrases));
+    if (clientNum < 0) {
+        G_LogPrintf("Olympics: announce %s\n", phrases);
+    }
+}
+
 qboolean OLY_IsPlaying(const gentity_t *ent) {
     return ent->inuse && ent->client && ent->client->pers.connected == CON_CONNECTED &&
            ent->client->sess.sessionTeam != TEAM_SPECTATOR;
@@ -645,6 +663,7 @@ void OLY_ResetAttempt(olyClient_t *oc) {
 void OLY_Foul(gentity_t *ent, olyClient_t *oc, const char *reason) {
     if (reason && oc->state >= ATT_ARMED) {
         OLY_CenterPrint(ent - g_entities, va("^1No mark:^7 %s", reason));
+        OLY_Announce(ent - g_entities, "foul");
     }
     OLY_ResetAttempt(oc);
 }
@@ -835,8 +854,10 @@ int OLY_RecordMark(gentity_t *ent, olyClient_t *oc, int score, qboolean newAttem
                     pool == OLY_POOL_UNVERIFIED ? "unverified" : "verified", score, cl->pers.netname);
         OLY_ChatLines(va("^2New server record%s!^7 %s^7: %s in %s", pool == OLY_POOL_UNVERIFIED ? " (unverified)" : "",
                          cl->pers.netname, OLY_FormatScore(name, score), oly.event->title));
+        OLY_Announce(-1, "new_record");
     } else if (flags & OLYR_NEW_PB) {
         Q_strcat(msg, sizeof(msg), "\n^2NEW PB!");
+        OLY_Announce(clientNum, "new_pb");
     } else {
         Q_strcat(msg, sizeof(msg), "\nRound best!");
     }
@@ -873,6 +894,7 @@ void OLY_Eliminate(gentity_t *ent, olyClient_t *oc) {
     ent->client->ps.pm_type = PM_SPECTATOR;
     ClientSpawn(ent);
     OLY_CenterPrint(clientNum, "^1Out!^7\nYou play again next round");
+    OLY_Announce(clientNum, "eliminated");
     G_LogPrintf("Olympics: out %s %d left %s\n", oly.event->name, OLY_NumAlive(), ent->client->pers.netname);
     OLY_ChatLines(va("^3Olympics:^7 %s^7 is out, %d left", ent->client->pers.netname, OLY_NumAlive()));
 }
@@ -1573,6 +1595,12 @@ static void OLY_StartIntro(void) {
     oly.lastCountdown = 0;
 
     G_LogPrintf("Olympics: intro %s (%s)\n", oly.event->name, oly.key);
+    if (oly.combo && oly.comboLeg == 0) {
+        // a combined event starts: its name, then its first leg's
+        OLY_Announce(-1, va("next_event ev_%s ev_%s", oly.combo->name, oly.event->name));
+    } else {
+        OLY_Announce(-1, va("next_event ev_%s", oly.event->name));
+    }
 
     for (i = 0; i < level.maxclients; i++) {
         gentity_t *ent = &g_entities[i];
@@ -1646,6 +1674,7 @@ static void OLY_StartPractice(void) {
     oly.phase = OLY_PHASE_PRACTICE;
     oly.phaseEnd = level.time + oly_practiceTime.integer * 1000;
     G_LogPrintf("Olympics: practice %s (%s)\n", oly.event->name, oly.key);
+    OLY_Announce(-1, "practice");
     trap_SendServerCommand(-1, va("cp \"^3PRACTICE^7 %d seconds\n%s\nMarks count from GO\"", oly_practiceTime.integer,
                                   OLY_RoundTitle()));
     OLY_PhaseStart();
@@ -1659,6 +1688,8 @@ static void OLY_StartHeat(void) {
     oly.heatRunning = qfalse;
     oly.heatEnd = level.time + 3000;
     oly.heatCount = 0;
+    // 3 s to GO: the heat in a word, then GO (no spoken 3, 2, 1)
+    OLY_Announce(-1, oly.heat == 1 ? "get_ready" : oly.heat >= oly.event->heats ? "final_heat" : "next_heat");
     for (i = 0; i < level.maxclients; i++) {
         gentity_t *ent = &g_entities[i];
 
@@ -1689,6 +1720,7 @@ static void OLY_HeatGo(void) {
         olyClients[i].held = qfalse;
     }
     trap_SendServerCommand(-1, va("cp \"^2GO!^7\nHeat %d of %d\"", oly.heat, oly.event->heats));
+    OLY_Announce(-1, "go");
 }
 
 static qboolean OLY_AnyRunning(void) {
@@ -1767,11 +1799,13 @@ static void OLY_StartActive(void) {
         oly.phaseEnd = level.time + roundTime * 1000;
         oly.aliveAtStart = OLY_NumAlive();
         trap_SendServerCommand(-1, va("cp \"^2GO!^7 %s\nLast one standing\"", oly.event->title));
+        OLY_Announce(-1, "go last_standing");
         break;
     default:
         oly.phaseEnd = level.time + roundTime * 1000;
         trap_SendServerCommand(-1, va("cp \"^2GO!^7 %s\n%d seconds, best attempt counts\"", OLY_RoundTitle(),
                                       roundTime));
+        OLY_Announce(-1, "go");
         break;
     }
     OLY_PhaseStart();
@@ -1780,6 +1814,10 @@ static void OLY_StartActive(void) {
 // The competition is over: survivors of an elimination get their mark, then results.
 static void OLY_FinishActive(void) {
     int i;
+
+    if (oly.event->format != OLY_FMT_HEATS && level.time >= oly.phaseEnd) {
+        OLY_Announce(-1, "time_up");
+    }
 
     for (i = 0; i < level.maxclients; i++) {
         gentity_t *ent = &g_entities[i];
@@ -1852,6 +1890,7 @@ static qboolean OLY_RunFormat(void) {
         while (oly.ringsDropped < rings && level.time - oly.activeStart >= (oly.ringsDropped + 1) * period) {
             OLY_DropRing(++oly.ringsDropped);
             trap_SendServerCommand(-1, "cp \"^1The platform shrinks!\"");
+            OLY_Announce(-1, "platform_shrinks");
         }
         if (OLY_ElimOver(oly.aliveAtStart, alive)) {
             return qtrue;
@@ -1931,6 +1970,9 @@ static void OLY_EndRound(qboolean complete) {
     G_LogPrintf("Olympics: results %s, %d players\n", oly.key, n);
     if (!n) {
         OLY_ChatLines(va("^3Olympics:^7 %s ended with no valid marks.", oly.event->title));
+        if (complete) {
+            OLY_Announce(-1, "no_marks");
+        }
         trap_SendServerCommand(-1, va("cp \"%s\nNo valid marks\"", oly.event->title));
         return;
     }
@@ -1938,6 +1980,9 @@ static void OLY_EndRound(qboolean complete) {
     Com_sprintf(table, sizeof(table), "^3Olympics: results for %s%s^7\n", OLY_RoundTitle(),
                 medals ? "" : (complete ? (anyTeam ? " (no medals: too few players or teams)" : " (no medals: too few players)") : " (round cut short: no medals)"));
     Com_sprintf(podium, sizeof(podium), "^3%s^7", OLY_RoundTitle());
+    if (complete) {
+        OLY_Announce(-1, oly.combo && oly.event == oly.combo ? "final_results" : "results");
+    }
     for (i = 0; i < n; i++) {
         olyEntry_t *e = &ranked[i];
         olyMedal_t medal = (olyMedal_t)medalOf[i];
@@ -1947,6 +1992,15 @@ static void OLY_EndRound(qboolean complete) {
             Q_strcat(table, sizeof(table), va("  %2d. %s^7  %s  (%d attempts)%s%s%s\n", i + 1, e->name, score,
                                               e->attempts, e->team ? va("  team %d", e->team) : "",
                                               e->bot ? "  (bot)" : "", e->clientNum < 0 ? "  (left)" : ""));
+        }
+        if (complete && e->clientNum >= 0 && !e->bot) {
+            // O-48: each winner hears their medal (or, with no medals given, the winner that they won)
+            if (medal != OLY_MEDAL_NONE) {
+                OLY_Announce(e->clientNum, medal == OLY_MEDAL_GOLD ? "gold_medal"
+                                           : medal == OLY_MEDAL_SILVER ? "silver_medal" : "bronze_medal");
+            } else if (!medals && i == 0) {
+                OLY_Announce(e->clientNum, "you_win");
+            }
         }
         if (medal != OLY_MEDAL_NONE) {
             Q_strcat(podium, sizeof(podium), va("\n%s %s^7  %s", places[medal - OLY_MEDAL_GOLD], e->name, score));
@@ -2424,6 +2478,7 @@ static void OLY_RunPhases(void) {
         if (left <= 3 && left > 0 && left != oly.lastCountdown) {
             oly.lastCountdown = left;
             trap_SendServerCommand(-1, va("cp \"%s starts in\n^3%d\"", oly.event->title, left));
+            OLY_Announce(-1, left == 3 ? "three" : left == 2 ? "two" : "one");
         }
         if (level.time >= oly.phaseEnd) {
             OLY_NextPhase();
@@ -2436,6 +2491,7 @@ static void OLY_RunPhases(void) {
                 oly.lastCountdown = left;
                 G_LogPrintf("Olympics: left %s %d\n", oly.event->name, left);
                 OLY_ChatLines(va("^3Olympics:^7 %d seconds left in %s", left, oly.event->title));
+                OLY_Announce(-1, left == 30 ? "thirty_seconds" : "ten_seconds");
             }
         }
         if (OLY_RunFormat()) {

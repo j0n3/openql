@@ -95,6 +95,34 @@ El servidor manda esta tabla solo a quien la pide, una vez por segundo mientras 
 
 Oro, plata y bronce para los tres primeros de cada ronda. Hacen falta al menos `oly_minMedalPlayers` jugadores (2 por defecto) para que se repartan. En las pruebas por equipos la medalla es para todos los del equipo (O-33).
 
+### Locutor (O-48)
+
+Un locutor anuncia la ronda con frases grabadas (no es voz en tiempo real). El servidor manda a los clientes qué frases decir (`olyann <frase> ...`, unos pocos bytes) y el cliente las pone en cola en el canal del locutor, una detrás de otra, sin solaparse:
+
+| Cuándo | Frase (en inglés) | A quién |
+|---|---|---|
+| Intro | "Next event:" y el nombre de la prueba (en una combinada, su nombre y el de la primera prueba) | todos |
+| Práctica | "Practice round." | todos |
+| Últimos 3 s de práctica | "Three.", "Two.", "One." | todos |
+| Empieza la competición | "Go!" (eliminación: "Go! Last one standing!") | todos |
+| Tandas | "Get ready." (primera), "Next heat.", "Final heat." (última), y "Go!" a los 3 s | todos |
+| Quedan 30 s y 10 s | "Thirty seconds left.", "Ten seconds left." | todos |
+| La plataforma se encoge | "The platform is shrinking!" | todos |
+| Se acaba el tiempo | "Time's up!" | todos |
+| Nuevo récord del servidor | "New server record!" | todos |
+| Nueva marca personal | "New personal best!" | quien la hace |
+| Nulo | "Foul! No mark." | quien lo hace |
+| Eliminado | "You're out!" | quien cae |
+| Podio | "Here are the results." (pentatlón al final: "The final results."; sin marcas: "No valid marks.") | todos |
+| Medallas | "Gold medal!", "Silver medal!", "Bronze medal!" (sin medallas por falta de jugadores, el primero oye "You win!") | cada medallista |
+
+Las vueltas son de una sola vuelta, así que no hay "última vuelta". Los bots no reciben frases.
+
+- **Cvars del cliente:** `cg_olyAnnouncer` (1 por defecto; 0 lo calla) y `cg_olyAnnouncerLang` (`en` por defecto; `es` en castellano). El volumen es el del locutor de siempre, `s_announcerVolume`.
+- **Sin spam:** una frase que ya está en cola, o que acaba de sonar (2,5 s), no se repite; una que lleva más de 4 s esperando se descarta; la cuenta atrás (3-2-1-Go) vacía la cola para no llegar tarde. Caben 8 frases en cola.
+- **Ficheros:** `sound/oly/announcer/<idioma>/<frase>.wav` (22 kHz, mono, 16 bit) dentro de `oly_stadium.pk3`; el nombre de cada prueba es `ev_<prueba>.wav`. Si falta un clip en el idioma elegido se usa el inglés, y si tampoco está, silencio. Un servidor de antes de O-48 no manda nada, y un cliente viejo ignora el comando.
+- **Voces:** se generan en un Mac con `say` (inglés: Daniel, en-GB; castellano: Mónica, es-ES) y `afconvert`: `misc/olympics/announcer/gen_announcer.py` (o `gen_announcer.py es` para un idioma). Los clips están en el repositorio (en Linux no hay `say`). Una prueba nueva necesita su clip en inglés: `check.sh` falla si falta alguno, o si el juego manda una frase sin texto en el script. Otro idioma: añadir su tabla de frases y nombres en el script.
+
 ---
 
 ## 3. Las pruebas
@@ -424,6 +452,8 @@ En `oly_stadium` todas las estaciones vienen ya en el pk3. Solo hay que colocarl
 
 Con `sv_cheats 1` no se guarda ninguna marca.
 
+Del cliente (O-48): `cg_olyAnnouncer` (1: el locutor habla; 0: calla) y `cg_olyAnnouncerLang` (`en` por defecto, o `es`), ver [Locutor](#locutor-o-48).
+
 ---
 
 ## 7. Récords y marcas personales
@@ -470,6 +500,8 @@ Los pantallazos se hicieron con `r_vertexLight 0`, `r_picmip 0` y `r_fastsky 0`.
 | `code/game/g_olympics_physics.c`, `g_olympics_physics.h` | `oly_physics`: presets VQ3 y CPM, huella de las reglas y migración de claves antiguas. |
 | `code/game/g_olympics_stations.c` | Estaciones por mapa (`olympics/maps/<mapa>.json`). |
 | `code/game/g_olympics_json.c` | Lector JSON. |
+| `code/cgame/cg_olympics.h`, `cg_servercmds.c` | Lado cliente: HUD, clasificación y, desde O-48, la cola del locutor (`olyann`). |
+| `misc/olympics/announcer/` | Los clips del locutor y el script que los genera (O-48). |
 | `tests/olympics_records_regression.c` | Tests de récords y estaciones. |
 
 ### Regenerar el estadio
