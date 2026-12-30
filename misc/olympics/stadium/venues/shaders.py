@@ -175,14 +175,15 @@ IMAGES[SLIDE_CHEVRON_IMAGE] = lambda: textures.chevron(SLIDE_FLOOR, SLIDE_YELLOW
 
 
 def _slide_shader(name, image, flip=False, nonsolid=False):
-    return lit_shader(name, image, ("surfaceparm nonsolid", "surfaceparm nomarks") if nonsolid
+    return lit_shader(name, image, ("surfaceparm nonsolid", "surfaceparm nomarks", "polygonOffset") if nonsolid
                       else ("surfaceparm slick",), flip)
 
 
 SHADERS += _slide_shader("slick", "slick")
 SHADERS += _slide_shader("slick_lane", "slick_lane")
 SHADERS += _slide_shader("slick_line", "slick_line")
-# the bends' lines: strips 1 unit over the floor that nothing touches (slide.py)
+# the bends' lines: strips 1 unit over the floor that nothing touches
+# (slide.py); O-46: polygonOffset too, so far off they never flicker into it
 SHADERS += _slide_shader("slick_lane_mark", "slick_lane", nonsolid=True)
 SHADERS += _slide_shader("slick_line_mark", "slick_line", nonsolid=True)
 SHADERS += _slide_shader("slick_chevron_e", SLIDE_CHEVRON_IMAGE)
