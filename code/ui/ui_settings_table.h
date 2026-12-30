@@ -96,10 +96,15 @@ static const stOption_t stOpts_cg_crosshairpreset[] = {
     {"Square", "13"},        {"Diamond", "14"},    {"Chevron", "15"},      {"Asterisk", "16"},
     {"Brackets", "17"}};
 
+#include "ui_pp_choices.h"
+
 static const stCvar_t stCvars[] = {
+#include "ui_pp_rows.h"
     {ST_TAB_INPUT, "Mouse Settings", NULL, ST_HEADING, 0.0f, 0.0f, 0.0f, NULL, 0, NULL, -1},
     {ST_TAB_INPUT, "Invert Mouse", "m_pitch", ST_SELECT, 0.0f, 0.0f, 0.0f, stOpts_m_pitch, 2, NULL, 0},
     {ST_TAB_INPUT, "Mouse Sensitivity", "sensitivity", ST_RANGE, 0.0f, 25.0f, 0.1f, NULL, 0, NULL, 0},
+    {ST_TAB_INPUT,"DPI for calculator","pp_dpi",ST_INPUT,0,0,0,NULL,0,"Used to calculate turn distance. The mouse driver stays unchanged.",0},
+    {ST_TAB_INPUT,"cm per 360","ui_ppCm",ST_INPUT,0,0,0,NULL,0,"Edits base sensitivity using DPI and yaw.",0},
     {ST_TAB_INPUT, "Mouse DPI", "m_cpi", ST_INPUT, 0.0f, 0.0f, 0.0f, NULL, 0, NULL, 0},
     {ST_TAB_INPUT, "Mouse Acceleration", "cl_mouseaccel", ST_RANGE, 0.0f, 5.0f, 0.1f, NULL, 0, NULL, 1},
     {ST_TAB_INPUT, "Mouse Acceleration Offset", "cl_mouseacceloffset", ST_RANGE, 0.0f, 25.0f, 0.25f, NULL, 0, NULL, 1},
@@ -215,7 +220,10 @@ static const stCvar_t stCvars[] = {
     {ST_TAB_HUD, "Use Item Message", "cg_useitemmessage", ST_SELECT, 0.0f, 2.0f, 0.0f, stOpts_cg_useitemmessage, 3, "Display a message when a holdable item is used.", 0},
     {ST_TAB_HUD, "Use Item Warning", "cg_useitemwarning", ST_SELECT, 0.0f, 2.0f, 0.0f, stOpts_cg_useitemwarning, 3, "Display a message when a holdable item is unvailable.", 0},
     {ST_TAB_HUD, "Team Overlay", "cg_drawteamoverlay", ST_SELECT, 0.0f, 2.0f, 0.0f, stOpts_cg_drawteamoverlay, 3, "List your teammates health, armor, location and held weapons and powerups.", 0},
-    {ST_TAB_HUD, "Draw FPS", "cg_drawfps", ST_BOOL, 0.0f, 1.0f, 0.0f, NULL, 0, "Display the frames per second in which the game is rendered.", 0},
+    {ST_TAB_HUD,"Draw FPS","cg_drawfps",ST_SELECT,0,4,1,ppFPSDisplay,ARRAY_LEN(ppFPSDisplay),"Full statistics include frame time, 1% and 0.1% lows and worst frame.",0},
+    {ST_TAB_HUD,"Fight Accuracy","pp_accuracy",ST_SELECT,0,3,1,ppAccuracyOpts,ARRAY_LEN(ppAccuracyOpts),"Shows recent LG and rail accuracy. Resets after three seconds without a shot.",0},
+    {ST_TAB_HUD,"Hide Names on Fire","pp_hideName",ST_BOOL,0,1,1,NULL,0,NULL,0},
+    {ST_TAB_HUD,"HUD Font","pp_font",ST_SELECT,0,0,0,ppFonts,0,"Choose a built-in or available imported font. An unavailable font uses Game until it returns.",0},
     {ST_TAB_HUD, "Draw Lagometer", "cg_lagometer", ST_SELECT, 0.0f, 2.0f, 0.0f, stOpts_cg_lagometer, 3, "Display a network performance graph to monitor ping and packet loss.", 0},
     {ST_TAB_HUD, "Draw Rewards", "cg_drawrewards", ST_BOOL, 0.0f, 1.0f, 0.0f, NULL, 0, "Display reward notifications when you receive a medal, such as 'Impressive'.", 0},
     {ST_TAB_HUD, "Draw Speedometer", "cg_speedometer", ST_SELECT, 0.0f, 4.0f, 0.0f, stOpts_cg_speedometer, 4, "Display the rate in which your player is moving in units per second (ups).", 0},
@@ -234,6 +242,7 @@ static const stCvar_t stCvars[] = {
     {ST_TAB_HUD, "Power-up Indicators", "cg_poweruppois", ST_SELECT, 0.0f, 0.0f, 0.0f, stOpts_cg_poweruppois, 3, NULL, 1},
     {ST_TAB_HUD, "Game Events in Kill Feed", "ch_gameevents", ST_BOOL, 0.0f, 1.0f, 0.0f, NULL, 0, NULL, 1},
     {ST_TAB_HUD, "Animated Chat", "ch_animatescroll", ST_BOOL, 0.0f, 1.0f, 0.0f, NULL, 0, NULL, 1},
+    {ST_TAB_HUD, "Chat Size", "ch_chatscale", ST_RANGE, 0.5f, 2.0f, 0.1f, NULL, 0, "Scale chat messages and history. Use 1 for the default size or 1.5 for 50% larger text.", 1},
     {ST_TAB_HUD, "Chat Lines", "ch_chatlines", ST_RANGE, 1.0f, 10.0f, 1.0f, NULL, 0, NULL, 1},
     {ST_TAB_HUD, "Animated Medals", "ch_animaterewardicons", ST_SELECT, 0.0f, 2.0f, 0.0f, stOpts_ch_animaterewardicons, 3, NULL, 1},
     {ST_TAB_HUD, "Typing Balloon Animation", "cg_animatechatballoon", ST_BOOL, 0.0f, 1.0f, 0.0f, NULL, 0, NULL, 1},
@@ -242,6 +251,9 @@ static const stCvar_t stCvars[] = {
     {ST_TAB_HUD, "Demo Recording Name", "ch_recordmessage", ST_BOOL, 0.0f, 1.0f, 0.0f, NULL, 0, "Display the name of the demo while it is being recorded.", 1},
     {ST_TAB_CROSSHAIR, "Crosshair", NULL, ST_HEADING, 0.0f, 0.0f, 0.0f, NULL, 0, NULL, -1},
     {ST_TAB_CROSSHAIR, "Preview", NULL, ST_CROSSHAIRPREVIEW, 0.0f, 0.0f, 0.0f, NULL, 0, NULL, 0},
+    {ST_TAB_CROSSHAIR, "++ Crosshair", "pp_cross", ST_SELECT, 0, 0, 0, ppCrosses, 0, "++ designs are built in. Imported designs appear when available. Game uses Classic or Custom below.", 0},
+    {ST_TAB_CROSSHAIR, "Image Size", "pp_crossSize", ST_RANGE, 1, 200, 1, NULL, 0, "Size of the imported image, scaled like Classic Size.", 1},
+    {ST_TAB_CROSSHAIR, "Use Image Colors", "pp_crossOwn", ST_BOOL, 0, 1, 0, NULL, 0, "Turn off to tint the image with your crosshair color. Brightness applies in either mode.", 0},
     {ST_TAB_CROSSHAIR, "Style", NULL, ST_HEADING, 0.0f, 0.0f, 0.0f, NULL, 0, NULL, 0},
     {ST_TAB_CROSSHAIR, "Shape", NULL, ST_HEADING, 0.0f, 0.0f, 0.0f, NULL, 0, NULL, 1},
     {ST_TAB_CROSSHAIR, "Crosshair Style", "cg_crosshairstyle", ST_SELECT, 0.0f, 0.0f, 0.0f, stOpts_cg_crosshairstyle, 2, "Classic draws one of the stock crosshairs, Custom draws the one built below.", 0},
@@ -292,6 +304,7 @@ static const stCvar_t stCvars[] = {
     {ST_TAB_TEAM, "Team Head Color", "cg_teamheadcolor", ST_RGB, 0.0f, 0.0f, 0.0f, NULL, 0, NULL, 0},
     {ST_TAB_TEAM, "Team Upper Color", "cg_teamuppercolor", ST_RGB, 0.0f, 0.0f, 0.0f, NULL, 0, NULL, 0},
     {ST_TAB_TEAM, "Team Lower Color", "cg_teamlowercolor", ST_RGB, 0.0f, 0.0f, 0.0f, NULL, 0, NULL, 0},
+    {ST_TAB_TEAM, "Team Frozen Color", "cg_teamfrozencolor", ST_RGB, 0.0f, 0.0f, 0.0f, NULL, 0, "Color of the ice effect on frozen teammates.", 0},
     {ST_TAB_TEAM, "Force Team Weapon Color", "cg_forceteamweaponcolor", ST_BOOL, 0.0f, 1.0f, 0.0f, NULL, 0, "Force teammates' grenades and rails to use 'Team Upper' color.", 0},
     {ST_TAB_TEAM, "Team Damage Indicator", "cg_screendamage_team", ST_RGB, 0.0f, 0.0f, 0.0f, NULL, 0, "Choose the color in which teammate hits are indicated on your screen.", 0},
     {ST_TAB_TEAM, "Team Damage Alpha", "cg_screendamagealpha_team", ST_RANGE, 0.0f, 255.0f, 5.0f, NULL, 0, NULL, 0},
@@ -301,6 +314,7 @@ static const stCvar_t stCvars[] = {
     {ST_TAB_TEAM, "Enemy Head Color", "cg_enemyheadcolor", ST_RGB, 0.0f, 0.0f, 0.0f, NULL, 0, NULL, 1},
     {ST_TAB_TEAM, "Enemy Upper Color", "cg_enemyuppercolor", ST_RGB, 0.0f, 0.0f, 0.0f, NULL, 0, NULL, 1},
     {ST_TAB_TEAM, "Enemy Lower Color", "cg_enemylowercolor", ST_RGB, 0.0f, 0.0f, 0.0f, NULL, 0, NULL, 1},
+    {ST_TAB_TEAM, "Enemy Frozen Color", "cg_enemyfrozencolor", ST_RGB, 0.0f, 0.0f, 0.0f, NULL, 0, "Color of the ice effect on frozen enemies.", 1},
     {ST_TAB_TEAM, "Enemy Outline", "cg_enemyoutline", ST_SELECT, 0.0f, 2.0f, 0.0f, stOpts_cg_enemyoutline, 3, "Draw a thin outline around enemies, only where they can be seen.", 1},
     {ST_TAB_TEAM, "Enemy Outline Color", "cg_enemyoutlinecolor", ST_RGB, 0.0f, 0.0f, 0.0f, NULL, 0, NULL, 1},
     {ST_TAB_TEAM, "Force Enemy Weapon Color", "cg_forceenemyweaponcolor", ST_BOOL, 0.0f, 1.0f, 0.0f, NULL, 0, "Force enemies' grenades and rails to use 'Enemy Upper' color.", 1},
@@ -313,6 +327,7 @@ static const stCvar_t stCvars[] = {
     {ST_TAB_WEAPONS, "Gun Model", "cg_drawgun", ST_SELECT, 0.0f, 3.0f, 0.0f, stOpts_cg_drawgun, 4, "Alter the display of your currently held weapon.", 0},
     {ST_TAB_WEAPONS, "Gun Position", "cg_guny", ST_SELECT, 0.0f, 0.0f, 0.0f, stOpts_cg_guny, 4, "The screen alignment of your held weapon.", 0},
     {ST_TAB_WEAPONS, "Gun Skin", "cg_gunskin", ST_SELECT, 0.0f, 1.0f, 0.0f, stOpts_cg_gunskin, 2, "Use a fullbright weapon skin for your own held weapon.", 0},
+    {ST_TAB_WEAPONS, "Enemy Weapon Brightness", "cg_enemyweaponbrightness", ST_RANGE, 0.0f, 1.0f, 0.05f, NULL, 0, "Dim fullbright skins on enemy guns. Use 1 for full brightness or 0.5 for half. Requires the enemy option in cg_drawBrightWeapons (4).", 0},
     {ST_TAB_WEAPONS, "Muzzle Flash", "cg_muzzleflash", ST_BOOL, 0.0f, 1.0f, 0.0f, NULL, 0, "Toggle the display of your weapons' muzzle flash.", 0},
     {ST_TAB_WEAPONS, "Brass Ejections", "cg_brasstime", ST_SELECT, 0.0f, 0.0f, 0.0f, stOpts_cg_brasstime, 4, "The amount of time brass ejections remain in the worldspace.", 0},
     {ST_TAB_WEAPONS, "Impact Marks", "cg_impactmarktime", ST_SELECT, 0.0f, 10000.0f, 0.0f, stOpts_cg_impactmarktime, 4, NULL, 0},
@@ -492,16 +507,29 @@ static const stCvar_t stCvars[] = {
     {ST_TAB_SOUND, "Mute in Background", "s_mutebackground", ST_BOOL, 0.0f, 1.0f, 0.0f, NULL, 0, NULL, 0},
     {ST_TAB_SOUND, "Announcer Voice", "cg_announcer", ST_SELECT, 1.0f, 4.0f, 0.0f, stOpts_cg_announcer, 4, NULL, 1},
     {ST_TAB_SOUND, "Ambient Sound", "s_ambient", ST_BOOL, 0.0f, 1.0f, 0.0f, NULL, 0, "Play ambient map sounds.", 1},
-    {ST_TAB_SOUND, "Hit Beep Style", "cg_hitbeep", ST_SELECT, 0.0f, 10.0f, 0.0f, stOpts_cg_hitbeep, 11, "Sound played when obtaining a hit on an enemy player. Ascending and Descending use the three Quake Live hit beeps; the OSP and QC styles follow the damage of your hits.", 1},
+    {ST_TAB_SOUND,"Hit Feedback",NULL,ST_HEADING,0,0,0,NULL,0,NULL,-1},
+    {ST_TAB_SOUND,"Hit Beep Timing","pp_hitMode",ST_SELECT,0,3,1,ppHits,ARRAY_LEN(ppHits),"Client side predicts LG and rail hits immediately. Exact uses snapshot history after calibration.",0},
+    {ST_TAB_SOUND,"Hit Volume (%)","pp_hitVolume",ST_RANGE,0,200,5,NULL,0,"Applies to imported sounds and previews. Built-in styles use this with Exact, Client side or Server timing.",1},
+    {ST_TAB_SOUND,"Search Hit Beeps","ui_ppSearch",ST_INPUT,0,0,0,NULL,0,"Search ++ tones and available imports by name. Clear to show all.",0},
+    {ST_TAB_SOUND,"Hit Beep Style","cg_hitbeep",ST_SELECT,0,BG_PP_HIT_LAST,1,ppSounds,0,"Select to preview. ++ tones are built in. Unavailable imports use QC until they return.",1},
     {ST_TAB_SOUND, "Damage Sound", "cg_damagesound", ST_BOOL, 0.0f, 1.0f, 0.0f, NULL, 0, "OSP Quake Champions sound when you take damage, louder and longer with more damage.", 0},
     {ST_TAB_SOUND, "Stack Hit Sounds", "cg_stackhitsounds", ST_BOOL, 0.0f, 1.0f, 0.0f, NULL, 0, "Add up the damage of quick hits so the OSP hit beep climbs while you keep hitting.", 1},
     {ST_TAB_SOUND, "Stack Hit Sounds Timeout", "cg_stackhitsoundstimeout", ST_RANGE, 0.0f, 2000.0f, 50.0f, NULL, 0, "Hits closer together than this many milliseconds are added up.", 0},
+    {ST_TAB_SOUND,"Other sounds",NULL,ST_HEADING,0,0,0,NULL,0,NULL,-1},
     {ST_TAB_SOUND, "Kill Beep Style", "cg_killbeep", ST_SELECT, 0.0f, 16.0f, 0.0f, stOpts_cg_killbeep, 17, "Sound played when obtaining a frag on an enemy player.", 1},
     {ST_TAB_SOUND, "Chat Beep", "cg_chatbeep", ST_BOOL, 0.0f, 1.0f, 0.0f, NULL, 0, "Play a chat beep sound when a chat message is received.", 1},
     {ST_TAB_SOUND, "Team Chat Beep", "cg_teamchatbeep", ST_BOOL, 0.0f, 1.0f, 0.0f, NULL, 0, "Play a chat beep sound when a teamchat message is received.", 1},
     {ST_TAB_SOUND, "Doppler Sound", "s_doppler", ST_BOOL, 0.0f, 0.0f, 0.0f, NULL, 0, "Use doppler sound effects.", 1},
     {ST_TAB_SOUND, "End Game Buzzer", "cg_buzzersound", ST_BOOL, 0.0f, 1.0f, 0.0f, NULL, 0, "Play the buzzer sound at the end of the match.", 1},
     {ST_TAB_SOUND, "Voice Chat Indicator", "cg_voicechatindicator", ST_SELECT, 0.0f, 2.0f, 0.0f, stOpts_cg_voicechatindicator, 3, NULL, 1},
+    {ST_TAB_SOUND,"Mute Sounds",NULL,ST_HEADING,0,0,0,NULL,0,NULL,-1},
+    {ST_TAB_SOUND,"Pain and Death","pp_muteHurt",ST_BOOL,0,1,1,NULL,0,NULL,0},
+    {ST_TAB_SOUND,"Footsteps","pp_muteSteps",ST_BOOL,0,1,1,NULL,0,NULL,1},
+    {ST_TAB_SOUND,"Jumps","pp_muteJump",ST_BOOL,0,1,1,NULL,0,NULL,0},
+    {ST_TAB_SOUND,"Landings","pp_muteLand",ST_BOOL,0,1,1,NULL,0,NULL,1},
+    {ST_TAB_SOUND,"My LG Fire","pp_muteOwn",ST_BOOL,0,1,1,NULL,0,NULL,0},
+    {ST_TAB_SOUND,"Other LG Fire","pp_muteOthers",ST_BOOL,0,1,1,NULL,0,NULL,1},
+    {ST_TAB_SOUND,"LG Hum","pp_muteHum",ST_BOOL,0,1,1,NULL,0,NULL,0},
     {ST_TAB_SPECTATING, "Spectating", NULL, ST_HEADING, 0.0f, 0.0f, 0.0f, NULL, 0, NULL, -1},
     {ST_TAB_SPECTATING, "Overhead Names", "cg_specnames", ST_SELECT, 0.0f, 2.0f, 0.0f, stOpts_cg_specnames, 3, "Toggle the display of players' names drawn over their heads while free float spectating.", 0},
     {ST_TAB_SPECTATING, "Follow Killer", "cg_followkiller", ST_BOOL, 0.0f, 1.0f, 0.0f, NULL, 0, "While spectating, switch to the player who killed whom you were following.", 0},
@@ -530,6 +558,8 @@ static const struct {
     const char* name;
     const char* value;
 } stLateCvars[] = {
+    {"cg_enemyWeaponBrightness", "1"},
+    {"ch_chatScale", "1"},
     {"cg_lightFx", "0"},
     {"cg_lavaSmoke", "0"},
     {"cg_lavaBubbles", "1"},
@@ -541,5 +571,5 @@ static const struct {
     {"cg_eventFxJumpPad", "0"},
 };
 
-static const char* const stTabNames[] = {"INPUT", "GAMEPAD", "BASIC", "GAME", "CROSSHAIR", "HUD", "TEAM", "WEAPONS", "VIDEO", "SOUND", "SPECTATING", "STREAMING"};
+static const char* const stTabNames[] = {"INPUT", "GAMEPAD", "BASIC", "GAME", "CROSSHAIR", "HUD", "TEAM", "WEAPONS", "VIDEO", "SOUND", "SPECTATING", "STREAMING", "++"};
 

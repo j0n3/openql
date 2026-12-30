@@ -1021,7 +1021,8 @@ typedef struct {
     qhandle_t grapplingChainShader;
 
     qhandle_t balloonShader;
-    qhandle_t medalFrames[6][24];
+    qhandle_t medalFrames[16][24];
+    qhandle_t medalFrameIcons[16];
     qhandle_t chatBalloonFrames[16];
     qhandle_t keyShaders[6];
     qhandle_t connectionShader;
@@ -1035,6 +1036,7 @@ typedef struct {
     qhandle_t viewDamageShader;
     qhandle_t tracerShader;
     qhandle_t crosshairShader[NUM_CROSSHAIRS];
+    qhandle_t crosshairDotShader;
     qhandle_t lagometerShader;
     qhandle_t backTileShader;
     qhandle_t noammoShader;
@@ -1412,6 +1414,9 @@ typedef struct {
     qhandle_t iceShardShader1;
     qhandle_t iceShardShader2;
     qhandle_t iceShardShader3;
+    qhandle_t tintedIceShardShader1;
+    qhandle_t tintedIceShardShader2;
+    qhandle_t tintedIceShardShader3;
     qhandle_t frozenShader;
     qhandle_t iceMarkShader;
     qhandle_t iceTrailShader;
@@ -1588,6 +1593,23 @@ extern markPoly_t cg_markPolys[MAX_MARK_POLYS];
 #define CVAR_CG_RANGE 0x1000
 #define CVAR_CG_CROSSHAIR_FLAGS (CVAR_USERSAVE | CVAR_VM_CREATED | CVAR_REPLICATE | CVAR_ARCHIVE)
 
+#define PP_RANGE(name, value, low, high) extern vmCvar_t pp_##name;
+#define PP_STRING(name, value) extern vmCvar_t pp_##name;
+#include "pp_cvars.h"
+#undef PP_RANGE
+#undef PP_STRING
+
+void CG_PPResetHits(void);
+void CG_PPSnapshot(const snapshot_t *snap);
+void CG_PPRegisterVisuals(void);
+void CG_PPResetHud(void);
+void CG_PPResetMedia(void);
+qboolean CG_PPReplayHud(void);
+void CG_PPFinishHud(void);
+extern vmCvar_t pp_frameStats;
+qboolean CG_PPHideName(void);
+const char *CG_PPAccuracy(void);
+
 extern vmCvar_t cg_centertime;
 extern vmCvar_t cg_swingSpeed;
 extern vmCvar_t cg_playerLean;
@@ -1652,7 +1674,6 @@ extern vmCvar_t cg_crosshairPreset;
 extern vmCvar_t cg_drawStatus;
 extern vmCvar_t cg_draw2D;
 extern vmCvar_t cg_drawDemoHUD;
-extern vmCvar_t cg_drawVersion;
 extern vmCvar_t cg_freecam;
 extern qboolean cg_demoCursor;
 qboolean CG_MenuHoldsKeys(void);
@@ -1915,6 +1936,7 @@ extern vmCvar_t cg_deadBodyColor;
 extern vmCvar_t cg_deadBodyDarken;
 extern vmCvar_t cg_deadBodyFade;
 extern vmCvar_t g_training;
+extern vmCvar_t cg_enemyFrozenColor;
 extern vmCvar_t cg_enemyHeadColor;
 extern vmCvar_t cg_enemyLowerColor;
 extern vmCvar_t cg_enemyUpperColor;
@@ -1938,7 +1960,9 @@ extern vmCvar_t cg_animateChatBalloon;
 extern vmCvar_t ch_animateScroll;
 extern vmCvar_t cg_zoomAnimationTime;
 extern vmCvar_t cg_drawBrightWeapons;
+extern vmCvar_t cg_enemyWeaponBrightness;
 extern vmCvar_t ch_chatLines;
+extern vmCvar_t ch_chatScale;
 extern vmCvar_t ch_drawLocalTime;
 extern vmCvar_t ch_drawSpectators;
 extern vmCvar_t ch_drawTargetStatus;
@@ -1977,6 +2001,7 @@ extern vmCvar_t cg_shotSmoke;
 extern vmCvar_t cg_specFov;
 extern vmCvar_t cg_switchOnEmpty;
 extern vmCvar_t cg_switchToEmpty;
+extern vmCvar_t cg_teamFrozenColor;
 extern vmCvar_t cg_teamHeadColor;
 extern vmCvar_t cg_teamLowerColor;
 extern vmCvar_t cg_teamUpperColor;
@@ -2533,6 +2558,7 @@ void CG_ExecuteNewServerCommands(int latestSequence);
 void CG_ParseServerinfo(void);
 void CG_SetConfigValues(void);
 void CG_ParsePmoveParams(void);
+void CG_PPPredictionReset(void);
 void CG_ParseConfigParams(void);
 void CG_ParseWeaponInfo(void);
 void CG_ShaderStateChanged(void);

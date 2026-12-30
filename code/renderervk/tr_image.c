@@ -21,6 +21,7 @@ Foundation, Inc., 51 Franklin St, Fifth Floor, Boston, MA  02110-1301  USA
 */
 #include "tr_local.h"
 #include "../renderercommon/tr_image_blur.h"
+#include "../renderercommon/tr_image_crosshair.h"
 
 static byte			 s_intensitytable[256];
 static unsigned char s_gammatable[256];
@@ -950,7 +951,7 @@ image_t *R_CreateImage( const char *name, const char *name2, byte *pic, int widt
 		image->flags |= IMGFLAG_NO_COMPRESSION | IMGFLAG_NOSCALE;
 	}
 
-	if ( !Q_stricmpn( image->imgName, "webui/", 6 ) || !Q_stricmpn( image->imgName, "ui/ioql/", 8 ) ) {
+	if ( ( flags & IMGFLAG_UI ) || !Q_stricmpn( image->imgName, "webui/", 6 ) || !Q_stricmpn( image->imgName, "ui/ioql/", 8 ) ) {
 		image->flags = ( image->flags & ~IMGFLAG_PICMIP ) | IMGFLAG_UI | IMGFLAG_MIPMAP | IMGFLAG_NOSCALE |
 			IMGFLAG_NOLIGHTSCALE | IMGFLAG_NO_COMPRESSION;
 	}
@@ -1604,6 +1605,13 @@ image_t	*R_FindImageFile( const char *name, imgFlags_t flags )
 		}
 	}
 
+	if ( !Q_stricmp( name, CROSSHAIR_DOT_IMAGE ) ) {
+		pic = R_MakeRoundCrosshair( qfalse, &width, &height );
+		image = R_CreateImage( name, NULL, pic, width, height, flags );
+		ri.Free( pic );
+		return image;
+	}
+
 	blur = strstr( name, "@blur" );
 	{
 		int64_t start = ri.Microseconds();
@@ -1626,7 +1634,11 @@ image_t	*R_FindImageFile( const char *name, imgFlags_t flags )
 	R_PrefetchRecord();
 	r_imageCount++;
 
-	if ( tr.mapLoading && r_mapGreyScale->value > 0 ) {
+	if ( R_IsStockCrosshair11( name, pic, width, height ) ) {
+		ri.Free( pic );
+		pic = R_MakeRoundCrosshair( qtrue, &width, &height );
+		flags |= IMGFLAG_UI;
+	} else if ( tr.mapLoading && r_mapGreyScale->value > 0 ) {
 		byte *img;
 		int i;
 		for ( i = 0, img = pic; i < width * height; i++, img += 4 ) {

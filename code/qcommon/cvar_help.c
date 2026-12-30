@@ -181,7 +181,8 @@ static const cvarHelp_t cvarHelp[] = {
                     HV("ui/hud.txt") "Normal\n"
                     HV("ui/hud2.txt") "Small\n"
                     HV("ui/hud3.txt") "Large"},
-    {"cg_drawFPS", "shows the frame rate"},
+    {"cg_drawFPS", "frame statistics\n" HV("0") "Off\n" HV("1") "FPS\n" HV("2") "FPS and frame time\n"
+                    HV("3") "FPS and 1% and 0.1% lows\n" HV("4") "All readings including worst frame"},
     {"cg_drawSnapshot", "shows the number of the current snapshot"},
     {"cg_lagometer", "network graph in the lower right\n"
                      HV("0") "Off\n"
@@ -233,7 +234,6 @@ static const cvarHelp_t cvarHelp[] = {
     {"cg_drawPregameMessages", "shows what the warmup is waiting for"},
     {"cg_drawSpecMessages", "shows the spectator messages"},
     {"cg_drawDemoHUD", "draws the HUD while playing demos"},
-    {"cg_drawVersion", "draws the OpenQL version, faint, in the lower right corner"},
     {"cg_drawProfileImages", "shows players' Steam profile pictures where the HUD has them"},
     {"cg_drawCheckpointRemaining", "race: shows how many checkpoints are left once three or fewer are"},
     {"cg_drawTieredArmorAvailability", "shows the tiered armor state in the HUD"},
@@ -337,9 +337,10 @@ static const cvarHelp_t cvarHelp[] = {
                    HV("7") "QC: the same sounds, higher pitch with more damage\n"
                    HV("8") "QC-2: damage_qc25, 50, 75 or 100, lower pitch with more damage\n"
                    HV("9") "QC-2: the same sounds, higher pitch with more damage\n"
-                   HV("10") "QC-2 at one pitch: always damage_qc25\n"
-                   "The OSP and QC styles need the damage of the hit, which the server sends with "
-                   HC("cg_damagePlum") " on;\n" HC("cg_stackHitSounds") " adds up quick hits so the sound climbs."},
+                   HV("10") "QC-2 at one pitch\n"
+                   HV("11-1034") "Imported WAVs, sorted by filename. Unavailable imports use QC.\n"
+                   HV("1035-1054") "Built-in ++ tones, including Pulse (1035) and 808 Perc (1036)\n"
+                   "Use Settings > Sound to search and preview. " HC("cg_stackHitSounds") " stacks rapid OSP and QC hits."},
     {"cg_damageSound", "OSP Quake Champions damage_qc25, 50, 75 or 100 sounds when you take damage,\n"
                        "picked by how much damage you took"},
     {"cg_stackHitSounds", "add up the damage of hits that land within " HC("cg_stackHitSoundsTimeout") " milliseconds,\n"
@@ -382,11 +383,13 @@ static const cvarHelp_t cvarHelp[] = {
     {"cg_forceTeamSkin", "skin every teammate is drawn with, like " HC("cg_forceEnemySkin")},
     {"cg_forceRedTeamModel", "model the red team is drawn with, for spectators"},
     {"cg_forceBlueTeamModel", "model the blue team is drawn with, for spectators"},
+    {"cg_enemyFrozenColor", "colour of the ice effect on frozen enemies, as 0xRRGGBBAA"},
     {"cg_enemyHeadColor", "colour of the forced enemy model's head, as 0xRRGGBBAA"},
     {"cg_enemyUpperColor", "colour of the forced enemy model's torso, as 0xRRGGBBAA"},
     {"cg_enemyOutline", "thin outline around enemy models, only where they can be seen: 0 off, 1 thin, 2 medium"},
     {"cg_enemyOutlineColor", "colour of the enemy outline, as 0xRRGGBBAA"},
     {"cg_enemyLowerColor", "colour of the forced enemy model's legs, as 0xRRGGBBAA"},
+    {"cg_teamFrozenColor", "colour of the ice effect on frozen teammates, as 0xRRGGBBAA"},
     {"cg_teamHeadColor", "colour of the forced teammate model's head, as 0xRRGGBBAA"},
     {"cg_teamUpperColor", "colour of the forced teammate model's torso, as 0xRRGGBBAA"},
     {"cg_teamLowerColor", "colour of the forced teammate model's legs, as 0xRRGGBBAA"},
@@ -1046,7 +1049,7 @@ static const cvarHelp_t cvarHelp[] = {
     {"r_measureOverdraw", "measures overdraw"},
     {"r_verbose", "prints more renderer messages"},
 
-    {"com_maxfps", "most frames per second, any value from 0 to 1000; 0 for no limit"},
+    {"com_maxfps", "most frames per second, any value from 0 to 8000; 0 for no limit"},
     {"com_maxfpsUnfocused", "most frames per second while the window is in the background; 0 for no limit"},
     {"com_maxfpsMinimized", "most frames per second while the window is minimized; 0 for no limit"},
     {"com_busyWait", "waits for the next frame by spinning instead of sleeping"},
@@ -1608,6 +1611,7 @@ static const cvarHelp_t cvarHelp[] = {
                          "lines come and go, and fade out; "
                          "the chat history and the chat behind the scoreboard come and go the same way"},
     {"ch_chatLines", "lines of chat shown with " HC("ch_animateScroll")},
+    {"ch_chatScale", "scales chat text and history from 0.5 to 2.0 (1 is the HUD default, 1.5 is 50% larger)"},
     {"cg_zoomAnimationTime", "milliseconds the zoom takes to go in or out, up to 500"},
     {"cg_drawBrightWeapons", "draws weapons as flat, bright shapes; add the values\n"
                              HV("1") "Your own\n"
@@ -1616,6 +1620,7 @@ static const cvarHelp_t cvarHelp[] = {
                              HV("8") "The ones lying on the map\n"
                              HV("16") "Everyone's while you spectate with the free camera"},
     {"cg_gunSkin", "0 draws your held weapon normally; 1 draws it with the fullbright weapon skin"},
+    {"cg_enemyWeaponBrightness", "brightness of fullbright enemy guns when cg_drawBrightWeapons includes 4, from 0 (black) to 1 (default)"},
     {"cg_filter_angles", "smooths the view by averaging its angles over this many frames, up to 31; 0 for none"},
     {"cg_lightningImpactCap", "closer than this distance the lightning gun's impact gets smaller; 0 keeps it whole"},
     {"cg_skipItems", "hides the items lying on the map; their timers stay"},

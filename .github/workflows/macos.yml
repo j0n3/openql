@@ -124,6 +124,7 @@ jobs:
       env:
         PREBUILT_IOBIN_PK3: ${{ github.workspace }}/build/release-darwin-arm64/baseq3/iobin.pk3
       run: |
+        cp "$GITHUB_WORKSPACE/sdl3-local/lib/libSDL3.0.dylib" build/release-darwin-arm64/
         chmod +x make-macosx-app.sh
         ./make-macosx-app.sh release arm64
     - name: Verify bundled pk3s

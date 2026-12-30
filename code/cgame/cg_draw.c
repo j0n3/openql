@@ -123,8 +123,10 @@ void CG_KeyNameForCommand(const char* command, char* buf, int buflen) {
 }
 
 static int cg_hudFontDepth;
+#include "pp_hud.h"
 
 static int CG_EngineFont(int fontIndex) {
+	if (pp_font.string[0] && PP_Font() >= 0) return ppFontId;
 	if (fontIndex < 0 || fontIndex >= 3)
 		fontIndex = 0;
 	if (fontIndex == 1 && !cg_hudFontDepth)
@@ -161,10 +163,15 @@ static void CG_OlympicsHudItems(void) {
 }
 
 void CG_PaintHudMenus(void) {
+	// Olympics first: the item visibility must be right whether the ++ HUD
+	// cache records or replays (the cache itself is off in Olympics, and
+	// the Olympics box, CG_DrawOlympicsHud, is drawn outside it).
 	CG_OlympicsHudItems();
+	if (CG_PPReplayHud()) return;
 	cg_hudFontDepth++;
 	Menu_PaintAll();
 	cg_hudFontDepth--;
+	CG_PPFinishHud();
 }
 
 int CG_HudFontSuspend(void) {
@@ -534,11 +541,11 @@ void CG_DrawFlagModel(float x, float y, float w, float h, int team, qboolean for
 		;
 
 		if (team == TEAM_RED) {
-			handle = cgs.media.redFlagModel;
+			handle = cg_flagStyle.integer == 2 ? cgs.media.raceFlagR : cgs.media.redFlagModel;
 		} else if (team == TEAM_BLUE) {
-			handle = cgs.media.blueFlagModel;
+			handle = cg_flagStyle.integer == 2 ? cgs.media.raceFlagB : cgs.media.blueFlagModel;
 		} else if (team == TEAM_FREE) {
-			handle = cgs.media.neutralFlagModel;
+			handle = cg_flagStyle.integer == 2 ? cgs.media.raceFlagN : cgs.media.neutralFlagModel;
 		} else {
 			return;
 		}
@@ -656,7 +663,7 @@ static float CG_DrawSnapshot(float y) {
 #define INFO_BOX_PAD_Y 1.5f
 #define INFO_BOX_ALPHA 0.45f
 #define INFO_BOX_GAP 2.5f
-#define INFO_BOX_MAX 10
+#define INFO_BOX_MAX 16
 #define INFO_BOX_RIGHT 636.0f
 #define INFO_BOX_TOP 3.0f
 #define INFO_BOX_SPEC_TOP 44.0f
@@ -664,13 +671,13 @@ static float CG_DrawSnapshot(float y) {
 #define INFO_BOX_SPEC_CLOCK 356.0f
 
 typedef struct {
-	char text[64];
+	char text[128];
 	float width;
 } infoBox_t;
 
 static int CG_AddInfoBox(infoBox_t* boxes, int n, const char* text) {
 	static char widest;
-	char slot[64];
+	char slot[128];
 	char run[11];
 	int i, w, best;
 
@@ -784,8 +791,12 @@ static float CG_DrawInfoBoxes(float y, stereoFrame_t stereoFrame) {
 		if (s) {
 			n = CG_AddInfoBox(boxes, n, s);
 		}
+		if (cg_drawFPS.integer >= 2 && pp_frameStats.string[0]) {
+			n = CG_AddInfoBox(boxes, n, pp_frameStats.string);
+		}
 	}
 	n = CG_AddLatencyBoxes(boxes, n);
+	if ((s = CG_PPAccuracy()) != NULL) n = CG_AddInfoBox(boxes, n, s);
 	if (ch_drawSpectators.integer && cg.snap->ps.persistant[PERS_FOLLOWERS] > 0) {
 		n = CG_AddInfoBox(boxes, n, va("Spectators: %i", cg.snap->ps.persistant[PERS_FOLLOWERS]));
 	}
@@ -806,6 +817,10 @@ static float CG_DrawInfoBoxes(float y, stereoFrame_t stereoFrame) {
 	boxH = (float)CG_DrawTextLineHeight(INFO_BOX_SCALE, 0) + 2.0f * INFO_BOX_PAD_Y;
 	right = INFO_BOX_RIGHT;
 	for (i = 0; i < n; i++) {
+		if (i && right < boxes[i].width + 4) {
+			right = INFO_BOX_RIGHT;
+			top += boxH + INFO_BOX_GAP;
+		}
 		CG_FillRect(right - boxes[i].width, top, boxes[i].width, boxH, band);
 		CG_DrawText(right - boxes[i].width + INFO_BOX_PAD_X, top + (boxH + CG_DrawTextCapHeight(INFO_BOX_SCALE, 0)) * 0.5f, 0,
 		            INFO_BOX_SCALE, colorWhite, boxes[i].text, 0, 0, 0);
@@ -1268,13 +1283,11 @@ static void CG_DrawLowerLeft(void) {
 }
 
 static void CG_DrawRewardIcon(float x, float y, float w, float h, qhandle_t shader) {
-	const qhandle_t animated[6] = {cgs.media.medalAssist, cgs.media.medalCapture, cgs.media.medalDefend,
-								   cgs.media.medalExcellent, cgs.media.medalGauntlet, cgs.media.medalImpressive};
 	int mode = ch_animateRewardIcons.integer;
 	int medal, frame;
 
-	for (medal = 0; mode >= 1 && mode <= 2 && medal < 6; medal++) {
-		if (shader != animated[medal] || !cgs.media.medalFrames[medal][0]) {
+	for (medal = 0; mode >= 1 && mode <= 2 && medal < (int)ARRAY_LEN(cgs.media.medalFrameIcons); medal++) {
+		if (!shader || shader != cgs.media.medalFrameIcons[medal]) {
 			continue;
 		}
 		frame = (cg.time - cg.rewardTime) / 40;
@@ -1527,7 +1540,8 @@ static void CG_DrawDisconnect(void) {
 		return;
 	}
 
-	cmdNum = trap_GetCurrentCmdNumber() - CMD_BACKUP + 1;
+	// Keep the disconnect warning independent of the extended command history.
+	cmdNum = trap_GetCurrentCmdNumber() - 64 + 1;
 	trap_GetUserCmd(cmdNum, &cmd);
 	if (cmd.serverTime <= cg.snap->ps.commandTime || cmd.serverTime > cg.time) {
 		return;
@@ -1937,6 +1951,7 @@ static void CG_CrosshairValues(float* v) {
 }
 
 static qboolean CG_CrosshairShown(void) {
+	if (pp_cross.string[0] && PP_Crosshair()) return qtrue;
 	if (cg_crosshairStyle.integer == CH_STYLE_CUSTOM) {
 		return cg_crosshairShape.integer > CH_SHAPE_NONE && cg_crosshairShape.integer < CH_NUM_SHAPES;
 	}
@@ -2030,7 +2045,7 @@ static void CG_DrawCustomCrosshair(void) {
 	cy = (float)floor(cy) + 0.5f;
 	CH_Build(&style, unitScale, 1.0f, cx, cy, &cg_crosshairGeometry);
 
-	alpha[CH_PASS_OUTLINE] = style.outlineAlpha;
+	alpha[CH_PASS_OUTLINE] = alpha[CH_PASS_DOT_OUTLINE] = style.outlineAlpha;
 	alpha[CH_PASS_INNER] = style.alpha;
 	alpha[CH_PASS_OUTER] = style.outerAlpha;
 	alpha[CH_PASS_DOT] = style.dotAlpha;
@@ -2042,7 +2057,7 @@ static void CG_DrawCustomCrosshair(void) {
 		if (!n || alpha[pass] <= 0.0f) {
 			continue;
 		}
-		if (pass == CH_PASS_OUTLINE) {
+		if (pass == CH_PASS_OUTLINE || pass == CH_PASS_DOT_OUTLINE) {
 			c[0] = style.outlineColor[0];
 			c[1] = style.outlineColor[1];
 			c[2] = style.outlineColor[2];
@@ -2060,7 +2075,8 @@ static void CG_DrawCustomCrosshair(void) {
 		for (i = 0; i < n; i++) {
 			const float* r = cg_crosshairGeometry.rect[pass][i];
 
-			trap_R_DrawStretchPic(r[0], r[1], r[2], r[3], 0, 0, 0, 0, cgs.media.whiteShader);
+			trap_R_DrawStretchPic(r[0], r[1], r[2], r[3], 0, 0, 1, 1,
+			                      CH_IsDotPass(pass) ? cgs.media.crosshairDotShader : cgs.media.whiteShader);
 		}
 	}
 	trap_R_SetColor(NULL);
@@ -2072,6 +2088,22 @@ static void CG_DrawCrosshair(void) {
 	int n = cg_drawCrosshair.integer;
 
 	if (cg.renderingThirdPerson) {
+		return;
+	}
+	if (pp_cross.string[0] && PP_Crosshair()) {
+		if (pp_crossOwn.integer) {
+			VectorScale(colorWhite, cg_crosshairBrightness.value, color);
+			color[3] = 1.0f;
+		} else {
+			CG_CrosshairBaseColor(color);
+		}
+		scale = cgs.glconfig.vidWidth / 640.0f;
+		w = pp_crossSize.value * scale;
+		x = cg.refdef.x + 0.5f * (cg.refdef.width - w) + cg_crosshairX.integer * scale;
+		y = cg.refdef.y + 0.5f * (cg.refdef.height - w) + cg_crosshairY.integer * scale;
+		trap_R_SetColor(color);
+		trap_R_DrawStretchPic(x, y, w, w, 0, 0, 1, 1, ppCrossShader);
+		trap_R_SetColor(NULL);
 		return;
 	}
 	if (cg_crosshairStyle.integer == CH_STYLE_CUSTOM) {
@@ -2276,6 +2308,7 @@ static float CG_CrosshairNameFade(void) {
 }
 
 static void CG_DrawCrosshairNames(void) {
+	if (CG_PPHideName()) return;
 	vec4_t animated;
 	float* color;
 	char* name;
@@ -4148,23 +4181,6 @@ static void CG_DrawDemoHUD(void) {
 	}
 }
 
-static void CG_DrawVersion(void) {
-	static vec4_t faint = {1.0f, 1.0f, 1.0f, 0.18f};
-	char version[32];
-	char build[32];
-	char* s;
-
-	trap_Cvar_VariableStringBuffer("ioql", version, sizeof(version));
-	if (!version[0]) {
-		return;
-	}
-	trap_Cvar_VariableStringBuffer("ioql_build", build, sizeof(build));
-	s = build[0] ? va(PRODUCT_NAME " %s (%s)", version, build) : va(PRODUCT_NAME " %s", version);
-	CG_SetWidescreen(WIDESCREEN_LEFT);
-	CG_DrawText(2.0f, 478.0f, 2, 0.16f, faint, s, 0, 0, 0);
-	CG_SetWidescreen(WIDESCREEN_STRETCH);
-}
-
 // Olympics: a box at the top centre, where the race box was: the phase's
 // countdown (O-40, "PRACTICE 0:42", from the end in CS_OLY_CUR), the event
 // and its phase under it, and the player's team in a team event. Centred on
@@ -4337,13 +4353,12 @@ static void CG_Draw2D(stereoFrame_t stereoFrame) {
 		CG_SetWidescreen(WIDESCREEN_STRETCH);
 		CG_DrawSpecTeamVitals();
 	} else {
+		if (!cg.showScores && cg.predictedPlayerState.pm_type != PM_DEAD && cg_drawStatus.integer) {
+			CG_PaintHudMenus();
+			cg_hudPainted = qtrue;
+			CG_DrawTimedMenus();
+		}
 		if (!cg.showScores && cg.snap->ps.stats[STAT_HEALTH] > 0) {
-			if (cg_drawStatus.integer) {
-				CG_PaintHudMenus();
-				cg_hudPainted = qtrue;
-				CG_DrawTimedMenus();
-			}
-
 			CG_SetWidescreen(WIDESCREEN_CENTER);
 			CG_DrawAmmoWarning();
 			CG_DrawProxWarning();
@@ -4402,10 +4417,6 @@ static void CG_Draw2D(stereoFrame_t stereoFrame) {
 
 	if (cg.demoPlayback && cg_drawDemoHUD.integer && !cg_videoRecording.integer) {
 		CG_DrawDemoHUD();
-	}
-
-	if (cg_drawVersion.integer) {
-		CG_DrawVersion();
 	}
 
 	CG_HudEdit_Draw();
