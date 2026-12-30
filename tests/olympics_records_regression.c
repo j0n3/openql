@@ -519,6 +519,98 @@ static void TestBotPilots(void) {
     CHECK("flight", fabsf(OLY_BotFlight(320, 275, 800) - 220) < 0.01f);
 }
 
+// O-51: the pure parts of the new pilots
+static void TestBotPilotsO51(void) {
+    olyBotKeys_t k;
+    float v[3], want[2], yaw, t, z, lead;
+    int frame, move;
+
+    // the strafe angle: none under what a step keeps, acos(keep / speed) over it
+    CHECK("strafe angle under", OLY_BotStrafeAngle(300, 320, 1, 0.025f) == 0);
+    CHECK("strafe angle 320", fabsf(OLY_BotStrafeAngle(320, 320, 1, 0.025f) - 12.84f) < 0.05f);
+    CHECK("strafe angle no keep", OLY_BotStrafeAngle(320, 320, 50, 0.025f) == 90);
+    CHECK("strafe view", OLY_BotStrafeView(10, 1) == 55 && OLY_BotStrafeView(10, -1) == -35);
+
+    // a strafe hop: on the ground jump facing the way; in the air forward and
+    // a side key, the wish at the strafe angle off the velocity. A second of
+    // VQ3 air (accelerate 1 at 320) from 320 u/s gains speed and keeps going
+    // the way it wants
+    VectorSet(v, 320, 0, 0);
+    OLY_BotStrafeHop(v, qtrue, 30, 2000, 320, 0.025f, 0, &k);
+    CHECK("strafe hop ground", k.up == 127 && k.forward == 127 && k.right == 0 && k.yaw == 30);
+    for (frame = 0; frame < 40; frame++) {
+        float wish, wx, wy, add, step = 320 * 0.025f;
+
+        OLY_BotStrafeHop(v, qfalse, 0, 2000, 320, 0.025f, frame, &k);
+        wish = DEG2RAD(k.yaw - 45.0f * (k.right > 0 ? 1 : -1));  // forward and a side key: 45 off the view
+        wx = cosf(wish);
+        wy = sinf(wish);
+        add = 320 - (v[0] * wx + v[1] * wy);
+        if (add > 0) {
+            v[0] += (step < add ? step : add) * wx;
+            v[1] += (step < add ? step : add) * wy;
+        }
+        CHECK("strafe hop air keys", k.up == 0 && k.forward == 127 && abs(k.right) == 127);
+    }
+    CHECK("strafe hop gains", sqrtf(v[0] * v[0] + v[1] * v[1]) > 450);
+    CHECK("strafe hop keeps its way", fabsf(atan2f(v[1], v[0])) < DEG2RAD(10));
+    // past the cap it only turns: the wish at right angles to the velocity
+    VectorSet(v, 600, 0, 0);
+    OLY_BotStrafeHop(v, qfalse, 20, 500, 320, 0.025f, 0, &k);
+    CHECK("strafe hop cap", fabsf(k.yaw - 45.0f) < 0.01f && k.right == -127);
+
+    // a bouncing grenade: ballistic until the floor, then up at 0.65 of the speed
+    CHECK("bounce none", fabsf(OLY_BotBounceZ(100, 50, 0, 800, 0.2f) - (100 + 10 - 16)) < 0.01f);
+    CHECK("bounce apex", fabsf(OLY_BotBounceZ(100, 0, 0, 800, 0.5f + 0.325f) - 42.25f) < 0.1f);
+    for (t = 0; t < 3; t += 0.01f) {
+        z = OLY_BotBounceZ(100, 0, 0, 800, t);
+        if (z < -0.01f || z > 100.01f) {
+            break;
+        }
+    }
+    CHECK("bounce stays over the floor", t >= 3);
+    CHECK("bounce no gravity", OLY_BotBounceZ(10, 5, 0, 0, 2) == 20);
+
+    // the jump lead: when a jump of 270 is rise up
+    CHECK("lead none", OLY_BotJumpLead(0, 270, 800) == 0);
+    lead = OLY_BotJumpLead(32, 270, 800);
+    CHECK("lead 32", fabsf(270 * lead - 400 * lead * lead - 32) < 0.01f && lead > 0 && lead < 270.0f / 800);
+    CHECK("lead out of reach", OLY_BotJumpLead(50, 270, 800) == -1);
+
+    // slick steering: wish along the velocity it lacks, only as much as needed
+    VectorSet(v, 300, 0, 0);
+    want[0] = 300;
+    want[1] = 0;
+    CHECK("slick steer there", OLY_BotSlickSteer(v, want, 320, 0.025f, &yaw) == 0);
+    VectorSet(v, 0, 0, 0);
+    want[0] = 0;
+    want[1] = 300;
+    move = OLY_BotSlickSteer(v, want, 320, 0.025f, &yaw);
+    CHECK("slick steer full", move == 127 && fabsf(yaw - 90) < 0.01f);
+    want[1] = 4;
+    move = OLY_BotSlickSteer(v, want, 320, 0.025f, &yaw);
+    CHECK("slick steer part", move == 63);
+    // from 300 east to 300 north on ice (accelerate 1): there within 1.5 s
+    VectorSet(v, 300, 0, 0);
+    want[0] = 0;
+    want[1] = 300;
+    for (frame = 0; frame < 60; frame++) {
+        float wx, wy, add, step;
+
+        move = OLY_BotSlickSteer(v, want, 320, 0.025f, &yaw);
+        step = 320 * move / 127.0f;  // the wish speed scales with the move
+        wx = cosf(DEG2RAD(yaw));
+        wy = sinf(DEG2RAD(yaw));
+        add = step - (v[0] * wx + v[1] * wy);
+        if (add > 0) {
+            v[0] += (step * 0.025f < add ? step * 0.025f : add) * wx;
+            v[1] += (step * 0.025f < add ? step * 0.025f : add) * wy;
+        }
+    }
+    CHECK("slick steer turns", fabsf(v[0]) < 20 && fabsf(v[1] - 300) < 20);
+}
+
+
 // A run down a long jump runway with a station (O-23), frame by frame: a
 // model of bg_pmove's flight on flat ground. hopUntil: the runner hops while
 // a hop still lands that far before the line (0: no hops; the bot's rule,
@@ -776,6 +868,7 @@ static void TestMarkRules(void) {
     TestPhysics();
     TestBotRules();
     TestBotPilots();
+    TestBotPilotsO51();
     TestRunUpRules();
     TestGenericParts();
     TestWeaponEvents();

@@ -194,8 +194,13 @@ if [ -z "$SKIP_SMOKE" ]; then
         bot=; echo "  bots: off (no maps/oly_stadium.aas in the pk3; build_stadium.sh needs mbspc)"
     fi
     echo "== smoke"
+    # O-51: the VQ3 run (below) goes alongside this one: with a pilot in
+    # every event each takes about 13 minutes, and the two do not share files
+    SMOKE_PHYSICS=vq3 SMOKE_BOT=$bot SMOKE_LOG="$log/smoke-vq3.log" misc/olympics/smoke.sh "$pk3" \
+        > "$log/smoke-vq3.out" 2>&1 &
+    vq3pid=$!
     SMOKE_BOT=$bot SMOKE_LOG="$log/smoke.log" misc/olympics/smoke.sh "$pk3" > "$log/smoke.out" 2>&1 ||
-        { cat "$log/smoke.out"; echo "FAIL: smoke test, see $log/smoke.log"; exit 1; }
+        { cat "$log/smoke.out"; wait $vq3pid || true; echo "FAIL: smoke test, see $log/smoke.log"; exit 1; }
     grep -E "^  (bots|physics):" "$log/smoke.out" || true
     tail -1 "$log/smoke.out"
     # O-28: every event explains itself (brief, rules, howto within the chat
@@ -207,9 +212,9 @@ if [ -z "$SKIP_SMOKE" ]; then
         { echo "FAIL: the event tables: ${events:-no \"events checked\" line} (see $log/smoke.log)"; exit 1; }
     echo "  $(echo "$events" | sed 's/^olympics: //')"
     echo "== smoke with VQ3 physics"
-    # O-26: the same run on a VQ3 server (the one above runs the default, CPM)
-    SMOKE_PHYSICS=vq3 SMOKE_BOT=$bot SMOKE_LOG="$log/smoke-vq3.log" misc/olympics/smoke.sh "$pk3" \
-        > "$log/smoke-vq3.out" 2>&1 ||
+    # O-26: the same run on a VQ3 server (the one above runs the default, CPM);
+    # started with it (O-51)
+    wait $vq3pid ||
         { cat "$log/smoke-vq3.out"; echo "FAIL: smoke test with VQ3 physics, see $log/smoke-vq3.log"; exit 1; }
     grep -E "^  (bots|physics):" "$log/smoke-vq3.out" || true
     tail -1 "$log/smoke-vq3.out"

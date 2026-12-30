@@ -376,6 +376,199 @@ static void OLY_BotSlideLap(gentity_t *ent, olyClient_t *oc, usercmd_t *ucmd, fl
 
 /*
 ==============================================================================
+O-51: colour platforms, obstacle course and ice circuit
+==============================================================================
+*/
+
+#define OLY_BOT_PLAT_EDGE   10.0f  // platforms: no floor this far ahead of the feet is the edge: jump
+#define OLY_BOT_PLAT_HOP   300.0f  // ... on landing at least this fast, jump at once (a bunny hop)
+#define OLY_BOT_PLAT_SLACK  12.0f  // ... a landing this close to its aim is good enough: no keys
+#define OLY_BOT_OBS_AHEAD  192.0f  // obstacles: steer for the lane's middle this far ahead
+#define OLY_BOT_OBS_STEP    96.0f  // ... a step face this close to the box: jump onto it
+#define OLY_BOT_OBS_ROOF    48.0f  // ... a roof this close, or over the head: crouch
+#define OLY_BOT_OBS_STAND   32.0f  // a standing player's box top (a crouching one's is 16)
+#define OLY_BOT_ICE_SPEED  300.0f  // ice circuit: the slide toward the next gate, at most this fast
+#define OLY_BOT_ICE_SLOW   200.0f  // ... and at least this fast however close it is
+#define OLY_BOT_ICE_STILL   10.0f  // ... off the start mat, slower than this is still
+
+// The frame's length in seconds.
+static float OLY_BotFrameSec(void) {
+    return level.frametime > 0 ? level.frametime / 1000.0f : 0.05f;
+}
+
+// Whether there is floor under the point dist along yaw from p, down to
+// drop below the feet (p is a standing origin).
+static qboolean OLY_BotFloorAt(gentity_t *ent, const float *p, float yaw, float dist, float drop) {
+    vec3_t start, end;
+    trace_t tr;
+
+    VectorSet(start, p[0] + dist * cos(DEG2RAD(yaw)), p[1] + dist * sin(DEG2RAD(yaw)), p[2]);
+    VectorSet(end, start[0], start[1], p[2] + ent->r.mins[2] - drop);
+    trap_Trace(&tr, start, NULL, NULL, end, ent->s.number, MASK_PLAYERSOLID & ~CONTENTS_BODY);
+    return tr.fraction < 1.0f && !tr.startsolid;
+}
+
+// How far along yaw a player's box, cut to the band lo..hi over the feet, is
+// free (range at most; 0 when it starts in something).
+static float OLY_BotBandAhead(gentity_t *ent, float yaw, float range, float lo, float hi) {
+    const float *o = ent->client->ps.origin;
+    vec3_t dir, end, mins, maxs;
+    trace_t tr;
+
+    VectorSet(dir, cos(DEG2RAD(yaw)), sin(DEG2RAD(yaw)), 0);
+    VectorSet(mins, ent->r.mins[0], ent->r.mins[1], ent->r.mins[2] + lo);
+    VectorSet(maxs, ent->r.maxs[0], ent->r.maxs[1], ent->r.mins[2] + hi);
+    VectorMA(o, range, dir, end);
+    trap_Trace(&tr, o, mins, maxs, end, ent->s.number, MASK_PLAYERSOLID & ~CONTENTS_BODY);
+    return tr.startsolid ? 0 : tr.fraction * range;
+}
+
+// Colour platforms: bunny hops from platform to platform. On the ledge (or
+// slow) the bot runs at the next platform and jumps at the edge; landing
+// fast on a platform, it jumps again at once. In the air it steers where it will come
+// down: short of the next platform it strafes for speed, long it brakes
+// (wishes against its velocity), close enough it lets go, and sideways it
+// keeps to the platform's middle.
+static void OLY_BotPlatforms(gentity_t *ent, olyClient_t *oc, usercmd_t *ucmd, float *yaw) {
+    gclient_t *cl = ent->client;
+    const float *o = cl->ps.origin, *v = cl->ps.velocity;
+    const olySeries_t *se;
+    float cx, cy, half, top, speed = sqrt(v[0] * v[0] + v[1] * v[1]), dir[2], aim, along, land[2];
+    qboolean onGround = cl->ps.groundEntityNum != ENTITYNUM_NONE;
+    int next;
+
+    if (!oly.hasStation || oc->series >= oly.station.numSeries) {
+        return;  // every level cleared: stand
+    }
+    se = &oly.station.series[oc->series];
+    next = oc->platProgress < se->numPlats ? oc->platProgress : se->numPlats - 1;
+    cx = (se->mins[next][0] + se->maxs[next][0]) / 2;
+    cy = (se->mins[next][1] + se->maxs[next][1]) / 2;
+    half = (se->maxs[next][0] - se->mins[next][0]) / 2;
+    top = se->maxs[next][2] - ent->r.mins[2];  // a standing origin's height on it
+    dir[0] = cos(DEG2RAD(se->start.yaw));
+    dir[1] = sin(DEG2RAD(se->start.yaw));
+    *yaw = RAD2DEG(atan2(cy - o[1], cx - o[0]));
+    if (onGround) {
+        ucmd->forwardmove = 127;
+        if ((oc->platProgress > 0 && speed >= OLY_BOT_PLAT_HOP) ||
+            !OLY_BotFloorAt(ent, o, se->start.yaw, OLY_BOT_PLAT_EDGE, 32)) {
+            ucmd->upmove = 127;
+        }
+        return;
+    }
+    if (!OLY_LandingPoint(o, v, top, cl->ps.gravity, land)) {
+        return;  // already below it: the lava
+    }
+    // aim past the middle (the next hop is shorter from there), well inside the far edge
+    aim = (cx - o[0]) * dir[0] + (cy - o[1]) * dir[1] + half / 2;
+    along = (land[0] - o[0]) * dir[0] + (land[1] - o[1]) * dir[1];
+    if (along < aim - OLY_BOT_PLAT_SLACK) {
+        olyBotKeys_t k;
+        float aimYaw = RAD2DEG(atan2(cy + dir[1] * half / 2 - o[1], cx + dir[0] * half / 2 - o[0]));
+
+        OLY_BotStrafeHop(v, qfalse, aimYaw, 100000.0f, cl->ps.speed, OLY_BotFrameSec(),
+                         level.time / (level.frametime > 0 ? level.frametime : 50), &k);
+        ucmd->forwardmove = k.forward;
+        ucmd->rightmove = k.right;
+        *yaw = k.yaw;
+        return;
+    }
+    // facing along the lane: back brakes, the side keys keep to the middle
+    *yaw = se->start.yaw;
+    if (along > aim + OLY_BOT_PLAT_SLACK) {
+        ucmd->forwardmove = -127;
+    }
+    {
+        float off = (land[0] - cx) * -dir[1] + (land[1] - cy) * dir[0];  // to the left of the middle
+
+        if (fabs(off) > OLY_BOT_PLAT_SLACK) {
+            ucmd->rightmove = off > 0 ? 127 : -127;
+        }
+    }
+}
+
+// Obstacle course: from the start box like the time trial, along the lane's
+// middle (the beam is there). On the ground it jumps at a step face close
+// ahead (a box low over the feet hits it) and where the floor ends ahead on
+// the middle line (a gap); it crouches under a low roof ahead or overhead
+// (the tunnel). A fall puts it back on a checkpoint and it runs on.
+static void OLY_BotObstacles(gentity_t *ent, olyClient_t *oc, usercmd_t *ucmd, float *yaw) {
+    const olyPoint_t *start = &oly.station.start;
+    const float *o = ent->client->ps.origin;
+    float along, lineYaw = start->yaw, d;
+    vec3_t dir, to, mid, mins, maxs;
+    trace_t tr;
+
+    OLY_BotRun(ent, oc, ucmd, yaw);
+    if (oc->state != ATT_RUNNING || !oly.hasStation) {
+        return;
+    }
+    OLY_PointDir(start, dir);
+    along = OLY_LineDist(start, o);
+    VectorMA(start->origin, along + OLY_BOT_OBS_AHEAD, dir, to);
+    *yaw = RAD2DEG(atan2(to[1] - o[1], to[0] - o[0]));
+    ucmd->forwardmove = 127;
+    // a standing box here: under a roof it does not fit
+    VectorSet(mins, ent->r.mins[0], ent->r.mins[1], ent->r.mins[2]);
+    VectorSet(maxs, ent->r.maxs[0], ent->r.maxs[1], OLY_BOT_OBS_STAND);
+    trap_Trace(&tr, o, mins, maxs, o, ent->s.number, MASK_PLAYERSOLID & ~CONTENTS_BODY);
+    if (tr.startsolid || tr.allsolid ||
+        OLY_BotBandAhead(ent, lineYaw, OLY_BOT_OBS_ROOF, OLY_BOT_OBS_STAND - ent->r.mins[2] - 12,
+                         OLY_BOT_OBS_STAND - ent->r.mins[2]) < OLY_BOT_OBS_ROOF) {
+        ucmd->upmove = -127;
+        return;
+    }
+    if (ent->client->ps.groundEntityNum == ENTITYNUM_NONE) {
+        return;
+    }
+    // the middle line's floor just ahead
+    VectorMA(start->origin, along, dir, mid);
+    mid[2] = o[2];
+    d = OLY_BotBandAhead(ent, lineYaw, OLY_BOT_OBS_STEP, 19, OLY_BOT_OBS_STAND - ent->r.mins[2] - 12);
+    if (d < OLY_BOT_OBS_STEP || !OLY_BotFloorAt(ent, mid, lineYaw, OLY_BOT_PLAT_EDGE, 32)) {
+        ucmd->upmove = 127;
+    }
+}
+
+// Ice circuit: from the start mat like the time trial, then it slides for
+// the next gate's middle (the finish after the last). Ice has no grip and
+// pushes as the air does, so the bot wishes along the difference between
+// the velocity it has and the one it wants (that way, OLY_BOT_ICE_SPEED, a
+// little slower close to it): it turns as early as the ice lets it. Off the
+// mat and not timed it brakes to a stand, then goes back to the start.
+static void OLY_BotIceCircuit(gentity_t *ent, olyClient_t *oc, usercmd_t *ucmd, float *yaw) {
+    const float *o = ent->client->ps.origin, *v = ent->client->ps.velocity, *to;
+    float want[2] = {0, 0}, dx, dy, dist, speed;
+
+    if (oc->state != ATT_RUNNING) {
+        if (oly.hasStation && OLY_LineDist(&oly.station.start, o) >= 0 &&
+            v[0] * v[0] + v[1] * v[1] > OLY_BOT_ICE_STILL * OLY_BOT_ICE_STILL) {
+            ucmd->forwardmove = OLY_BotSlickSteer(v, want, ent->client->ps.speed, OLY_BotFrameSec(), yaw);
+            return;
+        }
+        OLY_BotRun(ent, oc, ucmd, yaw);
+        return;
+    }
+    if (!oly.hasStation) {
+        return;
+    }
+    to = oc->nextGate < oly.station.numGates ? oly.station.gates[oc->nextGate].origin : oly.station.mark.origin;
+    dx = to[0] - o[0];
+    dy = to[1] - o[1];
+    dist = sqrt(dx * dx + dy * dy);
+    if (dist < 1.0f) {
+        return;
+    }
+    speed = dist < OLY_BOT_ICE_SLOW ? OLY_BOT_ICE_SLOW : (dist > OLY_BOT_ICE_SPEED ? OLY_BOT_ICE_SPEED : dist);
+    want[0] = dx / dist * speed;
+    want[1] = dy / dist * speed;
+    *yaw = RAD2DEG(atan2(dy, dx));
+    ucmd->forwardmove = OLY_BotSlickSteer(v, want, ent->client->ps.speed, OLY_BotFrameSec(), yaw);
+}
+
+/*
+==============================================================================
 Rules and briefs that depend on the round
 ==============================================================================
 */
@@ -413,7 +606,8 @@ const olyEvent_t olyEventsCourse[] = {
      .rules = "No weapons. Each level is a colour with its platforms, each jump longer than the last: clear a level "
               "to unlock the next. The lava sends you back to the start of your level.",
      .version = 1, .higherIsBetter = qtrue, .mapScoped = qtrue, .weapon = WP_GAUNTLET, .unit = "platforms",
-     .frame = OLY_Platforms, .station = OLY_STATION_SERIES, .courseRules = qtrue, .decimals = 0},
+     .frame = OLY_Platforms, .station = OLY_STATION_SERIES, .courseRules = qtrue, .decimals = 0,
+     .bot = OLY_BotPlatforms},
     {.name = "hurdles", .category = "course", .title = "100 m hurdles",
      .brief = "Clear the hurdles and reach the finish, fast.",
      .rules = "Stand still in the start box behind the line, then clear the hurdles and reach the finish as fast as "
@@ -456,7 +650,7 @@ const olyEvent_t olyEventsCourse[] = {
      .howto = "Hold crouch in the tunnel: standing up you do not fit.",
      .version = 1, .higherIsBetter = qfalse, .mapScoped = qtrue, .weapon = WP_GAUNTLET, .unit = "s",
      .frame = OLY_Obstacles, .markName = "finish", .station = OLY_STATION_REQUIRED, .courseRules = qtrue,
-     .decimals = 3, .spawnBack = 48, .roundTime = 180},
+     .decimals = 3, .spawnBack = 48, .roundTime = 180, .bot = OLY_BotObstacles},
     {.name = "iceline", .category = "course", .title = "100 m on ice",
      .brief = "100 m straight on slippery ice, from a standing start.",
      .rules = "Stand still on the start mat, then cross the line and go 100 m down the ice to the finish. "
@@ -474,7 +668,7 @@ const olyEvent_t olyEventsCourse[] = {
      .howto = "Turn early: on ice you turn slowly. A board can turn you too.",
      .version = 1, .higherIsBetter = qfalse, .mapScoped = qtrue, .weapon = WP_GAUNTLET, .unit = "s",
      .frame = OLY_TimeTrial, .markName = "finish", .station = OLY_STATION_REQUIRED, .decimals = 3,
-     .spawnBack = 48, .roundTime = 180},
+     .spawnBack = 48, .roundTime = 180, .bot = OLY_BotIceCircuit},
     // O-44: venue in misc/olympics/stadium/venues/slide.py, numbers in docs/olympics/BACKLOG.md (O-44, O-44b)
     // O-44b: a slide floor, not ice: on the slick track strafing accelerates 4 times as hard (pmove_SlickAccel)
     // up to 2000 u/s, then as on any slick floor; version 2, so the slow slick's records start again

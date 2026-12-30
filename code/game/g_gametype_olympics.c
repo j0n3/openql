@@ -2576,7 +2576,8 @@ void OLY_RegisterCvars(void) {
     OLYP_RegisterCvars();
 }
 
-// O-28: every event explains itself and has its station. Text problems are
+// O-28: every event explains itself and has its station, and (O-51) has a
+// bot pilot, but a combined one (its legs have theirs). Text problems are
 // "olympics: bad event ..." lines (the smoke test fails on them); an event
 // whose station the map's station file lacks is named too, when the map
 // has a station file at all (check.sh fails on that for the stadium).
@@ -2592,6 +2593,9 @@ static void OLY_CheckEvents(void) {
         }
         if (!problem && OLY_FindEvent(ev->name) != ev) {
             problem = "its name is taken by another event";
+        }
+        if (!problem && !ev->legs && !ev->bot) {
+            problem = "no bot pilot (O-51: bots play every event)";
         }
         if (!problem && ev->legs) {
             int k, legs = OLY_ComboNumLegs(ev);
