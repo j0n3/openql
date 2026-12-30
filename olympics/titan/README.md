@@ -1,7 +1,7 @@
 # Olympics film — Titan camera unit
 
 Every game capture of the Olympics film. Videos are not in git: masters in `/mnt/500ssd/showcase/olympics/takes/`
-(the last two retakes in `/home/j0n3/showcase/olympics/takes/`: the SSD reached its 8 GB floor), review proxies and
+(the last retake, 08b v3, in `/home/j0n3/showcase/olympics/takes/`: the SSD reached shoot.py's 8 GB floor), review proxies and
 sheets on `http://titan.local:8765/olympics/` (`proxies/<id>.mp4`, `sheets/<id>.jpg`, `sheets/_all.jpg`, `inventory.json`).
 
 - **`inventory.json`** — one entry per delivered shot id: master path, duration, look, sound, demo + demo range,
