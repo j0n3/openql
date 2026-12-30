@@ -457,7 +457,17 @@ static float OLY_BotWallAhead(gentity_t *ent, float yaw, float range) {
     return tr.startsolid ? 0 : tr.fraction * range;
 }
 
-// A strafe-jump command toward wantYaw, up to cap units a second.
+// A strafe-jump command toward wantYaw, up to cap units a second. The angle
+// is worked out for the server frame (25 ms), not the 8 ms movement slice
+// (O-53, pmove_msec): the command keeps its view for the whole frame, three
+// or four slices, while the velocity turns toward the wish, so an angle for
+// one slice is too small by the second. A flat-floor run of this pilot on the
+// game's bg_pmove (124 m from standing) reaches 792 u/s VQ3, 804 CPM with the
+// frame's angle; 542 and 550 with the slice's; at most 2 % more with any other
+// scale of it. Before O-53 (one 25 ms slice a command) it reached 1042-1047:
+// with 8 ms slices each gains a third as much and SnapVector truncates the
+// velocity after every one, so the speed tops out lower (as a 125 fps
+// player's does). smoke.sh's strafe and strafejump bands follow that.
 static void OLY_BotStrafeKeys(gentity_t *ent, usercmd_t *ucmd, float *yaw, float wantYaw, float cap) {
     gclient_t *cl = ent->client;
     olyBotKeys_t k;
