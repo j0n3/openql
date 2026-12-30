@@ -104,6 +104,68 @@ class MapWriter:
         faces = [(0, 1, 2), (n, n + 1, n + 2)] + [(i, (i + 1) % n, n + i) for i in range(n)]
         self.world.append(self._brush(v, faces, [bottom or tex, top or tex] + [tex] * n, detail))
 
+    def slab(self, poly, cuts, plane, lift, tex, detail=True):
+        """A thin brush lying on a sloped plane (O-46): convex polygon (x, y)
+        cut by the vertical lines in cuts (each ((x, y), (x, y), keep), keep a
+        point on the side to keep), from the plane up to the plane lifted by
+        lift. plane is three integer points (x, y, z) of the surface it lies
+        on, so its faces are exactly that plane and that plane lifted: none of
+        it ends up under the surface, as a strip with rounded corner heights
+        would where the surface is two triangles."""
+        pts = [(int(round(x)), int(round(y))) for x, y in poly]
+        cx = sum(p[0] for p in pts) / len(pts)
+        cy = sum(p[1] for p in pts) / len(pts)
+        sides = [(pts[i], pts[(i + 1) % len(pts)], (cx, cy)) for i in range(len(pts))]
+        sides += [((int(round(a[0])), int(round(a[1]))), (int(round(b[0])), int(round(b[1]))), k) for a, b, k in cuts]
+        (p0, p1, p2) = plane
+        u = [p1[i] - p0[i] for i in range(3)]
+        v = [p2[i] - p0[i] for i in range(3)]
+        n = (u[1] * v[2] - u[2] * v[1], u[2] * v[0] - u[0] * v[2], u[0] * v[1] - u[1] * v[0])
+        if n[2] < 0:
+            n = (-n[0], -n[1], -n[2])
+
+        def zat(x, y):
+            return p0[2] - (n[0] * (x - p0[0]) + n[1] * (y - p0[1])) / n[2]
+
+        # a point inside: the centre of the polygon left by the cuts, halfway up
+        def side(a, b, p):
+            return (b[0] - a[0]) * (p[1] - a[1]) - (b[1] - a[1]) * (p[0] - a[0])
+
+        left = [(float(x), float(y)) for x, y in pts]
+        for a, b, k in sides[len(pts):]:
+            s = 1 if side(a, b, k) > 0 else -1
+            out = []
+            for i, p in enumerate(left):
+                q = left[(i + 1) % len(left)]
+                dp, dq = s * side(a, b, p), s * side(a, b, q)
+                if dp >= 0:
+                    out.append(p)
+                if (dp >= 0) != (dq >= 0):
+                    t = dp / (dp - dq)
+                    out.append((p[0] + t * (q[0] - p[0]), p[1] + t * (q[1] - p[1])))
+            left = out
+        assert len(left) >= 3, (poly, cuts)
+        ix, iy = sum(p[0] for p in left) / len(left), sum(p[1] for p in left) / len(left)
+        inside = (ix, iy, zat(ix, iy) + lift / 2)
+
+        def face(a, b, c, t):
+            # q3map2: normal = (c - a) x (b - a), pointing out of the brush
+            uu = [c[i] - a[i] for i in range(3)]
+            vv = [b[i] - a[i] for i in range(3)]
+            nn = [uu[1] * vv[2] - uu[2] * vv[1], uu[2] * vv[0] - uu[0] * vv[2], uu[0] * vv[1] - uu[1] * vv[0]]
+            if sum(nn[i] * (inside[i] - a[i]) for i in range(3)) > 0:
+                b, c = c, b
+            return "( %d %d %d ) ( %d %d %d ) ( %d %d %d ) %s 0 0 0 0.5 0.5 %d 0 0" % (
+                a + b + c + (t, DETAIL if detail else 0))
+
+        lines = ["{"]
+        for (ax, ay), (bx, by), _ in sides:
+            lines.append(face((ax, ay, 0), (bx, by, 0), (ax, ay, 64), tex))
+        lines.append(face(*plane, t=tex))
+        lines.append(face(*[(x, y, z + lift) for x, y, z in plane], t=tex))
+        lines.append("}")
+        self.world.append("\n".join(lines))
+
     def pyramid(self, poly, zb, apex, tex):
         n = len(poly)
         v = [(int(round(x)), int(round(y)), zb) for x, y in poly] + [apex]

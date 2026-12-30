@@ -64,6 +64,7 @@ BANK_EASE = 8                 # segments to ease the bank in and out
 LANES = 4
 EDGE = 8                      # the white edge lines, flush, inside each wall
 LANE_LINE = 8                 # the yellow lines between lanes
+MARK_LIFT = 1                 # the bends' lines: strips this thick on the floor's plane (O-46)
 CHEVRON = 64                  # a row of chevrons is one tile of the chevron image deep (128 px at scale 0.5)
 CHEVRON_ROWS_S = (-256, -192, 1536, 1600)          # rows' west edges (x), two rows at a time; clear of the start
 CHEVRON_ROWS_N = (1536, 1600, -256, -192, -2048, -1984)  # the north straight
@@ -130,26 +131,33 @@ def bands():
 def _bend_floor(m, s0, s1):
     """One segment of a bend: the floor from SL_IN (at ZG) up to the bank at
     SL_OUT, one flat quad, or two triangles where the bank changes so each
-    top is flat. Its lines lie on it as nonsolid strips 1 unit thick (marks
-    cut into the floor would split it into nine bands, and every band where
-    the bank changes into two triangles: twice the bot file's compile)."""
-    def floor(ra, rb, lift, tex, under):
-        fa, fb = (ra - SL_IN) / SL_W, (rb - SL_IN) / SL_W
-        a0, a1, b1, b0 = at(s0, ra), at(s1, ra), at(s1, rb), at(s0, rb)
-        z = [int(round(ZG + h * f)) for h, f in ((s0[3], fa), (s1[3], fa), (s1[3], fb), (s0[3], fb))]
-        zb = [v if lift else ZGRASS for v in z]
-        zt = [v + lift for v in z]
-        if s0[3] == s1[3]:
-            m.prism([a0, a1, b1, b0], zb, zt, under, top=tex)
-        else:
-            m.prism([a0, a1, b1], zb[:3], zt[:3], under, top=tex)
-            m.prism([a0, b1, b0], [zb[0], zb[2], zb[3]], [zt[0], zt[2], zt[3]], under, top=tex)
-
-    floor(SL_IN, SL_OUT, 0, T["slide"], T["apron"])
+    top is flat. Its lines lie on it as nonsolid strips MARK_LIFT thick
+    (marks cut into the floor would split it into nine bands, and every band
+    where the bank changes into two triangles: twice the bot file's compile).
+    O-46: each strip lies on the floor's own plane (m.slab), cut by the
+    triangles' diagonal where there are two: a strip with its own rounded
+    corner heights sank up to 17 u under a twisted segment's triangles, and
+    the lines broke into dashes."""
+    a0, a1, b1, b0 = at(s0, SL_IN), at(s1, SL_IN), at(s1, SL_OUT), at(s0, SL_OUT)
+    z = [ZG, ZG, ZG + s1[3], ZG + s0[3]]
+    v = [(int(round(x)), int(round(y)), h) for (x, y), h in zip((a0, a1, b1, b0), z)]
+    if s0[3] == s1[3]:
+        m.prism([a0, a1, b1, b0], ZGRASS, z, T["apron"], top=T["slide"])
+        tops = [(v[0], v[1], v[2]), None]
+    else:
+        m.prism([a0, a1, b1], ZGRASS, z[:3], T["apron"], top=T["slide"])
+        m.prism([a0, b1, b0], ZGRASS, [z[0], z[2], z[3]], T["apron"], top=T["slide"])
+        tops = [(v[0], v[1], v[2]), (v[0], v[2], v[3])]
     for ra, rb, tex in bands():
-        if tex != T["slide"]:
-            mark = T["slide_lane_mark"] if tex == T["slide_lane"] else T["slide_edge_mark"]
-            floor(ra, rb, 1, mark, mark)
+        if tex == T["slide"]:
+            continue
+        mark = T["slide_lane_mark"] if tex == T["slide_lane"] else T["slide_edge_mark"]
+        poly = _band(s0, s1, ra, rb)
+        if tops[1] is None:
+            m.slab(poly, [], tops[0], MARK_LIFT, mark)
+        else:  # each triangle's part, cut along the diagonal a0-b1
+            m.slab(poly, [(a0, b1, a1)], tops[0], MARK_LIFT, mark)
+            m.slab(poly, [(a0, b1, b0)], tops[1], MARK_LIFT, mark)
 
 
 def _band(s0, s1, ra, rb):
