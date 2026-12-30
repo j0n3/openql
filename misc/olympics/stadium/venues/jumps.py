@@ -17,8 +17,6 @@ point on top, standing height; width: half the side), so the game knows
 them from the station file. The numbers are in docs/olympics/BACKLOG.md
 (O-30).
 """
-import math
-
 from .kit import *
 from .park import PLOTS
 
@@ -59,6 +57,7 @@ TR_OFFSETS = [(0, 224), (-160, 0), (0, 176), (160, 0), (96, 192)]
 TR_TARGET = TR_PAD0 + TR_PADS * TR_SPACING # the target's centre, 20 m past the last pad
 TR_RING, TR_RINGS = 32, 10                 # rings every metre, 10 of them (10 m across)
 TR_SLAB = 384                              # the target's paved square, half side
+TR_TARGET_PX = 1024                        # O-54: its painted image's side, 0.75 units a texel
 
 # controlled fall
 DR_X = CJ_X                                # north of the circle jump
@@ -100,28 +99,14 @@ def _spawns(x, y, yaw=90):
     return [{"x": x + dx, "y": y, "z": ZG + EYE, "yaw": yaw} for dx in (-96, -32, 32, 96)]
 
 
-def _ring_poly(r0, r1, k, n=16):
-    """Piece k of n of the ring between radii r0 and r1 (a convex quad)."""
-    a0, a1 = 2 * math.pi * k / n, 2 * math.pi * (k + 1) / n
-    return [(r0 * math.cos(a0), r0 * math.sin(a0)), (r1 * math.cos(a0), r1 * math.sin(a0)),
-            (r1 * math.cos(a1), r1 * math.sin(a1)), (r0 * math.cos(a1), r0 * math.sin(a1))]
-
-
 def _target(m, cx, cy):
     """The trampoline target: a paved square with ten rings painted on it,
-    1 unit proud, yellow in the middle, then red and white in turn."""
-    _floor(m, (cx - TR_SLAB, cy - TR_SLAB, cx + TR_SLAB, cy + TR_SLAB), T["plaza"])
-    tex = ["oly/pad_yellow"] + [T["track"] if i % 2 else T["line"] for i in range(1, TR_RINGS)]
-    n = 16
-    # the polygons' sides sit inside the circle: push them out so each ring's
-    # middle radius is right
-    s = 1 / math.cos(math.pi / n)
-    m.prism([(cx + TR_RING * s * math.cos(2 * math.pi * k / n), cy + TR_RING * s * math.sin(2 * math.pi * k / n))
-             for k in range(n)], ZG, ZG + 1, tex[0])
-    for i in range(1, TR_RINGS):
-        for k in range(n):
-            m.prism([(cx + x, cy + y) for x, y in _ring_poly(TR_RING * i * s, TR_RING * (i + 1) * s, k, n)],
-                    ZG, ZG + 1, tex[i])
+    yellow in the middle, then red and white in turn. O-54: one brush, its
+    top one image fitted to the square (TARGET_IMAGE, shaders.py). Until
+    O-54 the rings were 161 prisms 1 unit proud: thin slivers, 1 unit
+    lightmapped sides and many coplanar tops flickered with dark smears."""
+    r = (cx - TR_SLAB, cy - TR_SLAB, cx + TR_SLAB, cy + TR_SLAB)
+    m.box(r[0], r[1], ZGRASS, r[2], r[3], ZG, T["plaza"], top=fitted(T["tr_target"], *r), detail=True)
 
 
 def _pad(m, k, x, y, aim):

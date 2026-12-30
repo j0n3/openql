@@ -48,6 +48,7 @@ T = {
     "tunnel_wall": "base_wall/concrete_darktrim_blue",
     "tunnel_ceiling": "base_wall/concrete_dark",
     "tunnel_lamp": "oly/tunnel_lamp",              # and the lamps' panels: fullbright, no light of their own
+    "tr_target": "oly/tr_target",                  # O-54: the trampoline target's rings, one image (jumps.py)
 }
 
 # ---------------------------------------------------------------- layout
@@ -79,8 +80,11 @@ class MapWriter:
             n = [u[1] * v[2] - u[2] * v[1], u[2] * v[0] - u[0] * v[2], u[0] * v[1] - u[1] * v[0]]
             if n[0] * (cx - a[0]) + n[1] * (cy - a[1]) + n[2] * (cz - a[2]) > 0:
                 b, c = c, b
-            lines.append("( %d %d %d ) ( %d %d %d ) ( %d %d %d ) %s 0 0 0 0.5 0.5 %d 0 0"
-                         % (a[0], a[1], a[2], b[0], b[1], b[2], c[0], c[1], c[2], t, DETAIL if detail else 0))
+            # t: a shader name (world aligned, 0.5 units a texel), or
+            # (name, shift s, shift t, scale s, scale t) from fitted()
+            t, tc = (t, "0 0 0 0.5 0.5") if isinstance(t, str) else (t[0], "%.4f %.4f 0 %.6f %.6f" % t[1:])
+            lines.append("( %d %d %d ) ( %d %d %d ) ( %d %d %d ) %s %s %d 0 0"
+                         % (a[0], a[1], a[2], b[0], b[1], b[2], c[0], c[1], c[2], t, tc, DETAIL if detail else 0))
         lines.append("}")
         return "\n".join(lines)
 
@@ -195,6 +199,30 @@ class MapWriter:
             out.append("}")
         with open(path, "w") as f:
             f.write("\n".join(out) + "\n")
+
+
+# O-54: the size q3map2 takes our images to be. It reads the shaders from the
+# build's fs/baseq3/scripts but finds none of their images (they sit in
+# textures/oly beside it, not under fs/baseq3: "Couldn't find image for
+# shader textures/oly/..." in bsp.log), and an image it cannot find is
+# 64 x 64 to it. It writes texture coordinates in units of that size, and
+# the engine spreads them over the real image whatever its size.
+# build_stadium.sh stops if q3map2 ever finds the fitted image.
+Q3MAP2_IMAGE_PX = 64
+
+
+def fitted(tex, x0, y0, x1, y1):
+    """O-54: a texture for a box's top face showing its image once over the
+    square (x0, y0)-(x1, y1), not tiled at the usual 0.5 units a texel.
+    q3map2's Quake texture axes on a floor are s = x / scale + shift and
+    t = -y / scale + shift, in texels of Q3MAP2_IMAGE_PX: the scale is the
+    side over that and the shifts put the image's middle on the square's
+    (the image is symmetric, its flip in t does not show)."""
+    assert x1 - x0 == y1 - y0, (x0, y0, x1, y1)
+    n = Q3MAP2_IMAGE_PX
+    k = (x1 - x0) / n
+    cx, cy = (x0 + x1) / 2, (y0 + y1) / 2
+    return (tex, (n / 2 - cx / k) % n, (n / 2 + cy / k) % n, k, k)
 
 
 def inside(px, py, r):
