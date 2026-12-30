@@ -204,7 +204,7 @@ Branch `t3/merge-upstream-splicho-2-3-0-into-fork`, from fork-build `92eac4db`, 
 | `302556fb` | Follow-up (a): ++ hide options hide our LG fx styles 15+ |
 | `0df2efbd` | Follow-up (c): ++ prediction cache off in Olympics, dropped on a pmove settings change |
 | `45be338c` | Follow-up (d): ++ HUD cache off in Olympics |
-| (this commit) | this report, a BACKLOG note |
+| `9370ca7b` | this report, a BACKLOG note |
 
 ### Conflicts
 
@@ -228,6 +228,7 @@ The real merge hit the same 27 files and 37 hunks as the trial, and each was res
 - `make release` on macOS arm64: exit 0, after the merge and again after each follow-up.
 - ++ unit tests on macOS, built with clang and `-Wl,-dead_strip` instead of `--gc-sections`: **14 of 15 pass.** They are `pp_timing`, `pp_wait`, `pp_stats`, `pp_ports`, `pp_hitgain`, `pp_pause`, `plusplus_fonts`, `pp_hits`, `pp_visuals`, `pp_renderer_{vk,gl1,gl2}`, `plusplus_practice.sh` and `pp_pure.sh` (the last run through a copy with the macOS linker flag). `plusplus_menu` fails to link with `_trap_Cvar_Register` undefined, and plain `upstream/main` fails in exactly the same way on macOS. `tests/renderer_sort_regression.py` passes.
 - `timeout 2400 misc/olympics/check.sh`, run on fork-build after this branch and O-44b were merged together (see the merge commit).
+- `timeout 2400 misc/olympics/check.sh` on this branch alone (`45be338c`, before O-44b), one uninterrupted run: **`OLYMPICS CHECK OK`, exit 0**. Every stage ran: game modules, the records, HUD, guid, overbright, dst alpha, SSGI and flood/respawn regressions, the stadium map with bots, SIGTERM/SIGINT, the smoke (662 s: 43 events, 5 rounds, 35 stations), the VQ3 smoke (680 s), the smoke without stations, smoke-can-fail, the Steam-config smoke (463 s) and the bad-Steam-config smoke.
 
 ### Still to do (not in this branch)
 
