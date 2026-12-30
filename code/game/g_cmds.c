@@ -952,6 +952,11 @@ static void Cmd_Say_f(gentity_t* ent, int mode, qboolean arg0) {
         p = ConcatArgs(1);
     }
 
+    // O-50: Olympics chat commands ("!h"); the parser takes only its own table's values
+    if (OLY_ChatCommand(ent, p)) {
+        return;
+    }
+
     SanitizeChatText(p);
 
     G_Say(ent, NULL, mode, p);

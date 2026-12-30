@@ -56,6 +56,25 @@ for flags in "" "-DNDEBUG"; do
         { tail -20 "$log/records$flags.log"; echo "FAIL: records regression $flags"; exit 1; }
 done
 
+echo "== chat commands regression"
+# O-50: the "!h"/"!vote" parser against hostile chat (format specifiers,
+# colour codes, separators, newlines, UTF-8, huge numbers, names), and a fuzz
+for flags in "" "-DNDEBUG"; do
+    cc -DQAGAME $flags tests/olympics_chat_regression.c "$b"/game/g_olympics_chatparse.o \
+        "$b"/qcommon/q_math.o "$b"/qcommon/q_shared.o -lm -o build/olympics-chat-test
+    build/olympics-chat-test > "$log/chat$flags.log" 2>&1 ||
+        { tail -20 "$log/chat$flags.log"; echo "FAIL: chat commands regression $flags"; exit 1; }
+done
+grep '^fuzz: ' "$log/chat.log" | sed 's/^/  /'
+# O-50: chat text never reaches a format string, a command buffer or the log:
+# only the parser reads it, and the chat module has no console command at all
+grep -n -E 'trap_SendConsoleCommand|Cbuf_|trap_EA_Command|trap_Argv|ConcatArgs' code/game/g_olympics_chat.c \
+    code/game/g_olympics_chatparse.c && { echo "FAIL: the chat commands run or read commands (O-50)"; exit 1; }
+grep -q 'Say ^3!h^7 in chat for help' code/game/g_gametype_olympics.c ||
+    { echo "FAIL: the Olympics welcome no longer says !h shows the help (O-50)"; exit 1; }
+grep -q 'OLY_ChatCommand(ent, p)' code/game/g_cmds.c ||
+    { echo "FAIL: Cmd_Say_f no longer hands chat to OLY_ChatCommand (O-50)"; exit 1; }
+
 echo "== hud regression"
 cc tests/olympics_hud_regression.c "$b"/qcommon/q_shared.o "$b"/qcommon/q_math.o -Icode/qcommon -lm \
     -o build/olympics-hud-test

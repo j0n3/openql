@@ -90,6 +90,8 @@ Si nadie lee la pipe (servidor parado), el `printf` se queda bloqueado: córtalo
 
 `oly_event` y `oly_next` también se pueden usar desde la consola del juego, pero solo como **admin** (O-47). Es admin el jugador local de una partida sin servidor dedicado, quien esté en `access.txt` como `admin`, y quien entre con `oly_login <clave>` si el servidor tiene `set oly_adminPassword <clave>` (en `olympics-server.cfg` o con `+set` al arrancar; vacío por defecto, sin login). El login dura hasta que el jugador sale del servidor y da los mismos permisos que un admin de `access.txt` (también `kick`). Cada intento queda en el log como `OlyAdmin: …`. Los comandos de todos los jugadores (`oly_top`, `oly_pb`, `oly_rules`…) están en el [README, §5](README.md#5-comandos).
 
+Los jugadores pueden votar la próxima prueba desde el chat (`!vote <prueba>`, `!yes`, `!no`; O-50, ver [README, §5](README.md#comandos-de-chat-o-50)). Para controlarlo, en `olympics-server.cfg`: `set oly_allowVote 0` las desactiva (los demás comandos de chat, como `!top` o `!medals`, siguen), y `set oly_voteEvents "longjump sprint slidelap"` limita las pruebas que se pueden votar (`all` por defecto). Una votación solo elige la prueba de una ronda y nunca corta una competición en marcha; un admin la cancela con `!veto`, y `oly_event` va siempre por delante. Cada votación queda en el log como `OlyVote: …` y cada comando de chat como `OlyChat: …`. `oly_voteBots` es solo para pruebas (deja votar a los bots).
+
 Con `OLY_RCON` puesto también vale rcon desde el juego: `/rconpassword <clave>` y `/rcon oly_event slidelap`.
 
 ---
