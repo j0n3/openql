@@ -1,0 +1,27 @@
+{
+ "id": "02e",
+ "chapter": "02-track",
+ "event": "relay",
+ "demo": "oly-relay-a",
+ "start": 19.5,
+ "end": 27.5,
+ "look": "oly-ultra-clean",
+ "camera": [
+  "dc fixed 19 28 -1330 -1880 120 62",
+  "dc look 19 28 -1610,-2208,40"
+ ],
+ "commands": [],
+ "timed": [],
+ "base_cvars": {
+  "cg_draw2D": "0",
+  "cg_drawGun": "0",
+  "cg_railTrailTime": "1500"
+ },
+ "variants": {
+  "clean": {}
+ },
+ "quality": "master",
+ "preroll": 1.0,
+ "notes": "relay: the start box, the next runner goes when the previous crosses the finish (~23.1 demo)",
+ "build_commit": "d99743d9793e6abe9de339580cd20ac13e553297"
+}

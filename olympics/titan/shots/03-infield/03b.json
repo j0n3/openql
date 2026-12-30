@@ -1,0 +1,26 @@
+{
+ "id": "03b",
+ "chapter": "03-infield",
+ "event": "padjump",
+ "demo": "oly-padjump-b",
+ "start": 12.8,
+ "end": 22.8,
+ "look": "oly-ultra-clean",
+ "camera": [
+  "dc follow 12.5 23 pov -60,-430,70 62"
+ ],
+ "commands": [],
+ "timed": [],
+ "base_cvars": {
+  "cg_draw2D": "0",
+  "cg_drawGun": "0",
+  "cg_railTrailTime": "1500"
+ },
+ "variants": {
+  "clean": {}
+ },
+ "quality": "master",
+ "preroll": 1.0,
+ "notes": "jump pad launch and long flight (56.09 m at 16.38 and 21.94)",
+ "build_commit": "d99743d9793e6abe9de339580cd20ac13e553297"
+}

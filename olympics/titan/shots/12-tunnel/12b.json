@@ -1,0 +1,26 @@
+{
+ "id": "12b",
+ "chapter": "12-tunnel",
+ "event": "tunnelrocket",
+ "demo": "oly-tunnelrocket-a",
+ "start": 15.0,
+ "end": 23.0,
+ "look": "oly-ultra-clean",
+ "camera": [
+  "dc ride 14 24 pov 200 60 0 82"
+ ],
+ "commands": [],
+ "timed": [],
+ "base_cvars": {
+  "cg_draw2D": "0",
+  "cg_drawGun": "0",
+  "cg_railTrailTime": "1500"
+ },
+ "variants": {
+  "clean": {}
+ },
+ "quality": "master",
+ "preroll": 1.0,
+ "notes": "rocket tunnel race, ride cam (bot 41.0 s)",
+ "build_commit": "d99743d9793e6abe9de339580cd20ac13e553297"
+}

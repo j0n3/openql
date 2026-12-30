@@ -1,0 +1,27 @@
+{
+ "id": "00c",
+ "chapter": "00-opening",
+ "event": "sprint",
+ "demo": "oly-sprint-a",
+ "start": 23.2,
+ "end": 31.6,
+ "look": "oly-ultra-clean",
+ "camera": [
+  "dc move 22.5 32.5 -1500,-1940,52 1650,-1940,52 60 linear",
+  "dc look 22.5 32.5 pov@0,-60,-10"
+ ],
+ "commands": [],
+ "timed": [],
+ "base_cvars": {
+  "cg_draw2D": "0",
+  "cg_drawGun": "0",
+  "cg_railTrailTime": "1500"
+ },
+ "variants": {
+  "clean": {}
+ },
+ "quality": "master",
+ "preroll": 1.0,
+ "notes": "low dolly along the track, heat 2 of the sprint (GO 22.51), 6 bots",
+ "build_commit": "d99743d9793e6abe9de339580cd20ac13e553297"
+}

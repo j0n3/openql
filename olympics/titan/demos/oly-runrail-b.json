@@ -1,0 +1,258 @@
+{
+ "demo": "oly-runrail-b.dm_91",
+ "event": "runrail",
+ "follow": "Sarge",
+ "segment": {
+  "demo": "oly-runrail-b",
+  "event": "runrail",
+  "follow": "Sarge",
+  "intro": 6,
+  "practice": 6,
+  "round": 200,
+  "podium": 6,
+  "until": {
+   "marks": 1,
+   "who": "Sarge",
+   "tail": 2.5
+  },
+  "max_active": 90
+ },
+ "cvars_set": {
+  "oly_introTime": 6,
+  "oly_practiceTime": 6,
+  "oly_roundTime": 200,
+  "oly_podiumTime": 6
+ },
+ "global_cvars": {
+  "oly_botPilot": "1",
+  "bot_nochat": "1"
+ },
+ "build": {
+  "commit": "d99743d9793e6abe9de339580cd20ac13e553297",
+  "dirty": []
+ },
+ "record_wall_t": 2128.24,
+ "demo_time_of": {
+  "intro": 0.337,
+  "practice": 6.306,
+  "active": 12.327,
+  "podium": 35.657
+ },
+ "competition_ended_by": "marks",
+ "marks": [
+  {
+   "t": 0.337,
+   "line": "GLOG  35:28 Olympics: view solo on runrail"
+  },
+  {
+   "t": 0.337,
+   "line": "GLOG  35:28 Olympics: intro runrail (runrail@oly_stadium~0f14273f#r2-cpm-aceb1838)"
+  },
+  {
+   "t": 0.337,
+   "line": "GLOG  35:28 Olympics: announce next_event ev_runrail"
+  },
+  {
+   "t": 6.306,
+   "line": "GLOG  35:34 Olympics: practice runrail (runrail@oly_stadium~0f14273f#r2-cpm-aceb1838)"
+  },
+  {
+   "t": 6.306,
+   "line": "GLOG  35:34 Olympics: announce practice"
+  },
+  {
+   "t": 9.317,
+   "line": "GLOG  35:37 Olympics: announce three"
+  },
+  {
+   "t": 10.32,
+   "line": "GLOG  35:38 Olympics: announce two"
+  },
+  {
+   "t": 11.324,
+   "line": "GLOG  35:39 Olympics: announce one"
+  },
+  {
+   "t": 12.327,
+   "line": "GLOG  35:40 Olympics: active runrail (runrail@oly_stadium~0f14273f#r2-cpm-aceb1838)"
+  },
+  {
+   "t": 12.327,
+   "line": "GLOG  35:40 Olympics: announce go"
+  },
+  {
+   "t": 33.08,
+   "line": "Sarge  32.029 s  (4 targets left, +12 s)"
+  },
+  {
+   "t": 33.098,
+   "line": "GLOG  36:00 Olympics: mark runrail active 32029 Sarge"
+  },
+  {
+   "t": 35.656,
+   "line": "Olympics: results for Run and rail (no medals: too few players)"
+  },
+  {
+   "t": 35.656,
+   "line": "   1. Sarge  32.029 s  (1 attempts)  (bot)"
+  },
+  {
+   "t": 35.657,
+   "line": "GLOG  36:03 Olympics: results runrail@oly_stadium~0f14273f#r2-cpm-aceb1838, 1 players"
+  },
+  {
+   "t": 35.657,
+   "line": "GLOG  36:03 Olympics: announce results"
+  },
+  {
+   "t": 35.657,
+   "line": "GLOG  36:03 Olympics: 1 0 Sarge 32029"
+  },
+  {
+   "t": 35.657,
+   "line": "GLOG  36:03 Olympics: view off runrail"
+  },
+  {
+   "t": 35.657,
+   "line": "GLOG  36:03 Olympics: podium runrail (runrail@oly_stadium~0f14273f#r2-cpm-aceb1838)"
+  },
+  {
+   "t": 41.628,
+   "line": "GLOG  36:09 Olympics: view solo on rocketmove"
+  },
+  {
+   "t": 41.628,
+   "line": "GLOG  36:09 Olympics: intro rocketmove (rocketmove@oly_stadium~4ac80fd5#r2-cpm-aceb1838)"
+  },
+  {
+   "t": 41.628,
+   "line": "GLOG  36:09 Olympics: announce next_event ev_rocketmove"
+  }
+ ],
+ "lines": [
+  {
+   "t": 0.0,
+   "line": "recording to demos/oly-runrail-b.dm_91."
+  },
+  {
+   "t": 0.337,
+   "line": "GLOG  35:28 Olympics: view solo on runrail"
+  },
+  {
+   "t": 0.337,
+   "line": "GLOG  35:28 Olympics: intro runrail (runrail@oly_stadium~0f14273f#r2-cpm-aceb1838)"
+  },
+  {
+   "t": 0.337,
+   "line": "GLOG  35:28 Olympics: announce next_event ev_runrail"
+  },
+  {
+   "t": 0.352,
+   "line": "Run and rail: Run 200 m, rail the 18 targets; 6 are behind glass."
+  },
+  {
+   "t": 0.352,
+   "line": "Format: 180 seconds, as many attempts as you like; your best counts."
+  },
+  {
+   "t": 0.352,
+   "line": "PBs: Sarge none"
+  },
+  {
+   "t": 6.306,
+   "line": "GLOG  35:34 Olympics: practice runrail (runrail@oly_stadium~0f14273f#r2-cpm-aceb1838)"
+  },
+  {
+   "t": 6.306,
+   "line": "GLOG  35:34 Olympics: announce practice"
+  },
+  {
+   "t": 9.317,
+   "line": "GLOG  35:37 Olympics: announce three"
+  },
+  {
+   "t": 10.32,
+   "line": "GLOG  35:38 Olympics: announce two"
+  },
+  {
+   "t": 11.324,
+   "line": "GLOG  35:39 Olympics: announce one"
+  },
+  {
+   "t": 12.327,
+   "line": "GLOG  35:40 Olympics: active runrail (runrail@oly_stadium~0f14273f#r2-cpm-aceb1838)"
+  },
+  {
+   "t": 12.327,
+   "line": "GLOG  35:40 Olympics: announce go"
+  },
+  {
+   "t": 33.08,
+   "line": "Sarge  32.029 s  (4 targets left, +12 s)"
+  },
+  {
+   "t": 33.098,
+   "line": "GLOG  36:00 Olympics: mark runrail active 32029 Sarge"
+  },
+  {
+   "t": 35.656,
+   "line": "Olympics: results for Run and rail (no medals: too few players)"
+  },
+  {
+   "t": 35.656,
+   "line": "   1. Sarge  32.029 s  (1 attempts)  (bot)"
+  },
+  {
+   "t": 35.656,
+   "line": "PBs: Sarge none"
+  },
+  {
+   "t": 35.657,
+   "line": "GLOG  36:03 Olympics: results runrail@oly_stadium~0f14273f#r2-cpm-aceb1838, 1 players"
+  },
+  {
+   "t": 35.657,
+   "line": "GLOG  36:03 Olympics: announce results"
+  },
+  {
+   "t": 35.657,
+   "line": "GLOG  36:03 Olympics: 1 0 Sarge 32029"
+  },
+  {
+   "t": 35.657,
+   "line": "GLOG  36:03 Olympics: view off runrail"
+  },
+  {
+   "t": 35.657,
+   "line": "GLOG  36:03 Olympics: podium runrail (runrail@oly_stadium~0f14273f#r2-cpm-aceb1838)"
+  },
+  {
+   "t": 41.624,
+   "line": "Moving target: 10 rockets at the rolling ball; closer blasts score more."
+  },
+  {
+   "t": 41.624,
+   "line": "Format: 200 seconds, as many attempts as you like; your best counts."
+  },
+  {
+   "t": 41.624,
+   "line": "PBs: Sarge none"
+  },
+  {
+   "t": 41.628,
+   "line": "GLOG  36:09 Olympics: view solo on rocketmove"
+  },
+  {
+   "t": 41.628,
+   "line": "GLOG  36:09 Olympics: intro rocketmove (rocketmove@oly_stadium~4ac80fd5#r2-cpm-aceb1838)"
+  },
+  {
+   "t": 41.628,
+   "line": "GLOG  36:09 Olympics: announce next_event ev_rocketmove"
+  },
+  {
+   "t": 42.244,
+   "line": "Recording finished: demos/oly-runrail-b.dm_91"
+  }
+ ]
+}

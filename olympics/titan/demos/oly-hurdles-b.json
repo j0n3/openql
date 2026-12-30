@@ -1,0 +1,226 @@
+{
+ "demo": "oly-hurdles-b.dm_91",
+ "event": "hurdles",
+ "follow": "Sarge",
+ "segment": {
+  "demo": "oly-hurdles-b",
+  "event": "hurdles",
+  "follow": "Sarge",
+  "intro": 6,
+  "practice": 6,
+  "round": 200,
+  "podium": 6,
+  "until": {
+   "marks": 1,
+   "who": "Sarge",
+   "tail": 2.5
+  },
+  "max_active": 45
+ },
+ "cvars_set": {
+  "oly_introTime": 6,
+  "oly_practiceTime": 6,
+  "oly_roundTime": 200,
+  "oly_podiumTime": 6
+ },
+ "global_cvars": {
+  "oly_botPilot": "1",
+  "bot_nochat": "1"
+ },
+ "build": {
+  "commit": "d99743d9793e6abe9de339580cd20ac13e553297",
+  "dirty": []
+ },
+ "record_wall_t": 2365.656,
+ "demo_time_of": {
+  "intro": 0.337,
+  "practice": 6.312,
+  "active": 12.331,
+  "podium": 57.411
+ },
+ "competition_ended_by": "max_active",
+ "marks": [
+  {
+   "t": 0.337,
+   "line": "GLOG  39:25 Olympics: view off raildist"
+  },
+  {
+   "t": 0.337,
+   "line": "GLOG  39:25 Olympics: intro hurdles (hurdles@oly_stadium~448e187e#r2-cpm-aceb1838)"
+  },
+  {
+   "t": 0.337,
+   "line": "GLOG  39:25 Olympics: announce next_event ev_hurdles"
+  },
+  {
+   "t": 6.312,
+   "line": "GLOG  39:31 Olympics: practice hurdles (hurdles@oly_stadium~448e187e#r2-cpm-aceb1838)"
+  },
+  {
+   "t": 6.312,
+   "line": "GLOG  39:31 Olympics: announce practice"
+  },
+  {
+   "t": 9.322,
+   "line": "GLOG  39:34 Olympics: announce three"
+  },
+  {
+   "t": 10.325,
+   "line": "GLOG  39:35 Olympics: announce two"
+  },
+  {
+   "t": 11.328,
+   "line": "GLOG  39:36 Olympics: announce one"
+  },
+  {
+   "t": 12.331,
+   "line": "GLOG  39:37 Olympics: active hurdles (hurdles@oly_stadium~448e187e#r2-cpm-aceb1838)"
+  },
+  {
+   "t": 12.331,
+   "line": "GLOG  39:37 Olympics: announce go"
+  },
+  {
+   "t": 57.411,
+   "line": "GLOG  40:22 Olympics: results hurdles@oly_stadium~448e187e#r2-cpm-aceb1838, 1 players"
+  },
+  {
+   "t": 57.411,
+   "line": "GLOG  40:22 Olympics: announce results"
+  },
+  {
+   "t": 57.411,
+   "line": "GLOG  40:22 Olympics: 1 0 Sarge 10000"
+  },
+  {
+   "t": 57.411,
+   "line": "GLOG  40:22 Olympics: podium hurdles (hurdles@oly_stadium~448e187e#r2-cpm-aceb1838)"
+  },
+  {
+   "t": 57.44,
+   "line": "Olympics: results for 100 m hurdles (no medals: too few players)"
+  },
+  {
+   "t": 57.44,
+   "line": "   1. Sarge  10.000 s  (3 attempts)  (bot)"
+  },
+  {
+   "t": 63.379,
+   "line": "GLOG  40:28 Olympics: intro obstacles (obstacles@oly_stadium~405fe09b#r1-cpm-aceb1838)"
+  },
+  {
+   "t": 63.379,
+   "line": "GLOG  40:28 Olympics: announce next_event ev_obstacles"
+  }
+ ],
+ "lines": [
+  {
+   "t": 0.0,
+   "line": "recording to demos/oly-hurdles-b.dm_91."
+  },
+  {
+   "t": 0.337,
+   "line": "GLOG  39:25 Olympics: view off raildist"
+  },
+  {
+   "t": 0.337,
+   "line": "GLOG  39:25 Olympics: intro hurdles (hurdles@oly_stadium~448e187e#r2-cpm-aceb1838)"
+  },
+  {
+   "t": 0.337,
+   "line": "GLOG  39:25 Olympics: announce next_event ev_hurdles"
+  },
+  {
+   "t": 0.36,
+   "line": "100 m hurdles: Clear the hurdles and reach the finish, fast."
+  },
+  {
+   "t": 0.36,
+   "line": "Format: 200 seconds, as many attempts as you like; your best counts."
+  },
+  {
+   "t": 0.36,
+   "line": "PBs: Sarge none"
+  },
+  {
+   "t": 6.312,
+   "line": "GLOG  39:31 Olympics: practice hurdles (hurdles@oly_stadium~448e187e#r2-cpm-aceb1838)"
+  },
+  {
+   "t": 6.312,
+   "line": "GLOG  39:31 Olympics: announce practice"
+  },
+  {
+   "t": 9.322,
+   "line": "GLOG  39:34 Olympics: announce three"
+  },
+  {
+   "t": 10.325,
+   "line": "GLOG  39:35 Olympics: announce two"
+  },
+  {
+   "t": 11.328,
+   "line": "GLOG  39:36 Olympics: announce one"
+  },
+  {
+   "t": 12.331,
+   "line": "GLOG  39:37 Olympics: active hurdles (hurdles@oly_stadium~448e187e#r2-cpm-aceb1838)"
+  },
+  {
+   "t": 12.331,
+   "line": "GLOG  39:37 Olympics: announce go"
+  },
+  {
+   "t": 57.411,
+   "line": "GLOG  40:22 Olympics: results hurdles@oly_stadium~448e187e#r2-cpm-aceb1838, 1 players"
+  },
+  {
+   "t": 57.411,
+   "line": "GLOG  40:22 Olympics: announce results"
+  },
+  {
+   "t": 57.411,
+   "line": "GLOG  40:22 Olympics: 1 0 Sarge 10000"
+  },
+  {
+   "t": 57.411,
+   "line": "GLOG  40:22 Olympics: podium hurdles (hurdles@oly_stadium~448e187e#r2-cpm-aceb1838)"
+  },
+  {
+   "t": 57.44,
+   "line": "Olympics: results for 100 m hurdles (no medals: too few players)"
+  },
+  {
+   "t": 57.44,
+   "line": "   1. Sarge  10.000 s  (3 attempts)  (bot)"
+  },
+  {
+   "t": 57.44,
+   "line": "PBs: Sarge none"
+  },
+  {
+   "t": 63.379,
+   "line": "GLOG  40:28 Olympics: intro obstacles (obstacles@oly_stadium~405fe09b#r1-cpm-aceb1838)"
+  },
+  {
+   "t": 63.379,
+   "line": "GLOG  40:28 Olympics: announce next_event ev_obstacles"
+  },
+  {
+   "t": 63.408,
+   "line": "Obstacle course: Steps, gaps, beam, low tunnel; a fall sends you back."
+  },
+  {
+   "t": 63.408,
+   "line": "Format: 180 seconds, as many attempts as you like; your best counts."
+  },
+  {
+   "t": 63.408,
+   "line": "PBs: Sarge none"
+  },
+  {
+   "t": 63.934,
+   "line": "Recording finished: demos/oly-hurdles-b.dm_91"
+  }
+ ]
+}

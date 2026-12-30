@@ -1,0 +1,27 @@
+{
+ "id": "08b",
+ "chapter": "08-rink",
+ "event": "icecircuit",
+ "demo": "oly-iceline-a",
+ "start": 30.0,
+ "end": 38.0,
+ "look": "oly-ultra-clean",
+ "camera": [
+  "dc move 29 39 5900,8600,1700 7600,8800,1800 66 smooth",
+  "dc look 29 39 6800,9800,0"
+ ],
+ "commands": [],
+ "timed": [],
+ "base_cvars": {
+  "cg_draw2D": "0",
+  "cg_drawGun": "0",
+  "cg_railTrailTime": "1500"
+ },
+ "variants": {
+  "clean": {}
+ },
+ "quality": "master",
+ "preroll": 1.0,
+ "notes": "venue: the ice circuit's north hairpin round island 1 (the bot pilot did not finish a lap in this build: no take with a bot)",
+ "build_commit": "d99743d9793e6abe9de339580cd20ac13e553297"
+}

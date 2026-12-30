@@ -1,0 +1,26 @@
+{
+ "id": "10e",
+ "chapter": "10-aim",
+ "event": "runrail",
+ "demo": "oly-runrail-b",
+ "start": 14.0,
+ "end": 24.0,
+ "look": "oly-ultra-clean",
+ "camera": [
+  "dc chase 13 34 pov 150 60 40 75 4"
+ ],
+ "commands": [],
+ "timed": [],
+ "base_cvars": {
+  "cg_draw2D": "0",
+  "cg_drawGun": "0",
+  "cg_railTrailTime": "1500"
+ },
+ "variants": {
+  "clean": {}
+ },
+ "quality": "master",
+ "preroll": 1.0,
+ "notes": "run and rail third person, chase",
+ "build_commit": "d99743d9793e6abe9de339580cd20ac13e553297"
+}

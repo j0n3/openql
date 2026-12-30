@@ -1,0 +1,178 @@
+{
+ "demo": "oly-skeet-a.dm_91",
+ "event": "skeet",
+ "follow": "Sarge",
+ "segment": {
+  "demo": "oly-skeet-a",
+  "event": "skeet",
+  "follow": "Sarge",
+  "intro": 6,
+  "practice": 6,
+  "round": 200,
+  "podium": 6,
+  "until": {
+   "marks": 1,
+   "who": "Sarge",
+   "tail": 2.5
+  },
+  "max_active": 90
+ },
+ "cvars_set": {
+  "oly_introTime": 6,
+  "oly_practiceTime": 6,
+  "oly_roundTime": 200,
+  "oly_podiumTime": 6
+ },
+ "global_cvars": {
+  "oly_botPilot": "1",
+  "bot_nochat": "1"
+ },
+ "build": {
+  "commit": "d99743d9793e6abe9de339580cd20ac13e553297",
+  "dirty": []
+ },
+ "record_wall_t": 411.0,
+ "demo_time_of": {
+  "intro": 0.318,
+  "practice": 6.338,
+  "active": 12.308,
+  "podium": 65.976
+ },
+ "competition_ended_by": "marks",
+ "marks": [
+  {
+   "t": 63.417,
+   "line": "GLOG   7:53 Olympics: mark skeet active 20000 Sarge"
+  }
+ ],
+ "lines": [
+  {
+   "t": 0.0,
+   "line": "recording to demos/oly-skeet-a.dm_91."
+  },
+  {
+   "t": 0.318,
+   "line": "GLOG   6:50 Olympics: view off gjlong"
+  },
+  {
+   "t": 0.318,
+   "line": "GLOG   6:50 Olympics: view solo on skeet"
+  },
+  {
+   "t": 0.318,
+   "line": "GLOG   6:50 Olympics: intro skeet (skeet@oly_stadium~e42572e2#r1-cpm-aceb1838)"
+  },
+  {
+   "t": 0.318,
+   "line": "GLOG   6:50 Olympics: announce next_event ev_skeet"
+  },
+  {
+   "t": 0.345,
+   "line": "Skeet: Shoot the 20 discs thrown from the two houses."
+  },
+  {
+   "t": 0.345,
+   "line": "Format: 180 seconds, as many attempts as you like; your best counts."
+  },
+  {
+   "t": 0.345,
+   "line": "PBs: Sarge none"
+  },
+  {
+   "t": 6.338,
+   "line": "GLOG   6:56 Olympics: practice skeet (skeet@oly_stadium~e42572e2#r1-cpm-aceb1838)"
+  },
+  {
+   "t": 6.338,
+   "line": "GLOG   6:56 Olympics: announce practice"
+  },
+  {
+   "t": 9.298,
+   "line": "GLOG   6:59 Olympics: announce three"
+  },
+  {
+   "t": 10.301,
+   "line": "GLOG   7:00 Olympics: announce two"
+  },
+  {
+   "t": 11.304,
+   "line": "GLOG   7:01 Olympics: announce one"
+  },
+  {
+   "t": 12.308,
+   "line": "GLOG   7:02 Olympics: active skeet (skeet@oly_stadium~e42572e2#r1-cpm-aceb1838)"
+  },
+  {
+   "t": 12.308,
+   "line": "GLOG   7:02 Olympics: announce go"
+  },
+  {
+   "t": 63.417,
+   "line": "GLOG   7:53 Olympics: mark skeet active 20000 Sarge"
+  },
+  {
+   "t": 63.44,
+   "line": "Sarge  20 hits  of 20"
+  },
+  {
+   "t": 65.976,
+   "line": "GLOG   7:56 Olympics: results skeet@oly_stadium~e42572e2#r1-cpm-aceb1838, 1 players"
+  },
+  {
+   "t": 65.976,
+   "line": "GLOG   7:56 Olympics: announce results"
+  },
+  {
+   "t": 65.976,
+   "line": "GLOG   7:56 Olympics: 1 0 Sarge 20000"
+  },
+  {
+   "t": 65.976,
+   "line": "GLOG   7:56 Olympics: view off skeet"
+  },
+  {
+   "t": 65.976,
+   "line": "GLOG   7:56 Olympics: podium skeet (skeet@oly_stadium~e42572e2#r1-cpm-aceb1838)"
+  },
+  {
+   "t": 65.992,
+   "line": "Olympics: results for Skeet (no medals: too few players)"
+  },
+  {
+   "t": 65.992,
+   "line": "   1. Sarge  20 hits  (1 attempts)  (bot)"
+  },
+  {
+   "t": 65.992,
+   "line": "PBs: Sarge none"
+  },
+  {
+   "t": 71.944,
+   "line": "GLOG   8:02 Olympics: view solo on tunnelplasma"
+  },
+  {
+   "t": 71.944,
+   "line": "GLOG   8:02 Olympics: intro tunnelplasma (tunnelplasma@oly_stadium~739e8bf8#r1-cpm-aceb1838)"
+  },
+  {
+   "t": 71.944,
+   "line": "GLOG   8:02 Olympics: announce next_event ev_tunnelplasma"
+  },
+  {
+   "t": 71.968,
+   "line": "Plasma tunnel race: One lap underground; plasma climb up the steps."
+  },
+  {
+   "t": 71.968,
+   "line": "Format: 300 seconds, as many attempts as you like; your best counts."
+  },
+  {
+   "t": 71.968,
+   "line": "PBs: Sarge none"
+  },
+  {
+   "t": 72.578,
+   "line": "Recording finished: demos/oly-skeet-a.dm_91"
+  }
+ ]
+}

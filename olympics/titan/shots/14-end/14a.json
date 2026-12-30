@@ -1,0 +1,26 @@
+{
+ "id": "14a",
+ "chapter": "14-end",
+ "event": null,
+ "demo": "oly-iceline-a",
+ "start": 30.0,
+ "end": 44.0,
+ "look": "oly-ultra-clean",
+ "camera": [
+  "dc move 29 45 0,1500,1500 0,9800,3800 70 linear 16,270,0"
+ ],
+ "commands": [],
+ "timed": [],
+ "base_cvars": {
+  "cg_draw2D": "0",
+  "cg_drawGun": "0",
+  "cg_railTrailTime": "1500"
+ },
+ "variants": {
+  "clean": {}
+ },
+ "quality": "master",
+ "preroll": 1.0,
+ "notes": "slow pull back and rise away from the stadium over the park, ending wide",
+ "build_commit": "d99743d9793e6abe9de339580cd20ac13e553297"
+}

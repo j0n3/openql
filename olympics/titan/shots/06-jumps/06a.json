@@ -1,0 +1,27 @@
+{
+ "id": "06a",
+ "chapter": "06-jumps",
+ "event": "circlejump",
+ "demo": "oly-circlejump-a",
+ "start": 11.6,
+ "end": 17.8,
+ "look": "oly-ultra-clean",
+ "camera": [
+  "dc fixed 11 19 -40 7480 60 55",
+  "dc look 11 19 pov"
+ ],
+ "commands": [],
+ "timed": [],
+ "base_cvars": {
+  "cg_draw2D": "0",
+  "cg_drawGun": "0",
+  "cg_railTrailTime": "1500"
+ },
+ "variants": {
+  "clean": {}
+ },
+ "quality": "master",
+ "preroll": 1.0,
+ "notes": "circle jump from the side; landings (6.25 m) at 13.92 and 17.87 demo",
+ "build_commit": "d99743d9793e6abe9de339580cd20ac13e553297"
+}

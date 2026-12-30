@@ -1,0 +1,26 @@
+{
+ "id": "03d",
+ "chapter": "03-infield",
+ "event": "strafejump",
+ "demo": "oly-iceline-a",
+ "start": 8.0,
+ "end": 14.0,
+ "look": "oly-ultra-clean",
+ "camera": [
+  "dc move 7 15 -3100,-420,140 1000,-420,140 66 smooth 6,12,0"
+ ],
+ "commands": [],
+ "timed": [],
+ "base_cvars": {
+  "cg_draw2D": "0",
+  "cg_drawGun": "0",
+  "cg_railTrailTime": "1500"
+ },
+ "variants": {
+  "clean": {}
+ },
+ "quality": "master",
+ "preroll": 1.0,
+ "notes": "strafe jump lane, start to the gate at 124 m (no bot pilot)",
+ "build_commit": "d99743d9793e6abe9de339580cd20ac13e553297"
+}

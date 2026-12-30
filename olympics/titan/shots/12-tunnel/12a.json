@@ -1,0 +1,27 @@
+{
+ "id": "12a",
+ "chapter": "12-tunnel",
+ "event": "tunnelplasma",
+ "demo": "oly-tunnelplasma-b",
+ "start": 24.5,
+ "end": 32.5,
+ "look": "oly-ultra-clean",
+ "camera": [
+  "dc fixed 24 33 7350 -1850 -1170 60",
+  "dc look 24 33 pov"
+ ],
+ "commands": [],
+ "timed": [],
+ "base_cvars": {
+  "cg_draw2D": "0",
+  "cg_drawGun": "0",
+  "cg_railTrailTime": "1500"
+ },
+ "variants": {
+  "clean": {}
+ },
+ "quality": "master",
+ "preroll": 1.0,
+ "notes": "plasma tunnel race: the bot (running backwards, firing at its feet) climbs the 4 m step at the east bend, 26.9-28.6 demo (51.628 s lap)",
+ "build_commit": "d99743d9793e6abe9de339580cd20ac13e553297"
+}

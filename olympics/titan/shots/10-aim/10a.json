@@ -1,0 +1,26 @@
+{
+ "id": "10a",
+ "chapter": "10-aim",
+ "event": "flickrail",
+ "demo": "oly-flickrail-b",
+ "start": 14.6,
+ "end": 28.8,
+ "look": "oly-ultra-hud",
+ "camera": [],
+ "commands": [],
+ "timed": [],
+ "base_cvars": {
+  "cg_draw2D": "1",
+  "cg_drawGun": "0",
+  "cg_gauntletFx": "0",
+  "cg_railTrailTime": "1500",
+  "r_znear": "48"
+ },
+ "variants": {
+  "hud": {}
+ },
+ "quality": "master",
+ "preroll": 1.0,
+ "notes": "flick rail POV: 10 targets round the bay, mark 13.875 s at 28.46",
+ "build_commit": "d99743d9793e6abe9de339580cd20ac13e553297"
+}

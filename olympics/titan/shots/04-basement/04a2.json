@@ -1,0 +1,26 @@
+{
+ "id": "04a2",
+ "chapter": "04-basement",
+ "event": "platforms",
+ "demo": "oly-iceline-a",
+ "start": 14.0,
+ "end": 26.0,
+ "look": "oly-ultra-clean",
+ "camera": [
+  "dc move 13 27 -2900,2352,-420 3300,2352,-380 72 smooth 12,0,0"
+ ],
+ "commands": [],
+ "timed": [],
+ "base_cvars": {
+  "cg_draw2D": "0",
+  "cg_drawGun": "0",
+  "cg_railTrailTime": "1500"
+ },
+ "variants": {
+  "clean": {}
+ },
+ "quality": "master",
+ "preroll": 1.0,
+ "notes": "platforms, the black lane over lava (no bot pilot)",
+ "build_commit": "d99743d9793e6abe9de339580cd20ac13e553297"
+}

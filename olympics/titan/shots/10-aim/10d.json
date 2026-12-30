@@ -1,0 +1,25 @@
+{
+ "id": "10d",
+ "chapter": "10-aim",
+ "event": "runrail",
+ "demo": "oly-runrail-b",
+ "start": 13.6,
+ "end": 33.6,
+ "look": "oly-ultra-hud",
+ "camera": [],
+ "commands": [],
+ "timed": [],
+ "base_cvars": {
+  "cg_draw2D": "1",
+  "cg_drawGun": "1",
+  "cg_gauntletFx": "0",
+  "cg_railTrailTime": "1500"
+ },
+ "variants": {
+  "hud": {}
+ },
+ "quality": "master",
+ "preroll": 1.0,
+ "notes": "run and rail POV, 200 m lane, glass cases shot from behind; mark 32.029 s at 33.08",
+ "build_commit": "d99743d9793e6abe9de339580cd20ac13e553297"
+}

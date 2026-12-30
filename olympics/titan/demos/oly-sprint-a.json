@@ -1,0 +1,434 @@
+{
+ "demo": "oly-sprint-a.dm_91",
+ "event": "sprint",
+ "follow": "Sarge",
+ "segment": {
+  "demo": "oly-sprint-a",
+  "event": "sprint",
+  "follow": "Sarge",
+  "intro": 6,
+  "practice": 0,
+  "round": 200,
+  "podium": 6,
+  "until": {
+   "marks": 3,
+   "who": "Sarge",
+   "tail": 2.5
+  },
+  "max_active": 75
+ },
+ "cvars_set": {
+  "oly_introTime": 6,
+  "oly_practiceTime": 0,
+  "oly_roundTime": 200,
+  "oly_podiumTime": 6
+ },
+ "global_cvars": {
+  "oly_botPilot": "1",
+  "bot_nochat": "1"
+ },
+ "build": {
+  "commit": "d99743d9793e6abe9de339580cd20ac13e553297",
+  "dirty": []
+ },
+ "record_wall_t": 3124.52,
+ "demo_time_of": {
+  "intro": 0.339,
+  "practice": null,
+  "active": 6.308,
+  "podium": 45.827
+ },
+ "competition_ended_by": "round over",
+ "marks": [
+  {
+   "t": 0.139,
+   "line": "GLOG  52:04 Olympics: takeoff longjump active 4 Keel"
+  },
+  {
+   "t": 0.189,
+   "line": "GLOG  52:04 Olympics: takeoff longjump active 4 Sarge"
+  },
+  {
+   "t": 0.189,
+   "line": "GLOG  52:04 Olympics: takeoff longjump active 4 Slash"
+  },
+  {
+   "t": 0.339,
+   "line": "GLOG  52:04 Olympics: results longjump@oly_stadium~90671ded#r2-cpm-aceb1838, 6 players"
+  },
+  {
+   "t": 0.339,
+   "line": "GLOG  52:04 Olympics: 1 0 Keel 6248"
+  },
+  {
+   "t": 0.339,
+   "line": "GLOG  52:04 Olympics: 2 0 Slash 6248"
+  },
+  {
+   "t": 0.339,
+   "line": "GLOG  52:04 Olympics: 3 0 Sarge 6248"
+  },
+  {
+   "t": 0.339,
+   "line": "GLOG  52:04 Olympics: 4 0 Grunt 6248"
+  },
+  {
+   "t": 0.339,
+   "line": "GLOG  52:04 Olympics: 5 0 Doom 6248"
+  },
+  {
+   "t": 0.339,
+   "line": "GLOG  52:04 Olympics: 6 0 Anarki 5998"
+  },
+  {
+   "t": 0.339,
+   "line": "GLOG  52:04 Olympics: intro sprint (sprint@oly_stadium~bda2deea#r2-cpm-aceb1838)"
+  },
+  {
+   "t": 0.339,
+   "line": "GLOG  52:04 Olympics: announce next_event ev_sprint"
+  },
+  {
+   "t": 0.345,
+   "line": "Olympics: results for Pentathlon 1/5: Long jump (round cut short: no medals)"
+  },
+  {
+   "t": 0.345,
+   "line": "   1. Keel  6.24 m  (30 attempts)  (bot)"
+  },
+  {
+   "t": 0.345,
+   "line": "   2. Slash  6.24 m  (30 attempts)  (bot)"
+  },
+  {
+   "t": 0.345,
+   "line": "   3. Sarge  6.24 m  (30 attempts)  (bot)"
+  },
+  {
+   "t": 0.345,
+   "line": "   4. Grunt  6.24 m  (1 attempts)  (bot)"
+  },
+  {
+   "t": 0.345,
+   "line": "   5. Doom  6.24 m  (1 attempts)  (bot)"
+  },
+  {
+   "t": 0.345,
+   "line": "   6. Anarki  5.99 m  (1 attempts)  (bot)"
+  },
+  {
+   "t": 6.308,
+   "line": "GLOG  52:10 Olympics: active sprint (sprint@oly_stadium~bda2deea#r2-cpm-aceb1838)"
+  },
+  {
+   "t": 6.308,
+   "line": "GLOG  52:10 Olympics: announce get_ready"
+  },
+  {
+   "t": 9.317,
+   "line": "GLOG  52:13 Olympics: announce go"
+  },
+  {
+   "t": 19.498,
+   "line": "GLOG  52:23 Olympics: announce next_heat"
+  },
+  {
+   "t": 22.507,
+   "line": "GLOG  52:26 Olympics: announce go"
+  },
+  {
+   "t": 32.689,
+   "line": "GLOG  52:36 Olympics: announce final_heat"
+  },
+  {
+   "t": 35.648,
+   "line": "GLOG  52:39 Olympics: announce go"
+  },
+  {
+   "t": 45.827,
+   "line": "GLOG  52:49 Olympics: results sprint@oly_stadium~bda2deea#r2-cpm-aceb1838, 6 players"
+  },
+  {
+   "t": 45.827,
+   "line": "GLOG  52:49 Olympics: announce results"
+  },
+  {
+   "t": 45.827,
+   "line": "GLOG  52:49 Olympics: 1 0 Sarge 10174"
+  },
+  {
+   "t": 45.827,
+   "line": "GLOG  52:49 Olympics: 2 0 Keel 10174"
+  },
+  {
+   "t": 45.827,
+   "line": "GLOG  52:49 Olympics: 3 0 Slash 10174"
+  },
+  {
+   "t": 45.827,
+   "line": "GLOG  52:49 Olympics: 4 0 Grunt 10174"
+  },
+  {
+   "t": 45.827,
+   "line": "GLOG  52:49 Olympics: 5 0 Doom 10174"
+  },
+  {
+   "t": 45.827,
+   "line": "GLOG  52:49 Olympics: 6 0 Anarki 10174"
+  },
+  {
+   "t": 45.827,
+   "line": "GLOG  52:49 Olympics: podium sprint (sprint@oly_stadium~bda2deea#r2-cpm-aceb1838)"
+  },
+  {
+   "t": 45.849,
+   "line": "Olympics: results for Sprint final (no medals: too few players)"
+  },
+  {
+   "t": 45.849,
+   "line": "   1. Sarge  10.174 s  (3 attempts)  (bot)"
+  },
+  {
+   "t": 45.849,
+   "line": "   2. Keel  10.174 s  (3 attempts)  (bot)"
+  },
+  {
+   "t": 45.849,
+   "line": "   3. Slash  10.174 s  (3 attempts)  (bot)"
+  },
+  {
+   "t": 45.849,
+   "line": "   4. Grunt  10.174 s  (3 attempts)  (bot)"
+  },
+  {
+   "t": 45.849,
+   "line": "   5. Doom  10.174 s  (3 attempts)  (bot)"
+  },
+  {
+   "t": 45.849,
+   "line": "   6. Anarki  10.174 s  (3 attempts)  (bot)"
+  },
+  {
+   "t": 51.844,
+   "line": "GLOG  52:55 Olympics: intro rjhigh (rjhigh@oly_stadium#r1-cpm-aceb1838)"
+  },
+  {
+   "t": 51.844,
+   "line": "GLOG  52:55 Olympics: announce next_event ev_rjhigh"
+  }
+ ],
+ "lines": [
+  {
+   "t": 0.0,
+   "line": "recording to demos/oly-sprint-a.dm_91."
+  },
+  {
+   "t": 0.139,
+   "line": "GLOG  52:04 Olympics: takeoff longjump active 4 Keel"
+  },
+  {
+   "t": 0.189,
+   "line": "GLOG  52:04 Olympics: takeoff longjump active 4 Sarge"
+  },
+  {
+   "t": 0.189,
+   "line": "GLOG  52:04 Olympics: takeoff longjump active 4 Slash"
+  },
+  {
+   "t": 0.339,
+   "line": "GLOG  52:04 Olympics: results longjump@oly_stadium~90671ded#r2-cpm-aceb1838, 6 players"
+  },
+  {
+   "t": 0.339,
+   "line": "GLOG  52:04 Olympics: 1 0 Keel 6248"
+  },
+  {
+   "t": 0.339,
+   "line": "GLOG  52:04 Olympics: 2 0 Slash 6248"
+  },
+  {
+   "t": 0.339,
+   "line": "GLOG  52:04 Olympics: 3 0 Sarge 6248"
+  },
+  {
+   "t": 0.339,
+   "line": "GLOG  52:04 Olympics: 4 0 Grunt 6248"
+  },
+  {
+   "t": 0.339,
+   "line": "GLOG  52:04 Olympics: 5 0 Doom 6248"
+  },
+  {
+   "t": 0.339,
+   "line": "GLOG  52:04 Olympics: 6 0 Anarki 5998"
+  },
+  {
+   "t": 0.339,
+   "line": "GLOG  52:04 Olympics: intro sprint (sprint@oly_stadium~bda2deea#r2-cpm-aceb1838)"
+  },
+  {
+   "t": 0.339,
+   "line": "GLOG  52:04 Olympics: announce next_event ev_sprint"
+  },
+  {
+   "t": 0.345,
+   "line": "Olympics: results for Pentathlon 1/5: Long jump (round cut short: no medals)"
+  },
+  {
+   "t": 0.345,
+   "line": "   1. Keel  6.24 m  (30 attempts)  (bot)"
+  },
+  {
+   "t": 0.345,
+   "line": "   2. Slash  6.24 m  (30 attempts)  (bot)"
+  },
+  {
+   "t": 0.345,
+   "line": "   3. Sarge  6.24 m  (30 attempts)  (bot)"
+  },
+  {
+   "t": 0.345,
+   "line": "   4. Grunt  6.24 m  (1 attempts)  (bot)"
+  },
+  {
+   "t": 0.345,
+   "line": "   5. Doom  6.24 m  (1 attempts)  (bot)"
+  },
+  {
+   "t": 0.345,
+   "line": "   6. Anarki  5.99 m  (1 attempts)  (bot)"
+  },
+  {
+   "t": 0.345,
+   "line": "Sprint final: All start on GO; your best time to the finish counts."
+  },
+  {
+   "t": 0.376,
+   "line": "Format: 3 heats of 20 seconds, everyone starts on GO; your best counts."
+  },
+  {
+   "t": 0.376,
+   "line": "PBs: Sarge none, Keel none, Slash none, Grunt none, Doom none +1 more"
+  },
+  {
+   "t": 6.308,
+   "line": "GLOG  52:10 Olympics: active sprint (sprint@oly_stadium~bda2deea#r2-cpm-aceb1838)"
+  },
+  {
+   "t": 6.308,
+   "line": "GLOG  52:10 Olympics: announce get_ready"
+  },
+  {
+   "t": 9.317,
+   "line": "GLOG  52:13 Olympics: announce go"
+  },
+  {
+   "t": 19.498,
+   "line": "GLOG  52:23 Olympics: announce next_heat"
+  },
+  {
+   "t": 22.507,
+   "line": "GLOG  52:26 Olympics: announce go"
+  },
+  {
+   "t": 32.689,
+   "line": "GLOG  52:36 Olympics: announce final_heat"
+  },
+  {
+   "t": 35.648,
+   "line": "GLOG  52:39 Olympics: announce go"
+  },
+  {
+   "t": 45.827,
+   "line": "GLOG  52:49 Olympics: results sprint@oly_stadium~bda2deea#r2-cpm-aceb1838, 6 players"
+  },
+  {
+   "t": 45.827,
+   "line": "GLOG  52:49 Olympics: announce results"
+  },
+  {
+   "t": 45.827,
+   "line": "GLOG  52:49 Olympics: 1 0 Sarge 10174"
+  },
+  {
+   "t": 45.827,
+   "line": "GLOG  52:49 Olympics: 2 0 Keel 10174"
+  },
+  {
+   "t": 45.827,
+   "line": "GLOG  52:49 Olympics: 3 0 Slash 10174"
+  },
+  {
+   "t": 45.827,
+   "line": "GLOG  52:49 Olympics: 4 0 Grunt 10174"
+  },
+  {
+   "t": 45.827,
+   "line": "GLOG  52:49 Olympics: 5 0 Doom 10174"
+  },
+  {
+   "t": 45.827,
+   "line": "GLOG  52:49 Olympics: 6 0 Anarki 10174"
+  },
+  {
+   "t": 45.827,
+   "line": "GLOG  52:49 Olympics: podium sprint (sprint@oly_stadium~bda2deea#r2-cpm-aceb1838)"
+  },
+  {
+   "t": 45.849,
+   "line": "Olympics: results for Sprint final (no medals: too few players)"
+  },
+  {
+   "t": 45.849,
+   "line": "   1. Sarge  10.174 s  (3 attempts)  (bot)"
+  },
+  {
+   "t": 45.849,
+   "line": "   2. Keel  10.174 s  (3 attempts)  (bot)"
+  },
+  {
+   "t": 45.849,
+   "line": "   3. Slash  10.174 s  (3 attempts)  (bot)"
+  },
+  {
+   "t": 45.849,
+   "line": "   4. Grunt  10.174 s  (3 attempts)  (bot)"
+  },
+  {
+   "t": 45.849,
+   "line": "   5. Doom  10.174 s  (3 attempts)  (bot)"
+  },
+  {
+   "t": 45.849,
+   "line": "   6. Anarki  10.174 s  (3 attempts)  (bot)"
+  },
+  {
+   "t": 45.849,
+   "line": "PBs: Sarge none, Keel none, Slash none, Grunt none, Doom none +1 more"
+  },
+  {
+   "t": 51.844,
+   "line": "GLOG  52:55 Olympics: intro rjhigh (rjhigh@oly_stadium#r1-cpm-aceb1838)"
+  },
+  {
+   "t": 51.844,
+   "line": "GLOG  52:55 Olympics: announce next_event ev_rjhigh"
+  },
+  {
+   "t": 51.849,
+   "line": "Rocket high jump: One rocket from the ground; the highest point counts."
+  },
+  {
+   "t": 51.849,
+   "line": "Format: 200 seconds, as many attempts as you like; your best counts."
+  },
+  {
+   "t": 51.849,
+   "line": "PBs: Sarge none, Keel none, Slash none, Grunt none, Doom none +1 more"
+  },
+  {
+   "t": 52.419,
+   "line": "Recording finished: demos/oly-sprint-a.dm_91"
+  }
+ ]
+}

@@ -1,0 +1,198 @@
+{
+ "demo": "oly-rjlong-a.dm_91",
+ "event": "rjlong",
+ "follow": "Sarge",
+ "segment": {
+  "demo": "oly-rjlong-a",
+  "event": "rjlong",
+  "follow": "Sarge",
+  "intro": 6,
+  "practice": 6,
+  "round": 200,
+  "podium": 6,
+  "until": {
+   "marks": 2,
+   "who": "Sarge",
+   "tail": 2.5
+  },
+  "max_active": 45
+ },
+ "cvars_set": {
+  "oly_introTime": 6,
+  "oly_practiceTime": 6,
+  "oly_roundTime": 200,
+  "oly_podiumTime": 6
+ },
+ "global_cvars": {
+  "oly_botPilot": "1",
+  "bot_nochat": "1"
+ },
+ "build": {
+  "commit": "d99743d9793e6abe9de339580cd20ac13e553297",
+  "dirty": []
+ },
+ "record_wall_t": 1357.68,
+ "demo_time_of": {
+  "intro": 0.307,
+  "practice": 6.329,
+  "active": 12.287,
+  "podium": 21.804
+ },
+ "competition_ended_by": "marks",
+ "marks": [
+  {
+   "t": 9.196,
+   "line": "GLOG  22:46 Olympics: mark rjlong practice 12085 Sarge"
+  },
+  {
+   "t": 15.114,
+   "line": "GLOG  22:52 Olympics: mark rjlong active 12084 Sarge"
+  },
+  {
+   "t": 19.195,
+   "line": "GLOG  22:56 Olympics: mark rjlong active 12731 Sarge"
+  }
+ ],
+ "lines": [
+  {
+   "t": 0.0,
+   "line": "recording to demos/oly-rjlong-a.dm_91."
+  },
+  {
+   "t": 0.307,
+   "line": "GLOG  22:37 Olympics: view off runrail"
+  },
+  {
+   "t": 0.307,
+   "line": "GLOG  22:37 Olympics: view solo on rjlong"
+  },
+  {
+   "t": 0.307,
+   "line": "GLOG  22:37 Olympics: intro rjlong (rjlong@oly_stadium~9ea773d7#r1-cpm-aceb1838)"
+  },
+  {
+   "t": 0.307,
+   "line": "GLOG  22:37 Olympics: announce next_event ev_rjlong"
+  },
+  {
+   "t": 0.336,
+   "line": "Rocket long jump: One rocket from the flag; land far past the line."
+  },
+  {
+   "t": 0.336,
+   "line": "Format: 200 seconds, as many attempts as you like; your best counts."
+  },
+  {
+   "t": 0.336,
+   "line": "PBs: Sarge none"
+  },
+  {
+   "t": 6.329,
+   "line": "GLOG  22:43 Olympics: practice rjlong (rjlong@oly_stadium~9ea773d7#r1-cpm-aceb1838)"
+  },
+  {
+   "t": 6.329,
+   "line": "GLOG  22:43 Olympics: announce practice"
+  },
+  {
+   "t": 9.196,
+   "line": "GLOG  22:46 Olympics: mark rjlong practice 12085 Sarge"
+  },
+  {
+   "t": 9.217,
+   "line": "Sarge  12.08 m  (practice)"
+  },
+  {
+   "t": 9.297,
+   "line": "GLOG  22:46 Olympics: announce three"
+  },
+  {
+   "t": 10.309,
+   "line": "GLOG  22:47 Olympics: announce two"
+  },
+  {
+   "t": 11.322,
+   "line": "GLOG  22:48 Olympics: announce one"
+  },
+  {
+   "t": 12.287,
+   "line": "GLOG  22:49 Olympics: active rjlong (rjlong@oly_stadium~9ea773d7#r1-cpm-aceb1838)"
+  },
+  {
+   "t": 12.287,
+   "line": "GLOG  22:49 Olympics: announce go"
+  },
+  {
+   "t": 15.114,
+   "line": "GLOG  22:52 Olympics: mark rjlong active 12084 Sarge"
+  },
+  {
+   "t": 15.139,
+   "line": "Sarge  12.08 m"
+  },
+  {
+   "t": 19.195,
+   "line": "GLOG  22:56 Olympics: mark rjlong active 12731 Sarge"
+  },
+  {
+   "t": 19.216,
+   "line": "Sarge  12.73 m"
+  },
+  {
+   "t": 21.804,
+   "line": "GLOG  22:58 Olympics: results rjlong@oly_stadium~9ea773d7#r1-cpm-aceb1838, 1 players"
+  },
+  {
+   "t": 21.804,
+   "line": "GLOG  22:58 Olympics: announce results"
+  },
+  {
+   "t": 21.804,
+   "line": "GLOG  22:58 Olympics: 1 0 Sarge 12731"
+  },
+  {
+   "t": 21.804,
+   "line": "GLOG  22:58 Olympics: view off rjlong"
+  },
+  {
+   "t": 21.804,
+   "line": "GLOG  22:58 Olympics: podium rjlong (rjlong@oly_stadium~9ea773d7#r1-cpm-aceb1838)"
+  },
+  {
+   "t": 21.816,
+   "line": "Olympics: results for Rocket long jump (no medals: too few players)"
+  },
+  {
+   "t": 21.816,
+   "line": "   1. Sarge  12.73 m  (2 attempts)  (bot)"
+  },
+  {
+   "t": 21.816,
+   "line": "PBs: Sarge none"
+  },
+  {
+   "t": 27.774,
+   "line": "GLOG  23:04 Olympics: intro circlejump (circlejump@oly_stadium~dd9e20b6#r1-cpm-aceb1838)"
+  },
+  {
+   "t": 27.774,
+   "line": "GLOG  23:04 Olympics: announce next_event ev_circlejump"
+  },
+  {
+   "t": 27.784,
+   "line": "Circle jump: From standing, one circle jump over the line."
+  },
+  {
+   "t": 27.784,
+   "line": "Format: 200 seconds, as many attempts as you like; your best counts."
+  },
+  {
+   "t": 27.784,
+   "line": "PBs: Sarge none"
+  },
+  {
+   "t": 28.388,
+   "line": "Recording finished: demos/oly-rjlong-a.dm_91"
+  }
+ ]
+}

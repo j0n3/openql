@@ -1,0 +1,27 @@
+{
+ "id": "02d",
+ "chapter": "02-track",
+ "event": "run",
+ "demo": "oly-run-b",
+ "start": 13.0,
+ "end": 21.0,
+ "look": "oly-ultra-clean",
+ "camera": [
+  "dc fixed 12.5 22 2304 300 1300 20",
+  "dc look 12.5 22 pov"
+ ],
+ "commands": [],
+ "timed": [],
+ "base_cvars": {
+  "cg_draw2D": "0",
+  "cg_drawGun": "0",
+  "cg_railTrailTime": "1500"
+ },
+ "variants": {
+  "clean": {}
+ },
+ "quality": "master",
+ "preroll": 1.0,
+ "notes": "200 m round the east bend, high angle (20.593 s)",
+ "build_commit": "d99743d9793e6abe9de339580cd20ac13e553297"
+}

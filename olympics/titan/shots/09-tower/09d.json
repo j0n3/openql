@@ -1,0 +1,27 @@
+{
+ "id": "09d",
+ "chapter": "09-tower",
+ "event": "rjdouble",
+ "demo": "oly-rjlong-a",
+ "start": 2.5,
+ "end": 8.5,
+ "look": "oly-ultra-clean",
+ "camera": [
+  "dc move 2 9 -4050,9500,180 -3600,9450,260 68 smooth",
+  "dc look 2 9 -3232,10420,760"
+ ],
+ "commands": [],
+ "timed": [],
+ "base_cvars": {
+  "cg_draw2D": "0",
+  "cg_drawGun": "0",
+  "cg_railTrailTime": "1500"
+ },
+ "variants": {
+  "clean": {}
+ },
+ "quality": "master",
+ "preroll": 1.0,
+ "notes": "venue: rjdouble 48 m wall (no bot pilot)",
+ "build_commit": "d99743d9793e6abe9de339580cd20ac13e553297"
+}

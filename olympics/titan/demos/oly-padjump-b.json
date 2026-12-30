@@ -1,0 +1,298 @@
+{
+ "demo": "oly-padjump-b.dm_91",
+ "event": "padjump",
+ "follow": "Sarge",
+ "segment": {
+  "demo": "oly-padjump-b",
+  "event": "padjump",
+  "follow": "Sarge",
+  "intro": 6,
+  "practice": 6,
+  "round": 200,
+  "podium": 6,
+  "until": {
+   "marks": 2,
+   "who": "Sarge",
+   "tail": 2.5
+  },
+  "max_active": 60
+ },
+ "cvars_set": {
+  "oly_introTime": 6,
+  "oly_practiceTime": 6,
+  "oly_roundTime": 200,
+  "oly_podiumTime": 6
+ },
+ "global_cvars": {
+  "oly_botPilot": "1",
+  "bot_nochat": "1"
+ },
+ "build": {
+  "commit": "d99743d9793e6abe9de339580cd20ac13e553297",
+  "dirty": []
+ },
+ "record_wall_t": 2511.008,
+ "demo_time_of": {
+  "intro": 0.32,
+  "practice": 6.343,
+  "active": 12.311,
+  "podium": 24.451
+ },
+ "competition_ended_by": "marks",
+ "marks": [
+  {
+   "t": 0.32,
+   "line": "GLOG  41:50 Olympics: view off flyingtarget"
+  },
+  {
+   "t": 0.32,
+   "line": "GLOG  41:50 Olympics: intro padjump (padjump@oly_stadium~d7d48753#r2-cpm-aceb1838)"
+  },
+  {
+   "t": 0.32,
+   "line": "GLOG  41:50 Olympics: announce next_event ev_padjump"
+  },
+  {
+   "t": 6.343,
+   "line": "GLOG  41:56 Olympics: practice padjump (padjump@oly_stadium~d7d48753#r2-cpm-aceb1838)"
+  },
+  {
+   "t": 6.343,
+   "line": "GLOG  41:56 Olympics: announce practice"
+  },
+  {
+   "t": 8.399,
+   "line": "GLOG  41:58 Olympics: takeoff padjump practice 0 Sarge"
+  },
+  {
+   "t": 9.352,
+   "line": "GLOG  41:59 Olympics: announce three"
+  },
+  {
+   "t": 10.305,
+   "line": "GLOG  42:00 Olympics: announce two"
+  },
+  {
+   "t": 10.355,
+   "line": "GLOG  42:00 Olympics: mark padjump practice 56090 Sarge"
+  },
+  {
+   "t": 10.384,
+   "line": "Sarge  56.09 m  (practice)"
+  },
+  {
+   "t": 11.308,
+   "line": "GLOG  42:01 Olympics: announce one"
+  },
+  {
+   "t": 12.311,
+   "line": "GLOG  42:02 Olympics: active padjump (padjump@oly_stadium~d7d48753#r2-cpm-aceb1838)"
+  },
+  {
+   "t": 12.311,
+   "line": "GLOG  42:02 Olympics: announce go"
+  },
+  {
+   "t": 14.369,
+   "line": "GLOG  42:04 Olympics: takeoff padjump active 0 Sarge"
+  },
+  {
+   "t": 16.375,
+   "line": "GLOG  42:06 Olympics: mark padjump active 56090 Sarge"
+  },
+  {
+   "t": 16.384,
+   "line": "Sarge  56.09 m"
+  },
+  {
+   "t": 19.936,
+   "line": "GLOG  42:10 Olympics: takeoff padjump active 0 Sarge"
+  },
+  {
+   "t": 21.936,
+   "line": "Sarge  56.09 m"
+  },
+  {
+   "t": 21.943,
+   "line": "GLOG  42:12 Olympics: mark padjump active 56090 Sarge"
+  },
+  {
+   "t": 24.451,
+   "line": "GLOG  42:14 Olympics: results padjump@oly_stadium~d7d48753#r2-cpm-aceb1838, 1 players"
+  },
+  {
+   "t": 24.451,
+   "line": "GLOG  42:14 Olympics: announce results"
+  },
+  {
+   "t": 24.451,
+   "line": "GLOG  42:14 Olympics: 1 0 Sarge 56090"
+  },
+  {
+   "t": 24.451,
+   "line": "GLOG  42:14 Olympics: podium padjump (padjump@oly_stadium~d7d48753#r2-cpm-aceb1838)"
+  },
+  {
+   "t": 24.488,
+   "line": "Olympics: results for Jump pad long jump (no medals: too few players)"
+  },
+  {
+   "t": 24.488,
+   "line": "   1. Sarge  56.09 m  (2 attempts)  (bot)"
+  },
+  {
+   "t": 30.471,
+   "line": "GLOG  42:20 Olympics: intro iceline (iceline@oly_stadium~3396d1c0#r1-cpm-aceb1838)"
+  },
+  {
+   "t": 30.471,
+   "line": "GLOG  42:20 Olympics: announce next_event ev_iceline"
+  }
+ ],
+ "lines": [
+  {
+   "t": 0.0,
+   "line": "recording to demos/oly-padjump-b.dm_91."
+  },
+  {
+   "t": 0.32,
+   "line": "GLOG  41:50 Olympics: view off flyingtarget"
+  },
+  {
+   "t": 0.32,
+   "line": "GLOG  41:50 Olympics: intro padjump (padjump@oly_stadium~d7d48753#r2-cpm-aceb1838)"
+  },
+  {
+   "t": 0.32,
+   "line": "GLOG  41:50 Olympics: announce next_event ev_padjump"
+  },
+  {
+   "t": 0.36,
+   "line": "Jump pad long jump: Hit the jump pad, air strafe, land in the pit."
+  },
+  {
+   "t": 0.36,
+   "line": "Format: 200 seconds, as many attempts as you like; your best counts."
+  },
+  {
+   "t": 0.36,
+   "line": "PBs: Sarge none"
+  },
+  {
+   "t": 6.343,
+   "line": "GLOG  41:56 Olympics: practice padjump (padjump@oly_stadium~d7d48753#r2-cpm-aceb1838)"
+  },
+  {
+   "t": 6.343,
+   "line": "GLOG  41:56 Olympics: announce practice"
+  },
+  {
+   "t": 8.399,
+   "line": "GLOG  41:58 Olympics: takeoff padjump practice 0 Sarge"
+  },
+  {
+   "t": 9.352,
+   "line": "GLOG  41:59 Olympics: announce three"
+  },
+  {
+   "t": 10.305,
+   "line": "GLOG  42:00 Olympics: announce two"
+  },
+  {
+   "t": 10.355,
+   "line": "GLOG  42:00 Olympics: mark padjump practice 56090 Sarge"
+  },
+  {
+   "t": 10.384,
+   "line": "Sarge  56.09 m  (practice)"
+  },
+  {
+   "t": 11.308,
+   "line": "GLOG  42:01 Olympics: announce one"
+  },
+  {
+   "t": 12.311,
+   "line": "GLOG  42:02 Olympics: active padjump (padjump@oly_stadium~d7d48753#r2-cpm-aceb1838)"
+  },
+  {
+   "t": 12.311,
+   "line": "GLOG  42:02 Olympics: announce go"
+  },
+  {
+   "t": 14.369,
+   "line": "GLOG  42:04 Olympics: takeoff padjump active 0 Sarge"
+  },
+  {
+   "t": 16.375,
+   "line": "GLOG  42:06 Olympics: mark padjump active 56090 Sarge"
+  },
+  {
+   "t": 16.384,
+   "line": "Sarge  56.09 m"
+  },
+  {
+   "t": 19.936,
+   "line": "GLOG  42:10 Olympics: takeoff padjump active 0 Sarge"
+  },
+  {
+   "t": 21.936,
+   "line": "Sarge  56.09 m"
+  },
+  {
+   "t": 21.943,
+   "line": "GLOG  42:12 Olympics: mark padjump active 56090 Sarge"
+  },
+  {
+   "t": 24.451,
+   "line": "GLOG  42:14 Olympics: results padjump@oly_stadium~d7d48753#r2-cpm-aceb1838, 1 players"
+  },
+  {
+   "t": 24.451,
+   "line": "GLOG  42:14 Olympics: announce results"
+  },
+  {
+   "t": 24.451,
+   "line": "GLOG  42:14 Olympics: 1 0 Sarge 56090"
+  },
+  {
+   "t": 24.451,
+   "line": "GLOG  42:14 Olympics: podium padjump (padjump@oly_stadium~d7d48753#r2-cpm-aceb1838)"
+  },
+  {
+   "t": 24.488,
+   "line": "Olympics: results for Jump pad long jump (no medals: too few players)"
+  },
+  {
+   "t": 24.488,
+   "line": "   1. Sarge  56.09 m  (2 attempts)  (bot)"
+  },
+  {
+   "t": 24.488,
+   "line": "PBs: Sarge none"
+  },
+  {
+   "t": 30.456,
+   "line": "100 m on ice: 100 m straight on slippery ice, from a standing start."
+  },
+  {
+   "t": 30.456,
+   "line": "Format: 200 seconds, as many attempts as you like; your best counts."
+  },
+  {
+   "t": 30.456,
+   "line": "PBs: Sarge none"
+  },
+  {
+   "t": 30.471,
+   "line": "GLOG  42:20 Olympics: intro iceline (iceline@oly_stadium~3396d1c0#r1-cpm-aceb1838)"
+  },
+  {
+   "t": 30.471,
+   "line": "GLOG  42:20 Olympics: announce next_event ev_iceline"
+  },
+  {
+   "t": 30.971,
+   "line": "Recording finished: demos/oly-padjump-b.dm_91"
+  }
+ ]
+}

@@ -1,0 +1,153 @@
+{
+ "demo": "oly-bhopcurve-a.dm_91",
+ "event": "bhopcurve",
+ "follow": "Sarge",
+ "segment": {
+  "demo": "oly-bhopcurve-a",
+  "event": "bhopcurve",
+  "follow": "Sarge",
+  "intro": 6,
+  "practice": 6,
+  "round": 200,
+  "podium": 6,
+  "until": {
+   "marks": 1,
+   "who": "Sarge",
+   "tail": 2.5
+  },
+  "max_active": 60
+ },
+ "cvars_set": {
+  "oly_introTime": 6,
+  "oly_practiceTime": 6,
+  "oly_roundTime": 200,
+  "oly_podiumTime": 6
+ },
+ "global_cvars": {
+  "oly_botPilot": "1",
+  "bot_nochat": "1"
+ },
+ "build": {
+  "commit": "d99743d9793e6abe9de339580cd20ac13e553297",
+  "dirty": []
+ },
+ "record_wall_t": 1646.448,
+ "demo_time_of": {
+  "intro": 0.343,
+  "practice": 6.314,
+  "active": 12.334,
+  "podium": 72.385
+ },
+ "competition_ended_by": "max_active",
+ "marks": [],
+ "lines": [
+  {
+   "t": 0.0,
+   "line": "recording to demos/oly-bhopcurve-a.dm_91."
+  },
+  {
+   "t": 0.343,
+   "line": "GLOG  27:26 Olympics: view off skeet"
+  },
+  {
+   "t": 0.343,
+   "line": "GLOG  27:26 Olympics: intro bhopcurve (bhopcurve@oly_stadium~f9feb2c5#r1-cpm-aceb1838)"
+  },
+  {
+   "t": 0.343,
+   "line": "GLOG  27:26 Olympics: announce next_event ev_bhopcurve"
+  },
+  {
+   "t": 0.344,
+   "line": "Bunny hop curve: An S of three lanes and two bends; any technique goes."
+  },
+  {
+   "t": 0.344,
+   "line": "Format: 180 seconds, as many attempts as you like; your best counts."
+  },
+  {
+   "t": 0.344,
+   "line": "PBs: Sarge none"
+  },
+  {
+   "t": 6.314,
+   "line": "GLOG  27:32 Olympics: practice bhopcurve (bhopcurve@oly_stadium~f9feb2c5#r1-cpm-aceb1838)"
+  },
+  {
+   "t": 6.314,
+   "line": "GLOG  27:32 Olympics: announce practice"
+  },
+  {
+   "t": 9.324,
+   "line": "GLOG  27:35 Olympics: announce three"
+  },
+  {
+   "t": 10.327,
+   "line": "GLOG  27:36 Olympics: announce two"
+  },
+  {
+   "t": 11.331,
+   "line": "GLOG  27:37 Olympics: announce one"
+  },
+  {
+   "t": 12.334,
+   "line": "GLOG  27:38 Olympics: active bhopcurve (bhopcurve@oly_stadium~f9feb2c5#r1-cpm-aceb1838)"
+  },
+  {
+   "t": 12.334,
+   "line": "GLOG  27:38 Olympics: announce go"
+  },
+  {
+   "t": 72.385,
+   "line": "GLOG  28:38 Olympics: results bhopcurve@oly_stadium~f9feb2c5#r1-cpm-aceb1838, 1 players"
+  },
+  {
+   "t": 72.385,
+   "line": "GLOG  28:38 Olympics: announce results"
+  },
+  {
+   "t": 72.385,
+   "line": "GLOG  28:38 Olympics: 1 0 Sarge 20577"
+  },
+  {
+   "t": 72.385,
+   "line": "GLOG  28:38 Olympics: podium bhopcurve (bhopcurve@oly_stadium~f9feb2c5#r1-cpm-aceb1838)"
+  },
+  {
+   "t": 72.393,
+   "line": "Olympics: results for Bunny hop curve (no medals: too few players)"
+  },
+  {
+   "t": 72.393,
+   "line": "   1. Sarge  20.577 s  (2 attempts)  (bot)"
+  },
+  {
+   "t": 72.393,
+   "line": "PBs: Sarge none"
+  },
+  {
+   "t": 78.356,
+   "line": "GLOG  28:44 Olympics: intro rampjump (rampjump@oly_stadium~01dd8988#r1-cpm-aceb1838)"
+  },
+  {
+   "t": 78.356,
+   "line": "GLOG  28:44 Olympics: announce next_event ev_rampjump"
+  },
+  {
+   "t": 78.368,
+   "line": "Ramp jump: Run up the ramp, jump off its top edge, land in the pit."
+  },
+  {
+   "t": 78.368,
+   "line": "Format: 200 seconds, as many attempts as you like; your best counts."
+  },
+  {
+   "t": 78.368,
+   "line": "PBs: Sarge none"
+  },
+  {
+   "t": 78.978,
+   "line": "Recording finished: demos/oly-bhopcurve-a.dm_91"
+  }
+ ]
+}

@@ -1,0 +1,26 @@
+{
+ "id": "01b",
+ "chapter": "01-round",
+ "event": "longjump",
+ "demo": "oly-longjump-hud",
+ "start": 12.0,
+ "end": 24.0,
+ "look": "oly-ultra-hud",
+ "camera": [],
+ "commands": [],
+ "timed": [],
+ "base_cvars": {
+  "cg_draw2D": "1",
+  "cg_drawGun": "0",
+  "cg_gauntletFx": "0",
+  "cg_railTrailTime": "1500",
+  "r_znear": "48"
+ },
+ "variants": {
+  "hud": {}
+ },
+ "quality": "master",
+ "preroll": 1.0,
+ "notes": "practice box with the phase countdown, then the 3-2-1 and GO with the announcer",
+ "build_commit": "d99743d9793e6abe9de339580cd20ac13e553297"
+}

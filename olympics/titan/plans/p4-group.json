@@ -1,0 +1,128 @@
+{
+ "bots": [
+  [
+   "sarge",
+   5
+  ],
+  [
+   "grunt",
+   5
+  ],
+  [
+   "doom",
+   5
+  ],
+  [
+   "anarki",
+   5
+  ],
+  [
+   "keel",
+   5
+  ],
+  [
+   "slash",
+   5
+  ]
+ ],
+ "cvars": {
+  "oly_botPilot": "1",
+  "bot_nochat": "1"
+ },
+ "segments": [
+  {
+   "demo": "oly-longjump-hud",
+   "event": "longjump",
+   "follow": "Sarge",
+   "intro": 9,
+   "practice": 12,
+   "round": 90,
+   "podium": 10,
+   "until": {
+    "marks": 3,
+    "who": "Sarge",
+    "tail": 3
+   },
+   "max_active": 70,
+   "scores": [
+    [
+     12,
+     7
+    ]
+   ]
+  },
+  {
+   "demo": "oly-pentathlon-a",
+   "event": "pentathlon",
+   "follow": "Sarge",
+   "intro": 10,
+   "practice": 6,
+   "round": 200,
+   "podium": 6,
+   "until": {
+    "seconds": 3
+   },
+   "max_active": 4
+  },
+  {
+   "demo": "oly-sprint-a",
+   "event": "sprint",
+   "follow": "Sarge",
+   "intro": 6,
+   "practice": 0,
+   "round": 200,
+   "podium": 6,
+   "until": {
+    "marks": 3,
+    "who": "Sarge",
+    "tail": 2.5
+   },
+   "max_active": 75
+  },
+  {
+   "demo": "oly-relay-a",
+   "event": "relay",
+   "follow": "Sarge",
+   "intro": 6,
+   "practice": 6,
+   "round": 200,
+   "podium": 6,
+   "until": {
+    "marks": 1,
+    "who": "Sarge",
+    "tail": 2.5
+   },
+   "max_active": 70
+  },
+  {
+   "demo": "oly-teamtrial-a",
+   "event": "teamtrial",
+   "follow": "Sarge",
+   "intro": 6,
+   "practice": 6,
+   "round": 200,
+   "podium": 6,
+   "until": {
+    "marks": 1,
+    "who": "Sarge",
+    "tail": 2.5
+   },
+   "max_active": 70
+  },
+  {
+   "demo": "oly-icefall-a",
+   "event": "icefall",
+   "follow": "Sarge",
+   "intro": 6,
+   "practice": 4,
+   "round": 200,
+   "podium": 6,
+   "until": {
+    "marks": 9,
+    "who": "Sarge",
+    "tail": 2.5
+   },
+   "max_active": 90
+  }
+ ]
+}

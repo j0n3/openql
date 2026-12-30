@@ -1,0 +1,27 @@
+{
+ "id": "08c",
+ "chapter": "08-rink",
+ "event": null,
+ "demo": "oly-iceline-a",
+ "start": 40.0,
+ "end": 45.0,
+ "look": "oly-ultra-clean",
+ "camera": [
+  "dc move 39 46 5100,5900,2700 7300,6500,3100 75 smooth",
+  "dc look 39 46 6464,9400,0"
+ ],
+ "commands": [],
+ "timed": [],
+ "base_cvars": {
+  "cg_draw2D": "0",
+  "cg_drawGun": "0",
+  "cg_railTrailTime": "1500"
+ },
+ "variants": {
+  "clean": {}
+ },
+ "quality": "master",
+ "preroll": 1.0,
+ "notes": "rink aerial",
+ "build_commit": "d99743d9793e6abe9de339580cd20ac13e553297"
+}

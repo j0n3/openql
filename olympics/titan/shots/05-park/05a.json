@@ -1,0 +1,26 @@
+{
+ "id": "05a",
+ "chapter": "05-park",
+ "event": null,
+ "demo": "oly-iceline-a",
+ "start": 26.0,
+ "end": 40.0,
+ "look": "oly-ultra-clean",
+ "camera": [
+  "dc move 25 41 -6500,5600,3600 6500,5600,3600 75 linear 34,90,0"
+ ],
+ "commands": [],
+ "timed": [],
+ "base_cvars": {
+  "cg_draw2D": "0",
+  "cg_drawGun": "0",
+  "cg_railTrailTime": "1500"
+ },
+ "variants": {
+  "clean": {}
+ },
+ "quality": "master",
+ "preroll": 1.0,
+ "notes": "high aerial truck over the five park plots, west to east",
+ "build_commit": "d99743d9793e6abe9de339580cd20ac13e553297"
+}

@@ -1,0 +1,26 @@
+{
+ "id": "07d",
+ "chapter": "07-circuit",
+ "event": "teamtrial",
+ "demo": "oly-teamtrial-a",
+ "start": 13.0,
+ "end": 21.0,
+ "look": "oly-ultra-clean",
+ "camera": [
+  "dc follow 12.5 22 pov 0,-420,820 74"
+ ],
+ "commands": [],
+ "timed": [],
+ "base_cvars": {
+  "cg_draw2D": "0",
+  "cg_drawGun": "0",
+  "cg_railTrailTime": "1500"
+ },
+ "variants": {
+  "clean": {}
+ },
+ "quality": "master",
+ "preroll": 1.0,
+ "notes": "team trial, 2 teams of 3 in the S (20.577 s)",
+ "build_commit": "d99743d9793e6abe9de339580cd20ac13e553297"
+}

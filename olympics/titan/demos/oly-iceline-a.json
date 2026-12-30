@@ -1,0 +1,153 @@
+{
+ "demo": "oly-iceline-a.dm_91",
+ "event": "iceline",
+ "follow": "Sarge",
+ "segment": {
+  "demo": "oly-iceline-a",
+  "event": "iceline",
+  "follow": "Sarge",
+  "intro": 6,
+  "practice": 6,
+  "round": 200,
+  "podium": 6,
+  "until": {
+   "marks": 1,
+   "who": "Sarge",
+   "tail": 2.5
+  },
+  "max_active": 45
+ },
+ "cvars_set": {
+  "oly_introTime": 6,
+  "oly_practiceTime": 6,
+  "oly_roundTime": 200,
+  "oly_podiumTime": 6
+ },
+ "global_cvars": {
+  "oly_botPilot": "1",
+  "bot_nochat": "1"
+ },
+ "build": {
+  "commit": "d99743d9793e6abe9de339580cd20ac13e553297",
+  "dirty": []
+ },
+ "record_wall_t": 1806.736,
+ "demo_time_of": {
+  "intro": 0.336,
+  "practice": 6.305,
+  "active": 12.325,
+  "podium": 57.432
+ },
+ "competition_ended_by": "max_active",
+ "marks": [],
+ "lines": [
+  {
+   "t": 0.0,
+   "line": "recording to demos/oly-iceline-a.dm_91."
+  },
+  {
+   "t": 0.336,
+   "line": "GLOG  30:06 Olympics: view off rpcombo"
+  },
+  {
+   "t": 0.336,
+   "line": "GLOG  30:06 Olympics: intro iceline (iceline@oly_stadium~3396d1c0#r1-cpm-aceb1838)"
+  },
+  {
+   "t": 0.336,
+   "line": "GLOG  30:06 Olympics: announce next_event ev_iceline"
+  },
+  {
+   "t": 0.36,
+   "line": "100 m on ice: 100 m straight on slippery ice, from a standing start."
+  },
+  {
+   "t": 0.36,
+   "line": "Format: 200 seconds, as many attempts as you like; your best counts."
+  },
+  {
+   "t": 0.36,
+   "line": "PBs: Sarge none"
+  },
+  {
+   "t": 6.305,
+   "line": "GLOG  30:12 Olympics: practice iceline (iceline@oly_stadium~3396d1c0#r1-cpm-aceb1838)"
+  },
+  {
+   "t": 6.305,
+   "line": "GLOG  30:12 Olympics: announce practice"
+  },
+  {
+   "t": 9.315,
+   "line": "GLOG  30:15 Olympics: announce three"
+  },
+  {
+   "t": 10.318,
+   "line": "GLOG  30:16 Olympics: announce two"
+  },
+  {
+   "t": 11.322,
+   "line": "GLOG  30:17 Olympics: announce one"
+  },
+  {
+   "t": 12.325,
+   "line": "GLOG  30:18 Olympics: active iceline (iceline@oly_stadium~3396d1c0#r1-cpm-aceb1838)"
+  },
+  {
+   "t": 12.325,
+   "line": "GLOG  30:18 Olympics: announce go"
+  },
+  {
+   "t": 57.432,
+   "line": "GLOG  31:03 Olympics: results iceline@oly_stadium~3396d1c0#r1-cpm-aceb1838, 1 players"
+  },
+  {
+   "t": 57.432,
+   "line": "GLOG  31:03 Olympics: announce results"
+  },
+  {
+   "t": 57.432,
+   "line": "GLOG  31:03 Olympics: 1 0 Sarge 9853"
+  },
+  {
+   "t": 57.432,
+   "line": "GLOG  31:03 Olympics: podium iceline (iceline@oly_stadium~3396d1c0#r1-cpm-aceb1838)"
+  },
+  {
+   "t": 57.456,
+   "line": "Olympics: results for 100 m on ice (no medals: too few players)"
+  },
+  {
+   "t": 57.456,
+   "line": "   1. Sarge  9.853 s  (2 attempts)  (bot)"
+  },
+  {
+   "t": 57.456,
+   "line": "PBs: Sarge none"
+  },
+  {
+   "t": 63.402,
+   "line": "GLOG  31:09 Olympics: intro run (run@oly_stadium~9e5de6b2#r1-cpm-aceb1838)"
+  },
+  {
+   "t": 63.402,
+   "line": "GLOG  31:09 Olympics: announce next_event ev_run"
+  },
+  {
+   "t": 63.432,
+   "line": "200 m run: Round the bend in lanes 1 to 4, then the straight; no jumps."
+  },
+  {
+   "t": 63.432,
+   "line": "Format: 200 seconds, as many attempts as you like; your best counts."
+  },
+  {
+   "t": 63.432,
+   "line": "PBs: Sarge none"
+  },
+  {
+   "t": 64.025,
+   "line": "Recording finished: demos/oly-iceline-a.dm_91"
+  }
+ ]
+}

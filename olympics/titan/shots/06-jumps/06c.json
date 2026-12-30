@@ -1,0 +1,26 @@
+{
+ "id": "06c",
+ "chapter": "06-jumps",
+ "event": "trampoline",
+ "demo": "oly-trampoline-a",
+ "start": 12.4,
+ "end": 22.8,
+ "look": "oly-ultra-clean",
+ "camera": [
+  "dc follow 12 23 pov 520,-260,200 68"
+ ],
+ "commands": [],
+ "timed": [],
+ "base_cvars": {
+  "cg_draw2D": "0",
+  "cg_drawGun": "0",
+  "cg_railTrailTime": "1500"
+ },
+ "variants": {
+  "clean": {}
+ },
+ "quality": "master",
+ "preroll": 1.0,
+ "notes": "trampoline pad to pad, 10 points at 21.92 demo",
+ "build_commit": "d99743d9793e6abe9de339580cd20ac13e553297"
+}

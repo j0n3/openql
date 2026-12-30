@@ -1,0 +1,26 @@
+{
+ "id": "03c",
+ "chapter": "03-infield",
+ "event": "strafe",
+ "demo": "oly-iceline-a",
+ "start": 2.0,
+ "end": 7.0,
+ "look": "oly-ultra-clean",
+ "camera": [
+  "dc move 1 8 -4300,-1500,260 -4300,1500,260 68 smooth 10,15,0"
+ ],
+ "commands": [],
+ "timed": [],
+ "base_cvars": {
+  "cg_draw2D": "0",
+  "cg_drawGun": "0",
+  "cg_railTrailTime": "1500"
+ },
+ "variants": {
+  "clean": {}
+ },
+ "quality": "master",
+ "preroll": 1.0,
+ "notes": "strafe has no station: played from the lobby spawns; venue = lobby and infield west",
+ "build_commit": "d99743d9793e6abe9de339580cd20ac13e553297"
+}

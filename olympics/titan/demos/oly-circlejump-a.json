@@ -1,0 +1,202 @@
+{
+ "demo": "oly-circlejump-a.dm_91",
+ "event": "circlejump",
+ "follow": "Sarge",
+ "segment": {
+  "demo": "oly-circlejump-a",
+  "event": "circlejump",
+  "follow": "Sarge",
+  "intro": 6,
+  "practice": 6,
+  "round": 200,
+  "podium": 6,
+  "until": {
+   "marks": 2,
+   "who": "Sarge",
+   "tail": 2.5
+  },
+  "max_active": 40
+ },
+ "cvars_set": {
+  "oly_introTime": 6,
+  "oly_practiceTime": 6,
+  "oly_roundTime": 200,
+  "oly_podiumTime": 6
+ },
+ "global_cvars": {
+  "oly_botPilot": "1",
+  "bot_nochat": "1"
+ },
+ "build": {
+  "commit": "d99743d9793e6abe9de339580cd20ac13e553297",
+  "dirty": []
+ },
+ "record_wall_t": 1503.472,
+ "demo_time_of": {
+  "intro": 0.327,
+  "practice": 6.297,
+  "active": 12.318,
+  "podium": 20.494
+ },
+ "competition_ended_by": "marks",
+ "marks": [
+  {
+   "t": 8.003,
+   "line": "GLOG  25:10 Olympics: mark circlejump practice 6258 Sarge"
+  },
+  {
+   "t": 11.967,
+   "line": "GLOG  25:14 Olympics: mark circlejump practice 6258 Sarge"
+  },
+  {
+   "t": 13.923,
+   "line": "GLOG  25:16 Olympics: mark circlejump active 6258 Sarge"
+  },
+  {
+   "t": 17.885,
+   "line": "GLOG  25:20 Olympics: mark circlejump active 6258 Sarge"
+  }
+ ],
+ "lines": [
+  {
+   "t": 0.0,
+   "line": "recording to demos/oly-circlejump-a.dm_91."
+  },
+  {
+   "t": 0.327,
+   "line": "GLOG  25:03 Olympics: view off rjdouble"
+  },
+  {
+   "t": 0.327,
+   "line": "GLOG  25:03 Olympics: intro circlejump (circlejump@oly_stadium~dd9e20b6#r1-cpm-aceb1838)"
+  },
+  {
+   "t": 0.327,
+   "line": "GLOG  25:03 Olympics: announce next_event ev_circlejump"
+  },
+  {
+   "t": 0.344,
+   "line": "Circle jump: From standing, one circle jump over the line."
+  },
+  {
+   "t": 0.344,
+   "line": "Format: 200 seconds, as many attempts as you like; your best counts."
+  },
+  {
+   "t": 0.344,
+   "line": "PBs: Sarge none"
+  },
+  {
+   "t": 6.297,
+   "line": "GLOG  25:09 Olympics: practice circlejump (circlejump@oly_stadium~dd9e20b6#r1-cpm-aceb1838)"
+  },
+  {
+   "t": 6.297,
+   "line": "GLOG  25:09 Olympics: announce practice"
+  },
+  {
+   "t": 8.003,
+   "line": "GLOG  25:10 Olympics: mark circlejump practice 6258 Sarge"
+  },
+  {
+   "t": 8.024,
+   "line": "Sarge  6.25 m  (practice)"
+  },
+  {
+   "t": 9.308,
+   "line": "GLOG  25:12 Olympics: announce three"
+  },
+  {
+   "t": 10.311,
+   "line": "GLOG  25:13 Olympics: announce two"
+  },
+  {
+   "t": 11.314,
+   "line": "GLOG  25:14 Olympics: announce one"
+  },
+  {
+   "t": 11.967,
+   "line": "GLOG  25:14 Olympics: mark circlejump practice 6258 Sarge"
+  },
+  {
+   "t": 11.968,
+   "line": "Sarge  6.25 m  (practice)"
+  },
+  {
+   "t": 12.318,
+   "line": "GLOG  25:15 Olympics: active circlejump (circlejump@oly_stadium~dd9e20b6#r1-cpm-aceb1838)"
+  },
+  {
+   "t": 12.318,
+   "line": "GLOG  25:15 Olympics: announce go"
+  },
+  {
+   "t": 13.92,
+   "line": "Sarge  6.25 m"
+  },
+  {
+   "t": 13.923,
+   "line": "GLOG  25:16 Olympics: mark circlejump active 6258 Sarge"
+  },
+  {
+   "t": 17.872,
+   "line": "Sarge  6.25 m"
+  },
+  {
+   "t": 17.885,
+   "line": "GLOG  25:20 Olympics: mark circlejump active 6258 Sarge"
+  },
+  {
+   "t": 20.494,
+   "line": "GLOG  25:23 Olympics: results circlejump@oly_stadium~dd9e20b6#r1-cpm-aceb1838, 1 players"
+  },
+  {
+   "t": 20.494,
+   "line": "GLOG  25:23 Olympics: announce results"
+  },
+  {
+   "t": 20.494,
+   "line": "GLOG  25:23 Olympics: 1 0 Sarge 6258"
+  },
+  {
+   "t": 20.494,
+   "line": "GLOG  25:23 Olympics: podium circlejump (circlejump@oly_stadium~dd9e20b6#r1-cpm-aceb1838)"
+  },
+  {
+   "t": 20.52,
+   "line": "Olympics: results for Circle jump (no medals: too few players)"
+  },
+  {
+   "t": 20.52,
+   "line": "   1. Sarge  6.25 m  (2 attempts)  (bot)"
+  },
+  {
+   "t": 20.52,
+   "line": "PBs: Sarge none"
+  },
+  {
+   "t": 26.465,
+   "line": "GLOG  25:29 Olympics: intro hurdles (hurdles@oly_stadium~448e187e#r2-cpm-aceb1838)"
+  },
+  {
+   "t": 26.465,
+   "line": "GLOG  25:29 Olympics: announce next_event ev_hurdles"
+  },
+  {
+   "t": 26.496,
+   "line": "100 m hurdles: Clear the hurdles and reach the finish, fast."
+  },
+  {
+   "t": 26.496,
+   "line": "Format: 200 seconds, as many attempts as you like; your best counts."
+  },
+  {
+   "t": 26.508,
+   "line": "PBs: Sarge none"
+  },
+  {
+   "t": 27.0,
+   "line": "Recording finished: demos/oly-circlejump-a.dm_91"
+  }
+ ]
+}

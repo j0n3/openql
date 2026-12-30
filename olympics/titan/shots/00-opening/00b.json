@@ -1,0 +1,26 @@
+{
+ "id": "00b",
+ "chapter": "00-opening",
+ "event": null,
+ "demo": "oly-iceline-a",
+ "start": 2.0,
+ "end": 14.0,
+ "look": "oly-ultra-clean",
+ "camera": [
+  "dc orbit 1.5 14.5 0,500,0 6300 3700 248 292 85"
+ ],
+ "commands": [],
+ "timed": [],
+ "base_cvars": {
+  "cg_draw2D": "0",
+  "cg_drawGun": "0",
+  "cg_railTrailTime": "1500"
+ },
+ "variants": {
+  "clean": {}
+ },
+ "quality": "master",
+ "preroll": 1.0,
+ "notes": "high wide orbit of the stadium",
+ "build_commit": "d99743d9793e6abe9de339580cd20ac13e553297"
+}

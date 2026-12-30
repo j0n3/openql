@@ -1,0 +1,28 @@
+{
+ "id": "11b",
+ "chapter": "11-slide",
+ "event": "slidelap",
+ "demo": "oly-iceline-a",
+ "start": 44.0,
+ "end": 54.0,
+ "look": "oly-ultra-clean",
+ "camera": [
+  "dc key 44 -2600 -5120 2500 50 0 0 75",
+  "dc key 49 2000 -5120 2600 50 5 0 75",
+  "dc key 54 6300 -3500 2700 50 50 0 75"
+ ],
+ "commands": [],
+ "timed": [],
+ "base_cvars": {
+  "cg_draw2D": "0",
+  "cg_drawGun": "0",
+  "cg_railTrailTime": "1500"
+ },
+ "variants": {
+  "clean": {}
+ },
+ "quality": "master",
+ "preroll": 1.0,
+ "notes": "high drone over the slide lap round the south-east of the stadium",
+ "build_commit": "d99743d9793e6abe9de339580cd20ac13e553297"
+}

@@ -1,0 +1,26 @@
+{
+ "id": "10h",
+ "chapter": "10-aim",
+ "event": "flyingtarget",
+ "demo": "oly-flyingtarget-b",
+ "start": 20.0,
+ "end": 30.0,
+ "look": "oly-ultra-clean",
+ "camera": [
+  "dc fixed 19 31 -5900 12560 140 85 -14,82,0"
+ ],
+ "commands": [],
+ "timed": [],
+ "base_cvars": {
+  "cg_draw2D": "0",
+  "cg_drawGun": "0",
+  "cg_railTrailTime": "1500"
+ },
+ "variants": {
+  "clean": {}
+ },
+ "quality": "master",
+ "preroll": 1.0,
+ "notes": "flying target wide, rockets at it; 17 hits",
+ "build_commit": "d99743d9793e6abe9de339580cd20ac13e553297"
+}

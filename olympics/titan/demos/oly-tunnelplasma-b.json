@@ -1,0 +1,242 @@
+{
+ "demo": "oly-tunnelplasma-b.dm_91",
+ "event": "tunnelplasma",
+ "follow": "Sarge",
+ "segment": {
+  "demo": "oly-tunnelplasma-b",
+  "event": "tunnelplasma",
+  "follow": "Sarge",
+  "intro": 6,
+  "practice": 6,
+  "round": 200,
+  "podium": 6,
+  "until": {
+   "marks": 1,
+   "who": "Sarge",
+   "tail": 2.5
+  },
+  "max_active": 150
+ },
+ "cvars_set": {
+  "oly_introTime": 6,
+  "oly_practiceTime": 6,
+  "oly_roundTime": 200,
+  "oly_podiumTime": 6
+ },
+ "global_cvars": {
+  "oly_botPilot": "1",
+  "bot_nochat": "1"
+ },
+ "build": {
+  "commit": "d99743d9793e6abe9de339580cd20ac13e553297",
+  "dirty": []
+ },
+ "record_wall_t": 2687.272,
+ "demo_time_of": {
+  "intro": 0.341,
+  "practice": 6.31,
+  "active": 12.329,
+  "podium": 162.408
+ },
+ "competition_ended_by": "max_active",
+ "marks": [
+  {
+   "t": 0.341,
+   "line": "GLOG  44:47 Olympics: slide floor off slidelap"
+  },
+  {
+   "t": 0.341,
+   "line": "GLOG  44:47 Olympics: view solo on tunnelplasma"
+  },
+  {
+   "t": 0.341,
+   "line": "GLOG  44:47 Olympics: intro tunnelplasma (tunnelplasma@oly_stadium~739e8bf8#r1-cpm-aceb1838)"
+  },
+  {
+   "t": 0.341,
+   "line": "GLOG  44:47 Olympics: announce next_event ev_tunnelplasma"
+  },
+  {
+   "t": 6.31,
+   "line": "GLOG  44:53 Olympics: practice tunnelplasma (tunnelplasma@oly_stadium~739e8bf8#r1-cpm-aceb1838)"
+  },
+  {
+   "t": 6.31,
+   "line": "GLOG  44:53 Olympics: announce practice"
+  },
+  {
+   "t": 9.319,
+   "line": "GLOG  44:56 Olympics: announce three"
+  },
+  {
+   "t": 10.323,
+   "line": "GLOG  44:57 Olympics: announce two"
+  },
+  {
+   "t": 11.326,
+   "line": "GLOG  44:58 Olympics: announce one"
+  },
+  {
+   "t": 12.329,
+   "line": "GLOG  44:59 Olympics: active tunnelplasma (tunnelplasma@oly_stadium~739e8bf8#r1-cpm-aceb1838)"
+  },
+  {
+   "t": 12.337,
+   "line": "GLOG  44:59 Olympics: announce go"
+  },
+  {
+   "t": 162.392,
+   "line": "Olympics: results for Plasma tunnel race (no medals: too few players)"
+  },
+  {
+   "t": 162.392,
+   "line": "   1. Sarge  51.628 s  (2 attempts)  (bot)"
+  },
+  {
+   "t": 162.408,
+   "line": "GLOG  47:29 Olympics: results tunnelplasma@oly_stadium~739e8bf8#r1-cpm-aceb1838, 1 players"
+  },
+  {
+   "t": 162.408,
+   "line": "GLOG  47:29 Olympics: announce results"
+  },
+  {
+   "t": 162.408,
+   "line": "GLOG  47:29 Olympics: 1 0 Sarge 51628"
+  },
+  {
+   "t": 162.408,
+   "line": "GLOG  47:29 Olympics: view off tunnelplasma"
+  },
+  {
+   "t": 162.408,
+   "line": "GLOG  47:29 Olympics: podium tunnelplasma (tunnelplasma@oly_stadium~739e8bf8#r1-cpm-aceb1838)"
+  },
+  {
+   "t": 168.377,
+   "line": "GLOG  47:35 Olympics: intro longjump (longjump@oly_stadium~90671ded#r2-cpm-aceb1838)"
+  },
+  {
+   "t": 168.377,
+   "line": "GLOG  47:35 Olympics: announce next_event ev_longjump"
+  }
+ ],
+ "lines": [
+  {
+   "t": 0.0,
+   "line": "recording to demos/oly-tunnelplasma-b.dm_91."
+  },
+  {
+   "t": 0.341,
+   "line": "GLOG  44:47 Olympics: slide floor off slidelap"
+  },
+  {
+   "t": 0.341,
+   "line": "GLOG  44:47 Olympics: view solo on tunnelplasma"
+  },
+  {
+   "t": 0.341,
+   "line": "GLOG  44:47 Olympics: intro tunnelplasma (tunnelplasma@oly_stadium~739e8bf8#r1-cpm-aceb1838)"
+  },
+  {
+   "t": 0.341,
+   "line": "GLOG  44:47 Olympics: announce next_event ev_tunnelplasma"
+  },
+  {
+   "t": 0.344,
+   "line": "Plasma tunnel race: One lap underground; plasma climb up the steps."
+  },
+  {
+   "t": 0.344,
+   "line": "Format: 300 seconds, as many attempts as you like; your best counts."
+  },
+  {
+   "t": 0.344,
+   "line": "PBs: Sarge none"
+  },
+  {
+   "t": 6.31,
+   "line": "GLOG  44:53 Olympics: practice tunnelplasma (tunnelplasma@oly_stadium~739e8bf8#r1-cpm-aceb1838)"
+  },
+  {
+   "t": 6.31,
+   "line": "GLOG  44:53 Olympics: announce practice"
+  },
+  {
+   "t": 9.319,
+   "line": "GLOG  44:56 Olympics: announce three"
+  },
+  {
+   "t": 10.323,
+   "line": "GLOG  44:57 Olympics: announce two"
+  },
+  {
+   "t": 11.326,
+   "line": "GLOG  44:58 Olympics: announce one"
+  },
+  {
+   "t": 12.329,
+   "line": "GLOG  44:59 Olympics: active tunnelplasma (tunnelplasma@oly_stadium~739e8bf8#r1-cpm-aceb1838)"
+  },
+  {
+   "t": 12.337,
+   "line": "GLOG  44:59 Olympics: announce go"
+  },
+  {
+   "t": 162.392,
+   "line": "Olympics: results for Plasma tunnel race (no medals: too few players)"
+  },
+  {
+   "t": 162.392,
+   "line": "   1. Sarge  51.628 s  (2 attempts)  (bot)"
+  },
+  {
+   "t": 162.392,
+   "line": "PBs: Sarge none"
+  },
+  {
+   "t": 162.408,
+   "line": "GLOG  47:29 Olympics: results tunnelplasma@oly_stadium~739e8bf8#r1-cpm-aceb1838, 1 players"
+  },
+  {
+   "t": 162.408,
+   "line": "GLOG  47:29 Olympics: announce results"
+  },
+  {
+   "t": 162.408,
+   "line": "GLOG  47:29 Olympics: 1 0 Sarge 51628"
+  },
+  {
+   "t": 162.408,
+   "line": "GLOG  47:29 Olympics: view off tunnelplasma"
+  },
+  {
+   "t": 162.408,
+   "line": "GLOG  47:29 Olympics: podium tunnelplasma (tunnelplasma@oly_stadium~739e8bf8#r1-cpm-aceb1838)"
+  },
+  {
+   "t": 168.369,
+   "line": "Long jump: Run up (hops are fine), jump over the line, land in the pit."
+  },
+  {
+   "t": 168.369,
+   "line": "Format: 200 seconds, as many attempts as you like; your best counts."
+  },
+  {
+   "t": 168.369,
+   "line": "PBs: Sarge none"
+  },
+  {
+   "t": 168.377,
+   "line": "GLOG  47:35 Olympics: intro longjump (longjump@oly_stadium~90671ded#r2-cpm-aceb1838)"
+  },
+  {
+   "t": 168.377,
+   "line": "GLOG  47:35 Olympics: announce next_event ev_longjump"
+  },
+  {
+   "t": 168.987,
+   "line": "Recording finished: demos/oly-tunnelplasma-b.dm_91"
+  }
+ ]
+}

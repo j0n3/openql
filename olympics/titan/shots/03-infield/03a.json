@@ -1,0 +1,27 @@
+{
+ "id": "03a",
+ "chapter": "03-infield",
+ "event": "longjump",
+ "demo": "oly-longjump-b",
+ "start": 14.8,
+ "end": 22.8,
+ "look": "oly-ultra-clean",
+ "camera": [
+  "dc fixed 14 23 -520 640 70 55",
+  "dc look 14 23 pov"
+ ],
+ "commands": [],
+ "timed": [],
+ "base_cvars": {
+  "cg_draw2D": "0",
+  "cg_drawGun": "0",
+  "cg_railTrailTime": "1500"
+ },
+ "variants": {
+  "clean": {}
+ },
+ "quality": "master",
+ "preroll": 1.0,
+ "notes": "long jump side view, take-off and landing in the pit (5.99 m at 17.24 demo), red landing flag",
+ "build_commit": "d99743d9793e6abe9de339580cd20ac13e553297"
+}

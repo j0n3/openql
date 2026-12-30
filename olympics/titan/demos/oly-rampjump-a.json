@@ -1,0 +1,178 @@
+{
+ "demo": "oly-rampjump-a.dm_91",
+ "event": "rampjump",
+ "follow": "Sarge",
+ "segment": {
+  "demo": "oly-rampjump-a",
+  "event": "rampjump",
+  "follow": "Sarge",
+  "intro": 6,
+  "practice": 6,
+  "round": 200,
+  "podium": 6,
+  "until": {
+   "marks": 2,
+   "who": "Sarge",
+   "tail": 2.5
+  },
+  "max_active": 45
+ },
+ "cvars_set": {
+  "oly_introTime": 6,
+  "oly_practiceTime": 6,
+  "oly_roundTime": 200,
+  "oly_podiumTime": 6
+ },
+ "global_cvars": {
+  "oly_botPilot": "1",
+  "bot_nochat": "1"
+ },
+ "build": {
+  "commit": "d99743d9793e6abe9de339580cd20ac13e553297",
+  "dirty": []
+ },
+ "record_wall_t": 1531.72,
+ "demo_time_of": {
+  "intro": 0.324,
+  "practice": 6.295,
+  "active": 12.315,
+  "podium": 29.122
+ },
+ "competition_ended_by": "marks",
+ "marks": [
+  {
+   "t": 18.285,
+   "line": "GLOG  25:49 Olympics: mark rampjump active 12664 Sarge"
+  },
+  {
+   "t": 26.563,
+   "line": "GLOG  25:57 Olympics: mark rampjump active 12664 Sarge"
+  }
+ ],
+ "lines": [
+  {
+   "t": 0.0,
+   "line": "recording to demos/oly-rampjump-a.dm_91."
+  },
+  {
+   "t": 0.324,
+   "line": "GLOG  25:31 Olympics: intro rampjump (rampjump@oly_stadium~01dd8988#r1-cpm-aceb1838)"
+  },
+  {
+   "t": 0.324,
+   "line": "GLOG  25:31 Olympics: announce next_event ev_rampjump"
+  },
+  {
+   "t": 0.344,
+   "line": "Ramp jump: Run up the ramp, jump off its top edge, land in the pit."
+  },
+  {
+   "t": 0.344,
+   "line": "Format: 200 seconds, as many attempts as you like; your best counts."
+  },
+  {
+   "t": 0.344,
+   "line": "PBs: Sarge none"
+  },
+  {
+   "t": 6.295,
+   "line": "GLOG  25:37 Olympics: practice rampjump (rampjump@oly_stadium~01dd8988#r1-cpm-aceb1838)"
+  },
+  {
+   "t": 6.295,
+   "line": "GLOG  25:37 Olympics: announce practice"
+  },
+  {
+   "t": 9.305,
+   "line": "GLOG  25:40 Olympics: announce three"
+  },
+  {
+   "t": 10.309,
+   "line": "GLOG  25:41 Olympics: announce two"
+  },
+  {
+   "t": 11.312,
+   "line": "GLOG  25:42 Olympics: announce one"
+  },
+  {
+   "t": 12.315,
+   "line": "GLOG  25:43 Olympics: active rampjump (rampjump@oly_stadium~01dd8988#r1-cpm-aceb1838)"
+  },
+  {
+   "t": 12.315,
+   "line": "GLOG  25:43 Olympics: announce go"
+  },
+  {
+   "t": 18.272,
+   "line": "Sarge  12.66 m"
+  },
+  {
+   "t": 18.285,
+   "line": "GLOG  25:49 Olympics: mark rampjump active 12664 Sarge"
+  },
+  {
+   "t": 26.563,
+   "line": "GLOG  25:57 Olympics: mark rampjump active 12664 Sarge"
+  },
+  {
+   "t": 26.576,
+   "line": "Sarge  12.66 m"
+  },
+  {
+   "t": 29.122,
+   "line": "GLOG  26:00 Olympics: results rampjump@oly_stadium~01dd8988#r1-cpm-aceb1838, 1 players"
+  },
+  {
+   "t": 29.122,
+   "line": "GLOG  26:00 Olympics: announce results"
+  },
+  {
+   "t": 29.122,
+   "line": "GLOG  26:00 Olympics: 1 0 Sarge 12664"
+  },
+  {
+   "t": 29.122,
+   "line": "GLOG  26:00 Olympics: podium rampjump (rampjump@oly_stadium~01dd8988#r1-cpm-aceb1838)"
+  },
+  {
+   "t": 29.144,
+   "line": "Olympics: results for Ramp jump (no medals: too few players)"
+  },
+  {
+   "t": 29.144,
+   "line": "   1. Sarge  12.66 m  (2 attempts)  (bot)"
+  },
+  {
+   "t": 29.144,
+   "line": "PBs: Sarge none"
+  },
+  {
+   "t": 35.092,
+   "line": "GLOG  26:06 Olympics: view solo on pcledges"
+  },
+  {
+   "t": 35.092,
+   "line": "GLOG  26:06 Olympics: intro pcledges (pcledges@oly_stadium~b653703e#r2-cpm-aceb1838)"
+  },
+  {
+   "t": 35.092,
+   "line": "GLOG  26:06 Olympics: announce next_event ev_pcledges"
+  },
+  {
+   "t": 35.121,
+   "line": "Plasma climb, ledges: Climb up through the holes, weaving to the top."
+  },
+  {
+   "t": 35.121,
+   "line": "Format: 240 seconds, as many attempts as you like; your best counts."
+  },
+  {
+   "t": 35.121,
+   "line": "PBs: Sarge none"
+  },
+  {
+   "t": 35.628,
+   "line": "Recording finished: demos/oly-rampjump-a.dm_91"
+  }
+ ]
+}

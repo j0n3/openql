@@ -1,0 +1,27 @@
+{
+ "id": "04b",
+ "chapter": "04-basement",
+ "event": "icefall",
+ "demo": "oly-icefall-a",
+ "start": 28.0,
+ "end": 38.0,
+ "look": "oly-ultra-clean",
+ "camera": [
+  "dc move 27 39 -760,-560,-290 -720,-260,-300 58 smooth",
+  "dc look 27 39 -256,0,-440"
+ ],
+ "commands": [],
+ "timed": [],
+ "base_cvars": {
+  "cg_draw2D": "0",
+  "cg_drawGun": "0",
+  "cg_railTrailTime": "1500"
+ },
+ "variants": {
+  "clean": {}
+ },
+ "quality": "master",
+ "preroll": 1.0,
+ "notes": "icefall: 6 bots on the ice platform, the rings sink at 32.83 demo ('The platform is shrinking!')",
+ "build_commit": "d99743d9793e6abe9de339580cd20ac13e553297"
+}

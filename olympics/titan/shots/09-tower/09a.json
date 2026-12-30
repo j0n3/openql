@@ -1,0 +1,27 @@
+{
+ "id": "09a",
+ "chapter": "09-tower",
+ "event": "rjlong",
+ "demo": "oly-rjlong-a",
+ "start": 12.6,
+ "end": 20.6,
+ "look": "oly-ultra-clean",
+ "camera": [
+  "dc fixed 12 21 -2700 8150 380 56",
+  "dc look 12 21 pov"
+ ],
+ "commands": [],
+ "timed": [],
+ "base_cvars": {
+  "cg_draw2D": "0",
+  "cg_drawGun": "0",
+  "cg_railTrailTime": "1500"
+ },
+ "variants": {
+  "clean": {}
+ },
+ "quality": "master",
+ "preroll": 1.0,
+ "notes": "rocket long jump side view; landings 12.08 m at 15.11 and 12.73 m at 19.20 demo",
+ "build_commit": "d99743d9793e6abe9de339580cd20ac13e553297"
+}

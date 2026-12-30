@@ -1,0 +1,178 @@
+{
+ "demo": "oly-flickrail-a.dm_91",
+ "event": "flickrail",
+ "follow": "Sarge",
+ "segment": {
+  "demo": "oly-flickrail-a",
+  "event": "flickrail",
+  "follow": "Sarge",
+  "intro": 6,
+  "practice": 6,
+  "round": 200,
+  "podium": 6,
+  "until": {
+   "marks": 1,
+   "who": "Sarge",
+   "tail": 2.5
+  },
+  "max_active": 90
+ },
+ "cvars_set": {
+  "oly_introTime": 6,
+  "oly_practiceTime": 6,
+  "oly_roundTime": 200,
+  "oly_podiumTime": 6
+ },
+ "global_cvars": {
+  "oly_botPilot": "1",
+  "bot_nochat": "1"
+ },
+ "build": {
+  "commit": "d99743d9793e6abe9de339580cd20ac13e553297",
+  "dirty": []
+ },
+ "record_wall_t": 252.0,
+ "demo_time_of": {
+  "intro": 0.315,
+  "practice": 6.335,
+  "active": 12.305,
+  "podium": 31.013
+ },
+ "competition_ended_by": "marks",
+ "marks": [
+  {
+   "t": 28.455,
+   "line": "GLOG   4:39 Olympics: mark flickrail active 13875 Sarge"
+  }
+ ],
+ "lines": [
+  {
+   "t": 0.0,
+   "line": "recording to demos/oly-flickrail-a.dm_91."
+  },
+  {
+   "t": 0.315,
+   "line": "GLOG   4:11 Olympics: results rjhigh@oly_stadium#r1-cpm-aceb1838, 0 players"
+  },
+  {
+   "t": 0.315,
+   "line": "GLOG   4:11 Olympics: view solo on flickrail"
+  },
+  {
+   "t": 0.315,
+   "line": "GLOG   4:11 Olympics: intro flickrail (flickrail@oly_stadium~2122b2c1#r1-cpm-aceb1838)"
+  },
+  {
+   "t": 0.315,
+   "line": "GLOG   4:11 Olympics: announce next_event ev_flickrail"
+  },
+  {
+   "t": 0.347,
+   "line": "Olympics: Rocket high jump ended with no valid marks."
+  },
+  {
+   "t": 0.347,
+   "line": "Flick rail: Rail 10 targets that pop up one by one around you, fast."
+  },
+  {
+   "t": 0.347,
+   "line": "Format: 200 seconds, as many attempts as you like; your best counts."
+  },
+  {
+   "t": 0.347,
+   "line": "PBs: Sarge none"
+  },
+  {
+   "t": 6.335,
+   "line": "GLOG   4:17 Olympics: practice flickrail (flickrail@oly_stadium~2122b2c1#r1-cpm-aceb1838)"
+  },
+  {
+   "t": 6.335,
+   "line": "GLOG   4:17 Olympics: announce practice"
+  },
+  {
+   "t": 9.295,
+   "line": "GLOG   4:20 Olympics: announce three"
+  },
+  {
+   "t": 10.298,
+   "line": "GLOG   4:21 Olympics: announce two"
+  },
+  {
+   "t": 11.301,
+   "line": "GLOG   4:22 Olympics: announce one"
+  },
+  {
+   "t": 12.305,
+   "line": "GLOG   4:23 Olympics: active flickrail (flickrail@oly_stadium~2122b2c1#r1-cpm-aceb1838)"
+  },
+  {
+   "t": 12.305,
+   "line": "GLOG   4:23 Olympics: announce go"
+  },
+  {
+   "t": 28.44,
+   "line": "Sarge  13.87 s"
+  },
+  {
+   "t": 28.455,
+   "line": "GLOG   4:39 Olympics: mark flickrail active 13875 Sarge"
+  },
+  {
+   "t": 31.013,
+   "line": "GLOG   4:42 Olympics: results flickrail@oly_stadium~2122b2c1#r1-cpm-aceb1838, 1 players"
+  },
+  {
+   "t": 31.013,
+   "line": "GLOG   4:42 Olympics: announce results"
+  },
+  {
+   "t": 31.013,
+   "line": "GLOG   4:42 Olympics: 1 0 Sarge 13875"
+  },
+  {
+   "t": 31.013,
+   "line": "GLOG   4:42 Olympics: view off flickrail"
+  },
+  {
+   "t": 31.013,
+   "line": "GLOG   4:42 Olympics: podium flickrail (flickrail@oly_stadium~2122b2c1#r1-cpm-aceb1838)"
+  },
+  {
+   "t": 31.041,
+   "line": "Olympics: results for Flick rail (no medals: too few players)"
+  },
+  {
+   "t": 31.041,
+   "line": "   1. Sarge  13.87 s  (1 attempts)  (bot)"
+  },
+  {
+   "t": 31.041,
+   "line": "PBs: Sarge none"
+  },
+  {
+   "t": 37.016,
+   "line": "Time trial: From the start box to the finish line, as fast as you can."
+  },
+  {
+   "t": 37.016,
+   "line": "Format: 200 seconds, as many attempts as you like; your best counts."
+  },
+  {
+   "t": 37.016,
+   "line": "PBs: Sarge none"
+  },
+  {
+   "t": 37.033,
+   "line": "GLOG   4:48 Olympics: intro timetrial (timetrial@oly_stadium~bda2deea#r2-cpm-aceb1838)"
+  },
+  {
+   "t": 37.033,
+   "line": "GLOG   4:48 Olympics: announce next_event ev_timetrial"
+  },
+  {
+   "t": 37.524,
+   "line": "Recording finished: demos/oly-flickrail-a.dm_91"
+  }
+ ]
+}

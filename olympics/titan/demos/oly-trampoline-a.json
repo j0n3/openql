@@ -1,0 +1,182 @@
+{
+ "demo": "oly-trampoline-a.dm_91",
+ "event": "trampoline",
+ "follow": "Sarge",
+ "segment": {
+  "demo": "oly-trampoline-a",
+  "event": "trampoline",
+  "follow": "Sarge",
+  "intro": 6,
+  "practice": 6,
+  "round": 200,
+  "podium": 6,
+  "until": {
+   "marks": 2,
+   "who": "Sarge",
+   "tail": 2.5
+  },
+  "max_active": 60
+ },
+ "cvars_set": {
+  "oly_introTime": 6,
+  "oly_practiceTime": 6,
+  "oly_roundTime": 200,
+  "oly_podiumTime": 6
+ },
+ "global_cvars": {
+  "oly_botPilot": "1",
+  "bot_nochat": "1"
+ },
+ "build": {
+  "commit": "d99743d9793e6abe9de339580cd20ac13e553297",
+  "dirty": []
+ },
+ "record_wall_t": 1568.576,
+ "demo_time_of": {
+  "intro": 0.343,
+  "practice": 6.313,
+  "active": 12.334,
+  "podium": 36.471
+ },
+ "competition_ended_by": "marks",
+ "marks": [
+  {
+   "t": 21.916,
+   "line": "GLOG  26:29 Olympics: mark trampoline active 10000 Sarge"
+  },
+  {
+   "t": 33.857,
+   "line": "GLOG  26:41 Olympics: mark trampoline active 10000 Sarge"
+  }
+ ],
+ "lines": [
+  {
+   "t": 0.0,
+   "line": "recording to demos/oly-trampoline-a.dm_91."
+  },
+  {
+   "t": 0.343,
+   "line": "GLOG  26:08 Olympics: view off pcledges"
+  },
+  {
+   "t": 0.343,
+   "line": "GLOG  26:08 Olympics: intro trampoline (trampoline@oly_stadium~fb39053c#r1-cpm-aceb1838)"
+  },
+  {
+   "t": 0.343,
+   "line": "GLOG  26:08 Olympics: announce next_event ev_trampoline"
+  },
+  {
+   "t": 0.344,
+   "line": "Trampolines: Bounce from pad to pad, then land on the target's centre."
+  },
+  {
+   "t": 0.344,
+   "line": "Format: 200 seconds, as many attempts as you like; your best counts."
+  },
+  {
+   "t": 0.344,
+   "line": "PBs: Sarge none"
+  },
+  {
+   "t": 6.313,
+   "line": "GLOG  26:14 Olympics: practice trampoline (trampoline@oly_stadium~fb39053c#r1-cpm-aceb1838)"
+  },
+  {
+   "t": 6.313,
+   "line": "GLOG  26:14 Olympics: announce practice"
+  },
+  {
+   "t": 9.323,
+   "line": "GLOG  26:17 Olympics: announce three"
+  },
+  {
+   "t": 10.327,
+   "line": "GLOG  26:18 Olympics: announce two"
+  },
+  {
+   "t": 11.33,
+   "line": "GLOG  26:19 Olympics: announce one"
+  },
+  {
+   "t": 12.334,
+   "line": "GLOG  26:20 Olympics: active trampoline (trampoline@oly_stadium~fb39053c#r1-cpm-aceb1838)"
+  },
+  {
+   "t": 12.334,
+   "line": "GLOG  26:20 Olympics: announce go"
+  },
+  {
+   "t": 21.916,
+   "line": "GLOG  26:29 Olympics: mark trampoline active 10000 Sarge"
+  },
+  {
+   "t": 21.92,
+   "line": "Sarge  10 points  (0.1 m from the centre)"
+  },
+  {
+   "t": 33.857,
+   "line": "GLOG  26:41 Olympics: mark trampoline active 10000 Sarge"
+  },
+  {
+   "t": 33.888,
+   "line": "Sarge  10 points  (0.1 m from the centre)"
+  },
+  {
+   "t": 36.465,
+   "line": "Olympics: results for Trampolines (no medals: too few players)"
+  },
+  {
+   "t": 36.465,
+   "line": "   1. Sarge  10 points  (2 attempts)  (bot)"
+  },
+  {
+   "t": 36.465,
+   "line": "PBs: Sarge none"
+  },
+  {
+   "t": 36.466,
+   "line": "GLOG  26:44 Olympics: results trampoline@oly_stadium~fb39053c#r1-cpm-aceb1838, 1 players"
+  },
+  {
+   "t": 36.471,
+   "line": "GLOG  26:44 Olympics: announce results"
+  },
+  {
+   "t": 36.471,
+   "line": "GLOG  26:44 Olympics: 1 0 Sarge 10000"
+  },
+  {
+   "t": 36.471,
+   "line": "GLOG  26:44 Olympics: podium trampoline (trampoline@oly_stadium~fb39053c#r1-cpm-aceb1838)"
+  },
+  {
+   "t": 42.44,
+   "line": "BFG tunnel race: One lap underground, BFG jumping up the steps."
+  },
+  {
+   "t": 42.44,
+   "line": "Format: 240 seconds, as many attempts as you like; your best counts."
+  },
+  {
+   "t": 42.44,
+   "line": "PBs: Sarge none"
+  },
+  {
+   "t": 42.441,
+   "line": "GLOG  26:50 Olympics: view solo on tunnelbfg"
+  },
+  {
+   "t": 42.441,
+   "line": "GLOG  26:50 Olympics: intro tunnelbfg (tunnelbfg@oly_stadium~739e8bf8#r1-cpm-aceb1838)"
+  },
+  {
+   "t": 42.441,
+   "line": "GLOG  26:50 Olympics: announce next_event ev_tunnelbfg"
+  },
+  {
+   "t": 43.05,
+   "line": "Recording finished: demos/oly-trampoline-a.dm_91"
+  }
+ ]
+}

@@ -1,0 +1,290 @@
+{
+ "demo": "oly-longjump-b.dm_91",
+ "event": "longjump",
+ "follow": "Sarge",
+ "segment": {
+  "demo": "oly-longjump-b",
+  "event": "longjump",
+  "follow": "Sarge",
+  "intro": 6,
+  "practice": 6,
+  "round": 200,
+  "podium": 6,
+  "until": {
+   "marks": 2,
+   "who": "Sarge",
+   "tail": 2.5
+  },
+  "max_active": 45
+ },
+ "cvars_set": {
+  "oly_introTime": 6,
+  "oly_practiceTime": 6,
+  "oly_roundTime": 200,
+  "oly_podiumTime": 6
+ },
+ "global_cvars": {
+  "oly_botPilot": "1",
+  "bot_nochat": "1"
+ },
+ "build": {
+  "commit": "d99743d9793e6abe9de339580cd20ac13e553297",
+  "dirty": []
+ },
+ "record_wall_t": 2543.2,
+ "demo_time_of": {
+  "intro": 0.335,
+  "practice": 6.304,
+  "active": 12.323,
+  "podium": 26.217
+ },
+ "competition_ended_by": "marks",
+ "marks": [
+  {
+   "t": 0.335,
+   "line": "GLOG  42:22 Olympics: intro longjump (longjump@oly_stadium~90671ded#r2-cpm-aceb1838)"
+  },
+  {
+   "t": 0.335,
+   "line": "GLOG  42:22 Olympics: announce next_event ev_longjump"
+  },
+  {
+   "t": 6.304,
+   "line": "GLOG  42:28 Olympics: practice longjump (longjump@oly_stadium~90671ded#r2-cpm-aceb1838)"
+  },
+  {
+   "t": 6.304,
+   "line": "GLOG  42:28 Olympics: announce practice"
+  },
+  {
+   "t": 9.313,
+   "line": "GLOG  42:31 Olympics: announce three"
+  },
+  {
+   "t": 10.317,
+   "line": "GLOG  42:32 Olympics: announce two"
+  },
+  {
+   "t": 10.668,
+   "line": "GLOG  42:33 Olympics: takeoff longjump practice 4 Sarge"
+  },
+  {
+   "t": 11.264,
+   "line": "Sarge  5.99 m  (practice)"
+  },
+  {
+   "t": 11.27,
+   "line": "GLOG  42:33 Olympics: mark longjump practice 5998 Sarge"
+  },
+  {
+   "t": 11.32,
+   "line": "GLOG  42:33 Olympics: announce one"
+  },
+  {
+   "t": 12.323,
+   "line": "GLOG  42:34 Olympics: active longjump (longjump@oly_stadium~90671ded#r2-cpm-aceb1838)"
+  },
+  {
+   "t": 12.323,
+   "line": "GLOG  42:34 Olympics: announce go"
+  },
+  {
+   "t": 16.687,
+   "line": "GLOG  42:39 Olympics: takeoff longjump active 4 Sarge"
+  },
+  {
+   "t": 17.238,
+   "line": "GLOG  42:39 Olympics: mark longjump active 5998 Sarge"
+  },
+  {
+   "t": 17.264,
+   "line": "Sarge  5.99 m"
+  },
+  {
+   "t": 23.007,
+   "line": "GLOG  42:45 Olympics: takeoff longjump active 4 Sarge"
+  },
+  {
+   "t": 23.592,
+   "line": "Sarge  6.24 m"
+  },
+  {
+   "t": 23.609,
+   "line": "GLOG  42:46 Olympics: mark longjump active 6248 Sarge"
+  },
+  {
+   "t": 26.217,
+   "line": "GLOG  42:48 Olympics: results longjump@oly_stadium~90671ded#r2-cpm-aceb1838, 1 players"
+  },
+  {
+   "t": 26.217,
+   "line": "GLOG  42:48 Olympics: announce results"
+  },
+  {
+   "t": 26.217,
+   "line": "GLOG  42:48 Olympics: 1 0 Sarge 6248"
+  },
+  {
+   "t": 26.217,
+   "line": "GLOG  42:48 Olympics: podium longjump (longjump@oly_stadium~90671ded#r2-cpm-aceb1838)"
+  },
+  {
+   "t": 26.241,
+   "line": "Olympics: results for Long jump (no medals: too few players)"
+  },
+  {
+   "t": 26.241,
+   "line": "   1. Sarge  6.24 m  (2 attempts)  (bot)"
+  },
+  {
+   "t": 32.202,
+   "line": "GLOG  42:54 Olympics: intro icecircuit (icecircuit@oly_stadium~f82f2422#r1-cpm-aceb1838)"
+  },
+  {
+   "t": 32.202,
+   "line": "GLOG  42:54 Olympics: announce next_event ev_icecircuit"
+  }
+ ],
+ "lines": [
+  {
+   "t": 0.0,
+   "line": "recording to demos/oly-longjump-b.dm_91."
+  },
+  {
+   "t": 0.335,
+   "line": "GLOG  42:22 Olympics: intro longjump (longjump@oly_stadium~90671ded#r2-cpm-aceb1838)"
+  },
+  {
+   "t": 0.335,
+   "line": "GLOG  42:22 Olympics: announce next_event ev_longjump"
+  },
+  {
+   "t": 0.345,
+   "line": "Long jump: Run up (hops are fine), jump over the line, land in the pit."
+  },
+  {
+   "t": 0.345,
+   "line": "Format: 200 seconds, as many attempts as you like; your best counts."
+  },
+  {
+   "t": 0.345,
+   "line": "PBs: Sarge none"
+  },
+  {
+   "t": 6.304,
+   "line": "GLOG  42:28 Olympics: practice longjump (longjump@oly_stadium~90671ded#r2-cpm-aceb1838)"
+  },
+  {
+   "t": 6.304,
+   "line": "GLOG  42:28 Olympics: announce practice"
+  },
+  {
+   "t": 9.313,
+   "line": "GLOG  42:31 Olympics: announce three"
+  },
+  {
+   "t": 10.317,
+   "line": "GLOG  42:32 Olympics: announce two"
+  },
+  {
+   "t": 10.668,
+   "line": "GLOG  42:33 Olympics: takeoff longjump practice 4 Sarge"
+  },
+  {
+   "t": 11.264,
+   "line": "Sarge  5.99 m  (practice)"
+  },
+  {
+   "t": 11.27,
+   "line": "GLOG  42:33 Olympics: mark longjump practice 5998 Sarge"
+  },
+  {
+   "t": 11.32,
+   "line": "GLOG  42:33 Olympics: announce one"
+  },
+  {
+   "t": 12.323,
+   "line": "GLOG  42:34 Olympics: active longjump (longjump@oly_stadium~90671ded#r2-cpm-aceb1838)"
+  },
+  {
+   "t": 12.323,
+   "line": "GLOG  42:34 Olympics: announce go"
+  },
+  {
+   "t": 16.687,
+   "line": "GLOG  42:39 Olympics: takeoff longjump active 4 Sarge"
+  },
+  {
+   "t": 17.238,
+   "line": "GLOG  42:39 Olympics: mark longjump active 5998 Sarge"
+  },
+  {
+   "t": 17.264,
+   "line": "Sarge  5.99 m"
+  },
+  {
+   "t": 23.007,
+   "line": "GLOG  42:45 Olympics: takeoff longjump active 4 Sarge"
+  },
+  {
+   "t": 23.592,
+   "line": "Sarge  6.24 m"
+  },
+  {
+   "t": 23.609,
+   "line": "GLOG  42:46 Olympics: mark longjump active 6248 Sarge"
+  },
+  {
+   "t": 26.217,
+   "line": "GLOG  42:48 Olympics: results longjump@oly_stadium~90671ded#r2-cpm-aceb1838, 1 players"
+  },
+  {
+   "t": 26.217,
+   "line": "GLOG  42:48 Olympics: announce results"
+  },
+  {
+   "t": 26.217,
+   "line": "GLOG  42:48 Olympics: 1 0 Sarge 6248"
+  },
+  {
+   "t": 26.217,
+   "line": "GLOG  42:48 Olympics: podium longjump (longjump@oly_stadium~90671ded#r2-cpm-aceb1838)"
+  },
+  {
+   "t": 26.241,
+   "line": "Olympics: results for Long jump (no medals: too few players)"
+  },
+  {
+   "t": 26.241,
+   "line": "   1. Sarge  6.24 m  (2 attempts)  (bot)"
+  },
+  {
+   "t": 26.241,
+   "line": "PBs: Sarge none"
+  },
+  {
+   "t": 32.202,
+   "line": "GLOG  42:54 Olympics: intro icecircuit (icecircuit@oly_stadium~f82f2422#r1-cpm-aceb1838)"
+  },
+  {
+   "t": 32.202,
+   "line": "GLOG  42:54 Olympics: announce next_event ev_icecircuit"
+  },
+  {
+   "t": 32.216,
+   "line": "Ice circuit: Three lanes, two hairpins on ice; a missed gate is a foul."
+  },
+  {
+   "t": 32.216,
+   "line": "Format: 180 seconds, as many attempts as you like; your best counts."
+  },
+  {
+   "t": 32.216,
+   "line": "PBs: Sarge none"
+  },
+  {
+   "t": 32.746,
+   "line": "Recording finished: demos/oly-longjump-b.dm_91"
+  }
+ ]
+}

@@ -1,0 +1,27 @@
+{
+ "id": "09e",
+ "chapter": "09-tower",
+ "event": "pcheight",
+ "demo": "oly-rjlong-a",
+ "start": 2.5,
+ "end": 8.5,
+ "look": "oly-ultra-clean",
+ "camera": [
+  "dc key 2 -3232 10700 90 8 90 0 70",
+  "dc key 9 -3232 10700 90 -58 90 0 70"
+ ],
+ "commands": [],
+ "timed": [],
+ "base_cvars": {
+  "cg_draw2D": "0",
+  "cg_drawGun": "0",
+  "cg_railTrailTime": "1500"
+ },
+ "variants": {
+  "clean": {}
+ },
+ "quality": "master",
+ "preroll": 1.0,
+ "notes": "venue: pcheight 64 m wall, tilt up (no bot pilot)",
+ "build_commit": "d99743d9793e6abe9de339580cd20ac13e553297"
+}

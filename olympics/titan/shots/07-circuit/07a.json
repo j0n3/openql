@@ -1,0 +1,26 @@
+{
+ "id": "07a",
+ "chapter": "07-circuit",
+ "event": "bhopcurve",
+ "demo": "oly-bhopcurve-a",
+ "start": 13.4,
+ "end": 23.4,
+ "look": "oly-ultra-clean",
+ "camera": [
+  "dc follow 13 34 pov 0,-260,900 72"
+ ],
+ "commands": [],
+ "timed": [],
+ "base_cvars": {
+  "cg_draw2D": "0",
+  "cg_drawGun": "0",
+  "cg_railTrailTime": "1500"
+ },
+ "variants": {
+  "clean": {}
+ },
+ "quality": "master",
+ "preroll": 1.0,
+ "notes": "bunny hop curve from high above (bot ~20.6 s)",
+ "build_commit": "d99743d9793e6abe9de339580cd20ac13e553297"
+}

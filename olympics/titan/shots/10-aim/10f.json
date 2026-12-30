@@ -1,0 +1,26 @@
+{
+ "id": "10f",
+ "chapter": "10-aim",
+ "event": "skeet",
+ "demo": "oly-skeet-b",
+ "start": 14.3,
+ "end": 25.3,
+ "look": "oly-ultra-hud",
+ "camera": [],
+ "commands": [],
+ "timed": [],
+ "base_cvars": {
+  "cg_draw2D": "1",
+  "cg_drawGun": "0",
+  "cg_gauntletFx": "0",
+  "cg_railTrailTime": "1500",
+  "r_znear": "48"
+ },
+ "variants": {
+  "hud": {}
+ },
+ "quality": "master",
+ "preroll": 1.0,
+ "notes": "skeet POV, 20/20 (mark at 63.42)",
+ "build_commit": "d99743d9793e6abe9de339580cd20ac13e553297"
+}

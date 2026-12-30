@@ -1,0 +1,166 @@
+{
+ "demo": "oly-lgtrack-a.dm_91",
+ "event": "lgtrack",
+ "follow": "Sarge",
+ "segment": {
+  "demo": "oly-lgtrack-a",
+  "event": "lgtrack",
+  "follow": "Sarge",
+  "intro": 6,
+  "practice": 6,
+  "round": 200,
+  "podium": 6,
+  "until": {
+   "marks": 1,
+   "who": "Sarge",
+   "tail": 2.5
+  },
+  "max_active": 60
+ },
+ "cvars_set": {
+  "oly_introTime": 6,
+  "oly_practiceTime": 6,
+  "oly_roundTime": 200,
+  "oly_podiumTime": 6
+ },
+ "global_cvars": {
+  "oly_botPilot": "1",
+  "bot_nochat": "1"
+ },
+ "build": {
+  "commit": "d99743d9793e6abe9de339580cd20ac13e553297",
+  "dirty": []
+ },
+ "record_wall_t": 290.768,
+ "demo_time_of": {
+  "intro": 0.322,
+  "practice": 6.341,
+  "active": 12.31,
+  "podium": 27.104
+ },
+ "competition_ended_by": "marks",
+ "marks": [
+  {
+   "t": 24.546,
+   "line": "GLOG   5:14 Olympics: mark lgtrack active 96500 Sarge"
+  }
+ ],
+ "lines": [
+  {
+   "t": 0.0,
+   "line": "recording to demos/oly-lgtrack-a.dm_91."
+  },
+  {
+   "t": 0.322,
+   "line": "GLOG   4:50 Olympics: view solo on lgtrack"
+  },
+  {
+   "t": 0.322,
+   "line": "GLOG   4:50 Olympics: intro lgtrack (lgtrack@oly_stadium~b5e03a01#r1-cpm-aceb1838)"
+  },
+  {
+   "t": 0.322,
+   "line": "GLOG   4:50 Olympics: announce next_event ev_lgtrack"
+  },
+  {
+   "t": 0.352,
+   "line": "Lightning tracking: Keep the lightning on the moving target for 10 s."
+  },
+  {
+   "t": 0.352,
+   "line": "Format: 200 seconds, as many attempts as you like; your best counts."
+  },
+  {
+   "t": 0.352,
+   "line": "PBs: Sarge none"
+  },
+  {
+   "t": 6.341,
+   "line": "GLOG   4:56 Olympics: practice lgtrack (lgtrack@oly_stadium~b5e03a01#r1-cpm-aceb1838)"
+  },
+  {
+   "t": 6.341,
+   "line": "GLOG   4:56 Olympics: announce practice"
+  },
+  {
+   "t": 9.3,
+   "line": "GLOG   4:59 Olympics: announce three"
+  },
+  {
+   "t": 10.303,
+   "line": "GLOG   5:00 Olympics: announce two"
+  },
+  {
+   "t": 11.306,
+   "line": "GLOG   5:01 Olympics: announce one"
+  },
+  {
+   "t": 12.31,
+   "line": "GLOG   5:02 Olympics: active lgtrack (lgtrack@oly_stadium~b5e03a01#r1-cpm-aceb1838)"
+  },
+  {
+   "t": 12.31,
+   "line": "GLOG   5:02 Olympics: announce go"
+  },
+  {
+   "t": 24.546,
+   "line": "GLOG   5:14 Olympics: mark lgtrack active 96500 Sarge"
+  },
+  {
+   "t": 24.576,
+   "line": "Sarge  96.5 .  (193 of 200 cells)"
+  },
+  {
+   "t": 27.104,
+   "line": "GLOG   5:17 Olympics: results lgtrack@oly_stadium~b5e03a01#r1-cpm-aceb1838, 1 players"
+  },
+  {
+   "t": 27.104,
+   "line": "GLOG   5:17 Olympics: announce results"
+  },
+  {
+   "t": 27.104,
+   "line": "GLOG   5:17 Olympics: 1 0 Sarge 96500"
+  },
+  {
+   "t": 27.104,
+   "line": "GLOG   5:17 Olympics: view off lgtrack"
+  },
+  {
+   "t": 27.104,
+   "line": "GLOG   5:17 Olympics: podium lgtrack (lgtrack@oly_stadium~b5e03a01#r1-cpm-aceb1838)"
+  },
+  {
+   "t": 27.128,
+   "line": "Olympics: results for Lightning tracking (no medals: too few players)"
+  },
+  {
+   "t": 27.128,
+   "line": "   1. Sarge  96.5 .  (1 attempts)  (bot)"
+  },
+  {
+   "t": 27.128,
+   "line": "PBs: Sarge none"
+  },
+  {
+   "t": 33.073,
+   "line": "GLOG   5:23 Olympics: intro icefall (icefall@oly_stadium~f3483aac#r1-cpm-aceb1838)"
+  },
+  {
+   "t": 33.073,
+   "line": "GLOG   5:23 Olympics: announce next_event ev_icefall"
+  },
+  {
+   "t": 33.104,
+   "line": "Ice platform: Last one standing: push the others into the lava."
+  },
+  {
+   "t": 33.104,
+   "line": "Format: elimination, 90 seconds; the longer you last, the better."
+  },
+  {
+   "t": 33.612,
+   "line": "Recording finished: demos/oly-lgtrack-a.dm_91"
+  }
+ ]
+}

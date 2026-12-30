@@ -1,0 +1,226 @@
+{
+ "demo": "oly-run-b.dm_91",
+ "event": "run",
+ "follow": "Sarge",
+ "segment": {
+  "demo": "oly-run-b",
+  "event": "run",
+  "follow": "Sarge",
+  "intro": 6,
+  "practice": 6,
+  "round": 200,
+  "podium": 6,
+  "until": {
+   "marks": 1,
+   "who": "Sarge",
+   "tail": 2.5
+  },
+  "max_active": 60
+ },
+ "cvars_set": {
+  "oly_introTime": 6,
+  "oly_practiceTime": 6,
+  "oly_roundTime": 200,
+  "oly_podiumTime": 6
+ },
+ "global_cvars": {
+  "oly_botPilot": "1",
+  "bot_nochat": "1"
+ },
+ "build": {
+  "commit": "d99743d9793e6abe9de339580cd20ac13e553297",
+  "dirty": []
+ },
+ "record_wall_t": 2430.816,
+ "demo_time_of": {
+  "intro": 0.325,
+  "practice": 6.344,
+  "active": 12.313,
+  "podium": 72.388
+ },
+ "competition_ended_by": "max_active",
+ "marks": [
+  {
+   "t": 0.325,
+   "line": "GLOG  40:30 Olympics: intro run (run@oly_stadium~9e5de6b2#r1-cpm-aceb1838)"
+  },
+  {
+   "t": 0.325,
+   "line": "GLOG  40:30 Olympics: announce next_event ev_run"
+  },
+  {
+   "t": 6.344,
+   "line": "GLOG  40:36 Olympics: practice run (run@oly_stadium~9e5de6b2#r1-cpm-aceb1838)"
+  },
+  {
+   "t": 6.344,
+   "line": "GLOG  40:36 Olympics: announce practice"
+  },
+  {
+   "t": 9.303,
+   "line": "GLOG  40:39 Olympics: announce three"
+  },
+  {
+   "t": 10.307,
+   "line": "GLOG  40:40 Olympics: announce two"
+  },
+  {
+   "t": 11.31,
+   "line": "GLOG  40:41 Olympics: announce one"
+  },
+  {
+   "t": 12.313,
+   "line": "GLOG  40:42 Olympics: active run (run@oly_stadium~9e5de6b2#r1-cpm-aceb1838)"
+  },
+  {
+   "t": 12.313,
+   "line": "GLOG  40:42 Olympics: announce go"
+  },
+  {
+   "t": 72.376,
+   "line": "Olympics: results for 200 m run (no medals: too few players)"
+  },
+  {
+   "t": 72.376,
+   "line": "   1. Sarge  20.593 s  (2 attempts)  (bot)"
+  },
+  {
+   "t": 72.388,
+   "line": "GLOG  41:42 Olympics: results run@oly_stadium~9e5de6b2#r1-cpm-aceb1838, 1 players"
+  },
+  {
+   "t": 72.388,
+   "line": "GLOG  41:42 Olympics: announce results"
+  },
+  {
+   "t": 72.388,
+   "line": "GLOG  41:42 Olympics: 1 0 Sarge 20593"
+  },
+  {
+   "t": 72.388,
+   "line": "GLOG  41:42 Olympics: podium run (run@oly_stadium~9e5de6b2#r1-cpm-aceb1838)"
+  },
+  {
+   "t": 78.356,
+   "line": "GLOG  41:48 Olympics: view solo on flyingtarget"
+  },
+  {
+   "t": 78.356,
+   "line": "GLOG  41:48 Olympics: intro flyingtarget (flyingtarget@oly_stadium~54bf2131#r2-cpm-aceb1838)"
+  },
+  {
+   "t": 78.356,
+   "line": "GLOG  41:48 Olympics: announce next_event ev_flyingtarget"
+  }
+ ],
+ "lines": [
+  {
+   "t": 0.0,
+   "line": "recording to demos/oly-run-b.dm_91."
+  },
+  {
+   "t": 0.325,
+   "line": "GLOG  40:30 Olympics: intro run (run@oly_stadium~9e5de6b2#r1-cpm-aceb1838)"
+  },
+  {
+   "t": 0.325,
+   "line": "GLOG  40:30 Olympics: announce next_event ev_run"
+  },
+  {
+   "t": 0.352,
+   "line": "200 m run: Round the bend in lanes 1 to 4, then the straight; no jumps."
+  },
+  {
+   "t": 0.352,
+   "line": "Format: 200 seconds, as many attempts as you like; your best counts."
+  },
+  {
+   "t": 0.352,
+   "line": "PBs: Sarge none"
+  },
+  {
+   "t": 6.344,
+   "line": "GLOG  40:36 Olympics: practice run (run@oly_stadium~9e5de6b2#r1-cpm-aceb1838)"
+  },
+  {
+   "t": 6.344,
+   "line": "GLOG  40:36 Olympics: announce practice"
+  },
+  {
+   "t": 9.303,
+   "line": "GLOG  40:39 Olympics: announce three"
+  },
+  {
+   "t": 10.307,
+   "line": "GLOG  40:40 Olympics: announce two"
+  },
+  {
+   "t": 11.31,
+   "line": "GLOG  40:41 Olympics: announce one"
+  },
+  {
+   "t": 12.313,
+   "line": "GLOG  40:42 Olympics: active run (run@oly_stadium~9e5de6b2#r1-cpm-aceb1838)"
+  },
+  {
+   "t": 12.313,
+   "line": "GLOG  40:42 Olympics: announce go"
+  },
+  {
+   "t": 72.376,
+   "line": "Olympics: results for 200 m run (no medals: too few players)"
+  },
+  {
+   "t": 72.376,
+   "line": "   1. Sarge  20.593 s  (2 attempts)  (bot)"
+  },
+  {
+   "t": 72.376,
+   "line": "PBs: Sarge none"
+  },
+  {
+   "t": 72.388,
+   "line": "GLOG  41:42 Olympics: results run@oly_stadium~9e5de6b2#r1-cpm-aceb1838, 1 players"
+  },
+  {
+   "t": 72.388,
+   "line": "GLOG  41:42 Olympics: announce results"
+  },
+  {
+   "t": 72.388,
+   "line": "GLOG  41:42 Olympics: 1 0 Sarge 20593"
+  },
+  {
+   "t": 72.388,
+   "line": "GLOG  41:42 Olympics: podium run (run@oly_stadium~9e5de6b2#r1-cpm-aceb1838)"
+  },
+  {
+   "t": 78.352,
+   "line": "Flying target: Hit the flying target as many times as you can in 30 s."
+  },
+  {
+   "t": 78.352,
+   "line": "Format: 200 seconds, as many attempts as you like; your best counts."
+  },
+  {
+   "t": 78.352,
+   "line": "PBs: Sarge none"
+  },
+  {
+   "t": 78.356,
+   "line": "GLOG  41:48 Olympics: view solo on flyingtarget"
+  },
+  {
+   "t": 78.356,
+   "line": "GLOG  41:48 Olympics: intro flyingtarget (flyingtarget@oly_stadium~54bf2131#r2-cpm-aceb1838)"
+  },
+  {
+   "t": 78.356,
+   "line": "GLOG  41:48 Olympics: announce next_event ev_flyingtarget"
+  },
+  {
+   "t": 78.963,
+   "line": "Recording finished: demos/oly-run-b.dm_91"
+  }
+ ]
+}

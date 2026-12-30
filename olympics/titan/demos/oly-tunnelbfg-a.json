@@ -1,0 +1,165 @@
+{
+ "demo": "oly-tunnelbfg-a.dm_91",
+ "event": "tunnelbfg",
+ "follow": "Sarge",
+ "segment": {
+  "demo": "oly-tunnelbfg-a",
+  "event": "tunnelbfg",
+  "follow": "Sarge",
+  "intro": 6,
+  "practice": 6,
+  "round": 200,
+  "podium": 6,
+  "until": {
+   "marks": 1,
+   "who": "Sarge",
+   "tail": 2.5
+  },
+  "max_active": 110
+ },
+ "cvars_set": {
+  "oly_introTime": 6,
+  "oly_practiceTime": 6,
+  "oly_roundTime": 200,
+  "oly_podiumTime": 6
+ },
+ "global_cvars": {
+  "oly_botPilot": "1",
+  "bot_nochat": "1"
+ },
+ "build": {
+  "commit": "d99743d9793e6abe9de339580cd20ac13e553297",
+  "dirty": []
+ },
+ "record_wall_t": 1227.52,
+ "demo_time_of": {
+  "intro": 0.333,
+  "practice": 6.302,
+  "active": 12.322,
+  "podium": 122.39
+ },
+ "competition_ended_by": "max_active",
+ "marks": [],
+ "lines": [
+  {
+   "t": 0.0,
+   "line": "recording to demos/oly-tunnelbfg-a.dm_91."
+  },
+  {
+   "t": 0.333,
+   "line": "GLOG  20:27 Olympics: view off tunnelrocket"
+  },
+  {
+   "t": 0.333,
+   "line": "GLOG  20:27 Olympics: view solo on tunnelbfg"
+  },
+  {
+   "t": 0.333,
+   "line": "GLOG  20:27 Olympics: intro tunnelbfg (tunnelbfg@oly_stadium~739e8bf8#r1-cpm-aceb1838)"
+  },
+  {
+   "t": 0.333,
+   "line": "GLOG  20:27 Olympics: announce next_event ev_tunnelbfg"
+  },
+  {
+   "t": 0.344,
+   "line": "BFG tunnel race: One lap underground, BFG jumping up the steps."
+  },
+  {
+   "t": 0.344,
+   "line": "Format: 240 seconds, as many attempts as you like; your best counts."
+  },
+  {
+   "t": 0.344,
+   "line": "PBs: Sarge none"
+  },
+  {
+   "t": 6.302,
+   "line": "GLOG  20:33 Olympics: practice tunnelbfg (tunnelbfg@oly_stadium~739e8bf8#r1-cpm-aceb1838)"
+  },
+  {
+   "t": 6.302,
+   "line": "GLOG  20:33 Olympics: announce practice"
+  },
+  {
+   "t": 9.312,
+   "line": "GLOG  20:36 Olympics: announce three"
+  },
+  {
+   "t": 10.315,
+   "line": "GLOG  20:37 Olympics: announce two"
+  },
+  {
+   "t": 11.319,
+   "line": "GLOG  20:38 Olympics: announce one"
+  },
+  {
+   "t": 12.322,
+   "line": "GLOG  20:39 Olympics: active tunnelbfg (tunnelbfg@oly_stadium~739e8bf8#r1-cpm-aceb1838)"
+  },
+  {
+   "t": 12.322,
+   "line": "GLOG  20:39 Olympics: announce go"
+  },
+  {
+   "t": 122.39,
+   "line": "GLOG  22:29 Olympics: results tunnelbfg@oly_stadium~739e8bf8#r1-cpm-aceb1838, 1 players"
+  },
+  {
+   "t": 122.39,
+   "line": "GLOG  22:29 Olympics: announce results"
+  },
+  {
+   "t": 122.39,
+   "line": "GLOG  22:29 Olympics: 1 0 Sarge 39457"
+  },
+  {
+   "t": 122.39,
+   "line": "GLOG  22:29 Olympics: view off tunnelbfg"
+  },
+  {
+   "t": 122.39,
+   "line": "GLOG  22:29 Olympics: podium tunnelbfg (tunnelbfg@oly_stadium~739e8bf8#r1-cpm-aceb1838)"
+  },
+  {
+   "t": 122.425,
+   "line": "Olympics: results for BFG tunnel race (no medals: too few players)"
+  },
+  {
+   "t": 122.425,
+   "line": "   1. Sarge  39.457 s  (2 attempts)  (bot)"
+  },
+  {
+   "t": 122.425,
+   "line": "PBs: Sarge none"
+  },
+  {
+   "t": 128.4,
+   "line": "Run and rail: Run 200 m, rail the 18 targets; 6 are behind glass."
+  },
+  {
+   "t": 128.4,
+   "line": "Format: 180 seconds, as many attempts as you like; your best counts."
+  },
+  {
+   "t": 128.4,
+   "line": "PBs: Sarge none"
+  },
+  {
+   "t": 128.411,
+   "line": "GLOG  22:35 Olympics: view solo on runrail"
+  },
+  {
+   "t": 128.411,
+   "line": "GLOG  22:35 Olympics: intro runrail (runrail@oly_stadium~0f14273f#r2-cpm-aceb1838)"
+  },
+  {
+   "t": 128.411,
+   "line": "GLOG  22:35 Olympics: announce next_event ev_runrail"
+  },
+  {
+   "t": 128.896,
+   "line": "Recording finished: demos/oly-tunnelbfg-a.dm_91"
+  }
+ ]
+}

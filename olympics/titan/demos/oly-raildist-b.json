@@ -1,0 +1,258 @@
+{
+ "demo": "oly-raildist-b.dm_91",
+ "event": "raildist",
+ "follow": "Sarge",
+ "segment": {
+  "demo": "oly-raildist-b",
+  "event": "raildist",
+  "follow": "Sarge",
+  "intro": 6,
+  "practice": 6,
+  "round": 200,
+  "podium": 6,
+  "until": {
+   "marks": 1,
+   "who": "Sarge",
+   "tail": 2.5
+  },
+  "max_active": 90
+ },
+ "cvars_set": {
+  "oly_introTime": 6,
+  "oly_practiceTime": 6,
+  "oly_roundTime": 200,
+  "oly_podiumTime": 6
+ },
+ "global_cvars": {
+  "oly_botPilot": "1",
+  "bot_nochat": "1"
+ },
+ "build": {
+  "commit": "d99743d9793e6abe9de339580cd20ac13e553297",
+  "dirty": []
+ },
+ "record_wall_t": 2086.568,
+ "demo_time_of": {
+  "intro": 0.315,
+  "practice": 6.336,
+  "active": 12.306,
+  "podium": 33.93
+ },
+ "competition_ended_by": "marks",
+ "marks": [
+  {
+   "t": 0.315,
+   "line": "GLOG  34:46 Olympics: view off rjtunnel"
+  },
+  {
+   "t": 0.315,
+   "line": "GLOG  34:46 Olympics: view solo on raildist"
+  },
+  {
+   "t": 0.315,
+   "line": "GLOG  34:46 Olympics: intro raildist (raildist@oly_stadium~cdccf8db#r2-cpm-aceb1838)"
+  },
+  {
+   "t": 0.315,
+   "line": "GLOG  34:46 Olympics: announce next_event ev_raildist"
+  },
+  {
+   "t": 6.336,
+   "line": "GLOG  34:52 Olympics: practice raildist (raildist@oly_stadium~cdccf8db#r2-cpm-aceb1838)"
+  },
+  {
+   "t": 6.336,
+   "line": "GLOG  34:52 Olympics: announce practice"
+  },
+  {
+   "t": 9.346,
+   "line": "GLOG  34:55 Olympics: announce three"
+  },
+  {
+   "t": 10.299,
+   "line": "GLOG  34:56 Olympics: announce two"
+  },
+  {
+   "t": 11.303,
+   "line": "GLOG  34:57 Olympics: announce one"
+  },
+  {
+   "t": 12.306,
+   "line": "GLOG  34:58 Olympics: active raildist (raildist@oly_stadium~cdccf8db#r2-cpm-aceb1838)"
+  },
+  {
+   "t": 12.306,
+   "line": "GLOG  34:58 Olympics: announce go"
+  },
+  {
+   "t": 31.422,
+   "line": "GLOG  35:17 Olympics: mark raildist active 200000 Sarge"
+  },
+  {
+   "t": 31.448,
+   "line": "Sarge  200 m  (every target)"
+  },
+  {
+   "t": 33.93,
+   "line": "GLOG  35:19 Olympics: results raildist@oly_stadium~cdccf8db#r2-cpm-aceb1838, 1 players"
+  },
+  {
+   "t": 33.93,
+   "line": "GLOG  35:19 Olympics: announce results"
+  },
+  {
+   "t": 33.93,
+   "line": "GLOG  35:19 Olympics: 1 0 Sarge 200000"
+  },
+  {
+   "t": 33.93,
+   "line": "GLOG  35:19 Olympics: view off raildist"
+  },
+  {
+   "t": 33.93,
+   "line": "GLOG  35:19 Olympics: podium raildist (raildist@oly_stadium~cdccf8db#r2-cpm-aceb1838)"
+  },
+  {
+   "t": 33.977,
+   "line": "Olympics: results for Long rail (no medals: too few players)"
+  },
+  {
+   "t": 33.977,
+   "line": "   1. Sarge  200 m  (1 attempts)  (bot)"
+  },
+  {
+   "t": 39.952,
+   "line": "GLOG  35:25 Olympics: intro bhopcurve (bhopcurve@oly_stadium~f9feb2c5#r1-cpm-aceb1838)"
+  },
+  {
+   "t": 39.952,
+   "line": "GLOG  35:25 Olympics: announce next_event ev_bhopcurve"
+  }
+ ],
+ "lines": [
+  {
+   "t": 0.0,
+   "line": "recording to demos/oly-raildist-b.dm_91."
+  },
+  {
+   "t": 0.315,
+   "line": "GLOG  34:46 Olympics: view off rjtunnel"
+  },
+  {
+   "t": 0.315,
+   "line": "GLOG  34:46 Olympics: view solo on raildist"
+  },
+  {
+   "t": 0.315,
+   "line": "GLOG  34:46 Olympics: intro raildist (raildist@oly_stadium~cdccf8db#r2-cpm-aceb1838)"
+  },
+  {
+   "t": 0.315,
+   "line": "GLOG  34:46 Olympics: announce next_event ev_raildist"
+  },
+  {
+   "t": 0.352,
+   "line": "Long rail: Rail targets further away each time; one miss ends it."
+  },
+  {
+   "t": 0.352,
+   "line": "Format: 200 seconds, as many attempts as you like; your best counts."
+  },
+  {
+   "t": 0.352,
+   "line": "PBs: Sarge none"
+  },
+  {
+   "t": 6.336,
+   "line": "GLOG  34:52 Olympics: practice raildist (raildist@oly_stadium~cdccf8db#r2-cpm-aceb1838)"
+  },
+  {
+   "t": 6.336,
+   "line": "GLOG  34:52 Olympics: announce practice"
+  },
+  {
+   "t": 9.346,
+   "line": "GLOG  34:55 Olympics: announce three"
+  },
+  {
+   "t": 10.299,
+   "line": "GLOG  34:56 Olympics: announce two"
+  },
+  {
+   "t": 11.303,
+   "line": "GLOG  34:57 Olympics: announce one"
+  },
+  {
+   "t": 12.306,
+   "line": "GLOG  34:58 Olympics: active raildist (raildist@oly_stadium~cdccf8db#r2-cpm-aceb1838)"
+  },
+  {
+   "t": 12.306,
+   "line": "GLOG  34:58 Olympics: announce go"
+  },
+  {
+   "t": 31.422,
+   "line": "GLOG  35:17 Olympics: mark raildist active 200000 Sarge"
+  },
+  {
+   "t": 31.448,
+   "line": "Sarge  200 m  (every target)"
+  },
+  {
+   "t": 33.93,
+   "line": "GLOG  35:19 Olympics: results raildist@oly_stadium~cdccf8db#r2-cpm-aceb1838, 1 players"
+  },
+  {
+   "t": 33.93,
+   "line": "GLOG  35:19 Olympics: announce results"
+  },
+  {
+   "t": 33.93,
+   "line": "GLOG  35:19 Olympics: 1 0 Sarge 200000"
+  },
+  {
+   "t": 33.93,
+   "line": "GLOG  35:19 Olympics: view off raildist"
+  },
+  {
+   "t": 33.93,
+   "line": "GLOG  35:19 Olympics: podium raildist (raildist@oly_stadium~cdccf8db#r2-cpm-aceb1838)"
+  },
+  {
+   "t": 33.977,
+   "line": "Olympics: results for Long rail (no medals: too few players)"
+  },
+  {
+   "t": 33.977,
+   "line": "   1. Sarge  200 m  (1 attempts)  (bot)"
+  },
+  {
+   "t": 33.977,
+   "line": "PBs: Sarge none"
+  },
+  {
+   "t": 39.952,
+   "line": "GLOG  35:25 Olympics: intro bhopcurve (bhopcurve@oly_stadium~f9feb2c5#r1-cpm-aceb1838)"
+  },
+  {
+   "t": 39.952,
+   "line": "GLOG  35:25 Olympics: announce next_event ev_bhopcurve"
+  },
+  {
+   "t": 39.952,
+   "line": "Bunny hop curve: An S of three lanes and two bends; any technique goes."
+  },
+  {
+   "t": 39.952,
+   "line": "Format: 180 seconds, as many attempts as you like; your best counts."
+  },
+  {
+   "t": 39.952,
+   "line": "PBs: Sarge none"
+  },
+  {
+   "t": 40.449,
+   "line": "Recording finished: demos/oly-raildist-b.dm_91"
+  }
+ ]
+}

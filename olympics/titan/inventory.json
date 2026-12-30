@@ -1,0 +1,3331 @@
+{
+ "generated": "2026-12-30T15:57:55+0100",
+ "unit": "Titan camera unit",
+ "build": "fork-build d99743d9793e6abe9de339580cd20ac13e553297 (/home/j0n3/showcase/build-oly, branch showcase-oly)",
+ "map": "oly_stadium.pk3 sha256 0473d7d8273bc513cfd9688547f40d40dd7ab67e62af312afdf484ed4b869f48 (copied from ~/Games/openql-olympics/home/baseq3, built from d99743d9 per its BUILD.txt)",
+ "looks": {
+  "clean": "tools/looks/oly-ultra-clean.json",
+  "hud": "tools/looks/oly-ultra-hud.json"
+ },
+ "format": "2560x1440, 60 fps; takes keep the game sound (announcer in English) at 1x",
+ "time_note": "moments[].t are seconds from the first frame of the take; server/announcer times come from the recording session's log (wall clock, about 0.1 s from the demo clock); the on-screen event follows the log line by up to a few frames",
+ "not_delivered": {
+  "01e": "not filmed: the oly_event listing is printed by the local server's console, and video capture only runs during demo playback (no server, so the command does not exist there); faking it with echo was ruled out",
+  "08b with a bot": "the icecircuit bot pilot never completes a lap in d99743d9 (results: 0 players); 08b is a venue shot",
+  "icefall elimination": "no bot fell in the 90 s round (rings sank three times); 04b shows the platform and the sinking"
+ },
+ "takes": [
+  {
+   "id": "00a",
+   "path": "/mnt/500ssd/showcase/olympics/takes/00-opening/00a/clean-v3.mkv",
+   "duration_s": 14.0,
+   "size": [
+    2560,
+    1440
+   ],
+   "fps": "60/1",
+   "look": "clean",
+   "has_sound": true,
+   "codec": "HEVC NVENC constqp 14 (master), yuv420p BT.709, FLAC 48 kHz game sound",
+   "event": null,
+   "demo": "oly-iceline-a.dm_91",
+   "demo_range_s": [
+    2.0,
+    16.0
+   ],
+   "demo_path": "/home/j0n3/showcase/olympics/home/baseq3/demos/oly-iceline-a.dm_91",
+   "camera": [
+    "dc key 2 -7000 -5850 120 -6 49 0 75",
+    "dc key 5.5 -6350 -5100 800 -2 48 0 75",
+    "dc key 8.5 -5700 -4350 1750 10 47 0 75",
+    "dc key 12 -4500 -3000 2050 22 46 0 75",
+    "dc key 16 -3300 -1650 2400 32 44 0 75"
+   ],
+   "extra_cvars": {
+    "cg_draw2D": "0",
+    "cg_drawGun": "0",
+    "cg_railTrailTime": "1500"
+   },
+   "timed": [],
+   "what": "drone approach low over the grass from the SW corner, rising over the roof to the bowl",
+   "moments": [
+    {
+     "t": 4.3,
+     "what": "phase: practice (iceline)"
+    },
+    {
+     "t": 4.3,
+     "what": "announcer 'Practice round.'"
+    },
+    {
+     "t": 6.5,
+     "what": "climbing over the slide-lap wall and the facade"
+    },
+    {
+     "t": 7.31,
+     "what": "announcer 'Three.'"
+    },
+    {
+     "t": 8.32,
+     "what": "announcer 'Two.'"
+    },
+    {
+     "t": 9.32,
+     "what": "announcer 'One.'"
+    },
+    {
+     "t": 10.0,
+     "what": "bowl revealed"
+    },
+    {
+     "t": 10.32,
+     "what": "phase: active (iceline) = GO"
+    },
+    {
+     "t": 10.32,
+     "what": "announcer 'Go!'"
+    }
+   ],
+   "flaws": [
+    "preset ultra's ambient particles show as floating specks / soft out-of-focus discs near the camera"
+   ],
+   "poster_s": 12.0,
+   "proxy": "/home/j0n3/showcase/review/olympics/proxies/00a.mp4",
+   "sheet": "/home/j0n3/showcase/review/olympics/sheets/00a.jpg",
+   "proxy_url": "http://titan.local:8765/olympics/proxies/00a.mp4",
+   "take_name": "clean-v3.mkv",
+   "review_take_id": "00a-v3",
+   "sheet_url": "http://titan.local:8765/olympics/sheets/00a.jpg",
+   "build_commit": "d99743d9793e6abe9de339580cd20ac13e553297",
+   "build_dirty": [],
+   "render_wall_s": 9.61,
+   "bytes": 473558470,
+   "take_json": "/mnt/500ssd/showcase/olympics/takes/00-opening/00a/clean-v3.json"
+  },
+  {
+   "id": "00b",
+   "path": "/mnt/500ssd/showcase/olympics/takes/00-opening/00b/clean-v2.mkv",
+   "duration_s": 12.0,
+   "size": [
+    2560,
+    1440
+   ],
+   "fps": "60/1",
+   "look": "clean",
+   "has_sound": true,
+   "codec": "HEVC NVENC constqp 14 (master), yuv420p BT.709, FLAC 48 kHz game sound",
+   "event": null,
+   "demo": "oly-iceline-a.dm_91",
+   "demo_range_s": [
+    2.0,
+    14.0
+   ],
+   "demo_path": "/home/j0n3/showcase/olympics/home/baseq3/demos/oly-iceline-a.dm_91",
+   "camera": [
+    "dc orbit 1.5 14.5 0,500,0 6300 3700 248 292 85"
+   ],
+   "extra_cvars": {
+    "cg_draw2D": "0",
+    "cg_drawGun": "0",
+    "cg_railTrailTime": "1500"
+   },
+   "timed": [],
+   "what": "high wide orbit of the stadium",
+   "moments": [
+    {
+     "t": 4.3,
+     "what": "phase: practice (iceline)"
+    },
+    {
+     "t": 4.3,
+     "what": "announcer 'Practice round.'"
+    },
+    {
+     "t": 7.31,
+     "what": "announcer 'Three.'"
+    },
+    {
+     "t": 8.32,
+     "what": "announcer 'Two.'"
+    },
+    {
+     "t": 9.32,
+     "what": "announcer 'One.'"
+    },
+    {
+     "t": 10.32,
+     "what": "phase: active (iceline) = GO"
+    },
+    {
+     "t": 10.32,
+     "what": "announcer 'Go!'"
+    }
+   ],
+   "flaws": [
+    "the white roof canopy fills the lower third (the orbit is limited by the sky lid at z 4096 and the hull)"
+   ],
+   "poster_s": 6.0,
+   "proxy": "/home/j0n3/showcase/review/olympics/proxies/00b.mp4",
+   "sheet": "/home/j0n3/showcase/review/olympics/sheets/00b.jpg",
+   "proxy_url": "http://titan.local:8765/olympics/proxies/00b.mp4",
+   "take_name": "clean-v2.mkv",
+   "review_take_id": "00b-v2",
+   "sheet_url": "http://titan.local:8765/olympics/sheets/00b.jpg",
+   "build_commit": "d99743d9793e6abe9de339580cd20ac13e553297",
+   "build_dirty": [],
+   "render_wall_s": 8.11,
+   "bytes": 472360286,
+   "take_json": "/mnt/500ssd/showcase/olympics/takes/00-opening/00b/clean-v2.json"
+  },
+  {
+   "id": "00c",
+   "path": "/mnt/500ssd/showcase/olympics/takes/00-opening/00c/clean-v2.mkv",
+   "duration_s": 8.4,
+   "size": [
+    2560,
+    1440
+   ],
+   "fps": "60/1",
+   "look": "clean",
+   "has_sound": true,
+   "codec": "HEVC NVENC constqp 14 (master), yuv420p BT.709, FLAC 48 kHz game sound",
+   "event": "sprint",
+   "demo": "oly-sprint-a.dm_91",
+   "demo_range_s": [
+    23.2,
+    31.6
+   ],
+   "demo_path": "/home/j0n3/showcase/olympics/home/baseq3/demos/oly-sprint-a.dm_91",
+   "camera": [
+    "dc move 22.5 32.5 -1500,-1940,52 1650,-1940,52 60 linear",
+    "dc look 22.5 32.5 pov@0,-60,-10"
+   ],
+   "extra_cvars": {
+    "cg_draw2D": "0",
+    "cg_drawGun": "0",
+    "cg_railTrailTime": "1500"
+   },
+   "timed": [],
+   "what": "low dolly along the track, heat 2 of the sprint (GO 22.51), 6 bots",
+   "moments": [
+    {
+     "t": 0.0,
+     "what": "heat 2 under way (GO at -0.7 s), 6 bots in lanes 1-4"
+    }
+   ],
+   "flaws": [
+    "the race gametype draws every player but the followed one as a translucent 'ghost' (mode look, not a capture fault)"
+   ],
+   "poster_s": 4.2,
+   "proxy": "/home/j0n3/showcase/review/olympics/proxies/00c.mp4",
+   "sheet": "/home/j0n3/showcase/review/olympics/sheets/00c.jpg",
+   "proxy_url": "http://titan.local:8765/olympics/proxies/00c.mp4",
+   "take_name": "clean-v2.mkv",
+   "review_take_id": "00c-v2",
+   "sheet_url": "http://titan.local:8765/olympics/sheets/00c.jpg",
+   "build_commit": "d99743d9793e6abe9de339580cd20ac13e553297",
+   "build_dirty": [],
+   "render_wall_s": 7.36,
+   "bytes": 354595319,
+   "take_json": "/mnt/500ssd/showcase/olympics/takes/00-opening/00c/clean-v2.json"
+  },
+  {
+   "id": "01a",
+   "path": "/mnt/500ssd/showcase/olympics/takes/01-round/01a/hud-zn.mkv",
+   "duration_s": 6.4,
+   "size": [
+    2560,
+    1440
+   ],
+   "fps": "60/1",
+   "look": "hud",
+   "has_sound": true,
+   "codec": "HEVC NVENC constqp 14 (master), yuv420p BT.709, FLAC 48 kHz game sound",
+   "event": "longjump",
+   "demo": "oly-longjump-hud.dm_91",
+   "demo_range_s": [
+    1.2,
+    7.6
+   ],
+   "demo_path": "/home/j0n3/showcase/olympics/home/baseq3/demos/oly-longjump-hud.dm_91",
+   "camera": [
+    "(none: the demo's own first-person view of the followed bot)"
+   ],
+   "extra_cvars": {
+    "cg_draw2D": "1",
+    "cg_drawGun": "0",
+    "cg_gauntletFx": "0",
+    "cg_railTrailTime": "1500",
+    "r_znear": "48"
+   },
+   "timed": [],
+   "what": "intro banner: event name, rules, record; HUD of a player (following Sarge)",
+   "moments": [],
+   "flaws": [
+    "r_znear 48 (near clip plane 1.5 m) hides the start flag the bot stands inside (and, in 01, the other bots occupying the same spot); side effect: no gun model in this POV",
+    "mode HUD: the long rules text of the intro banner overlaps the top phase box ('Long jump - intro (CPM)' is hidden under it)"
+   ],
+   "poster_s": 3.2,
+   "proxy": "/home/j0n3/showcase/review/olympics/proxies/01a.mp4",
+   "sheet": "/home/j0n3/showcase/review/olympics/sheets/01a.jpg",
+   "proxy_url": "http://titan.local:8765/olympics/proxies/01a.mp4",
+   "take_name": "hud-zn.mkv",
+   "review_take_id": "01a-zn",
+   "sheet_url": "http://titan.local:8765/olympics/sheets/01a.jpg",
+   "build_commit": "d99743d9793e6abe9de339580cd20ac13e553297",
+   "build_dirty": [],
+   "render_wall_s": 4.85,
+   "bytes": 171582143,
+   "take_json": "/mnt/500ssd/showcase/olympics/takes/01-round/01a/hud-zn.json"
+  },
+  {
+   "id": "01b",
+   "path": "/mnt/500ssd/showcase/olympics/takes/01-round/01b/hud-zn.mkv",
+   "duration_s": 12.0,
+   "size": [
+    2560,
+    1440
+   ],
+   "fps": "60/1",
+   "look": "hud",
+   "has_sound": true,
+   "codec": "HEVC NVENC constqp 14 (master), yuv420p BT.709, FLAC 48 kHz game sound",
+   "event": "longjump",
+   "demo": "oly-longjump-hud.dm_91",
+   "demo_range_s": [
+    12.0,
+    24.0
+   ],
+   "demo_path": "/home/j0n3/showcase/olympics/home/baseq3/demos/oly-longjump-hud.dm_91",
+   "camera": [
+    "(none: the demo's own first-person view of the followed bot)"
+   ],
+   "extra_cvars": {
+    "cg_draw2D": "1",
+    "cg_drawGun": "0",
+    "cg_gauntletFx": "0",
+    "cg_railTrailTime": "1500",
+    "r_znear": "48"
+   },
+   "timed": [],
+   "what": "practice box with the phase countdown, then the 3-2-1 and GO with the announcer",
+   "moments": [
+    {
+     "t": 6.28,
+     "what": "announcer 'Three.'"
+    },
+    {
+     "t": 7.29,
+     "what": "announcer 'Two.'"
+    },
+    {
+     "t": 8.29,
+     "what": "announcer 'One.'"
+    },
+    {
+     "t": 9.29,
+     "what": "phase: active (longjump) = GO"
+    },
+    {
+     "t": 9.29,
+     "what": "announcer 'Go!'"
+    }
+   ],
+   "flaws": [
+    "r_znear 48 (near clip plane 1.5 m) hides the start flag the bot stands inside (and, in 01, the other bots occupying the same spot); side effect: no gun model in this POV"
+   ],
+   "poster_s": 6.0,
+   "proxy": "/home/j0n3/showcase/review/olympics/proxies/01b.mp4",
+   "sheet": "/home/j0n3/showcase/review/olympics/sheets/01b.jpg",
+   "proxy_url": "http://titan.local:8765/olympics/proxies/01b.mp4",
+   "take_name": "hud-zn.mkv",
+   "review_take_id": "01b-zn",
+   "sheet_url": "http://titan.local:8765/olympics/sheets/01b.jpg",
+   "build_commit": "d99743d9793e6abe9de339580cd20ac13e553297",
+   "build_dirty": [],
+   "render_wall_s": 8.6,
+   "bytes": 440877798,
+   "take_json": "/mnt/500ssd/showcase/olympics/takes/01-round/01b/hud-zn.json"
+  },
+  {
+   "id": "01c",
+   "path": "/mnt/500ssd/showcase/olympics/takes/01-round/01c/hud-zn.mkv",
+   "duration_s": 6.0,
+   "size": [
+    2560,
+    1440
+   ],
+   "fps": "60/1",
+   "look": "hud",
+   "has_sound": true,
+   "codec": "HEVC NVENC constqp 14 (master), yuv420p BT.709, FLAC 48 kHz game sound",
+   "event": "longjump",
+   "demo": "oly-longjump-hud.dm_91",
+   "demo_range_s": [
+    33.6,
+    39.6
+   ],
+   "demo_path": "/home/j0n3/showcase/olympics/home/baseq3/demos/oly-longjump-hud.dm_91",
+   "camera": [
+    "(none: the demo's own first-person view of the followed bot)"
+   ],
+   "extra_cvars": {
+    "cg_draw2D": "1",
+    "cg_drawGun": "0",
+    "cg_gauntletFx": "0",
+    "cg_railTrailTime": "1500",
+    "r_znear": "48"
+   },
+   "timed": [
+    [
+     0.0,
+     "+scores"
+    ]
+   ],
+   "what": "TAB scoreboard during the competition (the recording client held TAB 33.3-40.3)",
+   "moments": [
+    {
+     "t": 0.0,
+     "what": "TAB board (3 bots, 6.24 m each) held for the whole take"
+    },
+    {
+     "t": 5.3,
+     "what": "server: mark longjump 5998 by Keel (log time, the result shows on screen a moment later)"
+    },
+    {
+     "t": 5.3,
+     "what": "server: mark longjump 6248 by Sarge (log time, the result shows on screen a moment later)"
+    },
+    {
+     "t": 5.3,
+     "what": "server: mark longjump 6248 by Slash (log time, the result shows on screen a moment later)"
+    }
+   ],
+   "flaws": [
+    "r_znear 48 (near clip plane 1.5 m) hides the start flag the bot stands inside (and, in 01, the other bots occupying the same spot); side effect: no gun model in this POV",
+    "the bots behind the board keep running and jumping"
+   ],
+   "poster_s": 3.0,
+   "proxy": "/home/j0n3/showcase/review/olympics/proxies/01c.mp4",
+   "sheet": "/home/j0n3/showcase/review/olympics/sheets/01c.jpg",
+   "proxy_url": "http://titan.local:8765/olympics/proxies/01c.mp4",
+   "take_name": "hud-zn.mkv",
+   "review_take_id": "01c-zn",
+   "sheet_url": "http://titan.local:8765/olympics/sheets/01c.jpg",
+   "build_commit": "d99743d9793e6abe9de339580cd20ac13e553297",
+   "build_dirty": [],
+   "render_wall_s": 4.8,
+   "bytes": 214424410,
+   "take_json": "/mnt/500ssd/showcase/olympics/takes/01-round/01c/hud-zn.json"
+  },
+  {
+   "id": "01d",
+   "path": "/mnt/500ssd/showcase/olympics/takes/01-round/01d/hud-zn.mkv",
+   "duration_s": 7.0,
+   "size": [
+    2560,
+    1440
+   ],
+   "fps": "60/1",
+   "look": "hud",
+   "has_sound": true,
+   "codec": "HEVC NVENC constqp 14 (master), yuv420p BT.709, FLAC 48 kHz game sound",
+   "event": "longjump",
+   "demo": "oly-longjump-hud.dm_91",
+   "demo_range_s": [
+    42.2,
+    49.2
+   ],
+   "demo_path": "/home/j0n3/showcase/olympics/home/baseq3/demos/oly-longjump-hud.dm_91",
+   "camera": [
+    "(none: the demo's own first-person view of the followed bot)"
+   ],
+   "extra_cvars": {
+    "cg_draw2D": "1",
+    "cg_drawGun": "0",
+    "cg_gauntletFx": "0",
+    "cg_railTrailTime": "1500",
+    "r_znear": "48"
+   },
+   "timed": [],
+   "what": "podium/results screen",
+   "moments": [
+    {
+     "t": 0.0,
+     "what": "podium banner '1st Sarge 6.24 m / 2nd Slash / 3rd Keel' (visible 0-2.6 s), PODIUM countdown"
+    }
+   ],
+   "flaws": [
+    "r_znear 48 (near clip plane 1.5 m) hides the start flag the bot stands inside (and, in 01, the other bots occupying the same spot); side effect: no gun model in this POV",
+    "the results banner fades after ~2.6 s; the rest is the runway view with the PODIUM countdown"
+   ],
+   "poster_s": 3.5,
+   "proxy": "/home/j0n3/showcase/review/olympics/proxies/01d.mp4",
+   "sheet": "/home/j0n3/showcase/review/olympics/sheets/01d.jpg",
+   "proxy_url": "http://titan.local:8765/olympics/proxies/01d.mp4",
+   "take_name": "hud-zn.mkv",
+   "review_take_id": "01d-zn",
+   "sheet_url": "http://titan.local:8765/olympics/sheets/01d.jpg",
+   "build_commit": "d99743d9793e6abe9de339580cd20ac13e553297",
+   "build_dirty": [],
+   "render_wall_s": 5.34,
+   "bytes": 188116244,
+   "take_json": "/mnt/500ssd/showcase/olympics/takes/01-round/01d/hud-zn.json"
+  },
+  {
+   "id": "02a",
+   "path": "/mnt/500ssd/showcase/olympics/takes/02-track/02a/clean.mkv",
+   "duration_s": 8.0,
+   "size": [
+    2560,
+    1440
+   ],
+   "fps": "60/1",
+   "look": "clean",
+   "has_sound": true,
+   "codec": "HEVC NVENC constqp 14 (master), yuv420p BT.709, FLAC 48 kHz game sound",
+   "event": "timetrial",
+   "demo": "oly-timetrial-b.dm_91",
+   "demo_range_s": [
+    13.0,
+    21.0
+   ],
+   "demo_path": "/home/j0n3/showcase/olympics/home/baseq3/demos/oly-timetrial-b.dm_91",
+   "camera": [
+    "dc follow 12.5 22 pov 0,-330,30 -90,-330,30 58 linear"
+   ],
+   "extra_cvars": {
+    "cg_draw2D": "0",
+    "cg_drawGun": "0",
+    "cg_railTrailTime": "1500"
+   },
+   "timed": [],
+   "what": "time trial, tracking alongside (10.000 s)",
+   "moments": [
+    {
+     "t": 0.3,
+     "what": "crosses the start line"
+    }
+   ],
+   "flaws": [],
+   "poster_s": 4.0,
+   "proxy": "/home/j0n3/showcase/review/olympics/proxies/02a.mp4",
+   "sheet": "/home/j0n3/showcase/review/olympics/sheets/02a.jpg",
+   "proxy_url": "http://titan.local:8765/olympics/proxies/02a.mp4",
+   "take_name": "clean.mkv",
+   "review_take_id": "02a",
+   "sheet_url": "http://titan.local:8765/olympics/sheets/02a.jpg",
+   "build_commit": "d99743d9793e6abe9de339580cd20ac13e553297",
+   "build_dirty": [],
+   "render_wall_s": 6.1,
+   "bytes": 284491834,
+   "take_json": "/mnt/500ssd/showcase/olympics/takes/02-track/02a/clean.json"
+  },
+  {
+   "id": "02b",
+   "path": "/mnt/500ssd/showcase/olympics/takes/02-track/02b/clean.mkv",
+   "duration_s": 8.0,
+   "size": [
+    2560,
+    1440
+   ],
+   "fps": "60/1",
+   "look": "clean",
+   "has_sound": true,
+   "codec": "HEVC NVENC constqp 14 (master), yuv420p BT.709, FLAC 48 kHz game sound",
+   "event": "hurdles",
+   "demo": "oly-hurdles-b.dm_91",
+   "demo_range_s": [
+    13.0,
+    21.0
+   ],
+   "demo_path": "/home/j0n3/showcase/olympics/home/baseq3/demos/oly-hurdles-b.dm_91",
+   "camera": [
+    "dc follow 12.5 22 pov 40,330,-16 58"
+   ],
+   "extra_cvars": {
+    "cg_draw2D": "0",
+    "cg_drawGun": "0",
+    "cg_railTrailTime": "1500"
+   },
+   "timed": [],
+   "what": "hurdles, low side tracking over the hurdles (10.000 s)",
+   "moments": [
+    {
+     "t": 1.2,
+     "what": "first hurdle"
+    }
+   ],
+   "flaws": [
+    "after ~5.7 s the bot runs into the camera (follow offset clipped at the lane edge): use 0-5.7 s"
+   ],
+   "poster_s": 4.0,
+   "proxy": "/home/j0n3/showcase/review/olympics/proxies/02b.mp4",
+   "sheet": "/home/j0n3/showcase/review/olympics/sheets/02b.jpg",
+   "proxy_url": "http://titan.local:8765/olympics/proxies/02b.mp4",
+   "take_name": "clean.mkv",
+   "review_take_id": "02b",
+   "sheet_url": "http://titan.local:8765/olympics/sheets/02b.jpg",
+   "build_commit": "d99743d9793e6abe9de339580cd20ac13e553297",
+   "build_dirty": [],
+   "render_wall_s": 6.35,
+   "bytes": 319484878,
+   "take_json": "/mnt/500ssd/showcase/olympics/takes/02-track/02b/clean.json"
+  },
+  {
+   "id": "02c",
+   "path": "/mnt/500ssd/showcase/olympics/takes/02-track/02c/clean.mkv",
+   "duration_s": 11.2,
+   "size": [
+    2560,
+    1440
+   ],
+   "fps": "60/1",
+   "look": "clean",
+   "has_sound": true,
+   "codec": "HEVC NVENC constqp 14 (master), yuv420p BT.709, FLAC 48 kHz game sound",
+   "event": "sprint",
+   "demo": "oly-sprint-a.dm_91",
+   "demo_range_s": [
+    8.6,
+    19.8
+   ],
+   "demo_path": "/home/j0n3/showcase/olympics/home/baseq3/demos/oly-sprint-a.dm_91",
+   "camera": [
+    "dc fixed 8 21 1760 -2208 64 28 1,180,0"
+   ],
+   "extra_cvars": {
+    "cg_draw2D": "0",
+    "cg_drawGun": "0",
+    "cg_railTrailTime": "1500"
+   },
+   "timed": [],
+   "what": "sprint heat 1 from the finish line, telephoto: GO at 9.32 demo, finish ~19.5",
+   "moments": [
+    {
+     "t": 0.7,
+     "what": "GO (heat 1)"
+    },
+    {
+     "t": 0.72,
+     "what": "announcer 'Go!'"
+    },
+    {
+     "t": 10.9,
+     "what": "the six cross the finish together (10.174 s)"
+    },
+    {
+     "t": 10.9,
+     "what": "announcer 'Next heat.'"
+    }
+   ],
+   "flaws": [
+    "the race gametype draws every player but the followed one as a translucent 'ghost' (mode look, not a capture fault)",
+    "the bots run in perfect sync (same skill, same pilot)"
+   ],
+   "poster_s": 5.6,
+   "proxy": "/home/j0n3/showcase/review/olympics/proxies/02c.mp4",
+   "sheet": "/home/j0n3/showcase/review/olympics/sheets/02c.jpg",
+   "proxy_url": "http://titan.local:8765/olympics/proxies/02c.mp4",
+   "take_name": "clean.mkv",
+   "review_take_id": "02c",
+   "sheet_url": "http://titan.local:8765/olympics/sheets/02c.jpg",
+   "build_commit": "d99743d9793e6abe9de339580cd20ac13e553297",
+   "build_dirty": [],
+   "render_wall_s": 8.86,
+   "bytes": 360307593,
+   "take_json": "/mnt/500ssd/showcase/olympics/takes/02-track/02c/clean.json"
+  },
+  {
+   "id": "02d",
+   "path": "/mnt/500ssd/showcase/olympics/takes/02-track/02d/clean-v2.mkv",
+   "duration_s": 8.0,
+   "size": [
+    2560,
+    1440
+   ],
+   "fps": "60/1",
+   "look": "clean",
+   "has_sound": true,
+   "codec": "HEVC NVENC constqp 14 (master), yuv420p BT.709, FLAC 48 kHz game sound",
+   "event": "run",
+   "demo": "oly-run-b.dm_91",
+   "demo_range_s": [
+    13.0,
+    21.0
+   ],
+   "demo_path": "/home/j0n3/showcase/olympics/home/baseq3/demos/oly-run-b.dm_91",
+   "camera": [
+    "dc fixed 12.5 22 2304 300 1300 20",
+    "dc look 12.5 22 pov"
+   ],
+   "extra_cvars": {
+    "cg_draw2D": "0",
+    "cg_drawGun": "0",
+    "cg_railTrailTime": "1500"
+   },
+   "timed": [],
+   "what": "200 m round the east bend, high angle (20.593 s)",
+   "moments": [],
+   "flaws": [],
+   "poster_s": 4.0,
+   "proxy": "/home/j0n3/showcase/review/olympics/proxies/02d.mp4",
+   "sheet": "/home/j0n3/showcase/review/olympics/sheets/02d.jpg",
+   "proxy_url": "http://titan.local:8765/olympics/proxies/02d.mp4",
+   "take_name": "clean-v2.mkv",
+   "review_take_id": "02d-v2",
+   "sheet_url": "http://titan.local:8765/olympics/sheets/02d.jpg",
+   "build_commit": "d99743d9793e6abe9de339580cd20ac13e553297",
+   "build_dirty": [],
+   "render_wall_s": 5.85,
+   "bytes": 318469163,
+   "take_json": "/mnt/500ssd/showcase/olympics/takes/02-track/02d/clean-v2.json"
+  },
+  {
+   "id": "02e",
+   "path": "/mnt/500ssd/showcase/olympics/takes/02-track/02e/clean.mkv",
+   "duration_s": 8.0,
+   "size": [
+    2560,
+    1440
+   ],
+   "fps": "60/1",
+   "look": "clean",
+   "has_sound": true,
+   "codec": "HEVC NVENC constqp 14 (master), yuv420p BT.709, FLAC 48 kHz game sound",
+   "event": "relay",
+   "demo": "oly-relay-a.dm_91",
+   "demo_range_s": [
+    19.5,
+    27.5
+   ],
+   "demo_path": "/home/j0n3/showcase/olympics/home/baseq3/demos/oly-relay-a.dm_91",
+   "camera": [
+    "dc fixed 19 28 -1330 -1880 120 62",
+    "dc look 19 28 -1610,-2208,40"
+   ],
+   "extra_cvars": {
+    "cg_draw2D": "0",
+    "cg_drawGun": "0",
+    "cg_railTrailTime": "1500"
+   },
+   "timed": [],
+   "what": "relay: the start box, the next runner goes when the previous crosses the finish (~23.1 demo)",
+   "moments": [
+    {
+     "t": 3.6,
+     "what": "next runner leaves the box as the previous one finishes (handover ~23.1 demo)"
+    }
+   ],
+   "flaws": [
+    "the race gametype draws every player but the followed one as a translucent 'ghost' (mode look, not a capture fault)",
+    "the white start flag hides part of the waiting runners"
+   ],
+   "poster_s": 4.0,
+   "proxy": "/home/j0n3/showcase/review/olympics/proxies/02e.mp4",
+   "sheet": "/home/j0n3/showcase/review/olympics/sheets/02e.jpg",
+   "proxy_url": "http://titan.local:8765/olympics/proxies/02e.mp4",
+   "take_name": "clean.mkv",
+   "review_take_id": "02e",
+   "sheet_url": "http://titan.local:8765/olympics/sheets/02e.jpg",
+   "build_commit": "d99743d9793e6abe9de339580cd20ac13e553297",
+   "build_dirty": [],
+   "render_wall_s": 7.36,
+   "bytes": 269844650,
+   "take_json": "/mnt/500ssd/showcase/olympics/takes/02-track/02e/clean.json"
+  },
+  {
+   "id": "02f",
+   "path": "/mnt/500ssd/showcase/olympics/takes/02-track/02f/clean.mkv",
+   "duration_s": 5.0,
+   "size": [
+    2560,
+    1440
+   ],
+   "fps": "60/1",
+   "look": "clean",
+   "has_sound": true,
+   "codec": "HEVC NVENC constqp 14 (master), yuv420p BT.709, FLAC 48 kHz game sound",
+   "event": null,
+   "demo": "oly-iceline-a.dm_91",
+   "demo_range_s": [
+    22.0,
+    27.0
+   ],
+   "demo_path": "/home/j0n3/showcase/olympics/home/baseq3/demos/oly-iceline-a.dm_91",
+   "camera": [
+    "dc move 21 28 -2200,-3500,720 1800,-3500,720 60 linear 18,90,0"
+   ],
+   "extra_cvars": {
+    "cg_draw2D": "0",
+    "cg_drawGun": "0",
+    "cg_railTrailTime": "1500"
+   },
+   "timed": [],
+   "what": "wide of the track lanes on the south straight",
+   "moments": [],
+   "flaws": [
+    "no athletes in this wide"
+   ],
+   "poster_s": 2.5,
+   "proxy": "/home/j0n3/showcase/review/olympics/proxies/02f.mp4",
+   "sheet": "/home/j0n3/showcase/review/olympics/sheets/02f.jpg",
+   "proxy_url": "http://titan.local:8765/olympics/proxies/02f.mp4",
+   "take_name": "clean.mkv",
+   "review_take_id": "02f",
+   "sheet_url": "http://titan.local:8765/olympics/sheets/02f.jpg",
+   "build_commit": "d99743d9793e6abe9de339580cd20ac13e553297",
+   "build_dirty": [],
+   "render_wall_s": 4.1,
+   "bytes": 202023109,
+   "take_json": "/mnt/500ssd/showcase/olympics/takes/02-track/02f/clean.json"
+  },
+  {
+   "id": "03a",
+   "path": "/mnt/500ssd/showcase/olympics/takes/03-infield/03a/clean.mkv",
+   "duration_s": 8.0,
+   "size": [
+    2560,
+    1440
+   ],
+   "fps": "60/1",
+   "look": "clean",
+   "has_sound": true,
+   "codec": "HEVC NVENC constqp 14 (master), yuv420p BT.709, FLAC 48 kHz game sound",
+   "event": "longjump",
+   "demo": "oly-longjump-b.dm_91",
+   "demo_range_s": [
+    14.8,
+    22.8
+   ],
+   "demo_path": "/home/j0n3/showcase/olympics/home/baseq3/demos/oly-longjump-b.dm_91",
+   "camera": [
+    "dc fixed 14 23 -520 640 70 55",
+    "dc look 14 23 pov"
+   ],
+   "extra_cvars": {
+    "cg_draw2D": "0",
+    "cg_drawGun": "0",
+    "cg_railTrailTime": "1500"
+   },
+   "timed": [],
+   "what": "long jump side view, take-off and landing in the pit (5.99 m at 17.24 demo), red landing flag",
+   "moments": [
+    {
+     "t": 1.9,
+     "what": "take-off at the board"
+    },
+    {
+     "t": 2.44,
+     "what": "server: mark longjump 5998 by Sarge (log time, the result shows on screen a moment later)"
+    },
+    {
+     "t": 2.45,
+     "what": "lands in the pit, 5.99 m"
+    },
+    {
+     "t": 2.8,
+     "what": "red landing flag up"
+    },
+    {
+     "t": 7.5,
+     "what": "second attempt reaches the board"
+    }
+   ],
+   "flaws": [
+    "preset ultra's ambient particles show as floating specks / soft out-of-focus discs near the camera"
+   ],
+   "poster_s": 4.0,
+   "proxy": "/home/j0n3/showcase/review/olympics/proxies/03a.mp4",
+   "sheet": "/home/j0n3/showcase/review/olympics/sheets/03a.jpg",
+   "proxy_url": "http://titan.local:8765/olympics/proxies/03a.mp4",
+   "take_name": "clean.mkv",
+   "review_take_id": "03a",
+   "sheet_url": "http://titan.local:8765/olympics/sheets/03a.jpg",
+   "build_commit": "d99743d9793e6abe9de339580cd20ac13e553297",
+   "build_dirty": [],
+   "render_wall_s": 6.35,
+   "bytes": 309147194,
+   "take_json": "/mnt/500ssd/showcase/olympics/takes/03-infield/03a/clean.json"
+  },
+  {
+   "id": "03b",
+   "path": "/mnt/500ssd/showcase/olympics/takes/03-infield/03b/clean-v2.mkv",
+   "duration_s": 10.0,
+   "size": [
+    2560,
+    1440
+   ],
+   "fps": "60/1",
+   "look": "clean",
+   "has_sound": true,
+   "codec": "HEVC NVENC constqp 14 (master), yuv420p BT.709, FLAC 48 kHz game sound",
+   "event": "padjump",
+   "demo": "oly-padjump-b.dm_91",
+   "demo_range_s": [
+    12.8,
+    22.8
+   ],
+   "demo_path": "/home/j0n3/showcase/olympics/home/baseq3/demos/oly-padjump-b.dm_91",
+   "camera": [
+    "dc follow 12.5 23 pov -60,-430,70 62"
+   ],
+   "extra_cvars": {
+    "cg_draw2D": "0",
+    "cg_drawGun": "0",
+    "cg_railTrailTime": "1500"
+   },
+   "timed": [],
+   "what": "jump pad launch and long flight (56.09 m at 16.38 and 21.94)",
+   "moments": [
+    {
+     "t": 3.57,
+     "what": "server: mark padjump 56090 by Sarge (log time, the result shows on screen a moment later)"
+    },
+    {
+     "t": 3.6,
+     "what": "first landing (56.09 m)"
+    },
+    {
+     "t": 9.1,
+     "what": "second landing"
+    },
+    {
+     "t": 9.14,
+     "what": "server: mark padjump 56090 by Sarge (log time, the result shows on screen a moment later)"
+    }
+   ],
+   "flaws": [],
+   "poster_s": 5.0,
+   "proxy": "/home/j0n3/showcase/review/olympics/proxies/03b.mp4",
+   "sheet": "/home/j0n3/showcase/review/olympics/sheets/03b.jpg",
+   "proxy_url": "http://titan.local:8765/olympics/proxies/03b.mp4",
+   "take_name": "clean-v2.mkv",
+   "review_take_id": "03b-v2",
+   "sheet_url": "http://titan.local:8765/olympics/sheets/03b.jpg",
+   "build_commit": "d99743d9793e6abe9de339580cd20ac13e553297",
+   "build_dirty": [],
+   "render_wall_s": 7.61,
+   "bytes": 399381889,
+   "take_json": "/mnt/500ssd/showcase/olympics/takes/03-infield/03b/clean-v2.json"
+  },
+  {
+   "id": "03c",
+   "path": "/mnt/500ssd/showcase/olympics/takes/03-infield/03c/clean.mkv",
+   "duration_s": 5.0,
+   "size": [
+    2560,
+    1440
+   ],
+   "fps": "60/1",
+   "look": "clean",
+   "has_sound": true,
+   "codec": "HEVC NVENC constqp 14 (master), yuv420p BT.709, FLAC 48 kHz game sound",
+   "event": "strafe",
+   "demo": "oly-iceline-a.dm_91",
+   "demo_range_s": [
+    2.0,
+    7.0
+   ],
+   "demo_path": "/home/j0n3/showcase/olympics/home/baseq3/demos/oly-iceline-a.dm_91",
+   "camera": [
+    "dc move 1 8 -4300,-1500,260 -4300,1500,260 68 smooth 10,15,0"
+   ],
+   "extra_cvars": {
+    "cg_draw2D": "0",
+    "cg_drawGun": "0",
+    "cg_railTrailTime": "1500"
+   },
+   "timed": [],
+   "what": "strafe has no station: played from the lobby spawns; venue = lobby and infield west",
+   "moments": [
+    {
+     "t": 4.3,
+     "what": "phase: practice (iceline)"
+    },
+    {
+     "t": 4.3,
+     "what": "announcer 'Practice round.'"
+    }
+   ],
+   "flaws": [
+    "strafe has no station or venue: it is played from the lobby spawns, so this is the lobby (spawns, umbrellas, the coloured park pads) and the west infield"
+   ],
+   "poster_s": 2.5,
+   "proxy": "/home/j0n3/showcase/review/olympics/proxies/03c.mp4",
+   "sheet": "/home/j0n3/showcase/review/olympics/sheets/03c.jpg",
+   "proxy_url": "http://titan.local:8765/olympics/proxies/03c.mp4",
+   "take_name": "clean.mkv",
+   "review_take_id": "03c",
+   "sheet_url": "http://titan.local:8765/olympics/sheets/03c.jpg",
+   "build_commit": "d99743d9793e6abe9de339580cd20ac13e553297",
+   "build_dirty": [],
+   "render_wall_s": 4.35,
+   "bytes": 235959185,
+   "take_json": "/mnt/500ssd/showcase/olympics/takes/03-infield/03c/clean.json"
+  },
+  {
+   "id": "03d",
+   "path": "/mnt/500ssd/showcase/olympics/takes/03-infield/03d/clean.mkv",
+   "duration_s": 6.0,
+   "size": [
+    2560,
+    1440
+   ],
+   "fps": "60/1",
+   "look": "clean",
+   "has_sound": true,
+   "codec": "HEVC NVENC constqp 14 (master), yuv420p BT.709, FLAC 48 kHz game sound",
+   "event": "strafejump",
+   "demo": "oly-iceline-a.dm_91",
+   "demo_range_s": [
+    8.0,
+    14.0
+   ],
+   "demo_path": "/home/j0n3/showcase/olympics/home/baseq3/demos/oly-iceline-a.dm_91",
+   "camera": [
+    "dc move 7 15 -3100,-420,140 1000,-420,140 66 smooth 6,12,0"
+   ],
+   "extra_cvars": {
+    "cg_draw2D": "0",
+    "cg_drawGun": "0",
+    "cg_railTrailTime": "1500"
+   },
+   "timed": [],
+   "what": "strafe jump lane, start to the gate at 124 m (no bot pilot)",
+   "moments": [
+    {
+     "t": 1.31,
+     "what": "announcer 'Three.'"
+    },
+    {
+     "t": 2.32,
+     "what": "announcer 'Two.'"
+    },
+    {
+     "t": 3.32,
+     "what": "announcer 'One.'"
+    },
+    {
+     "t": 4.32,
+     "what": "phase: active (iceline) = GO"
+    },
+    {
+     "t": 4.32,
+     "what": "announcer 'Go!'"
+    }
+   ],
+   "flaws": [
+    "low and flat: the lane reads as a red strip; no bot (strafejump has no bot pilot)"
+   ],
+   "poster_s": 3.0,
+   "proxy": "/home/j0n3/showcase/review/olympics/proxies/03d.mp4",
+   "sheet": "/home/j0n3/showcase/review/olympics/sheets/03d.jpg",
+   "proxy_url": "http://titan.local:8765/olympics/proxies/03d.mp4",
+   "take_name": "clean.mkv",
+   "review_take_id": "03d",
+   "sheet_url": "http://titan.local:8765/olympics/sheets/03d.jpg",
+   "build_commit": "d99743d9793e6abe9de339580cd20ac13e553297",
+   "build_dirty": [],
+   "render_wall_s": 5.1,
+   "bytes": 263307613,
+   "take_json": "/mnt/500ssd/showcase/olympics/takes/03-infield/03d/clean.json"
+  },
+  {
+   "id": "03e",
+   "path": "/mnt/500ssd/showcase/olympics/takes/03-infield/03e/clean.mkv",
+   "duration_s": 6.0,
+   "size": [
+    2560,
+    1440
+   ],
+   "fps": "60/1",
+   "look": "clean",
+   "has_sound": true,
+   "codec": "HEVC NVENC constqp 14 (master), yuv420p BT.709, FLAC 48 kHz game sound",
+   "event": "rjhigh",
+   "demo": "oly-iceline-a.dm_91",
+   "demo_range_s": [
+    15.0,
+    21.0
+   ],
+   "demo_path": "/home/j0n3/showcase/olympics/home/baseq3/demos/oly-iceline-a.dm_91",
+   "camera": [
+    "dc key 15 2300 -1216 80 6 0 0 70",
+    "dc key 21 2300 -1216 80 -55 0 0 70"
+   ],
+   "extra_cvars": {
+    "cg_draw2D": "0",
+    "cg_drawGun": "0",
+    "cg_railTrailTime": "1500"
+   },
+   "timed": [],
+   "what": "rocket high jump scale tower, tilt up (no bot pilot)",
+   "moments": [],
+   "flaws": [
+    "first ~0.5 s dark while auto exposure settles: trim it"
+   ],
+   "poster_s": 3.0,
+   "proxy": "/home/j0n3/showcase/review/olympics/proxies/03e.mp4",
+   "sheet": "/home/j0n3/showcase/review/olympics/sheets/03e.jpg",
+   "proxy_url": "http://titan.local:8765/olympics/proxies/03e.mp4",
+   "take_name": "clean.mkv",
+   "review_take_id": "03e",
+   "sheet_url": "http://titan.local:8765/olympics/sheets/03e.jpg",
+   "build_commit": "d99743d9793e6abe9de339580cd20ac13e553297",
+   "build_dirty": [],
+   "render_wall_s": 4.6,
+   "bytes": 202012278,
+   "take_json": "/mnt/500ssd/showcase/olympics/takes/03-infield/03e/clean.json"
+  },
+  {
+   "id": "04a",
+   "path": "/mnt/500ssd/showcase/olympics/takes/04-basement/04a/clean.mkv",
+   "duration_s": 12.0,
+   "size": [
+    2560,
+    1440
+   ],
+   "fps": "60/1",
+   "look": "clean",
+   "has_sound": true,
+   "codec": "HEVC NVENC constqp 14 (master), yuv420p BT.709, FLAC 48 kHz game sound",
+   "event": "platforms",
+   "demo": "oly-iceline-a.dm_91",
+   "demo_range_s": [
+    2.0,
+    14.0
+   ],
+   "demo_path": "/home/j0n3/showcase/olympics/home/baseq3/demos/oly-iceline-a.dm_91",
+   "camera": [
+    "dc move 1.5 14.5 -2900,-2384,-420 3300,-2384,-380 72 smooth 12,0,0"
+   ],
+   "extra_cvars": {
+    "cg_draw2D": "0",
+    "cg_drawGun": "0",
+    "cg_railTrailTime": "1500"
+   },
+   "timed": [],
+   "what": "platforms, the white lane over lava (no bot pilot)",
+   "moments": [
+    {
+     "t": 4.3,
+     "what": "phase: practice (iceline)"
+    },
+    {
+     "t": 4.3,
+     "what": "announcer 'Practice round.'"
+    },
+    {
+     "t": 7.31,
+     "what": "announcer 'Three.'"
+    },
+    {
+     "t": 8.32,
+     "what": "announcer 'Two.'"
+    },
+    {
+     "t": 9.32,
+     "what": "announcer 'One.'"
+    },
+    {
+     "t": 10.32,
+     "what": "phase: active (iceline) = GO"
+    },
+    {
+     "t": 10.32,
+     "what": "announcer 'Go!'"
+    }
+   ],
+   "flaws": [
+    "the dolly reaches the lane's east wall at ~9.5 s: use 0-9.5 s",
+    "no bot (platforms has no bot pilot)"
+   ],
+   "poster_s": 6.0,
+   "proxy": "/home/j0n3/showcase/review/olympics/proxies/04a.mp4",
+   "sheet": "/home/j0n3/showcase/review/olympics/sheets/04a.jpg",
+   "proxy_url": "http://titan.local:8765/olympics/proxies/04a.mp4",
+   "take_name": "clean.mkv",
+   "review_take_id": "04a",
+   "sheet_url": "http://titan.local:8765/olympics/sheets/04a.jpg",
+   "build_commit": "d99743d9793e6abe9de339580cd20ac13e553297",
+   "build_dirty": [],
+   "render_wall_s": 9.1,
+   "bytes": 434343012,
+   "take_json": "/mnt/500ssd/showcase/olympics/takes/04-basement/04a/clean.json"
+  },
+  {
+   "id": "04a2",
+   "path": "/mnt/500ssd/showcase/olympics/takes/04-basement/04a2/clean.mkv",
+   "duration_s": 12.0,
+   "size": [
+    2560,
+    1440
+   ],
+   "fps": "60/1",
+   "look": "clean",
+   "has_sound": true,
+   "codec": "HEVC NVENC constqp 14 (master), yuv420p BT.709, FLAC 48 kHz game sound",
+   "event": "platforms",
+   "demo": "oly-iceline-a.dm_91",
+   "demo_range_s": [
+    14.0,
+    26.0
+   ],
+   "demo_path": "/home/j0n3/showcase/olympics/home/baseq3/demos/oly-iceline-a.dm_91",
+   "camera": [
+    "dc move 13 27 -2900,2352,-420 3300,2352,-380 72 smooth 12,0,0"
+   ],
+   "extra_cvars": {
+    "cg_draw2D": "0",
+    "cg_drawGun": "0",
+    "cg_railTrailTime": "1500"
+   },
+   "timed": [],
+   "what": "platforms, the black lane over lava (no bot pilot)",
+   "moments": [],
+   "flaws": [
+    "the dolly reaches the lane's east wall at ~9.5 s: use 0-9.5 s",
+    "black platforms read dark on lava"
+   ],
+   "poster_s": 6.0,
+   "proxy": "/home/j0n3/showcase/review/olympics/proxies/04a2.mp4",
+   "sheet": "/home/j0n3/showcase/review/olympics/sheets/04a2.jpg",
+   "proxy_url": "http://titan.local:8765/olympics/proxies/04a2.mp4",
+   "take_name": "clean.mkv",
+   "review_take_id": "04a2",
+   "sheet_url": "http://titan.local:8765/olympics/sheets/04a2.jpg",
+   "build_commit": "d99743d9793e6abe9de339580cd20ac13e553297",
+   "build_dirty": [],
+   "render_wall_s": 8.35,
+   "bytes": 479846741,
+   "take_json": "/mnt/500ssd/showcase/olympics/takes/04-basement/04a2/clean.json"
+  },
+  {
+   "id": "04b",
+   "path": "/mnt/500ssd/showcase/olympics/takes/04-basement/04b/clean-v2.mkv",
+   "duration_s": 10.0,
+   "size": [
+    2560,
+    1440
+   ],
+   "fps": "60/1",
+   "look": "clean",
+   "has_sound": true,
+   "codec": "HEVC NVENC constqp 14 (master), yuv420p BT.709, FLAC 48 kHz game sound",
+   "event": "icefall",
+   "demo": "oly-icefall-a.dm_91",
+   "demo_range_s": [
+    28.0,
+    38.0
+   ],
+   "demo_path": "/home/j0n3/showcase/olympics/home/baseq3/demos/oly-icefall-a.dm_91",
+   "camera": [
+    "dc move 27 39 -760,-560,-290 -720,-260,-300 58 smooth",
+    "dc look 27 39 -256,0,-440"
+   ],
+   "extra_cvars": {
+    "cg_draw2D": "0",
+    "cg_drawGun": "0",
+    "cg_railTrailTime": "1500"
+   },
+   "timed": [],
+   "what": "icefall: 6 bots on the ice platform, the rings sink at 32.83 demo ('The platform is shrinking!')",
+   "moments": [
+    {
+     "t": 4.8,
+     "what": "announcer 'The platform is shrinking!' (outer ring starts sinking)"
+    },
+    {
+     "t": 4.83,
+     "what": "announcer 'The platform is shrinking!'"
+    }
+   ],
+   "flaws": [
+    "no bot fell: all six survived the 90 s round (they stand still on the centre)"
+   ],
+   "poster_s": 5.0,
+   "proxy": "/home/j0n3/showcase/review/olympics/proxies/04b.mp4",
+   "sheet": "/home/j0n3/showcase/review/olympics/sheets/04b.jpg",
+   "proxy_url": "http://titan.local:8765/olympics/proxies/04b.mp4",
+   "take_name": "clean-v2.mkv",
+   "review_take_id": "04b-v2",
+   "sheet_url": "http://titan.local:8765/olympics/sheets/04b.jpg",
+   "build_commit": "d99743d9793e6abe9de339580cd20ac13e553297",
+   "build_dirty": [],
+   "render_wall_s": 8.35,
+   "bytes": 421912248,
+   "take_json": "/mnt/500ssd/showcase/olympics/takes/04-basement/04b/clean-v2.json"
+  },
+  {
+   "id": "05a",
+   "path": "/mnt/500ssd/showcase/olympics/takes/05-park/05a/clean.mkv",
+   "duration_s": 14.0,
+   "size": [
+    2560,
+    1440
+   ],
+   "fps": "60/1",
+   "look": "clean",
+   "has_sound": true,
+   "codec": "HEVC NVENC constqp 14 (master), yuv420p BT.709, FLAC 48 kHz game sound",
+   "event": null,
+   "demo": "oly-iceline-a.dm_91",
+   "demo_range_s": [
+    26.0,
+    40.0
+   ],
+   "demo_path": "/home/j0n3/showcase/olympics/home/baseq3/demos/oly-iceline-a.dm_91",
+   "camera": [
+    "dc move 25 41 -6500,5600,3600 6500,5600,3600 75 linear 34,90,0"
+   ],
+   "extra_cvars": {
+    "cg_draw2D": "0",
+    "cg_drawGun": "0",
+    "cg_railTrailTime": "1500"
+   },
+   "timed": [],
+   "what": "high aerial truck over the five park plots, west to east",
+   "moments": [],
+   "flaws": [],
+   "poster_s": 7.0,
+   "proxy": "/home/j0n3/showcase/review/olympics/proxies/05a.mp4",
+   "sheet": "/home/j0n3/showcase/review/olympics/sheets/05a.jpg",
+   "proxy_url": "http://titan.local:8765/olympics/proxies/05a.mp4",
+   "take_name": "clean.mkv",
+   "review_take_id": "05a",
+   "sheet_url": "http://titan.local:8765/olympics/sheets/05a.jpg",
+   "build_commit": "d99743d9793e6abe9de339580cd20ac13e553297",
+   "build_dirty": [],
+   "render_wall_s": 9.1,
+   "bytes": 473945314,
+   "take_json": "/mnt/500ssd/showcase/olympics/takes/05-park/05a/clean.json"
+  },
+  {
+   "id": "06a",
+   "path": "/mnt/500ssd/showcase/olympics/takes/06-jumps/06a/clean.mkv",
+   "duration_s": 6.2,
+   "size": [
+    2560,
+    1440
+   ],
+   "fps": "60/1",
+   "look": "clean",
+   "has_sound": true,
+   "codec": "HEVC NVENC constqp 14 (master), yuv420p BT.709, FLAC 48 kHz game sound",
+   "event": "circlejump",
+   "demo": "oly-circlejump-a.dm_91",
+   "demo_range_s": [
+    11.6,
+    17.8
+   ],
+   "demo_path": "/home/j0n3/showcase/olympics/home/baseq3/demos/oly-circlejump-a.dm_91",
+   "camera": [
+    "dc fixed 11 19 -40 7480 60 55",
+    "dc look 11 19 pov"
+   ],
+   "extra_cvars": {
+    "cg_draw2D": "0",
+    "cg_drawGun": "0",
+    "cg_railTrailTime": "1500"
+   },
+   "timed": [],
+   "what": "circle jump from the side; landings (6.25 m) at 13.92 and 17.87 demo",
+   "moments": [
+    {
+     "t": 0.72,
+     "what": "phase: active (circlejump) = GO"
+    },
+    {
+     "t": 0.72,
+     "what": "announcer 'Go!'"
+    },
+    {
+     "t": 1.5,
+     "what": "jump"
+    },
+    {
+     "t": 2.3,
+     "what": "landing 6.25 m, red flag"
+    },
+    {
+     "t": 2.32,
+     "what": "server: mark circlejump 6258 by Sarge (log time, the result shows on screen a moment later)"
+    },
+    {
+     "t": 6.3,
+     "what": "second landing"
+    }
+   ],
+   "flaws": [],
+   "poster_s": 3.1,
+   "proxy": "/home/j0n3/showcase/review/olympics/proxies/06a.mp4",
+   "sheet": "/home/j0n3/showcase/review/olympics/sheets/06a.jpg",
+   "proxy_url": "http://titan.local:8765/olympics/proxies/06a.mp4",
+   "take_name": "clean.mkv",
+   "review_take_id": "06a",
+   "sheet_url": "http://titan.local:8765/olympics/sheets/06a.jpg",
+   "build_commit": "d99743d9793e6abe9de339580cd20ac13e553297",
+   "build_dirty": [],
+   "render_wall_s": 4.85,
+   "bytes": 187890337,
+   "take_json": "/mnt/500ssd/showcase/olympics/takes/06-jumps/06a/clean.json"
+  },
+  {
+   "id": "06b",
+   "path": "/mnt/500ssd/showcase/olympics/takes/06-jumps/06b/clean.mkv",
+   "duration_s": 8.0,
+   "size": [
+    2560,
+    1440
+   ],
+   "fps": "60/1",
+   "look": "clean",
+   "has_sound": true,
+   "codec": "HEVC NVENC constqp 14 (master), yuv420p BT.709, FLAC 48 kHz game sound",
+   "event": "rampjump",
+   "demo": "oly-rampjump-a.dm_91",
+   "demo_range_s": [
+    13.0,
+    21.0
+   ],
+   "demo_path": "/home/j0n3/showcase/olympics/home/baseq3/demos/oly-rampjump-a.dm_91",
+   "camera": [
+    "dc fixed 12 22 -420 8380 330 62",
+    "dc look 12 22 pov"
+   ],
+   "extra_cvars": {
+    "cg_draw2D": "0",
+    "cg_drawGun": "0",
+    "cg_railTrailTime": "1500"
+   },
+   "timed": [],
+   "what": "ramp jump side view, landing 12.66 m at 18.27 demo",
+   "moments": [
+    {
+     "t": 3.4,
+     "what": "up the ramp and off the edge"
+    },
+    {
+     "t": 5.29,
+     "what": "server: mark rampjump 12664 by Sarge (log time, the result shows on screen a moment later)"
+    },
+    {
+     "t": 5.3,
+     "what": "landing 12.66 m"
+    }
+   ],
+   "flaws": [
+    "after ~4.6 s the ramp's side wall blocks the view: use 0-4.6 s"
+   ],
+   "poster_s": 4.0,
+   "proxy": "/home/j0n3/showcase/review/olympics/proxies/06b.mp4",
+   "sheet": "/home/j0n3/showcase/review/olympics/sheets/06b.jpg",
+   "proxy_url": "http://titan.local:8765/olympics/proxies/06b.mp4",
+   "take_name": "clean.mkv",
+   "review_take_id": "06b",
+   "sheet_url": "http://titan.local:8765/olympics/sheets/06b.jpg",
+   "build_commit": "d99743d9793e6abe9de339580cd20ac13e553297",
+   "build_dirty": [],
+   "render_wall_s": 5.84,
+   "bytes": 268169541,
+   "take_json": "/mnt/500ssd/showcase/olympics/takes/06-jumps/06b/clean.json"
+  },
+  {
+   "id": "06c",
+   "path": "/mnt/500ssd/showcase/olympics/takes/06-jumps/06c/clean.mkv",
+   "duration_s": 10.4,
+   "size": [
+    2560,
+    1440
+   ],
+   "fps": "60/1",
+   "look": "clean",
+   "has_sound": true,
+   "codec": "HEVC NVENC constqp 14 (master), yuv420p BT.709, FLAC 48 kHz game sound",
+   "event": "trampoline",
+   "demo": "oly-trampoline-a.dm_91",
+   "demo_range_s": [
+    12.4,
+    22.8
+   ],
+   "demo_path": "/home/j0n3/showcase/olympics/home/baseq3/demos/oly-trampoline-a.dm_91",
+   "camera": [
+    "dc follow 12 23 pov 520,-260,200 68"
+   ],
+   "extra_cvars": {
+    "cg_draw2D": "0",
+    "cg_drawGun": "0",
+    "cg_railTrailTime": "1500"
+   },
+   "timed": [],
+   "what": "trampoline pad to pad, 10 points at 21.92 demo",
+   "moments": [
+    {
+     "t": 9.5,
+     "what": "lands on the target, 10 points"
+    },
+    {
+     "t": 9.52,
+     "what": "server: mark trampoline 10000 by Sarge (log time, the result shows on screen a moment later)"
+    }
+   ],
+   "flaws": [],
+   "poster_s": 5.2,
+   "proxy": "/home/j0n3/showcase/review/olympics/proxies/06c.mp4",
+   "sheet": "/home/j0n3/showcase/review/olympics/sheets/06c.jpg",
+   "proxy_url": "http://titan.local:8765/olympics/proxies/06c.mp4",
+   "take_name": "clean.mkv",
+   "review_take_id": "06c",
+   "sheet_url": "http://titan.local:8765/olympics/sheets/06c.jpg",
+   "build_commit": "d99743d9793e6abe9de339580cd20ac13e553297",
+   "build_dirty": [],
+   "render_wall_s": 7.09,
+   "bytes": 430863974,
+   "take_json": "/mnt/500ssd/showcase/olympics/takes/06-jumps/06c/clean.json"
+  },
+  {
+   "id": "06d",
+   "path": "/mnt/500ssd/showcase/olympics/takes/06-jumps/06d/clean.mkv",
+   "duration_s": 10.6,
+   "size": [
+    2560,
+    1440
+   ],
+   "fps": "60/1",
+   "look": "clean",
+   "has_sound": true,
+   "codec": "HEVC NVENC constqp 14 (master), yuv420p BT.709, FLAC 48 kHz game sound",
+   "event": "drop",
+   "demo": "oly-drop-a.dm_91",
+   "demo_range_s": [
+    13.0,
+    23.6
+   ],
+   "demo_path": "/home/j0n3/showcase/olympics/home/baseq3/demos/oly-drop-a.dm_91",
+   "camera": [
+    "dc follow 12.5 24 pov -560,-420,120 68"
+   ],
+   "extra_cvars": {
+    "cg_draw2D": "0",
+    "cg_drawGun": "0",
+    "cg_railTrailTime": "1500"
+   },
+   "timed": [],
+   "what": "drop tower, crane down with the bot, 8 levels at 23.17",
+   "moments": [
+    {
+     "t": 10.17,
+     "what": "server: mark drop 8000 by Sarge (log time, the result shows on screen a moment later)"
+    },
+    {
+     "t": 10.2,
+     "what": "reaches the bottom platform, 8 levels"
+    }
+   ],
+   "flaws": [],
+   "poster_s": 5.3,
+   "proxy": "/home/j0n3/showcase/review/olympics/proxies/06d.mp4",
+   "sheet": "/home/j0n3/showcase/review/olympics/sheets/06d.jpg",
+   "proxy_url": "http://titan.local:8765/olympics/proxies/06d.mp4",
+   "take_name": "clean.mkv",
+   "review_take_id": "06d",
+   "sheet_url": "http://titan.local:8765/olympics/sheets/06d.jpg",
+   "build_commit": "d99743d9793e6abe9de339580cd20ac13e553297",
+   "build_dirty": [],
+   "render_wall_s": 7.34,
+   "bytes": 369918349,
+   "take_json": "/mnt/500ssd/showcase/olympics/takes/06-jumps/06d/clean.json"
+  },
+  {
+   "id": "07a",
+   "path": "/mnt/500ssd/showcase/olympics/takes/07-circuit/07a/clean.mkv",
+   "duration_s": 10.0,
+   "size": [
+    2560,
+    1440
+   ],
+   "fps": "60/1",
+   "look": "clean",
+   "has_sound": true,
+   "codec": "HEVC NVENC constqp 14 (master), yuv420p BT.709, FLAC 48 kHz game sound",
+   "event": "bhopcurve",
+   "demo": "oly-bhopcurve-a.dm_91",
+   "demo_range_s": [
+    13.4,
+    23.4
+   ],
+   "demo_path": "/home/j0n3/showcase/olympics/home/baseq3/demos/oly-bhopcurve-a.dm_91",
+   "camera": [
+    "dc follow 13 34 pov 0,-260,900 72"
+   ],
+   "extra_cvars": {
+    "cg_draw2D": "0",
+    "cg_drawGun": "0",
+    "cg_railTrailTime": "1500"
+   },
+   "timed": [],
+   "what": "bunny hop curve from high above (bot ~20.6 s)",
+   "moments": [],
+   "flaws": [
+    "the bot is small from this height"
+   ],
+   "poster_s": 5.0,
+   "proxy": "/home/j0n3/showcase/review/olympics/proxies/07a.mp4",
+   "sheet": "/home/j0n3/showcase/review/olympics/sheets/07a.jpg",
+   "proxy_url": "http://titan.local:8765/olympics/proxies/07a.mp4",
+   "take_name": "clean.mkv",
+   "review_take_id": "07a",
+   "sheet_url": "http://titan.local:8765/olympics/sheets/07a.jpg",
+   "build_commit": "d99743d9793e6abe9de339580cd20ac13e553297",
+   "build_dirty": [],
+   "render_wall_s": 7.6,
+   "bytes": 428593903,
+   "take_json": "/mnt/500ssd/showcase/olympics/takes/07-circuit/07a/clean.json"
+  },
+  {
+   "id": "07b",
+   "path": "/mnt/500ssd/showcase/olympics/takes/07-circuit/07b/clean.mkv",
+   "duration_s": 8.0,
+   "size": [
+    2560,
+    1440
+   ],
+   "fps": "60/1",
+   "look": "clean",
+   "has_sound": true,
+   "codec": "HEVC NVENC constqp 14 (master), yuv420p BT.709, FLAC 48 kHz game sound",
+   "event": "slalom",
+   "demo": "oly-slalom-a.dm_91",
+   "demo_range_s": [
+    14.5,
+    22.5
+   ],
+   "demo_path": "/home/j0n3/showcase/olympics/home/baseq3/demos/oly-slalom-a.dm_91",
+   "camera": [
+    "dc follow 14 24 pov 330,-90,40 68"
+   ],
+   "extra_cvars": {
+    "cg_draw2D": "0",
+    "cg_drawGun": "0",
+    "cg_railTrailTime": "1500"
+   },
+   "timed": [],
+   "what": "slalom side tracking (bot ~16.7 s)",
+   "moments": [],
+   "flaws": [],
+   "poster_s": 4.0,
+   "proxy": "/home/j0n3/showcase/review/olympics/proxies/07b.mp4",
+   "sheet": "/home/j0n3/showcase/review/olympics/sheets/07b.jpg",
+   "proxy_url": "http://titan.local:8765/olympics/proxies/07b.mp4",
+   "take_name": "clean.mkv",
+   "review_take_id": "07b",
+   "sheet_url": "http://titan.local:8765/olympics/sheets/07b.jpg",
+   "build_commit": "d99743d9793e6abe9de339580cd20ac13e553297",
+   "build_dirty": [],
+   "render_wall_s": 5.84,
+   "bytes": 210339222,
+   "take_json": "/mnt/500ssd/showcase/olympics/takes/07-circuit/07b/clean.json"
+  },
+  {
+   "id": "07c",
+   "path": "/mnt/500ssd/showcase/olympics/takes/07-circuit/07c/clean.mkv",
+   "duration_s": 6.0,
+   "size": [
+    2560,
+    1440
+   ],
+   "fps": "60/1",
+   "look": "clean",
+   "has_sound": true,
+   "codec": "HEVC NVENC constqp 14 (master), yuv420p BT.709, FLAC 48 kHz game sound",
+   "event": "obstacles",
+   "demo": "oly-slalom-a.dm_91",
+   "demo_range_s": [
+    40.0,
+    46.0
+   ],
+   "demo_path": "/home/j0n3/showcase/olympics/home/baseq3/demos/oly-slalom-a.dm_91",
+   "camera": [
+    "dc move 39 47 4900,7700,320 4900,10300,360 68 smooth",
+    "dc look 39 47 4352,9200,140"
+   ],
+   "extra_cvars": {
+    "cg_draw2D": "0",
+    "cg_drawGun": "0",
+    "cg_railTrailTime": "1500"
+   },
+   "timed": [],
+   "what": "venue: obstacles deck over the sand pit (no bot pilot)",
+   "moments": [],
+   "flaws": [
+    "no bot (obstacles has no bot pilot)"
+   ],
+   "poster_s": 3.0,
+   "proxy": "/home/j0n3/showcase/review/olympics/proxies/07c.mp4",
+   "sheet": "/home/j0n3/showcase/review/olympics/sheets/07c.jpg",
+   "proxy_url": "http://titan.local:8765/olympics/proxies/07c.mp4",
+   "take_name": "clean.mkv",
+   "review_take_id": "07c",
+   "sheet_url": "http://titan.local:8765/olympics/sheets/07c.jpg",
+   "build_commit": "d99743d9793e6abe9de339580cd20ac13e553297",
+   "build_dirty": [],
+   "render_wall_s": 5.34,
+   "bytes": 221169412,
+   "take_json": "/mnt/500ssd/showcase/olympics/takes/07-circuit/07c/clean.json"
+  },
+  {
+   "id": "07d",
+   "path": "/mnt/500ssd/showcase/olympics/takes/07-circuit/07d/clean.mkv",
+   "duration_s": 8.0,
+   "size": [
+    2560,
+    1440
+   ],
+   "fps": "60/1",
+   "look": "clean",
+   "has_sound": true,
+   "codec": "HEVC NVENC constqp 14 (master), yuv420p BT.709, FLAC 48 kHz game sound",
+   "event": "teamtrial",
+   "demo": "oly-teamtrial-a.dm_91",
+   "demo_range_s": [
+    13.0,
+    21.0
+   ],
+   "demo_path": "/home/j0n3/showcase/olympics/home/baseq3/demos/oly-teamtrial-a.dm_91",
+   "camera": [
+    "dc follow 12.5 22 pov 0,-420,820 74"
+   ],
+   "extra_cvars": {
+    "cg_draw2D": "0",
+    "cg_drawGun": "0",
+    "cg_railTrailTime": "1500"
+   },
+   "timed": [],
+   "what": "team trial, 2 teams of 3 in the S (20.577 s)",
+   "moments": [],
+   "flaws": [
+    "the six bots run as one overlapping group (same pilot); camera gets too close after ~5.6 s: use 0-5.6 s",
+    "gauntlet sparks where the bots overlap"
+   ],
+   "poster_s": 4.0,
+   "proxy": "/home/j0n3/showcase/review/olympics/proxies/07d.mp4",
+   "sheet": "/home/j0n3/showcase/review/olympics/sheets/07d.jpg",
+   "proxy_url": "http://titan.local:8765/olympics/proxies/07d.mp4",
+   "take_name": "clean.mkv",
+   "review_take_id": "07d",
+   "sheet_url": "http://titan.local:8765/olympics/sheets/07d.jpg",
+   "build_commit": "d99743d9793e6abe9de339580cd20ac13e553297",
+   "build_dirty": [],
+   "render_wall_s": 7.6,
+   "bytes": 303917738,
+   "take_json": "/mnt/500ssd/showcase/olympics/takes/07-circuit/07d/clean.json"
+  },
+  {
+   "id": "08a",
+   "path": "/mnt/500ssd/showcase/olympics/takes/08-rink/08a/clean.mkv",
+   "duration_s": 8.6,
+   "size": [
+    2560,
+    1440
+   ],
+   "fps": "60/1",
+   "look": "clean",
+   "has_sound": true,
+   "codec": "HEVC NVENC constqp 14 (master), yuv420p BT.709, FLAC 48 kHz game sound",
+   "event": "iceline",
+   "demo": "oly-iceline-a.dm_91",
+   "demo_range_s": [
+    12.8,
+    21.4
+   ],
+   "demo_path": "/home/j0n3/showcase/olympics/home/baseq3/demos/oly-iceline-a.dm_91",
+   "camera": [
+    "dc follow 12.5 22 pov 420,40,70 68"
+   ],
+   "extra_cvars": {
+    "cg_draw2D": "0",
+    "cg_drawGun": "0",
+    "cg_railTrailTime": "1500"
+   },
+   "timed": [],
+   "what": "100 m on ice, side tracking (bot ~9.8 s)",
+   "moments": [],
+   "flaws": [
+    "first ~1.2 s the camera is behind the lane wall: trim it"
+   ],
+   "poster_s": 4.3,
+   "proxy": "/home/j0n3/showcase/review/olympics/proxies/08a.mp4",
+   "sheet": "/home/j0n3/showcase/review/olympics/sheets/08a.jpg",
+   "proxy_url": "http://titan.local:8765/olympics/proxies/08a.mp4",
+   "take_name": "clean.mkv",
+   "review_take_id": "08a",
+   "sheet_url": "http://titan.local:8765/olympics/sheets/08a.jpg",
+   "build_commit": "d99743d9793e6abe9de339580cd20ac13e553297",
+   "build_dirty": [],
+   "render_wall_s": 6.36,
+   "bytes": 281317619,
+   "take_json": "/mnt/500ssd/showcase/olympics/takes/08-rink/08a/clean.json"
+  },
+  {
+   "id": "08b",
+   "path": "/home/j0n3/showcase/olympics/takes/08-rink/08b/clean-v3.mkv",
+   "duration_s": 8.0,
+   "size": [
+    2560,
+    1440
+   ],
+   "fps": "60/1",
+   "look": "clean",
+   "has_sound": true,
+   "codec": "HEVC NVENC constqp 14 (master), yuv420p BT.709, FLAC 48 kHz game sound",
+   "event": "icecircuit",
+   "demo": "oly-iceline-a.dm_91",
+   "demo_range_s": [
+    30.0,
+    38.0
+   ],
+   "demo_path": "/home/j0n3/showcase/olympics/home/baseq3/demos/oly-iceline-a.dm_91",
+   "camera": [
+    "dc move 29 39 5900,8600,1700 7600,8800,1800 66 smooth",
+    "dc look 29 39 6800,9800,0"
+   ],
+   "extra_cvars": {
+    "cg_draw2D": "0",
+    "cg_drawGun": "0",
+    "cg_railTrailTime": "1500"
+   },
+   "timed": [],
+   "what": "venue: the ice circuit's north hairpin round island 1 (the bot pilot did not finish a lap in this build: no take with a bot)",
+   "moments": [],
+   "flaws": [
+    "venue only: the icecircuit bot never finished a lap (server results: 0 players with a mark)"
+   ],
+   "poster_s": 4.0,
+   "proxy": "/home/j0n3/showcase/review/olympics/proxies/08b.mp4",
+   "sheet": "/home/j0n3/showcase/review/olympics/sheets/08b.jpg",
+   "proxy_url": "http://titan.local:8765/olympics/proxies/08b.mp4",
+   "take_name": "clean-v3.mkv",
+   "review_take_id": "08b-v3",
+   "sheet_url": "http://titan.local:8765/olympics/sheets/08b.jpg",
+   "build_commit": "d99743d9793e6abe9de339580cd20ac13e553297",
+   "build_dirty": [],
+   "render_wall_s": 5.85,
+   "bytes": 277413832,
+   "take_json": "/home/j0n3/showcase/olympics/takes/08-rink/08b/clean-v3.json"
+  },
+  {
+   "id": "08c",
+   "path": "/mnt/500ssd/showcase/olympics/takes/08-rink/08c/clean.mkv",
+   "duration_s": 5.0,
+   "size": [
+    2560,
+    1440
+   ],
+   "fps": "60/1",
+   "look": "clean",
+   "has_sound": true,
+   "codec": "HEVC NVENC constqp 14 (master), yuv420p BT.709, FLAC 48 kHz game sound",
+   "event": null,
+   "demo": "oly-iceline-a.dm_91",
+   "demo_range_s": [
+    40.0,
+    45.0
+   ],
+   "demo_path": "/home/j0n3/showcase/olympics/home/baseq3/demos/oly-iceline-a.dm_91",
+   "camera": [
+    "dc move 39 46 5100,5900,2700 7300,6500,3100 75 smooth",
+    "dc look 39 46 6464,9400,0"
+   ],
+   "extra_cvars": {
+    "cg_draw2D": "0",
+    "cg_drawGun": "0",
+    "cg_railTrailTime": "1500"
+   },
+   "timed": [],
+   "what": "rink aerial",
+   "moments": [],
+   "flaws": [],
+   "poster_s": 2.5,
+   "proxy": "/home/j0n3/showcase/review/olympics/proxies/08c.mp4",
+   "sheet": "/home/j0n3/showcase/review/olympics/sheets/08c.jpg",
+   "proxy_url": "http://titan.local:8765/olympics/proxies/08c.mp4",
+   "take_name": "clean.mkv",
+   "review_take_id": "08c",
+   "sheet_url": "http://titan.local:8765/olympics/sheets/08c.jpg",
+   "build_commit": "d99743d9793e6abe9de339580cd20ac13e553297",
+   "build_dirty": [],
+   "render_wall_s": 4.1,
+   "bytes": 178118577,
+   "take_json": "/mnt/500ssd/showcase/olympics/takes/08-rink/08c/clean.json"
+  },
+  {
+   "id": "09a",
+   "path": "/mnt/500ssd/showcase/olympics/takes/09-tower/09a/clean-v2.mkv",
+   "duration_s": 8.0,
+   "size": [
+    2560,
+    1440
+   ],
+   "fps": "60/1",
+   "look": "clean",
+   "has_sound": true,
+   "codec": "HEVC NVENC constqp 14 (master), yuv420p BT.709, FLAC 48 kHz game sound",
+   "event": "rjlong",
+   "demo": "oly-rjlong-a.dm_91",
+   "demo_range_s": [
+    12.6,
+    20.6
+   ],
+   "demo_path": "/home/j0n3/showcase/olympics/home/baseq3/demos/oly-rjlong-a.dm_91",
+   "camera": [
+    "dc fixed 12 21 -2700 8150 380 56",
+    "dc look 12 21 pov"
+   ],
+   "extra_cvars": {
+    "cg_draw2D": "0",
+    "cg_drawGun": "0",
+    "cg_railTrailTime": "1500"
+   },
+   "timed": [],
+   "what": "rocket long jump side view; landings 12.08 m at 15.11 and 12.73 m at 19.20 demo",
+   "moments": [
+    {
+     "t": 2.5,
+     "what": "landing 12.08 m"
+    },
+    {
+     "t": 2.51,
+     "what": "server: mark rjlong 12084 by Sarge (log time, the result shows on screen a moment later)"
+    },
+    {
+     "t": 6.6,
+     "what": "landing 12.73 m"
+    },
+    {
+     "t": 6.6,
+     "what": "server: mark rjlong 12731 by Sarge (log time, the result shows on screen a moment later)"
+    }
+   ],
+   "flaws": [],
+   "poster_s": 4.0,
+   "proxy": "/home/j0n3/showcase/review/olympics/proxies/09a.mp4",
+   "sheet": "/home/j0n3/showcase/review/olympics/sheets/09a.jpg",
+   "proxy_url": "http://titan.local:8765/olympics/proxies/09a.mp4",
+   "take_name": "clean-v2.mkv",
+   "review_take_id": "09a-v2",
+   "sheet_url": "http://titan.local:8765/olympics/sheets/09a.jpg",
+   "build_commit": "d99743d9793e6abe9de339580cd20ac13e553297",
+   "build_dirty": [],
+   "render_wall_s": 6.61,
+   "bytes": 371755815,
+   "take_json": "/mnt/500ssd/showcase/olympics/takes/09-tower/09a/clean-v2.json"
+  },
+  {
+   "id": "09b",
+   "path": "/mnt/500ssd/showcase/olympics/takes/09-tower/09b/clean.mkv",
+   "duration_s": 11.0,
+   "size": [
+    2560,
+    1440
+   ],
+   "fps": "60/1",
+   "look": "clean",
+   "has_sound": true,
+   "codec": "HEVC NVENC constqp 14 (master), yuv420p BT.709, FLAC 48 kHz game sound",
+   "event": "pcledges",
+   "demo": "oly-pcledges-a.dm_91",
+   "demo_range_s": [
+    13.0,
+    24.0
+   ],
+   "demo_path": "/home/j0n3/showcase/olympics/home/baseq3/demos/oly-pcledges-a.dm_91",
+   "camera": [
+    "dc follow 12.5 25 pov 0,-640,40 70"
+   ],
+   "extra_cvars": {
+    "cg_draw2D": "0",
+    "cg_drawGun": "0",
+    "cg_railTrailTime": "1500"
+   },
+   "timed": [],
+   "what": "plasma climb up the ledges, crane up",
+   "moments": [],
+   "flaws": [
+    "finishes with a close-up of the bot on top"
+   ],
+   "poster_s": 5.5,
+   "proxy": "/home/j0n3/showcase/review/olympics/proxies/09b.mp4",
+   "sheet": "/home/j0n3/showcase/review/olympics/sheets/09b.jpg",
+   "proxy_url": "http://titan.local:8765/olympics/proxies/09b.mp4",
+   "take_name": "clean.mkv",
+   "review_take_id": "09b",
+   "sheet_url": "http://titan.local:8765/olympics/sheets/09b.jpg",
+   "build_commit": "d99743d9793e6abe9de339580cd20ac13e553297",
+   "build_dirty": [],
+   "render_wall_s": 8.1,
+   "bytes": 284698031,
+   "take_json": "/mnt/500ssd/showcase/olympics/takes/09-tower/09b/clean.json"
+  },
+  {
+   "id": "09c",
+   "path": "/mnt/500ssd/showcase/olympics/takes/09-tower/09c/clean.mkv",
+   "duration_s": 8.0,
+   "size": [
+    2560,
+    1440
+   ],
+   "fps": "60/1",
+   "look": "clean",
+   "has_sound": true,
+   "codec": "HEVC NVENC constqp 14 (master), yuv420p BT.709, FLAC 48 kHz game sound",
+   "event": "rjtunnel",
+   "demo": "oly-rjtunnel-a.dm_91",
+   "demo_range_s": [
+    12.6,
+    20.6
+   ],
+   "demo_path": "/home/j0n3/showcase/olympics/home/baseq3/demos/oly-rjtunnel-a.dm_91",
+   "camera": [
+    "dc chase 12 21 pov 230 70 0 78 5"
+   ],
+   "extra_cvars": {
+    "cg_draw2D": "0",
+    "cg_drawGun": "0",
+    "cg_railTrailTime": "1500"
+   },
+   "timed": [],
+   "what": "rocket tunnel, finish 26.13 m/s at 17.91 demo",
+   "moments": [
+    {
+     "t": 5.3,
+     "what": "crosses the finish line (26.13 m/s)"
+    },
+    {
+     "t": 5.31,
+     "what": "server: mark rjtunnel 26138 by Sarge (log time, the result shows on screen a moment later)"
+    }
+   ],
+   "flaws": [
+    "after ~5.6 s the bot leaves the tunnel and the chase loses it: use 0-5.6 s"
+   ],
+   "poster_s": 4.0,
+   "proxy": "/home/j0n3/showcase/review/olympics/proxies/09c.mp4",
+   "sheet": "/home/j0n3/showcase/review/olympics/sheets/09c.jpg",
+   "proxy_url": "http://titan.local:8765/olympics/proxies/09c.mp4",
+   "take_name": "clean.mkv",
+   "review_take_id": "09c",
+   "sheet_url": "http://titan.local:8765/olympics/sheets/09c.jpg",
+   "build_commit": "d99743d9793e6abe9de339580cd20ac13e553297",
+   "build_dirty": [],
+   "render_wall_s": 6.6,
+   "bytes": 226708718,
+   "take_json": "/mnt/500ssd/showcase/olympics/takes/09-tower/09c/clean.json"
+  },
+  {
+   "id": "09d",
+   "path": "/mnt/500ssd/showcase/olympics/takes/09-tower/09d/clean.mkv",
+   "duration_s": 6.0,
+   "size": [
+    2560,
+    1440
+   ],
+   "fps": "60/1",
+   "look": "clean",
+   "has_sound": true,
+   "codec": "HEVC NVENC constqp 14 (master), yuv420p BT.709, FLAC 48 kHz game sound",
+   "event": "rjdouble",
+   "demo": "oly-rjlong-a.dm_91",
+   "demo_range_s": [
+    2.5,
+    8.5
+   ],
+   "demo_path": "/home/j0n3/showcase/olympics/home/baseq3/demos/oly-rjlong-a.dm_91",
+   "camera": [
+    "dc move 2 9 -4050,9500,180 -3600,9450,260 68 smooth",
+    "dc look 2 9 -3232,10420,760"
+   ],
+   "extra_cvars": {
+    "cg_draw2D": "0",
+    "cg_drawGun": "0",
+    "cg_railTrailTime": "1500"
+   },
+   "timed": [],
+   "what": "venue: rjdouble 48 m wall (no bot pilot)",
+   "moments": [
+    {
+     "t": 3.83,
+     "what": "phase: practice (rjlong)"
+    },
+    {
+     "t": 3.83,
+     "what": "announcer 'Practice round.'"
+    }
+   ],
+   "flaws": [
+    "venue only (no bot pilot); the 48 m wall fills the frame"
+   ],
+   "poster_s": 3.0,
+   "proxy": "/home/j0n3/showcase/review/olympics/proxies/09d.mp4",
+   "sheet": "/home/j0n3/showcase/review/olympics/sheets/09d.jpg",
+   "proxy_url": "http://titan.local:8765/olympics/proxies/09d.mp4",
+   "take_name": "clean.mkv",
+   "review_take_id": "09d",
+   "sheet_url": "http://titan.local:8765/olympics/sheets/09d.jpg",
+   "build_commit": "d99743d9793e6abe9de339580cd20ac13e553297",
+   "build_dirty": [],
+   "render_wall_s": 4.6,
+   "bytes": 149689021,
+   "take_json": "/mnt/500ssd/showcase/olympics/takes/09-tower/09d/clean.json"
+  },
+  {
+   "id": "09e",
+   "path": "/mnt/500ssd/showcase/olympics/takes/09-tower/09e/clean.mkv",
+   "duration_s": 6.0,
+   "size": [
+    2560,
+    1440
+   ],
+   "fps": "60/1",
+   "look": "clean",
+   "has_sound": true,
+   "codec": "HEVC NVENC constqp 14 (master), yuv420p BT.709, FLAC 48 kHz game sound",
+   "event": "pcheight",
+   "demo": "oly-rjlong-a.dm_91",
+   "demo_range_s": [
+    2.5,
+    8.5
+   ],
+   "demo_path": "/home/j0n3/showcase/olympics/home/baseq3/demos/oly-rjlong-a.dm_91",
+   "camera": [
+    "dc key 2 -3232 10700 90 8 90 0 70",
+    "dc key 9 -3232 10700 90 -58 90 0 70"
+   ],
+   "extra_cvars": {
+    "cg_draw2D": "0",
+    "cg_drawGun": "0",
+    "cg_railTrailTime": "1500"
+   },
+   "timed": [],
+   "what": "venue: pcheight 64 m wall, tilt up (no bot pilot)",
+   "moments": [
+    {
+     "t": 3.83,
+     "what": "phase: practice (rjlong)"
+    },
+    {
+     "t": 3.83,
+     "what": "announcer 'Practice round.'"
+    }
+   ],
+   "flaws": [
+    "venue only (no bot pilot)"
+   ],
+   "poster_s": 3.0,
+   "proxy": "/home/j0n3/showcase/review/olympics/proxies/09e.mp4",
+   "sheet": "/home/j0n3/showcase/review/olympics/sheets/09e.jpg",
+   "proxy_url": "http://titan.local:8765/olympics/proxies/09e.mp4",
+   "take_name": "clean.mkv",
+   "review_take_id": "09e",
+   "sheet_url": "http://titan.local:8765/olympics/sheets/09e.jpg",
+   "build_commit": "d99743d9793e6abe9de339580cd20ac13e553297",
+   "build_dirty": [],
+   "render_wall_s": 4.6,
+   "bytes": 167670077,
+   "take_json": "/mnt/500ssd/showcase/olympics/takes/09-tower/09e/clean.json"
+  },
+  {
+   "id": "09f",
+   "path": "/mnt/500ssd/showcase/olympics/takes/09-tower/09f/clean.mkv",
+   "duration_s": 6.0,
+   "size": [
+    2560,
+    1440
+   ],
+   "fps": "60/1",
+   "look": "clean",
+   "has_sound": true,
+   "codec": "HEVC NVENC constqp 14 (master), yuv420p BT.709, FLAC 48 kHz game sound",
+   "event": "pctime",
+   "demo": "oly-rjlong-a.dm_91",
+   "demo_range_s": [
+    2.5,
+    8.5
+   ],
+   "demo_path": "/home/j0n3/showcase/olympics/home/baseq3/demos/oly-rjlong-a.dm_91",
+   "camera": [
+    "dc move 2 9 -4700,10250,200 -3800,10250,200 68 smooth",
+    "dc look 2 9 -4192,10930,420"
+   ],
+   "extra_cvars": {
+    "cg_draw2D": "0",
+    "cg_drawGun": "0",
+    "cg_railTrailTime": "1500"
+   },
+   "timed": [],
+   "what": "venue: pctime 24 m wall (no bot pilot)",
+   "moments": [
+    {
+     "t": 3.83,
+     "what": "phase: practice (rjlong)"
+    },
+    {
+     "t": 3.83,
+     "what": "announcer 'Practice round.'"
+    }
+   ],
+   "flaws": [
+    "venue only (no bot pilot)"
+   ],
+   "poster_s": 3.0,
+   "proxy": "/home/j0n3/showcase/review/olympics/proxies/09f.mp4",
+   "sheet": "/home/j0n3/showcase/review/olympics/sheets/09f.jpg",
+   "proxy_url": "http://titan.local:8765/olympics/proxies/09f.mp4",
+   "take_name": "clean.mkv",
+   "review_take_id": "09f",
+   "sheet_url": "http://titan.local:8765/olympics/sheets/09f.jpg",
+   "build_commit": "d99743d9793e6abe9de339580cd20ac13e553297",
+   "build_dirty": [],
+   "render_wall_s": 4.59,
+   "bytes": 147347780,
+   "take_json": "/mnt/500ssd/showcase/olympics/takes/09-tower/09f/clean.json"
+  },
+  {
+   "id": "09g",
+   "path": "/mnt/500ssd/showcase/olympics/takes/09-tower/09g/clean.mkv",
+   "duration_s": 6.0,
+   "size": [
+    2560,
+    1440
+   ],
+   "fps": "60/1",
+   "look": "clean",
+   "has_sound": true,
+   "codec": "HEVC NVENC constqp 14 (master), yuv420p BT.709, FLAC 48 kHz game sound",
+   "event": "gjlong",
+   "demo": "oly-rjlong-a.dm_91",
+   "demo_range_s": [
+    2.5,
+    8.5
+   ],
+   "demo_path": "/home/j0n3/showcase/olympics/home/baseq3/demos/oly-rjlong-a.dm_91",
+   "camera": [
+    "dc move 2 9 -4800,7300,600 -4800,8900,700 68 smooth",
+    "dc look 2 9 -4192,8500,0"
+   ],
+   "extra_cvars": {
+    "cg_draw2D": "0",
+    "cg_drawGun": "0",
+    "cg_railTrailTime": "1500"
+   },
+   "timed": [],
+   "what": "venue: grenade long jump field (no bot pilot)",
+   "moments": [
+    {
+     "t": 3.83,
+     "what": "phase: practice (rjlong)"
+    },
+    {
+     "t": 3.83,
+     "what": "announcer 'Practice round.'"
+    }
+   ],
+   "flaws": [
+    "venue only (no bot pilot)"
+   ],
+   "poster_s": 3.0,
+   "proxy": "/home/j0n3/showcase/review/olympics/proxies/09g.mp4",
+   "sheet": "/home/j0n3/showcase/review/olympics/sheets/09g.jpg",
+   "proxy_url": "http://titan.local:8765/olympics/proxies/09g.mp4",
+   "take_name": "clean.mkv",
+   "review_take_id": "09g",
+   "sheet_url": "http://titan.local:8765/olympics/sheets/09g.jpg",
+   "build_commit": "d99743d9793e6abe9de339580cd20ac13e553297",
+   "build_dirty": [],
+   "render_wall_s": 4.6,
+   "bytes": 297119105,
+   "take_json": "/mnt/500ssd/showcase/olympics/takes/09-tower/09g/clean.json"
+  },
+  {
+   "id": "09h",
+   "path": "/mnt/500ssd/showcase/olympics/takes/09-tower/09h/clean.mkv",
+   "duration_s": 6.0,
+   "size": [
+    2560,
+    1440
+   ],
+   "fps": "60/1",
+   "look": "clean",
+   "has_sound": true,
+   "codec": "HEVC NVENC constqp 14 (master), yuv420p BT.709, FLAC 48 kHz game sound",
+   "event": "gjplatform",
+   "demo": "oly-rjlong-a.dm_91",
+   "demo_range_s": [
+    2.5,
+    8.5
+   ],
+   "demo_path": "/home/j0n3/showcase/olympics/home/baseq3/demos/oly-rjlong-a.dm_91",
+   "camera": [
+    "dc move 2 9 -2650,11750,260 -2600,12300,460 68 smooth",
+    "dc look 2 9 -3232,12850,330"
+   ],
+   "extra_cvars": {
+    "cg_draw2D": "0",
+    "cg_drawGun": "0",
+    "cg_railTrailTime": "1500"
+   },
+   "timed": [],
+   "what": "venue: grenade platforms 8 m and 16 m (no bot pilot)",
+   "moments": [
+    {
+     "t": 3.83,
+     "what": "phase: practice (rjlong)"
+    },
+    {
+     "t": 3.83,
+     "what": "announcer 'Practice round.'"
+    }
+   ],
+   "flaws": [
+    "venue only (no bot pilot)"
+   ],
+   "poster_s": 3.0,
+   "proxy": "/home/j0n3/showcase/review/olympics/proxies/09h.mp4",
+   "sheet": "/home/j0n3/showcase/review/olympics/sheets/09h.jpg",
+   "proxy_url": "http://titan.local:8765/olympics/proxies/09h.mp4",
+   "take_name": "clean.mkv",
+   "review_take_id": "09h",
+   "sheet_url": "http://titan.local:8765/olympics/sheets/09h.jpg",
+   "build_commit": "d99743d9793e6abe9de339580cd20ac13e553297",
+   "build_dirty": [],
+   "render_wall_s": 4.59,
+   "bytes": 146799808,
+   "take_json": "/mnt/500ssd/showcase/olympics/takes/09-tower/09h/clean.json"
+  },
+  {
+   "id": "09i",
+   "path": "/mnt/500ssd/showcase/olympics/takes/09-tower/09i/clean.mkv",
+   "duration_s": 6.0,
+   "size": [
+    2560,
+    1440
+   ],
+   "fps": "60/1",
+   "look": "clean",
+   "has_sound": true,
+   "codec": "HEVC NVENC constqp 14 (master), yuv420p BT.709, FLAC 48 kHz game sound",
+   "event": "rpcombo",
+   "demo": "oly-rjlong-a.dm_91",
+   "demo_range_s": [
+    2.5,
+    8.5
+   ],
+   "demo_path": "/home/j0n3/showcase/olympics/home/baseq3/demos/oly-rjlong-a.dm_91",
+   "camera": [
+    "dc move 2 9 -2432,7350,520 -2432,8650,700 68 smooth 22,90,0"
+   ],
+   "extra_cvars": {
+    "cg_draw2D": "0",
+    "cg_drawGun": "0",
+    "cg_railTrailTime": "1500"
+   },
+   "timed": [],
+   "what": "venue: rocket+plasma corridor, striped strip and 20 m wall (no bot pilot)",
+   "moments": [
+    {
+     "t": 3.83,
+     "what": "phase: practice (rjlong)"
+    },
+    {
+     "t": 3.83,
+     "what": "announcer 'Practice round.'"
+    }
+   ],
+   "flaws": [
+    "venue only (no bot pilot)"
+   ],
+   "poster_s": 3.0,
+   "proxy": "/home/j0n3/showcase/review/olympics/proxies/09i.mp4",
+   "sheet": "/home/j0n3/showcase/review/olympics/sheets/09i.jpg",
+   "proxy_url": "http://titan.local:8765/olympics/proxies/09i.mp4",
+   "take_name": "clean.mkv",
+   "review_take_id": "09i",
+   "sheet_url": "http://titan.local:8765/olympics/sheets/09i.jpg",
+   "build_commit": "d99743d9793e6abe9de339580cd20ac13e553297",
+   "build_dirty": [],
+   "render_wall_s": 4.85,
+   "bytes": 214898979,
+   "take_json": "/mnt/500ssd/showcase/olympics/takes/09-tower/09i/clean.json"
+  },
+  {
+   "id": "09j",
+   "path": "/mnt/500ssd/showcase/olympics/takes/09-tower/09j/clean.mkv",
+   "duration_s": 6.0,
+   "size": [
+    2560,
+    1440
+   ],
+   "fps": "60/1",
+   "look": "clean",
+   "has_sound": true,
+   "codec": "HEVC NVENC constqp 14 (master), yuv420p BT.709, FLAC 48 kHz game sound",
+   "event": null,
+   "demo": "oly-rjlong-a.dm_91",
+   "demo_range_s": [
+    2.5,
+    8.5
+   ],
+   "demo_path": "/home/j0n3/showcase/olympics/home/baseq3/demos/oly-rjlong-a.dm_91",
+   "camera": [
+    "dc move 2 9 -6200,6300,2500 -5000,6600,3200 75 smooth",
+    "dc look 2 9 -3232,10000,500"
+   ],
+   "extra_cvars": {
+    "cg_draw2D": "0",
+    "cg_drawGun": "0",
+    "cg_railTrailTime": "1500"
+   },
+   "timed": [],
+   "what": "wide of the tower and rocket field plot",
+   "moments": [
+    {
+     "t": 3.83,
+     "what": "phase: practice (rjlong)"
+    },
+    {
+     "t": 3.83,
+     "what": "announcer 'Practice round.'"
+    }
+   ],
+   "flaws": [],
+   "poster_s": 3.0,
+   "proxy": "/home/j0n3/showcase/review/olympics/proxies/09j.mp4",
+   "sheet": "/home/j0n3/showcase/review/olympics/sheets/09j.jpg",
+   "proxy_url": "http://titan.local:8765/olympics/proxies/09j.mp4",
+   "take_name": "clean.mkv",
+   "review_take_id": "09j",
+   "sheet_url": "http://titan.local:8765/olympics/sheets/09j.jpg",
+   "build_commit": "d99743d9793e6abe9de339580cd20ac13e553297",
+   "build_dirty": [],
+   "render_wall_s": 4.6,
+   "bytes": 192922459,
+   "take_json": "/mnt/500ssd/showcase/olympics/takes/09-tower/09j/clean.json"
+  },
+  {
+   "id": "10a",
+   "path": "/mnt/500ssd/showcase/olympics/takes/10-aim/10a/hud-zn.mkv",
+   "duration_s": 14.2,
+   "size": [
+    2560,
+    1440
+   ],
+   "fps": "60/1",
+   "look": "hud",
+   "has_sound": true,
+   "codec": "HEVC NVENC constqp 14 (master), yuv420p BT.709, FLAC 48 kHz game sound",
+   "event": "flickrail",
+   "demo": "oly-flickrail-b.dm_91",
+   "demo_range_s": [
+    14.6,
+    28.8
+   ],
+   "demo_path": "/home/j0n3/showcase/olympics/home/baseq3/demos/oly-flickrail-b.dm_91",
+   "camera": [
+    "(none: the demo's own first-person view of the followed bot)"
+   ],
+   "extra_cvars": {
+    "cg_draw2D": "1",
+    "cg_drawGun": "0",
+    "cg_gauntletFx": "0",
+    "cg_railTrailTime": "1500",
+    "r_znear": "48"
+   },
+   "timed": [],
+   "what": "flick rail POV: 10 targets round the bay, mark 13.875 s at 28.46",
+   "moments": [
+    {
+     "t": 0.0,
+     "what": "GO banner tail; first target ~0.9 s"
+    },
+    {
+     "t": 13.84,
+     "what": "server: mark flickrail 13875 by Sarge (log time, the result shows on screen a moment later)"
+    },
+    {
+     "t": 13.85,
+     "what": "result 13.875 s on screen"
+    }
+   ],
+   "flaws": [
+    "r_znear 48 (near clip plane 1.5 m) hides the start flag the bot stands inside (and, in 01, the other bots occupying the same spot); side effect: no gun model in this POV",
+    "preset ultra's ambient particles show as floating specks / soft out-of-focus discs near the camera"
+   ],
+   "poster_s": 7.1,
+   "proxy": "/home/j0n3/showcase/review/olympics/proxies/10a.mp4",
+   "sheet": "/home/j0n3/showcase/review/olympics/sheets/10a.jpg",
+   "proxy_url": "http://titan.local:8765/olympics/proxies/10a.mp4",
+   "take_name": "hud-zn.mkv",
+   "review_take_id": "10a-zn",
+   "sheet_url": "http://titan.local:8765/olympics/sheets/10a.jpg",
+   "build_commit": "d99743d9793e6abe9de339580cd20ac13e553297",
+   "build_dirty": [],
+   "render_wall_s": 9.35,
+   "bytes": 368109639,
+   "take_json": "/mnt/500ssd/showcase/olympics/takes/10-aim/10a/hud-zn.json"
+  },
+  {
+   "id": "10b",
+   "path": "/mnt/500ssd/showcase/olympics/takes/10-aim/10b/hud.mkv",
+   "duration_s": 11.4,
+   "size": [
+    2560,
+    1440
+   ],
+   "fps": "60/1",
+   "look": "hud",
+   "has_sound": true,
+   "codec": "HEVC NVENC constqp 14 (master), yuv420p BT.709, FLAC 48 kHz game sound",
+   "event": "lgtrack",
+   "demo": "oly-lgtrack-b.dm_91",
+   "demo_range_s": [
+    13.6,
+    25.0
+   ],
+   "demo_path": "/home/j0n3/showcase/olympics/home/baseq3/demos/oly-lgtrack-b.dm_91",
+   "camera": [
+    "(none: the demo's own first-person view of the followed bot)"
+   ],
+   "extra_cvars": {
+    "cg_draw2D": "1",
+    "cg_drawGun": "0",
+    "cg_gauntletFx": "0",
+    "cg_railTrailTime": "1500",
+    "r_znear": "48"
+   },
+   "timed": [],
+   "what": "LG tracking POV: beam on the moving target, mark 96.5 % at 24.55",
+   "moments": [
+    {
+     "t": 10.9,
+     "what": "result 96.5 % (193 of 200 cells)"
+    },
+    {
+     "t": 10.95,
+     "what": "server: mark lgtrack 96500 by Sarge (log time, the result shows on screen a moment later)"
+    }
+   ],
+   "flaws": [
+    "r_znear 48 (near clip plane 1.5 m) hides the start flag the bot stands inside (and, in 01, the other bots occupying the same spot); side effect: no gun model in this POV",
+    "preset ultra's ambient particles show as floating specks / soft out-of-focus discs near the camera",
+    "the LG beam starts at the (hidden) gun: what reads is the hit sparks on the target"
+   ],
+   "poster_s": 5.7,
+   "proxy": "/home/j0n3/showcase/review/olympics/proxies/10b.mp4",
+   "sheet": "/home/j0n3/showcase/review/olympics/sheets/10b.jpg",
+   "proxy_url": "http://titan.local:8765/olympics/proxies/10b.mp4",
+   "take_name": "hud.mkv",
+   "review_take_id": "10b",
+   "sheet_url": "http://titan.local:8765/olympics/sheets/10b.jpg",
+   "build_commit": "d99743d9793e6abe9de339580cd20ac13e553297",
+   "build_dirty": [],
+   "render_wall_s": 7.86,
+   "bytes": 315540468,
+   "take_json": "/mnt/500ssd/showcase/olympics/takes/10-aim/10b/hud.json"
+  },
+  {
+   "id": "10c",
+   "path": "/mnt/500ssd/showcase/olympics/takes/10-aim/10c/hud.mkv",
+   "duration_s": 18.4,
+   "size": [
+    2560,
+    1440
+   ],
+   "fps": "60/1",
+   "look": "hud",
+   "has_sound": true,
+   "codec": "HEVC NVENC constqp 14 (master), yuv420p BT.709, FLAC 48 kHz game sound",
+   "event": "raildist",
+   "demo": "oly-raildist-b.dm_91",
+   "demo_range_s": [
+    13.4,
+    31.8
+   ],
+   "demo_path": "/home/j0n3/showcase/olympics/home/baseq3/demos/oly-raildist-b.dm_91",
+   "camera": [
+    "(none: the demo's own first-person view of the followed bot)"
+   ],
+   "extra_cvars": {
+    "cg_draw2D": "1",
+    "cg_drawGun": "0",
+    "cg_gauntletFx": "0",
+    "cg_railTrailTime": "1500",
+    "r_znear": "48"
+   },
+   "timed": [],
+   "what": "long range rail POV: 24 m to 200 m, mark 200 m (all 12) at 31.42",
+   "moments": [
+    {
+     "t": 18.0,
+     "what": "result 200 m (every target)"
+    },
+    {
+     "t": 18.02,
+     "what": "server: mark raildist 200000 by Sarge (log time, the result shows on screen a moment later)"
+    }
+   ],
+   "flaws": [
+    "r_znear 48 (near clip plane 1.5 m) hides the start flag the bot stands inside (and, in 01, the other bots occupying the same spot); side effect: no gun model in this POV",
+    "the far targets are tiny at 2560x1440 (true to the event)"
+   ],
+   "poster_s": 9.2,
+   "proxy": "/home/j0n3/showcase/review/olympics/proxies/10c.mp4",
+   "sheet": "/home/j0n3/showcase/review/olympics/sheets/10c.jpg",
+   "proxy_url": "http://titan.local:8765/olympics/proxies/10c.mp4",
+   "take_name": "hud.mkv",
+   "review_take_id": "10c",
+   "sheet_url": "http://titan.local:8765/olympics/sheets/10c.jpg",
+   "build_commit": "d99743d9793e6abe9de339580cd20ac13e553297",
+   "build_dirty": [],
+   "render_wall_s": 11.85,
+   "bytes": 409418645,
+   "take_json": "/mnt/500ssd/showcase/olympics/takes/10-aim/10c/hud.json"
+  },
+  {
+   "id": "10d",
+   "path": "/mnt/500ssd/showcase/olympics/takes/10-aim/10d/hud.mkv",
+   "duration_s": 20.0,
+   "size": [
+    2560,
+    1440
+   ],
+   "fps": "60/1",
+   "look": "hud",
+   "has_sound": true,
+   "codec": "HEVC NVENC constqp 14 (master), yuv420p BT.709, FLAC 48 kHz game sound",
+   "event": "runrail",
+   "demo": "oly-runrail-b.dm_91",
+   "demo_range_s": [
+    13.6,
+    33.6
+   ],
+   "demo_path": "/home/j0n3/showcase/olympics/home/baseq3/demos/oly-runrail-b.dm_91",
+   "camera": [
+    "(none: the demo's own first-person view of the followed bot)"
+   ],
+   "extra_cvars": {
+    "cg_draw2D": "1",
+    "cg_drawGun": "1",
+    "cg_gauntletFx": "0",
+    "cg_railTrailTime": "1500"
+   },
+   "timed": [],
+   "what": "run and rail POV, 200 m lane, glass cases shot from behind; mark 32.029 s at 33.08",
+   "moments": [
+    {
+     "t": 2.0,
+     "what": "glass case passes close on the left"
+    },
+    {
+     "t": 6.0,
+     "what": "looks back/sideways at the targets it passed (approximate, ~6-8 s)"
+    },
+    {
+     "t": 13.0,
+     "what": "glass case with its target"
+    },
+    {
+     "t": 19.5,
+     "what": "result 32.029 s (4 left, +12 s)"
+    },
+    {
+     "t": 19.5,
+     "what": "server: mark runrail 32029 by Sarge (log time, the result shows on screen a moment later)"
+    }
+   ],
+   "flaws": [
+    "the turn-round moments are approximate (located on 1 fps frames)"
+   ],
+   "poster_s": 10.0,
+   "proxy": "/home/j0n3/showcase/review/olympics/proxies/10d.mp4",
+   "sheet": "/home/j0n3/showcase/review/olympics/sheets/10d.jpg",
+   "proxy_url": "http://titan.local:8765/olympics/proxies/10d.mp4",
+   "take_name": "hud.mkv",
+   "review_take_id": "10d",
+   "sheet_url": "http://titan.local:8765/olympics/sheets/10d.jpg",
+   "build_commit": "d99743d9793e6abe9de339580cd20ac13e553297",
+   "build_dirty": [],
+   "render_wall_s": 13.36,
+   "bytes": 514972795,
+   "take_json": "/mnt/500ssd/showcase/olympics/takes/10-aim/10d/hud.json"
+  },
+  {
+   "id": "10e",
+   "path": "/mnt/500ssd/showcase/olympics/takes/10-aim/10e/clean.mkv",
+   "duration_s": 10.0,
+   "size": [
+    2560,
+    1440
+   ],
+   "fps": "60/1",
+   "look": "clean",
+   "has_sound": true,
+   "codec": "HEVC NVENC constqp 14 (master), yuv420p BT.709, FLAC 48 kHz game sound",
+   "event": "runrail",
+   "demo": "oly-runrail-b.dm_91",
+   "demo_range_s": [
+    14.0,
+    24.0
+   ],
+   "demo_path": "/home/j0n3/showcase/olympics/home/baseq3/demos/oly-runrail-b.dm_91",
+   "camera": [
+    "dc chase 13 34 pov 150 60 40 75 4"
+   ],
+   "extra_cvars": {
+    "cg_draw2D": "0",
+    "cg_drawGun": "0",
+    "cg_railTrailTime": "1500"
+   },
+   "timed": [],
+   "what": "run and rail third person, chase",
+   "moments": [],
+   "flaws": [
+    "after ~5.7 s the chase swings over the bot as it turns: use 0-5.7 s"
+   ],
+   "poster_s": 5.0,
+   "proxy": "/home/j0n3/showcase/review/olympics/proxies/10e.mp4",
+   "sheet": "/home/j0n3/showcase/review/olympics/sheets/10e.jpg",
+   "proxy_url": "http://titan.local:8765/olympics/proxies/10e.mp4",
+   "take_name": "clean.mkv",
+   "review_take_id": "10e",
+   "sheet_url": "http://titan.local:8765/olympics/sheets/10e.jpg",
+   "build_commit": "d99743d9793e6abe9de339580cd20ac13e553297",
+   "build_dirty": [],
+   "render_wall_s": 8.35,
+   "bytes": 292093859,
+   "take_json": "/mnt/500ssd/showcase/olympics/takes/10-aim/10e/clean.json"
+  },
+  {
+   "id": "10f",
+   "path": "/mnt/500ssd/showcase/olympics/takes/10-aim/10f/hud.mkv",
+   "duration_s": 11.0,
+   "size": [
+    2560,
+    1440
+   ],
+   "fps": "60/1",
+   "look": "hud",
+   "has_sound": true,
+   "codec": "HEVC NVENC constqp 14 (master), yuv420p BT.709, FLAC 48 kHz game sound",
+   "event": "skeet",
+   "demo": "oly-skeet-b.dm_91",
+   "demo_range_s": [
+    14.3,
+    25.3
+   ],
+   "demo_path": "/home/j0n3/showcase/olympics/home/baseq3/demos/oly-skeet-b.dm_91",
+   "camera": [
+    "(none: the demo's own first-person view of the followed bot)"
+   ],
+   "extra_cvars": {
+    "cg_draw2D": "1",
+    "cg_drawGun": "0",
+    "cg_gauntletFx": "0",
+    "cg_railTrailTime": "1500",
+    "r_znear": "48"
+   },
+   "timed": [],
+   "what": "skeet POV, 20/20 (mark at 63.42)",
+   "moments": [],
+   "flaws": [
+    "r_znear 48 (near clip plane 1.5 m) hides the start flag the bot stands inside (and, in 01, the other bots occupying the same spot); side effect: no gun model in this POV",
+    "preset ultra's ambient particles show as floating specks / soft out-of-focus discs near the camera"
+   ],
+   "poster_s": 5.5,
+   "proxy": "/home/j0n3/showcase/review/olympics/proxies/10f.mp4",
+   "sheet": "/home/j0n3/showcase/review/olympics/sheets/10f.jpg",
+   "proxy_url": "http://titan.local:8765/olympics/proxies/10f.mp4",
+   "take_name": "hud.mkv",
+   "review_take_id": "10f",
+   "sheet_url": "http://titan.local:8765/olympics/sheets/10f.jpg",
+   "build_commit": "d99743d9793e6abe9de339580cd20ac13e553297",
+   "build_dirty": [],
+   "render_wall_s": 7.61,
+   "bytes": 287374337,
+   "take_json": "/mnt/500ssd/showcase/olympics/takes/10-aim/10f/hud.json"
+  },
+  {
+   "id": "10g",
+   "path": "/mnt/500ssd/showcase/olympics/takes/10-aim/10g/clean.mkv",
+   "duration_s": 7.0,
+   "size": [
+    2560,
+    1440
+   ],
+   "fps": "60/1",
+   "look": "clean",
+   "has_sound": true,
+   "codec": "HEVC NVENC constqp 14 (master), yuv420p BT.709, FLAC 48 kHz game sound",
+   "event": "skeet",
+   "demo": "oly-skeet-b.dm_91",
+   "demo_range_s": [
+    30.0,
+    37.0
+   ],
+   "demo_path": "/home/j0n3/showcase/olympics/home/baseq3/demos/oly-skeet-b.dm_91",
+   "camera": [
+    "dc fixed 29 38 -5728 11420 230 82 6,90,0"
+   ],
+   "extra_cvars": {
+    "cg_draw2D": "0",
+    "cg_drawGun": "0",
+    "cg_railTrailTime": "1500"
+   },
+   "timed": [],
+   "what": "skeet wide behind the shooter, two houses",
+   "moments": [],
+   "flaws": [
+    "the two houses read as the dark walls at left; plates are small"
+   ],
+   "poster_s": 3.5,
+   "proxy": "/home/j0n3/showcase/review/olympics/proxies/10g.mp4",
+   "sheet": "/home/j0n3/showcase/review/olympics/sheets/10g.jpg",
+   "proxy_url": "http://titan.local:8765/olympics/proxies/10g.mp4",
+   "take_name": "clean.mkv",
+   "review_take_id": "10g",
+   "sheet_url": "http://titan.local:8765/olympics/sheets/10g.jpg",
+   "build_commit": "d99743d9793e6abe9de339580cd20ac13e553297",
+   "build_dirty": [],
+   "render_wall_s": 5.36,
+   "bytes": 257505178,
+   "take_json": "/mnt/500ssd/showcase/olympics/takes/10-aim/10g/clean.json"
+  },
+  {
+   "id": "10h",
+   "path": "/mnt/500ssd/showcase/olympics/takes/10-aim/10h/clean.mkv",
+   "duration_s": 10.0,
+   "size": [
+    2560,
+    1440
+   ],
+   "fps": "60/1",
+   "look": "clean",
+   "has_sound": true,
+   "codec": "HEVC NVENC constqp 14 (master), yuv420p BT.709, FLAC 48 kHz game sound",
+   "event": "flyingtarget",
+   "demo": "oly-flyingtarget-b.dm_91",
+   "demo_range_s": [
+    20.0,
+    30.0
+   ],
+   "demo_path": "/home/j0n3/showcase/olympics/home/baseq3/demos/oly-flyingtarget-b.dm_91",
+   "camera": [
+    "dc fixed 19 31 -5900 12560 140 85 -14,82,0"
+   ],
+   "extra_cvars": {
+    "cg_draw2D": "0",
+    "cg_drawGun": "0",
+    "cg_railTrailTime": "1500"
+   },
+   "timed": [],
+   "what": "flying target wide, rockets at it; 17 hits",
+   "moments": [
+    {
+     "t": 7.1,
+     "what": "rocket bursts on the flying target (a hit)"
+    }
+   ],
+   "flaws": [
+    "the shooter is small at the bottom edge"
+   ],
+   "poster_s": 5.0,
+   "proxy": "/home/j0n3/showcase/review/olympics/proxies/10h.mp4",
+   "sheet": "/home/j0n3/showcase/review/olympics/sheets/10h.jpg",
+   "proxy_url": "http://titan.local:8765/olympics/proxies/10h.mp4",
+   "take_name": "clean.mkv",
+   "review_take_id": "10h",
+   "sheet_url": "http://titan.local:8765/olympics/sheets/10h.jpg",
+   "build_commit": "d99743d9793e6abe9de339580cd20ac13e553297",
+   "build_dirty": [],
+   "render_wall_s": 6.85,
+   "bytes": 339521307,
+   "take_json": "/mnt/500ssd/showcase/olympics/takes/10-aim/10h/clean.json"
+  },
+  {
+   "id": "10i",
+   "path": "/mnt/500ssd/showcase/olympics/takes/10-aim/10i/clean-v2.mkv",
+   "duration_s": 6.0,
+   "size": [
+    2560,
+    1440
+   ],
+   "fps": "60/1",
+   "look": "clean",
+   "has_sound": true,
+   "codec": "HEVC NVENC constqp 14 (master), yuv420p BT.709, FLAC 48 kHz game sound",
+   "event": "rocketmove",
+   "demo": "oly-skeet-b.dm_91",
+   "demo_range_s": [
+    40.0,
+    46.0
+   ],
+   "demo_path": "/home/j0n3/showcase/olympics/home/baseq3/demos/oly-skeet-b.dm_91",
+   "camera": [
+    "dc move 39 47 -6300,9000,760 -5200,9100,800 70 smooth",
+    "dc look 39 47 -5728,10800,0"
+   ],
+   "extra_cvars": {
+    "cg_draw2D": "0",
+    "cg_drawGun": "0",
+    "cg_railTrailTime": "1500"
+   },
+   "timed": [],
+   "what": "rocketmove venue (no bot pilot: venue only)",
+   "moments": [],
+   "flaws": [
+    "venue only (rocketmove: bots stand still)"
+   ],
+   "poster_s": 3.0,
+   "proxy": "/home/j0n3/showcase/review/olympics/proxies/10i.mp4",
+   "sheet": "/home/j0n3/showcase/review/olympics/sheets/10i.jpg",
+   "proxy_url": "http://titan.local:8765/olympics/proxies/10i.mp4",
+   "take_name": "clean-v2.mkv",
+   "review_take_id": "10i-v2",
+   "sheet_url": "http://titan.local:8765/olympics/sheets/10i.jpg",
+   "build_commit": "d99743d9793e6abe9de339580cd20ac13e553297",
+   "build_dirty": [],
+   "render_wall_s": 4.85,
+   "bytes": 214592156,
+   "take_json": "/mnt/500ssd/showcase/olympics/takes/10-aim/10i/clean-v2.json"
+  },
+  {
+   "id": "10j",
+   "path": "/mnt/500ssd/showcase/olympics/takes/10-aim/10j/clean.mkv",
+   "duration_s": 7.0,
+   "size": [
+    2560,
+    1440
+   ],
+   "fps": "60/1",
+   "look": "clean",
+   "has_sound": true,
+   "codec": "HEVC NVENC constqp 14 (master), yuv420p BT.709, FLAC 48 kHz game sound",
+   "event": null,
+   "demo": "oly-skeet-b.dm_91",
+   "demo_range_s": [
+    47.0,
+    54.0
+   ],
+   "demo_path": "/home/j0n3/showcase/olympics/home/baseq3/demos/oly-skeet-b.dm_91",
+   "camera": [
+    "dc move 46 55 -6464,5900,3000 -6464,8600,3500 75 smooth 42,90,0"
+   ],
+   "extra_cvars": {
+    "cg_draw2D": "0",
+    "cg_drawGun": "0",
+    "cg_railTrailTime": "1500"
+   },
+   "timed": [],
+   "what": "range aerial",
+   "moments": [],
+   "flaws": [],
+   "poster_s": 3.5,
+   "proxy": "/home/j0n3/showcase/review/olympics/proxies/10j.mp4",
+   "sheet": "/home/j0n3/showcase/review/olympics/sheets/10j.jpg",
+   "proxy_url": "http://titan.local:8765/olympics/proxies/10j.mp4",
+   "take_name": "clean.mkv",
+   "review_take_id": "10j",
+   "sheet_url": "http://titan.local:8765/olympics/sheets/10j.jpg",
+   "build_commit": "d99743d9793e6abe9de339580cd20ac13e553297",
+   "build_dirty": [],
+   "render_wall_s": 5.11,
+   "bytes": 236463860,
+   "take_json": "/mnt/500ssd/showcase/olympics/takes/10-aim/10j/clean.json"
+  },
+  {
+   "id": "11a",
+   "path": "/mnt/500ssd/showcase/olympics/takes/11-slide/11a/clean.mkv",
+   "duration_s": 10.0,
+   "size": [
+    2560,
+    1440
+   ],
+   "fps": "60/1",
+   "look": "clean",
+   "has_sound": true,
+   "codec": "HEVC NVENC constqp 14 (master), yuv420p BT.709, FLAC 48 kHz game sound",
+   "event": "slidelap",
+   "demo": "oly-slidelap-b.dm_91",
+   "demo_range_s": [
+    16.0,
+    26.0
+   ],
+   "demo_path": "/home/j0n3/showcase/olympics/home/baseq3/demos/oly-slidelap-b.dm_91",
+   "camera": [
+    "dc chase 15 27 pov 260 90 0 82 6"
+   ],
+   "extra_cvars": {
+    "cg_draw2D": "0",
+    "cg_drawGun": "0",
+    "cg_railTrailTime": "1500"
+   },
+   "timed": [],
+   "what": "slide lap chase into the banked east bend (35.941 s)",
+   "moments": [],
+   "flaws": [],
+   "poster_s": 5.0,
+   "proxy": "/home/j0n3/showcase/review/olympics/proxies/11a.mp4",
+   "sheet": "/home/j0n3/showcase/review/olympics/sheets/11a.jpg",
+   "proxy_url": "http://titan.local:8765/olympics/proxies/11a.mp4",
+   "take_name": "clean.mkv",
+   "review_take_id": "11a",
+   "sheet_url": "http://titan.local:8765/olympics/sheets/11a.jpg",
+   "build_commit": "d99743d9793e6abe9de339580cd20ac13e553297",
+   "build_dirty": [],
+   "render_wall_s": 7.11,
+   "bytes": 270922911,
+   "take_json": "/mnt/500ssd/showcase/olympics/takes/11-slide/11a/clean.json"
+  },
+  {
+   "id": "11b",
+   "path": "/mnt/500ssd/showcase/olympics/takes/11-slide/11b/clean-v3.mkv",
+   "duration_s": 10.0,
+   "size": [
+    2560,
+    1440
+   ],
+   "fps": "60/1",
+   "look": "clean",
+   "has_sound": true,
+   "codec": "HEVC NVENC constqp 14 (master), yuv420p BT.709, FLAC 48 kHz game sound",
+   "event": "slidelap",
+   "demo": "oly-iceline-a.dm_91",
+   "demo_range_s": [
+    44.0,
+    54.0
+   ],
+   "demo_path": "/home/j0n3/showcase/olympics/home/baseq3/demos/oly-iceline-a.dm_91",
+   "camera": [
+    "dc key 44 -2600 -5120 2500 50 0 0 75",
+    "dc key 49 2000 -5120 2600 50 5 0 75",
+    "dc key 54 6300 -3500 2700 50 50 0 75"
+   ],
+   "extra_cvars": {
+    "cg_draw2D": "0",
+    "cg_drawGun": "0",
+    "cg_railTrailTime": "1500"
+   },
+   "timed": [],
+   "what": "high drone over the slide lap round the south-east of the stadium",
+   "moments": [],
+   "flaws": [
+    "the map edge (grass cut by the sky wall) shows on the right",
+    "a floodlight tower crosses the frame at ~7-9 s"
+   ],
+   "poster_s": 5.0,
+   "proxy": "/home/j0n3/showcase/review/olympics/proxies/11b.mp4",
+   "sheet": "/home/j0n3/showcase/review/olympics/sheets/11b.jpg",
+   "proxy_url": "http://titan.local:8765/olympics/proxies/11b.mp4",
+   "take_name": "clean-v3.mkv",
+   "review_take_id": "11b-v3",
+   "sheet_url": "http://titan.local:8765/olympics/sheets/11b.jpg",
+   "build_commit": "d99743d9793e6abe9de339580cd20ac13e553297",
+   "build_dirty": [],
+   "render_wall_s": 7.11,
+   "bytes": 364582899,
+   "take_json": "/mnt/500ssd/showcase/olympics/takes/11-slide/11b/clean-v3.json"
+  },
+  {
+   "id": "12a",
+   "path": "/mnt/500ssd/showcase/olympics/takes/12-tunnel/12a/clean-v2.mkv",
+   "duration_s": 8.0,
+   "size": [
+    2560,
+    1440
+   ],
+   "fps": "60/1",
+   "look": "clean",
+   "has_sound": true,
+   "codec": "HEVC NVENC constqp 14 (master), yuv420p BT.709, FLAC 48 kHz game sound",
+   "event": "tunnelplasma",
+   "demo": "oly-tunnelplasma-b.dm_91",
+   "demo_range_s": [
+    24.5,
+    32.5
+   ],
+   "demo_path": "/home/j0n3/showcase/olympics/home/baseq3/demos/oly-tunnelplasma-b.dm_91",
+   "camera": [
+    "dc fixed 24 33 7350 -1850 -1170 60",
+    "dc look 24 33 pov"
+   ],
+   "extra_cvars": {
+    "cg_draw2D": "0",
+    "cg_drawGun": "0",
+    "cg_railTrailTime": "1500"
+   },
+   "timed": [],
+   "what": "plasma tunnel race: the bot (running backwards, firing at its feet) climbs the 4 m step at the east bend, 26.9-28.6 demo (51.628 s lap)",
+   "moments": [
+    {
+     "t": 2.4,
+     "what": "plasma climb up the striped 4 m step face"
+    }
+   ],
+   "flaws": [
+    "the bot runs backwards (it fires at its feet to push itself), as its pilot does"
+   ],
+   "poster_s": 4.0,
+   "proxy": "/home/j0n3/showcase/review/olympics/proxies/12a.mp4",
+   "sheet": "/home/j0n3/showcase/review/olympics/sheets/12a.jpg",
+   "proxy_url": "http://titan.local:8765/olympics/proxies/12a.mp4",
+   "take_name": "clean-v2.mkv",
+   "review_take_id": "12a-v2",
+   "sheet_url": "http://titan.local:8765/olympics/sheets/12a.jpg",
+   "build_commit": "d99743d9793e6abe9de339580cd20ac13e553297",
+   "build_dirty": [],
+   "render_wall_s": 6.1,
+   "bytes": 420045985,
+   "take_json": "/mnt/500ssd/showcase/olympics/takes/12-tunnel/12a/clean-v2.json"
+  },
+  {
+   "id": "12b",
+   "path": "/mnt/500ssd/showcase/olympics/takes/12-tunnel/12b/clean.mkv",
+   "duration_s": 8.0,
+   "size": [
+    2560,
+    1440
+   ],
+   "fps": "60/1",
+   "look": "clean",
+   "has_sound": true,
+   "codec": "HEVC NVENC constqp 14 (master), yuv420p BT.709, FLAC 48 kHz game sound",
+   "event": "tunnelrocket",
+   "demo": "oly-tunnelrocket-a.dm_91",
+   "demo_range_s": [
+    15.0,
+    23.0
+   ],
+   "demo_path": "/home/j0n3/showcase/olympics/home/baseq3/demos/oly-tunnelrocket-a.dm_91",
+   "camera": [
+    "dc ride 14 24 pov 200 60 0 82"
+   ],
+   "extra_cvars": {
+    "cg_draw2D": "0",
+    "cg_drawGun": "0",
+    "cg_railTrailTime": "1500"
+   },
+   "timed": [],
+   "what": "rocket tunnel race, ride cam (bot 41.0 s)",
+   "moments": [],
+   "flaws": [],
+   "poster_s": 4.0,
+   "proxy": "/home/j0n3/showcase/review/olympics/proxies/12b.mp4",
+   "sheet": "/home/j0n3/showcase/review/olympics/sheets/12b.jpg",
+   "proxy_url": "http://titan.local:8765/olympics/proxies/12b.mp4",
+   "take_name": "clean.mkv",
+   "review_take_id": "12b",
+   "sheet_url": "http://titan.local:8765/olympics/sheets/12b.jpg",
+   "build_commit": "d99743d9793e6abe9de339580cd20ac13e553297",
+   "build_dirty": [],
+   "render_wall_s": 6.34,
+   "bytes": 525594553,
+   "take_json": "/mnt/500ssd/showcase/olympics/takes/12-tunnel/12b/clean.json"
+  },
+  {
+   "id": "12c",
+   "path": "/mnt/500ssd/showcase/olympics/takes/12-tunnel/12c/clean.mkv",
+   "duration_s": 8.0,
+   "size": [
+    2560,
+    1440
+   ],
+   "fps": "60/1",
+   "look": "clean",
+   "has_sound": true,
+   "codec": "HEVC NVENC constqp 14 (master), yuv420p BT.709, FLAC 48 kHz game sound",
+   "event": "tunnelbfg",
+   "demo": "oly-tunnelbfg-a.dm_91",
+   "demo_range_s": [
+    15.0,
+    23.0
+   ],
+   "demo_path": "/home/j0n3/showcase/olympics/home/baseq3/demos/oly-tunnelbfg-a.dm_91",
+   "camera": [
+    "dc chase 14 24 pov 240 80 0 80 5"
+   ],
+   "extra_cvars": {
+    "cg_draw2D": "0",
+    "cg_drawGun": "0",
+    "cg_railTrailTime": "1500"
+   },
+   "timed": [],
+   "what": "BFG tunnel race, chase (bot ~44 s)",
+   "moments": [],
+   "flaws": [
+    "the bot is small when it BFG-jumps away from the chase"
+   ],
+   "poster_s": 4.0,
+   "proxy": "/home/j0n3/showcase/review/olympics/proxies/12c.mp4",
+   "sheet": "/home/j0n3/showcase/review/olympics/sheets/12c.jpg",
+   "proxy_url": "http://titan.local:8765/olympics/proxies/12c.mp4",
+   "take_name": "clean.mkv",
+   "review_take_id": "12c",
+   "sheet_url": "http://titan.local:8765/olympics/sheets/12c.jpg",
+   "build_commit": "d99743d9793e6abe9de339580cd20ac13e553297",
+   "build_dirty": [],
+   "render_wall_s": 6.1,
+   "bytes": 560902300,
+   "take_json": "/mnt/500ssd/showcase/olympics/takes/12-tunnel/12c/clean.json"
+  },
+  {
+   "id": "13a",
+   "path": "/mnt/500ssd/showcase/olympics/takes/13-pentathlon/13a/hud-zn.mkv",
+   "duration_s": 5.5,
+   "size": [
+    2560,
+    1440
+   ],
+   "fps": "60/1",
+   "look": "hud",
+   "has_sound": true,
+   "codec": "HEVC NVENC constqp 14 (master), yuv420p BT.709, FLAC 48 kHz game sound",
+   "event": "pentathlon",
+   "demo": "oly-pentathlon-a.dm_91",
+   "demo_range_s": [
+    1.0,
+    6.5
+   ],
+   "demo_path": "/home/j0n3/showcase/olympics/home/baseq3/demos/oly-pentathlon-a.dm_91",
+   "camera": [
+    "(none: the demo's own first-person view of the followed bot)"
+   ],
+   "extra_cvars": {
+    "cg_draw2D": "1",
+    "cg_drawGun": "0",
+    "cg_gauntletFx": "0",
+    "cg_railTrailTime": "1500",
+    "r_znear": "48"
+   },
+   "timed": [],
+   "what": "pentathlon intro banner, leg 1/5",
+   "moments": [],
+   "flaws": [
+    "r_znear 48 (near clip plane 1.5 m) hides the start flag the bot stands inside (and, in 01, the other bots occupying the same spot); side effect: no gun model in this POV",
+    "mode HUD: the rules text covers the 'Pentathlon 1/5: Long jump' phase box; use 13a2 for a legible title"
+   ],
+   "poster_s": 2.75,
+   "proxy": "/home/j0n3/showcase/review/olympics/proxies/13a.mp4",
+   "sheet": "/home/j0n3/showcase/review/olympics/sheets/13a.jpg",
+   "proxy_url": "http://titan.local:8765/olympics/proxies/13a.mp4",
+   "take_name": "hud-zn.mkv",
+   "review_take_id": "13a-zn",
+   "sheet_url": "http://titan.local:8765/olympics/sheets/13a.jpg",
+   "build_commit": "d99743d9793e6abe9de339580cd20ac13e553297",
+   "build_dirty": [],
+   "render_wall_s": 4.85,
+   "bytes": 146736683,
+   "take_json": "/mnt/500ssd/showcase/olympics/takes/13-pentathlon/13a/hud-zn.json"
+  },
+  {
+   "id": "13a2",
+   "path": "/mnt/500ssd/showcase/olympics/takes/13-pentathlon/13a2/hud.mkv",
+   "duration_s": 5.0,
+   "size": [
+    2560,
+    1440
+   ],
+   "fps": "60/1",
+   "look": "hud",
+   "has_sound": true,
+   "codec": "HEVC NVENC constqp 14 (master), yuv420p BT.709, FLAC 48 kHz game sound",
+   "event": "pentathlon",
+   "demo": "oly-pentathlon-tab.dm_91",
+   "demo_range_s": [
+    5.5,
+    10.5
+   ],
+   "demo_path": "/home/j0n3/showcase/olympics/home/baseq3/demos/oly-pentathlon-tab.dm_91",
+   "camera": [
+    "(none: the demo's own first-person view of the followed bot)"
+   ],
+   "extra_cvars": {
+    "cg_draw2D": "1",
+    "cg_drawGun": "0",
+    "cg_gauntletFx": "0",
+    "cg_railTrailTime": "1500",
+    "r_znear": "48"
+   },
+   "timed": [
+    [
+     0.0,
+     "+scores"
+    ]
+   ],
+   "what": "pentathlon intro with the TAB board titled 'Pentathlon 1/5: Long jump' (the recording client held TAB ~4-12 s)",
+   "moments": [
+    {
+     "t": 0.0,
+     "what": "TAB board titled 'Pentathlon 1/5: Long jump' with the per-leg points columns"
+    }
+   ],
+   "flaws": [
+    "r_znear 48 (near clip plane 1.5 m) hides the start flag the bot stands inside (and, in 01, the other bots occupying the same spot); side effect: no gun model in this POV"
+   ],
+   "poster_s": 2.5,
+   "proxy": "/home/j0n3/showcase/review/olympics/proxies/13a2.mp4",
+   "sheet": "/home/j0n3/showcase/review/olympics/sheets/13a2.jpg",
+   "proxy_url": "http://titan.local:8765/olympics/proxies/13a2.mp4",
+   "take_name": "hud.mkv",
+   "review_take_id": "13a2",
+   "sheet_url": "http://titan.local:8765/olympics/sheets/13a2.jpg",
+   "build_commit": "d99743d9793e6abe9de339580cd20ac13e553297",
+   "build_dirty": [],
+   "render_wall_s": 4.3,
+   "bytes": 128751924,
+   "take_json": "/mnt/500ssd/showcase/olympics/takes/13-pentathlon/13a2/hud.json"
+  },
+  {
+   "id": "14a",
+   "path": "/mnt/500ssd/showcase/olympics/takes/14-end/14a/clean-v2.mkv",
+   "duration_s": 14.0,
+   "size": [
+    2560,
+    1440
+   ],
+   "fps": "60/1",
+   "look": "clean",
+   "has_sound": true,
+   "codec": "HEVC NVENC constqp 14 (master), yuv420p BT.709, FLAC 48 kHz game sound",
+   "event": null,
+   "demo": "oly-iceline-a.dm_91",
+   "demo_range_s": [
+    30.0,
+    44.0
+   ],
+   "demo_path": "/home/j0n3/showcase/olympics/home/baseq3/demos/oly-iceline-a.dm_91",
+   "camera": [
+    "dc move 29 45 0,1500,1500 0,9800,3800 70 linear 16,270,0"
+   ],
+   "extra_cvars": {
+    "cg_draw2D": "0",
+    "cg_drawGun": "0",
+    "cg_railTrailTime": "1500"
+   },
+   "timed": [],
+   "what": "slow pull back and rise away from the stadium over the park, ending wide",
+   "moments": [],
+   "flaws": [],
+   "poster_s": 7.0,
+   "proxy": "/home/j0n3/showcase/review/olympics/proxies/14a.mp4",
+   "sheet": "/home/j0n3/showcase/review/olympics/sheets/14a.jpg",
+   "proxy_url": "http://titan.local:8765/olympics/proxies/14a.mp4",
+   "take_name": "clean-v2.mkv",
+   "review_take_id": "14a-v2",
+   "sheet_url": "http://titan.local:8765/olympics/sheets/14a.jpg",
+   "build_commit": "d99743d9793e6abe9de339580cd20ac13e553297",
+   "build_dirty": [],
+   "render_wall_s": 9.35,
+   "bytes": 499322568,
+   "take_json": "/mnt/500ssd/showcase/olympics/takes/14-end/14a/clean-v2.json"
+  }
+ ]
+}

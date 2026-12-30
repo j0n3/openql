@@ -1,0 +1,170 @@
+{
+ "demo": "oly-drop-a.dm_91",
+ "event": "drop",
+ "follow": "Sarge",
+ "segment": {
+  "demo": "oly-drop-a",
+  "event": "drop",
+  "follow": "Sarge",
+  "intro": 6,
+  "practice": 6,
+  "round": 200,
+  "podium": 6,
+  "until": {
+   "marks": 1,
+   "who": "Sarge",
+   "tail": 2.5
+  },
+  "max_active": 60
+ },
+ "cvars_set": {
+  "oly_introTime": 6,
+  "oly_practiceTime": 6,
+  "oly_roundTime": 200,
+  "oly_podiumTime": 6
+ },
+ "global_cvars": {
+  "oly_botPilot": "1",
+  "bot_nochat": "1"
+ },
+ "build": {
+  "commit": "d99743d9793e6abe9de339580cd20ac13e553297",
+  "dirty": []
+ },
+ "record_wall_t": 1612.88,
+ "demo_time_of": {
+  "intro": 0.345,
+  "practice": 6.315,
+  "active": 12.336,
+  "podium": 25.733
+ },
+ "competition_ended_by": "marks",
+ "marks": [
+  {
+   "t": 23.174,
+   "line": "GLOG  27:15 Olympics: mark drop active 8000 Sarge"
+  }
+ ],
+ "lines": [
+  {
+   "t": 0.0,
+   "line": "recording to demos/oly-drop-a.dm_91."
+  },
+  {
+   "t": 0.345,
+   "line": "GLOG  26:52 Olympics: view off tunnelbfg"
+  },
+  {
+   "t": 0.345,
+   "line": "GLOG  26:52 Olympics: intro drop (drop@oly_stadium~50baada6#r1-cpm-aceb1838)"
+  },
+  {
+   "t": 0.345,
+   "line": "GLOG  26:52 Olympics: announce next_event ev_drop"
+  },
+  {
+   "t": 0.361,
+   "line": "Controlled fall: Step down the tower, platform to platform, unhurt."
+  },
+  {
+   "t": 0.361,
+   "line": "Format: 200 seconds, as many attempts as you like; your best counts."
+  },
+  {
+   "t": 0.361,
+   "line": "PBs: Sarge none"
+  },
+  {
+   "t": 6.315,
+   "line": "GLOG  26:58 Olympics: practice drop (drop@oly_stadium~50baada6#r1-cpm-aceb1838)"
+  },
+  {
+   "t": 6.315,
+   "line": "GLOG  26:58 Olympics: announce practice"
+  },
+  {
+   "t": 9.325,
+   "line": "GLOG  27:01 Olympics: announce three"
+  },
+  {
+   "t": 10.329,
+   "line": "GLOG  27:02 Olympics: announce two"
+  },
+  {
+   "t": 11.332,
+   "line": "GLOG  27:03 Olympics: announce one"
+  },
+  {
+   "t": 12.336,
+   "line": "GLOG  27:04 Olympics: active drop (drop@oly_stadium~50baada6#r1-cpm-aceb1838)"
+  },
+  {
+   "t": 12.336,
+   "line": "GLOG  27:04 Olympics: announce go"
+  },
+  {
+   "t": 23.174,
+   "line": "GLOG  27:15 Olympics: mark drop active 8000 Sarge"
+  },
+  {
+   "t": 23.184,
+   "line": "Sarge  8 levels  (the bottom!)"
+  },
+  {
+   "t": 25.733,
+   "line": "GLOG  27:18 Olympics: results drop@oly_stadium~50baada6#r1-cpm-aceb1838, 1 players"
+  },
+  {
+   "t": 25.733,
+   "line": "GLOG  27:18 Olympics: announce results"
+  },
+  {
+   "t": 25.733,
+   "line": "GLOG  27:18 Olympics: 1 0 Sarge 8000"
+  },
+  {
+   "t": 25.733,
+   "line": "GLOG  27:18 Olympics: podium drop (drop@oly_stadium~50baada6#r1-cpm-aceb1838)"
+  },
+  {
+   "t": 25.736,
+   "line": "Olympics: results for Controlled fall (no medals: too few players)"
+  },
+  {
+   "t": 25.736,
+   "line": "   1. Sarge  8 levels  (1 attempts)  (bot)"
+  },
+  {
+   "t": 25.736,
+   "line": "PBs: Sarge none"
+  },
+  {
+   "t": 31.703,
+   "line": "GLOG  27:24 Olympics: view solo on skeet"
+  },
+  {
+   "t": 31.703,
+   "line": "GLOG  27:24 Olympics: intro skeet (skeet@oly_stadium~e42572e2#r1-cpm-aceb1838)"
+  },
+  {
+   "t": 31.703,
+   "line": "GLOG  27:24 Olympics: announce next_event ev_skeet"
+  },
+  {
+   "t": 31.712,
+   "line": "Skeet: Shoot the 20 discs thrown from the two houses."
+  },
+  {
+   "t": 31.712,
+   "line": "Format: 180 seconds, as many attempts as you like; your best counts."
+  },
+  {
+   "t": 31.712,
+   "line": "PBs: Sarge none"
+  },
+  {
+   "t": 32.324,
+   "line": "Recording finished: demos/oly-drop-a.dm_91"
+  }
+ ]
+}

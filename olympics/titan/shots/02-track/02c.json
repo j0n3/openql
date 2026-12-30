@@ -1,0 +1,26 @@
+{
+ "id": "02c",
+ "chapter": "02-track",
+ "event": "sprint",
+ "demo": "oly-sprint-a",
+ "start": 8.6,
+ "end": 19.8,
+ "look": "oly-ultra-clean",
+ "camera": [
+  "dc fixed 8 21 1760 -2208 64 28 1,180,0"
+ ],
+ "commands": [],
+ "timed": [],
+ "base_cvars": {
+  "cg_draw2D": "0",
+  "cg_drawGun": "0",
+  "cg_railTrailTime": "1500"
+ },
+ "variants": {
+  "clean": {}
+ },
+ "quality": "master",
+ "preroll": 1.0,
+ "notes": "sprint heat 1 from the finish line, telephoto: GO at 9.32 demo, finish ~19.5",
+ "build_commit": "d99743d9793e6abe9de339580cd20ac13e553297"
+}

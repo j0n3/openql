@@ -1,0 +1,30 @@
+{
+ "id": "00a",
+ "chapter": "00-opening",
+ "event": null,
+ "demo": "oly-iceline-a",
+ "start": 2.0,
+ "end": 16.0,
+ "look": "oly-ultra-clean",
+ "camera": [
+  "dc key 2 -7000 -5850 120 -6 49 0 75",
+  "dc key 5.5 -6350 -5100 800 -2 48 0 75",
+  "dc key 8.5 -5700 -4350 1750 10 47 0 75",
+  "dc key 12 -4500 -3000 2050 22 46 0 75",
+  "dc key 16 -3300 -1650 2400 32 44 0 75"
+ ],
+ "commands": [],
+ "timed": [],
+ "base_cvars": {
+  "cg_draw2D": "0",
+  "cg_drawGun": "0",
+  "cg_railTrailTime": "1500"
+ },
+ "variants": {
+  "clean": {}
+ },
+ "quality": "master",
+ "preroll": 1.0,
+ "notes": "drone approach low over the grass from the SW corner, rising over the roof to the bowl",
+ "build_commit": "d99743d9793e6abe9de339580cd20ac13e553297"
+}

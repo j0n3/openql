@@ -1,0 +1,366 @@
+{
+ "demo": "oly-relay-a.dm_91",
+ "event": "relay",
+ "follow": "Sarge",
+ "segment": {
+  "demo": "oly-relay-a",
+  "event": "relay",
+  "follow": "Sarge",
+  "intro": 6,
+  "practice": 6,
+  "round": 200,
+  "podium": 6,
+  "until": {
+   "marks": 1,
+   "who": "Sarge",
+   "tail": 2.5
+  },
+  "max_active": 70
+ },
+ "cvars_set": {
+  "oly_introTime": 6,
+  "oly_practiceTime": 6,
+  "oly_roundTime": 200,
+  "oly_podiumTime": 6
+ },
+ "global_cvars": {
+  "oly_botPilot": "1",
+  "bot_nochat": "1"
+ },
+ "build": {
+  "commit": "d99743d9793e6abe9de339580cd20ac13e553297",
+  "dirty": []
+ },
+ "record_wall_t": 3178.168,
+ "demo_time_of": {
+  "intro": 0.352,
+  "practice": 6.319,
+  "active": 12.337,
+  "podium": 45.944
+ },
+ "competition_ended_by": "marks",
+ "marks": [
+  {
+   "t": 0.352,
+   "line": "GLOG  52:57 Olympics: intro relay (relay@oly_stadium~bda2deea#r1-cpm-aceb1838)"
+  },
+  {
+   "t": 0.352,
+   "line": "GLOG  52:57 Olympics: announce next_event ev_relay"
+  },
+  {
+   "t": 0.352,
+   "line": "GLOG  52:57 Olympics: team relay 1 Sarge, Keel, Slash"
+  },
+  {
+   "t": 0.352,
+   "line": "GLOG  52:57 Olympics: team relay 2 Grunt, Doom, Anarki"
+  },
+  {
+   "t": 6.319,
+   "line": "GLOG  53:03 Olympics: practice relay (relay@oly_stadium~bda2deea#r1-cpm-aceb1838)"
+  },
+  {
+   "t": 6.319,
+   "line": "GLOG  53:03 Olympics: announce practice"
+  },
+  {
+   "t": 9.328,
+   "line": "GLOG  53:06 Olympics: announce three"
+  },
+  {
+   "t": 10.331,
+   "line": "GLOG  53:07 Olympics: announce two"
+  },
+  {
+   "t": 11.334,
+   "line": "GLOG  53:08 Olympics: announce one"
+  },
+  {
+   "t": 12.337,
+   "line": "GLOG  53:09 Olympics: active relay (relay@oly_stadium~bda2deea#r1-cpm-aceb1838)"
+  },
+  {
+   "t": 12.337,
+   "line": "GLOG  53:09 Olympics: announce go"
+  },
+  {
+   "t": 43.379,
+   "line": "GLOG  53:41 Olympics: mark relay active 30375 Sarge"
+  },
+  {
+   "t": 43.379,
+   "line": "GLOG  53:41 Olympics: mark relay active 30375 Keel"
+  },
+  {
+   "t": 43.429,
+   "line": "GLOG  53:41 Olympics: mark relay active 30375 Slash"
+  },
+  {
+   "t": 43.429,
+   "line": "GLOG  53:41 Olympics: mark relay active 30380 Grunt"
+  },
+  {
+   "t": 43.437,
+   "line": "GLOG  53:41 Olympics: mark relay active 30380 Doom"
+  },
+  {
+   "t": 43.437,
+   "line": "GLOG  53:41 Olympics: mark relay active 30380 Anarki"
+  },
+  {
+   "t": 45.944,
+   "line": "GLOG  53:43 Olympics: results relay@oly_stadium~bda2deea#r1-cpm-aceb1838, 6 players"
+  },
+  {
+   "t": 45.944,
+   "line": "GLOG  53:43 Olympics: announce results"
+  },
+  {
+   "t": 45.944,
+   "line": "GLOG  53:43 Olympics: 1 0 Sarge 30375"
+  },
+  {
+   "t": 45.944,
+   "line": "GLOG  53:43 Olympics: 2 0 Keel 30375"
+  },
+  {
+   "t": 45.944,
+   "line": "GLOG  53:43 Olympics: 3 0 Slash 30375"
+  },
+  {
+   "t": 45.944,
+   "line": "GLOG  53:43 Olympics: 4 0 Grunt 30380"
+  },
+  {
+   "t": 45.944,
+   "line": "GLOG  53:43 Olympics: 5 0 Doom 30380"
+  },
+  {
+   "t": 45.944,
+   "line": "GLOG  53:43 Olympics: 6 0 Anarki 30380"
+  },
+  {
+   "t": 45.944,
+   "line": "GLOG  53:43 Olympics: podium relay (relay@oly_stadium~bda2deea#r1-cpm-aceb1838)"
+  },
+  {
+   "t": 45.953,
+   "line": "Olympics: results for Relay (no medals: too few players or teams)"
+  },
+  {
+   "t": 45.953,
+   "line": "   1. Sarge  30.375 s  (1 attempts)  team 1  (bot)"
+  },
+  {
+   "t": 45.953,
+   "line": "   2. Keel  30.375 s  (1 attempts)  team 1  (bot)"
+  },
+  {
+   "t": 45.953,
+   "line": "   3. Slash  30.375 s  (1 attempts)  team 1  (bot)"
+  },
+  {
+   "t": 45.953,
+   "line": "   4. Grunt  30.380 s  (1 attempts)  team 2  (bot)"
+  },
+  {
+   "t": 45.953,
+   "line": "   5. Doom  30.380 s  (1 attempts)  team 2  (bot)"
+  },
+  {
+   "t": 45.953,
+   "line": "   6. Anarki  30.380 s  (1 attempts)  team 2  (bot)"
+  },
+  {
+   "t": 51.913,
+   "line": "GLOG  53:49 Olympics: intro timetrial (timetrial@oly_stadium~bda2deea#r2-cpm-aceb1838)"
+  },
+  {
+   "t": 51.913,
+   "line": "GLOG  53:49 Olympics: announce next_event ev_timetrial"
+  }
+ ],
+ "lines": [
+  {
+   "t": 0.0,
+   "line": "recording to demos/oly-relay-a.dm_91."
+  },
+  {
+   "t": 0.352,
+   "line": "GLOG  52:57 Olympics: intro relay (relay@oly_stadium~bda2deea#r1-cpm-aceb1838)"
+  },
+  {
+   "t": 0.352,
+   "line": "GLOG  52:57 Olympics: announce next_event ev_relay"
+  },
+  {
+   "t": 0.352,
+   "line": "GLOG  52:57 Olympics: team relay 1 Sarge, Keel, Slash"
+  },
+  {
+   "t": 0.352,
+   "line": "GLOG  52:57 Olympics: team relay 2 Grunt, Doom, Anarki"
+  },
+  {
+   "t": 0.353,
+   "line": "Relay: Teams of 2 to 4 run the 100 m in turn; team time counts."
+  },
+  {
+   "t": 0.353,
+   "line": "Format: 200 seconds, as many attempts as you like; your best counts."
+  },
+  {
+   "t": 0.353,
+   "line": "Teams: 1: Sarge, Keel, Slash | 2: Grunt, Doom, Anarki"
+  },
+  {
+   "t": 6.319,
+   "line": "GLOG  53:03 Olympics: practice relay (relay@oly_stadium~bda2deea#r1-cpm-aceb1838)"
+  },
+  {
+   "t": 6.319,
+   "line": "GLOG  53:03 Olympics: announce practice"
+  },
+  {
+   "t": 9.328,
+   "line": "GLOG  53:06 Olympics: announce three"
+  },
+  {
+   "t": 10.331,
+   "line": "GLOG  53:07 Olympics: announce two"
+  },
+  {
+   "t": 11.334,
+   "line": "GLOG  53:08 Olympics: announce one"
+  },
+  {
+   "t": 12.337,
+   "line": "GLOG  53:09 Olympics: active relay (relay@oly_stadium~bda2deea#r1-cpm-aceb1838)"
+  },
+  {
+   "t": 12.337,
+   "line": "GLOG  53:09 Olympics: announce go"
+  },
+  {
+   "t": 43.379,
+   "line": "GLOG  53:41 Olympics: mark relay active 30375 Sarge"
+  },
+  {
+   "t": 43.379,
+   "line": "GLOG  53:41 Olympics: mark relay active 30375 Keel"
+  },
+  {
+   "t": 43.4,
+   "line": "Team 1 (Sarge, Keel, Slash)  30.375 s"
+  },
+  {
+   "t": 43.424,
+   "line": "Team 2 (Grunt, Doom, Anarki)  30.380 s"
+  },
+  {
+   "t": 43.429,
+   "line": "GLOG  53:41 Olympics: mark relay active 30375 Slash"
+  },
+  {
+   "t": 43.429,
+   "line": "GLOG  53:41 Olympics: mark relay active 30380 Grunt"
+  },
+  {
+   "t": 43.437,
+   "line": "GLOG  53:41 Olympics: mark relay active 30380 Doom"
+  },
+  {
+   "t": 43.437,
+   "line": "GLOG  53:41 Olympics: mark relay active 30380 Anarki"
+  },
+  {
+   "t": 45.944,
+   "line": "GLOG  53:43 Olympics: results relay@oly_stadium~bda2deea#r1-cpm-aceb1838, 6 players"
+  },
+  {
+   "t": 45.944,
+   "line": "GLOG  53:43 Olympics: announce results"
+  },
+  {
+   "t": 45.944,
+   "line": "GLOG  53:43 Olympics: 1 0 Sarge 30375"
+  },
+  {
+   "t": 45.944,
+   "line": "GLOG  53:43 Olympics: 2 0 Keel 30375"
+  },
+  {
+   "t": 45.944,
+   "line": "GLOG  53:43 Olympics: 3 0 Slash 30375"
+  },
+  {
+   "t": 45.944,
+   "line": "GLOG  53:43 Olympics: 4 0 Grunt 30380"
+  },
+  {
+   "t": 45.944,
+   "line": "GLOG  53:43 Olympics: 5 0 Doom 30380"
+  },
+  {
+   "t": 45.944,
+   "line": "GLOG  53:43 Olympics: 6 0 Anarki 30380"
+  },
+  {
+   "t": 45.944,
+   "line": "GLOG  53:43 Olympics: podium relay (relay@oly_stadium~bda2deea#r1-cpm-aceb1838)"
+  },
+  {
+   "t": 45.953,
+   "line": "Olympics: results for Relay (no medals: too few players or teams)"
+  },
+  {
+   "t": 45.953,
+   "line": "   1. Sarge  30.375 s  (1 attempts)  team 1  (bot)"
+  },
+  {
+   "t": 45.953,
+   "line": "   2. Keel  30.375 s  (1 attempts)  team 1  (bot)"
+  },
+  {
+   "t": 45.953,
+   "line": "   3. Slash  30.375 s  (1 attempts)  team 1  (bot)"
+  },
+  {
+   "t": 45.953,
+   "line": "   4. Grunt  30.380 s  (1 attempts)  team 2  (bot)"
+  },
+  {
+   "t": 45.953,
+   "line": "   5. Doom  30.380 s  (1 attempts)  team 2  (bot)"
+  },
+  {
+   "t": 45.953,
+   "line": "   6. Anarki  30.380 s  (1 attempts)  team 2  (bot)"
+  },
+  {
+   "t": 51.913,
+   "line": "GLOG  53:49 Olympics: intro timetrial (timetrial@oly_stadium~bda2deea#r2-cpm-aceb1838)"
+  },
+  {
+   "t": 51.913,
+   "line": "GLOG  53:49 Olympics: announce next_event ev_timetrial"
+  },
+  {
+   "t": 51.928,
+   "line": "Time trial: From the start box to the finish line, as fast as you can."
+  },
+  {
+   "t": 51.928,
+   "line": "Format: 200 seconds, as many attempts as you like; your best counts."
+  },
+  {
+   "t": 51.928,
+   "line": "PBs: Sarge none, Keel none, Slash none, Grunt none, Doom none +1 more"
+  },
+  {
+   "t": 52.516,
+   "line": "Recording finished: demos/oly-relay-a.dm_91"
+  }
+ ]
+}

@@ -1,0 +1,31 @@
+{
+ "id": "13a2",
+ "chapter": "13-pentathlon",
+ "event": "pentathlon",
+ "demo": "oly-pentathlon-tab",
+ "start": 5.5,
+ "end": 10.5,
+ "look": "oly-ultra-hud",
+ "camera": [],
+ "commands": [],
+ "timed": [
+  [
+   0.0,
+   "+scores"
+  ]
+ ],
+ "base_cvars": {
+  "cg_draw2D": "1",
+  "cg_drawGun": "0",
+  "cg_gauntletFx": "0",
+  "cg_railTrailTime": "1500",
+  "r_znear": "48"
+ },
+ "variants": {
+  "hud": {}
+ },
+ "quality": "master",
+ "preroll": 1.0,
+ "notes": "pentathlon intro with the TAB board titled 'Pentathlon 1/5: Long jump' (the recording client held TAB ~4-12 s)",
+ "build_commit": "d99743d9793e6abe9de339580cd20ac13e553297"
+}

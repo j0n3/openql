@@ -1,0 +1,27 @@
+{
+ "id": "10i",
+ "chapter": "10-aim",
+ "event": "rocketmove",
+ "demo": "oly-skeet-b",
+ "start": 40.0,
+ "end": 46.0,
+ "look": "oly-ultra-clean",
+ "camera": [
+  "dc move 39 47 -6300,9000,760 -5200,9100,800 70 smooth",
+  "dc look 39 47 -5728,10800,0"
+ ],
+ "commands": [],
+ "timed": [],
+ "base_cvars": {
+  "cg_draw2D": "0",
+  "cg_drawGun": "0",
+  "cg_railTrailTime": "1500"
+ },
+ "variants": {
+  "clean": {}
+ },
+ "quality": "master",
+ "preroll": 1.0,
+ "notes": "rocketmove venue (no bot pilot: venue only)",
+ "build_commit": "d99743d9793e6abe9de339580cd20ac13e553297"
+}

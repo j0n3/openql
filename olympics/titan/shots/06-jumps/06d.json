@@ -1,0 +1,26 @@
+{
+ "id": "06d",
+ "chapter": "06-jumps",
+ "event": "drop",
+ "demo": "oly-drop-a",
+ "start": 13.0,
+ "end": 23.6,
+ "look": "oly-ultra-clean",
+ "camera": [
+  "dc follow 12.5 24 pov -560,-420,120 68"
+ ],
+ "commands": [],
+ "timed": [],
+ "base_cvars": {
+  "cg_draw2D": "0",
+  "cg_drawGun": "0",
+  "cg_railTrailTime": "1500"
+ },
+ "variants": {
+  "clean": {}
+ },
+ "quality": "master",
+ "preroll": 1.0,
+ "notes": "drop tower, crane down with the bot, 8 levels at 23.17",
+ "build_commit": "d99743d9793e6abe9de339580cd20ac13e553297"
+}

@@ -1,0 +1,26 @@
+{
+ "id": "12c",
+ "chapter": "12-tunnel",
+ "event": "tunnelbfg",
+ "demo": "oly-tunnelbfg-a",
+ "start": 15.0,
+ "end": 23.0,
+ "look": "oly-ultra-clean",
+ "camera": [
+  "dc chase 14 24 pov 240 80 0 80 5"
+ ],
+ "commands": [],
+ "timed": [],
+ "base_cvars": {
+  "cg_draw2D": "0",
+  "cg_drawGun": "0",
+  "cg_railTrailTime": "1500"
+ },
+ "variants": {
+  "clean": {}
+ },
+ "quality": "master",
+ "preroll": 1.0,
+ "notes": "BFG tunnel race, chase (bot ~44 s)",
+ "build_commit": "d99743d9793e6abe9de339580cd20ac13e553297"
+}

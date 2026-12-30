@@ -1,0 +1,27 @@
+{
+ "id": "09g",
+ "chapter": "09-tower",
+ "event": "gjlong",
+ "demo": "oly-rjlong-a",
+ "start": 2.5,
+ "end": 8.5,
+ "look": "oly-ultra-clean",
+ "camera": [
+  "dc move 2 9 -4800,7300,600 -4800,8900,700 68 smooth",
+  "dc look 2 9 -4192,8500,0"
+ ],
+ "commands": [],
+ "timed": [],
+ "base_cvars": {
+  "cg_draw2D": "0",
+  "cg_drawGun": "0",
+  "cg_railTrailTime": "1500"
+ },
+ "variants": {
+  "clean": {}
+ },
+ "quality": "master",
+ "preroll": 1.0,
+ "notes": "venue: grenade long jump field (no bot pilot)",
+ "build_commit": "d99743d9793e6abe9de339580cd20ac13e553297"
+}

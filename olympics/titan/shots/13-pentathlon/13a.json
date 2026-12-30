@@ -1,0 +1,26 @@
+{
+ "id": "13a",
+ "chapter": "13-pentathlon",
+ "event": "pentathlon",
+ "demo": "oly-pentathlon-a",
+ "start": 1.0,
+ "end": 6.5,
+ "look": "oly-ultra-hud",
+ "camera": [],
+ "commands": [],
+ "timed": [],
+ "base_cvars": {
+  "cg_draw2D": "1",
+  "cg_drawGun": "0",
+  "cg_gauntletFx": "0",
+  "cg_railTrailTime": "1500",
+  "r_znear": "48"
+ },
+ "variants": {
+  "hud": {}
+ },
+ "quality": "master",
+ "preroll": 0.5,
+ "notes": "pentathlon intro banner, leg 1/5",
+ "build_commit": "d99743d9793e6abe9de339580cd20ac13e553297"
+}

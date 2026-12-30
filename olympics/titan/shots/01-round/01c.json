@@ -1,0 +1,31 @@
+{
+ "id": "01c",
+ "chapter": "01-round",
+ "event": "longjump",
+ "demo": "oly-longjump-hud",
+ "start": 33.6,
+ "end": 39.6,
+ "look": "oly-ultra-hud",
+ "camera": [],
+ "commands": [],
+ "timed": [
+  [
+   0.0,
+   "+scores"
+  ]
+ ],
+ "base_cvars": {
+  "cg_draw2D": "1",
+  "cg_drawGun": "0",
+  "cg_gauntletFx": "0",
+  "cg_railTrailTime": "1500",
+  "r_znear": "48"
+ },
+ "variants": {
+  "hud": {}
+ },
+ "quality": "master",
+ "preroll": 1.0,
+ "notes": "TAB scoreboard during the competition (the recording client held TAB 33.3-40.3)",
+ "build_commit": "d99743d9793e6abe9de339580cd20ac13e553297"
+}

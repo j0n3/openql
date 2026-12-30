@@ -1,0 +1,27 @@
+{
+ "id": "09j",
+ "chapter": "09-tower",
+ "event": null,
+ "demo": "oly-rjlong-a",
+ "start": 2.5,
+ "end": 8.5,
+ "look": "oly-ultra-clean",
+ "camera": [
+  "dc move 2 9 -6200,6300,2500 -5000,6600,3200 75 smooth",
+  "dc look 2 9 -3232,10000,500"
+ ],
+ "commands": [],
+ "timed": [],
+ "base_cvars": {
+  "cg_draw2D": "0",
+  "cg_drawGun": "0",
+  "cg_railTrailTime": "1500"
+ },
+ "variants": {
+  "clean": {}
+ },
+ "quality": "master",
+ "preroll": 1.0,
+ "notes": "wide of the tower and rocket field plot",
+ "build_commit": "d99743d9793e6abe9de339580cd20ac13e553297"
+}

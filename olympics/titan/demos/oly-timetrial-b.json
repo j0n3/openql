@@ -1,0 +1,226 @@
+{
+ "demo": "oly-timetrial-b.dm_91",
+ "event": "timetrial",
+ "follow": "Sarge",
+ "segment": {
+  "demo": "oly-timetrial-b",
+  "event": "timetrial",
+  "follow": "Sarge",
+  "intro": 6,
+  "practice": 6,
+  "round": 200,
+  "podium": 6,
+  "until": {
+   "marks": 1,
+   "who": "Sarge",
+   "tail": 2.5
+  },
+  "max_active": 45
+ },
+ "cvars_set": {
+  "oly_introTime": 6,
+  "oly_practiceTime": 6,
+  "oly_roundTime": 200,
+  "oly_podiumTime": 6
+ },
+ "global_cvars": {
+  "oly_botPilot": "1",
+  "bot_nochat": "1"
+ },
+ "build": {
+  "commit": "d99743d9793e6abe9de339580cd20ac13e553297",
+  "dirty": []
+ },
+ "record_wall_t": 2300.392,
+ "demo_time_of": {
+  "intro": 0.345,
+  "practice": 6.314,
+  "active": 12.333,
+  "podium": 57.423
+ },
+ "competition_ended_by": "max_active",
+ "marks": [
+  {
+   "t": 0.345,
+   "line": "GLOG  38:20 Olympics: intro timetrial (timetrial@oly_stadium~bda2deea#r2-cpm-aceb1838)"
+  },
+  {
+   "t": 0.345,
+   "line": "GLOG  38:20 Olympics: announce next_event ev_timetrial"
+  },
+  {
+   "t": 6.314,
+   "line": "GLOG  38:26 Olympics: practice timetrial (timetrial@oly_stadium~bda2deea#r2-cpm-aceb1838)"
+  },
+  {
+   "t": 6.314,
+   "line": "GLOG  38:26 Olympics: announce practice"
+  },
+  {
+   "t": 9.323,
+   "line": "GLOG  38:29 Olympics: announce three"
+  },
+  {
+   "t": 10.326,
+   "line": "GLOG  38:30 Olympics: announce two"
+  },
+  {
+   "t": 11.33,
+   "line": "GLOG  38:31 Olympics: announce one"
+  },
+  {
+   "t": 12.333,
+   "line": "GLOG  38:32 Olympics: active timetrial (timetrial@oly_stadium~bda2deea#r2-cpm-aceb1838)"
+  },
+  {
+   "t": 12.333,
+   "line": "GLOG  38:32 Olympics: announce go"
+  },
+  {
+   "t": 57.423,
+   "line": "GLOG  39:17 Olympics: results timetrial@oly_stadium~bda2deea#r2-cpm-aceb1838, 1 players"
+  },
+  {
+   "t": 57.423,
+   "line": "GLOG  39:17 Olympics: announce results"
+  },
+  {
+   "t": 57.423,
+   "line": "GLOG  39:17 Olympics: 1 0 Sarge 10000"
+  },
+  {
+   "t": 57.423,
+   "line": "GLOG  39:17 Olympics: podium timetrial (timetrial@oly_stadium~bda2deea#r2-cpm-aceb1838)"
+  },
+  {
+   "t": 57.448,
+   "line": "Olympics: results for Time trial (no medals: too few players)"
+  },
+  {
+   "t": 57.449,
+   "line": "   1. Sarge  10.000 s  (3 attempts)  (bot)"
+  },
+  {
+   "t": 63.393,
+   "line": "GLOG  39:23 Olympics: view solo on raildist"
+  },
+  {
+   "t": 63.393,
+   "line": "GLOG  39:23 Olympics: intro raildist (raildist@oly_stadium~cdccf8db#r2-cpm-aceb1838)"
+  },
+  {
+   "t": 63.393,
+   "line": "GLOG  39:23 Olympics: announce next_event ev_raildist"
+  }
+ ],
+ "lines": [
+  {
+   "t": 0.0,
+   "line": "recording to demos/oly-timetrial-b.dm_91."
+  },
+  {
+   "t": 0.345,
+   "line": "GLOG  38:20 Olympics: intro timetrial (timetrial@oly_stadium~bda2deea#r2-cpm-aceb1838)"
+  },
+  {
+   "t": 0.345,
+   "line": "GLOG  38:20 Olympics: announce next_event ev_timetrial"
+  },
+  {
+   "t": 0.353,
+   "line": "Time trial: From the start box to the finish line, as fast as you can."
+  },
+  {
+   "t": 0.353,
+   "line": "Format: 200 seconds, as many attempts as you like; your best counts."
+  },
+  {
+   "t": 0.353,
+   "line": "PBs: Sarge none"
+  },
+  {
+   "t": 6.314,
+   "line": "GLOG  38:26 Olympics: practice timetrial (timetrial@oly_stadium~bda2deea#r2-cpm-aceb1838)"
+  },
+  {
+   "t": 6.314,
+   "line": "GLOG  38:26 Olympics: announce practice"
+  },
+  {
+   "t": 9.323,
+   "line": "GLOG  38:29 Olympics: announce three"
+  },
+  {
+   "t": 10.326,
+   "line": "GLOG  38:30 Olympics: announce two"
+  },
+  {
+   "t": 11.33,
+   "line": "GLOG  38:31 Olympics: announce one"
+  },
+  {
+   "t": 12.333,
+   "line": "GLOG  38:32 Olympics: active timetrial (timetrial@oly_stadium~bda2deea#r2-cpm-aceb1838)"
+  },
+  {
+   "t": 12.333,
+   "line": "GLOG  38:32 Olympics: announce go"
+  },
+  {
+   "t": 57.423,
+   "line": "GLOG  39:17 Olympics: results timetrial@oly_stadium~bda2deea#r2-cpm-aceb1838, 1 players"
+  },
+  {
+   "t": 57.423,
+   "line": "GLOG  39:17 Olympics: announce results"
+  },
+  {
+   "t": 57.423,
+   "line": "GLOG  39:17 Olympics: 1 0 Sarge 10000"
+  },
+  {
+   "t": 57.423,
+   "line": "GLOG  39:17 Olympics: podium timetrial (timetrial@oly_stadium~bda2deea#r2-cpm-aceb1838)"
+  },
+  {
+   "t": 57.448,
+   "line": "Olympics: results for Time trial (no medals: too few players)"
+  },
+  {
+   "t": 57.449,
+   "line": "   1. Sarge  10.000 s  (3 attempts)  (bot)"
+  },
+  {
+   "t": 57.449,
+   "line": "PBs: Sarge none"
+  },
+  {
+   "t": 63.393,
+   "line": "GLOG  39:23 Olympics: view solo on raildist"
+  },
+  {
+   "t": 63.393,
+   "line": "GLOG  39:23 Olympics: intro raildist (raildist@oly_stadium~cdccf8db#r2-cpm-aceb1838)"
+  },
+  {
+   "t": 63.393,
+   "line": "GLOG  39:23 Olympics: announce next_event ev_raildist"
+  },
+  {
+   "t": 63.424,
+   "line": "Long rail: Rail targets further away each time; one miss ends it."
+  },
+  {
+   "t": 63.424,
+   "line": "Format: 200 seconds, as many attempts as you like; your best counts."
+  },
+  {
+   "t": 63.424,
+   "line": "PBs: Sarge none"
+  },
+  {
+   "t": 64.031,
+   "line": "Recording finished: demos/oly-timetrial-b.dm_91"
+  }
+ ]
+}

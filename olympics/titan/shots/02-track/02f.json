@@ -1,0 +1,26 @@
+{
+ "id": "02f",
+ "chapter": "02-track",
+ "event": null,
+ "demo": "oly-iceline-a",
+ "start": 22.0,
+ "end": 27.0,
+ "look": "oly-ultra-clean",
+ "camera": [
+  "dc move 21 28 -2200,-3500,720 1800,-3500,720 60 linear 18,90,0"
+ ],
+ "commands": [],
+ "timed": [],
+ "base_cvars": {
+  "cg_draw2D": "0",
+  "cg_drawGun": "0",
+  "cg_railTrailTime": "1500"
+ },
+ "variants": {
+  "clean": {}
+ },
+ "quality": "master",
+ "preroll": 1.0,
+ "notes": "wide of the track lanes on the south straight",
+ "build_commit": "d99743d9793e6abe9de339580cd20ac13e553297"
+}

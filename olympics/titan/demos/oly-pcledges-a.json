@@ -1,0 +1,161 @@
+{
+ "demo": "oly-pcledges-a.dm_91",
+ "event": "pcledges",
+ "follow": "Sarge",
+ "segment": {
+  "demo": "oly-pcledges-a",
+  "event": "pcledges",
+  "follow": "Sarge",
+  "intro": 6,
+  "practice": 6,
+  "round": 200,
+  "podium": 6,
+  "until": {
+   "marks": 1,
+   "who": "Sarge",
+   "tail": 2.5
+  },
+  "max_active": 60
+ },
+ "cvars_set": {
+  "oly_introTime": 6,
+  "oly_practiceTime": 6,
+  "oly_roundTime": 200,
+  "oly_podiumTime": 6
+ },
+ "global_cvars": {
+  "oly_botPilot": "1",
+  "bot_nochat": "1"
+ },
+ "build": {
+  "commit": "d99743d9793e6abe9de339580cd20ac13e553297",
+  "dirty": []
+ },
+ "record_wall_t": 1423.184,
+ "demo_time_of": {
+  "intro": 0.348,
+  "practice": 6.317,
+  "active": 12.337,
+  "podium": 72.488
+ },
+ "competition_ended_by": "max_active",
+ "marks": [],
+ "lines": [
+  {
+   "t": 0.0,
+   "line": "recording to demos/oly-pcledges-a.dm_91."
+  },
+  {
+   "t": 0.348,
+   "line": "GLOG  23:42 Olympics: view solo on pcledges"
+  },
+  {
+   "t": 0.348,
+   "line": "GLOG  23:42 Olympics: intro pcledges (pcledges@oly_stadium~b653703e#r2-cpm-aceb1838)"
+  },
+  {
+   "t": 0.348,
+   "line": "GLOG  23:42 Olympics: announce next_event ev_pcledges"
+  },
+  {
+   "t": 0.361,
+   "line": "Plasma climb, ledges: Climb up through the holes, weaving to the top."
+  },
+  {
+   "t": 0.365,
+   "line": "Format: 240 seconds, as many attempts as you like; your best counts."
+  },
+  {
+   "t": 0.365,
+   "line": "PBs: Sarge none"
+  },
+  {
+   "t": 6.317,
+   "line": "GLOG  23:48 Olympics: practice pcledges (pcledges@oly_stadium~b653703e#r2-cpm-aceb1838)"
+  },
+  {
+   "t": 6.317,
+   "line": "GLOG  23:48 Olympics: announce practice"
+  },
+  {
+   "t": 9.327,
+   "line": "GLOG  23:51 Olympics: announce three"
+  },
+  {
+   "t": 10.331,
+   "line": "GLOG  23:52 Olympics: announce two"
+  },
+  {
+   "t": 11.334,
+   "line": "GLOG  23:53 Olympics: announce one"
+  },
+  {
+   "t": 12.337,
+   "line": "GLOG  23:54 Olympics: active pcledges (pcledges@oly_stadium~b653703e#r2-cpm-aceb1838)"
+  },
+  {
+   "t": 12.337,
+   "line": "GLOG  23:54 Olympics: announce go"
+  },
+  {
+   "t": 72.48,
+   "line": "Olympics: results for Plasma climb, ledges (no medals: too few players)"
+  },
+  {
+   "t": 72.48,
+   "line": "   1. Sarge  10.300 s  (4 attempts)  (bot)"
+  },
+  {
+   "t": 72.48,
+   "line": "PBs: Sarge none"
+  },
+  {
+   "t": 72.488,
+   "line": "GLOG  24:55 Olympics: results pcledges@oly_stadium~b653703e#r2-cpm-aceb1838, 1 players"
+  },
+  {
+   "t": 72.488,
+   "line": "GLOG  24:55 Olympics: announce results"
+  },
+  {
+   "t": 72.488,
+   "line": "GLOG  24:55 Olympics: 1 0 Sarge 10300"
+  },
+  {
+   "t": 72.488,
+   "line": "GLOG  24:55 Olympics: view off pcledges"
+  },
+  {
+   "t": 72.488,
+   "line": "GLOG  24:55 Olympics: podium pcledges (pcledges@oly_stadium~b653703e#r2-cpm-aceb1838)"
+  },
+  {
+   "t": 78.457,
+   "line": "Double rocket jump: Two rockets, the 2nd in the air; the top counts."
+  },
+  {
+   "t": 78.457,
+   "line": "Format: 200 seconds, as many attempts as you like; your best counts."
+  },
+  {
+   "t": 78.457,
+   "line": "PBs: Sarge none"
+  },
+  {
+   "t": 78.458,
+   "line": "GLOG  25:01 Olympics: view solo on rjdouble"
+  },
+  {
+   "t": 78.458,
+   "line": "GLOG  25:01 Olympics: intro rjdouble (rjdouble@oly_stadium~6a65c257#r1-cpm-aceb1838)"
+  },
+  {
+   "t": 78.458,
+   "line": "GLOG  25:01 Olympics: announce next_event ev_rjdouble"
+  },
+  {
+   "t": 79.063,
+   "line": "Recording finished: demos/oly-pcledges-a.dm_91"
+  }
+ ]
+}

@@ -1,0 +1,6 @@
+{"bots": [["sarge", 5], ["grunt", 5], ["doom", 5], ["anarki", 5]],
+ "cvars": {"oly_botPilot": "1", "bot_nochat": "1"},
+ "segments": [
+  {"demo": "oly-longjump-a", "event": "longjump", "follow": "Sarge", "intro": 9, "practice": 12, "round": 90, "podium": 10,
+   "until": {"marks": 3, "who": "Sarge", "tail": 3}, "max_active": 70, "scores": [[12, 7]]}
+ ]}

@@ -1,0 +1,404 @@
+{
+ "bots": [
+  [
+   "sarge",
+   5
+  ]
+ ],
+ "cvars": {
+  "oly_botPilot": "1",
+  "bot_nochat": "1"
+ },
+ "segments": [
+  {
+   "demo": "oly-flickrail-a",
+   "event": "flickrail",
+   "follow": "Sarge",
+   "intro": 6,
+   "practice": 6,
+   "round": 200,
+   "podium": 6,
+   "until": {
+    "marks": 1,
+    "who": "Sarge",
+    "tail": 2.5
+   },
+   "max_active": 90
+  },
+  {
+   "demo": "oly-lgtrack-a",
+   "event": "lgtrack",
+   "follow": "Sarge",
+   "intro": 6,
+   "practice": 6,
+   "round": 200,
+   "podium": 6,
+   "until": {
+    "marks": 1,
+    "who": "Sarge",
+    "tail": 2.5
+   },
+   "max_active": 60
+  },
+  {
+   "demo": "oly-raildist-a",
+   "event": "raildist",
+   "follow": "Sarge",
+   "intro": 6,
+   "practice": 6,
+   "round": 200,
+   "podium": 6,
+   "until": {
+    "marks": 1,
+    "who": "Sarge",
+    "tail": 2.5
+   },
+   "max_active": 90
+  },
+  {
+   "demo": "oly-runrail-a",
+   "event": "runrail",
+   "follow": "Sarge",
+   "intro": 6,
+   "practice": 6,
+   "round": 200,
+   "podium": 6,
+   "until": {
+    "marks": 1,
+    "who": "Sarge",
+    "tail": 2.5
+   },
+   "max_active": 90
+  },
+  {
+   "demo": "oly-skeet-a",
+   "event": "skeet",
+   "follow": "Sarge",
+   "intro": 6,
+   "practice": 6,
+   "round": 200,
+   "podium": 6,
+   "until": {
+    "marks": 1,
+    "who": "Sarge",
+    "tail": 2.5
+   },
+   "max_active": 90
+  },
+  {
+   "demo": "oly-flyingtarget-a",
+   "event": "flyingtarget",
+   "follow": "Sarge",
+   "intro": 6,
+   "practice": 6,
+   "round": 200,
+   "podium": 6,
+   "until": {
+    "marks": 1,
+    "who": "Sarge",
+    "tail": 2.5
+   },
+   "max_active": 60
+  },
+  {
+   "demo": "oly-timetrial-a",
+   "event": "timetrial",
+   "follow": "Sarge",
+   "intro": 6,
+   "practice": 6,
+   "round": 200,
+   "podium": 6,
+   "until": {
+    "marks": 1,
+    "who": "Sarge",
+    "tail": 2.5
+   },
+   "max_active": 45
+  },
+  {
+   "demo": "oly-hurdles-a",
+   "event": "hurdles",
+   "follow": "Sarge",
+   "intro": 6,
+   "practice": 6,
+   "round": 200,
+   "podium": 6,
+   "until": {
+    "marks": 1,
+    "who": "Sarge",
+    "tail": 2.5
+   },
+   "max_active": 45
+  },
+  {
+   "demo": "oly-run-a",
+   "event": "run",
+   "follow": "Sarge",
+   "intro": 6,
+   "practice": 6,
+   "round": 200,
+   "podium": 6,
+   "until": {
+    "marks": 1,
+    "who": "Sarge",
+    "tail": 2.5
+   },
+   "max_active": 60
+  },
+  {
+   "demo": "oly-padjump-a",
+   "event": "padjump",
+   "follow": "Sarge",
+   "intro": 6,
+   "practice": 6,
+   "round": 200,
+   "podium": 6,
+   "until": {
+    "marks": 2,
+    "who": "Sarge",
+    "tail": 2.5
+   },
+   "max_active": 60
+  },
+  {
+   "demo": "oly-longjump-a",
+   "event": "longjump",
+   "follow": "Sarge",
+   "intro": 6,
+   "practice": 6,
+   "round": 200,
+   "podium": 6,
+   "until": {
+    "marks": 2,
+    "who": "Sarge",
+    "tail": 2.5
+   },
+   "max_active": 45
+  },
+  {
+   "demo": "oly-slidelap-a",
+   "event": "slidelap",
+   "follow": "Sarge",
+   "intro": 6,
+   "practice": 6,
+   "round": 200,
+   "podium": 6,
+   "until": {
+    "marks": 1,
+    "who": "Sarge",
+    "tail": 2.5
+   },
+   "max_active": 90
+  },
+  {
+   "demo": "oly-tunnelplasma-a",
+   "event": "tunnelplasma",
+   "follow": "Sarge",
+   "intro": 6,
+   "practice": 6,
+   "round": 200,
+   "podium": 6,
+   "until": {
+    "marks": 1,
+    "who": "Sarge",
+    "tail": 2.5
+   },
+   "max_active": 150
+  },
+  {
+   "demo": "oly-tunnelrocket-a",
+   "event": "tunnelrocket",
+   "follow": "Sarge",
+   "intro": 6,
+   "practice": 6,
+   "round": 200,
+   "podium": 6,
+   "until": {
+    "marks": 1,
+    "who": "Sarge",
+    "tail": 2.5
+   },
+   "max_active": 110
+  },
+  {
+   "demo": "oly-tunnelbfg-a",
+   "event": "tunnelbfg",
+   "follow": "Sarge",
+   "intro": 6,
+   "practice": 6,
+   "round": 200,
+   "podium": 6,
+   "until": {
+    "marks": 1,
+    "who": "Sarge",
+    "tail": 2.5
+   },
+   "max_active": 110
+  },
+  {
+   "demo": "oly-rjlong-a",
+   "event": "rjlong",
+   "follow": "Sarge",
+   "intro": 6,
+   "practice": 6,
+   "round": 200,
+   "podium": 6,
+   "until": {
+    "marks": 2,
+    "who": "Sarge",
+    "tail": 2.5
+   },
+   "max_active": 45
+  },
+  {
+   "demo": "oly-rjtunnel-a",
+   "event": "rjtunnel",
+   "follow": "Sarge",
+   "intro": 6,
+   "practice": 6,
+   "round": 200,
+   "podium": 6,
+   "until": {
+    "marks": 2,
+    "who": "Sarge",
+    "tail": 2.5
+   },
+   "max_active": 60
+  },
+  {
+   "demo": "oly-pcledges-a",
+   "event": "pcledges",
+   "follow": "Sarge",
+   "intro": 6,
+   "practice": 6,
+   "round": 200,
+   "podium": 6,
+   "until": {
+    "marks": 1,
+    "who": "Sarge",
+    "tail": 2.5
+   },
+   "max_active": 60
+  },
+  {
+   "demo": "oly-circlejump-a",
+   "event": "circlejump",
+   "follow": "Sarge",
+   "intro": 6,
+   "practice": 6,
+   "round": 200,
+   "podium": 6,
+   "until": {
+    "marks": 2,
+    "who": "Sarge",
+    "tail": 2.5
+   },
+   "max_active": 40
+  },
+  {
+   "demo": "oly-rampjump-a",
+   "event": "rampjump",
+   "follow": "Sarge",
+   "intro": 6,
+   "practice": 6,
+   "round": 200,
+   "podium": 6,
+   "until": {
+    "marks": 2,
+    "who": "Sarge",
+    "tail": 2.5
+   },
+   "max_active": 45
+  },
+  {
+   "demo": "oly-trampoline-a",
+   "event": "trampoline",
+   "follow": "Sarge",
+   "intro": 6,
+   "practice": 6,
+   "round": 200,
+   "podium": 6,
+   "until": {
+    "marks": 2,
+    "who": "Sarge",
+    "tail": 2.5
+   },
+   "max_active": 60
+  },
+  {
+   "demo": "oly-drop-a",
+   "event": "drop",
+   "follow": "Sarge",
+   "intro": 6,
+   "practice": 6,
+   "round": 200,
+   "podium": 6,
+   "until": {
+    "marks": 1,
+    "who": "Sarge",
+    "tail": 2.5
+   },
+   "max_active": 60
+  },
+  {
+   "demo": "oly-bhopcurve-a",
+   "event": "bhopcurve",
+   "follow": "Sarge",
+   "intro": 6,
+   "practice": 6,
+   "round": 200,
+   "podium": 6,
+   "until": {
+    "marks": 1,
+    "who": "Sarge",
+    "tail": 2.5
+   },
+   "max_active": 60
+  },
+  {
+   "demo": "oly-slalom-a",
+   "event": "slalom",
+   "follow": "Sarge",
+   "intro": 6,
+   "practice": 6,
+   "round": 200,
+   "podium": 6,
+   "until": {
+    "marks": 1,
+    "who": "Sarge",
+    "tail": 2.5
+   },
+   "max_active": 60
+  },
+  {
+   "demo": "oly-iceline-a",
+   "event": "iceline",
+   "follow": "Sarge",
+   "intro": 6,
+   "practice": 6,
+   "round": 200,
+   "podium": 6,
+   "until": {
+    "marks": 1,
+    "who": "Sarge",
+    "tail": 2.5
+   },
+   "max_active": 45
+  },
+  {
+   "demo": "oly-icecircuit-a",
+   "event": "icecircuit",
+   "follow": "Sarge",
+   "intro": 6,
+   "practice": 6,
+   "round": 200,
+   "podium": 6,
+   "until": {
+    "marks": 1,
+    "who": "Sarge",
+    "tail": 2.5
+   },
+   "max_active": 60
+  }
+ ]
+}

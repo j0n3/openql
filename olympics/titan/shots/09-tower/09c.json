@@ -1,0 +1,26 @@
+{
+ "id": "09c",
+ "chapter": "09-tower",
+ "event": "rjtunnel",
+ "demo": "oly-rjtunnel-a",
+ "start": 12.6,
+ "end": 20.6,
+ "look": "oly-ultra-clean",
+ "camera": [
+  "dc chase 12 21 pov 230 70 0 78 5"
+ ],
+ "commands": [],
+ "timed": [],
+ "base_cvars": {
+  "cg_draw2D": "0",
+  "cg_drawGun": "0",
+  "cg_railTrailTime": "1500"
+ },
+ "variants": {
+  "clean": {}
+ },
+ "quality": "master",
+ "preroll": 1.0,
+ "notes": "rocket tunnel, finish 26.13 m/s at 17.91 demo",
+ "build_commit": "d99743d9793e6abe9de339580cd20ac13e553297"
+}

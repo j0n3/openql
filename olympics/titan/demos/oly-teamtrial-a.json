@@ -1,0 +1,362 @@
+{
+ "demo": "oly-teamtrial-a.dm_91",
+ "event": "teamtrial",
+ "follow": "Sarge",
+ "segment": {
+  "demo": "oly-teamtrial-a",
+  "event": "teamtrial",
+  "follow": "Sarge",
+  "intro": 6,
+  "practice": 6,
+  "round": 200,
+  "podium": 6,
+  "until": {
+   "marks": 1,
+   "who": "Sarge",
+   "tail": 2.5
+  },
+  "max_active": 70
+ },
+ "cvars_set": {
+  "oly_introTime": 6,
+  "oly_practiceTime": 6,
+  "oly_roundTime": 200,
+  "oly_podiumTime": 6
+ },
+ "global_cvars": {
+  "oly_botPilot": "1",
+  "bot_nochat": "1"
+ },
+ "build": {
+  "commit": "d99743d9793e6abe9de339580cd20ac13e553297",
+  "dirty": []
+ },
+ "record_wall_t": 3231.904,
+ "demo_time_of": {
+  "intro": 0.333,
+  "practice": 6.35,
+  "active": 12.318,
+  "podium": 36.2
+ },
+ "competition_ended_by": "marks",
+ "marks": [
+  {
+   "t": 0.333,
+   "line": "GLOG  53:51 Olympics: intro teamtrial (teamtrial@oly_stadium~f9feb2c5#r1-cpm-aceb1838)"
+  },
+  {
+   "t": 0.333,
+   "line": "GLOG  53:51 Olympics: announce next_event ev_teamtrial"
+  },
+  {
+   "t": 0.333,
+   "line": "GLOG  53:51 Olympics: team teamtrial 1 Keel, Grunt, Doom"
+  },
+  {
+   "t": 0.333,
+   "line": "GLOG  53:51 Olympics: team teamtrial 2 Sarge, Slash, Anarki"
+  },
+  {
+   "t": 6.35,
+   "line": "GLOG  53:57 Olympics: practice teamtrial (teamtrial@oly_stadium~f9feb2c5#r1-cpm-aceb1838)"
+  },
+  {
+   "t": 6.35,
+   "line": "GLOG  53:57 Olympics: announce practice"
+  },
+  {
+   "t": 9.309,
+   "line": "GLOG  54:00 Olympics: announce three"
+  },
+  {
+   "t": 10.312,
+   "line": "GLOG  54:01 Olympics: announce two"
+  },
+  {
+   "t": 11.315,
+   "line": "GLOG  54:02 Olympics: announce one"
+  },
+  {
+   "t": 12.318,
+   "line": "GLOG  54:03 Olympics: active teamtrial (teamtrial@oly_stadium~f9feb2c5#r1-cpm-aceb1838)"
+  },
+  {
+   "t": 12.318,
+   "line": "GLOG  54:03 Olympics: announce go"
+  },
+  {
+   "t": 33.631,
+   "line": "GLOG  54:24 Olympics: mark teamtrial active 20577 Keel"
+  },
+  {
+   "t": 33.631,
+   "line": "GLOG  54:24 Olympics: mark teamtrial active 20577 Grunt"
+  },
+  {
+   "t": 33.631,
+   "line": "GLOG  54:24 Olympics: mark teamtrial active 20577 Doom"
+  },
+  {
+   "t": 33.631,
+   "line": "GLOG  54:24 Olympics: mark teamtrial active 20581 Sarge"
+  },
+  {
+   "t": 33.631,
+   "line": "GLOG  54:24 Olympics: mark teamtrial active 20581 Slash"
+  },
+  {
+   "t": 33.631,
+   "line": "GLOG  54:24 Olympics: mark teamtrial active 20581 Anarki"
+  },
+  {
+   "t": 36.188,
+   "line": "GLOG  54:27 Olympics: results teamtrial@oly_stadium~f9feb2c5#r1-cpm-aceb1838, 6 players"
+  },
+  {
+   "t": 36.188,
+   "line": "GLOG  54:27 Olympics: announce results"
+  },
+  {
+   "t": 36.188,
+   "line": "GLOG  54:27 Olympics: 1 0 Keel 20577"
+  },
+  {
+   "t": 36.188,
+   "line": "GLOG  54:27 Olympics: 2 0 Grunt 20577"
+  },
+  {
+   "t": 36.188,
+   "line": "GLOG  54:27 Olympics: 3 0 Doom 20577"
+  },
+  {
+   "t": 36.188,
+   "line": "GLOG  54:27 Olympics: 4 0 Sarge 20581"
+  },
+  {
+   "t": 36.188,
+   "line": "GLOG  54:27 Olympics: 5 0 Slash 20581"
+  },
+  {
+   "t": 36.188,
+   "line": "GLOG  54:27 Olympics: 6 0 Anarki 20581"
+  },
+  {
+   "t": 36.2,
+   "line": "GLOG  54:27 Olympics: podium teamtrial (teamtrial@oly_stadium~f9feb2c5#r1-cpm-aceb1838)"
+  },
+  {
+   "t": 36.217,
+   "line": "Olympics: results for Team time trial (no medals: too few players or teams)"
+  },
+  {
+   "t": 36.217,
+   "line": "   1. Keel  20.577 s  (1 attempts)  team 1  (bot)"
+  },
+  {
+   "t": 36.217,
+   "line": "   2. Grunt  20.577 s  (1 attempts)  team 1  (bot)"
+  },
+  {
+   "t": 36.217,
+   "line": "   3. Doom  20.577 s  (1 attempts)  team 1  (bot)"
+  },
+  {
+   "t": 36.217,
+   "line": "   4. Sarge  20.581 s  (1 attempts)  team 2  (bot)"
+  },
+  {
+   "t": 36.217,
+   "line": "   5. Slash  20.581 s  (1 attempts)  team 2  (bot)"
+  },
+  {
+   "t": 36.217,
+   "line": "   6. Anarki  20.581 s  (1 attempts)  team 2  (bot)"
+  },
+  {
+   "t": 42.169,
+   "line": "GLOG  54:33 Olympics: intro icefall (icefall@oly_stadium~f3483aac#r1-cpm-aceb1838)"
+  },
+  {
+   "t": 42.169,
+   "line": "GLOG  54:33 Olympics: announce next_event ev_icefall"
+  }
+ ],
+ "lines": [
+  {
+   "t": 0.0,
+   "line": "recording to demos/oly-teamtrial-a.dm_91."
+  },
+  {
+   "t": 0.333,
+   "line": "GLOG  53:51 Olympics: intro teamtrial (teamtrial@oly_stadium~f9feb2c5#r1-cpm-aceb1838)"
+  },
+  {
+   "t": 0.333,
+   "line": "GLOG  53:51 Olympics: announce next_event ev_teamtrial"
+  },
+  {
+   "t": 0.333,
+   "line": "GLOG  53:51 Olympics: team teamtrial 1 Keel, Grunt, Doom"
+  },
+  {
+   "t": 0.333,
+   "line": "GLOG  53:51 Olympics: team teamtrial 2 Sarge, Slash, Anarki"
+  },
+  {
+   "t": 0.36,
+   "line": "Team time trial: Race the S as a team; your last one in sets the time."
+  },
+  {
+   "t": 0.36,
+   "line": "Format: 180 seconds, as many attempts as you like; your best counts."
+  },
+  {
+   "t": 0.36,
+   "line": "Teams: 1: Keel, Grunt, Doom | 2: Sarge, Slash, Anarki"
+  },
+  {
+   "t": 6.35,
+   "line": "GLOG  53:57 Olympics: practice teamtrial (teamtrial@oly_stadium~f9feb2c5#r1-cpm-aceb1838)"
+  },
+  {
+   "t": 6.35,
+   "line": "GLOG  53:57 Olympics: announce practice"
+  },
+  {
+   "t": 9.309,
+   "line": "GLOG  54:00 Olympics: announce three"
+  },
+  {
+   "t": 10.312,
+   "line": "GLOG  54:01 Olympics: announce two"
+  },
+  {
+   "t": 11.315,
+   "line": "GLOG  54:02 Olympics: announce one"
+  },
+  {
+   "t": 12.318,
+   "line": "GLOG  54:03 Olympics: active teamtrial (teamtrial@oly_stadium~f9feb2c5#r1-cpm-aceb1838)"
+  },
+  {
+   "t": 12.318,
+   "line": "GLOG  54:03 Olympics: announce go"
+  },
+  {
+   "t": 33.631,
+   "line": "GLOG  54:24 Olympics: mark teamtrial active 20577 Keel"
+  },
+  {
+   "t": 33.631,
+   "line": "GLOG  54:24 Olympics: mark teamtrial active 20577 Grunt"
+  },
+  {
+   "t": 33.631,
+   "line": "GLOG  54:24 Olympics: mark teamtrial active 20577 Doom"
+  },
+  {
+   "t": 33.631,
+   "line": "GLOG  54:24 Olympics: mark teamtrial active 20581 Sarge"
+  },
+  {
+   "t": 33.631,
+   "line": "GLOG  54:24 Olympics: mark teamtrial active 20581 Slash"
+  },
+  {
+   "t": 33.631,
+   "line": "GLOG  54:24 Olympics: mark teamtrial active 20581 Anarki"
+  },
+  {
+   "t": 33.64,
+   "line": "Team 1 (Keel, Grunt, Doom)  20.577 s"
+  },
+  {
+   "t": 33.64,
+   "line": "Team 2 (Sarge, Slash, Anarki)  20.581 s"
+  },
+  {
+   "t": 36.188,
+   "line": "GLOG  54:27 Olympics: results teamtrial@oly_stadium~f9feb2c5#r1-cpm-aceb1838, 6 players"
+  },
+  {
+   "t": 36.188,
+   "line": "GLOG  54:27 Olympics: announce results"
+  },
+  {
+   "t": 36.188,
+   "line": "GLOG  54:27 Olympics: 1 0 Keel 20577"
+  },
+  {
+   "t": 36.188,
+   "line": "GLOG  54:27 Olympics: 2 0 Grunt 20577"
+  },
+  {
+   "t": 36.188,
+   "line": "GLOG  54:27 Olympics: 3 0 Doom 20577"
+  },
+  {
+   "t": 36.188,
+   "line": "GLOG  54:27 Olympics: 4 0 Sarge 20581"
+  },
+  {
+   "t": 36.188,
+   "line": "GLOG  54:27 Olympics: 5 0 Slash 20581"
+  },
+  {
+   "t": 36.188,
+   "line": "GLOG  54:27 Olympics: 6 0 Anarki 20581"
+  },
+  {
+   "t": 36.2,
+   "line": "GLOG  54:27 Olympics: podium teamtrial (teamtrial@oly_stadium~f9feb2c5#r1-cpm-aceb1838)"
+  },
+  {
+   "t": 36.217,
+   "line": "Olympics: results for Team time trial (no medals: too few players or teams)"
+  },
+  {
+   "t": 36.217,
+   "line": "   1. Keel  20.577 s  (1 attempts)  team 1  (bot)"
+  },
+  {
+   "t": 36.217,
+   "line": "   2. Grunt  20.577 s  (1 attempts)  team 1  (bot)"
+  },
+  {
+   "t": 36.217,
+   "line": "   3. Doom  20.577 s  (1 attempts)  team 1  (bot)"
+  },
+  {
+   "t": 36.217,
+   "line": "   4. Sarge  20.581 s  (1 attempts)  team 2  (bot)"
+  },
+  {
+   "t": 36.217,
+   "line": "   5. Slash  20.581 s  (1 attempts)  team 2  (bot)"
+  },
+  {
+   "t": 36.217,
+   "line": "   6. Anarki  20.581 s  (1 attempts)  team 2  (bot)"
+  },
+  {
+   "t": 42.169,
+   "line": "GLOG  54:33 Olympics: intro icefall (icefall@oly_stadium~f3483aac#r1-cpm-aceb1838)"
+  },
+  {
+   "t": 42.169,
+   "line": "GLOG  54:33 Olympics: announce next_event ev_icefall"
+  },
+  {
+   "t": 42.192,
+   "line": "Ice platform: Last one standing: push the others into the lava."
+  },
+  {
+   "t": 42.192,
+   "line": "Format: elimination, 90 seconds; the longer you last, the better."
+  },
+  {
+   "t": 42.803,
+   "line": "Recording finished: demos/oly-teamtrial-a.dm_91"
+  }
+ ]
+}

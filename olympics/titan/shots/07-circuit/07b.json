@@ -1,0 +1,26 @@
+{
+ "id": "07b",
+ "chapter": "07-circuit",
+ "event": "slalom",
+ "demo": "oly-slalom-a",
+ "start": 14.5,
+ "end": 22.5,
+ "look": "oly-ultra-clean",
+ "camera": [
+  "dc follow 14 24 pov 330,-90,40 68"
+ ],
+ "commands": [],
+ "timed": [],
+ "base_cvars": {
+  "cg_draw2D": "0",
+  "cg_drawGun": "0",
+  "cg_railTrailTime": "1500"
+ },
+ "variants": {
+  "clean": {}
+ },
+ "quality": "master",
+ "preroll": 1.0,
+ "notes": "slalom side tracking (bot ~16.7 s)",
+ "build_commit": "d99743d9793e6abe9de339580cd20ac13e553297"
+}

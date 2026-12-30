@@ -1,0 +1,26 @@
+{
+ "id": "02b",
+ "chapter": "02-track",
+ "event": "hurdles",
+ "demo": "oly-hurdles-b",
+ "start": 13.0,
+ "end": 21.0,
+ "look": "oly-ultra-clean",
+ "camera": [
+  "dc follow 12.5 22 pov 40,330,-16 58"
+ ],
+ "commands": [],
+ "timed": [],
+ "base_cvars": {
+  "cg_draw2D": "0",
+  "cg_drawGun": "0",
+  "cg_railTrailTime": "1500"
+ },
+ "variants": {
+  "clean": {}
+ },
+ "quality": "master",
+ "preroll": 1.0,
+ "notes": "hurdles, low side tracking over the hurdles (10.000 s)",
+ "build_commit": "d99743d9793e6abe9de339580cd20ac13e553297"
+}

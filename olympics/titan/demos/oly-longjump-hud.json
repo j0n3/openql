@@ -1,0 +1,616 @@
+{
+ "demo": "oly-longjump-hud.dm_91",
+ "event": "longjump",
+ "follow": "Sarge",
+ "segment": {
+  "demo": "oly-longjump-hud",
+  "event": "longjump",
+  "follow": "Sarge",
+  "intro": 9,
+  "practice": 12,
+  "round": 90,
+  "podium": 10,
+  "until": {
+   "marks": 3,
+   "who": "Sarge",
+   "tail": 3
+  },
+  "max_active": 70,
+  "scores": [
+   [
+    12,
+    7
+   ]
+  ]
+ },
+ "cvars_set": {
+  "oly_introTime": 9,
+  "oly_practiceTime": 12,
+  "oly_roundTime": 90,
+  "oly_podiumTime": 10
+ },
+ "global_cvars": {
+  "oly_botPilot": "1",
+  "bot_nochat": "1"
+ },
+ "build": {
+  "commit": "d99743d9793e6abe9de339580cd20ac13e553297",
+  "dirty": []
+ },
+ "record_wall_t": 2860.656,
+ "demo_time_of": {
+  "intro": 0.309,
+  "practice": 9.289,
+  "active": 21.291,
+  "podium": 42.01
+ },
+ "competition_ended_by": "marks",
+ "marks": [
+  {
+   "t": 0.309,
+   "line": "GLOG  47:40 Olympics: intro longjump (longjump@oly_stadium~90671ded#r2-cpm-aceb1838)"
+  },
+  {
+   "t": 0.309,
+   "line": "GLOG  47:40 Olympics: announce next_event ev_longjump"
+  },
+  {
+   "t": 9.289,
+   "line": "GLOG  47:49 Olympics: practice longjump (longjump@oly_stadium~90671ded#r2-cpm-aceb1838)"
+  },
+  {
+   "t": 9.289,
+   "line": "GLOG  47:49 Olympics: announce practice"
+  },
+  {
+   "t": 13.703,
+   "line": "GLOG  47:53 Olympics: takeoff longjump practice 4 Sarge"
+  },
+  {
+   "t": 13.703,
+   "line": "GLOG  47:53 Olympics: takeoff longjump practice 4 Keel"
+  },
+  {
+   "t": 13.703,
+   "line": "GLOG  47:53 Olympics: takeoff longjump practice 4 Slash"
+  },
+  {
+   "t": 14.255,
+   "line": "GLOG  47:54 Olympics: mark longjump practice 5998 Sarge"
+  },
+  {
+   "t": 14.255,
+   "line": "GLOG  47:54 Olympics: mark longjump practice 5998 Keel"
+  },
+  {
+   "t": 14.264,
+   "line": "Sarge  5.99 m  (practice)"
+  },
+  {
+   "t": 14.264,
+   "line": "Keel  5.99 m  (practice)"
+  },
+  {
+   "t": 14.288,
+   "line": "Slash  6.24 m  (practice)"
+  },
+  {
+   "t": 14.306,
+   "line": "GLOG  47:54 Olympics: mark longjump practice 6248 Slash"
+  },
+  {
+   "t": 18.281,
+   "line": "GLOG  47:58 Olympics: announce three"
+  },
+  {
+   "t": 19.285,
+   "line": "GLOG  47:59 Olympics: announce two"
+  },
+  {
+   "t": 19.987,
+   "line": "GLOG  48:00 Olympics: takeoff longjump practice 4 Sarge"
+  },
+  {
+   "t": 19.987,
+   "line": "GLOG  48:00 Olympics: takeoff longjump practice 4 Keel"
+  },
+  {
+   "t": 19.987,
+   "line": "GLOG  48:00 Olympics: takeoff longjump practice 4 Slash"
+  },
+  {
+   "t": 20.288,
+   "line": "GLOG  48:00 Olympics: announce one"
+  },
+  {
+   "t": 20.538,
+   "line": "GLOG  48:00 Olympics: mark longjump practice 5998 Sarge"
+  },
+  {
+   "t": 20.56,
+   "line": "Sarge  5.99 m  (practice)"
+  },
+  {
+   "t": 20.584,
+   "line": "Keel  6.24 m  (practice)"
+  },
+  {
+   "t": 20.589,
+   "line": "GLOG  48:00 Olympics: mark longjump practice 6248 Keel"
+  },
+  {
+   "t": 20.589,
+   "line": "GLOG  48:00 Olympics: mark longjump practice 6248 Slash"
+  },
+  {
+   "t": 20.608,
+   "line": "Slash  6.24 m  (practice)"
+  },
+  {
+   "t": 21.291,
+   "line": "GLOG  48:01 Olympics: active longjump (longjump@oly_stadium~90671ded#r2-cpm-aceb1838)"
+  },
+  {
+   "t": 21.291,
+   "line": "GLOG  48:01 Olympics: announce go"
+  },
+  {
+   "t": 25.704,
+   "line": "GLOG  48:05 Olympics: takeoff longjump active 4 Sarge"
+  },
+  {
+   "t": 25.704,
+   "line": "GLOG  48:05 Olympics: takeoff longjump active 4 Keel"
+  },
+  {
+   "t": 25.704,
+   "line": "GLOG  48:05 Olympics: takeoff longjump active 4 Slash"
+  },
+  {
+   "t": 26.256,
+   "line": "GLOG  48:06 Olympics: mark longjump active 5998 Keel"
+  },
+  {
+   "t": 26.264,
+   "line": "Keel  5.99 m"
+  },
+  {
+   "t": 26.288,
+   "line": "Sarge  6.24 m"
+  },
+  {
+   "t": 26.288,
+   "line": "Slash  6.24 m"
+  },
+  {
+   "t": 26.306,
+   "line": "GLOG  48:06 Olympics: mark longjump active 6248 Sarge"
+  },
+  {
+   "t": 26.306,
+   "line": "GLOG  48:06 Olympics: mark longjump active 6248 Slash"
+  },
+  {
+   "t": 31.975,
+   "line": "GLOG  48:12 Olympics: takeoff longjump active 4 Keel"
+  },
+  {
+   "t": 32.026,
+   "line": "GLOG  48:12 Olympics: takeoff longjump active 4 Sarge"
+  },
+  {
+   "t": 32.026,
+   "line": "GLOG  48:12 Olympics: takeoff longjump active 4 Slash"
+  },
+  {
+   "t": 32.578,
+   "line": "GLOG  48:12 Olympics: mark longjump active 5998 Sarge"
+  },
+  {
+   "t": 32.578,
+   "line": "GLOG  48:12 Olympics: mark longjump active 6248 Keel"
+  },
+  {
+   "t": 32.578,
+   "line": "GLOG  48:12 Olympics: mark longjump active 5998 Slash"
+  },
+  {
+   "t": 32.584,
+   "line": "Sarge  5.99 m"
+  },
+  {
+   "t": 32.584,
+   "line": "Keel  6.24 m"
+  },
+  {
+   "t": 32.584,
+   "line": "Slash  5.99 m"
+  },
+  {
+   "t": 38.297,
+   "line": "GLOG  48:18 Olympics: takeoff longjump active 4 Sarge"
+  },
+  {
+   "t": 38.297,
+   "line": "GLOG  48:18 Olympics: takeoff longjump active 4 Keel"
+  },
+  {
+   "t": 38.297,
+   "line": "GLOG  48:18 Olympics: takeoff longjump active 4 Slash"
+  },
+  {
+   "t": 38.888,
+   "line": "Keel  5.99 m"
+  },
+  {
+   "t": 38.899,
+   "line": "GLOG  48:18 Olympics: mark longjump active 5998 Keel"
+  },
+  {
+   "t": 38.899,
+   "line": "GLOG  48:19 Olympics: mark longjump active 6248 Sarge"
+  },
+  {
+   "t": 38.899,
+   "line": "GLOG  48:19 Olympics: mark longjump active 6248 Slash"
+  },
+  {
+   "t": 38.912,
+   "line": "Sarge  6.24 m"
+  },
+  {
+   "t": 38.912,
+   "line": "Slash  6.24 m"
+  },
+  {
+   "t": 42.01,
+   "line": "GLOG  48:22 Olympics: results longjump@oly_stadium~90671ded#r2-cpm-aceb1838, 3 players"
+  },
+  {
+   "t": 42.01,
+   "line": "GLOG  48:22 Olympics: announce results"
+  },
+  {
+   "t": 42.01,
+   "line": "GLOG  48:22 Olympics: 1 0 Sarge 6248"
+  },
+  {
+   "t": 42.01,
+   "line": "GLOG  48:22 Olympics: 2 0 Slash 6248"
+  },
+  {
+   "t": 42.01,
+   "line": "GLOG  48:22 Olympics: 3 0 Keel 6248"
+  },
+  {
+   "t": 42.01,
+   "line": "GLOG  48:22 Olympics: podium longjump (longjump@oly_stadium~90671ded#r2-cpm-aceb1838)"
+  },
+  {
+   "t": 42.04,
+   "line": "Olympics: results for Long jump (no medals: too few players)"
+  },
+  {
+   "t": 42.04,
+   "line": "   1. Sarge  6.24 m  (3 attempts)  (bot)"
+  },
+  {
+   "t": 42.04,
+   "line": "   2. Slash  6.24 m  (3 attempts)  (bot)"
+  },
+  {
+   "t": 42.04,
+   "line": "   3. Keel  6.24 m  (3 attempts)  (bot)"
+  },
+  {
+   "t": 51.991,
+   "line": "GLOG  48:32 Olympics: intro strafe (strafe@oly_stadium#r1-cpm-aceb1838)"
+  },
+  {
+   "t": 51.991,
+   "line": "GLOG  48:32 Olympics: announce next_event ev_strafe"
+  }
+ ],
+ "lines": [
+  {
+   "t": 0.0,
+   "line": "recording to demos/oly-longjump-hud.dm_91."
+  },
+  {
+   "t": 0.309,
+   "line": "GLOG  47:40 Olympics: intro longjump (longjump@oly_stadium~90671ded#r2-cpm-aceb1838)"
+  },
+  {
+   "t": 0.309,
+   "line": "GLOG  47:40 Olympics: announce next_event ev_longjump"
+  },
+  {
+   "t": 0.336,
+   "line": "Long jump: Run up (hops are fine), jump over the line, land in the pit."
+  },
+  {
+   "t": 0.336,
+   "line": "Format: 90 seconds, as many attempts as you like; your best counts."
+  },
+  {
+   "t": 0.336,
+   "line": "PBs: Sarge none, Keel none, Slash none"
+  },
+  {
+   "t": 9.289,
+   "line": "GLOG  47:49 Olympics: practice longjump (longjump@oly_stadium~90671ded#r2-cpm-aceb1838)"
+  },
+  {
+   "t": 9.289,
+   "line": "GLOG  47:49 Olympics: announce practice"
+  },
+  {
+   "t": 13.703,
+   "line": "GLOG  47:53 Olympics: takeoff longjump practice 4 Sarge"
+  },
+  {
+   "t": 13.703,
+   "line": "GLOG  47:53 Olympics: takeoff longjump practice 4 Keel"
+  },
+  {
+   "t": 13.703,
+   "line": "GLOG  47:53 Olympics: takeoff longjump practice 4 Slash"
+  },
+  {
+   "t": 14.255,
+   "line": "GLOG  47:54 Olympics: mark longjump practice 5998 Sarge"
+  },
+  {
+   "t": 14.255,
+   "line": "GLOG  47:54 Olympics: mark longjump practice 5998 Keel"
+  },
+  {
+   "t": 14.264,
+   "line": "Sarge  5.99 m  (practice)"
+  },
+  {
+   "t": 14.264,
+   "line": "Keel  5.99 m  (practice)"
+  },
+  {
+   "t": 14.288,
+   "line": "Slash  6.24 m  (practice)"
+  },
+  {
+   "t": 14.306,
+   "line": "GLOG  47:54 Olympics: mark longjump practice 6248 Slash"
+  },
+  {
+   "t": 18.281,
+   "line": "GLOG  47:58 Olympics: announce three"
+  },
+  {
+   "t": 19.285,
+   "line": "GLOG  47:59 Olympics: announce two"
+  },
+  {
+   "t": 19.987,
+   "line": "GLOG  48:00 Olympics: takeoff longjump practice 4 Sarge"
+  },
+  {
+   "t": 19.987,
+   "line": "GLOG  48:00 Olympics: takeoff longjump practice 4 Keel"
+  },
+  {
+   "t": 19.987,
+   "line": "GLOG  48:00 Olympics: takeoff longjump practice 4 Slash"
+  },
+  {
+   "t": 20.288,
+   "line": "GLOG  48:00 Olympics: announce one"
+  },
+  {
+   "t": 20.538,
+   "line": "GLOG  48:00 Olympics: mark longjump practice 5998 Sarge"
+  },
+  {
+   "t": 20.56,
+   "line": "Sarge  5.99 m  (practice)"
+  },
+  {
+   "t": 20.584,
+   "line": "Keel  6.24 m  (practice)"
+  },
+  {
+   "t": 20.589,
+   "line": "GLOG  48:00 Olympics: mark longjump practice 6248 Keel"
+  },
+  {
+   "t": 20.589,
+   "line": "GLOG  48:00 Olympics: mark longjump practice 6248 Slash"
+  },
+  {
+   "t": 20.608,
+   "line": "Slash  6.24 m  (practice)"
+  },
+  {
+   "t": 21.291,
+   "line": "GLOG  48:01 Olympics: active longjump (longjump@oly_stadium~90671ded#r2-cpm-aceb1838)"
+  },
+  {
+   "t": 21.291,
+   "line": "GLOG  48:01 Olympics: announce go"
+  },
+  {
+   "t": 25.704,
+   "line": "GLOG  48:05 Olympics: takeoff longjump active 4 Sarge"
+  },
+  {
+   "t": 25.704,
+   "line": "GLOG  48:05 Olympics: takeoff longjump active 4 Keel"
+  },
+  {
+   "t": 25.704,
+   "line": "GLOG  48:05 Olympics: takeoff longjump active 4 Slash"
+  },
+  {
+   "t": 26.256,
+   "line": "GLOG  48:06 Olympics: mark longjump active 5998 Keel"
+  },
+  {
+   "t": 26.264,
+   "line": "Keel  5.99 m"
+  },
+  {
+   "t": 26.288,
+   "line": "Sarge  6.24 m"
+  },
+  {
+   "t": 26.288,
+   "line": "Slash  6.24 m"
+  },
+  {
+   "t": 26.306,
+   "line": "GLOG  48:06 Olympics: mark longjump active 6248 Sarge"
+  },
+  {
+   "t": 26.306,
+   "line": "GLOG  48:06 Olympics: mark longjump active 6248 Slash"
+  },
+  {
+   "t": 31.975,
+   "line": "GLOG  48:12 Olympics: takeoff longjump active 4 Keel"
+  },
+  {
+   "t": 32.026,
+   "line": "GLOG  48:12 Olympics: takeoff longjump active 4 Sarge"
+  },
+  {
+   "t": 32.026,
+   "line": "GLOG  48:12 Olympics: takeoff longjump active 4 Slash"
+  },
+  {
+   "t": 32.578,
+   "line": "GLOG  48:12 Olympics: mark longjump active 5998 Sarge"
+  },
+  {
+   "t": 32.578,
+   "line": "GLOG  48:12 Olympics: mark longjump active 6248 Keel"
+  },
+  {
+   "t": 32.578,
+   "line": "GLOG  48:12 Olympics: mark longjump active 5998 Slash"
+  },
+  {
+   "t": 32.584,
+   "line": "Sarge  5.99 m"
+  },
+  {
+   "t": 32.584,
+   "line": "Keel  6.24 m"
+  },
+  {
+   "t": 32.584,
+   "line": "Slash  5.99 m"
+  },
+  {
+   "t": 38.297,
+   "line": "GLOG  48:18 Olympics: takeoff longjump active 4 Sarge"
+  },
+  {
+   "t": 38.297,
+   "line": "GLOG  48:18 Olympics: takeoff longjump active 4 Keel"
+  },
+  {
+   "t": 38.297,
+   "line": "GLOG  48:18 Olympics: takeoff longjump active 4 Slash"
+  },
+  {
+   "t": 38.888,
+   "line": "Keel  5.99 m"
+  },
+  {
+   "t": 38.899,
+   "line": "GLOG  48:18 Olympics: mark longjump active 5998 Keel"
+  },
+  {
+   "t": 38.899,
+   "line": "GLOG  48:19 Olympics: mark longjump active 6248 Sarge"
+  },
+  {
+   "t": 38.899,
+   "line": "GLOG  48:19 Olympics: mark longjump active 6248 Slash"
+  },
+  {
+   "t": 38.912,
+   "line": "Sarge  6.24 m"
+  },
+  {
+   "t": 38.912,
+   "line": "Slash  6.24 m"
+  },
+  {
+   "t": 42.01,
+   "line": "GLOG  48:22 Olympics: results longjump@oly_stadium~90671ded#r2-cpm-aceb1838, 3 players"
+  },
+  {
+   "t": 42.01,
+   "line": "GLOG  48:22 Olympics: announce results"
+  },
+  {
+   "t": 42.01,
+   "line": "GLOG  48:22 Olympics: 1 0 Sarge 6248"
+  },
+  {
+   "t": 42.01,
+   "line": "GLOG  48:22 Olympics: 2 0 Slash 6248"
+  },
+  {
+   "t": 42.01,
+   "line": "GLOG  48:22 Olympics: 3 0 Keel 6248"
+  },
+  {
+   "t": 42.01,
+   "line": "GLOG  48:22 Olympics: podium longjump (longjump@oly_stadium~90671ded#r2-cpm-aceb1838)"
+  },
+  {
+   "t": 42.04,
+   "line": "Olympics: results for Long jump (no medals: too few players)"
+  },
+  {
+   "t": 42.04,
+   "line": "   1. Sarge  6.24 m  (3 attempts)  (bot)"
+  },
+  {
+   "t": 42.04,
+   "line": "   2. Slash  6.24 m  (3 attempts)  (bot)"
+  },
+  {
+   "t": 42.04,
+   "line": "   3. Keel  6.24 m  (3 attempts)  (bot)"
+  },
+  {
+   "t": 42.04,
+   "line": "PBs: Sarge none, Keel none, Slash none"
+  },
+  {
+   "t": 51.991,
+   "line": "GLOG  48:32 Olympics: intro strafe (strafe@oly_stadium#r1-cpm-aceb1838)"
+  },
+  {
+   "t": 51.991,
+   "line": "GLOG  48:32 Olympics: announce next_event ev_strafe"
+  },
+  {
+   "t": 52.008,
+   "line": "Strafe speed: From standing, strafe to top speed in 5 seconds."
+  },
+  {
+   "t": 52.008,
+   "line": "Format: 90 seconds, as many attempts as you like; your best counts."
+  },
+  {
+   "t": 52.008,
+   "line": "PBs: Sarge none, Keel none, Slash none"
+  },
+  {
+   "t": 52.604,
+   "line": "Recording finished: demos/oly-longjump-hud.dm_91"
+  }
+ ]
+}

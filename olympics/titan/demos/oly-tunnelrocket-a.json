@@ -1,0 +1,165 @@
+{
+ "demo": "oly-tunnelrocket-a.dm_91",
+ "event": "tunnelrocket",
+ "follow": "Sarge",
+ "segment": {
+  "demo": "oly-tunnelrocket-a",
+  "event": "tunnelrocket",
+  "follow": "Sarge",
+  "intro": 6,
+  "practice": 6,
+  "round": 200,
+  "podium": 6,
+  "until": {
+   "marks": 1,
+   "who": "Sarge",
+   "tail": 2.5
+  },
+  "max_active": 110
+ },
+ "cvars_set": {
+  "oly_introTime": 6,
+  "oly_practiceTime": 6,
+  "oly_roundTime": 200,
+  "oly_podiumTime": 6
+ },
+ "global_cvars": {
+  "oly_botPilot": "1",
+  "bot_nochat": "1"
+ },
+ "build": {
+  "commit": "d99743d9793e6abe9de339580cd20ac13e553297",
+  "dirty": []
+ },
+ "record_wall_t": 1097.256,
+ "demo_time_of": {
+  "intro": 0.317,
+  "practice": 6.337,
+  "active": 12.307,
+  "podium": 122.42
+ },
+ "competition_ended_by": "max_active",
+ "marks": [],
+ "lines": [
+  {
+   "t": 0.0,
+   "line": "recording to demos/oly-tunnelrocket-a.dm_91."
+  },
+  {
+   "t": 0.317,
+   "line": "GLOG  18:17 Olympics: view off gjplatform"
+  },
+  {
+   "t": 0.317,
+   "line": "GLOG  18:17 Olympics: view solo on tunnelrocket"
+  },
+  {
+   "t": 0.317,
+   "line": "GLOG  18:17 Olympics: intro tunnelrocket (tunnelrocket@oly_stadium~739e8bf8#r1-cpm-aceb1838)"
+  },
+  {
+   "t": 0.317,
+   "line": "GLOG  18:17 Olympics: announce next_event ev_tunnelrocket"
+  },
+  {
+   "t": 0.36,
+   "line": "Rocket tunnel race: One lap underground, rocket jumping up the steps."
+  },
+  {
+   "t": 0.36,
+   "line": "Format: 240 seconds, as many attempts as you like; your best counts."
+  },
+  {
+   "t": 0.36,
+   "line": "PBs: Sarge none"
+  },
+  {
+   "t": 6.337,
+   "line": "GLOG  18:23 Olympics: practice tunnelrocket (tunnelrocket@oly_stadium~739e8bf8#r1-cpm-aceb1838)"
+  },
+  {
+   "t": 6.337,
+   "line": "GLOG  18:23 Olympics: announce practice"
+  },
+  {
+   "t": 9.347,
+   "line": "GLOG  18:26 Olympics: announce three"
+  },
+  {
+   "t": 10.35,
+   "line": "GLOG  18:27 Olympics: announce two"
+  },
+  {
+   "t": 11.354,
+   "line": "GLOG  18:28 Olympics: announce one"
+  },
+  {
+   "t": 12.307,
+   "line": "GLOG  18:29 Olympics: active tunnelrocket (tunnelrocket@oly_stadium~739e8bf8#r1-cpm-aceb1838)"
+  },
+  {
+   "t": 12.307,
+   "line": "GLOG  18:29 Olympics: announce go"
+  },
+  {
+   "t": 122.42,
+   "line": "GLOG  20:19 Olympics: results tunnelrocket@oly_stadium~739e8bf8#r1-cpm-aceb1838, 1 players"
+  },
+  {
+   "t": 122.42,
+   "line": "GLOG  20:19 Olympics: announce results"
+  },
+  {
+   "t": 122.42,
+   "line": "GLOG  20:19 Olympics: 1 0 Sarge 41018"
+  },
+  {
+   "t": 122.42,
+   "line": "GLOG  20:19 Olympics: view off tunnelrocket"
+  },
+  {
+   "t": 122.42,
+   "line": "GLOG  20:19 Olympics: podium tunnelrocket (tunnelrocket@oly_stadium~739e8bf8#r1-cpm-aceb1838)"
+  },
+  {
+   "t": 122.44,
+   "line": "Olympics: results for Rocket tunnel race (no medals: too few players)"
+  },
+  {
+   "t": 122.44,
+   "line": "   1. Sarge  41.018 s  (2 attempts)  (bot)"
+  },
+  {
+   "t": 122.449,
+   "line": "PBs: Sarge none"
+  },
+  {
+   "t": 128.39,
+   "line": "GLOG  20:25 Olympics: view solo on tunnelrocket"
+  },
+  {
+   "t": 128.39,
+   "line": "GLOG  20:25 Olympics: intro tunnelrocket (tunnelrocket@oly_stadium~739e8bf8#r1-cpm-aceb1838)"
+  },
+  {
+   "t": 128.39,
+   "line": "GLOG  20:25 Olympics: announce next_event ev_tunnelrocket"
+  },
+  {
+   "t": 128.408,
+   "line": "Rocket tunnel race: One lap underground, rocket jumping up the steps."
+  },
+  {
+   "t": 128.408,
+   "line": "Format: 240 seconds, as many attempts as you like; your best counts."
+  },
+  {
+   "t": 128.408,
+   "line": "PBs: Sarge none"
+  },
+  {
+   "t": 129.019,
+   "line": "Recording finished: demos/oly-tunnelrocket-a.dm_91"
+  }
+ ]
+}

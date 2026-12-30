@@ -1,0 +1,242 @@
+{
+ "demo": "oly-slidelap-b.dm_91",
+ "event": "slidelap",
+ "follow": "Sarge",
+ "segment": {
+  "demo": "oly-slidelap-b",
+  "event": "slidelap",
+  "follow": "Sarge",
+  "intro": 6,
+  "practice": 6,
+  "round": 200,
+  "podium": 6,
+  "until": {
+   "marks": 1,
+   "who": "Sarge",
+   "tail": 2.5
+  },
+  "max_active": 90
+ },
+ "cvars_set": {
+  "oly_introTime": 6,
+  "oly_practiceTime": 6,
+  "oly_roundTime": 200,
+  "oly_podiumTime": 6
+ },
+ "global_cvars": {
+  "oly_botPilot": "1",
+  "bot_nochat": "1"
+ },
+ "build": {
+  "commit": "d99743d9793e6abe9de339580cd20ac13e553297",
+  "dirty": []
+ },
+ "record_wall_t": 2577.168,
+ "demo_time_of": {
+  "intro": 0.341,
+  "practice": 6.309,
+  "active": 12.328,
+  "podium": 102.369
+ },
+ "competition_ended_by": "max_active",
+ "marks": [
+  {
+   "t": 0.341,
+   "line": "GLOG  42:56 Olympics: slide floor on slidelap (accel 4 up to 2000 u/s)"
+  },
+  {
+   "t": 0.341,
+   "line": "GLOG  42:56 Olympics: intro slidelap (slidelap@oly_stadium~5a9c77bc#r2-cpm-11c9391b)"
+  },
+  {
+   "t": 0.341,
+   "line": "GLOG  42:56 Olympics: announce next_event ev_slidelap"
+  },
+  {
+   "t": 6.309,
+   "line": "GLOG  43:02 Olympics: practice slidelap (slidelap@oly_stadium~5a9c77bc#r2-cpm-11c9391b)"
+  },
+  {
+   "t": 6.309,
+   "line": "GLOG  43:02 Olympics: announce practice"
+  },
+  {
+   "t": 9.319,
+   "line": "GLOG  43:05 Olympics: announce three"
+  },
+  {
+   "t": 10.322,
+   "line": "GLOG  43:06 Olympics: announce two"
+  },
+  {
+   "t": 11.325,
+   "line": "GLOG  43:07 Olympics: announce one"
+  },
+  {
+   "t": 12.328,
+   "line": "GLOG  43:08 Olympics: active slidelap (slidelap@oly_stadium~5a9c77bc#r2-cpm-11c9391b)"
+  },
+  {
+   "t": 12.328,
+   "line": "GLOG  43:08 Olympics: announce go"
+  },
+  {
+   "t": 102.369,
+   "line": "GLOG  44:38 Olympics: results slidelap@oly_stadium~5a9c77bc#r2-cpm-11c9391b, 1 players"
+  },
+  {
+   "t": 102.369,
+   "line": "GLOG  44:38 Olympics: announce results"
+  },
+  {
+   "t": 102.369,
+   "line": "GLOG  44:38 Olympics: 1 0 Sarge 35941"
+  },
+  {
+   "t": 102.369,
+   "line": "GLOG  44:38 Olympics: slide floor off slidelap"
+  },
+  {
+   "t": 102.369,
+   "line": "GLOG  44:38 Olympics: podium slidelap (slidelap@oly_stadium~5a9c77bc#r2-cpm-11c9391b)"
+  },
+  {
+   "t": 102.4,
+   "line": "Olympics: results for Slide lap (no medals: too few players)"
+  },
+  {
+   "t": 102.4,
+   "line": "   1. Sarge  35.941 s  (2 attempts)  (bot)"
+  },
+  {
+   "t": 108.389,
+   "line": "GLOG  44:44 Olympics: slide floor on slidelap (accel 4 up to 2000 u/s)"
+  },
+  {
+   "t": 108.389,
+   "line": "GLOG  44:44 Olympics: intro slidelap (slidelap@oly_stadium~5a9c77bc#r2-cpm-11c9391b)"
+  },
+  {
+   "t": 108.389,
+   "line": "GLOG  44:44 Olympics: announce next_event ev_slidelap"
+  }
+ ],
+ "lines": [
+  {
+   "t": 0.0,
+   "line": "recording to demos/oly-slidelap-b.dm_91."
+  },
+  {
+   "t": 0.341,
+   "line": "GLOG  42:56 Olympics: slide floor on slidelap (accel 4 up to 2000 u/s)"
+  },
+  {
+   "t": 0.341,
+   "line": "GLOG  42:56 Olympics: intro slidelap (slidelap@oly_stadium~5a9c77bc#r2-cpm-11c9391b)"
+  },
+  {
+   "t": 0.341,
+   "line": "GLOG  42:56 Olympics: announce next_event ev_slidelap"
+  },
+  {
+   "t": 0.352,
+   "line": "Slide lap: Round the stadium; strafe on the slide floor to gain speed."
+  },
+  {
+   "t": 0.352,
+   "line": "Format: 240 seconds, as many attempts as you like; your best counts."
+  },
+  {
+   "t": 0.352,
+   "line": "PBs: Sarge none"
+  },
+  {
+   "t": 6.309,
+   "line": "GLOG  43:02 Olympics: practice slidelap (slidelap@oly_stadium~5a9c77bc#r2-cpm-11c9391b)"
+  },
+  {
+   "t": 6.309,
+   "line": "GLOG  43:02 Olympics: announce practice"
+  },
+  {
+   "t": 9.319,
+   "line": "GLOG  43:05 Olympics: announce three"
+  },
+  {
+   "t": 10.322,
+   "line": "GLOG  43:06 Olympics: announce two"
+  },
+  {
+   "t": 11.325,
+   "line": "GLOG  43:07 Olympics: announce one"
+  },
+  {
+   "t": 12.328,
+   "line": "GLOG  43:08 Olympics: active slidelap (slidelap@oly_stadium~5a9c77bc#r2-cpm-11c9391b)"
+  },
+  {
+   "t": 12.328,
+   "line": "GLOG  43:08 Olympics: announce go"
+  },
+  {
+   "t": 102.369,
+   "line": "GLOG  44:38 Olympics: results slidelap@oly_stadium~5a9c77bc#r2-cpm-11c9391b, 1 players"
+  },
+  {
+   "t": 102.369,
+   "line": "GLOG  44:38 Olympics: announce results"
+  },
+  {
+   "t": 102.369,
+   "line": "GLOG  44:38 Olympics: 1 0 Sarge 35941"
+  },
+  {
+   "t": 102.369,
+   "line": "GLOG  44:38 Olympics: slide floor off slidelap"
+  },
+  {
+   "t": 102.369,
+   "line": "GLOG  44:38 Olympics: podium slidelap (slidelap@oly_stadium~5a9c77bc#r2-cpm-11c9391b)"
+  },
+  {
+   "t": 102.4,
+   "line": "Olympics: results for Slide lap (no medals: too few players)"
+  },
+  {
+   "t": 102.4,
+   "line": "   1. Sarge  35.941 s  (2 attempts)  (bot)"
+  },
+  {
+   "t": 102.4,
+   "line": "PBs: Sarge none"
+  },
+  {
+   "t": 108.377,
+   "line": "Slide lap: Round the stadium; strafe on the slide floor to gain speed."
+  },
+  {
+   "t": 108.377,
+   "line": "Format: 240 seconds, as many attempts as you like; your best counts."
+  },
+  {
+   "t": 108.377,
+   "line": "PBs: Sarge none"
+  },
+  {
+   "t": 108.389,
+   "line": "GLOG  44:44 Olympics: slide floor on slidelap (accel 4 up to 2000 u/s)"
+  },
+  {
+   "t": 108.389,
+   "line": "GLOG  44:44 Olympics: intro slidelap (slidelap@oly_stadium~5a9c77bc#r2-cpm-11c9391b)"
+  },
+  {
+   "t": 108.389,
+   "line": "GLOG  44:44 Olympics: announce next_event ev_slidelap"
+  },
+  {
+   "t": 108.879,
+   "line": "Recording finished: demos/oly-slidelap-b.dm_91"
+  }
+ ]
+}
