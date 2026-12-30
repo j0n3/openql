@@ -429,6 +429,15 @@ for r in $rounds; do
     echo "  $e: round ok ($driver)"
 done
 
+# O-49: every round of a station with targets logs the seed that shapes them,
+# one for its practice (at the intro) and another for its competition; two
+# rounds never share one (the moving targets take a new path each round)
+seeds=$(sed -n -E 's/^Olympics: targets [a-z0-9]+ (practice|competition) seed ([0-9a-f]{8})$/\2/p' "$log")
+[ -n "$seeds" ] || [ "$stations" = 0 ] || fail "no \"Olympics: targets <event> practice seed <hex>\" line (O-49)"
+dup=$(printf '%s\n' "$seeds" | sed '/^$/d' | sort | uniq -d | head -1)
+[ -z "$dup" ] || fail "two rounds' targets took the same seed $dup (O-49)"
+[ -n "$seeds" ] && echo "  targets: $(printf '%s\n' "$seeds" | wc -l | tr -d ' ') round seeds, all different"
+
 # O-40: every phase publishes its end in CS_OLY_CUR, for the HUD's
 # countdown. oly_status prints what the clients have ("olympics: oly_cur
 # "<configstring>" at <level.time>"): field 5 is the phase, 7 its end on the
@@ -858,6 +867,11 @@ elif [ -n "$SMOKE_BOT" ]; then
         in_bounds "$aim" "$(grep -E "$mark" "$log" | tail -1 | awk '{ print $5 }')" ||
             fail "a bot's $aim mark is out of $(bounds "$aim"): $(grep -E "$mark" "$log" | tail -1)"
         echo "  bots: $aim $(grep -E "$mark" "$log" | tail -1 | awk '{ print $6, $5 }')"
+        # O-49: the bots shot this round's own path; practice had another
+        p=$(sed -n -E "s/^Olympics: targets $aim practice seed ([0-9a-f]{8})\$/\\1/p" "$log" | tail -1)
+        c=$(sed -n -E "s/^Olympics: targets $aim competition seed ([0-9a-f]{8})\$/\\1/p" "$log" | tail -1)
+        [ -n "$p" ] && [ -n "$c" ] && [ "$p" != "$c" ] ||
+            fail "$aim: no practice and competition seeds of its own (O-49): \"$p\" \"$c\""
         if is_solo "$aim"; then
             # O-39: during the round both bots are hidden from each other;
             # the podium shows everyone again

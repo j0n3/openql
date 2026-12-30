@@ -134,11 +134,15 @@ Flick rail: 10 targets one by one around the spot; time plus penalties
 static void AIM_FlickNext(gentity_t *ent, aimClient_t *ac, int delay) {
     float yaws[OLYS_MAX_TARGETS];
     int i, n = oly.station.numTargets;
+    unsigned rnd;
 
     for (i = 0; i < n; i++) {
         yaws[i] = OLY_AimYawTo(oly.station.start.origin, oly.station.targets[i].origin);
     }
-    i = OLY_AimFlickNext(yaws, n, ac->used, ac->prev, AIM_FLICK_APART, random());
+    // O-49: the round's draw, the same for everyone in it (the next round, another)
+    rnd = OLY_SeedFor(oly.targetSeed, 0xf11c0u + (unsigned)ac->done);
+    i = OLY_AimFlickNext(yaws, n, ac->used, ac->prev, AIM_FLICK_APART,
+                         oly.targetSeed ? OLY_RandFloat(&rnd) : random());
     if (i < 0) {
         return;
     }

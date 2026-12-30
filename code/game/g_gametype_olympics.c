@@ -24,6 +24,7 @@ vmCvar_t oly_landMarkTime;
 vmCvar_t oly_botPilot;
 vmCvar_t oly_botError;
 vmCvar_t oly_adminPassword;
+vmCvar_t oly_targetSeed;
 
 static const struct {
     vmCvar_t *vmCvar;
@@ -51,6 +52,9 @@ static const struct {
     // O-47: "oly_login <password>" with it makes a player an admin for the session
     // (as addadmin, without writing access.txt); empty: no login
     {&oly_adminPassword, "oly_adminPassword", "", 0},
+    // O-49: the moving targets' shape (OLY_TargetsVary); 0: a new one each round
+    // (practice and competition apart), else that one every round (a replay, a test)
+    {&oly_targetSeed, "oly_targetSeed", "0", 0},
 };
 
 // The rule cvars that key records, and the physics presets: g_olympics_physics.c
@@ -1539,6 +1543,33 @@ static void OLY_PhaseStart(void) {
     }
 }
 
+// O-49: the round's targets take a new shape (OLY_TargetsVary) for practice
+// (and the intro) and another for the competition, so practising does not
+// show the competition's: one seed for everyone in that part of the round,
+// heats and all. The station's own targets stay in oly.baseTargets, and the
+// record key is the station's (the same difficulty, OLY_PathFair).
+static void OLY_RoundTargets(qboolean competition) {
+    static unsigned drawn;
+    unsigned seed;
+
+    if (oly_targetSeed.integer) {
+        seed = (unsigned)oly_targetSeed.integer;
+        seed = competition ? seed : OLY_SeedFor(seed, 0x9ac7u);
+    } else {
+        seed = (unsigned)trap_Milliseconds() * 2654435761u ^ (unsigned)trap_RealTime(NULL) * 0x85ebca6bu ^
+               (unsigned)level.time * 0xc2b2ae35u ^ oly.targetSeed ^ ++drawn * 0x27d4eb2fu;
+        seed = OLY_RandNext(&seed);
+    }
+    oly.targetSeed = seed ? seed : 1;
+    if (!oly.hasStation || !oly.station.numTargets) {
+        return;
+    }
+    OLY_TargetsVary(oly.baseTargets, oly.station.targets, oly.station.numTargets, oly.station.start.origin,
+                    oly.station.start.yaw, oly.targetSeed);
+    G_LogPrintf("Olympics: targets %s %s seed %08x\n", oly.event->name, competition ? "competition" : "practice",
+                oly.targetSeed);
+}
+
 static void OLY_StartIntro(void) {
     int i;
 
@@ -1571,6 +1602,8 @@ static void OLY_StartIntro(void) {
     } else {
         Com_Memset(&oly.station, 0, sizeof(oly.station));
     }
+    Com_Memcpy(oly.baseTargets, oly.station.targets, sizeof(oly.baseTargets));
+    OLY_RoundTargets(qfalse);
     OLY_EventRulesHash(oly.event, oly.rulesHash, sizeof(oly.rulesHash));  // O-44b: the round's rules
     OLY_BuildKey(oly.event, st, oly.useRaceCourse, oly.key, sizeof(oly.key));
 
@@ -1783,6 +1816,7 @@ static void OLY_StartActive(void) {
     int roundTime = OLY_RoundTime(oly.event);
 
     OLY_TargetsClear(-1);  // practice targets go; the event spawns its own
+    OLY_RoundTargets(qtrue);
     OLY_RespawnPlayers(oly.event->format != OLY_FMT_HEATS);  // heats: OLY_StartHeat spawns them
     OLY_ResetRings();
     oly.phase = OLY_PHASE_ACTIVE;
