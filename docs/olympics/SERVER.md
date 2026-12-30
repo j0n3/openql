@@ -88,7 +88,7 @@ printf 'oly_top\n'            > ~/Games/openql-olympics/server-home/baseq3/olymp
 
 Si nadie lee la pipe (servidor parado), el `printf` se queda bloqueado: córtalo con Ctrl+C.
 
-`oly_event` y `oly_next` son comandos **de la consola del servidor**: escritos en la consola del juego, como jugador, no existen. Los comandos de todos los jugadores (`oly_top`, `oly_pb`, `oly_rules`…) están en el [README, §5](README.md#5-comandos).
+`oly_event` y `oly_next` también se pueden usar desde la consola del juego, pero solo como **admin** (O-47). Es admin el jugador local de una partida sin servidor dedicado, quien esté en `access.txt` como `admin`, y quien entre con `oly_login <clave>` si el servidor tiene `set oly_adminPassword <clave>` (en `olympics-server.cfg` o con `+set` al arrancar; vacío por defecto, sin login). El login dura hasta que el jugador sale del servidor y da los mismos permisos que un admin de `access.txt` (también `kick`). Cada intento queda en el log como `OlyAdmin: …`. Los comandos de todos los jugadores (`oly_top`, `oly_pb`, `oly_rules`…) están en el [README, §5](README.md#5-comandos).
 
 Con `OLY_RCON` puesto también vale rcon desde el juego: `/rconpassword <clave>` y `/rcon oly_event slidelap`.
 
