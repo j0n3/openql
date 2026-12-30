@@ -124,7 +124,8 @@ edl = {
     "note": "OpenQL Olympics showcase, picture lock candidate. No music: music_cues mark where it goes. Build fork-build d99743d9.",
     "vars": {"K": "/home/j0n3/showcase/olympics/kit"},
     "voice_dir": "${K}/olympics/vo/film",
-    "output": {"master": "/mnt/500ssd/showcase/olympics/edit/olympics-showcase-v1.mkv",
+    # master on the 4 TB disk (/home/j0n3/showcase -> /mnt/4TB/showcase): a ~7.5 GB master does not fit the 500 GB SSD
+    "output": {"master": "/home/j0n3/showcase/olympics/edit/olympics-showcase-v1.mkv",
                "proxy": "/home/j0n3/showcase/review/olympics/edit/olympics-showcase-v1-proxy.mp4"},
     "audio": {"game_db": -4, "duck_db": -10, "voice_db": 0, "duck_attack": 0.25, "duck_release": 0.6},
     "clips": clips, "voice": voice, "overlays": overlays, "music_cues": cues,

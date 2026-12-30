@@ -6,7 +6,7 @@
  },
  "voice_dir": "${K}/olympics/vo/film",
  "output": {
-  "master": "/mnt/500ssd/showcase/olympics/edit/olympics-showcase-v1.mkv",
+  "master": "/home/j0n3/showcase/olympics/edit/olympics-showcase-v1.mkv",
   "proxy": "/home/j0n3/showcase/review/olympics/edit/olympics-showcase-v1-proxy.mp4"
  },
  "audio": {
