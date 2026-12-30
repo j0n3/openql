@@ -222,6 +222,21 @@ for _i, (_name, _tint) in enumerate(PAD_TINTS + (("pad_slide", "0.6 0.3 0.85"), 
     SHADERS += lit_shader(_name, _name)
 
 
+# O-54: the trampoline target (jumps.py _target): its paved square's top is
+# one image fitted to the square (kit.fitted), not the 161 ring prisms that
+# flickered. The colours are the images' the rings had: pad_yellow's middle,
+# the track's red, the lines' white; outside the rings the average of
+# base_floor/concrete (the stock paving, 78 73 66), so the square still
+# reads as paving. 1024 texels over 24 m: 0.75 units a texel, 42.7 a ring.
+from .jumps import TR_RING, TR_RINGS, TR_SLAB, TR_TARGET_PX  # noqa: E402
+
+IMAGES["tr_target"] = lambda: textures.bullseye(
+    [_parse_rgb(dict(PAD_TINTS)["pad_yellow"])] + [(0.59, 0.15, 0.11) if i % 2 else (0.95, 0.95, 0.93)
+                                                   for i in range(1, TR_RINGS)],
+    (78 / 255, 73 / 255, 66 / 255), TR_RING * TR_TARGET_PX / (2 * TR_SLAB), TR_TARGET_PX)
+SHADERS += lit_shader("tr_target", "tr_target")
+
+
 # O-34: the targets (OLY_TARGET_SHADER in code/game/bg_public.h). The cgame
 # draws each one as a sprite, a disc facing the viewer as big as its hit
 # test and centred on it, so any size reads true. Red and white rings with a

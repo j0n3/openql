@@ -197,6 +197,34 @@ def chevron(floor_rgb, mark_rgb, size=128, seed=8):
     return out
 
 
+def bullseye(colours, outside, ring_px, size=1024, seed=9):
+    """O-54: the trampoline target, one image for the whole paved square: a
+    disc of len(colours) rings ring_px pixels wide (colours[0] the middle
+    one), centred, on outside beyond the last ring. The edges are anti-aliased
+    (each pixel near a ring's edge is the two colours mixed by how much of it
+    lies inside), and everything has the faint grain and mottle of paint on
+    concrete, so the paint looks like it lies on the paving. No per-pixel
+    noise: at this size it would not compress (900 KB in the pk3 against
+    about 300 KB), and the mottle down to 8 pixels is grain enough."""
+    layers = _combine(_scaled(_fbm(size, seed, ((8, 0.4), (32, 0.3), (128, 0.3))), 0.06))
+    cols = list(colours) + [outside]
+    last = len(colours)
+    c = size / 2
+    out = []
+    for y in range(size):
+        dy = y + 0.5 - c
+        for x in range(size):
+            dx = x + 0.5 - c
+            r = math.sqrt(dx * dx + dy * dy) / ring_px  # in rings
+            edge = min(last, max(1, int(r + 0.5)))      # the nearest ring edge
+            t = (r - edge) * ring_px + 0.5              # how much of the pixel lies outside it
+            t = 0.0 if t < 0 else 1.0 if t > 1 else t
+            a, b = cols[edge - 1], cols[edge]
+            f = layers[y * size + x]
+            out.append(tuple(min(1.0, max(0.0, (a[i] + (b[i] - a[i]) * t) * f)) for i in range(3)))
+    return out
+
+
 def write(path, pixels):
     """pixels: size*size (r, g, b) floats in [0, 1], first row at the bottom
     (the TGA default origin)."""

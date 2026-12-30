@@ -77,6 +77,10 @@ t0=$(date +%s)
 took() { t1=$(date +%s); echo "$1: $((t1 - t0)) s"; t0=$t1; }
 q -meta oly_stadium.map > bsp.log
 grep -i "leak" bsp.log && { echo "map leaks, see $out/bsp.log"; exit 1; }
+# O-54: kit.fitted() maps the trampoline target's image assuming q3map2
+# does not find it (so takes it as 64 x 64, kit.Q3MAP2_IMAGE_PX)
+grep -q "Couldn't find image for shader textures/oly/tr_target" bsp.log ||
+    { echo "q3map2 found textures/oly/tr_target's image: fix kit.Q3MAP2_IMAGE_PX, see $out/bsp.log"; exit 1; }
 took bsp
 q -vis $visflags -saveprt oly_stadium.map > vis.log
 took vis
