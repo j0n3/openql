@@ -25,7 +25,7 @@ T = {
     "band_a": "base_trim/cautionstripes_01",
     "band_b": "base_wall/bluemetal2",
     "lava": "liquids/lavahell",
-    "ice": "base_wall/chrome_env",
+    "ice": "oly/ice",                # O-60: the icefall rings; was base_wall/chrome_env, an environment map image drawn flat
     "slick": "common/slick",
     "trigger": "common/trigger",
     "jumppad": "sfx/bouncepad01_block17",
@@ -45,7 +45,7 @@ T = {
     "tunnel_floor": "base_floor/diamond2c",        # O-45: the weapon tunnel under the slide lap (tunnel.py)
     "tunnel_top": "base_floor/clang_floor",        # its raised sections' tops,
     "tunnel_step": "base_trim/cautionstripes_01",  # their faces,
-    "tunnel_wall": "base_wall/concrete_darktrim_blue",
+    "tunnel_wall": "base_wall/metal_lighttone",   # O-60: plain, tiles; concrete_darktrim_blue's rusty band repeated every 4 m
     "tunnel_ceiling": "base_wall/concrete_dark",
     "tunnel_lamp": "oly/tunnel_lamp",              # and the lamps' panels: fullbright, no light of their own
     "tr_target": "oly/tr_target",                  # O-54: the trampoline target's rings, one image (jumps.py)
@@ -211,18 +211,24 @@ class MapWriter:
 Q3MAP2_IMAGE_PX = 64
 
 
-def fitted(tex, x0, y0, x1, y1):
+def fitted(tex, x0, y0, x1, y1, px=Q3MAP2_IMAGE_PX):
     """O-54: a texture for a box's top face showing its image once over the
-    square (x0, y0)-(x1, y1), not tiled at the usual 0.5 units a texel.
+    rectangle (x0, y0)-(x1, y1), not tiled at the usual 0.5 units a texel.
     q3map2's Quake texture axes on a floor are s = x / scale + shift and
-    t = -y / scale + shift, in texels of Q3MAP2_IMAGE_PX: the scale is the
-    side over that and the shifts put the image's middle on the square's
-    (the image is symmetric, its flip in t does not show)."""
-    assert x1 - x0 == y1 - y0, (x0, y0, x1, y1)
-    n = Q3MAP2_IMAGE_PX
-    k = (x1 - x0) / n
+    t = -y / scale + shift, in texels of the image as q3map2 sizes it: px,
+    Q3MAP2_IMAGE_PX for ours, the real size for a stock image it finds
+    (O-60: the jump pads' 256). The scales are the sides over px and the
+    shifts put the image's middle on the rectangle's (the images used are
+    near enough symmetric that their flip in t does not show). A rectangle
+    that is not square stretches the image to fit."""
+    n = px
+    ks, kt = (x1 - x0) / n, (y1 - y0) / n
     cx, cy = (x0 + x1) / 2, (y0 + y1) / 2
-    return (tex, (n / 2 - cx / k) % n, (n / 2 + cy / k) % n, k, k)
+    return (tex, (n / 2 - cx / ks) % n, (n / 2 + cy / kt) % n, ks, kt)
+
+
+# O-60: stock images q3map2 finds, at their real size (see fitted())
+JUMPPAD_PX = 256          # sfx/bouncepad01_block17: one pad ring per image
 
 
 def inside(px, py, r):

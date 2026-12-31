@@ -69,7 +69,9 @@ def build_basement(m, hull):
             m.entity("func_door", brushes, targetname="oly_shrink%d" % (len(ICE_HALF) - k), angle="-2",
                      lip="-240", speed="60", wait="100000")
     pad = []
-    m.box(-320, ICE[1] + 32, ZB + 16, -192, ICE[1] + 160, ZB + 32, T["jumppad"], detail=True)
+    # O-60: the pad image once, centred (world aligned it showed four quarter rings); plain sides
+    m.box(-320, ICE[1] + 32, ZB + 16, -192, ICE[1] + 160, ZB + 32, T["basefloor"],
+          top=fitted(T["jumppad"], -320, ICE[1] + 32, -192, ICE[1] + 160, JUMPPAD_PX), detail=True)
     m.box(-320, ICE[1] + 32, ZB + 32, -192, ICE[1] + 160, ZB + 96, T["trigger"], entity=pad)
     m.entity("trigger_push", pad, target="ice_top")
     m.entity("target_position", targetname="ice_top", origin="-256 0 -300")
