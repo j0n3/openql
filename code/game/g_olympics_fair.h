@@ -107,6 +107,10 @@ static const olyFairRule_t olyFairRules[] = {
     {"trampoline", 2500, 2500, 0, 10, 0, qtrue},       // 10 points at most
     // weapons push: wide bands, no replay (their pushes are in the log, not checked)
     {"rjhigh", 2500, 2500, 0, 30000, 0, qfalse},
+    // O-56: 8 stacked rockets push 8 x 500 u/s (VQ3) or 8 x 550 (CPM) at most: the wall's exit speed (mm/s) and,
+    // straight up from the ramp's climb (about 500 u/s), 15000 u (469 m) at most
+    {"stackwall", 4400, 4800, 0, 140000, 0, qfalse},
+    {"stackramp", 4400, 4800, 0, 480000, 0, qfalse},
     {"*", 3000, 3000, 0, 0, 0, qfalse},
 };
 
