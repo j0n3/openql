@@ -14,7 +14,9 @@
 //                "path": [[x, y, z], ...], "speed", "launch": [vx, vy, vz],
 //                "model"}, ...]
 //   "spawns":  [{"x", "y", "z", "yaw"}, ...]
-// Gates and targets are part of the station's id (records), spawns are not.
+//   "path":    [[x, y, z], ...]   (O-57: a line for the bot pilots to follow)
+// Gates and targets are part of the station's id (records), spawns and the
+// path are not.
 
 #include "g_local.h"
 #include "g_json.h"
@@ -194,6 +196,22 @@ static void OLYS_ReadSpawns(int obj, olyStation_t *st) {
     }
 }
 
+// O-57: the path, standing points in order along the course.
+static void OLYS_ReadPath(int obj, olyStation_t *st) {
+    int list = OJ_Get(obj, "path");
+    int c;
+
+    st->numPath = 0;
+    if (list < 0 || ojNodes[list].type != OJ_ARRAY) {
+        return;
+    }
+    for (c = ojNodes[list].child; c >= 0 && st->numPath < OLYS_MAX_PATH; c = ojNodes[c].next) {
+        if (OLYS_ReadVec(c, st->path[st->numPath]) == 3) {
+            st->numPath++;
+        }
+    }
+}
+
 void OLYS_Load(void) {
     static char text[OLYS_FILE_MAX + 1];
     const char *path = OLYS_Path();
@@ -240,6 +258,7 @@ void OLYS_Load(void) {
         OLYS_ReadGates(c, st);
         OLYS_ReadTargets(c, st);
         OLYS_ReadSpawns(c, st);
+        OLYS_ReadPath(c, st);
     }
     G_Printf("olympics: %d stations from %s\n", olyNumStations, path);
 }
@@ -375,6 +394,20 @@ qboolean OLYS_Save(void) {
                 J_Push(spawns, OLYS_WritePoint(&st->spawns[k]));
             }
             J_SetNode(o, "spawns", spawns);
+        }
+        if (st->numPath) {
+            jnode_t *path = J_Array();
+            int k, c;
+
+            for (k = 0; k < st->numPath; k++) {
+                jnode_t *pt = J_Array();
+
+                for (c = 0; c < 3; c++) {
+                    J_PushInt(pt, (int)st->path[k][c]);
+                }
+                J_Push(path, pt);
+            }
+            J_SetNode(o, "path", path);
         }
         J_SetNode(list, st->event, o);
     }

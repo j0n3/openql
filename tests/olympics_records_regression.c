@@ -871,7 +871,37 @@ static void TestWeaponEvents(void) {
     CHECK("rjtunnel no time", OLY_AverageSpeedScore(4096, 0) == 0);
 }
 
+// O-57: the bobsleigh bot's path helpers
+static void TestBobPilot(void) {
+    static const float path[3][3] = {{0, 0, 100}, {1000, 0, 50}, {1000, 1000, 0}};
+    float aim[3], dir[2], side, sideVel, o[3] = {200, 30, 90}, v[3] = {500, -40, 0};
+    int forward;
+
+    CHECK("path aim none", OLY_PathAim(path, 0, o, 100, aim) == -1);
+    CHECK("path aim on", OLY_PathAim(path, 3, o, 300, aim) == 0 && fabsf(aim[0] - 500) < 0.01f &&
+                             fabsf(aim[1]) < 0.01f && fabsf(aim[2] - 75) < 0.01f);
+    // round the corner, and past the end along the last stretch
+    VectorSet(o, 900, 0, 60);
+    CHECK("path aim corner", OLY_PathAim(path, 3, o, 300, aim) == 1 && fabsf(aim[0] - 1000) < 0.01f &&
+                                 fabsf(aim[1] - 200) < 0.01f);
+    VectorSet(o, 1000, 900, 0);
+    CHECK("path aim past end", OLY_PathAim(path, 3, o, 300, aim) == 2 && fabsf(aim[1] - 1200) < 0.01f);
+    // beside: left of the first stretch, drifting right
+    VectorSet(o, 200, 30, 90);
+    CHECK("path beside", OLY_PathBeside(path, 3, o, v, dir, &side, &sideVel) && fabsf(dir[0] - 1) < 0.001f &&
+                             fabsf(side - 30) < 0.01f && fabsf(sideVel + 40) < 0.01f);
+    CHECK("path beside short", !OLY_PathBeside(path, 1, o, v, dir, &side, &sideVel));
+    // the wish: slow pushes at the aim; far left drifting right too slowly pushes right; on the line strafes
+    CHECK("bob slow", OLY_BobWishYaw(0, 20, 100, 0, 0, 320, 1100, &forward) == 20 && forward == 127);
+    CHECK("bob push right", OLY_BobWishYaw(0, 0, 800, 300, 0, 320, 1100, &forward) == -90);
+    CHECK("bob push left", OLY_BobWishYaw(0, 0, 800, -300, 0, 320, 1100, &forward) == 90);
+    CHECK("bob strafe", fabsf(OLY_BobWishYaw(0, 0, 800, 0, 0, 320, 1100, &forward)) ==
+                            OLY_SlickStrafeAngle(800, 320, 1100) && forward == 127);
+    CHECK("bob coast", OLY_BobWishYaw(0, 5, 1200, 0, 0, 320, 1100, &forward) == 5 && forward == 0);
+}
+
 static void TestMarkRules(void) {
+    TestBobPilot();
     TestPhysics();
     TestBotRules();
     TestBotPilots();
@@ -1426,31 +1456,42 @@ static void TestMoveJumpRules(void) {
     assert(OLY_TrampolinePoints(319) == 1000 && OLY_TrampolinePoints(320) == 0);
     assert(OLY_TrampolinePoints(-5) == 10000 && OLY_TrampolinePoints(5000) == 0);
 
-    // controlled fall: 3 platforms 224 apart, each smaller
+    // controlled fall (O-59): 3 domes 250 apart, each smaller; a gate is the
+    // standing point on a dome's top, its radius the width
     for (k = 0; k < 3; k++) {
         memset(&plats[k], 0, sizeof(plats[k]));
-        plats[k].origin[0] = 0, plats[k].origin[1] = 400 * (k + 1), plats[k].origin[2] = top - 224 * (k + 1);
+        plats[k].origin[0] = 0, plats[k].origin[1] = 400 * (k + 1), plats[k].origin[2] = top - 250 * (k + 1);
         plats[k].width = 128 - 32 * k;
     }
     p[0] = 0, p[1] = 0, p[2] = top;
     assert(OLY_DropLanding(plats, 3, 0, p, top) == OLY_DROP_SAME);    // a hop on the top
-    p[0] = 140, p[1] = 400, p[2] = top - 224;
-    assert(OLY_DropLanding(plats, 3, 0, p, top) == OLY_DROP_NEXT);    // on its edge (box past it)
+    p[0] = 0, p[1] = 400, p[2] = top - 250;
+    assert(OLY_DropLanding(plats, 3, 0, p, top) == OLY_DROP_NEXT);    // on its top
     assert(OLY_DropLanding(plats, 3, 1, p, top) == OLY_DROP_SAME);
-    p[0] = 150;
-    assert(OLY_DropLanding(plats, 3, 0, p, top) == OLY_DROP_MISSED);  // beside it
-    p[0] = 0, p[1] = 800, p[2] = top - 448;
+    p[0] = 100, p[1] = 400 + 30, p[2] = top - 250 - 40;
+    assert(OLY_DropLanding(plats, 3, 0, p, top) == OLY_DROP_NEXT);    // low on its cap, the box past its rim
+    p[0] = 110, p[1] = 400 + 100;
+    assert(OLY_DropLanding(plats, 3, 0, p, top) == OLY_DROP_MISSED);  // beside it (round: past the corner)
+    p[0] = 100, p[1] = 400 + 30, p[2] = top - 250 - 130;
+    assert(OLY_DropLanding(plats, 3, 0, p, top) == OLY_DROP_MISSED);  // below its sides
+    p[2] = top - 250 + 3;
+    assert(OLY_DropLanding(plats, 3, 0, p, top) == OLY_DROP_MISSED);  // above its top
+    p[0] = 0, p[1] = 800, p[2] = top - 500;
     assert(OLY_DropLanding(plats, 3, 0, p, top) == OLY_DROP_MISSED);  // one skipped
     assert(OLY_DropLanding(plats, 3, 1, p, top) == OLY_DROP_NEXT);
-    p[1] = 1200, p[2] = top - 672;
+    p[1] = 1200, p[2] = top - 750;
     assert(OLY_DropLanding(plats, 3, 2, p, top) == OLY_DROP_NEXT);
     assert(OLY_DropLanding(plats, 3, 3, p, top) == OLY_DROP_SAME);    // on the bottom one
     p[2] = -8;
     assert(OLY_DropLanding(plats, 3, 3, p, top) == OLY_DROP_MISSED);  // the ground
-    // the drop's numbers: a walk off a level (224 u) lands under PM_CrashLand's
-    // first damage (delta 42 of v^2 / 10000), a jump off it (270 up) or a
-    // platform missed (448 u) above it
+    // the drop's numbers (jumps.py, jumpsim.c drop): a walk off the top
+    // (DR_TOP_FALL, 224 u) lands under PM_CrashLand's first damage (delta 42
+    // of v^2 / 10000), a jump off it (270 up) over it; a run off a cap's rim
+    // falls DR_FALL (208) to the next top, plus the slope's downward speed
+    // (37.5 degrees at 320 u/s): under it with a little to spare, so a
+    // landing further down the cap can hurt
     assert(2 * 800 * 224 * 0.0001f < 42 && 2 * 800 * (224 + 270.0f * 270 / 1600) * 0.0001f > 42);
+    assert((195.0f * 195 + 2 * 800 * 208) * 0.0001f < 42 && (195.0f * 195 + 2 * 800 * (208 + 32)) * 0.0001f > 42);
     assert(2 * 800 * 448 * 0.0001f > 62);  // EV_FALL_FAR, the full 10 of damage
 
     // where a fall comes down: across from 256 up, and a pad's throw

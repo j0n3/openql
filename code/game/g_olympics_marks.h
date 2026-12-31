@@ -345,6 +345,162 @@ static ID_INLINE int OLY_SlickBrakeMove(float speed, float frameSec, float wishS
     return move > 127 ? 127 : (move < 1 ? 1 : move);
 }
 
+// O-57, bobsleigh: the bot's aim on a station's path (the chute's line, in
+// order): the point lookahead units on along the path from where o stands
+// beside it (its nearest point, or the stretch just before it if o is not
+// past that yet). Past the last point it goes on along the last stretch.
+// Returns the nearest point's index, -1 with no path.
+static ID_INLINE int OLY_PathAim(const float (*path)[3], int n, const float *o, float lookahead, float *aim) {
+    int i, best = 0, j;
+    float bestD = -1, t = 0, left = lookahead;
+
+    if (n <= 0) {
+        return -1;
+    }
+    for (i = 0; i < n; i++) {
+        float dx = path[i][0] - o[0], dy = path[i][1] - o[1], dz = path[i][2] - o[2];
+        float d = dx * dx + dy * dy + dz * dz;
+
+        if (bestD < 0 || d < bestD) {
+            bestD = d;
+            best = i;
+        }
+    }
+    // the stretch o is on: before the nearest point if o has not passed it
+    j = best;
+    if (best > 0) {
+        const float *a = path[best - 1], *b = path[best];
+        float ux = b[0] - a[0], uy = b[1] - a[1], len2 = ux * ux + uy * uy;
+
+        if (len2 > 0 && ((o[0] - b[0]) * ux + (o[1] - b[1]) * uy) < 0) {
+            j = best - 1;
+        }
+    }
+    for (; j < n - 1; j++) {
+        const float *a = path[j], *b = path[j + 1];
+        float ux = b[0] - a[0], uy = b[1] - a[1], uz = b[2] - a[2];
+        float len = (float)sqrt(ux * ux + uy * uy);
+
+        if (len <= 0) {
+            continue;
+        }
+        t = ((o[0] - a[0]) * ux + (o[1] - a[1]) * uy) / len;  // o's place along this stretch (first one only)
+        t = t < 0 ? 0 : t;
+        if (t + left <= len) {
+            float f = (t + left) / len;
+
+            aim[0] = a[0] + ux * f, aim[1] = a[1] + uy * f, aim[2] = a[2] + uz * f;
+            return best;
+        }
+        left -= len - t;
+        o = b;  // the next stretches start at their first point
+    }
+    if (n == 1) {
+        aim[0] = path[0][0], aim[1] = path[0][1], aim[2] = path[0][2];
+    } else {
+        const float *a = path[n - 2], *b = path[n - 1];
+        float ux = b[0] - a[0], uy = b[1] - a[1], len = (float)sqrt(ux * ux + uy * uy);
+
+        aim[0] = b[0] + (len > 0 ? ux / len * left : 0);
+        aim[1] = b[1] + (len > 0 ? uy / len * left : 0);
+        aim[2] = b[2];
+    }
+    return best;
+}
+
+// O-57, bobsleigh: back at a checkpoint after the lava, a rider is pushed
+// off along it this fast (u/s). Still on a gentle slope of ice nobody would
+// move: Quake zeroes a horizontal speed under 1 u/s on the ground, and below
+// about 9 degrees gravity adds less than that in a frame.
+#define OLY_BOB_RESTART 320.0f
+
+// O-57, bobsleigh: how far along the path the bot looks, at this speed.
+#define OLY_BOB_LOOK_MIN  320.0f
+#define OLY_BOB_LOOK_TIME 0.3f
+static ID_INLINE float OLY_BobLookahead(float speed) {
+    return speed * OLY_BOB_LOOK_TIME > OLY_BOB_LOOK_MIN ? speed * OLY_BOB_LOOK_TIME : OLY_BOB_LOOK_MIN;
+}
+
+// O-57, bobsleigh: where o is beside the path: the stretch (path[j] to
+// path[j + 1]) it is along, its direction (dir, unit, flat), o's distance to
+// the left of it (side) and its velocity v across it (to the left). The
+// stretch is the one just before the nearest point unless o is past that
+// point. qfalse with fewer than two points.
+static ID_INLINE qboolean OLY_PathBeside(const float (*path)[3], int n, const float *o, const float *v, float *dir,
+                                         float *side, float *sideVel) {
+    int i, best = 0, j;
+    float bestD = -1, len;
+
+    if (n < 2) {
+        return qfalse;
+    }
+    for (i = 0; i < n; i++) {
+        float dx = path[i][0] - o[0], dy = path[i][1] - o[1], dz = path[i][2] - o[2];
+        float d = dx * dx + dy * dy + dz * dz;
+
+        if (bestD < 0 || d < bestD) {
+            bestD = d;
+            best = i;
+        }
+    }
+    j = best < n - 1 ? best : n - 2;
+    if (best > 0 && ((o[0] - path[best][0]) * (path[best][0] - path[best - 1][0]) +
+                     (o[1] - path[best][1]) * (path[best][1] - path[best - 1][1])) < 0) {
+        j = best - 1;
+    }
+    dir[0] = path[j + 1][0] - path[j][0];
+    dir[1] = path[j + 1][1] - path[j][1];
+    len = (float)sqrt(dir[0] * dir[0] + dir[1] * dir[1]);
+    if (len <= 0) {
+        return qfalse;
+    }
+    dir[0] /= len, dir[1] /= len;
+    *side = dir[0] * (o[1] - path[j][1]) - dir[1] * (o[0] - path[j][0]);
+    *sideVel = dir[0] * v[1] - dir[1] * v[0];
+    return qtrue;
+}
+
+// O-57, bobsleigh: the bot's wish (yaw, degrees, and whether to hold
+// forward). On ice the only control is sideways: a wish at right angles to
+// the velocity pushes across it at about wishSpeed per second each second
+// (accelerate 1), and a wish along it does nothing past the wish speed. So
+// the bot steers its drift across the path: it wants to come back to the
+// line no faster than it can stop there (OLY_BOB_LAT_ACCEL), at most
+// OLY_BOB_LAT_SPEED, and pushes left or right of its velocity to get that.
+// On the line, below cap, it strafes for speed as the slide lap's bot does,
+// on the side the line wants. Slower than OLY_BOB_PUSH it pushes straight
+// at the aim (the start).
+#define OLY_BOB_PUSH      280.0f
+#define OLY_BOB_LAT_ACCEL 280.0f
+#define OLY_BOB_LAT_SPEED 600.0f
+#define OLY_BOB_LAT_BAND  40.0f
+static ID_INLINE float OLY_BobWishYaw(float velYaw, float aimYaw, float speed, float side, float sideVel,
+                                      float wishSpeed, float cap, int *forward) {
+    float want, miss = side > 0 ? side - 8.0f : side + 8.0f;
+
+    *forward = 127;
+    if (speed < OLY_BOB_PUSH) {
+        return aimYaw;
+    }
+    if (side * miss <= 0) {
+        miss = 0;  // within 8 units: on the line
+    }
+    want = (float)sqrt(2.0f * OLY_BOB_LAT_ACCEL * (miss > 0 ? miss : -miss));
+    want = want > OLY_BOB_LAT_SPEED ? OLY_BOB_LAT_SPEED : want;
+    want = miss > 0 ? -want : want;  // left of the line: drift right, and the other way
+    if (sideVel < want - OLY_BOB_LAT_BAND) {
+        return velYaw + 90.0f;  // push left
+    }
+    if (sideVel > want + OLY_BOB_LAT_BAND) {
+        return velYaw - 90.0f;  // push right
+    }
+    if (speed < cap) {
+        return velYaw + (sideVel < want ? 1 : -1) * OLY_SlickStrafeAngle(speed, wishSpeed, cap);
+    }
+    *forward = 0;
+    return aimYaw;
+}
+
 // Long jump without a station: jump now, runDist units into a run-up of at
 // most runUp. The take-off frame's move counts as run-up too, so the jump
 // comes a frame earlier than OLY_BotJumpNow's at a line.
@@ -1183,23 +1339,30 @@ static ID_INLINE int OLY_TrampolinePoints(float dist) {
 }
 
 // Controlled fall: a landing at p, standing on level (0: the top, at topZ;
-// k: on plats[k - 1]) of n platforms going down. On the same platform
-// (a hop) nothing changes; the next one down is a level more; anywhere else
-// ends the try.
+// k: on domes[k - 1]) of n domes going down. On the same dome (a hop, or a
+// step down its cap) nothing changes; the next one down is a level more;
+// anywhere else ends the try. O-59: the platforms are domes, each gate the
+// standing point on its top and its radius as the width. Only a dome's cap
+// can be stood on (its sides are too steep), so a landing on it is within
+// the radius (and the box's reach past it) and between the top and a radius
+// below it.
 typedef enum {
-    OLY_DROP_SAME,    // back on the platform the player was on
-    OLY_DROP_NEXT,    // on the next platform down
-    OLY_DROP_MISSED   // anywhere else: the ground, or a platform skipped
+    OLY_DROP_SAME,    // back on the dome the player was on
+    OLY_DROP_NEXT,    // on the next dome down
+    OLY_DROP_MISSED   // anywhere else: the ground, or a dome skipped
 } olyDrop_t;
 
-static ID_INLINE olyDrop_t OLY_DropLanding(const olyGate_t *plats, int n, int level, const float *p, float topZ) {
-    float z = level > 0 && level <= n ? plats[level - 1].origin[2] : topZ;
+static ID_INLINE qboolean OLY_OnDome(const olyGate_t *d, const float *p) {
+    float dx = p[0] - d->origin[0], dy = p[1] - d->origin[1], r = d->width + OLY_ON_SQUARE;
 
-    if ((float)fabs(p[2] - z) <= 2 && (level <= 0 || level > n || OLY_OnSquare(&plats[level - 1], p, OLY_ON_SQUARE))) {
+    return dx * dx + dy * dy <= r * r && p[2] <= d->origin[2] + 2 && p[2] >= d->origin[2] - d->width;
+}
+
+static ID_INLINE olyDrop_t OLY_DropLanding(const olyGate_t *domes, int n, int level, const float *p, float topZ) {
+    if (level <= 0 || level > n ? (float)fabs(p[2] - topZ) <= 2 : OLY_OnDome(&domes[level - 1], p)) {
         return OLY_DROP_SAME;
     }
-    if (level >= 0 && level < n && (float)fabs(p[2] - plats[level].origin[2]) <= 2 &&
-        OLY_OnSquare(&plats[level], p, OLY_ON_SQUARE)) {
+    if (level >= 0 && level < n && OLY_OnDome(&domes[level], p)) {
         return OLY_DROP_NEXT;
     }
     return OLY_DROP_MISSED;

@@ -96,7 +96,9 @@ def fill_region(m, r, holes, cuts, paved):
             if first is not r:
                 continue
             t = paved(cx, cy)
-            m.box(xs[i], ys[j], ZGRASS, xs[i + 1], ys[j + 1], ZG, t, detail=True)
+            # O-60: a jump pad shows its one ring over the cell, not world aligned quarter rings
+            top = fitted(t, xs[i], ys[j], xs[i + 1], ys[j + 1], JUMPPAD_PX) if t == T["jumppad"] else None
+            m.box(xs[i], ys[j], ZGRASS, xs[i + 1], ys[j + 1], ZG, t, top=top, detail=True)
 
 
 def build_jumppad(m):

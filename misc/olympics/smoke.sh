@@ -80,6 +80,10 @@ tunnel_events="tunnelplasma tunnelrocket tunnelbfg"
 tunnel_events="$tunnel_events bfgtube"
 # O-39: the events with the solo view (each player sees only themselves)
 solo_events="flickrail runrail skeet lgtrack rocketmove raildist flyingtarget $weapon_events $tunnel_events"
+# O-56: rocket stacking, at a wall and at a ramp: solo view, a bot pilot each (the bot step, with the weapon events)
+stack_events="stackwall stackramp"
+solo_events="$solo_events $stack_events"
+bot_weapon="$bot_weapon $stack_events"
 is_solo() { case " $solo_events " in *" $1 "*) return 0 ;; esac; return 1; }
 if [ "$stations" = 0 ]; then
     events=${SMOKE_EVENTS:-"longjump strafe rjhigh"}
@@ -87,11 +91,14 @@ if [ "$stations" = 0 ]; then
 else
     events=${SMOKE_EVENTS:-"longjump strafe rjhigh strafejump timetrial sprint platforms icefall hurdles padjump
         flickrail runrail skeet lgtrack rocketmove raildist flyingtarget $weapon_events
-        run bhopcurve slalom obstacles iceline icecircuit slidelap $tunnel_events pentathlon relay teamtrial"}
+        run bhopcurve slalom obstacles iceline icecircuit slidelap bobsleigh $tunnel_events pentathlon relay teamtrial"}
     rounds=${SMOKE_ROUNDS:-"longjump:clock sprint:next icefall:next rjlong:next flickrail:clock"}
 fi
 # O-30: the movement jumps, in the park's jump venue
 [ -z "$SMOKE_EVENTS" ] && [ "$stations" != 0 ] && events="$events circlejump rampjump trampoline drop"
+# O-55: the skate halfpipe, in the park's second row
+[ -z "$SMOKE_EVENTS" ] && [ "$stations" != 0 ] && events="$events halfpipe"
+[ -z "$SMOKE_EVENTS" ] && [ "$stations" != 0 ] && events="$events $stack_events"
 log=${SMOKE_LOG:-$root/build/olympics-check/smoke.log}
 [ "$SMOKE_BOT" = 0 ] && SMOKE_BOT=
 steam=${SMOKE_STEAM:-}
@@ -579,7 +586,8 @@ runrail             27000  45000   32.0-35.1 s: 200 m in 20 s, 14 or 13 of 18 hi
 circlejump          4000   8000    5.8-6.3 m: a plain standing jump, 6.75 m at most
 rampjump            7000   16000   9.5-11.7 m: from a 6 m edge at running speed
 trampoline          1000   10000   1 to 10 points
-drop                1000   8000    1 to 8 levels
+drop                6000   11000   7.0-7.4 s (jumpsim, O-59): runs off each dome at the next top, steering the fall onto it
+halfpipe            26000  42000   31.9 m VQ3, 32.8-35.2 m CPM (slidesim: 34.6 VQ3, 34.7 CPM; O-55): slide-strafing on the walkable part, letting go up the walls
 rjlong              9000   14500   11.1 m VQ3, 12.1 m CPM: one rocket from standing, back to the field
 rjtunnel            15000  31000   18.2 m/s VQ3, 26.1 m/s CPM: a rocket jump at each landing, 5 rockets
 pcledges            8500   14000   11.1-11.3 s VQ3, 10.1-10.3 s CPM: 6 floors, each hole at the first try
@@ -589,6 +597,7 @@ strafejump          20000  30000   24.6 m/s VQ3, 24.7 m/s CPM (8 ms steps since 
 platforms           1000   100000  1 to 100 platforms: the first landing ends the step (100 in a whole round)
 obstacles           14000  21500   17.2-17.3 s VQ3, 16.9-17.0 s CPM: 116 m, steps, gaps, beam, crouched tunnel
 icecircuit          22000  32000   26.1-26.2 s: slides gate to gate at up to 300 u/s
+bobsleigh           20000  42000   27.3 s VQ3, 24.2 s CPM in bobsim (O-57): 718 m down the ice chute, strafing to 1100 u/s; a fall into the lava costs a few seconds
 icefall             1      90001   ms lasted: up to the 90 s round
 rocketmove          30000  100000  first marks 50-60 points, best 60-80: rockets led at the moving target
 rjdouble            9000   17000   11.1-11.5 m VQ3, 13.2-13.7 m CPM: a rocket down, the second at the wall near the top
@@ -597,6 +606,8 @@ pctime              3000   6000    3.8 s CPM (not played under VQ3): a plasma cl
 gjlong              15000  31000   19.4 m VQ3, 25.0 m CPM: a grenade on the line, a run to be over it as it goes off
 gjplatform          7000   11500   8.7 s CPM, 8.9 s VQ3: a grenade at the foot of each face, a jump over it
 rpcombo             6000   10500   7.9 s CPM (out of reach under VQ3): a rocket jump over the strip, rocket and plasma up the wall
+stackwall           60000  140000  72.7-114.5 m/s CPM, 79.7-117.1 m/s VQ3 (O-56): 7 (CPM) or 8 (VQ3) rockets at rocket speed, all at the wall at once
+stackramp           25000  180000  37.0-107.5 m CPM, 41.1-67.9 m VQ3 (O-56): the same stack at the 45 degree ramp
 '
 # in_bounds name value...: every value is in name's range (a name not in the
 # table fails)
@@ -942,9 +953,10 @@ elif [ -n "$SMOKE_BOT" ]; then
     # O-51: the obstacle course (jumps at step faces and gap edges, crouches
     # in the tunnel) and the ice circuit (velocity steering on the ice).
     course_events="run bhopcurve slalom iceline slidelap"
-    [ -z "$steam" ] && course_events="$course_events obstacles icecircuit $tunnel_events"
+    # O-57: the bobsleigh (the bots follow the chute's path; about 30 s a run).
+    [ -z "$steam" ] && course_events="$course_events obstacles icecircuit bobsleigh $tunnel_events"
     for e in $course_events; do
-        case $e in slidelap) course_wait=240 ;; tunnel* | bfgtube) course_wait=300 ;; *) course_wait=80 ;; esac
+        case $e in slidelap | bobsleigh) course_wait=240 ;; tunnel* | bfgtube) course_wait=300 ;; *) course_wait=80 ;; esac
         b_active=$(count "^Olympics: active $e \\(")
         send "oly_event $e"
         send "oly_next"
@@ -1024,7 +1036,10 @@ elif [ -n "$SMOKE_BOT" ]; then
     # pad and the last onto the target; drop: walk off toward the next
     # platform and steer down onto it (falls hurt here).
     wait_s=60
-    for mj in circlejump rampjump trampoline drop; do
+    # O-55: the halfpipe: from the deck across the line at 45 degrees, then
+    # slide-strafing wall to wall down the pipe (about 30 s), letting go in
+    # the air; a mark at the finish line
+    for mj in circlejump rampjump trampoline drop halfpipe; do
         mark="^Olympics: mark $mj active [0-9]+ (Sarge|Grunt)\$"
         b_mark=$(count "$mark")
         b_active=$(count "^Olympics: active $mj \\(")

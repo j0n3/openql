@@ -148,7 +148,7 @@ textures/oly/flag_white
 """
 
 # O-28: the park. The rink's ice is a visible slick floor (the ice
-# platform's slick is a thin common/slick layer on chrome); the teleporter
+# platform's slick is a thin common/slick layer on this ice since O-60); the teleporter
 # pads are one colour per family, like the seats (tread plate since R-06).
 IMAGES["ice"] = lambda: textures.ice((0.78, 0.9, 0.98))
 SHADERS += lit_shader("ice", "ice", ("surfaceparm slick",))
@@ -208,6 +208,11 @@ textures/oly/tunnel_lamp
 	}
 }
 """
+
+# O-57: the bobsleigh's mounds to dodge (bobsleigh.py): orange paint, slick
+# like the chute's ice round them (a mound with grip would stop a sled dead).
+IMAGES["bob_bump"] = lambda: textures.paint((0.95, 0.45, 0.1), 128, seed=57, wear=0.1)
+SHADERS += lit_shader("bob_bump", "bob_bump", ("surfaceparm slick",))
 
 from .park import PAD_TINTS  # noqa: E402  (after SHADERS: park does not need it)
 

@@ -196,6 +196,37 @@ static void OLY_Obstacles(gentity_t *ent, olyClient_t *oc, qboolean onGround, fl
     OLY_CourseFrame(ent, oc);
 }
 
+// O-57, bobsleigh: the timed chute; its gates are the checkpoints. Into the
+// lava (a hole in the ice) is back to the last checkpoint passed (the start
+// line before the first), pushed off down the chute at OLY_BOB_RESTART so
+// the ice carries the rider on, and the clock runs on. Out of a run the lava
+// is a respawn.
+static void OLY_Bobsleigh(gentity_t *ent, olyClient_t *oc, qboolean onGround, float hspeed) {
+    gclient_t *cl = ent->client;
+    int cp = OLY_LastCheckpoint(oc->nextGate);
+
+    if (ent->waterlevel > 0 && oly.hasStation) {
+        qboolean atGate = cp >= 0 && cp < oly.station.numGates;
+        const float *origin = atGate ? oly.station.gates[cp].origin : oly.station.start.origin;
+        float yaw = atGate ? oly.station.gates[cp].yaw : oly.station.start.yaw;
+
+        if (oc->state != ATT_RUNNING) {
+            ClientSpawn(ent);
+            return;
+        }
+        oc->counter++;
+        OLY_MoveTo(ent, origin, yaw);
+        cl->ps.velocity[0] = cos(DEG2RAD(yaw)) * OLY_BOB_RESTART;
+        cl->ps.velocity[1] = sin(DEG2RAD(yaw)) * OLY_BOB_RESTART;
+        ent->waterlevel = 0;
+        ent->watertype = 0;
+        OLY_CenterPrint(ent - g_entities, cp >= 0 ? va("^1Into the lava^7: back to checkpoint %d", cp + 1)
+                                                  : "^1Into the lava^7: back to the start");
+        return;
+    }
+    OLY_CourseFrame(ent, oc);
+}
+
 /*
 ==============================================================================
 Bot pilots
@@ -334,17 +365,14 @@ static void OLY_BotSlideSteer(gentity_t *ent, olyClient_t *oc, usercmd_t *ucmd, 
 // trial's, then the strafing run round the gates. After a lap it walks back
 // from the run-off into the box and goes again; stopped anywhere else (a
 // run that ended early) it brakes to a stand and goes back to the start.
-static void OLY_BotSlideLap(gentity_t *ent, olyClient_t *oc, usercmd_t *ucmd, float *yaw) {
-    const float *o = ent->client->ps.origin, *v = ent->client->ps.velocity;
+// Not running, within mat units behind the start line: into the box,
+// stand until armed, then go. qfalse elsewhere.
+static qboolean OLY_BotStartBox(gentity_t *ent, olyClient_t *oc, usercmd_t *ucmd, float *yaw, float mat) {
+    const float *o = ent->client->ps.origin;
     const olyPoint_t *start = &oly.station.start;
-    float dist = OLY_LineDist(start, o), speed = sqrt(v[0] * v[0] + v[1] * v[1]);
+    float dist = OLY_LineDist(start, o);
 
-    if (oc->state == ATT_RUNNING) {
-        OLY_BotSlideSteer(ent, oc, ucmd, yaw);
-        return;
-    }
-    if (dist < 0 && dist > -(OLY_StartBack() + OLY_BOT_SLIDE_MAT) &&
-        fabs(OLY_LineSide(start, o)) <= oly.station.width) {
+    if (dist < 0 && dist > -(OLY_StartBack() + mat) && fabs(OLY_LineSide(start, o)) <= oly.station.width) {
         // on the concrete: into the box, stand until armed, then go
         *yaw = start->yaw;
         if (dist < -OLY_StartBack() + 32) {
@@ -357,6 +385,20 @@ static void OLY_BotSlideLap(gentity_t *ent, olyClient_t *oc, usercmd_t *ucmd, fl
         if (oc->botRun && oc->state == ATT_IDLE) {
             oc->botRun = qfalse;  // disarmed: stand again
         }
+        return qtrue;
+    }
+    return qfalse;
+}
+
+static void OLY_BotSlideLap(gentity_t *ent, olyClient_t *oc, usercmd_t *ucmd, float *yaw) {
+    const float *v = ent->client->ps.velocity;
+    float speed = sqrt(v[0] * v[0] + v[1] * v[1]);
+
+    if (oc->state == ATT_RUNNING) {
+        OLY_BotSlideSteer(ent, oc, ucmd, yaw);
+        return;
+    }
+    if (OLY_BotStartBox(ent, oc, ucmd, yaw, OLY_BOT_SLIDE_MAT)) {
         return;
     }
     // on the slick floor and not timed: brake (wish against the velocity, as
@@ -371,6 +413,231 @@ static void OLY_BotSlideLap(gentity_t *ent, olyClient_t *oc, usercmd_t *ucmd, fl
         *yaw = RAD2DEG(atan2(-v[1], -v[0]));
         ucmd->forwardmove = OLY_SlickBrakeMove(speed, frameSec, ent->client->ps.speed * accel);
     }
+    OLY_BotBackToStart(ent, oc);
+}
+
+/*
+==============================================================================
+O-57: the bobsleigh
+==============================================================================
+*/
+
+#define OLY_BOT_BOB_SPEED 1100.0f  // the bobsleigh bot strafes for speed up to this, then only steers
+
+// The bobsleigh's bot: armed standing in the tower's start box, then down
+// the chute along the station's path (the chute's line, round the holes and
+// bumps): it aims a little ahead on the path and steers its sideways drift
+// back to it (OLY_BobWishYaw), strafing for speed on the line up to
+// OLY_BOT_BOB_SPEED. After the run (the run-off has grip) it stands and goes
+// back to the start. Numbers from misc/olympics/stadium/bobsim.c.
+static void OLY_BotBobsleigh(gentity_t *ent, olyClient_t *oc, usercmd_t *ucmd, float *yaw) {
+    const float *o = ent->client->ps.origin, *v = ent->client->ps.velocity;
+    float speed = sqrt(v[0] * v[0] + v[1] * v[1]), aim[3], dir[2], side = 0, sideVel = 0, aimYaw;
+    int forward;
+
+    if (oc->state != ATT_RUNNING || !oly.hasStation) {
+        if (!oly.hasStation || !OLY_BotStartBox(ent, oc, ucmd, yaw, 64)) {
+            oc->botRun = qfalse;
+            OLY_BotBackToStart(ent, oc);
+        }
+        return;
+    }
+    if (OLY_PathAim((const float(*)[3])oly.station.path, oly.station.numPath, o, OLY_BobLookahead(speed), aim) < 0) {
+        VectorCopy(oly.station.mark.origin, aim);
+    }
+    aimYaw = RAD2DEG(atan2(aim[1] - o[1], aim[0] - o[0]));
+    OLY_PathBeside((const float(*)[3])oly.station.path, oly.station.numPath, o, v, dir, &side, &sideVel);
+    *yaw = OLY_BobWishYaw(RAD2DEG(atan2(v[1], v[0])), aimYaw, speed, side, sideVel, ent->client->ps.speed,
+                          OLY_BOT_BOB_SPEED, &forward);
+    ucmd->forwardmove = forward;
+}
+
+/*
+==============================================================================
+O-55: the skate halfpipe
+==============================================================================
+*/
+
+#define OLY_HP_TIME       45000   // ms from the start line to the finish line, or the run is a foul
+#define OLY_HP_WIDE          32.0f // a player this far outside the station's width has left the pipe
+#define OLY_BOT_HP_DRIFT    200.0f // the bot wants to slide down the pipe about this fast (u/s)
+#define OLY_BOT_HP_SLOW      50.0f // ... and with less than this across, it heads for the far wall
+#define OLY_BOT_HP_DROPIN    45.0f // ... it leaves the deck this many degrees off the pipe's axis
+
+// The halfpipe's floor under a point, as a standing origin's height: the
+// station's start (on the deck, at the top end) and finish (at the bottom)
+// stand on the pipe's floor, which goes down evenly between them
+// (halfpipe.py), flat before the start and after the finish.
+static float OLY_HalfpipeFloor(const vec3_t p) {
+    const olyPoint_t *start = &oly.station.start, *mark = &oly.station.mark;
+    float len = OLY_LineDist(start, mark->origin), f;
+
+    f = len > 1.0f ? OLY_LineDist(start, p) / len : 0.0f;
+    f = f < 0 ? 0 : (f > 1 ? 1 : f);
+    return start->origin[2] + (mark->origin[2] - start->origin[2]) * f;
+}
+
+// The end of a halfpipe run: the mark (the best height less the uphill), or
+// a foul, in everyone's chat and the log (OLY_AnnounceJump) like the jumps.
+static void OLY_HalfpipeEnd(gentity_t *ent, olyClient_t *oc, const char *reason) {
+    char what[128], foul[96];
+    float peak = oc->peak, back = oc->measure;
+    int score = OLY_UnitsToScore(peak - back), flags;
+
+    // a copy: reason may be a va() buffer, which the va() calls below reuse
+    Q_strncpyz(foul, reason ? reason : (score <= 0 ? "no height left after sliding back uphill" : ""),
+               sizeof(foul));
+    if (foul[0]) {
+        OLY_CenterPrint(ent - g_entities, va("^1No mark:^7 %s", foul));
+        OLY_AnnounceJump(ent, va("^1foul^7 (%s)", foul), OLY_NO_SCORE, foul);
+        OLY_ResetAttempt(oc);
+        return;
+    }
+    flags = OLY_Result(ent, oc, score);
+    Com_sprintf(what, sizeof(what), "^3%s^7%s%s", OLY_FormatScore(oly.event->name, score),
+                back >= 1.0f ? va(" (%.2f m less %.2f m uphill)", peak / OLY_UNITS_PER_METER,
+                                  back / OLY_UNITS_PER_METER)
+                             : "",
+                (flags & OLYR_NEW_RECORD) ? "  ^2NEW RECORD" : (flags & OLYR_NEW_PB) ? "  ^2NEW PB" : "");
+    OLY_AnnounceJump(ent, what, score, NULL);
+}
+
+// Halfpipe: armed standing still on the deck (the start box behind the
+// line), the run starts over the start line and ends over the finish line,
+// at the bottom, within OLY_HP_TIME. The mark is the highest point reached
+// on the way, the feet's height over the pipe's floor right under them
+// (OLY_HalfpipeFloor: the floor goes down the pipe), less every unit slid
+// back up the pipe (along its axis, toward the start): sliding down is the
+// game, and going back up would buy more passes. The walls are clipped up
+// to the sky, so above the coping a player is still over the pipe and the
+// height counts; outside the station's width (never, unless the map
+// changes) is a foul. Back behind the start line ends the run as in the
+// courses.
+static void OLY_Halfpipe(gentity_t *ent, olyClient_t *oc, qboolean onGround, float hspeed) {
+    const olyPoint_t *start = &oly.station.start;
+    const float *origin = ent->client->ps.origin;
+    int clientNum = ent - g_entities, cmdTime = ent->client->ps.commandTime;
+    float frac, along, height, back;
+    qboolean inBox;
+
+    if (!oly.hasStation) {
+        return;
+    }
+    if (oc->prevCmdTime <= 0 || oc->prevCmdTime > cmdTime) {
+        oc->prevCmdTime = cmdTime;  // first command after a spawn
+    }
+    along = OLY_LineDist(start, origin);
+    inBox = OLY_InStartBox(along, OLY_LineSide(start, origin), OLY_StartBack(), oly.station.width);
+    switch (oc->state) {
+    case ATT_ARMED:
+        if (OLY_CrossLine(start, oly.station.width, oc->prevOrigin, origin, &frac) == CROSS_HIT) {
+            OLY_CenterPrint(clientNum, "^2Go!^7 Strafe at the bottom, ride the walls");
+            oc->state = ATT_RUNNING;
+            oc->startTime = oc->prevCmdTime + (int)((cmdTime - oc->prevCmdTime) * frac);
+            oc->peak = 0;     // the best height so far
+            oc->measure = 0;  // units slid back up the pipe
+        } else if (!inBox) {
+            oc->state = ATT_IDLE;
+            oc->hinted = qfalse;
+            OLY_CenterPrint(clientNum, "Off the deck\nStand still on it to start again");
+        }
+        break;
+    case ATT_RUNNING:
+        if (along < 0) {
+            OLY_ResetAttempt(oc);
+            OLY_CenterPrint(clientNum, "Back on the deck\nStand still on it to go again");
+            break;
+        }
+        if (fabs(OLY_LineSide(start, origin)) > oly.station.width + OLY_HP_WIDE) {
+            OLY_HalfpipeEnd(ent, oc, "left the pipe");
+            break;
+        }
+        back = OLY_LineDist(start, oc->prevOrigin) - along;
+        if (back > 0) {
+            oc->measure += back;
+        }
+        height = origin[2] - OLY_HalfpipeFloor(origin);
+        if (height > oc->peak) {
+            oc->peak = height;
+        }
+        if (OLY_LineDist(&oly.station.mark, origin) >= 0) {
+            OLY_HalfpipeEnd(ent, oc, NULL);
+        } else if (cmdTime - oc->startTime > OLY_HP_TIME) {
+            OLY_HalfpipeEnd(ent, oc, va("too slow: %d s to reach the bottom", OLY_HP_TIME / 1000));
+        }
+        break;
+    default:
+        oc->state = ATT_IDLE;
+        if (!oc->stillSince || level.time - oc->stillSince < OLY_STILL_TIME) {
+            break;
+        }
+        if (inBox) {
+            oc->state = ATT_ARMED;
+            OLY_CenterPrint(clientNum, "Ready: drop in over the line");
+        } else if (!oc->hinted && along < 0) {
+            oc->hinted = qtrue;
+            OLY_CenterPrint(clientNum, "Stand still on the deck, just behind the line");
+        }
+        break;
+    }
+}
+
+// The halfpipe's bot. Armed standing on the deck, it leaves it at an angle
+// across the pipe. On the run, on walkable ground (the floor and the walls
+// up to 45 degrees) it slide-strafes as the slide lap's bot does, wishing at
+// OLY_SlickStrafeAngle off its velocity on the side that turns it toward
+// the wall it is heading for and a little down the pipe (OLY_BOT_HP_DRIFT):
+// every pass across the bottom gains speed, and the walls turn it into
+// height. In the air and on the steep part it lets go (no keys, looking
+// along its velocity) and falls back in. After the run it lets the pipe
+// carry it down to the run-out, stops there and goes back to the deck.
+// Simulated (slidesim.c pipe, BACKLOG O-55): about 35 m in the 28 s down
+// the pipe, VQ3 and CPM alike (CPM changes only the air, where it lets go);
+// in the game 32 to 35 m.
+static void OLY_BotHalfpipe(gentity_t *ent, olyClient_t *oc, usercmd_t *ucmd, float *yaw) {
+    const float *o = ent->client->ps.origin, *v = ent->client->ps.velocity;
+    const olyPoint_t *start = &oly.station.start;
+    float dist = OLY_LineDist(start, o), speed = sqrt(v[0] * v[0] + v[1] * v[1]);
+    float velYaw = RAD2DEG(atan2(v[1], v[0]));
+    vec3_t dir;
+
+    OLY_PointDir(start, dir);
+    if (oc->state == ATT_RUNNING) {
+        float across = v[0] * -dir[1] + v[1] * dir[0];  // along the station's side (OLY_LineSide: left)
+        float sideSign, want[2], err;
+
+        *yaw = velYaw;
+        if (ent->client->ps.groundEntityNum == ENTITYNUM_NONE || speed < 1.0f) {
+            return;  // in the air or on the steep wall: let go
+        }
+        sideSign = across >= 0 ? 1.0f : -1.0f;
+        if (fabs(across) < OLY_BOT_HP_SLOW) {
+            sideSign = OLY_LineSide(start, o) > 0 ? -1.0f : 1.0f;  // slow: head for the far wall
+        }
+        want[0] = dir[0] * OLY_BOT_HP_DRIFT - dir[1] * sideSign * 1000.0f;
+        want[1] = dir[1] * OLY_BOT_HP_DRIFT + dir[0] * sideSign * 1000.0f;
+        err = AngleNormalize180(RAD2DEG(atan2(want[1], want[0])) - velYaw);
+        ucmd->forwardmove = 127;
+        *yaw = velYaw + (err >= 0 ? 1 : -1) *
+                            OLY_SlickStrafeAngle(speed, ent->client->ps.speed, (float)OLY_SLIDE_ACCEL_SPEED);
+        return;
+    }
+    if (dist < 0 && dist > -OLY_StartBack() && fabs(OLY_LineSide(start, o)) <= oly.station.width) {
+        // on the deck: stand until armed, then drop in across the line
+        *yaw = start->yaw;
+        if (oc->botRun || oc->state == ATT_ARMED) {
+            oc->botRun = qtrue;
+            *yaw = start->yaw + ((ent - g_entities) & 1 ? OLY_BOT_HP_DROPIN : -OLY_BOT_HP_DROPIN);
+            ucmd->forwardmove = 127;
+        }
+        if (oc->botRun && oc->state == ATT_IDLE) {
+            oc->botRun = qfalse;  // disarmed: stand again
+        }
+        return;
+    }
+    // down the pipe after a run: no keys, the slope takes it to the run-out
+    oc->botRun = qfalse;
+    *yaw = velYaw;
     OLY_BotBackToStart(ent, oc);
 }
 
@@ -681,6 +948,29 @@ const olyEvent_t olyEventsCourse[] = {
      .version = 2, .higherIsBetter = qfalse, .mapScoped = qtrue, .weapon = WP_GAUNTLET, .unit = "s",
      .frame = OLY_TimeTrial, .markName = "finish", .station = OLY_STATION_REQUIRED, .decimals = 3,
      .spawnBack = 48, .roundTime = 240, .lap = qtrue, .bot = OLY_BotSlideLap,
+     .slickAccel = OLY_SLIDE_ACCEL, .slickAccelSpeed = OLY_SLIDE_ACCEL_SPEED},
+    // O-57: venue in misc/olympics/stadium/venues/bobsleigh.py, numbers in docs/olympics/BACKLOG.md (O-57).
+    // A lap: the chute winds west of its start tower, behind the start line, before the finish.
+    {.name = "bobsleigh", .category = "course", .title = "Bobsleigh",
+     .brief = "Down the ice chute from the tower; dodge the holes and bumps.",
+     .rules = "Stand still in the start box, then slide down the ice chute through every "
+              "checkpoint to the finish. Into a lava hole: back to the last checkpoint, the clock runs on. A "
+              "missed checkpoint is a foul. Time counts.",
+     .howto = "Steer with A and D: on ice you turn slowly. Strafe to go faster.",
+     .version = 1, .higherIsBetter = qfalse, .mapScoped = qtrue, .weapon = WP_GAUNTLET, .unit = "s",
+     .frame = OLY_Bobsleigh, .markName = "finish", .station = OLY_STATION_REQUIRED, .decimals = 3,
+     .spawnBack = 48, .roundTime = 180, .lap = qtrue, .bot = OLY_BotBobsleigh},
+    // O-55: venue in misc/olympics/stadium/venues/halfpipe.py, numbers in docs/olympics/BACKLOG.md (O-55):
+    // the slide lap's slide floor (accel 4 up to 2000 u/s) in a U, the highest point counts
+    {.name = "halfpipe", .category = "movement", .title = "Halfpipe",
+     .brief = "Slide wall to wall down the pipe; your highest point counts.",
+     .rules = "Stand still on the deck, then drop in over the line and slide wall to wall down to the finish "
+              "within 45 s. Strafe on the slide floor to pump speed. Your highest point over the pipe's floor "
+              "counts, less every metre you slide back uphill.",
+     .howto = "Strafe across the bottom of each pass; let go up the steep wall.",
+     .version = 1, .higherIsBetter = qtrue, .mapScoped = qtrue, .weapon = WP_GAUNTLET, .unit = "m",
+     .frame = OLY_Halfpipe, .markName = "finish", .station = OLY_STATION_REQUIRED, .decimals = 2,
+     .spawnBack = 48, .roundTime = 180, .bot = OLY_BotHalfpipe,
      .slickAccel = OLY_SLIDE_ACCEL, .slickAccelSpeed = OLY_SLIDE_ACCEL_SPEED},
     OLY_EVENTS_END
 };

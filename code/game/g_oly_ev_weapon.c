@@ -1418,6 +1418,264 @@ static void OLY_BotTube(gentity_t *ent, olyClient_t *oc, usercmd_t *ucmd, float 
 
 /*
 ==============================================================================
+O-56: rocket stacking (stackwall, stackramp)
+==============================================================================
+
+Two lanes in the park's second row (misc/olympics/stadium/venues/stack.py),
+each a long slide floor that ends at a wall (stackwall) or at a 45 degree
+ramp (stackramp). The slide floor accelerates while the player is slower
+than a rocket (.slickAccelSpeed OLY_SLICK_ROCKET_SPEED: g_velocity_rl, 900
+under VQ3, 1000 under CPM): at that speed the rockets a player fires ahead
+travel with them, so every rocket of the run stays together in front of
+their face and all of them go off at once at the end. Nothing before the
+stack zone (OLY_STACK_ZONE, painted before the wall or the ramp's foot) is
+measured: the first push of one of the player's own rockets while inside it
+starts the measure. The wall: the top horizontal speed away from the wall
+within OLY_STACK_WINDOW. The ramp: the highest point of the feet above the
+lane's floor (the ramp's foot) until the player starts to fall. Rockets
+fired after that first push are a foul; the rest of the stack counts.
+OLY_STACK_ROCKETS a run, no self damage, no fall damage. oc->counter is the
+phase (0 run-up, 2 measuring), oc->shots the rockets fired, oc->hits the
+pushes measured.
+*/
+
+#define OLY_STACK_ZONE      384.0f  // venues/stack.py ZONE: the stack zone ends this far past the station's mark
+#define OLY_STACK_WINDOW    400     // stackwall: the exit speed is the top within this long after the first hit
+#define OLY_STACK_RUN_TIME  30000   // a run with no hit in the zone ends after this long
+#define OLY_STACK_AIR_TIME  20000   // stackramp: longest flight after the first hit
+#define OLY_STACK_RISE_WAIT 100     // stackramp: the climb is over when falling at least this long after the hit
+#define OLY_STACK_ROCKETS   8       // rockets a run (the loadout)
+
+#define OLY_STACK_MEASURING 2
+
+static qboolean OLY_StackRamp(void) {
+    return oly.event && !strcmp(oly.event->name, "stackramp");
+}
+
+static void OLY_StackEnd(gentity_t *ent, olyClient_t *oc, float value) {
+    G_LogPrintf("Olympics: stack %s %d fired %d hits %d value %.1f\n", oly.event->name, (int)(ent - g_entities),
+                oc->shots, oc->hits, value);
+    if (value <= 0) {
+        OLY_WpnJumpFoul(ent, oc, OLY_StackRamp() ? "the rockets did not lift you" : "the rockets did not push you back",
+                        0, qfalse);
+        return;
+    }
+    OLY_WpnAnnounce(ent, oc, OLY_UnitsToScore(value));
+}
+
+static void OLY_Stack(gentity_t *ent, olyClient_t *oc, qboolean onGround, float hspeed) {
+    const olyPoint_t *start = &oly.station.start;
+    const float *o = ent->client->ps.origin, *v = ent->client->ps.velocity;
+    int clientNum = ent - g_entities;
+    float d = OLY_LineDist(start, o);
+
+    switch (oc->state) {
+    case ATT_ARMED:
+        if (d >= 0) {
+            oc->state = ATT_RUNNING;
+            oc->startTime = level.time;
+            oc->counter = oc->shots = oc->hits = 0;
+            OLY_CenterPrint(clientNum, va("^2Go!^7 Slide up to %d u/s, fire your %d rockets ahead",
+                                          g_velocity_rl.integer, OLY_STACK_ROCKETS));
+        } else if (!OLY_InStartBox(d, OLY_LineSide(start, o), OLY_StartBack(), oly.station.width)) {
+            oc->state = ATT_IDLE;
+            oc->hinted = qfalse;
+            OLY_CenterPrint(clientNum, "Out of the start box\nStand still in it to start again");
+        }
+        break;
+    case ATT_RUNNING:
+        if (oc->counter != OLY_STACK_MEASURING) {
+            if (d < 0) {
+                OLY_ResetAttempt(oc);
+                OLY_CenterPrint(clientNum, "Back behind the start\nStand still in the start box to go again");
+            } else if (level.time - oc->startTime > OLY_STACK_RUN_TIME) {
+                OLY_Foul(ent, oc, "no rocket hit you in the stack zone");
+            }
+            break;
+        }
+        if (OLY_StackRamp()) {
+            OLY_TrackPeak(oc, o);
+            if (!onGround) {
+                oc->leftGround = qtrue;
+            }
+            if ((v[2] < 0 && level.time - oc->startTime >= OLY_STACK_RISE_WAIT) ||
+                (onGround && oc->leftGround) || level.time - oc->startTime > OLY_STACK_AIR_TIME) {
+                OLY_StackEnd(ent, oc, oc->peak - oc->startZ);
+            }
+        } else {
+            float a = DEG2RAD(start->yaw), back = -(v[0] * cos(a) + v[1] * sin(a));
+
+            if (back > oc->measure) {
+                oc->measure = back;
+            }
+            if (level.time - oc->startTime >= OLY_STACK_WINDOW) {
+                OLY_StackEnd(ent, oc, oc->measure);
+            }
+        }
+        break;
+    default:
+        oc->state = ATT_IDLE;
+        if (!oc->stillSince || level.time - oc->stillSince < OLY_STILL_TIME) {
+            break;
+        }
+        if (OLY_InStartBox(d, OLY_LineSide(start, o), OLY_StartBack(), oly.station.width)) {
+            oc->state = ATT_ARMED;
+            OLY_CenterPrint(clientNum, "Ready: slide up to rocket speed, then fire ahead");
+        } else if (!oc->hinted && d < 0) {
+            oc->hinted = qtrue;
+            OLY_CenterPrint(clientNum, "Stand still in the start box, just behind the line");
+        }
+        break;
+    }
+    (void)hspeed;
+}
+
+static void OLY_StackFired(gentity_t *ent, olyClient_t *oc) {
+    if (ent->s.weapon == WP_ROCKET_LAUNCHER && oc->state == ATT_RUNNING && oc->counter != OLY_STACK_MEASURING) {
+        oc->shots++;
+    }
+}
+
+// Only the player's own rockets push. Before the zone they are part of the
+// run-up; the first one inside it starts the measure; after that only the
+// rockets fired before it count.
+static qboolean OLY_StackPush(gentity_t *targ, olyClient_t *oc, gentity_t *inflictor, gentity_t *attacker) {
+    const float *o = targ->client->ps.origin;
+
+    if (!OLY_WpnOwnPush(targ, inflictor, attacker, 1 << WP_ROCKET_LAUNCHER)) {
+        return qfalse;
+    }
+    if (oc->state != ATT_RUNNING) {
+        return qtrue;
+    }
+    if (oc->counter == OLY_STACK_MEASURING) {
+        if (inflictor->spawnTime > oc->startTime) {
+            OLY_Foul(targ, oc, "a rocket fired after the stack hit");
+        } else {
+            oc->hits++;
+        }
+        return qtrue;
+    }
+    if (OLY_LineDist(&oly.station.mark, o) >= 0) {
+        oc->counter = OLY_STACK_MEASURING;
+        oc->startTime = level.time;
+        oc->hits = 1;
+        oc->measure = 0;
+        oc->startZ = oly.station.start.origin[2];
+        oc->peak = o[2];
+        oc->leftGround = targ->client->ps.groundEntityNum == ENTITYNUM_NONE;
+    }
+    return qtrue;
+}
+
+#define STK_BOT_MATCH     2.0f    // within this of the rocket's speed the bot stops strafing and fires
+#define STK_BOT_CENTRE    2.0f    // ... steering back to the lane's middle at this many u/s per unit off it
+#define STK_BOT_DRIFT     40.0f   // ... at most this fast sideways
+#define STK_BOT_LAST      64.0f   // ... and fires no rocket closer than this to the zone
+#define STK_BOT_RAMP_PITCH 0.0f   // stackramp: degrees down while firing
+
+// The bot's pitch at the stack (degrees down): level at the wall; at the
+// ramp, slightly down so the stack goes off at the ramp's foot.
+static float OLY_BotStackPitch(void) {
+    return OLY_StackRamp() ? STK_BOT_RAMP_PITCH : 0.0f;
+}
+
+// On the run: strafe on the slide floor up to the rocket's speed (as the
+// slide lap's bot, toward a point ahead on the lane's middle), then face
+// down the lane, keep the velocity on it with the forward and side keys,
+// and fire every rocket as soon as the launcher is ready. In the zone and
+// after the hit it lets go of every key.
+static void OLY_BotStackRun(gentity_t *ent, olyClient_t *oc, usercmd_t *ucmd, float *yaw) {
+    gclient_t *cl = ent->client;
+    const olyPoint_t *start = &oly.station.start;
+    const float *o = cl->ps.origin, *v = cl->ps.velocity;
+    float cap = g_velocity_rl.value, a = DEG2RAD(start->yaw);
+    float dir[2], left[2], speed = sqrt(v[0] * v[0] + v[1] * v[1]), along, off, want[3], wishYaw, phi;
+    float frameSec = level.frametime > 0 ? level.frametime / 1000.0f : 0.025f;
+    int move;
+
+    dir[0] = cos(a);
+    dir[1] = sin(a);
+    left[0] = -dir[1];
+    left[1] = dir[0];
+    *yaw = start->yaw;
+    if (oc->counter == OLY_STACK_MEASURING || OLY_LineDist(&oly.station.mark, o) >= 0) {
+        oc->botPitch = OLY_BotStackPitch();
+        return;
+    }
+    if (!oc->botAimed && speed < cap - STK_BOT_MATCH) {
+        float lane = WPN_BotLaneYaw(ent, start), velYaw = RAD2DEG(atan2(v[1], v[0]));
+
+        ucmd->forwardmove = 127;
+        if (speed < 280.0f) {
+            *yaw = lane;
+            return;
+        }
+        *yaw = velYaw + (AngleNormalize180(lane - velYaw) >= 0 ? 1 : -1) *
+                            OLY_SlickStrafeAngle(speed, cl->ps.speed, cap);
+        return;
+    }
+    oc->botAimed = qtrue;
+    oc->botPitch = OLY_BotStackPitch();
+    along = v[0] * dir[0] + v[1] * dir[1];
+    off = (o[0] - start->origin[0]) * left[0] + (o[1] - start->origin[1]) * left[1];
+    if (along < cap) {
+        along = cap;
+    }
+    off = -off * STK_BOT_CENTRE;
+    off = off > STK_BOT_DRIFT ? STK_BOT_DRIFT : (off < -STK_BOT_DRIFT ? -STK_BOT_DRIFT : off);
+    want[0] = dir[0] * along + left[0] * off;
+    want[1] = dir[1] * along + left[1] * off;
+    want[2] = 0;
+    move = OLY_BotSlickSteer(v, want, cl->ps.speed * (speed < cap ? 4.0f : 1.0f), frameSec, &wishYaw);
+    phi = DEG2RAD(wishYaw - start->yaw);
+    ucmd->forwardmove = (signed char)(move * cos(phi));
+    ucmd->rightmove = (signed char)(-move * sin(phi));
+    if (WPN_BotLauncherReady(ent) && OLY_LineDist(&oly.station.mark, o) < -STK_BOT_LAST) {
+        ucmd->buttons |= BUTTON_ATTACK;
+    }
+}
+
+// The stack bots: armed standing in the start box like the slide lap's bot,
+// then the run. Stopped anywhere else, it brakes and goes back to the start.
+static void OLY_BotStack(gentity_t *ent, olyClient_t *oc, usercmd_t *ucmd, float *yaw) {
+    const float *o = ent->client->ps.origin, *v = ent->client->ps.velocity;
+    const olyPoint_t *start = &oly.station.start;
+    float dist = OLY_LineDist(start, o), speed = sqrt(v[0] * v[0] + v[1] * v[1]);
+
+    if (oc->state == ATT_RUNNING) {
+        OLY_BotStackRun(ent, oc, ucmd, yaw);
+        return;
+    }
+    oc->botAimed = qfalse;
+    oc->botPitch = 0;
+    *yaw = start->yaw;
+    if (dist < 0 && dist > -(OLY_StartBack() + TUN_BOT_MAT) && fabs(OLY_LineSide(start, o)) <= oly.station.width) {
+        if (dist < -OLY_StartBack() + 32) {
+            ucmd->forwardmove = 64;  // walking, so it stops inside the box
+            oc->botRun = qfalse;
+        } else if (oc->botRun || oc->state == ATT_ARMED) {
+            oc->botRun = qtrue;
+            ucmd->forwardmove = 127;
+        }
+        if (oc->botRun && oc->state == ATT_IDLE) {
+            oc->botRun = qfalse;  // disarmed: stand again
+        }
+        return;
+    }
+    oc->botRun = qfalse;
+    if (speed > 1.0f && ent->client->ps.groundEntityNum != ENTITYNUM_NONE) {
+        float frameSec = level.frametime > 0 ? level.frametime / 1000.0f : 0.025f;
+
+        *yaw = RAD2DEG(atan2(-v[1], -v[0]));
+        ucmd->forwardmove = OLY_SlickBrakeMove(speed, frameSec,
+                                               ent->client->ps.speed * (speed < g_velocity_rl.value ? 4.0f : 1.0f));
+    }
+    OLY_BotBackToStart(ent, oc);
+}
+
+/*
+==============================================================================
 The table: one line per event, OLY_EVENTS_END last
 ==============================================================================
 */
@@ -1568,5 +1826,30 @@ const olyEvent_t olyEventsWeapon[] = {
      .view = OLY_VIEW_SOLO, .weapon = WP_BFG, .unit = "s",
      .frame = OLY_Tunnel, .markName = "finish", .station = OLY_STATION_REQUIRED, .decimals = 3,
      .spawnBack = 48, .roundTime = 240, .lap = qtrue, .pushOk = OLY_TunnelPush, .bot = OLY_BotTube},
+    // O-56: venue in misc/olympics/stadium/venues/stack.py, numbers in docs/olympics/BACKLOG.md (O-56)
+    {.name = "stackwall", .category = "rocket", .title = "Rocket stack, wall",
+     .brief = "Slide to rocket speed, stack rockets on the wall.",
+     .rules = "Stand still in the start box, then slide down the lane. 8 rockets, no self damage. The first "
+              "hit of your own rockets in the striped zone starts the measure: your top speed back away from "
+              "the wall in the next 0.4 s counts. Rockets fired after that hit are a foul.",
+     .howto = "At rocket speed look ahead and fire them all: they fly with you.",
+     .version = 1, .higherIsBetter = qtrue, .mapScoped = qtrue,
+     .view = OLY_VIEW_SOLO, .weapon = WP_ROCKET_LAUNCHER, .unit = "m/s",
+     .frame = OLY_Stack, .markName = "zone", .station = OLY_STATION_REQUIRED, .decimals = 2,
+     .spawnBack = 48, .roundTime = 240, .fired = OLY_StackFired, .pushOk = OLY_StackPush, .bot = OLY_BotStack,
+     .loadout = {.ammo = OLY_STACK_ROCKETS},
+     .slickAccel = 4.0f, .slickAccelSpeed = OLY_SLICK_ROCKET_SPEED},
+    {.name = "stackramp", .category = "rocket", .title = "Rocket stack, ramp",
+     .brief = "Slide to rocket speed, stack rockets on the ramp.",
+     .rules = "Stand still in the start box, then slide down the lane. 8 rockets, no self damage. The first "
+              "hit of your own rockets in the striped zone starts the measure: your feet's highest point "
+              "above the lane, until you fall, counts. Rockets fired after that hit are a foul.",
+     .howto = "At rocket speed fire them all ahead; they go off with you at the ramp.",
+     .version = 1, .higherIsBetter = qtrue, .mapScoped = qtrue,
+     .view = OLY_VIEW_SOLO, .weapon = WP_ROCKET_LAUNCHER, .unit = "m",
+     .frame = OLY_Stack, .markName = "zone", .station = OLY_STATION_REQUIRED, .decimals = 2,
+     .spawnBack = 48, .roundTime = 240, .fired = OLY_StackFired, .pushOk = OLY_StackPush, .bot = OLY_BotStack,
+     .loadout = {.ammo = OLY_STACK_ROCKETS},
+     .slickAccel = 4.0f, .slickAccelSpeed = OLY_SLICK_ROCKET_SPEED},
     OLY_EVENTS_END
 };
