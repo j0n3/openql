@@ -78,6 +78,10 @@ bot_weapon=$weapon_events
 tunnel_events="tunnelplasma tunnelrocket tunnelbfg"
 # O-39: the events with the solo view (each player sees only themselves)
 solo_events="flickrail runrail skeet lgtrack rocketmove raildist flyingtarget $weapon_events $tunnel_events"
+# O-56: rocket stacking, at a wall and at a ramp: solo view, a bot pilot each (the bot step, with the weapon events)
+stack_events="stackwall stackramp"
+solo_events="$solo_events $stack_events"
+bot_weapon="$bot_weapon $stack_events"
 is_solo() { case " $solo_events " in *" $1 "*) return 0 ;; esac; return 1; }
 if [ "$stations" = 0 ]; then
     events=${SMOKE_EVENTS:-"longjump strafe rjhigh"}
@@ -90,6 +94,7 @@ else
 fi
 # O-30: the movement jumps, in the park's jump venue
 [ -z "$SMOKE_EVENTS" ] && [ "$stations" != 0 ] && events="$events circlejump rampjump trampoline drop"
+[ -z "$SMOKE_EVENTS" ] && [ "$stations" != 0 ] && events="$events $stack_events"
 log=${SMOKE_LOG:-$root/build/olympics-check/smoke.log}
 [ "$SMOKE_BOT" = 0 ] && SMOKE_BOT=
 steam=${SMOKE_STEAM:-}
@@ -594,6 +599,8 @@ pctime              3000   6000    3.8 s CPM (not played under VQ3): a plasma cl
 gjlong              15000  31000   19.4 m VQ3, 25.0 m CPM: a grenade on the line, a run to be over it as it goes off
 gjplatform          7000   11500   8.7 s CPM, 8.9 s VQ3: a grenade at the foot of each face, a jump over it
 rpcombo             6000   10500   7.9 s CPM (out of reach under VQ3): a rocket jump over the strip, rocket and plasma up the wall
+stackwall           60000  140000  77.8-82.4 m/s CPM, 79.7-113.3 m/s VQ3 (O-56): 7 (CPM) or 8 (VQ3) rockets at rocket speed, all at the wall at once
+stackramp           25000  120000  37.0-76.0 m CPM, 41.1-66.6 m VQ3 (O-56): the same stack at the 45 degree ramp
 '
 # in_bounds name value...: every value is in name's range (a name not in the
 # table fails)

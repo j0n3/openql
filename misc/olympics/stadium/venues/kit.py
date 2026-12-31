@@ -55,7 +55,7 @@ T = {
 ZB = -704                 # basement floor
 ZG = 0                    # top of tracks and paved areas; grass is 8 lower
 ZGRASS = ZG - 8
-ZSKY = 4096
+ZSKY = 16384             # O-56: 512 m, over the highest rocket stack off the ramp (stack.py)
 DETAIL = 0x8000000         # content flag: detail brushes do not split the BSP
 EYE = 24                  # a standing player's origin is 24 units above the floor
 

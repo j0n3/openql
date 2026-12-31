@@ -163,6 +163,8 @@ Durante la intro y la práctica de una prueba, en la salida corre un **fantasma*
 | `tunnelplasma`: carrera en el túnel con plasma | Una vuelta al túnel que rodea el estadio bajo tierra (1278 m, 21 puntos de control), subiendo cuatro escalones de 4 m trepando con el plasma. | segundos | plasma | libre |
 | `tunnelrocket`: carrera en el túnel con cohetes | La misma vuelta, con saltos de cohete. | segundos | lanzacohetes | libre |
 | `tunnelbfg`: carrera en el túnel con BFG | La misma vuelta, con saltos de BFG. | segundos | BFG | libre |
+| `stackwall`: cohetes apilados, muro | 201 m de suelo de *slide* hasta la velocidad del cohete, 8 cohetes disparados hacia delante que viajan contigo y estallan a la vez contra un muro. Cuenta la velocidad con la que sales rebotado. | m/s | lanzacohetes | libre |
+| `stackramp`: cohetes apilados, rampa | Lo mismo, contra una rampa de 45°. Cuenta la altura máxima de los pies sobre la pista. | metros | lanzacohetes | libre |
 
 ### Sin carrera desde atrás
 
@@ -269,6 +271,17 @@ Cómo se mide: el tiempo desde que se cruza la línea de salida hasta la de meta
 - **Vista en solitario** (O-39): no ves a los demás ni sus disparos. Con cohetes y BFG la salpicadura y los proyectiles de otros por todo el túnel molestarían.
 - **Cómo se llega:** un pad naranja en el vestíbulo (x -3776, y 896, junto al de la vuelta deslizante) lleva al cajón de salida; otro igual, en un entrante del muro exterior junto al hormigón, devuelve al vestíbulo. Al empezar la ronda todos aparecen en el cajón.
 - **Bots** (un piloto para las tres): van hacia la siguiente puerta (o la de después cuando están cerca). Con cohete y BFG hacen un salto en cada aterrizaje, de espaldas y mirando al suelo, como en `rjtunnel`, y ante la cara de un escalón saltan mirando abajo y disparan a sus pies para subir en vertical. Con plasma van de espaldas, sin saltar, disparando al suelo detrás de los pies (cada bola los empuja) y en cada escalón trepan la cara como en `pcledges`. Tiempos: plasma unos 50 s en CPM y 85–97 s en VQ3; cohete 41 s y 56 s; BFG 44 s y 50 s. `smoke.sh` los comprueba (salvo en la pasada con la configuración de Steam).
+
+### Cohetes apilados (O-56)
+
+`stackwall` y `stackramp`, en la segunda fila del parque (columna 1, `venues/stack.py`): dos pistas paralelas de 20 m de ancho hacia el norte, cada una con su cajón de salida de hormigón, 201 m de suelo de *slide* (el de la vuelta deslizante, O-44b) y, al final, una zona de 12 m pintada a franjas amarillas antes de un muro de 32 m (`stackwall`, la pista oeste) o del pie de una rampa de 45° y 16 m (`stackramp`, la este). Junto a la rampa hay una escala de altura hasta el cielo: franjas de 2 m hasta 64 m y de 8 m por encima.
+
+- **La idea:** el suelo de *slide* acelera mientras vas más despacio que un cohete (900 u/s con VQ3, 1000 con CPM; `.slickAccelSpeed` es `OLY_SLICK_ROCKET_SPEED`) y a partir de ahí solo deja ganar como en el aire. A esa velocidad, los cohetes que disparas hacia delante viajan contigo, unos 19 u por delante de tu cara: todos los de la carrera van juntos y estallan a la vez al llegar al muro o a la rampa, y cada uno empuja casi al máximo (500 u/s con VQ3, 550 con CPM).
+- **Reglas:** quieto en el cajón, sales por la línea; 8 cohetes por intento, sin daño propio ni de caída. Lo de antes de la zona no cuenta (puedes impulsarte con cohetes si quieres): el primer impacto de un cohete tuyo estando dentro de la zona empieza la medida. Muro: la mayor velocidad horizontal alejándote del muro en los 0,4 s siguientes. Rampa: el punto más alto de los pies sobre la pista hasta que empiezas a caer. Un cohete disparado después de ese primer impacto es falta; los que ya iban en el grupo cuentan aunque lleguen un poco después.
+- **Técnica:** *strafe* hasta la velocidad del cohete, mirar recto por la pista, disparar los 8 en cuanto el lanzador esté listo y no tocar nada más. Si llegas al muro un instante antes que tu grupo de cohetes, estallan pegados a ti y empujan al máximo.
+- **Vista en solitario** (cada uno ve sus cohetes). Pads rosas: uno en el vestíbulo (x -3776, y -896) lleva a la llegada, entre las dos pistas; uno al lado de cada pista, 24 m antes del final, devuelve a su cajón de salida.
+- **El cielo:** para que quepa cualquier salto, el techo del mapa (`kit.ZSKY`) sube de 4096 a 16384 u (512 m): 8 cohetes a 550 u/s, todos hacia arriba, más los ~500 u/s de subir la rampa, darían unos 15000 u (469 m). El bot llega a 37–76 m.
+- **Bot:** se arma en el cajón, hace *strafe* sobre el *slide* hasta la velocidad del cohete, mira recto, corrige la deriva lateral con las teclas y dispara cada cohete en cuanto puede. Marcas: muro 77,8–82,4 m/s con CPM (7 cohetes: el octavo no le cabe) y 79,7–113,3 m/s con VQ3 (8); rampa 37–76 m con CPM y 41–67 m con VQ3.
 
 ### Pruebas de puntería (O-32, O-34)
 
