@@ -230,8 +230,13 @@ typedef struct olyEvent_s {
     // O-44b
     float slickAccel;         // a slide floor for its round (intro, practice, competition): slick ground accelerates
                               // with this (pmove_SlickAccel) instead of 1, so strafing on it gains speed fast. 0: none
-    int slickAccelSpeed;      // ... up to this horizontal speed (pmove_SlickAccelSpeed), then 1 again. 0: no limit
+    int slickAccelSpeed;      // ... up to this horizontal speed (pmove_SlickAccelSpeed), then 1 again. 0: no limit;
+                              // OLY_SLICK_ROCKET_SPEED: the rocket's speed (g_velocity_rl, O-56)
 } olyEvent_t;
+
+// O-56: .slickAccelSpeed for a slide floor that accelerates up to the rocket's speed (OLY_SlickAccelSpeed)
+#define OLY_SLICK_ROCKET_SPEED (-1)
+int OLY_SlickAccelSpeed(const olyEvent_t *ev);
 
 // The last line of every family table.
 #define OLY_EVENTS_END {.name = NULL}

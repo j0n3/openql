@@ -103,6 +103,8 @@ EVENT_SPOKEN = {
         "pctime": "Plasma climb: time",
         "pcledges": "Plasma climb: ledges",
         "lgtrack": "Lightning gun tracking",
+        "stackwall": "Rocket stack: wall",
+        "stackramp": "Rocket stack: ramp",
     },
     "es": {
         "longjump": "Salto de longitud",
@@ -139,6 +141,7 @@ EVENT_SPOKEN = {
         "tunnelplasma": "Carrera del túnel con plasma",
         "tunnelrocket": "Carrera del túnel con cohete",
         "tunnelbfg": "Carrera del túnel con be efe ge",
+        "halfpipe": "Medio tubo",
         "flickrail": "Flick con railgun",
         "runrail": "Correr y railgun",
         "skeet": "Tiro al plato",
@@ -149,6 +152,8 @@ EVENT_SPOKEN = {
         "pentathlon": "Pentatlón",
         "relay": "Relevos",
         "teamtrial": "Contrarreloj por equipos",
+        "stackwall": "Cohetes apilados: muro",
+        "stackramp": "Cohetes apilados: rampa",
     },
 }
 

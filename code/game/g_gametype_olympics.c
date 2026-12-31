@@ -309,7 +309,13 @@ static void OLY_ComputeRulesHash(char *out, int size) {
 // The rules part of an event's key: the rules now, with the round rules its
 // own round sets (O-44b), whatever round is live.
 static void OLY_EventRulesHash(const olyEvent_t *ev, char *out, int size) {
-    OLYP_RulesHash(out, size, ev ? ev->slickAccel : 0, ev ? ev->slickAccelSpeed : 0);
+    OLYP_RulesHash(out, size, ev ? ev->slickAccel : 0, ev ? OLY_SlickAccelSpeed(ev) : 0);
+}
+
+// O-56: an event's slide floor speed limit, OLY_SLICK_ROCKET_SPEED resolved
+// to the rocket's speed under the physics now (g_velocity_rl, a rule cvar).
+int OLY_SlickAccelSpeed(const olyEvent_t *ev) {
+    return ev->slickAccelSpeed == OLY_SLICK_ROCKET_SPEED ? g_velocity_rl.integer : ev->slickAccelSpeed;
 }
 
 // The key of an event's records: event, where (any map, the map, or a station
@@ -1598,9 +1604,9 @@ static void OLY_RoundSettings(const olyEvent_t *ev) {
     }
     olyRoundSettings = ev;
     if (ev && ev->slickAccel > 0) {
-        OLYP_RoundSlick(ev->slickAccel, ev->slickAccelSpeed);
+        OLYP_RoundSlick(ev->slickAccel, OLY_SlickAccelSpeed(ev));
         G_LogPrintf("Olympics: slide floor on %s (accel %g up to %d u/s)\n", ev->name, ev->slickAccel,
-                    ev->slickAccelSpeed);
+                    OLY_SlickAccelSpeed(ev));
     }
     if (ev && ev->view) {
         OLY_ViewSet(ev->view);

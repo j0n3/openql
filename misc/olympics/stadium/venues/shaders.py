@@ -148,7 +148,7 @@ textures/oly/flag_white
 """
 
 # O-28: the park. The rink's ice is a visible slick floor (the ice
-# platform's slick is a thin common/slick layer on chrome); the teleporter
+# platform's slick is a thin common/slick layer on this ice since O-60); the teleporter
 # pads are one colour per family, like the seats (tread plate since R-06).
 IMAGES["ice"] = lambda: textures.ice((0.78, 0.9, 0.98))
 SHADERS += lit_shader("ice", "ice", ("surfaceparm slick",))
