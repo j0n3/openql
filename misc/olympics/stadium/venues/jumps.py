@@ -163,7 +163,8 @@ def _target(m, cx, cy):
 def _pad(m, k, x, y, aim):
     """Trampoline pad k: a jump pad slab flush with the grass's paving
     height and a trigger on it, thrown at aim (x, y) at TR_APEX."""
-    m.box(x - TR_PAD, y - TR_PAD, ZGRASS, x + TR_PAD, y + TR_PAD, ZG, T["jumppad"], detail=True)
+    m.box(x - TR_PAD, y - TR_PAD, ZGRASS, x + TR_PAD, y + TR_PAD, ZG, T["jumppad"],   # O-60: its one ring centred
+          top=fitted(T["jumppad"], x - TR_PAD, y - TR_PAD, x + TR_PAD, y + TR_PAD, JUMPPAD_PX), detail=True)
     trig = []
     m.box(x - TR_PAD, y - TR_PAD, ZG, x + TR_PAD, y + TR_PAD, ZG + 16, T["trigger"], entity=trig)
     name = "tramp_%d" % k
