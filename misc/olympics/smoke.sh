@@ -76,6 +76,8 @@ bot_weapon=$weapon_events
 # O-45: the tunnel races, one lap of the tunnel under the slide lap with a
 # weapon each; each has a bot pilot (the course step below)
 tunnel_events="tunnelplasma tunnelrocket tunnelbfg"
+# O-58: the BFG tube in the park's second row, with the tunnel races' rules and pilot
+tunnel_events="$tunnel_events bfgtube"
 # O-39: the events with the solo view (each player sees only themselves)
 solo_events="flickrail runrail skeet lgtrack rocketmove raildist flyingtarget $weapon_events $tunnel_events"
 is_solo() { case " $solo_events " in *" $1 "*) return 0 ;; esac; return 1; }
@@ -568,6 +570,7 @@ slidelap            30000  43000   35.7-36.3 s VQ3, 35.8 s CPM: 1278 m round the
 tunnelplasma        40000  135000  112.5-115.7 s VQ3, 51.6-55.2 s CPM (8 ms steps since O-53): 1278 m in the tunnel, plasma boost, climbing the 4 steps
 tunnelrocket        34000  70000   58.7-59.0 s VQ3, 46.6-48.3 s CPM (O-53): a rocket jump at every landing, straight up at the steps
 tunnelbfg           37000  72000   53.7-61.6 s VQ3, 44.3-49.6 s CPM (O-53): as the rocket bot, with the BFG
+bfgtube             30000  65000   37.3-41.8 s VQ3, 44.5-47.7 s CPM (O-58): 758 m of tube, 42 gates, a BFG jump at every landing
 flickrail           12000  60000   13.9-30 s: 10 targets, a 1.5 s reload between shots
 flyingtarget        0      40000   hits in 30 s, a rocket each 0.8 s at best
 raildist            24000  200000  24 m to 200 m
@@ -941,7 +944,7 @@ elif [ -n "$SMOKE_BOT" ]; then
     course_events="run bhopcurve slalom iceline slidelap"
     [ -z "$steam" ] && course_events="$course_events obstacles icecircuit $tunnel_events"
     for e in $course_events; do
-        case $e in slidelap) course_wait=240 ;; tunnel*) course_wait=300 ;; *) course_wait=80 ;; esac
+        case $e in slidelap) course_wait=240 ;; tunnel* | bfgtube) course_wait=300 ;; *) course_wait=80 ;; esac
         b_active=$(count "^Olympics: active $e \\(")
         send "oly_event $e"
         send "oly_next"

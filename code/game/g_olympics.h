@@ -88,7 +88,7 @@ typedef struct {
 // O-28: what a station can list for the new events, all optional: gates to
 // pass in order between start and mark, targets to shoot, and spawn points
 // (players appear there during its event's rounds; without them, at the start).
-#define OLYS_MAX_GATES   24
+#define OLYS_MAX_GATES   64  // O-58: the BFG tube has 42
 #define OLYS_MAX_TARGETS 24
 #define OLYS_MAX_SPAWNS  16
 

@@ -163,6 +163,7 @@ Durante la intro y la práctica de una prueba, en la salida corre un **fantasma*
 | `tunnelplasma`: carrera en el túnel con plasma | Una vuelta al túnel que rodea el estadio bajo tierra (1278 m, 21 puntos de control), subiendo cuatro escalones de 4 m trepando con el plasma. | segundos | plasma | libre |
 | `tunnelrocket`: carrera en el túnel con cohetes | La misma vuelta, con saltos de cohete. | segundos | lanzacohetes | libre |
 | `tunnelbfg`: carrera en el túnel con BFG | La misma vuelta, con saltos de BFG. | segundos | BFG | libre |
+| `bfgtube`: tubo BFG | Un tubo cerrado de 758 m que serpentea en el aire sobre el parque, con curvas anchas, una hélice de dos vueltas que sube 72 m y una larga bajada; más ancho y más estrecho a tramos (de 10 a 24 m). Con saltos de BFG, pasando 42 puntos de control. | segundos | BFG | libre |
 
 ### Sin carrera desde atrás
 
@@ -269,6 +270,16 @@ Cómo se mide: el tiempo desde que se cruza la línea de salida hasta la de meta
 - **Vista en solitario** (O-39): no ves a los demás ni sus disparos. Con cohetes y BFG la salpicadura y los proyectiles de otros por todo el túnel molestarían.
 - **Cómo se llega:** un pad naranja en el vestíbulo (x -3776, y 896, junto al de la vuelta deslizante) lleva al cajón de salida; otro igual, en un entrante del muro exterior junto al hormigón, devuelve al vestíbulo. Al empezar la ronda todos aparecen en el cajón.
 - **Bots** (un piloto para las tres): van hacia la siguiente puerta (o la de después cuando están cerca). Con cohete y BFG hacen un salto en cada aterrizaje, de espaldas y mirando al suelo, como en `rjtunnel`, y ante la cara de un escalón saltan mirando abajo y disparan a sus pies para subir en vertical. Con plasma van de espaldas, sin saltar, disparando al suelo detrás de los pies (cada bola los empuja) y en cada escalón trepan la cara como en `pcledges`. Tiempos: plasma unos 50 s en CPM y 85–97 s en VQ3; cohete 41 s y 56 s; BFG 44 s y 50 s. `smoke.sh` los comprueba (salvo en la pasada con la configuración de Steam).
+
+### Tubo BFG (O-58)
+
+`bfgtube`: una carrera de salida a meta por un tubo cerrado que serpentea en el aire sobre la segunda fila del parque (columna este, `venues/bfgtube.py`), con el BFG y munición infinita. Gana el menor tiempo. Categoría `tunnel`. Rondas de 240 s.
+
+- **El tubo:** sección de decágono, de 10 a 24 m de ancho, que se estrecha y ensancha poco a poco. Sale al sur a 3 m del suelo hacia el norte, hace una S ancha (bajando y subiendo), entra por abajo en una hélice de dos vueltas (radio 29 m, sube 36 m por vuelta), sale arriba hacia el sur y baja por el lado este con otra S hasta la meta, con el suelo a 52 m de altura, al este de la salida. **758 m** de la salida a la meta por la línea central. Está cerrado: los extremos tienen tapa y solo se entra por el teletransporte.
+- **Reglas:** las de las carreras del túnel (`.lap`, porque el tubo vuelve a pasar por detrás de la línea de salida): quieto en el cajón de salida (3 m), el reloj en la línea; 42 puertas cada 18 m, cada una cubre todo el tubo; saltarse una es falta. Disparos propios sin daño; empujar con otra cosa es falta. Vista en solitario.
+- **Salida y meta:** tramos rectos y estrechos con suelo plano. El de meta tiene 10 m de ancho para que cualquiera que vuele por él cruce la línea (que cuenta 4 m por encima y por debajo de su punto); detrás de la meta, 16 m para frenar y el final del tubo es un teletransporte al vestíbulo.
+- **Cómo se llega:** un pad verde lima en el vestíbulo (x -3776, y -1120) lleva a la parcela; allí, a la izquierda de la llegada, otro pad igual lleva al cajón de salida.
+- **Bot:** el piloto de las carreras del túnel; dentro del tubo va hacia la siguiente puerta (o la de después a menos de 10 m) y hace un salto de BFG de espaldas en cada aterrizaje: unos 45–48 s en CPM y 37–42 s en VQ3. `smoke.sh` lo comprueba con las carreras del túnel.
 
 ### Pruebas de puntería (O-32, O-34)
 

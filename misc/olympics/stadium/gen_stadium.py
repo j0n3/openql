@@ -41,12 +41,14 @@ from venues.shaders import SHADERS, IMAGES, TARGET_IMAGE, write_target_tga
 from venues import textures
 from venues import bowl, infield, basement, park
 from venues import range as v_range, tower, jumps, circuit, rink, slide, tunnel
+from venues import bfgtube  # O-58
 
 # the map's bounds with the Olympic park (O-28)
 HX0, HY0, HX1, HY1 = park.HULL
 HULL = park.HULL
 # the park's plots, one module each (venues/*.py), built after the stadium
 PLOT_VENUES = [v_range, tower, jumps, circuit, rink]
+PLOT_VENUES.append(bfgtube)  # O-58: the second row's column 4
 
 # the order the stations are written in (the rest follow)
 STATION_ORDER = ["longjump", "padjump", "hurdles", "strafejump", "timetrial", "platforms", "icefall"]
@@ -83,6 +85,7 @@ def build(outdir):
     plot_stations = {}
     for v in PLOT_VENUES:
         plot_stations.update(v.build(m))
+    print(bfgtube.validate())  # O-58: the tube's own checks (asserts)
     # O-44: the slide lap round the outside of the stadium
     plot_stations.update(slide.build(m))
     # O-45: the weapon tunnel under it

@@ -19,17 +19,24 @@ from . import bowl, infield
 PARK_Y0 = 6400            # the plots' south edge; the stadium's plaza ends at bowl.HY1 (6048)
 PARK_Y1 = 14336           # their north edge
 PLOT_W, PLOT_GAP = 3008, 224
+PARK2_Y0, PARK2_Y1 = 14592, 22528   # the second row of plots (O-55 to O-59), north of the first
 WALK = (bowl.HX0 + 192, 6080, bowl.HX1 - 192, 6336)
 
 # the map's bounds with the park: its walls and lid are sky
 HX0, HX1 = bowl.HX0, bowl.HX1
-HY0, HY1 = bowl.HY0, PARK_Y1 + 256
+HY0, HY1 = bowl.HY0, PARK2_Y1 + 256
 HULL = (HX0, HY0, HX1, HY1)
 
 
 def _plot(k):
     x0 = bowl.HX0 + 192 + k * (PLOT_W + PLOT_GAP)
     return (x0, PARK_Y0, x0 + PLOT_W, PARK_Y1)
+
+
+def _plot2(k):
+    """A plot of the second row, in the same columns as the first."""
+    x0 = _plot(k)[0]
+    return (x0, PARK2_Y0, x0 + PLOT_W, PARK2_Y1)
 
 
 # family -> plot, west to east (the event agents of O-29 to O-32 build in these)
@@ -39,6 +46,7 @@ PLOTS = {
     "jump": _plot(2),      # jump venue, jumps.py (O-30)
     "course": _plot(3),    # park circuit, circuit.py (O-29)
     "ice": _plot(4),       # ice rink, rink.py (O-29's ice races)
+    "bfgtube": _plot2(4),  # O-58: the BFG tube, bfgtube.py
 }
 assert PLOTS["ice"][2] <= bowl.HX1 - 192
 assert all(p[1] > WALK[3] for p in PLOTS.values())
@@ -46,13 +54,16 @@ assert all(p[1] > WALK[3] for p in PLOTS.values())
 PAD = 96                  # teleporter pads, 96 x 96
 LOBBY_PADS_X = -3776      # in the lobby, west of the spawns, one per plot
 LOBBY_PADS_Y = {"aim": -448, "weapon": -224, "jump": 0, "course": 224, "ice": 448}
+LOBBY_PADS_Y["bfgtube"] = -1120  # O-58
 LOBBY_DEST = (-3584, 0)   # where the pads in the plots land, facing the field
 PAD_TEX = {"aim": "oly/pad_red", "weapon": "oly/pad_orange", "jump": "oly/pad_yellow", "course": "oly/pad_green",
            "ice": "oly/pad_ice"}
+PAD_TEX["bfgtube"] = "oly/pad_lime"  # O-58
 
 # the tints of the pads, added to the stadium's shaders (shaders.py)
 PAD_TINTS = (("pad_red", "0.85 0.2 0.15"), ("pad_orange", "0.95 0.55 0.15"), ("pad_yellow", "0.95 0.85 0.2"),
              ("pad_green", "0.25 0.75 0.3"), ("pad_ice", "0.6 0.85 1.0"))
+PAD_TINTS += (("pad_lime", "0.65 0.95 0.15"),)  # O-58
 
 
 def arrival(family):
@@ -91,7 +102,9 @@ def plan(rect, text):
     rect(WALK, "#bdb8ae")
     names = {"aim": "Tiro (O-32)", "weapon": "Torre y cohetes (O-31)", "jump": "Saltos (O-30)",
              "course": "Circuito (O-29)", "ice": "Pista de hielo (O-29)"}
+    names["bfgtube"] = "Tubo BFG (O-58)"
     colours = {"aim": "#e0a090", "weapon": "#e8b878", "jump": "#e8dc88", "course": "#9fd39f", "ice": "#bfe3ef"}
+    colours["bfgtube"] = "#d4ef9a"
     for family, r in PLOTS.items():
         rect(r, colours[family], None, "#555")
         text((r[0] + r[2]) / 2, r[3] - 400, names[family])

@@ -107,6 +107,7 @@ static const olyFairRule_t olyFairRules[] = {
     {"trampoline", 2500, 2500, 0, 10, 0, qtrue},       // 10 points at most
     // weapons push: wide bands, no replay (their pushes are in the log, not checked)
     {"rjhigh", 2500, 2500, 0, 30000, 0, qfalse},
+    {"bfgtube", 3000, 3000, 0, 0, 8000, qfalse},     // O-58: 758 m of tube at 3000 u/s: 8.1 s
     {"*", 3000, 3000, 0, 0, 0, qfalse},
 };
 

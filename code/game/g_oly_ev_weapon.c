@@ -1351,16 +1351,42 @@ static void OLY_BotTunnelRun(gentity_t *ent, olyClient_t *oc, usercmd_t *ucmd, f
     // a step between the two: run on to it
 }
 
-// The tunnel bots: armed standing in the start box like the slide lap's
-// bot, then the lap. After a lap it walks back from the run-off into the
-// box and goes again; stopped anywhere else, it goes back to the start.
-static void OLY_BotTunnel(gentity_t *ent, olyClient_t *oc, usercmd_t *ucmd, float *yaw) {
+// O-58, the BFG tube on the run: along the centre line, the next gate, or
+// the one after once this close to it (gates stand every 18 m, closer
+// than the tunnel's, so the way bends less between them), a BFG jump along
+// it at every landing (back turned, looking down) and forward in the air.
+// The tube has no steps: nothing else to look for.
+#define TUBE_BOT_AHEAD 320.0f
+
+static void OLY_BotTubeRun(gentity_t *ent, olyClient_t *oc, usercmd_t *ucmd, float *yaw) {
+    const float *o = ent->client->ps.origin, *to;
+    float travel;
+    int k = oc->nextGate;
+
+    if (k < oly.station.numGates && OLY_Dist2D(oly.station.gates[k].origin, o) < TUBE_BOT_AHEAD) {
+        k++;
+    }
+    to = k < oly.station.numGates ? oly.station.gates[k].origin : oly.station.mark.origin;
+    travel = RAD2DEG(atan2(to[1] - o[1], to[0] - o[0]));
+    *yaw = travel;
+    ucmd->forwardmove = 127;
+    if (ent->client->ps.groundEntityNum != ENTITYNUM_NONE && OLY_TunnelWeaponReady(ent)) {
+        WPN_BotRocketJump(oc, ucmd, yaw, travel, TUN_BOT_RJ_PITCH, qtrue);
+    }
+}
+
+// The tunnel bots (and the tube's): armed standing in the start box like
+// the slide lap's bot, then the lap. After a lap it walks back from the
+// run-off into the box and goes again; stopped anywhere else, it goes back
+// to the start.
+static void OLY_BotTunnelWith(gentity_t *ent, olyClient_t *oc, usercmd_t *ucmd, float *yaw,
+                              void (*run)(gentity_t *, olyClient_t *, usercmd_t *, float *)) {
     const float *o = ent->client->ps.origin;
     const olyPoint_t *start = &oly.station.start;
     float dist = OLY_LineDist(start, o);
 
     if (oc->state == ATT_RUNNING) {
-        OLY_BotTunnelRun(ent, oc, ucmd, yaw);
+        run(ent, oc, ucmd, yaw);
         return;
     }
     oc->counter = 0;
@@ -1380,6 +1406,14 @@ static void OLY_BotTunnel(gentity_t *ent, olyClient_t *oc, usercmd_t *ucmd, floa
     }
     oc->botRun = qfalse;
     OLY_BotBackToStart(ent, oc);
+}
+
+static void OLY_BotTunnel(gentity_t *ent, olyClient_t *oc, usercmd_t *ucmd, float *yaw) {
+    OLY_BotTunnelWith(ent, oc, ucmd, yaw, OLY_BotTunnelRun);
+}
+
+static void OLY_BotTube(gentity_t *ent, olyClient_t *oc, usercmd_t *ucmd, float *yaw) {
+    OLY_BotTunnelWith(ent, oc, ucmd, yaw, OLY_BotTubeRun);
 }
 
 /*
@@ -1522,5 +1556,17 @@ const olyEvent_t olyEventsWeapon[] = {
      .frame = OLY_Tunnel, .markName = "finish", .station = OLY_STATION_REQUIRED, .decimals = 3,
      .stationName = "tunnelrocket", .spawnBack = 48, .roundTime = 240, .lap = qtrue,
      .pushOk = OLY_TunnelPush, .bot = OLY_BotTunnel},
+    // O-58: venue in misc/olympics/stadium/venues/bfgtube.py. A lap in the rules' sense: the tube coils
+    // back past its start line, so only the gates keep the order once the first is passed.
+    {.name = "bfgtube", .category = "tunnel", .title = "BFG tube race",
+     .brief = "A coiled tube in the air; BFG jump to its end.",
+     .rules = "Stand still in the start box, then go through the tube past every checkpoint to the finish: "
+              "758 m of S-bends, a two-turn helix up and a long fall back. Infinite BFG shots, no self "
+              "damage. Back over the start voids the run; a missed checkpoint is a foul. Time counts.",
+     .howto = "Jump and fire at the floor behind you; ride the curves high.",
+     .version = 1, .higherIsBetter = qfalse, .mapScoped = qtrue,
+     .view = OLY_VIEW_SOLO, .weapon = WP_BFG, .unit = "s",
+     .frame = OLY_Tunnel, .markName = "finish", .station = OLY_STATION_REQUIRED, .decimals = 3,
+     .spawnBack = 48, .roundTime = 240, .lap = qtrue, .pushOk = OLY_TunnelPush, .bot = OLY_BotTube},
     OLY_EVENTS_END
 };
