@@ -281,7 +281,7 @@ Cómo se mide: el tiempo desde que se cruza la línea de salida hasta la de meta
 - **Técnica:** *strafe* hasta la velocidad del cohete, mirar recto por la pista, disparar los 8 en cuanto el lanzador esté listo y no tocar nada más. Si llegas al muro un instante antes que tu grupo de cohetes, estallan pegados a ti y empujan al máximo.
 - **Vista en solitario** (cada uno ve sus cohetes). Pads rosas: uno en el vestíbulo (x -3776, y -896) lleva a la llegada, entre las dos pistas; uno al lado de cada pista, 24 m antes del final, devuelve a su cajón de salida.
 - **El cielo:** para que quepa cualquier salto, el techo del mapa (`kit.ZSKY`) sube de 4096 a 16384 u (512 m): 8 cohetes a 550 u/s, todos hacia arriba, más los ~500 u/s de subir la rampa, darían unos 15000 u (469 m). El bot llega a 37–108 m.
-- **Bot:** se arma en el cajón, hace *strafe* sobre el *slide* hasta la velocidad del cohete, mira recto, corrige la deriva lateral con las teclas y dispara cada cohete en cuanto puede. Marcas: muro 72,7–114,5 m/s con CPM (7 cohetes: el octavo no le cabe) y 79,7–117,1 m/s con VQ3 (8); rampa 37–108 m con CPM y 41–68 m con VQ3.
+- **Bot:** se arma en el cajón, hace *strafe* sobre el *slide* hasta la velocidad del cohete, mira recto, corrige la deriva lateral con las teclas y dispara cada cohete en cuanto puede. Marcas: muro 72,7–117,1 m/s con CPM (7 cohetes: el octavo no le cabe) y 79,7–117,1 m/s con VQ3 (8); rampa 37–108 m con CPM y 41–68 m con VQ3.
 
 ### Pruebas de puntería (O-32, O-34)
 
