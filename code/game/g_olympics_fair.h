@@ -102,12 +102,16 @@ static const olyFairRule_t olyFairRules[] = {
     {"iceline", 1300, 1700, 0, 0, 0, qtrue},
     {"icecircuit", 1300, 1700, 0, 0, 0, qtrue},
     {"slidelap", 1800, 1800, 0, 0, 20000, qtrue},     // slide floor to 1100 u/s (O-44b); 1278 m at 1800 u/s: 22.7 s
+    // O-57: gravity down 2430 u of ice; bobsim's bots and strafers top out at 1200-1330 u/s and run 24-31 s
+    // (718 m). Nothing rises above the start box but a jump in it.
+    {"bobsleigh", 2000, 2000, 128, 0, 15000, qtrue},
     {"halfpipe", 2500, 2500, 0, 75000, 0, qtrue},     // O-55: slidesim's best pumping 53 m, its bot about 37 m
     // jump pads and trampolines throw players: speed and height come from the pads
     {"padjump", 2500, 2500, 0, 120000, 0, qtrue},
     {"trampoline", 2500, 2500, 0, 10, 0, qtrue},       // 10 points at most
     // weapons push: wide bands, no replay (their pushes are in the log, not checked)
     {"rjhigh", 2500, 2500, 0, 30000, 0, qfalse},
+    {"bfgtube", 3000, 3000, 0, 0, 8000, qfalse},     // O-58: 758 m of tube at 3000 u/s: 8.1 s
     // O-56: 8 stacked rockets push 8 x 500 u/s (VQ3) or 8 x 550 (CPM) at most: the wall's exit speed (mm/s) and,
     // straight up from the ramp's climb (about 500 u/s), 15000 u (469 m) at most
     {"stackwall", 4400, 4800, 0, 140000, 0, qfalse},

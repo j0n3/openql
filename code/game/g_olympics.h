@@ -88,9 +88,10 @@ typedef struct {
 // O-28: what a station can list for the new events, all optional: gates to
 // pass in order between start and mark, targets to shoot, and spawn points
 // (players appear there during its event's rounds; without them, at the start).
-#define OLYS_MAX_GATES   24
+#define OLYS_MAX_GATES   64  // O-58: the BFG tube has 42
 #define OLYS_MAX_TARGETS 24
 #define OLYS_MAX_SPAWNS  16
+#define OLYS_MAX_PATH    128  // O-57
 
 typedef struct {
     char event[32];
@@ -106,6 +107,8 @@ typedef struct {
     olyTargetDef_t targets[OLYS_MAX_TARGETS];
     int numSpawns;
     olyPoint_t spawns[OLYS_MAX_SPAWNS];
+    int numPath;                  // O-57: a line along the course for bot pilots (standing points), not in the id
+    float path[OLYS_MAX_PATH][3];
 } olyStation_t;
 
 void OLYS_Load(void);

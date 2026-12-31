@@ -209,6 +209,11 @@ textures/oly/tunnel_lamp
 }
 """
 
+# O-57: the bobsleigh's mounds to dodge (bobsleigh.py): orange paint, slick
+# like the chute's ice round them (a mound with grip would stop a sled dead).
+IMAGES["bob_bump"] = lambda: textures.paint((0.95, 0.45, 0.1), 128, seed=57, wear=0.1)
+SHADERS += lit_shader("bob_bump", "bob_bump", ("surfaceparm slick",))
+
 from .park import PAD_TINTS  # noqa: E402  (after SHADERS: park does not need it)
 
 

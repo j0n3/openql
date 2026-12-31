@@ -41,6 +41,8 @@ from venues.shaders import SHADERS, IMAGES, TARGET_IMAGE, write_target_tga
 from venues import textures
 from venues import bowl, infield, basement, park
 from venues import range as v_range, tower, jumps, circuit, rink, slide, tunnel
+from venues import bfgtube  # O-58
+from venues import bobsleigh  # O-57
 from venues import halfpipe
 from venues import stack  # O-56
 
@@ -49,6 +51,7 @@ HX0, HY0, HX1, HY1 = park.HULL
 HULL = park.HULL
 # the park's plots, one module each (venues/*.py), built after the stadium
 PLOT_VENUES = [v_range, tower, jumps, circuit, rink]
+PLOT_VENUES.append(bfgtube)  # O-58: the second row's column 4
 PLOT_VENUES.append(stack)  # O-56: second row, column 1
 
 # the order the stations are written in (the rest follow)
@@ -86,10 +89,13 @@ def build(outdir):
     plot_stations = {}
     for v in PLOT_VENUES:
         plot_stations.update(v.build(m))
+    print(bfgtube.validate())  # O-58: the tube's own checks (asserts)
     # O-44: the slide lap round the outside of the stadium
     plot_stations.update(slide.build(m))
     # O-45: the weapon tunnel under it
     plot_stations.update(tunnel.build(m))
+    # O-57: the bobsleigh chute on the park's second row
+    plot_stations.update(bobsleigh.build(m))
     # O-55: the skate halfpipe, second row of the park
     plot_stations.update(halfpipe.build(m))
 
@@ -206,6 +212,7 @@ def write_plan(path, plats):
     park.plan(prect, ptext)
     for v in PLOT_VENUES + [slide, tunnel]:
         v.plan(prect, ptext)
+    bobsleigh.plan(prect, ptext)  # O-57
     ptext(-3776, -700, "Teletransportes")
 
     b = g + H + pad + 20
