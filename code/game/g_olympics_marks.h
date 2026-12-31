@@ -1183,23 +1183,30 @@ static ID_INLINE int OLY_TrampolinePoints(float dist) {
 }
 
 // Controlled fall: a landing at p, standing on level (0: the top, at topZ;
-// k: on plats[k - 1]) of n platforms going down. On the same platform
-// (a hop) nothing changes; the next one down is a level more; anywhere else
-// ends the try.
+// k: on domes[k - 1]) of n domes going down. On the same dome (a hop, or a
+// step down its cap) nothing changes; the next one down is a level more;
+// anywhere else ends the try. O-59: the platforms are domes, each gate the
+// standing point on its top and its radius as the width. Only a dome's cap
+// can be stood on (its sides are too steep), so a landing on it is within
+// the radius (and the box's reach past it) and between the top and a radius
+// below it.
 typedef enum {
-    OLY_DROP_SAME,    // back on the platform the player was on
-    OLY_DROP_NEXT,    // on the next platform down
-    OLY_DROP_MISSED   // anywhere else: the ground, or a platform skipped
+    OLY_DROP_SAME,    // back on the dome the player was on
+    OLY_DROP_NEXT,    // on the next dome down
+    OLY_DROP_MISSED   // anywhere else: the ground, or a dome skipped
 } olyDrop_t;
 
-static ID_INLINE olyDrop_t OLY_DropLanding(const olyGate_t *plats, int n, int level, const float *p, float topZ) {
-    float z = level > 0 && level <= n ? plats[level - 1].origin[2] : topZ;
+static ID_INLINE qboolean OLY_OnDome(const olyGate_t *d, const float *p) {
+    float dx = p[0] - d->origin[0], dy = p[1] - d->origin[1], r = d->width + OLY_ON_SQUARE;
 
-    if ((float)fabs(p[2] - z) <= 2 && (level <= 0 || level > n || OLY_OnSquare(&plats[level - 1], p, OLY_ON_SQUARE))) {
+    return dx * dx + dy * dy <= r * r && p[2] <= d->origin[2] + 2 && p[2] >= d->origin[2] - d->width;
+}
+
+static ID_INLINE olyDrop_t OLY_DropLanding(const olyGate_t *domes, int n, int level, const float *p, float topZ) {
+    if (level <= 0 || level > n ? (float)fabs(p[2] - topZ) <= 2 : OLY_OnDome(&domes[level - 1], p)) {
         return OLY_DROP_SAME;
     }
-    if (level >= 0 && level < n && (float)fabs(p[2] - plats[level].origin[2]) <= 2 &&
-        OLY_OnSquare(&plats[level], p, OLY_ON_SQUARE)) {
+    if (level >= 0 && level < n && OLY_OnDome(&domes[level], p)) {
         return OLY_DROP_NEXT;
     }
     return OLY_DROP_MISSED;

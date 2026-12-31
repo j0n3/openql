@@ -78,6 +78,10 @@ bot_weapon=$weapon_events
 tunnel_events="tunnelplasma tunnelrocket tunnelbfg"
 # O-39: the events with the solo view (each player sees only themselves)
 solo_events="flickrail runrail skeet lgtrack rocketmove raildist flyingtarget $weapon_events $tunnel_events"
+# O-56: rocket stacking, at a wall and at a ramp: solo view, a bot pilot each (the bot step, with the weapon events)
+stack_events="stackwall stackramp"
+solo_events="$solo_events $stack_events"
+bot_weapon="$bot_weapon $stack_events"
 is_solo() { case " $solo_events " in *" $1 "*) return 0 ;; esac; return 1; }
 if [ "$stations" = 0 ]; then
     events=${SMOKE_EVENTS:-"longjump strafe rjhigh"}
@@ -92,6 +96,7 @@ fi
 [ -z "$SMOKE_EVENTS" ] && [ "$stations" != 0 ] && events="$events circlejump rampjump trampoline drop"
 # O-55: the skate halfpipe, in the park's second row
 [ -z "$SMOKE_EVENTS" ] && [ "$stations" != 0 ] && events="$events halfpipe"
+[ -z "$SMOKE_EVENTS" ] && [ "$stations" != 0 ] && events="$events $stack_events"
 log=${SMOKE_LOG:-$root/build/olympics-check/smoke.log}
 [ "$SMOKE_BOT" = 0 ] && SMOKE_BOT=
 steam=${SMOKE_STEAM:-}
@@ -578,7 +583,7 @@ runrail             27000  45000   32.0-35.1 s: 200 m in 20 s, 14 or 13 of 18 hi
 circlejump          4000   8000    5.8-6.3 m: a plain standing jump, 6.75 m at most
 rampjump            7000   16000   9.5-11.7 m: from a 6 m edge at running speed
 trampoline          1000   10000   1 to 10 points
-drop                1000   8000    1 to 8 levels
+drop                6000   11000   7.0-7.4 s (jumpsim, O-59): runs off each dome at the next top, steering the fall onto it
 halfpipe            26000  42000   31.9 m VQ3, 32.8-35.2 m CPM (slidesim: 34.6 VQ3, 34.7 CPM; O-55): slide-strafing on the walkable part, letting go up the walls
 rjlong              9000   14500   11.1 m VQ3, 12.1 m CPM: one rocket from standing, back to the field
 rjtunnel            15000  31000   18.2 m/s VQ3, 26.1 m/s CPM: a rocket jump at each landing, 5 rockets
@@ -597,6 +602,8 @@ pctime              3000   6000    3.8 s CPM (not played under VQ3): a plasma cl
 gjlong              15000  31000   19.4 m VQ3, 25.0 m CPM: a grenade on the line, a run to be over it as it goes off
 gjplatform          7000   11500   8.7 s CPM, 8.9 s VQ3: a grenade at the foot of each face, a jump over it
 rpcombo             6000   10500   7.9 s CPM (out of reach under VQ3): a rocket jump over the strip, rocket and plasma up the wall
+stackwall           60000  140000  72.7-114.5 m/s CPM, 79.7-117.1 m/s VQ3 (O-56): 7 (CPM) or 8 (VQ3) rockets at rocket speed, all at the wall at once
+stackramp           25000  180000  37.0-107.5 m CPM, 41.1-67.9 m VQ3 (O-56): the same stack at the 45 degree ramp
 '
 # in_bounds name value...: every value is in name's range (a name not in the
 # table fails)

@@ -579,15 +579,17 @@ O-30, movement jumps: circle jump, ramp jump, trampolines, controlled fall
 #define MJ_BACK_WAIT    2000   // after a try, ms standing still far from the start before going back to it
 #define MJ_BACK_FAR     256.0f // ... far: this much away from the start, or 32 below it (the spawns are nearer)
 #define MJ_TRAMP_AIR    10000  // trampolines: ms from the first pad to the landing, at most
-#define MJ_DROP_STOP    5000   // drop: ms standing still on a platform that end the try there
+#define MJ_DROP_STOP    5000   // drop: ms standing still on a dome that end the try there
 #define MJ_DROP_TRY     60000  // drop: ms a try may take
 #define MJ_PAD_MARGIN   48.0f  // trampolines: how far past a pad's side a touch still names that pad
+#define OLY_BOT_DROP_SPEED 320.0f  // drop: the bot's run off each dome (the domes are set for it, O-59)
 
 // What a movement jump keeps besides olyClient_t.
 typedef struct {
     int prevPad;      // trampolines: the jump pad touched last frame (entity number, 0: none)
     int nextPad;      // trampolines: the pad due next (0 to the station's gates)
-    int level;        // drop: the platform stood on (0: the top)
+    int level;        // drop: the dome stood on (0: the top)
+    int dropStart;    // drop: command time the fall from the top began (O-59: the clock)
 } mjClient_t;
 
 static mjClient_t mjClients[MAX_CLIENTS];
@@ -832,33 +834,32 @@ static void MJ_Trampoline(gentity_t *ent, olyClient_t *oc, qboolean onGround, fl
     }
 }
 
-// Controlled fall: the end of a try. The lowest platform reached is the
-// mark; none is a foul.
-static void MJ_DropEnd(gentity_t *ent, olyClient_t *oc, const char *why) {
+// Controlled fall: a try that ended before the bottom: no mark (O-59).
+static void MJ_DropFoul(gentity_t *ent, olyClient_t *oc, const char *why) {
     mjClient_t *mc = MJ_Client(ent);
-    char extra[96];
+    char extra[128];
 
-    if (mc->level <= 0) {
-        Com_sprintf(extra, sizeof(extra), "^1No mark:^7 %s", why);
-        OLY_CenterPrint(ent - g_entities, extra);
-        Com_sprintf(extra, sizeof(extra), "^1foul^7 (%s)", why);
-        OLY_AnnounceJump(ent, extra, OLY_NO_SCORE, why);
-        OLY_ResetAttempt(oc);
-        return;
-    }
-    Com_sprintf(extra, sizeof(extra), "  (%s)", why);
-    MJ_Mark(ent, oc, mc->level * 1000, NULL, extra);
+    Com_sprintf(extra, sizeof(extra), "^1No mark:^7 %s\n(%d of %d domes)", why, mc->level > 0 ? mc->level : 0,
+                oly.station.numGates);
+    OLY_CenterPrint(ent - g_entities, extra);
+    Com_sprintf(extra, sizeof(extra), "^1foul^7 (%s, %d of %d domes)", why, mc->level > 0 ? mc->level : 0,
+                oly.station.numGates);
+    OLY_AnnounceJump(ent, extra, OLY_NO_SCORE, why);
+    OLY_ResetAttempt(oc);
 }
 
 // Controlled fall: stand at the start flag on top of the tower and step off
-// onto the platform below, then the next, down the tower. Falls hurt here
-// (the loadout): a landing that costs health, or one anywhere but on the
-// next platform, ends the try. The platforms are the station's gates, top
-// to bottom; the mark is the lowest one reached.
+// onto the dome below, then the next, down the tower. O-59: the mark is the
+// time from stepping off the top to landing on the last dome; until then the
+// levels were the mark, and every finisher got the same 8. The domes are the
+// station's gates, top to bottom. Falls hurt here (the loadout): a landing
+// that costs health, one anywhere but on the next dome (a landing on a
+// dome's steep side slides off it), standing still too long or running out
+// of time ends the try with no mark.
 static void MJ_Drop(gentity_t *ent, olyClient_t *oc, qboolean onGround, float hspeed) {
     gclient_t *cl = ent->client;
     mjClient_t *mc = MJ_Client(ent);
-    int n = oly.station.numGates;
+    int n = oly.station.numGates, cmdTime = cl->ps.commandTime;
     qboolean hurt;
     char why[64];
 
@@ -869,13 +870,15 @@ static void MJ_Drop(gentity_t *ent, olyClient_t *oc, qboolean onGround, float hs
         }
         if (OLY_ReadyToArm(ent, oc)) {
             oc->state = ATT_ARMED;
-            OLY_CenterPrint(ent - g_entities, "Ready: step off onto the platform below\nWalk off, don't jump");
+            OLY_CenterPrint(ent - g_entities, "Ready: run off onto the dome below\nThe clock starts as you leave");
         }
         break;
     case ATT_ARMED:
         if (!onGround) {
             oc->state = ATT_RUNNING;
             oc->startTime = level.time;
+            // the step off happened during this command: the clock starts where it began
+            mc->dropStart = (oc->prevCmdTime > 0 && oc->prevCmdTime <= cmdTime) ? oc->prevCmdTime : cmdTime;
             mc->level = 0;
         }
         break;
@@ -887,33 +890,34 @@ static void MJ_Drop(gentity_t *ent, olyClient_t *oc, qboolean onGround, float hs
             switch (OLY_DropLanding(oly.station.gates, n, mc->level, cl->ps.origin, oly.station.start.origin[2])) {
             case OLY_DROP_NEXT:
                 if (hurt) {
-                    Com_sprintf(why, sizeof(why), "the landing on platform %d hurt you", mc->level + 1);
-                    MJ_DropEnd(ent, oc, why);
+                    Com_sprintf(why, sizeof(why), "the landing on dome %d hurt you", mc->level + 1);
+                    MJ_DropFoul(ent, oc, why);
                 } else if (++mc->level >= n) {
-                    MJ_DropEnd(ent, oc, "the bottom!");
+                    MJ_Mark(ent, oc, cmdTime - mc->dropStart, NULL, NULL);
                 } else {
-                    OLY_CenterPrint(ent - g_entities, va("Platform %d of %d", mc->level, n));
+                    OLY_CenterPrint(ent - g_entities, va("Dome %d of %d  ^3%.2f s", mc->level, n,
+                                                         (cmdTime - mc->dropStart) / 1000.0f));
                 }
                 return;
             case OLY_DROP_SAME:
                 if (hurt) {
-                    MJ_DropEnd(ent, oc, "the landing hurt you");
+                    MJ_DropFoul(ent, oc, "the landing hurt you");
                 } else if (mc->level == 0) {
                     oc->state = ATT_ARMED;  // a hop on the top: not started yet
                 }
                 return;
             default:
-                Com_sprintf(why, sizeof(why), "missed platform %d", mc->level + 1);
-                MJ_DropEnd(ent, oc, why);
+                Com_sprintf(why, sizeof(why), "missed dome %d", mc->level + 1);
+                MJ_DropFoul(ent, oc, why);
                 return;
             }
         }
         if (hurt) {
-            MJ_DropEnd(ent, oc, "the fall hurt you");
+            MJ_DropFoul(ent, oc, "the fall hurt you");
         } else if (onGround && oc->stillSince && level.time - oc->stillSince >= MJ_DROP_STOP) {
-            MJ_DropEnd(ent, oc, "stopped");
+            MJ_DropFoul(ent, oc, "stopped");
         } else if (level.time - oc->startTime > MJ_DROP_TRY) {
-            MJ_DropEnd(ent, oc, "time is up");
+            MJ_DropFoul(ent, oc, "time is up");
         }
         break;
     default:
@@ -1008,8 +1012,11 @@ static void MJ_BotTrampoline(gentity_t *ent, olyClient_t *oc, usercmd_t *ucmd, f
     }
 }
 
-// Controlled fall: walk off toward the next platform's centre (never jump),
-// steer down onto it.
+// Controlled fall (O-59, the line jumpsim.c's drop mode flies): on a dome,
+// run at the next dome's top at full speed, pushing toward the velocity that
+// is missing (a landing's leftover speed turned or braked first, so it does
+// not carry the bot off the cap's side); in the air, steer the fall onto
+// that top. Never a jump.
 static void MJ_BotDrop(gentity_t *ent, olyClient_t *oc, usercmd_t *ucmd, float *yaw) {
     gclient_t *cl = ent->client;
     mjClient_t *mc = MJ_Client(ent);
@@ -1022,7 +1029,12 @@ static void MJ_BotDrop(gentity_t *ent, olyClient_t *oc, usercmd_t *ucmd, float *
     }
     next = &oly.station.gates[level];
     if (cl->ps.groundEntityNum != ENTITYNUM_NONE) {
-        *yaw = OLY_AimYawTo(cl->ps.origin, next->origin);
+        const float *o = cl->ps.origin, *v = cl->ps.velocity;
+        float gx = next->origin[0] - o[0], gy = next->origin[1] - o[1], gd = sqrt(gx * gx + gy * gy);
+        float wx = gd > 0.1f ? gx / gd * OLY_BOT_DROP_SPEED - v[0] : -v[0];
+        float wy = gd > 0.1f ? gy / gd * OLY_BOT_DROP_SPEED - v[1] : -v[1];
+
+        *yaw = wx * wx + wy * wy > 40 * 40 ? (float)(atan2(wy, wx) * 180.0 / M_PI) : OLY_AimYawTo(o, next->origin);
         ucmd->forwardmove = 127;
     } else {
         MJ_BotSteer(ent, next->origin, next->origin[2], ucmd, yaw);
@@ -1132,13 +1144,13 @@ const olyEvent_t olyEventsJump[] = {
      .frame = MJ_Trampoline, .markName = "target", .station = OLY_STATION_REQUIRED, .courseRules = qtrue,
      .decimals = 0, .bot = MJ_BotTrampoline},
     {.name = "drop", .category = "movement", .title = "Controlled fall",
-     .brief = "Step down the tower, platform to platform, unhurt.",
-     .rules = "Stand at the start flag on top of the tower and step off onto the platform below, then the next: "
-              "8 levels, each smaller and further. Falls hurt here: a landing that costs health, or missing a "
-              "platform, ends the try. The lowest platform reached counts.",
-     .howto = "Walk off, never jump: the extra height makes the landing hurt.",
-     .version = 1, .higherIsBetter = qtrue, .mapScoped = qtrue, .weapon = WP_GAUNTLET, .unit = "levels",
-     .frame = MJ_Drop, .markName = "bottom", .station = OLY_STATION_REQUIRED, .decimals = 0,
+     .brief = "Down the tower dome to dome against the clock, unhurt.",
+     .rules = "From the start flag on the tower's top, run off onto the 8 domes below, one by one. Only a "
+              "dome's yellow cap holds you; its sides slide you off. Falls hurt: the further from a top you land, "
+              "the harder. A hurt landing or a missed dome ends the try. Time from the top to the last dome.",
+     .howto = "Land near each top and keep running at the next one. Never jump.",
+     .version = 2, .higherIsBetter = qfalse, .mapScoped = qtrue, .weapon = WP_GAUNTLET, .unit = "s",
+     .frame = MJ_Drop, .markName = "bottom", .station = OLY_STATION_REQUIRED, .decimals = 2,
      .bot = MJ_BotDrop, .loadout = {.fallDamage = qtrue}},
     OLY_EVENTS_END
 };

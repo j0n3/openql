@@ -90,7 +90,7 @@ static const olyFairRule_t olyFairRules[] = {
     {"strafejump", 1300, 1700, 200, 0, 0, qtrue},
     {"circlejump", 1000, 1300, 160, 15000, 0, qtrue},
     {"rampjump", 1300, 1700, 0, 30000, 0, qtrue},
-    {"drop", 1300, 1700, 0, 8, 0, qtrue},              // 8 levels at most
+    {"drop", 1300, 1700, 0, 0, 5000, qtrue},           // O-59: 8 domes in time; the falls alone take 4.6 s
     {"platforms", 1300, 1700, 0, 0, 0, qtrue},
     {"timetrial", 1300, 1700, 0, 0, 0, qtrue},
     {"sprint", 1300, 1700, 0, 0, 0, qtrue},
@@ -108,6 +108,10 @@ static const olyFairRule_t olyFairRules[] = {
     {"trampoline", 2500, 2500, 0, 10, 0, qtrue},       // 10 points at most
     // weapons push: wide bands, no replay (their pushes are in the log, not checked)
     {"rjhigh", 2500, 2500, 0, 30000, 0, qfalse},
+    // O-56: 8 stacked rockets push 8 x 500 u/s (VQ3) or 8 x 550 (CPM) at most: the wall's exit speed (mm/s) and,
+    // straight up from the ramp's climb (about 500 u/s), 15000 u (469 m) at most
+    {"stackwall", 4400, 4800, 0, 140000, 0, qfalse},
+    {"stackramp", 4400, 4800, 0, 480000, 0, qfalse},
     {"*", 3000, 3000, 0, 0, 0, qfalse},
 };
 

@@ -42,12 +42,14 @@ from venues import textures
 from venues import bowl, infield, basement, park
 from venues import range as v_range, tower, jumps, circuit, rink, slide, tunnel
 from venues import halfpipe
+from venues import stack  # O-56
 
 # the map's bounds with the Olympic park (O-28)
 HX0, HY0, HX1, HY1 = park.HULL
 HULL = park.HULL
 # the park's plots, one module each (venues/*.py), built after the stadium
 PLOT_VENUES = [v_range, tower, jumps, circuit, rink]
+PLOT_VENUES.append(stack)  # O-56: second row, column 1
 
 # the order the stations are written in (the rest follow)
 STATION_ORDER = ["longjump", "padjump", "hurdles", "strafejump", "timetrial", "platforms", "icefall"]

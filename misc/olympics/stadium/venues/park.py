@@ -18,8 +18,7 @@ from . import bowl, infield
 
 PARK_Y0 = 6400            # the plots' south edge; the stadium's plaza ends at bowl.HY1 (6048)
 PARK_Y1 = 14336           # their north edge
-PARK2_Y0 = 14592          # the second row of plots (O-55..O-60), north of the first
-PARK2_Y1 = 22528
+PARK2_Y0, PARK2_Y1 = 14592, 22528   # O-55..O-60: a second row of plots north of the first, same columns
 PLOT_W, PLOT_GAP = 3008, 224
 WALK = (bowl.HX0 + 192, 6080, bowl.HX1 - 192, 6336)
 
@@ -35,7 +34,7 @@ def _plot(k):
 
 
 def _plot2(k):
-    """A plot of the second row: the same columns as _plot(k), further north."""
+    """A plot of the second row (O-55..O-60): column k, north of the first row's."""
     x0 = _plot(k)[0]
     return (x0, PARK2_Y0, x0 + PLOT_W, PARK2_Y1)
 
@@ -48,26 +47,31 @@ PLOTS = {
     "course": _plot(3),    # park circuit, circuit.py (O-29)
     "ice": _plot(4),       # ice rink, rink.py (O-29's ice races)
     "halfpipe": _plot2(0),  # O-55: skate halfpipe, halfpipe.py
+    "rocketstack": _plot2(1),  # O-56: rocket stacking, wall and ramp lanes, stack.py
 }
 assert PLOTS["ice"][2] <= bowl.HX1 - 192
 assert all(p[1] > WALK[3] for p in PLOTS.values())
+assert PLOTS["rocketstack"][1] > PARK_Y1
 
 PAD = 96                  # teleporter pads, 96 x 96
 LOBBY_PADS_X = -3776      # in the lobby, west of the spawns, one per plot
 LOBBY_PADS_Y = {"aim": -448, "weapon": -224, "jump": 0, "course": 224, "ice": 448, "halfpipe": -672}
 LOBBY_DEST = (-3584, 0)   # where the pads in the plots land, facing the field
 PAD_TEX = {"aim": "oly/pad_red", "weapon": "oly/pad_orange", "jump": "oly/pad_yellow", "course": "oly/pad_green",
-           "ice": "oly/pad_ice", "halfpipe": "oly/pad_pink"}
+           "ice": "oly/pad_ice", "halfpipe": "oly/pad_purple"}
 
 # the tints of the pads, added to the stadium's shaders (shaders.py)
 PAD_TINTS = (("pad_red", "0.85 0.2 0.15"), ("pad_orange", "0.95 0.55 0.15"), ("pad_yellow", "0.95 0.85 0.2"),
              ("pad_green", "0.25 0.75 0.3"), ("pad_ice", "0.6 0.85 1.0"),
-             ("pad_pink", "0.95 0.4 0.7"))
+             ("pad_purple", "0.6 0.35 0.9"))
 
 
 # the floor's height where the lobby's teleporter lands, for plots whose
 # arrival is not on the ground (O-55: the halfpipe's deck, halfpipe.Z_START)
 ARRIVAL_Z = {"halfpipe": ZG + 448}
+LOBBY_PADS_Y["rocketstack"] = -896   # O-56, past the sunshade's mast at -768
+PAD_TEX["rocketstack"] = "oly/pad_stack"  # O-56
+PAD_TINTS += (("pad_stack", "0.95 0.3 0.6"),)  # O-56: rocket stacking, pink
 
 
 def arrival(family):
@@ -107,7 +111,8 @@ def plan(rect, text):
     rect(WALK, "#bdb8ae")
     names = {"aim": "Tiro (O-32)", "weapon": "Torre y cohetes (O-31)", "jump": "Saltos (O-30)",
              "course": "Circuito (O-29)", "ice": "Pista de hielo (O-29)", "halfpipe": "Halfpipe (O-55)"}
-    colours = {"aim": "#e0a090", "weapon": "#e8b878", "jump": "#e8dc88", "course": "#9fd39f", "ice": "#bfe3ef", "halfpipe": "#f2b6d6"}
+    colours = {"aim": "#e0a090", "weapon": "#e8b878", "jump": "#e8dc88", "course": "#9fd39f", "ice": "#bfe3ef", "halfpipe": "#c8b0f0"}
+    names["rocketstack"], colours["rocketstack"] = "Cohetes apilados (O-56)", "#f0a8c8"
     for family, r in PLOTS.items():
         rect(r, colours[family], None, "#555")
         text((r[0] + r[2]) / 2, r[3] - 400, names[family])

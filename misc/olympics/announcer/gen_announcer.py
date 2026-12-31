@@ -103,6 +103,8 @@ EVENT_SPOKEN = {
         "pctime": "Plasma climb: time",
         "pcledges": "Plasma climb: ledges",
         "lgtrack": "Lightning gun tracking",
+        "stackwall": "Rocket stack: wall",
+        "stackramp": "Rocket stack: ramp",
     },
     "es": {
         "longjump": "Salto de longitud",
@@ -149,6 +151,8 @@ EVENT_SPOKEN = {
         "pentathlon": "Pentatlón",
         "relay": "Relevos",
         "teamtrial": "Contrarreloj por equipos",
+        "stackwall": "Cohetes apilados: muro",
+        "stackramp": "Cohetes apilados: rampa",
     },
 }
 

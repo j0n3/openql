@@ -23,8 +23,8 @@ lobby's teleporter is the only way in.
     - gates (checkpoints) round the lap, in order, forwards, each across the
       whole tunnel and its whole height
     - a row of lamps down the middle of the ceiling (point lights, each
-      under a fullbright panel), caution stripes on the step faces, blue
-      trimmed concrete walls and a diamond plate floor
+      under a fullbright panel), caution stripes on the step faces, plain
+      light metal walls (O-60) and a diamond plate floor
     - a teleporter pad in the lobby to the start box, and one back in a bay
       off the outer wall by the run-off
 """
