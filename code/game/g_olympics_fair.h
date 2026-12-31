@@ -90,7 +90,7 @@ static const olyFairRule_t olyFairRules[] = {
     {"strafejump", 1300, 1700, 200, 0, 0, qtrue},
     {"circlejump", 1000, 1300, 160, 15000, 0, qtrue},
     {"rampjump", 1300, 1700, 0, 30000, 0, qtrue},
-    {"drop", 1300, 1700, 0, 8, 0, qtrue},              // 8 levels at most
+    {"drop", 1300, 1700, 0, 0, 5000, qtrue},           // O-59: 8 domes in time; the falls alone take 4.6 s
     {"platforms", 1300, 1700, 0, 0, 0, qtrue},
     {"timetrial", 1300, 1700, 0, 0, 0, qtrue},
     {"sprint", 1300, 1700, 0, 0, 0, qtrue},

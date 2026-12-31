@@ -576,7 +576,7 @@ runrail             27000  45000   32.0-35.1 s: 200 m in 20 s, 14 or 13 of 18 hi
 circlejump          4000   8000    5.8-6.3 m: a plain standing jump, 6.75 m at most
 rampjump            7000   16000   9.5-11.7 m: from a 6 m edge at running speed
 trampoline          1000   10000   1 to 10 points
-drop                1000   8000    1 to 8 levels
+drop                6000   11000   7.0-7.4 s (jumpsim, O-59): runs off each dome at the next top, steering the fall onto it
 rjlong              9000   14500   11.1 m VQ3, 12.1 m CPM: one rocket from standing, back to the field
 rjtunnel            15000  31000   18.2 m/s VQ3, 26.1 m/s CPM: a rocket jump at each landing, 5 rockets
 pcledges            8500   14000   11.1-11.3 s VQ3, 10.1-10.3 s CPM: 6 floors, each hole at the first try
