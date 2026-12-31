@@ -125,6 +125,7 @@ EVENT_SPOKEN = {
         "iceline": "Cien metros sobre hielo",
         "icecircuit": "Circuito de hielo",
         "slidelap": "Vuelta deslizante",
+        "bobsleigh": "Bobsleigh",
         "icefall": "Plataforma de hielo",
         "rjlong": "Salto de longitud con cohete",
         "rjdouble": "Doble salto con cohete",

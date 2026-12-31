@@ -102,6 +102,9 @@ static const olyFairRule_t olyFairRules[] = {
     {"iceline", 1300, 1700, 0, 0, 0, qtrue},
     {"icecircuit", 1300, 1700, 0, 0, 0, qtrue},
     {"slidelap", 1800, 1800, 0, 0, 20000, qtrue},     // slide floor to 1100 u/s (O-44b); 1278 m at 1800 u/s: 22.7 s
+    // O-57: gravity down 2430 u of ice; bobsim's bots and strafers top out at 1200-1330 u/s and run 24-31 s
+    // (718 m). Nothing rises above the start box but a jump in it.
+    {"bobsleigh", 2000, 2000, 128, 0, 15000, qtrue},
     // jump pads and trampolines throw players: speed and height come from the pads
     {"padjump", 2500, 2500, 0, 120000, 0, qtrue},
     {"trampoline", 2500, 2500, 0, 10, 0, qtrue},       // 10 points at most

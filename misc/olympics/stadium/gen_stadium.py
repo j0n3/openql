@@ -41,6 +41,7 @@ from venues.shaders import SHADERS, IMAGES, TARGET_IMAGE, write_target_tga
 from venues import textures
 from venues import bowl, infield, basement, park
 from venues import range as v_range, tower, jumps, circuit, rink, slide, tunnel
+from venues import bobsleigh  # O-57
 
 # the map's bounds with the Olympic park (O-28)
 HX0, HY0, HX1, HY1 = park.HULL
@@ -87,6 +88,8 @@ def build(outdir):
     plot_stations.update(slide.build(m))
     # O-45: the weapon tunnel under it
     plot_stations.update(tunnel.build(m))
+    # O-57: the bobsleigh chute on the park's second row
+    plot_stations.update(bobsleigh.build(m))
 
     # O-41: q3map2 chops the world into 1024 unit blocks on x, y and z by
     # default. Over this open map (510 x 645 m, 150 m high) that alone made
@@ -201,6 +204,7 @@ def write_plan(path, plats):
     park.plan(prect, ptext)
     for v in PLOT_VENUES + [slide, tunnel]:
         v.plan(prect, ptext)
+    bobsleigh.plan(prect, ptext)  # O-57
     ptext(-3776, -700, "Teletransportes")
 
     b = g + H + pad + 20

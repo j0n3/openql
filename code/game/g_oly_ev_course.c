@@ -196,6 +196,37 @@ static void OLY_Obstacles(gentity_t *ent, olyClient_t *oc, qboolean onGround, fl
     OLY_CourseFrame(ent, oc);
 }
 
+// O-57, bobsleigh: the timed chute; its gates are the checkpoints. Into the
+// lava (a hole in the ice) is back to the last checkpoint passed (the start
+// line before the first), pushed off down the chute at OLY_BOB_RESTART so
+// the ice carries the rider on, and the clock runs on. Out of a run the lava
+// is a respawn.
+static void OLY_Bobsleigh(gentity_t *ent, olyClient_t *oc, qboolean onGround, float hspeed) {
+    gclient_t *cl = ent->client;
+    int cp = OLY_LastCheckpoint(oc->nextGate);
+
+    if (ent->waterlevel > 0 && oly.hasStation) {
+        qboolean atGate = cp >= 0 && cp < oly.station.numGates;
+        const float *origin = atGate ? oly.station.gates[cp].origin : oly.station.start.origin;
+        float yaw = atGate ? oly.station.gates[cp].yaw : oly.station.start.yaw;
+
+        if (oc->state != ATT_RUNNING) {
+            ClientSpawn(ent);
+            return;
+        }
+        oc->counter++;
+        OLY_MoveTo(ent, origin, yaw);
+        cl->ps.velocity[0] = cos(DEG2RAD(yaw)) * OLY_BOB_RESTART;
+        cl->ps.velocity[1] = sin(DEG2RAD(yaw)) * OLY_BOB_RESTART;
+        ent->waterlevel = 0;
+        ent->watertype = 0;
+        OLY_CenterPrint(ent - g_entities, cp >= 0 ? va("^1Into the lava^7: back to checkpoint %d", cp + 1)
+                                                  : "^1Into the lava^7: back to the start");
+        return;
+    }
+    OLY_CourseFrame(ent, oc);
+}
+
 /*
 ==============================================================================
 Bot pilots
@@ -334,17 +365,14 @@ static void OLY_BotSlideSteer(gentity_t *ent, olyClient_t *oc, usercmd_t *ucmd, 
 // trial's, then the strafing run round the gates. After a lap it walks back
 // from the run-off into the box and goes again; stopped anywhere else (a
 // run that ended early) it brakes to a stand and goes back to the start.
-static void OLY_BotSlideLap(gentity_t *ent, olyClient_t *oc, usercmd_t *ucmd, float *yaw) {
-    const float *o = ent->client->ps.origin, *v = ent->client->ps.velocity;
+// Not running, within mat units behind the start line: into the box,
+// stand until armed, then go. qfalse elsewhere.
+static qboolean OLY_BotStartBox(gentity_t *ent, olyClient_t *oc, usercmd_t *ucmd, float *yaw, float mat) {
+    const float *o = ent->client->ps.origin;
     const olyPoint_t *start = &oly.station.start;
-    float dist = OLY_LineDist(start, o), speed = sqrt(v[0] * v[0] + v[1] * v[1]);
+    float dist = OLY_LineDist(start, o);
 
-    if (oc->state == ATT_RUNNING) {
-        OLY_BotSlideSteer(ent, oc, ucmd, yaw);
-        return;
-    }
-    if (dist < 0 && dist > -(OLY_StartBack() + OLY_BOT_SLIDE_MAT) &&
-        fabs(OLY_LineSide(start, o)) <= oly.station.width) {
+    if (dist < 0 && dist > -(OLY_StartBack() + mat) && fabs(OLY_LineSide(start, o)) <= oly.station.width) {
         // on the concrete: into the box, stand until armed, then go
         *yaw = start->yaw;
         if (dist < -OLY_StartBack() + 32) {
@@ -357,6 +385,20 @@ static void OLY_BotSlideLap(gentity_t *ent, olyClient_t *oc, usercmd_t *ucmd, fl
         if (oc->botRun && oc->state == ATT_IDLE) {
             oc->botRun = qfalse;  // disarmed: stand again
         }
+        return qtrue;
+    }
+    return qfalse;
+}
+
+static void OLY_BotSlideLap(gentity_t *ent, olyClient_t *oc, usercmd_t *ucmd, float *yaw) {
+    const float *v = ent->client->ps.velocity;
+    float speed = sqrt(v[0] * v[0] + v[1] * v[1]);
+
+    if (oc->state == ATT_RUNNING) {
+        OLY_BotSlideSteer(ent, oc, ucmd, yaw);
+        return;
+    }
+    if (OLY_BotStartBox(ent, oc, ucmd, yaw, OLY_BOT_SLIDE_MAT)) {
         return;
     }
     // on the slick floor and not timed: brake (wish against the velocity, as
@@ -372,6 +414,42 @@ static void OLY_BotSlideLap(gentity_t *ent, olyClient_t *oc, usercmd_t *ucmd, fl
         ucmd->forwardmove = OLY_SlickBrakeMove(speed, frameSec, ent->client->ps.speed * accel);
     }
     OLY_BotBackToStart(ent, oc);
+}
+
+/*
+==============================================================================
+O-57: the bobsleigh
+==============================================================================
+*/
+
+#define OLY_BOT_BOB_SPEED 1100.0f  // the bobsleigh bot strafes for speed up to this, then only steers
+
+// The bobsleigh's bot: armed standing in the tower's start box, then down
+// the chute along the station's path (the chute's line, round the holes and
+// bumps): it aims a little ahead on the path and steers its sideways drift
+// back to it (OLY_BobWishYaw), strafing for speed on the line up to
+// OLY_BOT_BOB_SPEED. After the run (the run-off has grip) it stands and goes
+// back to the start. Numbers from misc/olympics/stadium/bobsim.c.
+static void OLY_BotBobsleigh(gentity_t *ent, olyClient_t *oc, usercmd_t *ucmd, float *yaw) {
+    const float *o = ent->client->ps.origin, *v = ent->client->ps.velocity;
+    float speed = sqrt(v[0] * v[0] + v[1] * v[1]), aim[3], dir[2], side = 0, sideVel = 0, aimYaw;
+    int forward;
+
+    if (oc->state != ATT_RUNNING || !oly.hasStation) {
+        if (!oly.hasStation || !OLY_BotStartBox(ent, oc, ucmd, yaw, 64)) {
+            oc->botRun = qfalse;
+            OLY_BotBackToStart(ent, oc);
+        }
+        return;
+    }
+    if (OLY_PathAim((const float(*)[3])oly.station.path, oly.station.numPath, o, OLY_BobLookahead(speed), aim) < 0) {
+        VectorCopy(oly.station.mark.origin, aim);
+    }
+    aimYaw = RAD2DEG(atan2(aim[1] - o[1], aim[0] - o[0]));
+    OLY_PathBeside((const float(*)[3])oly.station.path, oly.station.numPath, o, v, dir, &side, &sideVel);
+    *yaw = OLY_BobWishYaw(RAD2DEG(atan2(v[1], v[0])), aimYaw, speed, side, sideVel, ent->client->ps.speed,
+                          OLY_BOT_BOB_SPEED, &forward);
+    ucmd->forwardmove = forward;
 }
 
 /*
@@ -682,5 +760,16 @@ const olyEvent_t olyEventsCourse[] = {
      .frame = OLY_TimeTrial, .markName = "finish", .station = OLY_STATION_REQUIRED, .decimals = 3,
      .spawnBack = 48, .roundTime = 240, .lap = qtrue, .bot = OLY_BotSlideLap,
      .slickAccel = OLY_SLIDE_ACCEL, .slickAccelSpeed = OLY_SLIDE_ACCEL_SPEED},
+    // O-57: venue in misc/olympics/stadium/venues/bobsleigh.py, numbers in docs/olympics/BACKLOG.md (O-57).
+    // A lap: the chute winds west of its start tower, behind the start line, before the finish.
+    {.name = "bobsleigh", .category = "course", .title = "Bobsleigh",
+     .brief = "Down the ice chute from the tower; dodge the holes and bumps.",
+     .rules = "Stand still in the start box, then slide down the ice chute through every "
+              "checkpoint to the finish. Into a lava hole: back to the last checkpoint, the clock runs on. A "
+              "missed checkpoint is a foul. Time counts.",
+     .howto = "Steer with A and D: on ice you turn slowly. Strafe to go faster.",
+     .version = 1, .higherIsBetter = qfalse, .mapScoped = qtrue, .weapon = WP_GAUNTLET, .unit = "s",
+     .frame = OLY_Bobsleigh, .markName = "finish", .station = OLY_STATION_REQUIRED, .decimals = 3,
+     .spawnBack = 48, .roundTime = 180, .lap = qtrue, .bot = OLY_BotBobsleigh},
     OLY_EVENTS_END
 };

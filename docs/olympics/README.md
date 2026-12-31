@@ -163,6 +163,7 @@ Durante la intro y la práctica de una prueba, en la salida corre un **fantasma*
 | `tunnelplasma`: carrera en el túnel con plasma | Una vuelta al túnel que rodea el estadio bajo tierra (1278 m, 21 puntos de control), subiendo cuatro escalones de 4 m trepando con el plasma. | segundos | plasma | libre |
 | `tunnelrocket`: carrera en el túnel con cohetes | La misma vuelta, con saltos de cohete. | segundos | lanzacohetes | libre |
 | `tunnelbfg`: carrera en el túnel con BFG | La misma vuelta, con saltos de BFG. | segundos | BFG | libre |
+| `bobsleigh`: bobsleigh | Bajar desde lo alto de una torre por un canal de hielo de unos 718 m, con curvas peraltadas, un tubo cerrado, un salto sobre un foso, bultos y agujeros con lava, hasta la meta abajo. | segundos | guante | libre |
 
 ### Sin carrera desde atrás
 
@@ -269,6 +270,16 @@ Cómo se mide: el tiempo desde que se cruza la línea de salida hasta la de meta
 - **Vista en solitario** (O-39): no ves a los demás ni sus disparos. Con cohetes y BFG la salpicadura y los proyectiles de otros por todo el túnel molestarían.
 - **Cómo se llega:** un pad naranja en el vestíbulo (x -3776, y 896, junto al de la vuelta deslizante) lleva al cajón de salida; otro igual, en un entrante del muro exterior junto al hormigón, devuelve al vestíbulo. Al empezar la ronda todos aparecen en el cajón.
 - **Bots** (un piloto para las tres): van hacia la siguiente puerta (o la de después cuando están cerca). Con cohete y BFG hacen un salto en cada aterrizaje, de espaldas y mirando al suelo, como en `rjtunnel`, y ante la cara de un escalón saltan mirando abajo y disparan a sus pies para subir en vertical. Con plasma van de espaldas, sin saltar, disparando al suelo detrás de los pies (cada bola los empuja) y en cada escalón trepan la cara como en `pcledges`. Tiempos: plasma unos 50 s en CPM y 85–97 s en VQ3; cohete 41 s y 56 s; BFG 44 s y 50 s. `smoke.sh` los comprueba (salvo en la pasada con la configuración de Steam).
+
+### Bobsleigh (O-57)
+
+`bobsleigh`: un canal de hielo (`textures/oly/ice`, sin rozamiento) que baja en zigzag desde una torre de unos 76 m en el parque (segunda fila, columnas 3 y 4) hasta el suelo. Salida en cajón arriba de la torre, como la contrarreloj; gana el menor tiempo. Ronda de 180 s.
+
+- **El recorrido:** unos 718 m sobre la línea central. Una S suave, cuatro rectas de este a oeste y tres horquillas de 180° peraltadas (34°), la segunda dentro de un **tubo cerrado**. En las rectas hay **bultos** naranjas que ocupan media pista (hay que esquivarlos), **agujeros con lava** a un lado o en el centro, y en la tercera recta un **salto** sobre un foso de lava. La pista mide 26 m de ancho, con paredes de 12 m que suben más en el lado exterior de las curvas y *playerclip* encima: no se puede salir.
+- **La lava:** caer en un agujero o en el foso te devuelve al último punto de control (o a la salida), empujado pista abajo, y el reloj sigue. Saltarse un punto de control es falta. Como el canal pasa por detrás de la línea de salida, es una vuelta (`lap`): volver detrás de la salida solo anula el intento antes del primer punto de control.
+- **Cómo se juega:** la gravedad hace casi todo. En el hielo solo se gira de lado: A y D con el ratón llevan el trineo; con *strafe* se va más rápido. Al final, una pista de frenado con agarre y dos pads: uno vuelve a la torre y otro al vestíbulo. Al canal se llega por el pad turquesa del vestíbulo.
+- **Medido** con la física del juego (`misc/olympics/stadium/bobsim.c`, sobre los brushes del canal): el bot 27,3 s (VQ3) y 24,2 s (CPM); sin *strafe*, solo girando, 31,4 y 31,9 s; con *strafe* a cualquier velocidad, 26,1 y 24,0 s. Nadie sale por encima de las paredes. Sin tocar nada (solo la gravedad) se llega en CPM en 35 s.
+- **Bots:** siguen la línea del canal guardada en la estación (`path`, que esquiva agujeros y bultos), corrigiendo su deriva lateral y haciendo *strafe* hasta 1100 u/s.
 
 ### Pruebas de puntería (O-32, O-34)
 
@@ -383,6 +394,7 @@ Una explanada de césped con una parcela por familia de pruebas nuevas, de oeste
 - **Campo de tiro** (O-32, parcela oeste): la calle del tiro largo (oeste, con una línea cada 16 m y un parapeto blanco al fondo), la calle roja de *run and rail* (200 m, con su cajón de salida y seis vitrinas de cristal azulado alrededor de otros tantos blancos), un paseo hacia el norte, y en la columna este los puestos uno tras otro: flick rail (una bahía con paredes en tres lados), seguimiento con LG (otra bahía), blanco móvil (campo pavimentado con parapeto), skeet (dos casetas) y blanco volante (cielo abierto).
 - **Saltos** (O-30, parcela del medio): de oeste a este, la pista del salto en rampa (rampa de hormigón y foso de arena con una línea cada metro), la del circle jump (un cajón rojo corto, la línea blanca y su foso), y la de las camas elásticas (5 jump pads sobre la hierba y una diana de 10 anillos al final). Al norte del circle jump, la torre de la caída controlada: 9 columnas blancas, cada una más baja y más pequeña, con la plataforma amarilla.
 - **Torre y campo de cohetes** (O-31, `venues/tower.py`): todo mira al norte. Al oeste, la pista y el campo del salto con granada, la pared de 24 m de `pctime` y la de 30 m con seis pisos agujereados de `pcledges`; en el centro, el campo del salto largo con cohete, la pared de 48 m de `rjdouble`, la de 64 m de `pcheight` y las dos plataformas de `gjplatform`; al este, el pasillo de `rpcombo` y el túnel de 128 m de `rjtunnel`. Las paredes llevan una escala de bandas cada 2 m.
+- **Bobsleigh** (O-57, `venues/bobsleigh.py`, segunda fila, columnas 3 y 4): la torre de salida al noroeste, el canal de hielo en zigzag hacia el sur y la meta al suroeste, a ras de suelo. Se llega por el pad turquesa del vestíbulo.
 - Las demás parcelas están reservadas: cada familia construye su sede en su propio módulo del generador.
 
 **Sótano**

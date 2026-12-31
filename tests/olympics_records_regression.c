@@ -871,7 +871,37 @@ static void TestWeaponEvents(void) {
     CHECK("rjtunnel no time", OLY_AverageSpeedScore(4096, 0) == 0);
 }
 
+// O-57: the bobsleigh bot's path helpers
+static void TestBobPilot(void) {
+    static const float path[3][3] = {{0, 0, 100}, {1000, 0, 50}, {1000, 1000, 0}};
+    float aim[3], dir[2], side, sideVel, o[3] = {200, 30, 90}, v[3] = {500, -40, 0};
+    int forward;
+
+    CHECK("path aim none", OLY_PathAim(path, 0, o, 100, aim) == -1);
+    CHECK("path aim on", OLY_PathAim(path, 3, o, 300, aim) == 0 && fabsf(aim[0] - 500) < 0.01f &&
+                             fabsf(aim[1]) < 0.01f && fabsf(aim[2] - 75) < 0.01f);
+    // round the corner, and past the end along the last stretch
+    VectorSet(o, 900, 0, 60);
+    CHECK("path aim corner", OLY_PathAim(path, 3, o, 300, aim) == 1 && fabsf(aim[0] - 1000) < 0.01f &&
+                                 fabsf(aim[1] - 200) < 0.01f);
+    VectorSet(o, 1000, 900, 0);
+    CHECK("path aim past end", OLY_PathAim(path, 3, o, 300, aim) == 2 && fabsf(aim[1] - 1200) < 0.01f);
+    // beside: left of the first stretch, drifting right
+    VectorSet(o, 200, 30, 90);
+    CHECK("path beside", OLY_PathBeside(path, 3, o, v, dir, &side, &sideVel) && fabsf(dir[0] - 1) < 0.001f &&
+                             fabsf(side - 30) < 0.01f && fabsf(sideVel + 40) < 0.01f);
+    CHECK("path beside short", !OLY_PathBeside(path, 1, o, v, dir, &side, &sideVel));
+    // the wish: slow pushes at the aim; far left drifting right too slowly pushes right; on the line strafes
+    CHECK("bob slow", OLY_BobWishYaw(0, 20, 100, 0, 0, 320, 1100, &forward) == 20 && forward == 127);
+    CHECK("bob push right", OLY_BobWishYaw(0, 0, 800, 300, 0, 320, 1100, &forward) == -90);
+    CHECK("bob push left", OLY_BobWishYaw(0, 0, 800, -300, 0, 320, 1100, &forward) == 90);
+    CHECK("bob strafe", fabsf(OLY_BobWishYaw(0, 0, 800, 0, 0, 320, 1100, &forward)) ==
+                            OLY_SlickStrafeAngle(800, 320, 1100) && forward == 127);
+    CHECK("bob coast", OLY_BobWishYaw(0, 5, 1200, 0, 0, 320, 1100, &forward) == 5 && forward == 0);
+}
+
 static void TestMarkRules(void) {
+    TestBobPilot();
     TestPhysics();
     TestBotRules();
     TestBotPilots();

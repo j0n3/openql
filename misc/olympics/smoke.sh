@@ -85,7 +85,7 @@ if [ "$stations" = 0 ]; then
 else
     events=${SMOKE_EVENTS:-"longjump strafe rjhigh strafejump timetrial sprint platforms icefall hurdles padjump
         flickrail runrail skeet lgtrack rocketmove raildist flyingtarget $weapon_events
-        run bhopcurve slalom obstacles iceline icecircuit slidelap $tunnel_events pentathlon relay teamtrial"}
+        run bhopcurve slalom obstacles iceline icecircuit slidelap bobsleigh $tunnel_events pentathlon relay teamtrial"}
     rounds=${SMOKE_ROUNDS:-"longjump:clock sprint:next icefall:next rjlong:next flickrail:clock"}
 fi
 # O-30: the movement jumps, in the park's jump venue
@@ -586,6 +586,7 @@ strafejump          20000  30000   24.6 m/s VQ3, 24.7 m/s CPM (8 ms steps since 
 platforms           1000   100000  1 to 100 platforms: the first landing ends the step (100 in a whole round)
 obstacles           14000  21500   17.2-17.3 s VQ3, 16.9-17.0 s CPM: 116 m, steps, gaps, beam, crouched tunnel
 icecircuit          22000  32000   26.1-26.2 s: slides gate to gate at up to 300 u/s
+bobsleigh           20000  42000   27.3 s VQ3, 24.2 s CPM in bobsim (O-57): 718 m down the ice chute, strafing to 1100 u/s; a fall into the lava costs a few seconds
 icefall             1      90001   ms lasted: up to the 90 s round
 rocketmove          30000  100000  first marks 50-60 points, best 60-80: rockets led at the moving target
 rjdouble            9000   17000   11.1-11.5 m VQ3, 13.2-13.7 m CPM: a rocket down, the second at the wall near the top
@@ -939,9 +940,10 @@ elif [ -n "$SMOKE_BOT" ]; then
     # O-51: the obstacle course (jumps at step faces and gap edges, crouches
     # in the tunnel) and the ice circuit (velocity steering on the ice).
     course_events="run bhopcurve slalom iceline slidelap"
-    [ -z "$steam" ] && course_events="$course_events obstacles icecircuit $tunnel_events"
+    # O-57: the bobsleigh (the bots follow the chute's path; about 30 s a run).
+    [ -z "$steam" ] && course_events="$course_events obstacles icecircuit bobsleigh $tunnel_events"
     for e in $course_events; do
-        case $e in slidelap) course_wait=240 ;; tunnel*) course_wait=300 ;; *) course_wait=80 ;; esac
+        case $e in slidelap | bobsleigh) course_wait=240 ;; tunnel*) course_wait=300 ;; *) course_wait=80 ;; esac
         b_active=$(count "^Olympics: active $e \\(")
         send "oly_event $e"
         send "oly_next"
