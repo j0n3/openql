@@ -163,6 +163,7 @@ Durante la intro y la práctica de una prueba, en la salida corre un **fantasma*
 | `tunnelplasma`: carrera en el túnel con plasma | Una vuelta al túnel que rodea el estadio bajo tierra (1278 m, 21 puntos de control), subiendo cuatro escalones de 4 m trepando con el plasma. | segundos | plasma | libre |
 | `tunnelrocket`: carrera en el túnel con cohetes | La misma vuelta, con saltos de cohete. | segundos | lanzacohetes | libre |
 | `tunnelbfg`: carrera en el túnel con BFG | La misma vuelta, con saltos de BFG. | segundos | BFG | libre |
+| `halfpipe`: halfpipe | Un halfpipe de skate de 200 m de suelo deslizante, en cuesta abajo suave. Desde la plataforma de arriba, bajas de pared a pared hasta la meta en 45 s como mucho, haciendo *strafe* en el fondo para coger velocidad (el "pumping"). Cuenta el punto más alto sobre el suelo del tubo, menos lo que vuelvas cuesta arriba. | metros | guante | libre |
 
 ### Sin carrera desde atrás
 
@@ -287,6 +288,17 @@ En el campo de tiro del parque (parcela oeste). Munición infinita salvo donde s
 Las líneas blancas de la calle de tiro largo están cada 16 m, a la distancia de cada blanco. Los blancos están a la altura de los ojos de alguien de pie donde se puede, para que los bots puedan jugar. *Run and rail* cambió en O-42 (200 m, 18 blancos, seis tras cristal): su versión es la 2, así que los récords de la calle de 64 m ya no cuentan. Cada vitrina tiene 80 u de ancho y el blanco queda 16 u por dentro de su boca: desde la calle se le da en cuanto estás algo más de 3 m por detrás de ella.
 
 **Bots.** Un bot gira y mira arriba o abajo hacia el blanco (O-34). Juegan `flickrail`, `raildist` (con un error de puntería según su nivel), `lgtrack` (sigue el blanco), `skeet` (rail), `flyingtarget` y, desde O-51, `rocketmove` (con cohetes, adelantando el tiro: unos 80 puntos en CPM y 60–70 en VQ3) y `runrail` (corre por el centro de la calle mirando al blanco que ve más atrasado, se da la vuelta para los de las vitrinas una vez pasados, y dispara sin parar de correr).
+
+### Halfpipe (O-55)
+
+`halfpipe`: en la segunda fila del parque, al norte de la primera (parcela oeste, pad rosa del vestíbulo, que te deja en la plataforma de salida). Un tubo en U de 200 m que baja hacia el norte, del mismo suelo deslizante que la vuelta deslizante (`pmove_SlickAccel 4` hasta 2000 u/s durante la ronda). Gana la mayor altura. Ronda de 180 s.
+
+- **El tubo:** fondo plano de 24 m, y a cada lado 9 tiras planas de 4 m, la primera a 9°, la siguiente a 18°, y así hasta 81°; después la pared vertical hasta el borde (*coping*), a 40 m sobre el fondo. De borde a borde, 71 m. El suelo baja 12 m en los 200 m (3,4°). Arriba, al sur, una plataforma de hormigón (con agarre) es la salida; abajo, 20 m de hormigón frenan y un pad rosa te sube otra vez a la plataforma. Encima de las paredes hay *playerclip* hasta el cielo: no se puede salir por arriba.
+- **Por qué tiras de 9°:** el movimiento de Quake (`bg_slidemove.c`) trata dos planos que forman menos de 8,1° como uno solo: un jugador apoyado en una tira que choca con la siguiente se queda clavado en la arista. Con tiras más finas (16 de 5,3°) el simulador se queda atascado a 9 m de altura. Hasta 45° (la quinta tira) las paredes son suelo: ahí el *slide* sigue acelerando.
+- **Cómo se mide:** desde que cruzas la línea de salida hasta que cruzas la de meta (o se acaban los 45 s: falta), la altura de los pies sobre el suelo del tubo justo debajo (el suelo baja, así que se mide sobre el suelo de ese punto, no sobre la salida). Cuenta el punto más alto. Por encima del *coping* sigues dentro del tubo (el *clip*) y también cuenta. **Volver cuesta arriba penaliza:** cada metro que te deslizas hacia la salida (a lo largo del tubo) se resta de la altura; volver detrás de la línea de salida anula el intento. Al acabar, la consola dice la altura y los metros restados.
+- **Técnica:** el suelo deslizante solo acelera con *strafe* (ratón y A/D a la vez), y solo donde es suelo: el fondo y las paredes hasta 45°. En cada pasada por el fondo, *strafe* hacia la pared a la que vas; en la parte empinada y en el aire, suelta y deja que la pared te devuelva. Sin *strafe* no se sube: 1 m.
+- **Medido** (`slidesim.c pipe`, la física del juego en el mismo tubo, pasos de 8 ms): el bot del juego sube 12 m en 5 s, 23 m en 10 s, 34 m en 20 s y **34,6 m (VQ3) / 34,7 m (CPM)** al llegar abajo en 28 s; el mejor *strafe* paso a paso, 52,7 m (VQ3) / 53,6 m (CPM) en 38 s. En el suelo las dos físicas son iguales; CPM solo cambia el aire.
+- **Bots:** salen de la plataforma a 45° del eje, hacen *strafe* en la parte que es suelo hacia la pared a la que van (y un poco hacia abajo, unos 200 u/s), sueltan en el aire, y al acabar se dejan llevar hasta abajo y vuelven a la salida. En el juego (smoke): 31,9 m con VQ3, 32,8–35,2 m con CPM.
 
 ### Saltos de movimiento (O-30)
 

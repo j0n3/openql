@@ -102,6 +102,7 @@ static const olyFairRule_t olyFairRules[] = {
     {"iceline", 1300, 1700, 0, 0, 0, qtrue},
     {"icecircuit", 1300, 1700, 0, 0, 0, qtrue},
     {"slidelap", 1800, 1800, 0, 0, 20000, qtrue},     // slide floor to 1100 u/s (O-44b); 1278 m at 1800 u/s: 22.7 s
+    {"halfpipe", 2500, 2500, 0, 75000, 0, qtrue},     // O-55: slidesim's best pumping 53 m, its bot about 37 m
     // jump pads and trampolines throw players: speed and height come from the pads
     {"padjump", 2500, 2500, 0, 120000, 0, qtrue},
     {"trampoline", 2500, 2500, 0, 10, 0, qtrue},       // 10 points at most

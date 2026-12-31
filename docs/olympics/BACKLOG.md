@@ -1267,3 +1267,52 @@ Seen on Titan (high preset, user screenshots): the trampoline target's rings sho
 - **Other markings like it:** none built from many thin prisms. Single 1 u proud strips remain: the 200 m run's start and finish lines on the bowl's track (`circuit.py build_run`, 2 brushes), the shooting spots (`range.py`, 64 u squares) and the run-and-rail lane lines (`range.py`). Solid, large and few: left as they are; if they flicker too, cut them flush or give them `polygonOffset` like O-46's marks.
 - **Proof (on the Mac, not the game):** before and after BSPs drawn by a small offline renderer (textures times lightmaps times the default overbright, 24-bit depth buffer, no shadow maps or mipmaps): `build/o54/bsprender.py`, `build/o54/views.sh`, shots in `build/o54-shots/` (not committed), side by side `cmp-{top,high,eye,grazing,far}.png`. After: one round target, centred, crisp edges, same colours.
 - **Needs on Titan:** look at the target under preset-high and preset-ultra while moving: no dark smears on the rings.
+
+## O-55 Skate halfpipe: pump from wall to wall down a slide-floor pipe — done (needs hands on Titan, below)
+
+The user's idea: a skate event in a halfpipe where you build speed; the pipe goes gently downhill along its length, you start at the top end and always slide down, but from side to side; the floor is the slide floor (O-44b, accelerates when you strafe), not ice; the contest is the highest point you reach, by pumping up one wall and the other; going back uphill is penalised. Event `halfpipe`, title "Halfpipe", category `movement`, higher is better, metres, gauntlet, round 180 s.
+
+### Can you pump on a slide floor? (`misc/olympics/stadium/slidesim.c`, new `pipe` mode)
+
+- Quake has no pumping in the skater's sense (no work against the curve). What gains energy is the slide floor: strafing on slick ground accelerates with `pmove_SlickAccel` (4 for this round, up to 2000 u/s, as the slide lap), and only on **walkable** ground (normal z 0.7 or more: up to 45°). The walls turn that speed into height; every crease costs a little (the slide move clips the speed into the next plane). So each pass across the bottom, strafing toward the wall ahead, adds height, and the walls give it back. That is the event's "pumping".
+- `slidesim <vq3|cpm> pipe`: the halfpipe as brushes (each a convex cross-section swept down the slope, with q3map2's axial and edge bevels) traced as `CM_TraceThroughBrush` does, under the game's own `bg_pmove.c` with 8 ms steps and the presets. `PIPEPOLICY` picks the driver: `bot` (the game's pilot, deciding every third step as at sv_fps 40), `best` (each step the keys and view that most raise the across energy, no keys in the air), `bestair` (keys in the air too), `none`.
+- **A trap found on the way:** with the walls in 16 strips (5.3° apart) every run stuck at about 9 m. `PM_SlideMove` treats a plane whose normal is within 8.1° of one it already has (dot above 0.99: here the steep strip it leans on, its `groundPlane`) as the same plane: it nudges the velocity instead of clipping it, and the player sits in the crease while gravity eats the speed. Every crease must be wider than 8.1°, the wall's too: the profile is a flat bottom and 9 strips at 9°, 18° ... 81°, then the vertical wall (8.7° to 9.2° after rounding to whole units; `halfpipe.py` asserts at least 8.5°). Any future curved surface players ride needs the same rule.
+- Numbers, the final pipe, from the start line at 320 u/s, 45° across, to the finish 6400 u down:
+
+| driver | 5 s | 10 s | 20 s | at the finish | top speed |
+|---|---|---|---|---|---|
+| bot (OLY_BotHalfpipe), VQ3 / CPM | 12.0 m | 22.6 m | 33.6 m | **34.6 / 34.7 m** in 28.2 s | 1425 u/s |
+| best strafe each step, VQ3 / CPM | 22.6 m | 39.1 m | 49.8 m | **52.7 / 53.6 m** in 38–39 s | 1715–1725 u/s |
+| best strafe, keys in the air too (VQ3) | | | | 39.2 m in 45.7 s (pushing off a wall throws you across the pipe) | 1362 u/s |
+| no keys | | | | 1.0 m in 12.3 s | 842 u/s |
+
+  VQ3 and CPM are the same on the ground (CPM changes only the air); the bot never uses the air. A human using CPM's air control on the walls might do better than the `best` driver; nothing here measures that.
+
+### The venue (`venues/halfpipe.py`; `park.py`: the second row)
+
+- **Where:** the park's second row (new `PARK2_Y0` 14592 to `PARK2_Y1` 22528, `_plot2(k)`, `HY1` now `PARK2_Y1 + 256`), plot k=0 (west, x -7968 to -4960). The pipe runs north along the plot's middle (x -6464).
+- **Profile:** flat bottom 768 u (24 m) with a yellow centre line, 9 strips of 128 u a side (above), vertical walls from 749 u to the coping at 1280 u (40 m) over the floor, a rail on top and 160 u of wall top behind it. 2266 u (71 m) wall to wall. All riding faces are the slide floor (`oly/slick`, surfaceparm slick).
+- **Along:** a 640 u concrete deck (grip, the start box) at the south end, the start line, 6400 u (200 m) of pipe going down 384 u (0.06, 3.4°) in 8 sections, the finish line, 640 u of concrete run-out, end walls. Floor at the start line z 448, at the finish 64.
+- **Built of columns:** each strip is a brush from its riding face down to the ground, so the pipe is solid, with no hollow under it, and neighbours share their sides. Playerclip over both wall tops from the coping to the sky (and over the end walls): nobody leaves over the lip, and a player above the coping is still over the pipe. Every brush is detail.
+- **Pads:** pink (`oly/pad_pink`, 0.95 0.4 0.7) in the lobby at (-3776, -672) to the deck; `park.py` has `ARRIVAL_Z` (the deck's height) so its arrival and its pad back to the lobby stand on the deck instead of the ground. A pink pad near the end of the run-out takes you back up to the deck.
+
+### The rules (`g_oly_ev_course.c` OLY_Halfpipe)
+
+- Armed standing still on the deck (the station's start box: `back` 576, the pipe's whole width), the run starts over the start line.
+- **Height:** each frame, the origin's height over the floor right under it: the station's start and finish both stand on the floor, which goes down evenly between them (`OLY_HalfpipeFloor`), so no new station fields. The best counts. Above the coping counts too (the clip keeps you over the pipe); outside the station's width (impossible with the clip) is a foul.
+- **Uphill:** every unit the player moves back toward the start along the pipe's axis is added up and taken off the height at the end (1:1). Back behind the start line ends the run, as in the courses.
+- **End:** over the finish line's plane (anywhere: up a wall too) the mark is the best height less the uphill; the console line says both. 45 s after the start without reaching it is a foul ("too slow"), so the pipe is ridden downhill as the user asked (the bot takes about 28 s, the `best` driver 38 s; staying at the top would buy unlimited passes).
+- Slide floor as the slide lap: `.slickAccel` 4, `.slickAccelSpeed` 2000 (`OLY_RoundSettings`), so the records key carries them.
+- **Fair play:** `{"halfpipe", 2500, 2500, 0, 75000, 0, qtrue}`: speed 2500 u/s (the sim's best 1725), a mark above 75 m flagged (the sim's best 53.6 m), replayed (pure movement).
+
+### The bot (`OLY_BotHalfpipe`)
+
+On the deck it stands until armed, then leaves at 45° off the axis (left or right by client number). On the run, on walkable ground, it slide-strafes like the slide lap's bot (`OLY_SlickStrafeAngle` off its velocity, up to 2000 u/s) to the side that turns it toward the wall ahead and 200 u/s down the pipe; in the air and on the steep part, no keys, looking along its velocity. After the run it lets the slope carry it to the run-out, stops there and `OLY_BotBackToStart` respawns it on the deck. Smoke (`smoke.sh`, with the movement jumps; Sarge's marks): **31.9 m VQ3, 32.8 m CPM, 34.7 m with the Steam config** (an earlier CPM run: 35.2 and 34.6 m), close to the sim's 34.6–34.7 m; it wants 26–42 m. Each run also logs its mark like the jumps (`OLY_AnnounceJump`: "Olympics: mark halfpipe active ..."), with the uphill taken off shown in the chat line.
+- **Compile** (Mac, full vis, bspc): bsp 1 s, vis 1 s, light 44 s, bspc 73 s (O-54: 46–49 and 57–68 s); no leaks.
+
+### Needs on Titan
+
+- Ride it under both physics: does strafing at the bottom feel like pumping? Is 45 s and 200 m right, is the slope noticeable? Do the 9° creases show or bump (they should be smooth to ride; the clip at the coping)?
+- Try to stick: lean on a wall strip and push into the next one, high and low; the finish line high on a wall (the run-out's flat start is a 3.4° crease under the walls, after the finish).
+- Try to cheat: back uphill (the penalty in the console line), over the coping (clip), standing on the walkable lower walls on the deck to drop in higher (allowed: it is inside the start box).
+- Look: the pipe from the deck and from the run-out, the yellow centre line, the coping rail, the pink pads; light and shadow on the long walls.

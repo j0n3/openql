@@ -18,18 +18,26 @@ from . import bowl, infield
 
 PARK_Y0 = 6400            # the plots' south edge; the stadium's plaza ends at bowl.HY1 (6048)
 PARK_Y1 = 14336           # their north edge
+PARK2_Y0 = 14592          # the second row of plots (O-55..O-60), north of the first
+PARK2_Y1 = 22528
 PLOT_W, PLOT_GAP = 3008, 224
 WALK = (bowl.HX0 + 192, 6080, bowl.HX1 - 192, 6336)
 
 # the map's bounds with the park: its walls and lid are sky
 HX0, HX1 = bowl.HX0, bowl.HX1
-HY0, HY1 = bowl.HY0, PARK_Y1 + 256
+HY0, HY1 = bowl.HY0, PARK2_Y1 + 256
 HULL = (HX0, HY0, HX1, HY1)
 
 
 def _plot(k):
     x0 = bowl.HX0 + 192 + k * (PLOT_W + PLOT_GAP)
     return (x0, PARK_Y0, x0 + PLOT_W, PARK_Y1)
+
+
+def _plot2(k):
+    """A plot of the second row: the same columns as _plot(k), further north."""
+    x0 = _plot(k)[0]
+    return (x0, PARK2_Y0, x0 + PLOT_W, PARK2_Y1)
 
 
 # family -> plot, west to east (the event agents of O-29 to O-32 build in these)
@@ -39,20 +47,27 @@ PLOTS = {
     "jump": _plot(2),      # jump venue, jumps.py (O-30)
     "course": _plot(3),    # park circuit, circuit.py (O-29)
     "ice": _plot(4),       # ice rink, rink.py (O-29's ice races)
+    "halfpipe": _plot2(0),  # O-55: skate halfpipe, halfpipe.py
 }
 assert PLOTS["ice"][2] <= bowl.HX1 - 192
 assert all(p[1] > WALK[3] for p in PLOTS.values())
 
 PAD = 96                  # teleporter pads, 96 x 96
 LOBBY_PADS_X = -3776      # in the lobby, west of the spawns, one per plot
-LOBBY_PADS_Y = {"aim": -448, "weapon": -224, "jump": 0, "course": 224, "ice": 448}
+LOBBY_PADS_Y = {"aim": -448, "weapon": -224, "jump": 0, "course": 224, "ice": 448, "halfpipe": -672}
 LOBBY_DEST = (-3584, 0)   # where the pads in the plots land, facing the field
 PAD_TEX = {"aim": "oly/pad_red", "weapon": "oly/pad_orange", "jump": "oly/pad_yellow", "course": "oly/pad_green",
-           "ice": "oly/pad_ice"}
+           "ice": "oly/pad_ice", "halfpipe": "oly/pad_pink"}
 
 # the tints of the pads, added to the stadium's shaders (shaders.py)
 PAD_TINTS = (("pad_red", "0.85 0.2 0.15"), ("pad_orange", "0.95 0.55 0.15"), ("pad_yellow", "0.95 0.85 0.2"),
-             ("pad_green", "0.25 0.75 0.3"), ("pad_ice", "0.6 0.85 1.0"))
+             ("pad_green", "0.25 0.75 0.3"), ("pad_ice", "0.6 0.85 1.0"),
+             ("pad_pink", "0.95 0.4 0.7"))
+
+
+# the floor's height where the lobby's teleporter lands, for plots whose
+# arrival is not on the ground (O-55: the halfpipe's deck, halfpipe.Z_START)
+ARRIVAL_Z = {"halfpipe": ZG + 448}
 
 
 def arrival(family):
@@ -61,12 +76,12 @@ def arrival(family):
     return ((x0 + x1) // 2, y0 + 384)
 
 
-def _pad(m, x, y, tex, target):
-    """A teleporter pad: a coloured slab flush with the floor and a trigger on it."""
+def _pad(m, x, y, tex, target, z=ZG):
+    """A teleporter pad: a coloured slab flush with the floor (at z) and a trigger on it."""
     h = PAD // 2
-    m.box(x - h, y - h, ZGRASS, x + h, y + h, ZG + 4, tex, detail=True)
+    m.box(x - h, y - h, z - 8, x + h, y + h, z + 4, tex, detail=True)
     trig = []
-    m.box(x - h, y - h, ZG + 4, x + h, y + h, ZG + 68, T["trigger"], entity=trig)
+    m.box(x - h, y - h, z + 4, x + h, y + h, z + 68, T["trigger"], entity=trig)
     m.entity("trigger_teleport", trig, target=target)
 
 
@@ -78,10 +93,11 @@ def build(m):
         for r in ((x0, y0, x1, y0 + 8), (x0, y1 - 8, x1, y1), (x0, y0 + 8, x0 + 8, y1 - 8), (x1 - 8, y0 + 8, x1, y1 - 8)):
             m.box(r[0], r[1], ZGRASS, r[2], r[3], ZG - 4, T["line"], detail=True)
         ax, ay = arrival(family)
-        m.entity("misc_teleporter_dest", targetname="park_" + family, origin="%d %d %d" % (ax, ay, ZG + 40),
+        az = ARRIVAL_Z.get(family, ZG)
+        m.entity("misc_teleporter_dest", targetname="park_" + family, origin="%d %d %d" % (ax, ay, az + 40),
                  angle="90")
         _pad(m, LOBBY_PADS_X, LOBBY_PADS_Y[family], PAD_TEX[family], "park_" + family)
-        _pad(m, ax + 320, ay - 128, PAD_TEX[family], "park_lobby")
+        _pad(m, ax + 320, ay - 128, PAD_TEX[family], "park_lobby", az)
     m.entity("misc_teleporter_dest", targetname="park_lobby",
              origin="%d %d %d" % (LOBBY_DEST[0], LOBBY_DEST[1], ZG + 40), angle="0")
 
@@ -90,8 +106,8 @@ def plan(rect, text):
     """The park on the plan (rect and text draw on the ground floor)."""
     rect(WALK, "#bdb8ae")
     names = {"aim": "Tiro (O-32)", "weapon": "Torre y cohetes (O-31)", "jump": "Saltos (O-30)",
-             "course": "Circuito (O-29)", "ice": "Pista de hielo (O-29)"}
-    colours = {"aim": "#e0a090", "weapon": "#e8b878", "jump": "#e8dc88", "course": "#9fd39f", "ice": "#bfe3ef"}
+             "course": "Circuito (O-29)", "ice": "Pista de hielo (O-29)", "halfpipe": "Halfpipe (O-55)"}
+    colours = {"aim": "#e0a090", "weapon": "#e8b878", "jump": "#e8dc88", "course": "#9fd39f", "ice": "#bfe3ef", "halfpipe": "#f2b6d6"}
     for family, r in PLOTS.items():
         rect(r, colours[family], None, "#555")
         text((r[0] + r[2]) / 2, r[3] - 400, names[family])
