@@ -140,6 +140,7 @@ EVENT_SPOKEN = {
         "tunnelplasma": "Carrera del túnel con plasma",
         "tunnelrocket": "Carrera del túnel con cohete",
         "tunnelbfg": "Carrera del túnel con be efe ge",
+        "halfpipe": "Medio tubo",
         "flickrail": "Flick con railgun",
         "runrail": "Correr y railgun",
         "skeet": "Tiro al plato",

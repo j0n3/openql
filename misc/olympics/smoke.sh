@@ -94,6 +94,8 @@ else
 fi
 # O-30: the movement jumps, in the park's jump venue
 [ -z "$SMOKE_EVENTS" ] && [ "$stations" != 0 ] && events="$events circlejump rampjump trampoline drop"
+# O-55: the skate halfpipe, in the park's second row
+[ -z "$SMOKE_EVENTS" ] && [ "$stations" != 0 ] && events="$events halfpipe"
 [ -z "$SMOKE_EVENTS" ] && [ "$stations" != 0 ] && events="$events $stack_events"
 log=${SMOKE_LOG:-$root/build/olympics-check/smoke.log}
 [ "$SMOKE_BOT" = 0 ] && SMOKE_BOT=
@@ -582,6 +584,7 @@ circlejump          4000   8000    5.8-6.3 m: a plain standing jump, 6.75 m at m
 rampjump            7000   16000   9.5-11.7 m: from a 6 m edge at running speed
 trampoline          1000   10000   1 to 10 points
 drop                6000   11000   7.0-7.4 s (jumpsim, O-59): runs off each dome at the next top, steering the fall onto it
+halfpipe            26000  42000   31.9 m VQ3, 32.8-35.2 m CPM (slidesim: 34.6 VQ3, 34.7 CPM; O-55): slide-strafing on the walkable part, letting go up the walls
 rjlong              9000   14500   11.1 m VQ3, 12.1 m CPM: one rocket from standing, back to the field
 rjtunnel            15000  31000   18.2 m/s VQ3, 26.1 m/s CPM: a rocket jump at each landing, 5 rockets
 pcledges            8500   14000   11.1-11.3 s VQ3, 10.1-10.3 s CPM: 6 floors, each hole at the first try
@@ -1028,7 +1031,10 @@ elif [ -n "$SMOKE_BOT" ]; then
     # pad and the last onto the target; drop: walk off toward the next
     # platform and steer down onto it (falls hurt here).
     wait_s=60
-    for mj in circlejump rampjump trampoline drop; do
+    # O-55: the halfpipe: from the deck across the line at 45 degrees, then
+    # slide-strafing wall to wall down the pipe (about 30 s), letting go in
+    # the air; a mark at the finish line
+    for mj in circlejump rampjump trampoline drop halfpipe; do
         mark="^Olympics: mark $mj active [0-9]+ (Sarge|Grunt)\$"
         b_mark=$(count "$mark")
         b_active=$(count "^Olympics: active $mj \\(")

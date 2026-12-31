@@ -41,6 +41,7 @@ from venues.shaders import SHADERS, IMAGES, TARGET_IMAGE, write_target_tga
 from venues import textures
 from venues import bowl, infield, basement, park
 from venues import range as v_range, tower, jumps, circuit, rink, slide, tunnel
+from venues import halfpipe
 from venues import stack  # O-56
 
 # the map's bounds with the Olympic park (O-28)
@@ -89,6 +90,8 @@ def build(outdir):
     plot_stations.update(slide.build(m))
     # O-45: the weapon tunnel under it
     plot_stations.update(tunnel.build(m))
+    # O-55: the skate halfpipe, second row of the park
+    plot_stations.update(halfpipe.build(m))
 
     # O-41: q3map2 chops the world into 1024 unit blocks on x, y and z by
     # default. Over this open map (510 x 645 m, 150 m high) that alone made
